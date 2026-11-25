@@ -1,0 +1,1205 @@
+{
+  "version": "0.1",
+  "title": "Limits: approaching from both sides",
+  "duration": 41.4,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "wait_clock": 0,
+    "T": 3.0
+  },
+  "objects": [
+    {
+      "id": "canvas",
+      "label": "Canvas frame (invisible)",
+      "type": "axes",
+      "x_range": [
+        -1280.0,
+        2560.0,
+        100
+      ],
+      "y_range": [
+        -1440.0,
+        720.0,
+        100
+      ],
+      "rect": [
+        -1280.0,
+        -720.0,
+        3840.0,
+        2160.0
+      ],
+      "show": false
+    },
+    {
+      "id": "card_title",
+      "type": "text",
+      "text": "Limits: approaching from both sides",
+      "pos": [
+        640.0,
+        345.6
+      ],
+      "size": 60.0,
+      "align": "center",
+      "max_width": 1152.0
+    },
+    {
+      "id": "l1_title",
+      "type": "text",
+      "text": "The question",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "What does sin x / x approach as x nears 0? At x = 0 it reads 0/0: undefined.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "q",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        330.0
+      ],
+      "size": 90.0,
+      "tex": "\\lim_{x\\to 0}\\ \\frac{\\sin x}{x}",
+      "display": true
+    },
+    {
+      "id": "ax",
+      "type": "axes",
+      "x_range": [
+        -4.0,
+        4.0,
+        1.0
+      ],
+      "y_range": [
+        -0.5,
+        1.5,
+        0.5
+      ],
+      "rect": [
+        50.0,
+        110.0,
+        740.0,
+        420.0
+      ],
+      "show": true
+    },
+    {
+      "id": "g",
+      "type": "graph",
+      "on": "ax",
+      "expr": "sin(x)/x",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gL",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        135.0
+      ],
+      "size": 38.0,
+      "tex": "\\color{#ffd166}{y=\\frac{\\sin x}{x}}",
+      "display": true
+    },
+    {
+      "id": "hole",
+      "type": "point",
+      "on": "ax",
+      "x": "0",
+      "y": "1",
+      "radius": 8.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "pL",
+      "type": "point",
+      "on": "ax",
+      "graph": "g",
+      "x": "-T",
+      "radius": 9.0,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "pR",
+      "type": "point",
+      "on": "ax",
+      "graph": "g",
+      "x": "T",
+      "radius": 9.0,
+      "color": "#ffb74d"
+    },
+    {
+      "id": "hL",
+      "type": "text",
+      "text": "from the left",
+      "pos": [
+        1030.0,
+        190.0
+      ],
+      "size": 30.0,
+      "align": "center",
+      "color": "#58c4dd"
+    },
+    {
+      "id": "vL",
+      "type": "text",
+      "text": "x = {-T:.3f}   f = {sin(-T)/(-T):.5f}",
+      "pos": [
+        1030.0,
+        235.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "color": "#58c4dd"
+    },
+    {
+      "id": "hR",
+      "type": "text",
+      "text": "from the right",
+      "pos": [
+        1030.0,
+        330.0
+      ],
+      "size": 30.0,
+      "align": "center",
+      "color": "#ffb74d"
+    },
+    {
+      "id": "vR",
+      "type": "text",
+      "text": "x = {T:.3f}   f = {sin(T)/T:.5f}",
+      "pos": [
+        1030.0,
+        375.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "color": "#ffb74d"
+    },
+    {
+      "id": "tab",
+      "type": "group",
+      "children": [
+        "tab_h0",
+        "tab_h1",
+        "tab_h2",
+        "tab_h3",
+        "tab_h4",
+        "tab_v0",
+        "tab_v1",
+        "tab_v2",
+        "tab_v3",
+        "tab_v4",
+        "tab_r0c0",
+        "tab_r0c1",
+        "tab_r0c2",
+        "tab_r0c3",
+        "tab_r1c0",
+        "tab_r1c1",
+        "tab_r1c2",
+        "tab_r1c3",
+        "tab_r2c0",
+        "tab_r2c1",
+        "tab_r2c2",
+        "tab_r2c3",
+        "tab_r3c0",
+        "tab_r3c1",
+        "tab_r3c2",
+        "tab_r3c3"
+      ]
+    },
+    {
+      "id": "tab_h0",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "806",
+        "-172"
+      ],
+      "to": [
+        "1254",
+        "-172"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "tab_h1",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "806",
+        "-236"
+      ],
+      "to": [
+        "1254",
+        "-236"
+      ],
+      "color": "#c9ced6",
+      "width": 3.0
+    },
+    {
+      "id": "tab_h2",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "806",
+        "-300"
+      ],
+      "to": [
+        "1254",
+        "-300"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "tab_h3",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "806",
+        "-364"
+      ],
+      "to": [
+        "1254",
+        "-364"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "tab_h4",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "806",
+        "-428"
+      ],
+      "to": [
+        "1254",
+        "-428"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "tab_v0",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "806",
+        "-172"
+      ],
+      "to": [
+        "806",
+        "-428"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "tab_v1",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "918",
+        "-172"
+      ],
+      "to": [
+        "918",
+        "-428"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "tab_v2",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "1030",
+        "-172"
+      ],
+      "to": [
+        "1030",
+        "-428"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "tab_v3",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "1142",
+        "-172"
+      ],
+      "to": [
+        "1142",
+        "-428"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "tab_v4",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "1254",
+        "-172"
+      ],
+      "to": [
+        "1254",
+        "-428"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "tab_r0c0",
+      "label": "Cell x",
+      "type": "text",
+      "text": "x",
+      "pos": [
+        862.0,
+        212.1
+      ],
+      "size": 27.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "tab_r0c1",
+      "label": "Cell sin x / x",
+      "type": "text",
+      "text": "sin x / x",
+      "pos": [
+        974.0,
+        212.1
+      ],
+      "size": 27.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "tab_r0c2",
+      "label": "Cell x",
+      "type": "text",
+      "text": "x",
+      "pos": [
+        1086.0,
+        212.1
+      ],
+      "size": 27.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "tab_r0c3",
+      "label": "Cell sin x / x",
+      "type": "text",
+      "text": "sin x / x",
+      "pos": [
+        1198.0,
+        212.1
+      ],
+      "size": 27.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "tab_r1c0",
+      "label": "Cell -0.5",
+      "type": "text",
+      "text": "-0.5",
+      "pos": [
+        862.0,
+        276.1
+      ],
+      "size": 27.0,
+      "align": "center"
+    },
+    {
+      "id": "tab_r1c1",
+      "label": "Cell 0.95885",
+      "type": "text",
+      "text": "0.95885",
+      "pos": [
+        974.0,
+        276.1
+      ],
+      "size": 27.0,
+      "align": "center"
+    },
+    {
+      "id": "tab_r1c2",
+      "label": "Cell 0.5",
+      "type": "text",
+      "text": "0.5",
+      "pos": [
+        1086.0,
+        276.1
+      ],
+      "size": 27.0,
+      "align": "center"
+    },
+    {
+      "id": "tab_r1c3",
+      "label": "Cell 0.95885",
+      "type": "text",
+      "text": "0.95885",
+      "pos": [
+        1198.0,
+        276.1
+      ],
+      "size": 27.0,
+      "align": "center"
+    },
+    {
+      "id": "tab_r2c0",
+      "label": "Cell -0.1",
+      "type": "text",
+      "text": "-0.1",
+      "pos": [
+        862.0,
+        340.1
+      ],
+      "size": 27.0,
+      "align": "center"
+    },
+    {
+      "id": "tab_r2c1",
+      "label": "Cell 0.99833",
+      "type": "text",
+      "text": "0.99833",
+      "pos": [
+        974.0,
+        340.1
+      ],
+      "size": 27.0,
+      "align": "center"
+    },
+    {
+      "id": "tab_r2c2",
+      "label": "Cell 0.1",
+      "type": "text",
+      "text": "0.1",
+      "pos": [
+        1086.0,
+        340.1
+      ],
+      "size": 27.0,
+      "align": "center"
+    },
+    {
+      "id": "tab_r2c3",
+      "label": "Cell 0.99833",
+      "type": "text",
+      "text": "0.99833",
+      "pos": [
+        1198.0,
+        340.1
+      ],
+      "size": 27.0,
+      "align": "center"
+    },
+    {
+      "id": "tab_r3c0",
+      "label": "Cell -0.01",
+      "type": "text",
+      "text": "-0.01",
+      "pos": [
+        862.0,
+        404.1
+      ],
+      "size": 27.0,
+      "align": "center"
+    },
+    {
+      "id": "tab_r3c1",
+      "label": "Cell 0.99998",
+      "type": "text",
+      "text": "0.99998",
+      "pos": [
+        974.0,
+        404.1
+      ],
+      "size": 27.0,
+      "align": "center"
+    },
+    {
+      "id": "tab_r3c2",
+      "label": "Cell 0.01",
+      "type": "text",
+      "text": "0.01",
+      "pos": [
+        1086.0,
+        404.1
+      ],
+      "size": 27.0,
+      "align": "center"
+    },
+    {
+      "id": "tab_r3c3",
+      "label": "Cell 0.99998",
+      "type": "text",
+      "text": "0.99998",
+      "pos": [
+        1198.0,
+        404.1
+      ],
+      "size": 27.0,
+      "align": "center"
+    },
+    {
+      "id": "one",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-4",
+        "1"
+      ],
+      "to": [
+        "4",
+        "1"
+      ],
+      "color": "#81c784",
+      "width": 2.0,
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "oneL",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        95.0,
+        195.0
+      ],
+      "size": 30.0,
+      "tex": "\\color{#81c784}{y=1}",
+      "display": true
+    },
+    {
+      "id": "lim",
+      "type": "group",
+      "children": [
+        "lim.l0",
+        "lim.l1"
+      ]
+    },
+    {
+      "id": "lim.l0",
+      "label": "Equation line 1",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        902.012312,
+        160.0
+      ],
+      "size": 44.0,
+      "tex": "\\color{#58c4dd}{\\lim_{x\\to 0^-}}\\frac{\\sin x}{x}=1",
+      "display": true
+    },
+    {
+      "id": "lim.l1",
+      "label": "Equation line 2",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        902.012312,
+        270.0
+      ],
+      "size": 44.0,
+      "tex": "\\color{#ffb74d}{\\lim_{x\\to 0^+}}\\frac{\\sin x}{x}=1",
+      "display": true
+    },
+    {
+      "id": "fin",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1030.0,
+        470.0
+      ],
+      "size": 56.0,
+      "tex": "\\color{#81c784}{\\lim_{x\\to 0}\\frac{\\sin x}{x}=1}",
+      "display": true
+    },
+    {
+      "id": "undef",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        585.0
+      ],
+      "size": 34.0,
+      "tex": "f(0)=\\frac{0}{0}\\ \\text{undefined, yet the limit exists}",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "B2_caption",
+      "type": "text",
+      "text": "Plot the function. It has a hole at x = 0, but we can still see where it is heading.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "Slide x toward 0 from the left (blue) and from the right (orange). Both heights close in.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "Try x = ±0.5, ±0.1, ±0.01: left and right give the same values, creeping up to 1.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B5_caption",
+      "type": "text",
+      "text": "Both one-sided limits are 1, so the two sides agree on a single value.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B6_caption",
+      "type": "text",
+      "text": "So the limit exists and equals 1 (x in radians), even though f(0) is undefined.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_card_title",
+      "action": "fade_in",
+      "target": "card_title",
+      "start": 0.0,
+      "duration": 0.8,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "wait",
+      "action": "tween",
+      "tracker": "wait_clock",
+      "from": 0,
+      "to": 0,
+      "start": 0.8,
+      "duration": 1.4,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadeout_card_title",
+      "action": "fade_out",
+      "target": "card_title",
+      "start": 2.2,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 2.4,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_l1_title",
+      "action": "fade_in",
+      "target": "l1_title",
+      "start": 2.4,
+      "duration": 0.666667,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_q",
+      "action": "create",
+      "target": "q",
+      "start": 2.733333,
+      "duration": 1.777778,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 8.066667,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_l1_title",
+      "action": "fade_out",
+      "target": "l1_title",
+      "start": 8.066667,
+      "duration": 0.666667,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadeout_q",
+      "action": "fade_out",
+      "target": "q",
+      "start": 8.066667,
+      "duration": 0.666667,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_B2_caption",
+      "action": "fade_in",
+      "target": "B2_caption",
+      "start": 8.733333,
+      "duration": 0.413333,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_q_2",
+      "action": "fade_out",
+      "target": "q",
+      "start": 8.733333,
+      "duration": 0.516667,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_ax",
+      "action": "create",
+      "target": "ax",
+      "start": 9.146667,
+      "duration": 0.93,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_g",
+      "action": "create",
+      "target": "g",
+      "start": 9.766667,
+      "duration": 1.446667,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_gL",
+      "action": "fade_in",
+      "target": "gL",
+      "start": 10.593333,
+      "duration": 0.62,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_hole",
+      "action": "fade_in",
+      "target": "hole",
+      "start": 11.213333,
+      "duration": 0.62,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_B2_caption",
+      "action": "fade_out",
+      "target": "B2_caption",
+      "start": 14.933333,
+      "duration": 0.413333,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 15.346667,
+      "duration": 0.326667,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_pL",
+      "action": "fade_in",
+      "target": "pL",
+      "start": 15.346667,
+      "duration": 0.49,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_pR",
+      "action": "fade_in",
+      "target": "pR",
+      "start": 15.346667,
+      "duration": 0.49,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_hL",
+      "action": "fade_in",
+      "target": "hL",
+      "start": 15.51,
+      "duration": 0.49,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_hR",
+      "action": "fade_in",
+      "target": "hR",
+      "start": 15.51,
+      "duration": 0.49,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_vL",
+      "action": "fade_in",
+      "target": "vL",
+      "start": 15.673333,
+      "duration": 0.49,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_vR",
+      "action": "fade_in",
+      "target": "vR",
+      "start": 15.673333,
+      "duration": 0.49,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "tween_T",
+      "action": "tween",
+      "tracker": "T",
+      "from": 3.0,
+      "to": 0.02,
+      "start": 16.0,
+      "duration": 4.9,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 21.88,
+      "duration": 0.326667,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 22.206667,
+      "duration": 0.342857,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_hL",
+      "action": "fade_out",
+      "target": "hL",
+      "start": 22.206667,
+      "duration": 0.428571,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_hR",
+      "action": "fade_out",
+      "target": "hR",
+      "start": 22.206667,
+      "duration": 0.428571,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_vL",
+      "action": "fade_out",
+      "target": "vL",
+      "start": 22.206667,
+      "duration": 0.428571,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_vR",
+      "action": "fade_out",
+      "target": "vR",
+      "start": 22.206667,
+      "duration": 0.428571,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_tab",
+      "action": "fade_in",
+      "target": "tab",
+      "start": 22.720952,
+      "duration": 0.685714,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 28.206667,
+      "duration": 0.342857,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_B5_caption",
+      "action": "fade_in",
+      "target": "B5_caption",
+      "start": 28.549524,
+      "duration": 0.351111,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_tab",
+      "action": "fade_out",
+      "target": "tab",
+      "start": 28.549524,
+      "duration": 0.438889,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_one",
+      "action": "fade_in",
+      "target": "one",
+      "start": 28.812857,
+      "duration": 0.526667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_oneL",
+      "action": "fade_in",
+      "target": "oneL",
+      "start": 28.812857,
+      "duration": 0.526667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_lim",
+      "action": "fade_in",
+      "target": "lim",
+      "start": 29.251746,
+      "duration": 0.877778,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_B5_caption",
+      "action": "fade_out",
+      "target": "B5_caption",
+      "start": 33.81619,
+      "duration": 0.351111,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_B6_caption",
+      "action": "fade_in",
+      "target": "B6_caption",
+      "start": 34.167302,
+      "duration": 0.391111,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_fin",
+      "action": "fade_in",
+      "target": "fin",
+      "start": 34.362857,
+      "duration": 0.782222,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_undef",
+      "action": "fade_in",
+      "target": "undef",
+      "start": 35.340635,
+      "duration": 0.782222,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_B6_caption",
+      "action": "fade_out",
+      "target": "B6_caption",
+      "start": 40.033968,
+      "duration": 0.391111,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    }
+  ]
+}

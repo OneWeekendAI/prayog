@@ -1,0 +1,757 @@
+{
+ "runLog": [
+  {
+   "name": "help",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), object (6), style (3), number (3), shape (21), text (9), layout (9), group (5), anim (16), timeline (8), graph (16), math (4), geometry (14), recipes (12), lesson (3), output (6). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (9)\",\"group (5)\",\"anim (16)\",\"timeline (8)\",\"graph (16)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"output (6)\"]}}"
+  },
+  {
+   "name": "toolsets_list",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, core, geometry, graph, group, layout, lesson, math, number, object, output, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"style_set\",\"style_copy\",\"palette_set\"]},{\"name\":\"number\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"var_add\",\"var_set\",\"var_list\"]},{\"name\":\"shape\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"shape_point\",\"shape_segment\",\"shape_line\",\"shape_ray\",\"shape_polyline\",\"shape_polygon\",\"shape_rect\",\"shape_square\",\"shape_regular_polygon\",\"shape_circle\",\"shape_ellipse\",\"shape_arc\",\"shape_sector\",\"shape_arrow\",\"shape_vector\",\"shape_right_angle\",\"shape_angl"
+  },
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "sin(-x)/(-x)",
+    "other": "sin(x)/x"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(x)/x",
+    "vars": {
+     "x": 0.5
+    }
+   },
+   "r": "0.958851077208406"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(x)/x",
+    "vars": {
+     "x": -0.5
+    }
+   },
+   "r": "0.958851077208406"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(x)/x",
+    "vars": {
+     "x": 0.1
+    }
+   },
+   "r": "0.9983341664682815"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(x)/x",
+    "vars": {
+     "x": -0.1
+    }
+   },
+   "r": "0.9983341664682815"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(x)/x",
+    "vars": {
+     "x": 0.01
+    }
+   },
+   "r": "0.9999833334166665"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(x)/x",
+    "vars": {
+     "x": -0.01
+    }
+   },
+   "r": "0.9999833334166665"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "derivative",
+    "expr": "sin(x)"
+   },
+   "r": "cos(x)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "cos(x)",
+    "other": "cos(x)"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "cos(x)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "1"
+  },
+  "CAS ok; table {\"0.5\":[0.958851077208406,0.958851077208406],\"0.1\":[0.9983341664682815,0.9983341664682815],\"0.01\":[0.9999833334166665,0.9999833334166665]}",
+  {
+   "name": "lesson_storyboard",
+   "args": {
+    "title": "Limits: approaching from both sides",
+    "recap": false,
+    "beats": [
+     {
+      "title": "The question",
+      "caption": "What does sin x / x approach as x nears 0? At x = 0 it reads 0/0: undefined.",
+      "steps": [
+       {
+        "tool": "text_math",
+        "args": {
+         "id": "q",
+         "tex": "\\lim_{x\\to 0}\\ \\frac{\\sin x}{x}",
+         "at": [
+          640,
+          330
+         ],
+         "size": 90
+        }
+       },
+       {
+        "tool": "anim_write",
+        "args": {
+         "target": "q",
+         "duration": 1.6
+        },
+        "at": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "r": "{\"created\":[\"card_title\",\"fadein_card_title\",\"wait\",\"wait_clock\",\"fadeout_card_title\",\"l1_title\",\"beat1_caption\",\"fadein_beat1_caption\",\"fadein_l1_title\",\"q\",\"draw_q\",\"fadeout_beat1_caption\",\"fadeout_l1_title\",\"fadeout_q\"],\"changed\":[],\"summary\":\"lesson \\\"Limits: approaching from both sides\\\": 1 beat(s) plus title card, 9.1s, 4 objects\",\"warnings\":[],\"data\":{\"title\":\"Limits: approaching from both sides\",\"duration\":9.1,\"objects\":4,\"beats\":[{\"beat\":1,\"caption\":\"What does sin x / x approach as x nears 0? At x = 0 it reads 0/0: undefined.\",\"title\":\"The question\",\"kind\":\"steps\",\"start\":2.4,\"end\":7.9}],\"scene\":{\"title\":\"Limits: approaching from both sides\",\"duration\":9.1,\"viewport\":{\"w\":1280,\"h\":720},\"captions\":[{\"start\":2.4,\"text\":\"What does sin x / x approach as x nears 0? At x = 0 it reads 0/0: undefined.\"}]}}}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "T",
+    "value": 3
+   },
+   "r": "{\"created\":[\"T\"],\"changed\":[],\"summary\":\"added variable T = 3\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "ax",
+    "x_range": [
+     -4,
+     4,
+     1
+    ],
+    "y_range": [
+     -0.5,
+     1.5,
+     0.5
+    ],
+    "rect": [
+     50,
+     110,
+     740,
+     420
+    ]
+   },
+   "r": "{\"created\":[\"ax\"],\"changed\":[],\"summary\":\"visible axes `ax`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "g",
+    "on": "ax",
+    "expr": "sin(x)/x",
+    "style": {
+     "color": "#ffd166",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"g\"],\"changed\":[],\"summary\":\"graph y = sin(x)/x `g`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "gL",
+    "tex": "\\color{#ffd166}{y=\\frac{\\sin x}{x}}",
+    "at": [
+     640,
+     135
+    ],
+    "size": 38
+   },
+   "r": "{\"created\":[\"gL\"],\"changed\":[],\"summary\":\"math `gL`: \\\\color{#ffd166}{y=\\\\frac{\\\\sin x}{x}}\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "hole",
+    "at": [
+     0,
+     1
+    ],
+    "space": "ax",
+    "radius": 8,
+    "style": {
+     "color": "#ffd166",
+     "width": 3,
+     "fill_opacity": 0
+    }
+   },
+   "r": "{\"created\":[\"hole\"],\"changed\":[],\"summary\":\"point `hole` at (0, 1)\",\"warnings\":[\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "graph_point_on",
+   "args": {
+    "id": "pL",
+    "graph": "g",
+    "x": "-T",
+    "radius": 9,
+    "style": {
+     "color": "#58c4dd",
+     "fill": "#58c4dd",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"pL\"],\"changed\":[],\"summary\":\"point on `g` `pL`\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "graph_point_on",
+   "args": {
+    "id": "pR",
+    "graph": "g",
+    "x": "T",
+    "radius": 9,
+    "style": {
+     "color": "#ffb74d",
+     "fill": "#ffb74d",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"pR\"],\"changed\":[],\"summary\":\"point on `g` `pR`\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "text_add",
+   "args": {
+    "id": "hL",
+    "text": "from the left",
+    "at": [
+     1030,
+     190
+    ],
+    "size": 30,
+    "style": {
+     "color": "#58c4dd"
+    }
+   },
+   "r": "{\"created\":[\"hL\"],\"changed\":[],\"summary\":\"text `hL`: \\\"from the left\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "vL",
+    "template": "x = {-T:.3f}   f = {sin(-T)/(-T):.5f}",
+    "at": [
+     1030,
+     235
+    ],
+    "size": 28,
+    "style": {
+     "color": "#58c4dd"
+    }
+   },
+   "r": "{\"created\":[\"vL\"],\"changed\":[],\"summary\":\"live text `vL`: \\\"x = {-T:.3f}   f = {sin(-T)/(-\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_add",
+   "args": {
+    "id": "hR",
+    "text": "from the right",
+    "at": [
+     1030,
+     330
+    ],
+    "size": 30,
+    "style": {
+     "color": "#ffb74d"
+    }
+   },
+   "r": "{\"created\":[\"hR\"],\"changed\":[],\"summary\":\"text `hR`: \\\"from the right\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "vR",
+    "template": "x = {T:.3f}   f = {sin(T)/T:.5f}",
+    "at": [
+     1030,
+     375
+    ],
+    "size": 28,
+    "style": {
+     "color": "#ffb74d"
+    }
+   },
+   "r": "{\"created\":[\"vR\"],\"changed\":[],\"summary\":\"live text `vR`: \\\"x = {T:.3f}   f = {sin(T)/T:.5\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_table",
+   "args": {
+    "id": "tab",
+    "rows": [
+     [
+      "x",
+      "sin x / x",
+      "x",
+      "sin x / x"
+     ],
+     [
+      "-0.5",
+      "0.95885",
+      "0.5",
+      "0.95885"
+     ],
+     [
+      "-0.1",
+      "0.99833",
+      "0.1",
+      "0.99833"
+     ],
+     [
+      "-0.01",
+      "0.99998",
+      "0.01",
+      "0.99998"
+     ]
+    ],
+    "at": [
+     1030,
+     300
+    ],
+    "col_width": 112,
+    "row_height": 64,
+    "size": 27
+   },
+   "r": "{\"created\":[\"tab\",\"tab_h0\",\"tab_h1\",\"tab_h2\",\"tab_h3\",\"tab_h4\",\"tab_v0\",\"tab_v1\",\"tab_v2\",\"tab_v3\",\"tab_v4\",\"tab_r0c0\",\"tab_r0c1\",\"tab_r0c2\",\"tab_r0c3\",\"tab_r1c0\",\"tab_r1c1\",\"tab_r1c2\",\"tab_r1c3\",\"tab_r2c0\",\"tab_r2c1\",\"tab_r2c2\",\"tab_r2c3\",\"tab_r3c0\",\"tab_r3c1\",\"tab_r3c2\",\"tab_r3c3\"],\"changed\":[],\"summary\":\"4 x 4 table `tab`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_hline",
+   "args": {
+    "id": "one",
+    "on": "ax",
+    "y": 1,
+    "style": {
+     "color": "#81c784",
+     "width": 2,
+     "dash": [
+      8,
+      6
+     ]
+    }
+   },
+   "r": "{\"created\":[\"one\"],\"changed\":[],\"summary\":\"horizontal line y = 1\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "oneL",
+    "tex": "\\color{#81c784}{y=1}",
+    "at": [
+     95,
+     195
+    ],
+    "size": 30
+   },
+   "r": "{\"created\":[\"oneL\"],\"changed\":[],\"summary\":\"math `oneL`: \\\\color{#81c784}{y=1}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_equation",
+   "args": {
+    "id": "lim",
+    "tex": true,
+    "at": [
+     1030,
+     215
+    ],
+    "size": 44,
+    "line_height": 110,
+    "lines": [
+     "\\color{#58c4dd}{\\lim_{x\\to 0^-}}\\frac{\\sin x}{x}=1",
+     "\\color{#ffb74d}{\\lim_{x\\to 0^+}}\\frac{\\sin x}{x}=1"
+    ]
+   },
+   "r": "{\"created\":[\"lim\",\"lim.l0\",\"lim.l1\"],\"changed\":[],\"summary\":\"equation `lim` with 2 lines (lim.l0..lim.l1)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "fin",
+    "tex": "\\color{#81c784}{\\lim_{x\\to 0}\\frac{\\sin x}{x}=1}",
+    "at": [
+     1030,
+     470
+    ],
+    "size": 56
+   },
+   "r": "{\"created\":[\"fin\"],\"changed\":[],\"summary\":\"math `fin`: \\\\color{#81c784}{\\\\lim_{x\\\\to 0}\\\\frac{\\\\sin \",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "undef",
+    "tex": "f(0)=\\frac{0}{0}\\ \\text{undefined, yet the limit exists}",
+    "at": [
+     640,
+     585
+    ],
+    "size": 34,
+    "color": "#c9ced6"
+   },
+   "r": "{\"created\":[\"undef\"],\"changed\":[],\"summary\":\"math `undef`: f(0)=\\\\frac{0}{0}\\\\ \\\\text{undefined, yet t\",\"warnings\":[]}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B2",
+    "caption": "Plot the function. It has a hole at x = 0, but we can still see where it is heading.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "q",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ax",
+       "duration": 0.9
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "g",
+       "duration": 1.4
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "gL",
+       "duration": 0.6
+      },
+      "at": 1.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "hole",
+       "duration": 0.6
+      },
+      "at": 2.4
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B2_caption\",\"fadein_B2_caption\",\"fadeout_q_2\",\"draw_ax\",\"draw_g\",\"fadein_gL\",\"fadein_hole\",\"fadeout_B2_caption\"],\"changed\":[\"q\",\"ax\",\"g\",\"gL\",\"hole\"],\"summary\":\"beat `B2` from 8.1s to 14.1s: \\\"Plot the function. It has a hole at x = 0, but we can still see where it is heading.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B2\",\"start\":8.1,\"end\":14.5,\"beat_end\":14.1}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B3",
+    "caption": "Slide x toward 0 from the left (blue) and from the right (orange). Both heights close in.",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "pL",
+       "duration": 0.6
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "pR",
+       "duration": 0.6
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "hL",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "hR",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "vL",
+       "duration": 0.6
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "vR",
+       "duration": 0.6
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "T",
+       "to": 0.02,
+       "duration": 6,
+       "ease": "smooth"
+      },
+      "at": 0.8
+     }
+    ],
+    "min_duration": 8
+   },
+   "r": "{\"created\":[\"B3_caption\",\"fadein_B3_caption\",\"fadein_pL\",\"fadein_pR\",\"fadein_hL\",\"fadein_hR\",\"fadein_vL\",\"fadein_vR\",\"tween_T\",\"fadeout_B3_caption\"],\"changed\":[\"pL\",\"pR\",\"hL\",\"hR\",\"vL\",\"vR\",\"T\"],\"summary\":\"beat `B3` from 14.5s to 22.5s: \\\"Slide x toward 0 from the left (blue) and from the right (orange). Both heights close in.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B3\",\"start\":14.5,\"end\":22.9,\"beat_end\":22.5}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B4",
+    "caption": "Try x = ±0.5, ±0.1, ±0.01: left and right give the same values, creeping up to 1.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "hL",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "hR",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "vL",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "vR",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "tab",
+       "duration": 0.8
+      },
+      "at": 0.6
+     }
+    ],
+    "min_duration": 7
+   },
+   "r": "{\"created\":[\"B4_caption\",\"fadein_B4_caption\",\"fadeout_hL\",\"fadeout_hR\",\"fadeout_vL\",\"fadeout_vR\",\"fadein_tab\",\"fadeout_B4_caption\"],\"changed\":[\"hL\",\"hR\",\"vL\",\"vR\",\"tab\"],\"summary\":\"beat `B4` from 22.9s to 29.9s: \\\"Try x = ±0.5, ±0.1, ±0.01: left and right give the same values, creeping up to 1.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B4\",\"start\":22.9,\"end\":30.3,\"beat_end\":29.9}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B5",
+    "caption": "Both one-sided limits are 1, so the two sides agree on a single value.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "tab",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "one",
+       "duration": 0.6
+      },
+      "at": 0.3
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "oneL",
+       "duration": 0.6
+      },
+      "at": 0.3
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lim",
+       "duration": 1
+      },
+      "at": 0.8
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B5_caption\",\"fadein_B5_caption\",\"fadeout_tab\",\"fadein_one\",\"fadein_oneL\",\"fadein_lim\",\"fadeout_B5_caption\"],\"changed\":[\"tab\",\"one\",\"oneL\",\"lim\"],\"summary\":\"beat `B5` from 30.3s to 36.3s: \\\"Both one-sided limits are 1, so the two sides agree on a single value.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B5\",\"start\":30.3,\"end\":36.7,\"beat_end\":36.3}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B6",
+    "caption": "So the limit exists and equals 1 (x in radians), even though f(0) is undefined.",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "fin",
+       "duration": 0.8
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "undef",
+       "duration": 0.8
+      },
+      "at": 1.2
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B6_caption\",\"fadein_B6_caption\",\"fadein_fin\",\"fadein_undef\",\"fadeout_B6_caption\"],\"changed\":[\"fin\",\"undef\"],\"summary\":\"beat `B6` from 36.7s to 42.7s: \\\"So the limit exists and equals 1 (x in radians), even though f(0) is undefined.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B6\",\"start\":36.7,\"end\":43.1,\"beat_end\":42.7}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 0 issue(s); lint is clean {\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 6 beat(s) to 15.0 chars/s: 39 action(s) moved, 44.1s to 41.4s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"What does sin x / x approach as x nears 0? At x =…\",\"shown_before\":5.1,\"shown_after\":5.667,\"factor\":1.111},{\"caption\":\"Plot the function. It has a hole at x = 0, but we…\",\"shown_before\":6,\"shown_after\":6.2,\"factor\":1.033},{\"caption\":\"Slide x toward 0 from the left (blue) and from th…\",\"shown_before\":8,\"shown_after\":6.533,\"factor\":0.817},{\"caption\":\"Try x = ±0.5, ±0.1, ±0.01: left and right give th…\",\"shown_before\":7,\"shown_after\":6,\"factor\":0.857},{\"caption\":\"Both one-sided limits are 1, so the two sides agr…\",\"shown_before\":6,\"shown_after\":5.267,\"factor\":0.878},{\"caption\":\"So the limit exists and equals 1 (x in radians),…\",\"shown_before\":6,\"shown_after\":5.867,\"factor\":0.978}],\"actions_moved\":39,\"duration_before\":44.1,\"duration_after\":41.4}}"
+  },
+  "retime: retimed 6 beat(s) to 15.0 chars/s: 39 action(s) moved, 44.1s to 41.4s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Limits: approaching from both sides\\\", 41.4s, 54 objects, 42 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Limits: approaching from both sides\",\"duration\":41.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"wait_clock\":0,\"T\":3},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"card_title\",\"kind\":\"text\",\"name\":\"Limits: approaching from bo…\"},{\"id\":\"l1_title\",\"kind\":\"text\",\"name\":\"The question\"},{\"id\":\"beat1_caption\",\"kind\":\"text\",\"name\":\"What does sin x / x approac…\"},{\"id\":\"q\",\"kind\":\"math\",\"name\":\"Math: \\\\lim_{x\\\\to 0}\\\\ \\\\frac{\\\\sin x…\"},{\"id\":\"ax\",\"kind\":\"axes\",\"name\":\"Axes 2\"},{\"id\":\"g\",\"kind\":\"graph\",\"name\":\"Graph of sin(x)/x\"},{\"id\":\"gL\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#ffd166}{y=\\\\frac{\\\\si…\"},{\"id\":\"hole\",\"kind\":\"point\",\"name\":\"Point on Axes 2\"},{\"id\":\"pL\",\"kind\":\"point\",\"name\":\"Point on Graph of sin(x)/x\"},{\"id\":\"pR\",\"kind\":\"point\",\"name\":\"Point on Graph of sin(x)/x\"},{\"id\":\"hL\",\"kind\":\"text\",\"name\":\"from the left\"},{\"id\":\"vL\",\"kind\":\"text\",\"name\":\"x = {-T:.3f}   f = {sin(-T)…\"},{\"id\":\"hR\",\"kind\":\"text\",\"name\":\"from the right\"},{\"id\":\"vR\",\"kind\":\"text\",\"name\":\"x = {T:.3f}   f = {sin(T)/T…\"},{\"id\":\"tab\",\""
+  },
+  "duration: 41.4s",
+  {
+   "name": "scene_save",
+   "args": {
+    "name": "eval_h01"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `eval_h01` (/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aecc049052d3e12bd/web/src/scenes/eval_h01.json)\",\"warnings\":[]}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/eval/h01.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aecc049052d3e12bd/exports/eval/h01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1242,\"encoded_frames\":1242,\"duration\":41.4,\"scene_duration\":41.4,\"size_bytes\":2967084,\"elapsed_s\":11.49}"
+  },
+  "video: /Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aecc049052d3e12bd/exports/eval/h01.mp4 1280x720 1242 frames, 41.4s",
+  "done"
+ ]
+}
