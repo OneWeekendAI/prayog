@@ -37,6 +37,9 @@ pub struct Scene {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Object {
     pub id: String,
+    /// Friendly name shown in the UI; derived from the content when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
     #[serde(default)]
     pub color: Option<String>,
     #[serde(default)]

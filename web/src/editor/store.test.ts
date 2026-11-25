@@ -59,3 +59,36 @@ describe("editor store undo/redo", () => {
     expect(s.json()).toBe(before);
   });
 });
+
+describe("undo restores the exact previous scene", () => {
+  it("is string-identical after edits to a scene field, an object field and an action field", () => {
+    const edits: [string, (s: ReturnType<typeof mk>) => void][] = [
+      ["scene field", (s) => s.setField({ type: "scene" }, "title", "Renamed")],
+      ["object field (adds then removes a key)", (s) => s.setField({ type: "object", id: "sin" }, "label", "Mine")],
+      ["object field (clears a middle key)", (s) => s.setField({ type: "object", id: "sin" }, "label", undefined)],
+      ["scene field (clears an early key)", (s) => s.setField({ type: "scene" }, "title", undefined)],
+      ["action field", (s) => s.setField({ type: "action", index: 3 }, "duration", 3)],
+      ["canvas size", (s) => s.setField({ type: "scene" }, "viewport", { w: 720, h: 1280 })],
+    ];
+    for (const [name, edit] of edits) {
+      const s = mk();
+      const before = JSON.stringify(s.state.scene);
+      edit(s);
+      expect(JSON.stringify(s.state.scene), name).not.toBe(before);
+      s.undo();
+      expect(JSON.stringify(s.state.scene), name).toBe(before);
+      expect(s.json(), name).toBe(JSON.stringify(JSON.parse(before), null, 2));
+      s.redo();
+      s.undo();
+      expect(JSON.stringify(s.state.scene), `${name} (redo/undo)`).toBe(before);
+    }
+  });
+
+  it("keeps key order stable when editing", () => {
+    const s = mk();
+    const keys = () => Object.keys(s.state.scene.objects[3]).join(",");
+    const before = keys();
+    s.setField({ type: "object", id: "sin" }, "expr", "cos(x)");
+    expect(keys()).toBe(before);
+  });
+});

@@ -5,6 +5,27 @@ import { looksLikeScene, normalizeScene, targetOf, type FieldDesc, type Scene, t
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 const REF_KEYS = ["on", "of", "graph", "target"];
 
+/** Reorder the keys of `raw` (recursively) to match `want`, so the store serialises exactly like the snapshot. */
+function matchKeyOrder(raw: unknown, want: unknown) {
+  if (!raw || !want || typeof raw !== "object" || typeof want !== "object") return;
+  const r = raw as Record<string, unknown>;
+  const w = want as Record<string, unknown>;
+  if (Array.isArray(raw)) {
+    if (Array.isArray(want)) raw.forEach((x, i) => matchKeyOrder(x, want[i]));
+    return;
+  }
+  const wk = Object.keys(w);
+  const rk = Object.keys(r);
+  if (wk.length === rk.length && wk.every((k, i) => k === rk[i])) {
+    for (const k of wk) matchKeyOrder(r[k], w[k]);
+    return;
+  }
+  const vals = wk.map((k) => r[k]);
+  for (const k of rk) delete r[k];
+  wk.forEach((k, i) => (r[k] = vals[i]));
+  for (const k of wk) matchKeyOrder(r[k], w[k]);
+}
+
 export type FieldTarget =
   | { type: "scene" }
   | { type: "object"; id: string }
@@ -25,6 +46,11 @@ export function createEditorStore(initial: Scene) {
   let lastAt = 0;
 
   const snapshot = (): Scene => clone(unwrap(state.scene) as Scene);
+  /** Make `target` the scene (fine-grained merge so inputs keep focus), then restore its exact key order. */
+  const apply = (target: Scene) => {
+    setState("scene", reconcile(target, { key: "id", merge: true }));
+    matchKeyOrder(unwrap(state.scene), target);
+  };
 
   /** Run an edit on a draft copy of the scene. `coalesce` merges rapid edits (typing, dragging) into one undo step. */
   function exec(fn: (draft: Scene) => void, coalesce?: string) {
@@ -41,7 +67,7 @@ export function createEditorStore(initial: Scene) {
     lastAt = now;
     redoStack = [];
     batch(() => {
-      setState("scene", reconcile(draft, { key: "id", merge: true }));
+      apply(draft);
       sync();
     });
   }
@@ -52,14 +78,14 @@ export function createEditorStore(initial: Scene) {
     if (!prev) return;
     redoStack.push(snapshot());
     lastKey = "";
-    batch(() => { setState("scene", reconcile(prev, { key: "id", merge: true })); fixSelection(); sync(); });
+    batch(() => { apply(prev); fixSelection(); sync(); });
   }
   function redo() {
     const next = redoStack.pop();
     if (!next) return;
     undoStack.push(snapshot());
     lastKey = "";
-    batch(() => { setState("scene", reconcile(next, { key: "id", merge: true })); fixSelection(); sync(); });
+    batch(() => { apply(next); fixSelection(); sync(); });
   }
   function fixSelection() {
     const s = state.selection;

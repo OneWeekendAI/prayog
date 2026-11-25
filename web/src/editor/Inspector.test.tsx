@@ -16,10 +16,10 @@ const sample = (f: FieldDesc): unknown => {
   }
 };
 
-function mount(scene: Record<string, unknown>) {
+function mount(scene: Record<string, unknown>, advanced = true) {
   const store = createEditorStore(normalizeScene(scene) as Scene);
   const empty = { objects: {}, actions: {}, scene: {}, general: [] as string[] };
-  const r = render(() => <Inspector store={store} schema={schema} errors={empty} validateExpr={validate_expr} />);
+  const r = render(() => <Inspector store={store} schema={schema} errors={empty} validateExpr={validate_expr} advanced={advanced} />);
   return { store, container: r.container };
 }
 const base = { version: "0.1", duration: 5 };
@@ -29,6 +29,16 @@ describe("Inspector generated from the real schema JSON", () => {
   it("schema covers every object and action kind", () => {
     expect(Object.keys(schema.objects).sort()).toEqual(["axes", "derivative_graph", "graph", "point", "tangent", "text", "trace"]);
     expect(Object.keys(schema.actions).sort()).toEqual(["create", "fade_in", "fade_out", "tween"]);
+  });
+
+  it("hides the raw id unless Advanced is on, and offers a Name (label) field", () => {
+    const obj = { id: "o1", type: "text", text: "hi", pos: [0, 0], size: 20 };
+    const plain = fieldKeys(mount({ ...base, objects: [obj] }, false).container);
+    expect(plain.has("id")).toBe(false);
+    const { store, container } = mount({ ...base, objects: [obj] }, false);
+    store.select({ type: "object", id: "o1" });
+    expect(fieldKeys(container).has("label")).toBe(true);
+    expect(fieldKeys(container).has("id")).toBe(false);
   });
 
   for (const [kind, desc] of Object.entries(schema.objects)) {

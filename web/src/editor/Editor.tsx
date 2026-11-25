@@ -57,7 +57,13 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
     const items: Item[] = JSON.parse(engine.frame_json(time()));
     const hidden = store.state.hidden;
     const r = stage.getBoundingClientRect();
-    draw(canvas, hidden.length ? items.filter((i) => !i.id || !hidden.includes(i.id)) : items, meta, r.width, r.height, window.devicePixelRatio || 1);
+    // The canvas element itself takes the scene's aspect ratio and is centred (letterboxed) in the stage.
+    const fit = Math.min(r.width / meta.viewport.w, r.height / meta.viewport.h);
+    const cw = Math.max(1, Math.floor(meta.viewport.w * fit));
+    const ch = Math.max(1, Math.floor(meta.viewport.h * fit));
+    canvas.style.width = `${cw}px`;
+    canvas.style.height = `${ch}px`;
+    draw(canvas, hidden.length ? items.filter((i) => !i.id || !hidden.includes(i.id)) : items, meta, cw, ch, window.devicePixelRatio || 1);
   };
   createEffect(() => {
     time();
@@ -219,7 +225,7 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
         </Show>
         <div class="right-body">
           <Show when={!advanced() || rightTab() === "props"}>
-            <Inspector store={store} schema={props.schema} errors={errors()} validateExpr={validate_expr} />
+            <Inspector store={store} schema={props.schema} errors={errors()} validateExpr={validate_expr} advanced={advanced()} />
           </Show>
         </div>
         <Show when={advanced()}>

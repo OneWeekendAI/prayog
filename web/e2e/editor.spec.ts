@@ -75,6 +75,39 @@ test("clicking the canvas selects the object under the cursor", async ({ page })
   await expect(page.locator('[data-object="title"]')).toHaveClass(/selected/);
 });
 
+test("the outline and timeline show friendly names, never raw ids", async ({ page }) => {
+  await open(page);
+  const outline = (await page.locator(".outline-list").innerText()).toLowerCase();
+  const lanes = (await page.locator(".tl-lanes").innerText()).toLowerCase();
+  for (const id of ["dsin", "lab1", "lab2", "pt2", "ax1", "ax2"]) {
+    expect(outline, `outline mentions ${id}`).not.toMatch(new RegExp(`(^|\\s)${id}(\\s|$)`));
+    expect(lanes, `timeline mentions ${id}`).not.toMatch(new RegExp(`(^|\\s)${id}(\\s|$)`));
+  }
+  await expect(page.locator('[data-object="dsin"] .outline-name')).toHaveText("Slope curve (cos)");
+  // The raw id only appears in Advanced.
+  await page.locator('[data-object="dsin"] .outline-row').click();
+  await expect(page.locator('[data-field="id"]')).toHaveCount(0);
+  await page.getByRole("switch", { name: "Advanced" }).click();
+  await expect(page.locator('[data-field="id"]')).toHaveCount(1);
+});
+
+test("choosing the vertical 9:16 preset makes the canvas taller than wide", async ({ page }) => {
+  await open(page);
+  await seek(page, 6);
+  const size = async () => (await page.getByTestId("canvas").boundingBox())!;
+  const wide = await size();
+  expect(wide.width).toBeGreaterThan(wide.height);
+  await page.locator('[data-object="title"] .outline-row').click();
+  await page.locator(".outline-row.scene-row").click();
+  await page.getByLabel("Canvas size").selectOption({ label: "Vertical 9:16 (720 x 1280)" });
+  await expect.poll(async () => { const b = await size(); return b.height > b.width; }).toBe(true);
+  const b = await size();
+  expect(b.width / b.height).toBeCloseTo(9 / 16, 1);
+  // the drawn pixels are portrait too
+  const dims = await page.evaluate(() => { const c = document.querySelector("canvas")!; return [c.width, c.height]; });
+  expect(dims[1]).toBeGreaterThan(dims[0]);
+});
+
 test("dragging a timeline bar changes the action start in the Advanced JSON", async ({ page }) => {
   await open(page);
   await page.getByRole("switch", { name: "Advanced" }).click();

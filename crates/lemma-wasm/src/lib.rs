@@ -60,3 +60,12 @@ pub fn ui_schema_json() -> String {
 pub fn validate_expr(s: &str) -> String {
     lemma_core::ui_schema::validate_expr(s)
 }
+
+/// JSON object `{id: display name}` for every object; `{}` when the scene does not parse.
+#[wasm_bindgen]
+pub fn object_names_json(json: &str) -> String {
+    match Scene::from_json(json) {
+        Ok(s) => serde_json::to_string(&lemma_core::names::display_names(&s)).unwrap_or_else(|_| "{}".into()),
+        Err(_) => "{}".into(),
+    }
+}

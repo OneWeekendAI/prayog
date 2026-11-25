@@ -8,3 +8,4 @@ pub mod ui_schema;
 pub use display::{DisplayList, Item};
 pub use ir::Scene;
 pub use motion::{frame, frame_compiled, Compiled};
+pub mod names;

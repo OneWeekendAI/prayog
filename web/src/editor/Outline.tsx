@@ -2,6 +2,7 @@ import { For } from "solid-js";
 import { IconButton, Menu, type IconName } from "../ui";
 import type { Schema } from "./schema";
 import type { EditorStore } from "./store";
+import { displayNames } from "./names";
 import type { FieldErrors } from "./errors";
 
 const KIND_ICON: Record<string, IconName> = {
@@ -11,6 +12,8 @@ export const kindIcon = (k: string): IconName => KIND_ICON[k] ?? "point";
 
 export function Outline(props: { store: EditorStore; schema: Schema; errors: FieldErrors; time: () => number }) {
   const s = props.store;
+  const names = () => displayNames(s.state.scene);
+  const nm = (id: string) => names()[id] ?? id;
   return (
     <nav class="outline" aria-label="Outline">
       <div class="panel-head">
@@ -37,11 +40,11 @@ export function Outline(props: { store: EditorStore; schema: Schema; errors: Fie
               <li class={`outline-item ${selected() ? "selected" : ""} ${props.errors.objects[o.id] ? "has-error" : ""}`} data-object={o.id}>
                 <button type="button" class="outline-row" aria-current={selected()} onClick={() => s.select({ type: "object", id: o.id })}>
                   <KindGlyph kind={o.type} />
-                  <span class="outline-name">{o.id}</span>
+                  <span class="outline-name">{nm(o.id)}</span>
                 </button>
-                <IconButton icon={hidden() ? "eyeOff" : "eye"} label={`${hidden() ? "Show" : "Hide"} ${o.id}`} size="sm" pressed={hidden()} onClick={() => s.toggleHidden(o.id)} />
-                <IconButton icon="copy" label={`Duplicate ${o.id}`} size="sm" onClick={() => s.duplicateObject(o.id)} />
-                <IconButton icon="trash" label={`Delete ${o.id}`} size="sm" onClick={() => s.deleteObject(o.id)} />
+                <IconButton icon={hidden() ? "eyeOff" : "eye"} label={`${hidden() ? "Show" : "Hide"} ${nm(o.id)}`} size="sm" pressed={hidden()} onClick={() => s.toggleHidden(o.id)} />
+                <IconButton icon="copy" label={`Duplicate ${nm(o.id)}`} size="sm" onClick={() => s.duplicateObject(o.id)} />
+                <IconButton icon="trash" label={`Delete ${nm(o.id)}`} size="sm" onClick={() => s.deleteObject(o.id)} />
               </li>
             );
           }}

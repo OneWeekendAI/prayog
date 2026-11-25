@@ -4,6 +4,7 @@ import {
 } from "../ui";
 import type { FieldDesc, Scene, Schema } from "./schema";
 import type { EditorStore, FieldTarget } from "./store";
+import { displayNames } from "./names";
 import type { FieldErrors } from "./errors";
 
 type Rec = Record<string, unknown>;
@@ -13,6 +14,8 @@ export interface InspectorProps {
   schema: Schema;
   errors: FieldErrors;
   validateExpr: (s: string) => string;
+  /** Show the raw id and other advanced fields. */
+  advanced?: boolean;
 }
 
 const empty = {};
@@ -35,7 +38,7 @@ export function FieldControl(props: {
   const objectOptions = createMemo(() => {
     const kinds = d().ref_kinds ?? [];
     const list = props.scene.objects.filter((o) => o.id !== props.selfId && (kinds.length === 0 || kinds.includes(o.type)));
-    return [...(optional() || !props.value ? [{ value: "", label: optional() ? "None" : "Choose..." }] : []), ...list.map((o) => ({ value: o.id, label: o.id }))];
+    return [...(optional() || !props.value ? [{ value: "", label: optional() ? "None" : "Choose..." }] : []), ...list.map((o) => ({ value: o.id, label: displayNames(props.scene)[o.id] ?? o.id }))];
   });
   const trackerOptions = createMemo(() => [
     ...(props.value ? [] : [{ value: "", label: "Choose..." }]),
@@ -93,6 +96,24 @@ export function FieldControl(props: {
           <Show when={d().hint && !props.error}><span class="ui-hint">{d().hint}</span></Show>
         </div>
       </Match>
+      <Match when={d().kind === "size"}>
+        {(() => {
+          const vp = () => (props.value as { w: number; h: number } | undefined) ?? (d().default as { w: number; h: number });
+          const presetOf = () => (d().options ?? []).find((o) => o.value === `${vp().w}x${vp().h}`)?.value ?? "custom";
+          const set = (w: number, h: number) => props.onChange({ w, h });
+          return (
+            <div class="ui-field" data-field={d().key}>
+              <Select label={d().label} name={d().key} value={presetOf()} hint={d().hint}
+                options={[...(d().options ?? []), { value: "custom", label: "Custom" }]}
+                onChange={(v) => { const m = /^(\d+)x(\d+)$/.exec(v); if (m) set(+m[1], +m[2]); }} />
+              <div class="ui-row">
+                <NumberField label="Width" value={vp().w} min={d().min} max={d().max} step={d().step} onChange={(n) => set(n ?? vp().w, vp().h)} />
+                <NumberField label="Height" value={vp().h} min={d().min} max={d().max} step={d().step} onChange={(n) => set(vp().w, n ?? vp().h)} />
+              </div>
+            </div>
+          );
+        })()}
+      </Match>
       <Match when={d().kind === "point2"}>
         <div class="ui-field" data-field={d().key}>
           <span class="ui-label">{d().label}</span>
@@ -141,7 +162,7 @@ export function FieldControl(props: {
 
 function Form(props: InspectorProps & { fields: FieldDesc[]; target: FieldTarget; data: Rec; errs: Record<string, string> }) {
   return (
-    <For each={props.fields}>
+    <For each={props.fields.filter((f) => props.advanced || !f.advanced)}>
       {(f) => (
         <FieldControl
           desc={f}
@@ -153,7 +174,7 @@ function Form(props: InspectorProps & { fields: FieldDesc[]; target: FieldTarget
           onChange={(v) =>
             f.key === "id" && props.target.type === "object"
               ? props.store.renameObject(props.target.id, String(v))
-              : props.store.setField(props.target, f.key, v)
+              : props.store.setField(props.target, f.key, f.key === "label" && v === "" ? undefined : v)
           }
         />
       )}

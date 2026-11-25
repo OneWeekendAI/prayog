@@ -5,6 +5,7 @@ import { Icon } from "../ui";
 import type { Schema, SceneAction } from "./schema";
 import { targetOf } from "./schema";
 import type { EditorStore } from "./store";
+import { displayNames } from "./names";
 
 const SNAP = 0.05;
 const snap = (v: number) => Math.round(v / SNAP) * SNAP;
@@ -19,7 +20,7 @@ export function Timeline(props: { store: EditorStore; schema: Schema; time: () =
   const scene = () => s.state.scene;
   const scale = createMemo(() => Math.max(0.5, scene().duration, ...scene().timeline.map((a) => a.start + a.duration)));
   const lanes = createMemo<Lane[]>(() => [
-    ...scene().objects.map((o) => ({ id: o.id, label: o.id, icon: kindIcon(o.type) })),
+    ...scene().objects.map((o) => ({ id: o.id, label: displayNames(scene())[o.id] ?? o.id, icon: kindIcon(o.type) })),
     ...Object.keys(scene().trackers).map((t) => ({ id: t, label: t, icon: "graph" as const, tracker: true })),
   ]);
   const barsOf = (lane: Lane) =>
@@ -75,7 +76,7 @@ export function Timeline(props: { store: EditorStore; schema: Schema; time: () =
             size="sm"
             label="Add action"
             disabled={!selectedObjectId()}
-            title={selectedObjectId() ? `Add an action to ${selectedObjectId()}` : "Select an object first"}
+            title={selectedObjectId() ? `Add an action to ${displayNames(scene())[selectedObjectId()!] ?? selectedObjectId()}` : "Select an object first"}
             onClick={() => s.addAction(props.schema, selectedObjectId()!, props.time())}
           />
           <span>Timeline</span>

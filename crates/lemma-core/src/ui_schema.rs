@@ -13,7 +13,7 @@ pub struct Opt {
 pub struct Field {
     pub key: &'static str,
     pub label: &'static str,
-    /// number | range | rect | expr | color | text | enum | object_ref | tracker_ref | bool | point2
+    /// number | range | rect | size | expr | color | text | enum | object_ref | tracker_ref | bool | point2
     pub kind: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hint: Option<&'static str>,
@@ -33,15 +33,19 @@ pub struct Field {
     /// Field may be absent in the JSON (empty in the form).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub optional: bool,
+    /// Only shown in the Advanced view.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub advanced: bool,
 }
 
 fn f(key: &'static str, label: &'static str, kind: &'static str) -> Field {
-    Field { key, label, kind, hint: None, default: None, min: None, max: None, step: None, options: None, ref_kinds: None, optional: false }
+    Field { key, label, kind, hint: None, default: None, min: None, max: None, step: None, options: None, ref_kinds: None, optional: false, advanced: false }
 }
 impl Field {
     fn hint(mut self, h: &'static str) -> Self { self.hint = Some(h); self }
     fn def(mut self, v: Value) -> Self { self.default = Some(v); self }
     fn lim(mut self, min: f64, max: f64, step: f64) -> Self { self.min = Some(min); self.max = Some(max); self.step = Some(step); self }
+    fn adv(mut self) -> Self { self.advanced = true; self }
     fn opt(mut self) -> Self { self.optional = true; self }
     fn refs(mut self, k: &[&'static str]) -> Self { self.ref_kinds = Some(k.to_vec()); self }
     fn options(mut self, o: &[(&'static str, &'static str)]) -> Self {
@@ -54,7 +58,10 @@ pub const OBJECT_KINDS: &[&str] = &["axes", "graph", "derivative_graph", "point"
 pub const ACTION_KINDS: &[&str] = &["create", "fade_in", "fade_out", "tween"];
 
 fn obj_common(extra: Vec<Field>) -> Vec<Field> {
-    let mut v = vec![f("id", "Name", "text").hint("A unique name used to refer to this object")];
+    let mut v = vec![
+        f("label", "Name", "text").opt().hint("Shown in the outline and timeline. Leave empty to name it automatically"),
+        f("id", "Id", "text").adv().hint("A unique id used to refer to this object in JSON"),
+    ];
     v.extend(extra);
     v.push(f("color", "Colour", "color").opt());
     v.push(f("width", "Line width", "number").lim(0.5, 20.0, 0.5).opt());
@@ -167,6 +174,12 @@ pub fn scene_fields() -> Vec<Field> {
         f("title", "Title", "text"),
         f("duration", "Length (s)", "number").def(json!(10)).lim(0.5, 600.0, 0.5),
         f("background", "Background", "color").def(json!("#0f1117")),
+        f("viewport", "Canvas size", "size").def(json!({"w": 1280, "h": 720})).options(&[
+            ("1280x720", "16:9 (1280 x 720)"),
+            ("1920x1080", "16:9 HD (1920 x 1080)"),
+            ("720x1280", "Vertical 9:16 (720 x 1280)"),
+            ("1080x1080", "Square (1080 x 1080)"),
+        ]).lim(16.0, 8192.0, 1.0).hint("Pick a preset or type a custom width and height"),
     ]
 }
 
