@@ -27,6 +27,8 @@ const PATHS = {
   reset: () => <path d="M4 10a6 6 0 106-6H6M6 1L3.5 4 6 7" />,
   close: () => <path d="M5 5l10 10M15 5L5 15" />,
   download: () => <path d="M10 3v10M6 9l4 4 4-4M4 16h12" />,
+  zoomIn: () => <path d="M8.5 3a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM12.5 12.5L17 17M6.5 8.5h4M8.5 6.5v4" />,
+  zoomOut: () => <path d="M8.5 3a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM12.5 12.5L17 17M6.5 8.5h4" />,
   check: () => <path d="M4 10l4 4 8-8" />,
 } satisfies Record<string, () => JSX.Element>;
 

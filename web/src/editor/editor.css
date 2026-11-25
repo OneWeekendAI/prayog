@@ -39,17 +39,20 @@ body { background: var(--bg-app); color: var(--text); font: var(--fs-md) var(--f
 
 .inspector { display: flex; flex-direction: column; }
 
-.timeline { --tl-label-w: 150px; height: 100%; display: flex; flex-direction: column; font-size: var(--fs-sm); }
-.tl-lanes { position: relative; flex: 1; overflow: auto; min-height: 0; }
+.timeline { --tl-label-w: 168px; height: 100%; display: flex; flex-direction: column; font-size: var(--fs-sm); }
+.tl-scroll { scroll-padding: 30px 0 0 168px; flex: 1; min-height: 0; overflow: auto; position: relative; }
+.tl-content { position: relative; min-height: calc(100% - 1px); }
 .tl-row { display: flex; height: 28px; border-bottom: 1px solid var(--border); }
 .tl-row.selected { background: var(--bg-raised); }
-.tl-head { position: relative; background: var(--bg-raised); height: 30px; flex: none; }
-.tl-label { width: var(--tl-label-w); min-width: var(--tl-label-w); flex: none; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-3); background: transparent; border: 0; border-right: 1px solid var(--border); color: var(--text-muted); cursor: pointer; text-align: left; overflow: hidden; }
-.tl-track { position: relative; flex: 1; min-width: 0; }
+.tl-head { position: sticky; top: 0; z-index: 4; background: var(--bg-raised); height: 30px; flex: none; }
+.tl-label { position: sticky; left: 0; z-index: 3; background: var(--bg-panel); width: var(--tl-label-w); min-width: var(--tl-label-w); flex: none; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-3); background: transparent; border: 0; border-right: 1px solid var(--border); color: var(--text-muted); cursor: pointer; text-align: left; overflow: hidden; }
+.tl-track { position: relative; flex: none; }
+.tl-row.selected .tl-label, .tl-head .tl-label { background: var(--bg-raised); }
+.tl-head .tl-label { z-index: 5; cursor: default; gap: var(--space-2); }
 .tl-ruler { cursor: col-resize; }
 .tl-tick { position: absolute; top: 8px; font-size: var(--fs-xs); color: var(--text-faint); padding-left: var(--space-2); border-left: 1px solid var(--border-strong); height: 14px; line-height: 14px; user-select: none; pointer-events: none; }
 .tl-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--danger); pointer-events: none; }
-.tl-playline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--danger); opacity: 0.7; pointer-events: none; }
+.tl-playline { position: absolute; top: 30px; bottom: 0; z-index: 1; width: 1px; background: var(--danger); opacity: 0.7; pointer-events: none; }
 .tl-bar { position: absolute; top: 4px; bottom: 4px; min-width: 6px; border-radius: var(--radius-sm); background: var(--accent); color: var(--on-accent); display: flex; align-items: center; padding: 0 var(--space-3); cursor: grab; overflow: hidden; user-select: none; touch-action: none; }
 .tl-bar.create { background: var(--palette-1); }
 .tl-bar.fade_in { background: var(--palette-4); }

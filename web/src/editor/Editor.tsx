@@ -242,7 +242,7 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
         </Show>
       </aside>
       <footer class="bottom">
-        <Timeline store={store} schema={props.schema} time={time} onSeek={seek} />
+        <Timeline store={store} schema={props.schema} time={time} playing={playing} onSeek={seek} />
       </footer>
       <Show when={exportOpen()}>
         <Suspense>
