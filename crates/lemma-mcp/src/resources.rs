@@ -61,7 +61,7 @@ fn one_line(d: &str) -> String {
 }
 
 pub fn catalog() -> String {
-    let mut out = String::from("# Lemma tool catalog\n\nGenerated from the tool registry. Only `core` is on at start; call `toolsets_enable([\"name\"])` for the rest.\n");
+    let mut out = String::from("# Lemma tool catalog\n\nGenerated from the tool registry. Only `core` is on at start; call `toolsets_enable([\"name\"])` for the rest.\n\nFormulas: write every formula as TeX with `text_math` (or `text_equation` with `tex: true` and `align_on: \"=\"` for a derivation), never as Unicode plain text. Mark parts with `\\id{name}{...}` and animate them with the `parts` argument of `anim_highlight` and `anim_recolor`.\n");
     for (set, n) in lemma_tools::toolsets() {
         out.push_str(&format!("\n## {set} ({n} tools)\n\n"));
         for d in registry().iter().filter(|d| d.toolset == set) {
@@ -83,6 +83,8 @@ Keep `primary` for main text, `accent` for the one thing to look at, `a` to `f` 
 Sizes are scene units on a 720-unit short side (they scale with the viewport). Minimum readable text is {MIN_TEXT}. Titles of {LARGE_TITLE} or more count as title cards. Prefer 28 to 36 for captions and labels.\n\n\
 ## Pacing\n\
 Captions are read at {CHARS_PER_SEC} characters per second (150 words per minute, since wpm = chars/s x 10). A caption needs at least {MIN_CAPTION_SECS} s on screen. `lesson_retime` stretches each captioned beat to its reading time plus 0.6 s. One idea per beat; about 6 s per beat is typical, so a 30 s lesson is about 5 beats plus a title card and recap.\n\n\
+## Formulas\n\
+Write every formula as TeX: `text_math` for one expression, `text_equation` with `tex: true` for a stack of lines (`align_on: \"=\"` lines up the equals signs in a derivation). Do not build formulas from Unicode characters (x², ∫, √) in plain text. Mark parts with `\\id{{name}}{{...}}` and highlight or recolor them with `parts`. Size is the em size: 40 to 64 reads well, and lint measures the real typeset box (off-canvas and overlap checks apply).\n\n\
 ## Layout\n\
 Keep everything at least {MARGIN} units inside the canvas edges. `lesson_storyboard` places each recipe in a centred region of 94% x 69% of the canvas with the caption below. Do not let two texts overlap; avoid frames that are nearly empty for more than 1.5 s.\n",
         pal = pal.join(", "),

@@ -55,7 +55,7 @@ Each one gets ui_schema descriptors, so the editor gains its UI automatically.
 
 **shape**: `shape_point`, `shape_segment`, `shape_line` (infinite, clipped), `shape_ray`, `shape_polyline`, `shape_polygon`, `shape_rect`, `shape_square`, `shape_regular_polygon`, `shape_circle`, `shape_ellipse`, `shape_arc`, `shape_sector`, `shape_arrow` (single or double), `shape_vector` (from a point on axes), `shape_right_angle`, `shape_angle_mark` (arc + optional label), `shape_tick_marks` (equal-length marks).
 
-**text**: `text_add` (canvas or math coords), `text_title`, `text_caption` (caption role), `text_value` (live template), `text_label` (attached to an object's anchor, side and offset).
+**text**: `text_math` (typeset TeX as a `math` object; use for every formula), `text_add` (canvas or math coords), `text_title`, `text_caption` (caption role), `text_value` (live template), `text_label` (attached to an object's anchor, side and offset).
 
 **layout** (frames): `layout_axes` (visible or invisible frame), `layout_number_line`, `layout_grid` (plane with grid lines).
 
@@ -64,7 +64,7 @@ Each one gets ui_schema descriptors, so the editor gains its UI automatically.
 ### Tier 2 - Composites (built from tier 1)
 **shape+**: `shape_triangle` (by vertices, SSS, or right triangle by legs, with optional side labels and right angle), `shape_brace` (polyline + label), `shape_dot_grid`.
 
-**text+**: `text_equation` (splits into addressable parts `eq1.p0..pn`, so parts can be coloured or animated), `text_table` (rows × cols), `text_list` (bullets).
+**text+**: `text_equation` (splits into addressable parts `eq1.p0..pn`, so parts can be coloured or animated; with `tex: true` each line is a typeset math object `eq1.l0..`, and `align_on: "="` aligns the lines), `text_table` (rows × cols), `text_list` (bullets).
 
 **layout+**: `layout_place` (anchor on canvas, or `above/below/left_of/right_of` another object with a gap), `layout_align`, `layout_distribute`, `layout_row` / `layout_column`, `layout_fit` (fit content to canvas).
 

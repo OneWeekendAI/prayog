@@ -12,7 +12,7 @@
     "l1_n": 4.0,
     "X": 0.001,
     "XT": 0.001,
-    "sc_eq5": 1.0
+    "sc_calc_l1": 1.0
   },
   "objects": [
     {
@@ -1786,14 +1786,15 @@
     },
     {
       "id": "q_lim",
-      "type": "text",
-      "text": "∫₁⁴ f(t) dt = lim Σ f(tᵢ) Δt",
+      "type": "math",
+      "align": "center",
       "pos": [
         640.0,
-        330.0
+        310.0
       ],
-      "size": 44.0,
-      "align": "center"
+      "size": 54.0,
+      "tex": "\\int_1^4 f(t)\\,dt = \\lim_{n\\to\\infty} \\sum_{i=1}^{n} f(t_i)\\,\\Delta t",
+      "display": true
     },
     {
       "id": "q_ask",
@@ -1801,7 +1802,7 @@
       "text": "…or can we skip the sums entirely?",
       "pos": [
         640.0,
-        420.0
+        470.0
       ],
       "size": 32.0,
       "align": "center"
@@ -3368,14 +3369,15 @@
     },
     {
       "id": "f_lbl",
-      "type": "text",
-      "text": "f(t) = ½t² − 2t + 1",
+      "type": "math",
+      "align": "center",
       "pos": [
         340.0,
-        92.0
+        90.0
       ],
-      "size": 28.0,
-      "align": "center",
+      "size": 34.0,
+      "tex": "f(t) = \\frac{1}{2}t^2 - 2t + 1",
+      "display": false,
       "color": "#58c4dd"
     },
     {
@@ -3441,14 +3443,15 @@
     },
     {
       "id": "A_lbl",
-      "type": "text",
-      "text": "A(x) = ∫₀ˣ f(t) dt",
+      "type": "math",
+      "align": "center",
       "pos": [
         960.0,
-        92.0
+        90.0
       ],
-      "size": 28.0,
-      "align": "center",
+      "size": 34.0,
+      "tex": "A(x) = \\int_0^x f(t)\\,dt",
+      "display": false,
       "color": "#ffd166"
     },
     {
@@ -3498,138 +3501,88 @@
       "color": "#ff8a65"
     },
     {
-      "id": "eq1",
+      "id": "eqA",
       "type": "group",
       "children": [
-        "eq1.p0",
-        "eq1.p1",
-        "eq1.p2"
+        "eqA.l0",
+        "eqA.l1"
       ]
     },
     {
-      "id": "eq1.p0",
-      "label": "Equation part A(x)",
-      "type": "text",
-      "text": "A(x)",
-      "pos": [
-        420.44,
-        263.2
-      ],
-      "size": 44.0,
+      "id": "eqA.l0",
+      "label": "Equation line 1",
+      "type": "math",
       "align": "left",
-      "color": "#ffd166"
+      "pos": [
+        436.910732,
+        231.8
+      ],
+      "size": 56.0,
+      "tex": "\\color{#ffd166}{A(x)} = \\int_0^x \\color{#58c4dd}{f(t)}\\,dt",
+      "display": true
     },
     {
-      "id": "eq1.p1",
-      "label": "Equation part =",
-      "type": "text",
-      "text": "=",
-      "pos": [
-        543.64,
-        263.2
-      ],
-      "size": 44.0,
+      "id": "eqA.l1",
+      "label": "Equation line 2",
+      "type": "math",
       "align": "left",
-      "color": "#e8eaed"
+      "pos": [
+        420.334732,
+        338.2
+      ],
+      "size": 56.0,
+      "tex": "\\color{#ff8a65}{A'(x)} = \\id{rhs}{\\color{#58c4dd}{f(x)}}",
+      "display": true
     },
     {
-      "id": "eq1.p2",
-      "label": "Equation part ∫₀ˣ f(t) dt",
-      "type": "text",
-      "text": "∫₀ˣ f(t) dt",
-      "pos": [
-        593.8,
-        263.2
-      ],
-      "size": 44.0,
-      "align": "left",
-      "color": "#58c4dd"
-    },
-    {
-      "id": "eq2",
+      "id": "calc",
       "type": "group",
       "children": [
-        "eq2.p0",
-        "eq2.p1",
-        "eq2.p2"
+        "calc.l0",
+        "calc.l1"
       ]
     },
     {
-      "id": "eq2.p0",
-      "label": "Equation part A′(x)",
-      "type": "text",
-      "text": "A′(x)",
-      "pos": [
-        459.56,
-        345.6
-      ],
-      "size": 52.0,
+      "id": "calc.l0",
+      "label": "Equation line 1",
+      "type": "math",
       "align": "left",
-      "color": "#ff8a65"
+      "pos": [
+        326.615281,
+        190.0
+      ],
+      "size": 50.0,
+      "tex": "\\int_1^4 f(t)\\,dt = F(4) - F(1)",
+      "display": true
     },
     {
-      "id": "eq2.p1",
-      "label": "Equation part =",
-      "type": "text",
-      "text": "=",
-      "pos": [
-        636.36,
-        345.6
-      ],
-      "size": 52.0,
+      "id": "calc.l1",
+      "label": "Equation line 2",
+      "type": "math",
       "align": "left",
-      "color": "#e8eaed"
-    },
-    {
-      "id": "eq2.p2",
-      "label": "Equation part f(x)",
-      "type": "text",
-      "text": "f(x)",
       "pos": [
-        695.64,
-        345.6
+        554.245815,
+        310.0
       ],
-      "size": 52.0,
-      "align": "left",
-      "color": "#58c4dd"
-    },
-    {
-      "id": "eq3",
-      "type": "text",
-      "text": "∫₁⁴ f(t) dt = F(4) − F(1)",
-      "pos": [
-        640.0,
-        250.0
-      ],
-      "size": 40.0,
-      "align": "center"
+      "size": 50.0,
+      "tex": "\\color{#ffd166}{= \\left(-\\frac{4}{3}\\right) - \\frac{1}{6} = -\\frac{3}{2}}",
+      "display": true,
+      "transform": {
+        "scale": "sc_calc_l1"
+      }
     },
     {
       "id": "eq4",
-      "type": "text",
-      "text": "F(t) = t³/6 − t² + t   (check: F′(t) = f(t))",
+      "type": "math",
+      "align": "center",
       "pos": [
         640.0,
-        320.0
+        410.0
       ],
-      "size": 30.0,
-      "align": "center",
+      "size": 38.0,
+      "tex": "F(t) = \\frac{t^3}{6} - t^2 + t \\quad (\\text{check: } F'(t) = f(t))",
+      "display": true,
       "color": "#c9ced6"
-    },
-    {
-      "id": "eq5",
-      "type": "text",
-      "text": "= (−4/3) − (1/6) = −3/2",
-      "pos": [
-        640.0,
-        390.0
-      ],
-      "size": 40.0,
-      "align": "center",
-      "color": "#ffd166",
-      "transform": {
-        "scale": "sc_eq5"
-      }
     },
     {
       "id": "eq6",
@@ -3637,7 +3590,7 @@
       "text": "the same −1.5 the Riemann sums crept toward",
       "pos": [
         640.0,
-        450.0
+        480.0
       ],
       "size": 28.0,
       "align": "center",
@@ -3722,32 +3675,6 @@
       "max_width": 1152.0
     },
     {
-      "id": "hl2",
-      "type": "polygon",
-      "on": "canvas",
-      "points": [
-        [
-          "449.559998",
-          "-294.000006"
-        ],
-        [
-          "795.294312",
-          "-294.000006"
-        ],
-        [
-          "795.294312",
-          "-366.000006"
-        ],
-        [
-          "449.559998",
-          "-366.000006"
-        ]
-      ],
-      "closed": true,
-      "color": "#ffd166",
-      "width": 3.0
-    },
-    {
       "id": "L7_caption",
       "type": "text",
       "text": "So to find an area, find any antiderivative F and subtract: F(b) − F(a).",
@@ -3775,14 +3702,15 @@
     },
     {
       "id": "end_recap",
-      "type": "text",
-      "text": "A′(x) = f(x)    and    ∫ₐᵇ f = F(b) − F(a)",
+      "type": "math",
+      "align": "center",
       "pos": [
         640.0,
-        330.0
+        340.0
       ],
-      "size": 40.0,
-      "align": "center",
+      "size": 48.0,
+      "tex": "A'(x) = f(x) \\quad\\text{and}\\quad \\int_a^b f = F(b) - F(a)",
+      "display": true,
       "color": "#ffd166"
     },
     {
@@ -4202,7 +4130,7 @@
       ]
     },
     {
-      "id": "write_q_lim",
+      "id": "draw_q_lim",
       "action": "create",
       "target": "q_lim",
       "start": 29.912756,
@@ -4845,81 +4773,58 @@
       ]
     },
     {
-      "id": "draw_eq1",
-      "action": "fade_in",
-      "target": "eq1",
+      "id": "draw_eqA_l0",
+      "action": "create",
+      "target": "eqA.l0",
       "start": 66.002721,
-      "duration": 0.010333,
+      "duration": 1.653333,
       "ease": "smooth",
       "tags": [
         "L6"
       ]
     },
     {
-      "id": "draw_eq1_p0",
+      "id": "draw_eqA_l1",
       "action": "create",
-      "target": "eq1.p0",
-      "start": 66.002721,
-      "duration": 0.31,
-      "ease": "linear",
-      "tags": [
-        "L6"
-      ]
-    },
-    {
-      "id": "draw_eq1_p1",
-      "action": "create",
-      "target": "eq1.p1",
-      "start": 66.312721,
-      "duration": 0.0775,
-      "ease": "linear",
-      "tags": [
-        "L6"
-      ]
-    },
-    {
-      "id": "draw_eq1_p2",
-      "action": "create",
-      "target": "eq1.p2",
-      "start": 66.390221,
-      "duration": 0.8525,
-      "ease": "linear",
-      "tags": [
-        "L6"
-      ]
-    },
-    {
-      "id": "fadein_eq2",
-      "action": "fade_in",
-      "target": "eq2",
-      "start": 67.552721,
-      "duration": 0.826667,
+      "target": "eqA.l1",
+      "start": 67.862721,
+      "duration": 1.24,
       "ease": "smooth",
       "tags": [
         "L6"
       ]
     },
     {
-      "id": "draw_hl2",
-      "action": "create",
-      "target": "hl2",
-      "start": 68.586054,
-      "duration": 0.31,
+      "id": "recolor_eqA_l1",
+      "action": "recolor",
+      "target": "eqA.l1",
+      "from": "#e8eaed",
+      "to": "#ffd166",
+      "parts": [
+        "rhs"
+      ],
+      "start": 69.309387,
+      "duration": 0.258333,
       "ease": "smooth",
       "tags": [
-        "highlight_eq2",
+        "highlight_eqA_l1",
         "L6"
       ]
     },
     {
-      "id": "fadeout_hl2",
-      "action": "fade_out",
-      "target": "hl2",
-      "start": 69.516054,
-      "duration": 0.31,
+      "id": "recolor_eqA_l1_2",
+      "action": "recolor",
+      "target": "eqA.l1",
+      "from": "#ffd166",
+      "to": "#e8eaed",
+      "parts": [
+        "rhs"
+      ],
+      "start": 70.187721,
+      "duration": 0.361667,
       "ease": "smooth",
       "tags": [
-        "highlight_eq2",
+        "highlight_eqA_l1",
         "L6"
       ]
     },
@@ -4946,9 +4851,9 @@
       ]
     },
     {
-      "id": "fadeout_eq1",
+      "id": "fadeout_eqA_l0",
       "action": "fade_out",
-      "target": "eq1",
+      "target": "eqA.l0",
       "start": 71.892721,
       "duration": 0.490909,
       "ease": "smooth",
@@ -4957,9 +4862,9 @@
       ]
     },
     {
-      "id": "fadeout_eq2",
+      "id": "fadeout_eqA_l1",
       "action": "fade_out",
-      "target": "eq2",
+      "target": "eqA.l1",
       "start": 71.892721,
       "duration": 0.490909,
       "ease": "smooth",
@@ -4968,11 +4873,11 @@
       ]
     },
     {
-      "id": "write_eq3",
+      "id": "draw_calc_l0",
       "action": "create",
-      "target": "eq3",
+      "target": "calc.l0",
       "start": 72.38363,
-      "duration": 0.981818,
+      "duration": 1.145455,
       "ease": "smooth",
       "tags": [
         "L7"
@@ -4982,7 +4887,7 @@
       "id": "fadein_eq4",
       "action": "fade_in",
       "target": "eq4",
-      "start": 73.529084,
+      "start": 73.692721,
       "duration": 0.490909,
       "ease": "smooth",
       "tags": [
@@ -4990,11 +4895,11 @@
       ]
     },
     {
-      "id": "fadein_eq5",
-      "action": "fade_in",
-      "target": "eq5",
+      "id": "draw_calc_l1",
+      "action": "create",
+      "target": "calc.l1",
       "start": 74.510903,
-      "duration": 0.490909,
+      "duration": 1.309091,
       "ease": "smooth",
       "tags": [
         "L7"
@@ -5034,30 +4939,30 @@
       ]
     },
     {
-      "id": "scale_eq5",
+      "id": "scale_calc_l1",
       "action": "tween",
-      "tracker": "sc_eq5",
+      "tracker": "sc_calc_l1",
       "from": 1.0,
       "to": 1.25,
       "start": 78.533037,
       "duration": 0.365217,
       "ease": "smooth",
       "tags": [
-        "pulse_eq5",
+        "pulse_calc_l1",
         "L8"
       ]
     },
     {
-      "id": "scale_eq5_2",
+      "id": "scale_calc_l1_2",
       "action": "tween",
-      "tracker": "sc_eq5",
+      "tracker": "sc_calc_l1",
       "from": 1.25,
       "to": 1.0,
       "start": 78.898254,
       "duration": 0.365217,
       "ease": "smooth",
       "tags": [
-        "pulse_eq5",
+        "pulse_calc_l1",
         "L8"
       ]
     },
@@ -5084,9 +4989,20 @@
       ]
     },
     {
-      "id": "fadeout_eq3",
+      "id": "fadeout_calc_l0",
       "action": "fade_out",
-      "target": "eq3",
+      "target": "calc.l0",
+      "start": 82.185211,
+      "duration": 0.556863,
+      "ease": "smooth",
+      "tags": [
+        "L9"
+      ]
+    },
+    {
+      "id": "fadeout_calc_l1",
+      "action": "fade_out",
+      "target": "calc.l1",
       "start": 82.185211,
       "duration": 0.556863,
       "ease": "smooth",
@@ -5098,17 +5014,6 @@
       "id": "fadeout_eq4",
       "action": "fade_out",
       "target": "eq4",
-      "start": 82.185211,
-      "duration": 0.556863,
-      "ease": "smooth",
-      "tags": [
-        "L9"
-      ]
-    },
-    {
-      "id": "fadeout_eq5",
-      "action": "fade_out",
-      "target": "eq5",
       "start": 82.185211,
       "duration": 0.556863,
       "ease": "smooth",

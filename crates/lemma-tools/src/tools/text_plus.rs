@@ -67,7 +67,7 @@ shape_args!(
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        tool!("text_equation", "text", 2, "An equation split into addressable parts `<id>.p0..pn` (dotted, a group of text objects; text_list uses `<id>_i0..` instead), so parts can be coloured or animated separately. Or `lines` (stacked, `<id>.l0..`): with `tex:true` each line is a typeset math object, and `align_on:\"=\"` lines the first top-level `=` up across lines (works for plain text too).", EquationArgs, r#"{"parts":["a²","+","b²","=","c²"],"at":[900,300],"id":"eq1"}"#, text_equation),
+        tool!("text_equation", "text", 2, "An equation split into addressable parts (for any real formula prefer `lines` with `tex:true`, or text_math: TeX is typeset, Unicode plain text is not) `<id>.p0..pn` (dotted, a group of text objects; text_list uses `<id>_i0..` instead), so parts can be coloured or animated separately. Or `lines` (stacked, `<id>.l0..`): with `tex:true` each line is a typeset math object, and `align_on:\"=\"` lines the first top-level `=` up across lines (works for plain text too).", EquationArgs, r#"{"parts":["a²","+","b²","=","c²"],"at":[900,300],"id":"eq1"}"#, text_equation),
         tool!("text_table", "text", 2, "A rows x cols table of text with optional grid lines and a header row.", TableArgs, r#"{"rows":[["x","y"],["1","2"],["2","4"]],"at":[640,360]}"#, text_table),
         tool!("text_list", "text", 2, "A bulleted list, one text object per item. The items are `<id>_i0`, `<id>_i1` ... (underscore, unlike the dotted parts of text_equation); the result lists them in `created`.", ListArgs, r#"{"items":["first","second"],"at":[200,200]}"#, text_list),
     ]

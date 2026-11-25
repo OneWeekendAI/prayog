@@ -615,7 +615,7 @@ fn anchored(scene: &Value, ids: &[String]) -> Option<String> {
     for id in ids {
         let Some(o) = find_object(scene, id) else { continue };
         let kind = kind_of(o);
-        if kind == "group" || kind == "text" {
+        if kind == "group" || kind == "text" || kind == "math" {
             continue;
         }
         let mut driven = false;

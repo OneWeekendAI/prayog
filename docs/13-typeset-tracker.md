@@ -23,8 +23,8 @@ Notes (T1): crate `crates/lemma-typeset` (parser.rs, ast.rs, layout.rs, font.rs)
 - [x] Multi-line `align_on: "="` (GAPS #7; plain text uses the width table, tex uses the first top-level glyph via `math::top_level_x`)
 - [x] `anim_write`/`anim_draw` reveal in glyph order (default duration ~12 glyphs/s; equation groups line by line); `anim_highlight`/`anim_recolor` take `parts` (recolor action has optional `parts`, per-node colour override in the engine; ui_schema field kind `name_list`). Tests: `crates/lemma-tools/tests/p11.rs`
 - Notes (T3a): a part recolor overrides `node_colors`; a highlight restores each part to its `node_colors` colour or the object colour. `parts` needs a math object (target one line of a tex equation, e.g. `eq.l0`).
-- [ ] Lint uses math bboxes; scene_schema, catalog, make_lesson prompt
-- [ ] FTC project uses real math; contact sheet reviewed; GAPS #7 marked fixed
+- [x] Lint uses math bboxes (`placed_at` merges a math object's glyph shapes into one box, so off_canvas, text_overlap, tick_overlap and autofix see it); scene_schema, catalog, style guide and make_lesson prompt tell authors to use TeX. Tests: `crates/lemma-tools/tests/p12.rs`
+- [x] FTC project uses real math (`projects/ftc/build.mjs`); contact sheet reviewed; GAPS #7 marked fixed
 
 ## Next M5 item (out of scope here)
 - Equation step morph (AST-diff transform).

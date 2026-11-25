@@ -36,6 +36,8 @@ const AX = "(X^3/6 - X^2 + X)";
 const H = 0.001; // numeric slope of A, independent of f
 const slopeA = `(((X+${H})^3/6 - (X+${H})^2 + (X+${H})) - ((X-${H})^3/6 - (X-${H})^2 + (X-${H})))/${2 * H}`;
 const COL = { f: "a", A: "accent", pos: "good", neg: "bad", muted: "muted", tan: "warn" };
+// the same palette roles as hex, for TeX \color{..} inside a formula
+const HEX = { f: "#58c4dd", A: "#ffd166", tan: "#ff8a65", muted: "#c9ced6" };
 
 // ---------------------------------------------------------------- live preview harness
 let browser, page, shots = [];
@@ -120,9 +122,9 @@ try {
         caption: "Computing a limit of sums every time is slow. Is there a shortcut?",
         title: "A shortcut?",
         steps: [
-          { tool: "text_add", args: { id: "q_lim", text: "∫₁⁴ f(t) dt = lim Σ f(tᵢ) Δt", at: [640, 330], size: 44 } },
+          { tool: "text_math", args: { id: "q_lim", tex: "\\int_1^4 f(t)\\,dt = \\lim_{n\\to\\infty} \\sum_{i=1}^{n} f(t_i)\\,\\Delta t", at: [640, 310], size: 54 } },
           { tool: "anim_write", args: { target: "q_lim", duration: 1.4 }, at: 0.3 },
-          { tool: "text_add", args: { id: "q_ask", text: "…or can we skip the sums entirely?", at: [640, 420], size: 32 } },
+          { tool: "text_add", args: { id: "q_ask", text: "…or can we skip the sums entirely?", at: [640, 470], size: 32 } },
           { tool: "anim_fade_in", args: { target: "q_ask" }, at: 2.0 },
         ],
       },
@@ -146,7 +148,7 @@ try {
   await call("graph_area", { id: "ar3", graph: "f", from: R2.toFixed(5), to: `max(X, ${R2.toFixed(5)})`, style: { fill: COL.pos, fill_opacity: 0.45, color: COL.pos, width: 0 } });
   await call("graph_vline", { id: "xline", on: "fax", x: "X", style: { color: COL.muted, width: 2 } });
   await call("graph_point_on", { id: "fdot", graph: "f", x: "X", style: { color: COL.f } });
-  await call("text_add", { id: "f_lbl", text: "f(t) = ½t² − 2t + 1", at: [340, 92], size: 28, style: { color: COL.f } });
+  await call("text_math", { id: "f_lbl", tex: "f(t) = \\frac{1}{2}t^2 - 2t + 1", at: [340, 90], size: 34, display: false, color: COL.f });
   await call("text_value", { id: "rd_x", template: `x = {X:.2f}    A(x) = {${AX}:.2f}`, at: [340, 545], size: 28 });
   await shot("2-left-panel", 3);
 
@@ -155,7 +157,7 @@ try {
   await call("object_set", { id: "Ag", fields: { helper: true } });
   await call("graph_trace", { id: "Atr", graph: "Ag", x_from: 0, x_to: "XT", style: { color: COL.A, width: 4 } });
   await call("graph_point_on", { id: "Adot", graph: "Ag", x: "X", style: { color: COL.A } });
-  await call("text_add", { id: "A_lbl", text: "A(x) = ∫₀ˣ f(t) dt", at: [960, 92], size: 28, style: { color: COL.A } });
+  await call("text_math", { id: "A_lbl", tex: "A(x) = \\int_0^x f(t)\\,dt", at: [960, 90], size: 34, display: false, color: COL.A });
 
   // tangent + slope triangle along it on A at X (run 0.4, rise 0.4·f(X)), and live slope vs f readout
   await call("graph_tangent", { id: "Atan", graph: "Ag", x: "X", length: 220, style: { color: COL.tan, width: 3 } });
@@ -178,12 +180,18 @@ try {
   log("undefined_region cleared after deleting the probe graph");
 
   // equations (final beats)
-  await call("text_equation", { id: "eq1", parts: ["A(x)", "=", "∫₀ˣ f(t) dt"], at: [640, 250], size: 44, colors: [COL.A, "primary", COL.f] });
-  await call("text_equation", { id: "eq2", parts: ["A′(x)", "=", "f(x)"], at: [640, 330], size: 52, colors: [COL.tan, "primary", COL.f] });
-  await call("text_add", { id: "eq3", text: "∫₁⁴ f(t) dt = F(4) − F(1)", at: [640, 250], size: 40 });
-  await call("text_add", { id: "eq4", text: "F(t) = t³/6 − t² + t   (check: F′(t) = f(t))", at: [640, 320], size: 30, style: { color: COL.muted } });
-  await call("text_add", { id: "eq5", text: "= (−4/3) − (1/6) = −3/2", at: [640, 390], size: 40, style: { color: COL.A } });
-  await call("text_add", { id: "eq6", text: "the same −1.5 the Riemann sums crept toward", at: [640, 450], size: 28, style: { color: COL.muted } });
+  // A(x) / A'(x) stack, aligned on "=" ; the f(x) on the right is a labelled part so it can be highlighted
+  await call("text_equation", { id: "eqA", tex: true, align_on: "=", at: [640, 285], size: 56, lines: [
+    `\\color{${HEX.A}}{A(x)} = \\int_0^x \\color{${HEX.f}}{f(t)}\\,dt`,
+    `\\color{${HEX.tan}}{A'(x)} = \\id{rhs}{\\color{${HEX.f}}{f(x)}}`,
+  ] });
+  // the area computation: two lines aligned on "="
+  await call("text_equation", { id: "calc", tex: true, align_on: "=", at: [640, 250], size: 50, line_height: 120, lines: [
+    "\\int_1^4 f(t)\\,dt = F(4) - F(1)",
+    `\\color{${HEX.A}}{= \\left(-\\frac{4}{3}\\right) - \\frac{1}{6} = -\\frac{3}{2}}`,
+  ] });
+  await call("text_math", { id: "eq4", tex: "F(t) = \\frac{t^3}{6} - t^2 + t \\quad (\\text{check: } F'(t) = f(t))", at: [640, 410], size: 38, color: COL.muted });
+  await call("text_add", { id: "eq6", text: "the same −1.5 the Riemann sums crept toward", at: [640, 480], size: 28, style: { color: COL.muted } });
 
   // ============================================================ 5. low-level beats (timeline_beat, offsets, after:)
   const tw = (v, from, to, duration, at = 0, ease) => ({ tool: "anim_tween_var", args: { var: v, from, to, duration, ...(ease ? { ease } : {}) }, at });
@@ -215,21 +223,21 @@ try {
   const panel = ["fax", "f", "f_lbl", "xline", "fdot", "ar1", "ar2", "ar3", "rd_x", "aax", "Atr", "Adot", "A_lbl", "Atan", "Atri", "rd_slope"];
   await beat("L6", "That is the Fundamental Theorem: the rate of change of accumulated area is f itself.", [
     ...panel.map((id) => fo(id, 0)),
-    { tool: "anim_draw", args: { target: "eq1", duration: 1.2 }, at: 0.7 },
-    fi("eq2", 2.2, 0.8),
-    { tool: "anim_highlight", args: { target: "eq2", duration: 1.2 }, at: 3.2 },
+    { tool: "anim_write", args: { target: "eqA.l0", duration: 1.6 }, at: 0.7 },
+    { tool: "anim_write", args: { target: "eqA.l1", duration: 1.2 }, at: 2.5 },
+    { tool: "anim_highlight", args: { target: "eqA.l1", parts: ["rhs"], duration: 1.2 }, at: 3.9 },
   ], { min_duration: 6 });
   await beat("L7", "So to find an area, find any antiderivative F and subtract: F(b) − F(a).", [
-    fo("eq1", 0), fo("eq2", 0),
-    { tool: "anim_write", args: { target: "eq3", duration: 1.2 }, at: 0.6 },
-    fi("eq4", 2.0), fi("eq5", 3.2),
+    fo("eqA.l0", 0), fo("eqA.l1", 0),
+    { tool: "anim_write", args: { target: "calc.l0", duration: 1.4 }, at: 0.6 },
+    fi("eq4", 2.2), { tool: "anim_write", args: { target: "calc.l1", duration: 1.6 }, at: 3.2 },
   ], { min_duration: 6.5 });
   await beat("L8", "Same answer as the limit of sums, with no sums at all.", [
-    fi("eq6", 0.3), { tool: "anim_pulse", args: { target: "eq5", duration: 0.8 }, at: 1.0 },
+    fi("eq6", 0.3), { tool: "anim_pulse", args: { target: "calc.l1", duration: 0.8 }, at: 1.0 },
   ], { min_duration: 4.5 });
-  await call("text_add", { id: "end_recap", text: "A′(x) = f(x)    and    ∫ₐᵇ f = F(b) − F(a)", at: [640, 330], size: 40, style: { color: COL.A } });
+  await call("text_math", { id: "end_recap", tex: "A'(x) = f(x) \\quad\\text{and}\\quad \\int_a^b f = F(b) - F(a)", at: [640, 340], size: 48, color: COL.A });
   await beat("L9", "Recap: accumulating f gives A, differentiating A gives back f.", [
-    ...["eq3", "eq4", "eq5", "eq6"].map((id) => fo(id, 0)), fi("end_recap", 0.6, 0.8),
+    ...["calc.l0", "calc.l1", "eq4", "eq6"].map((id) => fo(id, 0)), fi("end_recap", 0.6, 0.8),
   ], { min_duration: 5 });
   await shot("4-beats-built", 30);
 

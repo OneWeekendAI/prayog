@@ -50,7 +50,9 @@ pub fn text_rect(pos: [f32; 2], text: &str, size: f32, align: &str) -> Rect {
 /// Everything drawn at time `t`, with boxes in scene units.
 #[allow(unreachable_patterns)]
 pub fn placed_at(cp: &Compiled, t: f64) -> Vec<Placed> {
-    let mut out = Vec::new();
+    let mut out: Vec<Placed> = Vec::new();
+    // a math object is many glyph shapes; its box is the union of their real outlines (one entry per object)
+    let mut math: Vec<Placed> = Vec::new();
     for it in frame_compiled(cp, t) {
         match it {
             Item::Path { id, points, width, opacity, .. } => {
@@ -71,9 +73,21 @@ pub fn placed_at(cp: &Compiled, t: f64) -> Vec<Placed> {
             Item::Text { id, pos, text, size, align, opacity, .. } => {
                 out.push(Placed { id, rect: text_rect(pos, &text, size, &align), opacity, is_text: true });
             }
+            Item::Shape { id, d, opacity, .. } => {
+                let Some(b) = lemma_core::display::path_bbox(&d) else { continue };
+                let r = Rect { x0: b[0] as f64, y0: b[1] as f64, x1: b[2] as f64, y1: b[3] as f64 };
+                match math.iter_mut().find(|p| p.id == id) {
+                    Some(p) => {
+                        p.rect = p.rect.union(&r);
+                        p.opacity = p.opacity.max(opacity);
+                    }
+                    None => math.push(Placed { id, rect: r, opacity, is_text: true }),
+                }
+            }
             _ => {}
         }
     }
+    out.extend(math);
     out
 }
 

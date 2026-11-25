@@ -38,6 +38,7 @@ Totals: 0 blocker, 4 major, 10 minor.
 6. **Equations made with `text_equation` cannot be typed with `anim_write`.** The error is clear ("use anim_draw"). But `anim_draw` reveals every part at once, so the frame halfway through reads `A(x  ∫₀ˣ f(t) d` (contact sheet t=60.4 s). Neither the prompt nor the catalog mentions this.
    FIXED: `anim_draw` on a text group (text_equation, text_list) types the parts one after another, left to right, so mid-frames show a clean prefix.
 7. **`text_equation` spacing is uneven, and two equations cannot be aligned on `=`.** `A(x)  = ∫₀ˣ f(t) dt` and `A′(x)    = f(x)` stack with the `=` signs misaligned. There is no `align_on` option and lint is silent. Workaround: none (cosmetic).
+   FIXED (M5 T3): `text_equation` with `tex: true` and `align_on: "="` stacks real typeset math lines aligned on the first top-level `=`; the FTC build uses it for the A(x) / A'(x) stack and the area computation, and every other formula is a `text_math` object.
 8. **The Riemann recipe's live counter disagrees with its side list mid-step.**
    FIXED: the counter shows the step the tween is heading to (held), and each row appears as the counter changes. At t=14.2 s the big label reads "n = 15 rectangles" while the list has only reached n = 8, because the tweened n is shown with no rounding to the target steps.
 9. **The `make_lesson` prompt steers toward an all-storyboard build and leaves out key facts:**
