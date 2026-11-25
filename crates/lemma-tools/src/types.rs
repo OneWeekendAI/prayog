@@ -1,0 +1,368 @@
+//! Shared argument types (catalog design rule 5): Point, Color, Time, Anchor, style, common args.
+//! Each one parses and validates with a friendly error.
+use crate::outcome::{Result, ToolError};
+use crate::scene::{action_span, action_target, arr, find_object, kind_of};
+use lemma_core::expr::Expr;
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+use std::collections::BTreeMap;
+
+/// `a`, `pt1`, `sq_a`: starts with a letter, then letters, digits, `_`; at most 32 chars.
+pub fn valid_id(s: &str) -> bool {
+    let mut c = s.chars();
+    s.len() <= 32 && c.next().is_some_and(|f| f.is_ascii_alphabetic()) && c.all(|x| x.is_ascii_alphanumeric() || x == '_')
+}
+
+pub fn check_id(s: &str) -> Result<()> {
+    if valid_id(s) {
+        Ok(())
+    } else {
+        Err(ToolError(format!("invalid id `{s}` (start with a letter; then letters, digits or _; max 32 chars)")))
+    }
+}
+
+/// 3 -> "3", 0.5 -> "0.5"
+pub fn fmt_num(v: f64) -> String {
+    if v.fract() == 0.0 && v.abs() < 1e15 {
+        format!("{}", v as i64)
+    } else {
+        format!("{v}")
+    }
+}
+
+// ---------------------------------------------------------------- Point
+
+/// A coordinate: a number, or an expression over variables such as `"3*cos(t)"`.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(untagged)]
+pub enum Coord {
+    Num(f64),
+    Expr(String),
+}
+
+/// `[x, y]`; each value a number or an expression.
+pub type Point = [Coord; 2];
+
+/// Check an expression parses and only uses known variables; returns its normalised text.
+pub fn check_expr(src: &str, vars: &[String]) -> Result<String> {
+    let e = Expr::parse(src).map_err(|e| ToolError(format!("bad expression `{src}`: {e}")))?;
+    let mut fv: Vec<String> = Vec::new();
+    e.free_vars(&mut fv);
+    for v in fv {
+        if !vars.contains(&v) {
+            let known = if vars.is_empty() { "none yet".to_string() } else { vars.join(", ") };
+            return Err(ToolError(format!(
+                "unknown variable `{v}` in `{src}` (known variables: {known}; add one with var_add)"
+            )));
+        }
+    }
+    Ok(src.trim().to_string())
+}
+
+impl Coord {
+    pub fn to_expr(&self, vars: &[String]) -> Result<String> {
+        match self {
+            Coord::Num(v) if v.is_finite() => Ok(fmt_num(*v)),
+            Coord::Num(v) => Err(ToolError(format!("coordinate {v} is not a finite number"))),
+            Coord::Expr(s) => check_expr(s, vars),
+        }
+    }
+}
+
+pub fn point_exprs(p: &Point, vars: &[String]) -> Result<[String; 2]> {
+    Ok([p[0].to_expr(vars)?, p[1].to_expr(vars)?])
+}
+
+/// Where coordinates live.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Space {
+    Canvas,
+    Axes(String),
+}
+
+/// `None` or `"canvas"` is the canvas; anything else must be the id of an axes object.
+pub fn resolve_space(scene: &Value, space: Option<&str>) -> Result<Space> {
+    match space {
+        None | Some("canvas") => Ok(Space::Canvas),
+        Some(id) => match find_object(scene, id) {
+            Some(o) if kind_of(o) == "axes" => Ok(Space::Axes(id.to_string())),
+            Some(o) => Err(ToolError(format!("space `{id}` is a {}, not axes (use \"canvas\" or an axes id)", kind_of(o)))),
+            None => Err(ToolError(format!("unknown space `{id}` (use \"canvas\" or an axes id)"))),
+        },
+    }
+}
+
+/// A point plus the space it is in.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+pub struct Located {
+    /// `[x, y]`, numbers or expressions over variables.
+    pub at: Point,
+    /// `"canvas"` (default) or an axes id.
+    pub space: Option<String>,
+}
+
+// ---------------------------------------------------------------- Color
+
+/// A palette role (`primary`, `accent`, `warn`, `muted`, `a`, `b`, `c` ...) or a hex value like `#58c4dd`.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(transparent)]
+pub struct Color(pub String);
+
+pub type Palette = BTreeMap<String, String>;
+
+pub fn default_palette() -> Palette {
+    [
+        ("primary", "#e8eaed"),
+        ("accent", "#ffd166"),
+        ("warn", "#ff8a65"),
+        ("muted", "#c9ced6"),
+        ("good", "#81c784"),
+        ("bad", "#ef5350"),
+        ("a", "#58c4dd"),
+        ("b", "#81c784"),
+        ("c", "#ffb74d"),
+        ("d", "#ba68c8"),
+        ("e", "#4fc3f7"),
+        ("f", "#f06292"),
+    ]
+    .iter()
+    .map(|(k, v)| (k.to_string(), v.to_string()))
+    .collect()
+}
+
+/// Normalise `#rgb`, `#rrggbb` or `#rrggbbaa` to lowercase long form.
+pub fn parse_hex(s: &str) -> Option<String> {
+    let h = s.strip_prefix('#')?;
+    if !h.chars().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    match h.len() {
+        3 => Some(format!("#{}", h.chars().flat_map(|c| [c, c]).collect::<String>().to_lowercase())),
+        6 | 8 => Some(s.to_lowercase()),
+        _ => None,
+    }
+}
+
+impl Color {
+    pub fn resolve(&self, pal: &Palette) -> Result<String> {
+        let s = self.0.trim();
+        if s.starts_with('#') {
+            return parse_hex(s).ok_or_else(|| ToolError(format!("bad hex colour `{s}` (use #rgb or #rrggbb)")));
+        }
+        pal.get(s).cloned().ok_or_else(|| {
+            let roles: Vec<&str> = pal.keys().map(|k| k.as_str()).collect();
+            ToolError(format!("unknown colour `{s}` (palette roles: {}; or a hex value like #58c4dd)", roles.join(", ")))
+        })
+    }
+}
+
+// ---------------------------------------------------------------- Time
+
+/// Seconds, or `"after:<id>"`, `"with:<id>"`, `"end"`.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(untagged)]
+pub enum Time {
+    Seconds(f64),
+    Ref(String),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum TimeSpec {
+    At(f64),
+    After(String),
+    With(String),
+    End,
+}
+
+impl Time {
+    pub fn spec(&self) -> Result<TimeSpec> {
+        match self {
+            Time::Seconds(s) if s.is_finite() && *s >= 0.0 => Ok(TimeSpec::At(*s)),
+            Time::Seconds(s) => Err(ToolError(format!("time {s} must be a number of seconds >= 0"))),
+            Time::Ref(r) => {
+                let r = r.trim();
+                if r == "end" {
+                    Ok(TimeSpec::End)
+                } else if let Some(id) = r.strip_prefix("after:") {
+                    Ok(TimeSpec::After(id.to_string()))
+                } else if let Some(id) = r.strip_prefix("with:") {
+                    Ok(TimeSpec::With(id.to_string()))
+                } else if let Ok(v) = r.parse::<f64>() {
+                    Time::Seconds(v).spec()
+                } else {
+                    Err(ToolError(format!("bad time `{r}` (use seconds, \"after:<id>\", \"with:<id>\" or \"end\")")))
+                }
+            }
+        }
+    }
+
+    /// Seconds in `scene`'s timeline. `after:id` is when the last action on `id` ends,
+    /// `with:id` when the first one starts, `end` when everything has ended.
+    pub fn resolve(&self, scene: &Value) -> Result<f64> {
+        let spans = |id: &str| -> Result<Vec<(f64, f64)>> {
+            if find_object(scene, id).is_none() {
+                return Err(ToolError(format!("unknown id `{id}` in time (see object_find)")));
+            }
+            let v: Vec<_> = arr(scene, "timeline").iter().filter(|a| action_target(a) == Some(id)).map(action_span).collect();
+            if v.is_empty() {
+                Err(ToolError(format!("`{id}` has no animation yet, so its time is undefined")))
+            } else {
+                Ok(v)
+            }
+        };
+        Ok(match self.spec()? {
+            TimeSpec::At(s) => s,
+            TimeSpec::After(id) => spans(&id)?.iter().map(|s| s.1).fold(0.0, f64::max),
+            TimeSpec::With(id) => spans(&id)?.iter().map(|s| s.0).fold(f64::INFINITY, f64::min),
+            TimeSpec::End => arr(scene, "timeline").iter().map(|a| action_span(a).1).fold(0.0, f64::max),
+        })
+    }
+}
+
+// ---------------------------------------------------------------- Anchor
+
+/// `center | top | bottom | left | right | start | end | mid | vertex:<i> | at_x:<x>`
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(transparent)]
+pub struct AnchorArg(pub String);
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Anchor {
+    Center,
+    Top,
+    Bottom,
+    Left,
+    Right,
+    Start,
+    End,
+    Mid,
+    Vertex(usize),
+    AtX(f64),
+}
+
+impl AnchorArg {
+    pub fn parse(&self) -> Result<Anchor> {
+        let s = self.0.trim();
+        Ok(match s {
+            "center" => Anchor::Center,
+            "top" => Anchor::Top,
+            "bottom" => Anchor::Bottom,
+            "left" => Anchor::Left,
+            "right" => Anchor::Right,
+            "start" => Anchor::Start,
+            "end" => Anchor::End,
+            "mid" => Anchor::Mid,
+            _ => {
+                if let Some(i) = s.strip_prefix("vertex:") {
+                    Anchor::Vertex(i.trim().parse().map_err(|_| ToolError(format!("bad anchor `{s}`: vertex index must be a whole number")))?)
+                } else if let Some(x) = s.strip_prefix("at_x:") {
+                    let v: f64 = x.trim().parse().map_err(|_| ToolError(format!("bad anchor `{s}`: at_x needs a number")))?;
+                    Anchor::AtX(v)
+                } else {
+                    return Err(ToolError(format!(
+                        "unknown anchor `{s}` (center, top, bottom, left, right, start, end, mid, vertex:<i>, at_x:<x>)"
+                    )));
+                }
+            }
+        })
+    }
+}
+
+// ---------------------------------------------------------------- Style and common args
+
+/// Line pattern: `true`, a name such as `"dashed"`, or a `[dash, gap]` list.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
+#[serde(untagged)]
+pub enum Dash {
+    Flag(bool),
+    Name(String),
+    Pattern(Vec<f64>),
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct StyleArgs {
+    pub color: Option<Color>,
+    /// Stroke width in scene units (> 0).
+    pub width: Option<f32>,
+    /// 0..1
+    pub opacity: Option<f32>,
+    pub fill: Option<Color>,
+    /// 0..1
+    pub fill_opacity: Option<f32>,
+    pub dash: Option<Dash>,
+}
+
+pub const STYLE_KEYS: [&str; 6] = ["color", "width", "opacity", "fill", "fill_opacity", "dash"];
+
+impl StyleArgs {
+    /// The fields to write, resolved and validated, in a stable order.
+    pub fn to_fields(&self, pal: &Palette) -> Result<Vec<(&'static str, Value)>> {
+        let mut out: Vec<(&'static str, Value)> = Vec::new();
+        if let Some(c) = &self.color {
+            out.push(("color", Value::from(c.resolve(pal)?)));
+        }
+        if let Some(w) = self.width {
+            if !(w > 0.0 && w.is_finite()) {
+                return Err(ToolError(format!("width {w} must be > 0")));
+            }
+            out.push(("width", Value::from(w as f64)));
+        }
+        for (k, v) in [("opacity", self.opacity), ("fill_opacity", self.fill_opacity)] {
+            if let Some(v) = v {
+                if !(0.0..=1.0).contains(&v) {
+                    return Err(ToolError(format!("{k} {v} must be between 0 and 1")));
+                }
+                out.push((k, Value::from(v as f64)));
+            }
+        }
+        if let Some(c) = &self.fill {
+            out.push(("fill", Value::from(c.resolve(pal)?)));
+        }
+        if let Some(d) = &self.dash {
+            if let Dash::Pattern(p) = d {
+                if p.is_empty() || p.iter().any(|x| !(*x > 0.0)) {
+                    return Err(ToolError("dash pattern must be a list of positive numbers".into()));
+                }
+            }
+            out.push(("dash", serde_json::to_value(d).unwrap_or(Value::Null)));
+        }
+        out.sort_by_key(|(k, _)| STYLE_KEYS.iter().position(|s| s == k).unwrap_or(99));
+        Ok(out)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.color.is_none() && self.width.is_none() && self.opacity.is_none() && self.fill.is_none() && self.fill_opacity.is_none() && self.dash.is_none()
+    }
+
+    pub fn apply(&self, obj: &mut Map<String, Value>, pal: &Palette) -> Result<Vec<&'static str>> {
+        let f = self.to_fields(pal)?;
+        let keys = f.iter().map(|(k, _)| *k).collect();
+        for (k, v) in f {
+            obj.insert(k.to_string(), v);
+        }
+        Ok(keys)
+    }
+}
+
+/// The optional arguments every creating tool shares.
+#[derive(Debug, Clone, Default, Deserialize, Serialize, JsonSchema)]
+pub struct CommonArgs {
+    /// Wanted id; generated (`pt1`, `seg2` ...) when absent.
+    pub id: Option<String>,
+    /// Friendly name shown in the UI.
+    pub label: Option<String>,
+    pub style: Option<StyleArgs>,
+    /// Id of a group to add the object to.
+    pub group: Option<String>,
+}
+
+impl CommonArgs {
+    pub fn check(&self) -> Result<()> {
+        if let Some(id) = &self.id {
+            check_id(id)?;
+        }
+        Ok(())
+    }
+}

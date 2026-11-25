@@ -14,6 +14,21 @@ const child = spawn(bin, [], { cwd: root, stdio: ["pipe", "pipe", "inherit"] });
 let buf = "";
 let nextId = 1;
 const pending = new Map();
+const notifications = [];
+const notifyWaiters = [];
+const waitForNotification = (method, ms = 10000) =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`timeout waiting for ${method}`)), ms);
+    const check = () => {
+      const i = notifications.indexOf(method);
+      if (i >= 0) {
+        notifications.splice(i, 1);
+        clearTimeout(timer);
+        resolve();
+      } else notifyWaiters.push(check);
+    };
+    check();
+  });
 child.stdout.on("data", (d) => {
   buf += d;
   let i;
@@ -22,6 +37,11 @@ child.stdout.on("data", (d) => {
     buf = buf.slice(i + 1);
     if (!line) continue;
     const msg = JSON.parse(line);
+    if (msg.id === undefined && msg.method) {
+      notifications.push(msg.method);
+      notifyWaiters.splice(0).forEach((w) => w());
+      continue;
+    }
     if (msg.id !== undefined && pending.has(msg.id)) {
       pending.get(msg.id)(msg);
       pending.delete(msg.id);
@@ -62,8 +82,59 @@ try {
 
   const { tools } = await request("tools/list", {});
   const names = tools.map((t) => t.name).sort();
-  const want = ["cas", "display_list", "list_scenes", "render_contact_sheet", "render_frame", "save_scene", "scene_schema", "validate_scene"];
-  assert.deepEqual(names, want, `tools: ${names}`);
+  const legacy = ["cas", "display_list", "list_scenes", "render_contact_sheet", "render_frame", "save_scene", "scene_schema", "validate_scene"];
+  const coreNew = ["help", "lint_scene", "redo", "scene_list", "scene_new", "scene_open", "scene_save", "scene_settings", "scene_summary", "toolsets_disable", "toolsets_enable", "toolsets_list", "undo"];
+  assert.deepEqual(names, [...legacy, ...coreNew].sort(), `only core is listed at start: ${names}`);
+  assert.ok(!names.includes("style_set") && !names.includes("var_add"), "other toolsets are hidden");
+  for (const t of tools) assert.equal(t.inputSchema?.type, "object", `${t.name} has an object schema`);
+
+  // ---- toolsets: enabling sends list_changed and extends tools/list
+  const hidden = await call("style_set", { ids: ["x"], style: { width: 2 } });
+  assert.ok(hidden.isError && text(hidden).includes("toolsets_enable"), `disabled tool explains itself: ${text(hidden)}`);
+  const en = await call("toolsets_enable", { names: ["object", "style", "number"] });
+  assert.ok(!en.isError, text(en));
+  await waitForNotification("notifications/tools/list_changed");
+  const after = (await request("tools/list", {})).tools.map((t) => t.name);
+  for (const n of ["object_set", "object_inspect", "style_set", "style_copy", "palette_set", "var_add", "var_set", "var_list"]) {
+    assert.ok(after.includes(n), `${n} listed after enable`);
+  }
+  assert.ok(after.length > names.length + 10, `tool list grew: ${names.length} -> ${after.length}`);
+
+  // ---- session scene: new -> var_add -> open sample -> style_set -> undo restores the summary
+  const summary = async () => JSON.parse(text(await call("scene_summary", {}))).summary;
+  const sn = await call("scene_new", { title: "Smoke", aspect: "16:9" });
+  assert.ok(!sn.isError, text(sn));
+  const va = await call("var_add", { name: "k", value: 2 });
+  assert.ok(!va.isError, text(va));
+  assert.ok((await summary()).includes("1 vars"), "var_add visible in summary");
+  const op = await call("scene_open", { name: "derivative-of-sin" });
+  assert.ok(!op.isError, text(op));
+  const before = await summary();
+  const ss = await call("style_set", { ids: ["pt"], style: { color: "warn", width: 5 } });
+  assert.ok(!ss.isError, text(ss));
+  assert.deepEqual(JSON.parse(text(ss)).changed, ["pt"]);
+  const ins = JSON.parse(text(await call("object_inspect", { id: "pt" })));
+  assert.equal(ins.data.object.color, "#ff8a65", "style applied");
+  const un = await call("undo", {});
+  assert.ok(!un.isError && text(un).includes("style_set"), text(un));
+  assert.equal(await summary(), before, "undo restores the previous summary");
+  const ins2 = JSON.parse(text(await call("object_inspect", { id: "pt" })));
+  assert.equal(ins2.data.object.color, "#ffd166", "colour restored");
+  await call("redo", {});
+
+  // ---- lint on the derivative sample
+  const lint = await call("lint_scene", {});
+  assert.ok(!lint.isError, text(lint));
+  const report = JSON.parse(text(lint));
+  assert.ok(Array.isArray(report.data.issues) && typeof report.data.clean === "boolean", "lint report shape");
+
+  // ---- render the session scene (no scene_json / scene_name)
+  const sf = await call("render_frame", { t: 3, width: 640 });
+  assert.ok(!sf.isError, text(sf));
+  const sessionPng = pngBytes(image(sf));
+  assert.ok(sessionPng.length > 5 * 1024, `session frame too small: ${sessionPng.length}`);
+  const sv = await call("validate_scene", {});
+  assert.ok(!sv.isError && text(sv).startsWith("ok"), `validate session scene: ${text(sv)}`);
 
   const v = await call("validate_scene", { scene_json: demo });
   assert.ok(!v.isError && text(v).startsWith("ok"), `validate demo: ${text(v)}`);

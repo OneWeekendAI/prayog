@@ -1,0 +1,162 @@
+//! `lint_scene`: quality checks that need no rendering, only the core's display list.
+use crate::geometry::{placed_at, sample_times};
+use crate::outcome::{Outcome, Result};
+use crate::registry::ToolDef;
+use crate::scene::{action_kind, action_span, action_target, arr, is_reveal, kind_of, obj_id, refs_of};
+use crate::session::{check_scene, Session};
+use crate::tool;
+use crate::tools::core::Empty;
+use lemma_core::Compiled;
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, HashSet};
+
+/// Smallest readable text, in scene units on a 720-unit short side.
+pub const MIN_TEXT: f64 = 18.0;
+/// Reading speed for captions.
+pub const CHARS_PER_SEC: f64 = 15.0;
+pub const MIN_CAPTION_SECS: f64 = 1.5;
+
+pub fn defs() -> Vec<ToolDef> {
+    vec![tool!(
+        "lint_scene",
+        "core",
+        0,
+        "Quality report on the session scene: off-canvas items, overlapping text, text under ~18 units, objects never revealed, references to missing ids, captions shown shorter than their reading time (~15 chars/s, min 1.5 s).",
+        Empty,
+        "{}",
+        lint_scene
+    )]
+}
+
+struct Issue {
+    severity: &'static str,
+    code: &'static str,
+    ids: Vec<String>,
+    message: String,
+}
+
+fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
+    let scene = s.scene();
+    let mut issues: Vec<Issue> = Vec::new();
+    let ids: HashSet<&str> = arr(scene, "objects").iter().map(obj_id).collect();
+
+    // references to missing ids
+    for o in arr(scene, "objects") {
+        for r in refs_of(o) {
+            if r != "canvas" && !ids.contains(r.as_str()) {
+                issues.push(Issue { severity: "error", code: "missing_ref", ids: vec![obj_id(o).into(), r.clone()], message: format!("`{}` refers to `{r}`, which does not exist", obj_id(o)) });
+            }
+        }
+    }
+    for (i, a) in arr(scene, "timeline").iter().enumerate() {
+        if let Some(t) = action_target(a) {
+            if !ids.contains(t) {
+                issues.push(Issue { severity: "error", code: "missing_ref", ids: vec![t.into()], message: format!("timeline[{i}] ({}) targets `{t}`, which does not exist", action_kind(a)) });
+            }
+        }
+    }
+
+    let typed = match check_scene(scene) {
+        Ok(t) => Some(t),
+        Err(errs) => {
+            for e in errs.into_iter().filter(|e| !e.contains("unknown object id") && !e.contains("not an axes object") && !e.contains("unknown graph id")) {
+                issues.push(Issue { severity: "error", code: "invalid", ids: vec![], message: e });
+            }
+            None
+        }
+    };
+
+    let (vw, vh) = (
+        scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0),
+        scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0),
+    );
+    let duration = scene.get("duration").and_then(Value::as_f64).unwrap_or(0.0);
+    let min_text = MIN_TEXT * vw.min(vh) / 720.0;
+
+    // tiny text
+    for o in arr(scene, "objects") {
+        if kind_of(o) == "text" {
+            let size = o.get("size").and_then(Value::as_f64).unwrap_or(0.0);
+            if size < min_text {
+                issues.push(Issue { severity: "warning", code: "tiny_text", ids: vec![obj_id(o).into()], message: format!("text `{}` has size {size}, below the readable minimum of {min_text:.0}", obj_id(o)) });
+            }
+        }
+    }
+
+    // never revealed
+    for o in arr(scene, "objects") {
+        let id = obj_id(o);
+        if kind_of(o) == "axes" && o.get("show") == Some(&json!(false)) {
+            continue;
+        }
+        let starts: Vec<f64> = arr(scene, "timeline").iter().filter(|a| action_target(a) == Some(id) && is_reveal(a)).map(|a| action_span(a).0).collect();
+        if starts.is_empty() {
+            issues.push(Issue { severity: "warning", code: "never_revealed", ids: vec![id.into()], message: format!("`{id}` is never shown: add a create or fade_in for it") });
+        } else if starts.iter().all(|s| *s >= duration) {
+            issues.push(Issue { severity: "warning", code: "never_revealed", ids: vec![id.into()], message: format!("`{id}` is only revealed at or after the end of the scene ({duration}s)") });
+        }
+    }
+
+    // captions shown too briefly
+    for o in arr(scene, "objects") {
+        if kind_of(o) == "text" && o.get("role").and_then(Value::as_str) == Some("caption") {
+            let id = obj_id(o);
+            let text = o.get("text").and_then(Value::as_str).unwrap_or("");
+            let Some(start) = arr(scene, "timeline").iter().filter(|a| action_target(a) == Some(id) && is_reveal(a)).map(|a| action_span(a).0).reduce(f64::min) else { continue };
+            let end = arr(scene, "timeline")
+                .iter()
+                .filter(|a| action_target(a) == Some(id) && action_kind(a) == "fade_out" && action_span(a).0 >= start)
+                .map(|a| action_span(a).0)
+                .reduce(f64::min)
+                .unwrap_or(duration);
+            let need = (text.chars().count() as f64 / CHARS_PER_SEC).max(MIN_CAPTION_SECS);
+            if end - start + 1e-6 < need {
+                issues.push(Issue { severity: "warning", code: "caption_too_short", ids: vec![id.into()], message: format!("caption `{id}` is shown for {:.1}s but needs {need:.1}s to read ({} chars)", (end - start).max(0.0), text.chars().count()) });
+            }
+        }
+    }
+
+    // geometry
+    if let Some(t) = typed {
+        let cp = Compiled::new(t);
+        let times = sample_times(&cp.scene);
+        let mut off: BTreeMap<String, (f64, f64, String)> = BTreeMap::new();
+        let mut overlaps: BTreeMap<(String, String), f64> = BTreeMap::new();
+        for &tm in &times {
+            let placed = placed_at(&cp, tm);
+            for p in placed.iter().filter(|p| p.opacity > 0.05 && !p.id.is_empty()) {
+                let r = p.rect;
+                let (l, rt, tp, bt) = (-r.x0, r.x1 - vw, -r.y0, r.y1 - vh);
+                let (worst, side) = [(l, "left"), (rt, "right"), (tp, "top"), (bt, "bottom")].into_iter().fold((0.0, ""), |a, b| if b.0 > a.0 { b } else { a });
+                if worst > 2.0 && off.get(&p.id).is_none_or(|e| worst > e.0) {
+                    off.insert(p.id.clone(), (worst, tm, side.to_string()));
+                }
+            }
+            let texts: Vec<_> = placed.iter().filter(|p| p.is_text && p.opacity >= 0.5 && !p.id.is_empty()).collect();
+            for (i, a) in texts.iter().enumerate() {
+                for b in &texts[i + 1..] {
+                    if a.id == b.id {
+                        continue;
+                    }
+                    let small = a.rect.area().min(b.rect.area());
+                    if small > 0.0 && a.rect.intersection_area(&b.rect) > 0.15 * small {
+                        let key = if a.id < b.id { (a.id.clone(), b.id.clone()) } else { (b.id.clone(), a.id.clone()) };
+                        overlaps.entry(key).or_insert(tm);
+                    }
+                }
+            }
+        }
+        for (id, (by, tm, side)) in off {
+            issues.push(Issue { severity: "warning", code: "off_canvas", ids: vec![id.clone()], message: format!("`{id}` extends {by:.0} units past the {side} edge at t={tm:.1}s") });
+        }
+        for ((a, b), tm) in overlaps {
+            issues.push(Issue { severity: "warning", code: "text_overlap", ids: vec![a.clone(), b.clone()], message: format!("text of `{a}` and `{b}` overlap at t={tm:.1}s") });
+        }
+    }
+
+    let errors = issues.iter().filter(|i| i.severity == "error").count();
+    let warns = issues.len() - errors;
+    let summary = if issues.is_empty() { "lint clean".to_string() } else { format!("{} issue(s): {errors} error(s), {warns} warning(s)", issues.len()) };
+    let list: Vec<Value> = issues.iter().map(|i| json!({"severity": i.severity, "code": i.code, "ids": i.ids, "message": i.message})).collect();
+    Ok(Outcome::new(summary).data(json!({ "clean": issues.is_empty(), "errors": errors, "warnings": warns, "issues": list })))
+}

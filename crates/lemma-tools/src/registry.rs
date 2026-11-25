@@ -1,0 +1,114 @@
+//! The tool registry: every tool is data (name, toolset, tier, description, schema, example, function).
+use crate::outcome::{Outcome, Result, ToolError};
+use crate::session::Session;
+use schemars::JsonSchema;
+use serde::de::DeserializeOwned;
+use serde_json::Value;
+use std::sync::OnceLock;
+
+pub type RunFn = fn(&mut Session, Value) -> Result<Outcome>;
+
+pub struct ToolDef {
+    pub name: &'static str,
+    /// Compartment: core, object, style, number ...
+    pub toolset: &'static str,
+    pub tier: u8,
+    pub description: &'static str,
+    /// Example arguments as JSON text.
+    pub example: &'static str,
+    pub schema: fn() -> Value,
+    /// Parses arguments without running (used to test examples).
+    pub check_args: fn(Value) -> Result<()>,
+    /// `None` for tools the host runs itself (rendering, CAS).
+    pub run: Option<RunFn>,
+}
+
+pub fn parse_args<T: DeserializeOwned>(v: Value) -> Result<T> {
+    let v = if v.is_null() { Value::Object(Default::default()) } else { v };
+    serde_json::from_value(v).map_err(|e| ToolError(format!("invalid arguments: {e} (call help with this tool's name for its schema and an example)")))
+}
+
+pub fn schema_of<T: JsonSchema>() -> Value {
+    serde_json::to_value(schemars::schema_for!(T)).unwrap_or(Value::Null)
+}
+
+/// `tool!(name, toolset, tier, description, ArgsType, example_json, handler_fn)`
+#[macro_export]
+macro_rules! tool {
+    ($name:expr, $set:expr, $tier:expr, $desc:expr, $args:ty, $ex:expr, $f:path) => {
+        $crate::registry::ToolDef {
+            name: $name,
+            toolset: $set,
+            tier: $tier,
+            description: $desc,
+            example: $ex,
+            schema: $crate::registry::schema_of::<$args>,
+            check_args: |v| $crate::registry::parse_args::<$args>(v).map(|_| ()),
+            run: Some(|s, v| {
+                let a = $crate::registry::parse_args::<$args>(v)?;
+                $f(s, a)
+            }),
+        }
+    };
+}
+
+/// A tool whose arguments are described here but which the host executes.
+#[macro_export]
+macro_rules! host_tool {
+    ($name:expr, $set:expr, $tier:expr, $desc:expr, $args:ty, $ex:expr) => {
+        $crate::registry::ToolDef {
+            name: $name,
+            toolset: $set,
+            tier: $tier,
+            description: $desc,
+            example: $ex,
+            schema: $crate::registry::schema_of::<$args>,
+            check_args: |v| $crate::registry::parse_args::<$args>(v).map(|_| ()),
+            run: None,
+        }
+    };
+}
+
+pub fn registry() -> &'static [ToolDef] {
+    static R: OnceLock<Vec<ToolDef>> = OnceLock::new();
+    R.get_or_init(|| {
+        let mut v = Vec::new();
+        v.extend(crate::tools::core::defs());
+        v.extend(crate::tools::legacy::defs());
+        v.extend(crate::tools::lint::defs());
+        v.extend(crate::tools::object::defs());
+        v.extend(crate::tools::style::defs());
+        v.extend(crate::tools::number::defs());
+        v
+    })
+}
+
+pub fn find_tool(name: &str) -> Option<&'static ToolDef> {
+    registry().iter().find(|t| t.name == name)
+}
+
+/// Toolset names in registry order, with their tool counts.
+pub fn toolsets() -> Vec<(&'static str, usize)> {
+    let mut out: Vec<(&'static str, usize)> = Vec::new();
+    for t in registry() {
+        match out.iter_mut().find(|(n, _)| *n == t.toolset) {
+            Some(e) => e.1 += 1,
+            None => out.push((t.toolset, 1)),
+        }
+    }
+    out
+}
+
+/// Run a registry tool on the session. Fails when its toolset is off or the host must run it.
+pub fn call(session: &mut Session, name: &str, args: Value) -> Result<Outcome> {
+    let def = find_tool(name).ok_or_else(|| ToolError(format!("unknown tool `{name}` (call help for the list)")))?;
+    if !session.enabled.contains(def.toolset) {
+        return Err(ToolError(format!(
+            "tool `{name}` is in the `{0}` toolset, which is off. Call toolsets_enable([\"{0}\"]) first",
+            def.toolset
+        )));
+    }
+    let run = def.run.ok_or_else(|| ToolError(format!("`{name}` is run by the host application, not the session")))?;
+    session.current_tool = name.to_string();
+    run(session, args)
+}

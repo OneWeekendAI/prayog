@@ -1,13 +1,23 @@
 //! lemma-mcp: stdio MCP server to author, validate, CAS-check and render Lemma scenes.
+//! Every tool in the `lemma-tools` registry is exposed automatically; the eight rendering/CAS/file
+//! tools that need host code are run here. Toolsets: only `core` is listed until `toolsets_enable`.
 use base64::Engine as _;
 use lemma_core::{expr::Expr, frame_compiled, Compiled, Scene};
+use lemma_tools::io::{safe_name, SceneIo};
+use lemma_tools::outcome::{Result as ToolResult, ToolError};
+use lemma_tools::registry::{self, parse_args, registry as all_tools, ToolDef};
+use lemma_tools::tools::legacy::{CasArgs, DlArgs, FrameArgs, SaveArgs, SceneRef, SheetArgs};
 use rmcp::{
-    handler::server::{router::tool::ToolRouter, wrapper::Parameters},
-    model::{CallToolResult, ContentBlock, ServerCapabilities, ServerConfig},
-    schemars, tool, tool_handler, tool_router, ErrorData, ServerHandler, ServiceExt,
+    model::{
+        CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, ListToolsResult, PaginatedRequestParams,
+        ServerCapabilities, ServerConfig, Tool,
+    },
+    service::RequestContext,
+    ErrorData, RoleServer, ServerHandler, ServiceExt,
 };
-use serde::Deserialize;
+use serde_json::Value;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
 
 const SCHEMA_TEXT: &str = include_str!("schema.txt");
 
@@ -31,27 +41,50 @@ fn scenes_dir() -> PathBuf {
     repo_root().join("web/src/scenes")
 }
 
-fn ok_text(s: impl Into<String>) -> Result<CallToolResult, ErrorData> {
-    Ok(CallToolResult::success(vec![ContentBlock::text(s)]))
-}
-fn err_text(s: impl Into<String>) -> Result<CallToolResult, ErrorData> {
-    Ok(CallToolResult::error(vec![ContentBlock::text(s)]))
-}
-fn png_result(png: &[u8], note: String) -> Result<CallToolResult, ErrorData> {
-    let b64 = base64::engine::general_purpose::STANDARD.encode(png);
-    Ok(CallToolResult::success(vec![ContentBlock::image(b64, "image/png"), ContentBlock::text(note)]))
+/// Scene storage on disk: web/src/scenes/<name>.json
+struct FsIo;
+impl SceneIo for FsIo {
+    fn read(&self, name: &str) -> ToolResult<String> {
+        let n = safe_name(name)?;
+        std::fs::read_to_string(scenes_dir().join(format!("{n}.json"))).map_err(|e| ToolError(format!("cannot read scene `{n}`: {e}")))
+    }
+    fn write(&mut self, name: &str, json: &str) -> ToolResult<String> {
+        let n = safe_name(name)?;
+        let dir = scenes_dir();
+        let path = dir.join(format!("{n}.json"));
+        std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(&path, json)).map_err(|e| ToolError(format!("cannot write {}: {e}", path.display())))?;
+        Ok(path.display().to_string())
+    }
+    fn list(&self) -> ToolResult<Vec<String>> {
+        let mut names: Vec<String> = std::fs::read_dir(scenes_dir())
+            .map(|rd| {
+                rd.filter_map(|e| e.ok())
+                    .filter_map(|e| e.path().file_stem().map(|s| s.to_string_lossy().to_string()).filter(|_| e.path().extension().is_some_and(|x| x == "json")))
+                    .collect()
+            })
+            .unwrap_or_default();
+        names.sort();
+        Ok(names)
+    }
 }
 
-/// Scene source from `scene_json` or `scene_name`, parsed and validated.
-fn load(scene_json: &Option<String>, scene_name: &Option<String>) -> Result<Compiled, String> {
+fn ok_text(s: impl Into<String>) -> CallToolResult {
+    CallToolResult::success(vec![ContentBlock::text(s)])
+}
+fn err_text(s: impl Into<String>) -> CallToolResult {
+    CallToolResult::error(vec![ContentBlock::text(s)])
+}
+fn png_result(png: &[u8], note: String) -> CallToolResult {
+    let b64 = base64::engine::general_purpose::STANDARD.encode(png);
+    CallToolResult::success(vec![ContentBlock::image(b64, "image/png"), ContentBlock::text(note)])
+}
+
+/// Scene source from `scene_json` or `scene_name`; with neither, the session scene. Parsed and validated.
+fn load(session: &lemma_tools::Session, scene_json: &Option<String>, scene_name: &Option<String>) -> Result<Compiled, String> {
     let src = match (scene_json, scene_name) {
         (Some(j), _) => j.clone(),
-        (None, Some(n)) => {
-            let n = safe_name(n)?;
-            let p = scenes_dir().join(format!("{n}.json"));
-            std::fs::read_to_string(&p).map_err(|e| format!("cannot read scene `{n}`: {e}"))?
-        }
-        _ => return Err("provide scene_json or scene_name".into()),
+        (None, Some(n)) => FsIo.read(n).map_err(|e| e.0)?,
+        (None, None) => return session.typed().map(Compiled::new).map_err(|e| e.0),
     };
     let scene = Scene::from_json(&src)?;
     let errs = scene.validate();
@@ -61,86 +94,8 @@ fn load(scene_json: &Option<String>, scene_name: &Option<String>) -> Result<Comp
     Ok(Compiled::new(scene))
 }
 
-fn safe_name(n: &str) -> Result<&str, String> {
-    if !n.is_empty() && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
-        Ok(n)
-    } else {
-        Err(format!("invalid scene name `{n}` (use letters, digits, - and _)"))
-    }
-}
-
 fn fmt_t(t: f64) -> String {
     format!("t={:.2}s", t)
-}
-
-#[derive(Deserialize, schemars::JsonSchema)]
-struct SceneRef {
-    /// Scene IR as a JSON string.
-    scene_json: Option<String>,
-    /// Name of a saved scene in web/src/scenes (without .json); used if scene_json is absent.
-    scene_name: Option<String>,
-}
-
-#[derive(Deserialize, schemars::JsonSchema)]
-struct FrameArgs {
-    /// Scene IR as a JSON string.
-    scene_json: Option<String>,
-    /// Saved scene name (alternative to scene_json).
-    scene_name: Option<String>,
-    /// Time in seconds (clamped to 0..duration).
-    t: f64,
-    /// Output width in pixels (default 640).
-    width: Option<u32>,
-}
-
-#[derive(Deserialize, schemars::JsonSchema)]
-struct SheetArgs {
-    /// Scene IR as a JSON string.
-    scene_json: Option<String>,
-    /// Saved scene name (alternative to scene_json).
-    scene_name: Option<String>,
-    /// Number of evenly spaced frames, 1..=24 (default 6).
-    frames: Option<u32>,
-    /// Total sheet width in pixels (default 960).
-    width: Option<u32>,
-}
-
-#[derive(Deserialize, schemars::JsonSchema)]
-struct DlArgs {
-    /// Scene IR as a JSON string.
-    scene_json: Option<String>,
-    /// Saved scene name (alternative to scene_json).
-    scene_name: Option<String>,
-    /// Time in seconds.
-    t: f64,
-}
-
-#[derive(Deserialize, schemars::JsonSchema)]
-struct CasArgs {
-    /// derivative | simplify | evaluate | equivalent
-    op: String,
-    /// Expression, e.g. "sin(x)^2". Functions: sin cos tan exp ln sqrt abs; operators + - * / ^.
-    expr: String,
-    /// Variable name (default "x").
-    var: Option<String>,
-    /// Second expression for op=equivalent.
-    other: Option<String>,
-    /// Variable bindings for op=evaluate, e.g. {"x": 1.5}.
-    vars: Option<std::collections::BTreeMap<String, f64>>,
-}
-
-#[derive(Deserialize, schemars::JsonSchema)]
-struct SaveArgs {
-    /// File name without extension (letters, digits, - and _).
-    name: String,
-    /// Scene IR as a JSON string.
-    scene_json: String,
-}
-
-#[derive(Clone)]
-struct Lemma {
-    #[expect(dead_code, reason = "read by the tool_handler macro")]
-    tool_router: ToolRouter<Self>,
 }
 
 fn render_at(cp: &Compiled, t: f64, width: u32) -> Result<lemma_raster::Image, String> {
@@ -149,102 +104,71 @@ fn render_at(cp: &Compiled, t: f64, width: u32) -> Result<lemma_raster::Image, S
     lemma_raster::render(&dl, cp.scene.viewport.w, cp.scene.viewport.h, &cp.scene.background, width)
 }
 
-#[tool_router]
-impl Lemma {
-    fn new() -> Self {
-        Self { tool_router: Self::tool_router() }
+/// Run one of the host tools (those with no function in the registry).
+fn run_host(session: &mut lemma_tools::Session, name: &str, args: Value) -> CallToolResult {
+    match run_host_inner(session, name, args) {
+        Ok(r) => r,
+        Err(e) => err_text(e),
     }
+}
 
-    #[tool(description = "Describe the Lemma scene IR (object kinds, actions, easing, fields) and where the demo example lives.")]
-    async fn scene_schema(&self) -> Result<CallToolResult, ErrorData> {
-        let demo = scenes_dir().join("derivative-of-sin.json");
-        ok_text(format!("{SCHEMA_TEXT}\nExample scene: {}\n", demo.display()))
-    }
-
-    #[tool(description = "Validate a scene. Returns 'ok (duration Ns)' or a list of errors. Accepts scene_json or scene_name.")]
-    async fn validate_scene(&self, Parameters(a): Parameters<SceneRef>) -> Result<CallToolResult, ErrorData> {
-        match load(&a.scene_json, &a.scene_name) {
-            Ok(cp) => ok_text(format!("ok (duration {}s, {} objects, {} actions)", cp.scene.duration, cp.scene.objects.len(), cp.scene.timeline.len())),
-            Err(e) => err_text(e),
+fn run_host_inner(session: &mut lemma_tools::Session, name: &str, args: Value) -> Result<CallToolResult, String> {
+    let e = |e: ToolError| e.0;
+    Ok(match name {
+        "scene_schema" => {
+            let demo = scenes_dir().join("derivative-of-sin.json");
+            ok_text(format!("{SCHEMA_TEXT}\nExample scene: {}\n", demo.display()))
         }
-    }
-
-    #[tool(description = "Render one frame at time t as a PNG image. Use to look at the scene.")]
-    async fn render_frame(&self, Parameters(a): Parameters<FrameArgs>) -> Result<CallToolResult, ErrorData> {
-        let cp = match load(&a.scene_json, &a.scene_name) {
-            Ok(c) => c,
-            Err(e) => return err_text(e),
-        };
-        let r = render_at(&cp, a.t, a.width.unwrap_or(640)).and_then(|pm| lemma_raster::encode_png(&pm));
-        match r {
-            Ok(png) => png_result(&png, format!("{} of {}s", fmt_t(a.t.clamp(0.0, cp.scene.duration)), cp.scene.duration)),
-            Err(e) => err_text(e),
+        "validate_scene" => {
+            let a: SceneRef = parse_args(args).map_err(e)?;
+            let cp = load(session, &a.scene_json, &a.scene_name)?;
+            ok_text(format!("ok (duration {}s, {} objects, {} actions)", cp.scene.duration, cp.scene.objects.len(), cp.scene.timeline.len()))
         }
-    }
-
-    #[tool(description = "Render N evenly spaced frames (first at t=0, last at the end) as one labelled PNG grid, to check the whole animation in one call.")]
-    async fn render_contact_sheet(&self, Parameters(a): Parameters<SheetArgs>) -> Result<CallToolResult, ErrorData> {
-        let cp = match load(&a.scene_json, &a.scene_name) {
-            Ok(c) => c,
-            Err(e) => return err_text(e),
-        };
-        match contact_sheet_png(&cp, a.frames.unwrap_or(6), a.width.unwrap_or(960)) {
-            Ok(png) => png_result(&png, format!("{} frames over {}s", a.frames.unwrap_or(6).clamp(1, 24), cp.scene.duration)),
-            Err(e) => err_text(e),
+        "render_frame" => {
+            let a: FrameArgs = parse_args(args).map_err(e)?;
+            let cp = load(session, &a.scene_json, &a.scene_name)?;
+            let png = render_at(&cp, a.t, a.width.unwrap_or(640)).and_then(|pm| lemma_raster::encode_png(&pm))?;
+            png_result(&png, format!("{} of {}s", fmt_t(a.t.clamp(0.0, cp.scene.duration)), cp.scene.duration))
         }
-    }
-
-    #[tool(description = "The JSON display list (paths, circles, text in scene pixel space) at time t, for precise checks.")]
-    async fn display_list(&self, Parameters(a): Parameters<DlArgs>) -> Result<CallToolResult, ErrorData> {
-        match load(&a.scene_json, &a.scene_name) {
-            Ok(cp) => {
-                let dl = frame_compiled(&cp, a.t.clamp(0.0, cp.scene.duration));
-                ok_text(serde_json::to_string(&dl).unwrap_or_default())
-            }
-            Err(e) => err_text(e),
+        "render_contact_sheet" => {
+            let a: SheetArgs = parse_args(args).map_err(e)?;
+            let cp = load(session, &a.scene_json, &a.scene_name)?;
+            let png = contact_sheet_png(&cp, a.frames.unwrap_or(6), a.width.unwrap_or(960))?;
+            png_result(&png, format!("{} frames over {}s", a.frames.unwrap_or(6).clamp(1, 24), cp.scene.duration))
         }
-    }
-
-    #[tool(description = "Tiny CAS. op=derivative|simplify|evaluate (needs vars)|equivalent (numeric spot-check of expr vs other at ~20 points).")]
-    async fn cas(&self, Parameters(a): Parameters<CasArgs>) -> Result<CallToolResult, ErrorData> {
-        match run_cas(&a) {
-            Ok(s) => ok_text(s),
-            Err(e) => err_text(e),
+        "display_list" => {
+            let a: DlArgs = parse_args(args).map_err(e)?;
+            let cp = load(session, &a.scene_json, &a.scene_name)?;
+            let dl = frame_compiled(&cp, a.t.clamp(0.0, cp.scene.duration));
+            ok_text(serde_json::to_string(&dl).unwrap_or_default())
         }
-    }
-
-    #[tool(description = "Validate a scene and write it to web/src/scenes/<name>.json so the web player lists it.")]
-    async fn save_scene(&self, Parameters(a): Parameters<SaveArgs>) -> Result<CallToolResult, ErrorData> {
-        let name = match safe_name(&a.name) {
-            Ok(n) => n,
-            Err(e) => return err_text(e),
-        };
-        if let Err(e) = load(&Some(a.scene_json.clone()), &None) {
-            return err_text(format!("not saved: {e}"));
+        "cas" => {
+            let a: CasArgs = parse_args(args).map_err(e)?;
+            ok_text(run_cas(&a)?)
         }
-        let dir = scenes_dir();
-        let pretty = serde_json::from_str::<serde_json::Value>(&a.scene_json)
-            .and_then(|v| serde_json::to_string_pretty(&v))
-            .unwrap_or(a.scene_json.clone());
-        let path = dir.join(format!("{name}.json"));
-        if let Err(e) = std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(&path, pretty + "\n")) {
-            return err_text(format!("cannot write {}: {e}", path.display()));
+        "save_scene" => {
+            let a: SaveArgs = parse_args(args).map_err(e)?;
+            let name = safe_name(&a.name).map_err(e)?.to_string();
+            let json = match &a.scene_json {
+                Some(j) => {
+                    load(session, &Some(j.clone()), &None).map_err(|x| format!("not saved: {x}"))?;
+                    let v: Value = serde_json::from_str(j).map_err(|x| x.to_string())?;
+                    serde_json::to_string_pretty(&v).map_err(|x| x.to_string())? + "\n"
+                }
+                None => {
+                    session.typed().map_err(|x| format!("not saved: {}", x.0))?;
+                    serde_json::to_string_pretty(session.scene()).map_err(|x| x.to_string())? + "\n"
+                }
+            };
+            let at = FsIo.write(&name, &json).map_err(e)?;
+            ok_text(format!("saved {at}"))
         }
-        ok_text(format!("saved {}", path.display()))
-    }
-
-    #[tool(description = "List saved scene names in web/src/scenes.")]
-    async fn list_scenes(&self) -> Result<CallToolResult, ErrorData> {
-        let mut names: Vec<String> = std::fs::read_dir(scenes_dir())
-            .map(|rd| {
-                rd.filter_map(|e| e.ok())
-                    .filter_map(|e| e.path().file_stem().map(|s| s.to_string_lossy().to_string()).filter(|_| e.path().extension().is_some_and(|x| x == "json")))
-                    .collect()
-            })
-            .unwrap_or_default();
-        names.sort();
-        ok_text(if names.is_empty() { "(none)".into() } else { names.join("\n") })
-    }
+        "list_scenes" => {
+            let names = FsIo.list().map_err(e)?;
+            ok_text(if names.is_empty() { "(none)".into() } else { names.join("\n") })
+        }
+        other => return Err(format!("unknown tool `{other}`")),
+    })
 }
 
 fn contact_sheet_png(cp: &Compiled, frames: u32, width: u32) -> Result<Vec<u8>, String> {
@@ -313,18 +237,79 @@ fn run_cas(a: &CasArgs) -> Result<String, String> {
     }
 }
 
-#[tool_handler]
+fn tool_for(def: &ToolDef) -> Tool {
+    let schema = match (def.schema)() {
+        Value::Object(m) => m,
+        _ => Default::default(),
+    };
+    Tool::new(def.name, def.description, Arc::new(schema))
+}
+
+#[derive(Clone)]
+struct Lemma {
+    session: Arc<Mutex<lemma_tools::Session>>,
+}
+
+impl Lemma {
+    fn new(all: bool) -> Self {
+        let mut s = lemma_tools::Session::new(Box::new(FsIo));
+        if all {
+            s.enabled = lemma_tools::toolsets().iter().map(|t| t.0.to_string()).collect();
+        }
+        Lemma { session: Arc::new(Mutex::new(s)) }
+    }
+
+    /// Run a tool; returns the result and whether the visible tool list changed.
+    fn dispatch(&self, name: &str, args: Value) -> (CallToolResult, bool) {
+        let mut s = self.session.lock().unwrap_or_else(|p| p.into_inner());
+        let before = s.enabled.clone();
+        let Some(def) = registry::find_tool(name) else {
+            return (err_text(format!("unknown tool `{name}` (call help for the list)")), false);
+        };
+        let res = if def.run.is_some() {
+            match registry::call(&mut s, name, args) {
+                Ok(o) => ok_text(serde_json::to_string(&o).unwrap_or_default()),
+                Err(e) => err_text(e.0),
+            }
+        } else if s.enabled.contains(def.toolset) {
+            run_host(&mut s, name, args)
+        } else {
+            err_text(format!("tool `{name}` is in the `{0}` toolset, which is off. Call toolsets_enable([\"{0}\"]) first", def.toolset))
+        };
+        let changed = s.enabled != before;
+        (res, changed)
+    }
+}
+
 impl ServerHandler for Lemma {
     fn get_info(&self) -> ServerConfig {
-        ServerConfig::new(ServerCapabilities::builder().enable_tools().build()).with_instructions(
-            "Author Lemma math-animation scenes. Loop: scene_schema -> write scene JSON -> validate_scene -> render_contact_sheet / render_frame to look at it -> cas to check the math -> save_scene.",
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_tool_list_changed().build()).with_instructions(
+            "Author Lemma math-animation scenes. The server holds a session scene with undo. Start with help and toolsets_list; toolsets_enable([\"object\",\"style\",\"number\"]) adds tools (the list changes). Loop: scene_new or scene_open -> edit with tools -> lint_scene -> render_frame / render_contact_sheet to look -> scene_save. scene_schema describes the IR; cas checks the math.",
         )
+    }
+
+    async fn list_tools(&self, _: Option<PaginatedRequestParams>, _: RequestContext<RoleServer>) -> Result<ListToolsResult, ErrorData> {
+        let enabled = self.session.lock().unwrap_or_else(|p| p.into_inner()).enabled.clone();
+        let tools: Vec<Tool> = all_tools().iter().filter(|d| enabled.contains(d.toolset)).map(tool_for).collect();
+        Ok(ListToolsResult::with_all_items(tools))
+    }
+
+    async fn call_tool(&self, request: CallToolRequestParams, context: RequestContext<RoleServer>) -> Result<CallToolResponse, ErrorData> {
+        let args = request.arguments.map(Value::Object).unwrap_or(Value::Null);
+        let (res, changed) = self.dispatch(&request.name, args);
+        if changed {
+            if let Err(e) = context.peer.notify_tool_list_changed().await {
+                eprintln!("could not send tools/list_changed: {e}");
+            }
+        }
+        Ok(res.into())
     }
 }
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let service = Lemma::new().serve(rmcp::transport::stdio()).await?;
+    let all = std::env::args().any(|a| a == "--all");
+    let service = Lemma::new(all).serve(rmcp::transport::stdio()).await?;
     service.waiting().await?;
     Ok(())
 }
