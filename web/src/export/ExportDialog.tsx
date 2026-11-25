@@ -61,6 +61,8 @@ export default function ExportDialog(props: { open: boolean; onClose: () => void
   const [eta, setEta] = createSignal("--");
   const [message, setMessage] = createSignal("");
   const [stage, setStage] = createSignal<Stage | null>(null);
+  const [webm, setWebm] = createSignal<Blob | null>(null);
+  const [logLines, setLogLines] = createSignal<string[]>([]);
   let job: Job | undefined;
 
   const cues = createMemo(() => captionCues(props.scene as never, props.hidden));
@@ -142,6 +144,7 @@ export default function ExportDialog(props: { open: boolean; onClose: () => void
           // MP4 = the WebM export above, transcoded to H.264 by ffmpeg.wasm (loaded only now).
           promise: encode.then(async (res) => {
             if (f !== "mp4" || res.realtime) return res;
+            setWebm(res.blob);
             const { convertToMp4 } = await import("./mp4");
             active = convertToMp4(res.blob, { fps: fpsN, seconds: r.end - r.start }, setStage);
             return active.promise;
@@ -156,6 +159,7 @@ export default function ExportDialog(props: { open: boolean; onClose: () => void
       } else {
         setPhase("error");
         setMessage((e as Error).message);
+        setLogLines((e as { logs?: string[] }).logs ?? []);
       }
     } finally {
       job = undefined;
@@ -241,6 +245,17 @@ export default function ExportDialog(props: { open: boolean; onClose: () => void
         <div class={phase() === "error" ? "ui-error" : "ui-hint"} role={phase() === "error" ? "alert" : "status"} data-testid="export-result" data-phase={phase()}>
           {message()}
         </div>
+      </Show>
+      <Show when={phase() === "error" && (logLines().length > 0 || webm())}>
+        <Show when={logLines().length > 0}>
+          <details data-testid="export-details">
+            <summary>Details</summary>
+            <pre class="ui-hint" style={{ "white-space": "pre-wrap", "max-height": "10em", overflow: "auto" }}>{logLines().join("\n")}</pre>
+          </details>
+        </Show>
+        <Show when={webm()}>
+          {(b) => <Button data-testid="export-download-webm" icon="download" onClick={() => download(b(), `${fileBase(props.scene.title)}.webm`)}>Download WebM instead</Button>}
+        </Show>
       </Show>
     </Dialog>
   );

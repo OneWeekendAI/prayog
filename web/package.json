@@ -5,7 +5,10 @@
   "type": "module",
   "license": "Apache-2.0",
   "scripts": {
+    "postinstall": "node scripts/copy-ffmpeg-core.mjs",
+    "predev": "node scripts/copy-ffmpeg-core.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/copy-ffmpeg-core.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },

@@ -158,7 +158,7 @@ test("MP4 shows the converter download stage, then the conversion stage", async 
   test.setTimeout(400_000);
   await setup(page, "derivative-of-sin");
   // Slow the local download a little so the stage is observable.
-  await page.route("**/ffmpeg-core-*.wasm", async (route) => {
+  await page.route("**/ffmpeg/ffmpeg-core.wasm", async (route) => {
     await new Promise((r) => setTimeout(r, 1500));
     await route.continue();
   });
