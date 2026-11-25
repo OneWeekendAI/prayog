@@ -1,8 +1,8 @@
 // Canvas2D renderer for the engine's display list.
 export type Item =
-  | { type: "path"; id?: string; points: [number, number][]; stroke: string; width: number; opacity: number; closed: boolean; fill?: string; fill_opacity?: number }
+  | { type: "path"; id?: string; points: [number, number][]; stroke: string; width: number; opacity: number; closed: boolean; fill?: string; fill_opacity?: number; dash?: [number, number] }
   | { type: "circle"; id?: string; c: [number, number]; r: number; fill: string; opacity: number }
-  | { type: "text"; id?: string; pos: [number, number]; text: string; size: number; color: string; align: string; opacity: number };
+  | { type: "text"; id?: string; pos: [number, number]; text: string; size: number; color: string; align: string; opacity: number; rotate?: number; shown?: number };
 
 export interface Meta {
   title: string;
@@ -50,7 +50,9 @@ export function drawScene(ctx: Ctx2D, items: Item[], meta: Meta, w: number, h: n
       if (it.width > 0) {
         ctx.strokeStyle = it.stroke;
         ctx.lineWidth = it.width;
+        if (it.dash) ctx.setLineDash(it.dash);
         ctx.stroke();
+        if (it.dash) ctx.setLineDash([]);
       }
     } else if (it.type === "circle") {
       ctx.beginPath();
@@ -60,8 +62,14 @@ export function drawScene(ctx: Ctx2D, items: Item[], meta: Meta, w: number, h: n
     } else {
       ctx.font = `${it.size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
       ctx.fillStyle = it.color;
-      ctx.textAlign = it.align === "center" ? "center" : it.align === "right" ? "right" : "left";
-      ctx.fillText(it.text, it.pos[0], it.pos[1]);
+      const w = ctx.measureText(it.text).width;
+      const x0 = it.align === "center" ? -w / 2 : it.align === "right" ? -w : 0;
+      ctx.textAlign = "left";
+      ctx.save();
+      ctx.translate(it.pos[0], it.pos[1]);
+      if (it.rotate) ctx.rotate(it.rotate);
+      ctx.fillText(it.shown === undefined ? it.text : Array.from(it.text).slice(0, it.shown).join(""), x0, 0);
+      ctx.restore();
     }
   }
   ctx.globalAlpha = 1;

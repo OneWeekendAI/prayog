@@ -3,7 +3,7 @@ use fontdue::{Font, FontSettings};
 use lemma_core::{DisplayList, Item};
 use std::sync::OnceLock;
 use tiny_skia::{
-    Color, FillRule, LineCap, LineJoin, Paint, PathBuilder, Pixmap, PixmapPaint, Stroke, Transform,
+    Color, FillRule, FilterQuality, LineCap, LineJoin, Paint, PathBuilder, Pixmap, PixmapPaint, Stroke, StrokeDash, Transform,
 };
 
 pub use tiny_skia::Pixmap as Image;
@@ -47,6 +47,31 @@ pub fn text_width(text: &str, size: f32) -> f32 {
 
 /// Draw text with the baseline at `y`; `align` is left | center | right.
 pub fn draw_text(pm: &mut Pixmap, x: f32, y: f32, text: &str, size: f32, color: &str, align: &str, opacity: f32) {
+    draw_text_ex(pm, x, y, text, size, color, align, opacity, None, 0.0);
+}
+
+/// Like `draw_text`, with a typewriter prefix (`shown` chars, aligned as the full text) and a
+/// clockwise rotation in radians about (x, y).
+#[allow(clippy::too_many_arguments)]
+pub fn draw_text_ex(pm: &mut Pixmap, x: f32, y: f32, text: &str, size: f32, color: &str, align: &str, opacity: f32, shown: Option<usize>, rotate: f32) {
+    if rotate != 0.0 {
+        let w = text_width(text, size);
+        let pad = size.ceil() as i32;
+        let x0 = match align {
+            "center" => -w / 2.0,
+            "right" => -w,
+            _ => 0.0,
+        };
+        let (tw, th) = ((w.ceil() as i32 + 2 * pad).max(1) as u32, (size * 1.8).ceil() as u32 + 2);
+        let Some(mut tmp) = Pixmap::new(tw, th) else { return };
+        let base = size * 1.3;
+        draw_text_ex(&mut tmp, pad as f32, base, text, size, color, "left", opacity, shown, 0.0);
+        let paint = PixmapPaint { quality: FilterQuality::Bilinear, ..PixmapPaint::default() };
+        let (ox, oy) = (x - (pad as f32 - x0), y - base);
+        let tf = Transform::from_rotate_at(rotate.to_degrees(), x, y);
+        pm.draw_pixmap(ox.round() as i32, oy.round() as i32, tmp.as_ref(), &paint, tf, None);
+        return;
+    }
     let c = parse_color(color);
     let alpha = (c[3] as f32 / 255.0) * opacity.clamp(0.0, 1.0);
     if alpha <= 0.0 || size <= 0.0 {
@@ -60,7 +85,8 @@ pub fn draw_text(pm: &mut Pixmap, x: f32, y: f32, text: &str, size: f32, color: 
     };
     let (pw, ph) = (pm.width() as i32, pm.height() as i32);
     let data = pm.data_mut();
-    for ch in text.chars() {
+    let limit = shown.unwrap_or(usize::MAX);
+    for ch in text.chars().take(limit) {
         let (m, bitmap) = font().rasterize(ch, size);
         let gx = (pen + m.xmin as f32).round() as i32;
         let gy = (y - m.height as f32 - m.ymin as f32).round() as i32;
@@ -99,7 +125,7 @@ pub fn render(dl: &DisplayList, vw: f32, vh: f32, background: &str, width: u32) 
     let tf = Transform::from_scale(s, s);
     for it in dl {
         match it {
-            Item::Path { points, stroke, width: lw, opacity, closed, fill, fill_opacity, .. } => {
+            Item::Path { points, stroke, width: lw, opacity, closed, fill, fill_opacity, dash, .. } => {
                 if points.len() < 2 {
                     continue;
                 }
@@ -118,7 +144,10 @@ pub fn render(dl: &DisplayList, vw: f32, vh: f32, background: &str, width: u32) 
                 if *lw <= 0.0 {
                     continue;
                 }
-                let st = Stroke { width: *lw, line_cap: LineCap::Round, line_join: LineJoin::Round, ..Stroke::default() };
+                let mut st = Stroke { width: *lw, line_cap: LineCap::Round, line_join: LineJoin::Round, ..Stroke::default() };
+                if let Some(d) = dash {
+                    st.dash = StrokeDash::new(vec![d[0], d[1]], 0.0);
+                }
                 pm.stroke_path(&path, &paint(stroke, *opacity), &st, tf, None);
             }
             Item::Circle { c, r, fill, opacity, .. } => {
@@ -126,8 +155,8 @@ pub fn render(dl: &DisplayList, vw: f32, vh: f32, background: &str, width: u32) 
                     pm.fill_path(&path, &paint(fill, *opacity), FillRule::Winding, tf, None);
                 }
             }
-            Item::Text { pos, text, size, color, align, opacity, .. } => {
-                draw_text(&mut pm, pos[0] * s, pos[1] * s, text, size * s, color, align, *opacity);
+            Item::Text { pos, text, size, color, align, opacity, rotate, shown, .. } => {
+                draw_text_ex(&mut pm, pos[0] * s, pos[1] * s, text, size * s, color, align, *opacity, shown.map(|n| n as usize), *rotate);
             }
         }
     }
@@ -168,7 +197,7 @@ mod tests {
     fn renders_png_with_text() {
         let dl = vec![
             Item::Circle { id: String::new(), c: [50.0, 50.0], r: 20.0, fill: "#ff0000".into(), opacity: 1.0 },
-            Item::Text { id: String::new(), pos: [10.0, 90.0], text: "hi".into(), size: 20.0, color: "#fff".into(), align: "left".into(), opacity: 1.0 },
+            Item::Text { id: String::new(), pos: [10.0, 90.0], text: "hi".into(), size: 20.0, color: "#fff".into(), align: "left".into(), opacity: 1.0, rotate: 0.0, shown: None },
         ];
         let pm = render(&dl, 100.0, 100.0, "#000", 200).unwrap();
         let png = encode_png(&pm).unwrap();

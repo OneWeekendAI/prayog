@@ -13,7 +13,7 @@ pub struct Opt {
 pub struct Field {
     pub key: &'static str,
     pub label: &'static str,
-    /// number | range | rect | size | expr | color | text | enum | object_ref | tracker_ref | bool | point2 | expr2 (pair of expressions) | expr_points (list of expression pairs)
+    /// number | range | rect | size | expr | color | text | enum | object_ref | tracker_ref | bool | point2 | expr2 (pair of expressions) | expr_points (list of expression pairs) | transform (object of expressions) | object_refs (list of object ids) | pair (two numbers)
     pub kind: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hint: Option<&'static str>,
@@ -58,8 +58,8 @@ impl Field {
     }
 }
 
-pub const OBJECT_KINDS: &[&str] = &["axes", "graph", "derivative_graph", "point", "tangent", "trace", "text", "polygon", "segment", "right_angle"];
-pub const ACTION_KINDS: &[&str] = &["create", "fade_in", "fade_out", "tween"];
+pub const OBJECT_KINDS: &[&str] = &["axes", "graph", "derivative_graph", "point", "tangent", "trace", "text", "polygon", "segment", "right_angle", "group", "parametric", "polyline"];
+pub const ACTION_KINDS: &[&str] = &["create", "fade_in", "fade_out", "tween", "recolor"];
 
 fn obj_common(extra: Vec<Field>) -> Vec<Field> {
     let mut v = vec![
@@ -69,7 +69,22 @@ fn obj_common(extra: Vec<Field>) -> Vec<Field> {
     v.extend(extra);
     v.push(f("color", "Colour", "color").opt());
     v.push(f("width", "Line width", "number").lim(0.5, 20.0, 0.5).opt());
+    v.push(f("opacity", "Opacity", "expr").opt().def(json!("1")).hint("0 is invisible, 1 is solid. A number or a value name, so it can be animated"));
+    v.push(
+        f("transform", "Move, turn, scale", "transform")
+            .opt()
+            .def(json!({"translate": ["0", "0"], "rotate": "0", "scale": "1"}))
+            .hint("Applied on the canvas after the shape is placed. Turn is in radians, anticlockwise; the centre is the shape's middle unless set"),
+    );
     v
+}
+
+/// Dash pattern for stroked kinds.
+fn dash() -> Field {
+    f("dash", "Dashed line", "pair").opt().def(json!([10, 8])).hint("Dash length and gap in px. Leave empty for a solid line")
+}
+fn arrow() -> Field {
+    f("arrow", "Arrowheads", "enum").opt().def(json!("none")).options(&[("none", "None"), ("end", "At the end"), ("both", "At both ends")])
 }
 
 fn on() -> Field {
@@ -91,11 +106,22 @@ pub fn object_label(kind: &str) -> &'static str {
         "polygon" => "Polygon",
         "segment" => "Line segment",
         "right_angle" => "Right-angle marker",
+        "group" => "Group",
+        "parametric" => "Parametric curve",
+        "polyline" => "Polyline",
         _ => "Object",
     }
 }
 
 pub fn object_fields(kind: &str) -> Option<Vec<Field>> {
+    let mut v = object_fields_base(kind)?;
+    if !matches!(kind, "point" | "text" | "group") {
+        v.push(dash());
+    }
+    Some(v)
+}
+
+fn object_fields_base(kind: &str) -> Option<Vec<Field>> {
     Some(match kind {
         "axes" => obj_common(vec![
             f("x_range", "X range", "range").def(json!([-7, 7, 1])).hint("Smallest, largest, tick spacing"),
@@ -152,6 +178,21 @@ pub fn object_fields(kind: &str) -> Option<Vec<Field>> {
             on(),
             f("from", "From (x, y)", "expr2").def(json!(["0", "0"])),
             f("to", "To (x, y)", "expr2").def(json!(["1", "1"])),
+            arrow(),
+        ]),
+        "group" => obj_common(vec![f("children", "Contains", "object_refs").def(json!([])).hint("Members share this group's move, turn, scale, opacity and fade")]),
+        "parametric" => obj_common(vec![
+            on(),
+            f("x", "x(s)", "expr").def(json!("cos(s)")).hint("A formula in s, for example cos(s)"),
+            f("y", "y(s)", "expr").def(json!("sin(s)")).hint("A formula in s, for example sin(s)"),
+            f("s_range", "s from, to", "range").def(json!([0, 6.2832])).hint("The curve is drawn for s between these values"),
+            arrow(),
+        ]),
+        "polyline" => obj_common(vec![
+            f("on", "Drawn on axes", "object_ref").refs(&["axes"]).opt().hint("Leave empty to place points in canvas pixels"),
+            f("points", "Points", "expr_points").def(json!([["0", "0"], ["1", "1"]])).hint("Each point is an x and a y; use value names to move them"),
+            f("closed", "Close the path", "bool").def(json!(false)),
+            arrow(),
         ]),
         "right_angle" => obj_common(vec![
             on(),
@@ -170,6 +211,7 @@ pub fn action_label(kind: &str) -> &'static str {
         "fade_in" => "Fade in",
         "fade_out" => "Fade out",
         "tween" => "Animate value",
+        "recolor" => "Change colour",
         _ => "Action",
     }
 }
@@ -192,6 +234,11 @@ pub fn action_fields(kind: &str) -> Option<Vec<Field>> {
             f("tracker", "Value name", "tracker_ref"),
             f("from", "From", "number").def(json!(0)).lim(-1000.0, 1000.0, 0.1),
             f("to", "To", "number").def(json!(1)).lim(-1000.0, 1000.0, 0.1),
+        ],
+        "recolor" => vec![
+            target(),
+            f("from", "From colour", "color").def(json!("#ffffff")),
+            f("to", "To colour", "color").def(json!("#ff8a65")),
         ],
         _ => return None,
     };
@@ -253,6 +300,9 @@ mod tests {
             Kind::Polygon { .. } => "polygon",
             Kind::Segment { .. } => "segment",
             Kind::RightAngle { .. } => "right_angle",
+            Kind::Group { .. } => "group",
+            Kind::Parametric { .. } => "parametric",
+            Kind::Polyline { .. } => "polyline",
         }
     }
     fn act_tag(k: &ActionKind) -> &'static str {
@@ -261,6 +311,7 @@ mod tests {
             ActionKind::FadeIn { .. } => "fade_in",
             ActionKind::FadeOut { .. } => "fade_out",
             ActionKind::Tween { .. } => "tween",
+            ActionKind::Recolor { .. } => "recolor",
         }
     }
 

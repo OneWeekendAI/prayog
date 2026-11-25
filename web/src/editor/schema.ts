@@ -1,7 +1,7 @@
 // Types for the field schema exported by lemma-core (`ui_schema_json()`) and the scene JSON.
 export type FieldKind =
   | "number" | "range" | "rect" | "expr" | "color" | "text" | "enum"
-  | "object_ref" | "tracker_ref" | "bool" | "point2" | "size" | "expr2" | "expr_points";
+  | "object_ref" | "tracker_ref" | "bool" | "point2" | "size" | "expr2" | "expr_points" | "transform" | "object_refs" | "pair";
 
 export interface FieldDesc {
   key: string;
