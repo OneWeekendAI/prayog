@@ -193,6 +193,8 @@ impl Session {
                     let first = self.undo[keep].0.clone();
                     self.undo.truncate(keep);
                     self.undo.push((first, label.to_string()));
+                    // the batch is now ONE history entry: an enclosing batch must count it as one
+                    self.pushes = before + 1;
                 }
                 Ok(v)
             }

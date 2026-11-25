@@ -713,3 +713,32 @@ fn compose_riemann_sum_beat_from_tools_only() {
     assert_eq!(lint.data["clean"], true, "{}", serde_json::to_string_pretty(&lint.data["issues"]).unwrap());
     assert_eq!(arr(s.scene(), "objects").iter().filter(|o| o["id"].as_str().is_some_and(|i| i.starts_with("rects_r"))).count(), 32);
 }
+
+/// Mid-tween (n going 4 to 32) no rectangle may extend past the right bound b.
+#[test]
+fn riemann_rects_stay_inside_bounds_during_tween() {
+    let mut s = all_on();
+    build_riemann_demo(&mut s);
+    let ts = s.typed().unwrap();
+    // axes rect [140, 110, 1000, 420], x_range [0, 4]: b = 3 is at px 140 + 750
+    let right = 140.0 + 1000.0 * 3.0 / 4.0;
+    let end = ts.duration;
+    let mut seen_partial = false;
+    let mut t = 0.0;
+    while t < end {
+        for it in lemma_core::frame(&ts, t) {
+            if let lemma_core::Item::Path { id, points, opacity, .. } = it {
+                if id.starts_with("rects_r") && opacity > 0.001 {
+                    for p in &points {
+                        assert!(p[0] as f64 <= right + 0.5, "t={t}: {id} reaches x={} past b ({right}), opacity {opacity}", p[0]);
+                    }
+                    if opacity < 0.99 {
+                        seen_partial = true;
+                    }
+                }
+            }
+        }
+        t += 0.05;
+    }
+    assert!(seen_partial, "the tween should show a partly faded rectangle");
+}

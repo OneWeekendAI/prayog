@@ -315,7 +315,12 @@ fn graph_riemann(s: &mut Session, a: GraphRiemannArgs) -> Result<Outcome> {
                     (Some(v), _, _) => format!("({lo})+({})*(({hi})-({lo}))/{v}", n(i as f64 + k)),
                 }
             };
-            let (xl, xr, xs) = (at(0.0), at(1.0), at(f));
+            // With a variable n, rectangle i = floor(n) is only partly inside [a, b]: clamp x to `hi`
+            // (min(u, h) = (u + h - |u - h|) / 2) so no rectangle ever pokes past the right bound.
+            let clamp = |u: String| -> String {
+                if nvar.is_none() { u } else { format!("(({u})+({hi})-abs(({u})-({hi})))/2") }
+            };
+            let (xl, xr, xs) = (clamp(at(0.0)), clamp(at(1.0)), clamp(at(f)));
             let y = fval(&text, &xs)?;
             let rid = format!("{gid}_r{i}");
             let o = call_nested(s, "graph_riemann", "shape_polygon", json!({"id": rid, "points": [[cj(&xl), 0], [cj(&xl), cj(&y)], [cj(&xr), cj(&y)], [cj(&xr), 0]], "space": on, "style": st}))?;
