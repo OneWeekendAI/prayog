@@ -5,9 +5,9 @@ import { readFileSync } from "node:fs";
 test.setTimeout(120_000);
 
 const ASPECTS = [
-  { label: "16:9 (1280 x 720)", vw: 1280, vh: 720 },
-  { label: "Vertical 9:16 (720 x 1280)", vw: 720, vh: 1280 },
-  { label: "Square (1080 x 1080)", vw: 1080, vh: 1080 },
+  { label: "16:9", vw: 1280, vh: 720 },
+  { label: "9:16", vw: 720, vh: 1280 },
+  { label: "1:1", vw: 720, vh: 720 },
 ];
 const RES = [
   { id: "720p", short: 720 },
@@ -83,7 +83,7 @@ for (const a of ASPECTS) {
     await page.goto("/");
     await expect(page.getByRole("navigation", { name: "Outline" })).toBeVisible();
     await page.locator(".outline-row.scene-row").click();
-    await page.getByLabel("Canvas size").selectOption({ label: a.label });
+    await page.getByLabel("Aspect ratio").selectOption(a.label);
     const end = 12;
     await page.getByLabel("Seek").fill(String(end - 0.1));
     await page.waitForTimeout(300);

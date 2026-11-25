@@ -1,5 +1,6 @@
 import { batch, createSignal } from "solid-js";
 import { createStore, reconcile, unwrap } from "solid-js/store";
+import { fitContent, type Viewport } from "./layout";
 import { looksLikeScene, normalizeScene, targetOf, type FieldDesc, type Scene, type SceneAction, type SceneObj, type Schema, type Selection } from "./schema";
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
@@ -113,6 +114,16 @@ export function createEditorStore(initial: Scene) {
       else obj[key] = value;
     }, `${JSON.stringify(t)}.${key}`);
   }
+
+  /** Change the canvas shape (or re-fit at the current shape): content is rescaled and centred, as one undo step. */
+  function setViewport(schema: Schema, vp: Viewport) {
+    exec((d) => {
+      const next = fitContent(d, schema, vp);
+      for (const k of Object.keys(d)) delete (d as Record<string, unknown>)[k];
+      Object.assign(d, next);
+    }, `viewport.${vp.w}x${vp.h}`);
+  }
+  const fitToCanvas = (schema: Schema) => setViewport(schema, { ...state.scene.viewport });
 
   function renameObject(oldId: string, newId: string) {
     if (!newId || newId === oldId || state.scene.objects.some((o) => o.id === newId)) return false;
@@ -272,7 +283,7 @@ export function createEditorStore(initial: Scene) {
     state.scene.timeline.map((a, index) => ({ a, index })).filter((x) => targetOf(x.a) === id);
 
   return {
-    state, exec, undo, redo, select, toggleHidden, setField, renameObject, addObject, duplicateObject, deleteObject,
+    state, exec, undo, redo, select, toggleHidden, setField, setViewport, fitToCanvas, renameObject, addObject, duplicateObject, deleteObject,
     addAction, addTween, deleteAction, setActionKind, setTracker, addTracker, renameTracker, replaceScene, actionsOf, breakCoalesce,
     canUndo: () => counts().undo > 0,
     canRedo: () => counts().redo > 0,

@@ -2,6 +2,7 @@ import { createMemo, For, Match, Show, Switch as SolidSwitch } from "solid-js";
 import {
   Button, ColorField, ExprField, Field, IconButton, NumberField, RangeField, Section, SegmentedControl, Select, Switch, TextField,
 } from "../ui";
+import { aspectOf, viewportForAspect } from "./layout";
 import type { FieldDesc, Scene, Schema } from "./schema";
 import type { EditorStore, FieldTarget } from "./store";
 import { displayNames } from "./names";
@@ -99,13 +100,13 @@ export function FieldControl(props: {
       <Match when={d().kind === "size"}>
         {(() => {
           const vp = () => (props.value as { w: number; h: number } | undefined) ?? (d().default as { w: number; h: number });
-          const presetOf = () => (d().options ?? []).find((o) => o.value === `${vp().w}x${vp().h}`)?.value ?? "custom";
+          const presetOf = () => aspectOf(vp());
           const set = (w: number, h: number) => props.onChange({ w, h });
           return (
             <div class="ui-field" data-field={d().key}>
               <Select label={d().label} name={d().key} value={presetOf()} hint={d().hint}
                 options={[...(d().options ?? []), { value: "custom", label: "Custom" }]}
-                onChange={(v) => { const m = /^(\d+)x(\d+)$/.exec(v); if (m) set(+m[1], +m[2]); }} />
+                onChange={(v) => { const n = viewportForAspect(v); if (n) set(n.w, n.h); }} />
               <div class="ui-row">
                 <NumberField label="Width" value={vp().w} min={d().min} max={d().max} step={d().step} onChange={(n) => set(n ?? vp().w, vp().h)} />
                 <NumberField label="Height" value={vp().h} min={d().min} max={d().max} step={d().step} onChange={(n) => set(vp().w, n ?? vp().h)} />
@@ -219,7 +220,9 @@ function Form(props: InspectorProps & { fields: FieldDesc[]; target: FieldTarget
           validateExpr={props.validateExpr}
           selfId={props.target.type === "object" ? props.target.id : undefined}
           onChange={(v) =>
-            f.key === "id" && props.target.type === "object"
+            f.key === "viewport" && props.target.type === "scene"
+              ? props.store.setViewport(props.schema, v as { w: number; h: number })
+              : f.key === "id" && props.target.type === "object"
               ? props.store.renameObject(props.target.id, String(v))
               : props.store.setField(props.target, f.key, f.key === "label" && v === "" ? undefined : v)
           }
@@ -290,6 +293,7 @@ export function Inspector(props: InspectorProps) {
       <Show when={sel().type === "scene"}>
         <Section title="Scene settings">
           <Form {...props} fields={props.schema.scene} target={{ type: "scene" }} data={scene() as Rec} errs={props.errors.scene} />
+          <Button size="sm" onClick={() => props.store.fitToCanvas(props.schema)}>Fit content to canvas</Button>
         </Section>
       </Show>
       <Trackers store={props.store} />

@@ -36,15 +36,19 @@ pub struct Field {
     /// Only shown in the Advanced view.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub advanced: bool,
+    /// A number measured in canvas units (font size, radius...): scaled when the canvas shape changes.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub scales: bool,
 }
 
 fn f(key: &'static str, label: &'static str, kind: &'static str) -> Field {
-    Field { key, label, kind, hint: None, default: None, min: None, max: None, step: None, options: None, ref_kinds: None, optional: false, advanced: false }
+    Field { key, label, kind, hint: None, default: None, min: None, max: None, step: None, options: None, ref_kinds: None, optional: false, advanced: false, scales: false }
 }
 impl Field {
     fn hint(mut self, h: &'static str) -> Self { self.hint = Some(h); self }
     fn def(mut self, v: Value) -> Self { self.default = Some(v); self }
     fn lim(mut self, min: f64, max: f64, step: f64) -> Self { self.min = Some(min); self.max = Some(max); self.step = Some(step); self }
+    fn scales(mut self) -> Self { self.scales = true; self }
     fn adv(mut self) -> Self { self.advanced = true; self }
     fn opt(mut self) -> Self { self.optional = true; self }
     fn refs(mut self, k: &[&'static str]) -> Self { self.ref_kinds = Some(k.to_vec()); self }
@@ -114,7 +118,7 @@ pub fn object_fields(kind: &str) -> Option<Vec<Field>> {
             f("x", "X position", "expr").def(json!("0")).hint("A number or a tracker name, for example t"),
             graph_ref("graph", "Sits on graph").opt().hint("Choose a graph, or set a Y position instead"),
             f("y", "Y position", "expr").opt().hint("Used when no graph is chosen"),
-            f("radius", "Radius", "number").lim(1.0, 40.0, 1.0).opt(),
+            f("radius", "Radius", "number").lim(1.0, 40.0, 1.0).opt().scales(),
         ]),
         "tangent" => obj_common(vec![
             on(),
@@ -131,7 +135,7 @@ pub fn object_fields(kind: &str) -> Option<Vec<Field>> {
         "text" => obj_common(vec![
             f("text", "Text", "text").def(json!("Hello")),
             f("pos", "Position", "point2").def(json!([640, 360])),
-            f("size", "Font size", "number").def(json!(28)).lim(8.0, 120.0, 1.0),
+            f("size", "Font size", "number").def(json!(28)).lim(8.0, 120.0, 1.0).scales(),
             f("align", "Alignment", "enum").def(json!("center")).opt().options(&[("left", "Left"), ("center", "Centre"), ("right", "Right")]),
             f("on", "Place on axes", "object_ref").refs(&["axes"]).opt().hint("Optional: position the text in the maths coordinates of these axes instead of by pixels"),
             f("at", "At (x, y)", "expr2").def(json!(["0", "0"])).opt().hint("Used with axes above: numbers or tracker names"),
@@ -154,7 +158,7 @@ pub fn object_fields(kind: &str) -> Option<Vec<Field>> {
             f("at", "Corner (x, y)", "expr2").def(json!(["0", "0"])),
             f("dir1", "First arm direction", "expr2").def(json!(["1", "0"])).hint("Direction in maths coordinates, for example 1 and 0"),
             f("dir2", "Second arm direction", "expr2").def(json!(["0", "1"])),
-            f("size", "Size (px)", "number").def(json!(20)).lim(4.0, 200.0, 1.0),
+            f("size", "Size (px)", "number").def(json!(20)).lim(4.0, 200.0, 1.0).scales(),
         ]),
         _ => return None,
     })
@@ -200,12 +204,12 @@ pub fn scene_fields() -> Vec<Field> {
         f("title", "Title", "text"),
         f("duration", "Length (s)", "number").def(json!(10)).lim(0.5, 600.0, 0.5),
         f("background", "Background", "color").def(json!("#0f1117")),
-        f("viewport", "Canvas size", "size").def(json!({"w": 1280, "h": 720})).options(&[
-            ("1280x720", "16:9 (1280 x 720)"),
-            ("1920x1080", "16:9 HD (1920 x 1080)"),
-            ("720x1280", "Vertical 9:16 (720 x 1280)"),
-            ("1080x1080", "Square (1080 x 1080)"),
-        ]).lim(16.0, 8192.0, 1.0).hint("Pick a preset or type a custom width and height"),
+        f("viewport", "Aspect ratio", "size").def(json!({"w": 1280, "h": 720})).options(&[
+            ("16:9", "16:9 widescreen"),
+            ("9:16", "9:16 vertical"),
+            ("1:1", "1:1 square"),
+            ("4:3", "4:3 classic"),
+        ]).lim(16.0, 8192.0, 1.0).hint("The shape of the canvas. Content is rescaled to fit; pick the pixel resolution when exporting"),
     ]
 }
 

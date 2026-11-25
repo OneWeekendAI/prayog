@@ -16,6 +16,8 @@ export interface FieldDesc {
   ref_kinds?: string[];
   optional?: boolean;
   advanced?: boolean;
+  /** Number in canvas units (font size, radius): scaled with the canvas. */
+  scales?: boolean;
 }
 export interface KindDesc {
   label: string;

@@ -1,3 +1,4 @@
+import { normalizeViewport } from "./layout";
 import { createEffect, createMemo, createSignal, lazy, onCleanup, onMount, Show, Suspense } from "solid-js";
 import { Button, IconButton, Select, Switch, Tabs, Toaster, toast, getTheme, setTheme } from "../ui";
 import { draw, hitTest, measureText, toScene, type Item, type Meta } from "../render";
@@ -27,10 +28,10 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const s = normalizeScene(JSON.parse(saved));
-        if (looksLikeScene(s)) return s;
+        if (looksLikeScene(s)) return normalizeViewport(s, props.schema);
       }
     } catch { /* fall back to the demo */ }
-    return parse(props.demo);
+    return normalizeViewport(parse(props.demo), props.schema);
   };
   const store = createEditorStore(loadInitial());
   const scene = () => store.state.scene;

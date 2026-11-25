@@ -99,7 +99,7 @@ test("choosing the vertical 9:16 preset makes the canvas taller than wide", asyn
   expect(wide.width).toBeGreaterThan(wide.height);
   await page.locator('[data-object="title"] .outline-row').click();
   await page.locator(".outline-row.scene-row").click();
-  await page.getByLabel("Canvas size").selectOption({ label: "Vertical 9:16 (720 x 1280)" });
+  await page.getByLabel("Aspect ratio").selectOption("9:16");
   await expect.poll(async () => { const b = await size(); return b.height > b.width; }).toBe(true);
   const b = await size();
   expect(b.width / b.height).toBeCloseTo(9 / 16, 1);
