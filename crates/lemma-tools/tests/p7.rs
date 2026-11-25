@@ -120,6 +120,8 @@ fn live_graph_tools_follow_a_variable_graph() {
 }
 
 #[test]
+// test data uses intentionally truncated literals, not exact constants.
+#[allow(clippy::approx_constant)]
 fn parametric_s_range_ends_are_expressions() {
     let mut s = axes_scene();
     run(&mut s, "var_add", json!({"name": "m", "value": 0}));

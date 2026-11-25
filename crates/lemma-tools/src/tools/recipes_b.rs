@@ -105,6 +105,8 @@ fn number_line_arithmetic(s: &mut Session, a: NumberLineArithmeticArgs) -> Resul
     s.batch("recipe_number_line_arithmetic", |s| number_line_arithmetic_in(s, a))
 }
 
+// 3.14159265 is the intentionally truncated literal used in scene output, not exact PI.
+#[allow(clippy::approx_constant)]
 fn number_line_arithmetic_in(s: &mut Session, a: NumberLineArithmeticArgs) -> Result<Outcome> {
     let (va, vb) = (a.a.unwrap_or(3), a.b.unwrap_or(4));
     let op = a.op.clone().unwrap_or_else(|| "+".into());
@@ -422,6 +424,8 @@ fn angle_sum_triangle(s: &mut Session, a: AngleSumTriangleArgs) -> Result<Outcom
     s.batch("recipe_angle_sum_triangle", |s| angle_sum_triangle_in(s, a))
 }
 
+// index also drives the time offset.
+#[allow(clippy::needless_range_loop)]
 fn angle_sum_triangle_in(s: &mut Session, a: AngleSumTriangleArgs) -> Result<Outcome> {
     let (al, be) = (a.alpha.unwrap_or(50.0), a.beta.unwrap_or(60.0));
     let ga = 180.0 - al - be;
@@ -621,7 +625,7 @@ fn area_of_circle(s: &mut Session, a: AreaOfCircleArgs) -> Result<Outcome> {
 
 fn area_of_circle_in(s: &mut Session, a: AreaOfCircleArgs) -> Result<Outcome> {
     let n = a.slices.unwrap_or(16);
-    if !(8..=36).contains(&n) || n % 2 != 0 {
+    if !(8..=36).contains(&n) || !n.is_multiple_of(2) {
         return Err(ToolError(format!("slices must be an even number from 8 to 36, got {n}")));
     }
     let mut b = Rb::new(s, "recipe_area_of_circle", &a.base(), "ac", "a", "b")?;

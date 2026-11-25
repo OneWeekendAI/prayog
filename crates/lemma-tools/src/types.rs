@@ -228,7 +228,7 @@ impl Time {
             let (base, off) = Time::split_offset(r);
             if off != 0.0 {
                 let t = Time::Ref(base).resolve(scene)? + off;
-                if !(t >= -1e-9) {
+                if t.is_nan() || t < -1e-9 {
                     return Err(ToolError(format!("time `{}` is before the start of the scene ({t:.2} s)", r.trim())));
                 }
                 return Ok(t.max(0.0));

@@ -244,7 +244,7 @@ pub fn check_common(d: &Doc, c: &Common) -> Result<()> {
         }
     }
     if let Some(g) = &c.group {
-        if !find_object(&d.scene, g).is_some_and(|o| kind_of(o) == "group") {
+        if find_object(&d.scene, g).is_none_or(|o| kind_of(o) != "group") {
             return Err(ToolError(format!("`{g}` is not an existing group (create it with group_create)")));
         }
     }
@@ -342,6 +342,8 @@ pub fn pt_json(p: &[String; 2]) -> Value {
 }
 
 /// Sampled ring of an ellipse as expression-free points (for fills), in frame coordinates.
+// mirrors the tool parameter list.
+#[allow(clippy::too_many_arguments)]
 pub fn ellipse_ring(cx: &str, cy: &str, rx: f64, ry: f64, a0: f64, a1: f64, steps: usize, pie_centre: bool) -> Vec<[String; 2]> {
     let mut out = vec![];
     if pie_centre {

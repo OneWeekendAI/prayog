@@ -120,6 +120,8 @@ fn check_size(size: f32) -> Result<f32> {
 }
 
 /// Fields of a text object at `at` in `space`.
+// mirrors the tool parameter list.
+#[allow(clippy::too_many_arguments)]
 pub fn text_fields(d: &Doc, space: Option<&str>, at: &Point, text: &str, size: f32, align: &str, role: Option<&str>, max_width: Option<f32>) -> Result<Value> {
     let mut f = match resolve_space(&d.scene, space)? {
         Space::Canvas => {

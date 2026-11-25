@@ -341,7 +341,7 @@ impl Scene {
         if self.version != "0.1" {
             errs.push(format!("unsupported version `{}` (expected \"0.1\")", self.version));
         }
-        if !(self.duration >= 0.0) {
+        if self.duration.is_nan() || self.duration < 0.0 {
             errs.push("duration must be >= 0".into());
         }
         if !(self.viewport.w > 0.0 && self.viewport.h > 0.0) {
@@ -385,7 +385,7 @@ impl Scene {
                 }
             }
             if let (Some(a), Some(b)) = (r[0].constant(), r[1].constant()) {
-                if !(a < b) {
+                if a.partial_cmp(&b) != Some(std::cmp::Ordering::Less) {
                     errs.push(format!("{what}: {name} must have min < max"));
                 }
             }
@@ -468,7 +468,7 @@ impl Scene {
                     check_on(id, on, &mut errs);
                     check_graph(id, graph, &mut errs);
                     tracker_expr(&format!("tangent `{id}` x"), x, &mut errs);
-                    if !(*length > 0.0) {
+                    if (*length).partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
                         errs.push(format!("tangent `{id}`: length must be > 0"));
                     }
                 }
@@ -545,7 +545,7 @@ impl Scene {
                     pt_expr(&format!("right_angle `{id}` at"), at, &mut errs);
                     pt_expr(&format!("right_angle `{id}` dir1"), dir1, &mut errs);
                     pt_expr(&format!("right_angle `{id}` dir2"), dir2, &mut errs);
-                    if !(*size > 0.0) {
+                    if (*size).partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
                         errs.push(format!("right_angle `{id}`: size must be > 0"));
                     }
                 }
@@ -576,7 +576,7 @@ impl Scene {
             }
         }
         for (i, a) in self.timeline.iter().enumerate() {
-            if !(a.start >= 0.0) || !(a.duration >= 0.0) {
+            if a.start.is_nan() || a.start < 0.0 || a.duration.is_nan() || a.duration < 0.0 {
                 errs.push(format!("timeline[{i}]: start and duration must be >= 0"));
             }
             match &a.kind {

@@ -64,6 +64,8 @@ fn double_pole_without_sign_change_warns() {
 }
 
 #[test]
+// test data uses intentionally truncated literals, not exact constants.
+#[allow(clippy::approx_constant)]
 fn parametric_with_undefined_part_warns() {
     let mut s = scene();
     run(&mut s, "graph_parametric", json!({"on": "ax", "x": "s", "y": "sqrt(s)", "s_range": [-2, 2], "reveal": true}));

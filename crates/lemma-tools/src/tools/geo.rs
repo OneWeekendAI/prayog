@@ -221,6 +221,8 @@ fn segment_call(s: &mut Session, caller: &str, g: &G, a: &P, b: &P, base: Value)
     Ok(call_nested(s, caller, "shape_segment", args)?.created.remove(0))
 }
 
+// 6.283185307 is the intentionally truncated literal used in scene output, not exact TAU.
+#[allow(clippy::approx_constant)]
 fn circle_call(s: &mut Session, caller: &str, g: &G, centre: &P, r: &str, base: Value) -> Result<String> {
     let x = format!("({})+({})*cos(s)", centre[0], r);
     let y = format!("({})+({})*sin(s)", centre[1], r);
@@ -391,6 +393,8 @@ fn geo_midpoint(s: &mut Session, a: GeoMidpointArgs) -> Result<Outcome> {
 }
 
 /// Segment of `length` centred on `through`, along `dir` (a frame vector, not necessarily unit).
+// mirrors the tool parameter list.
+#[allow(clippy::too_many_arguments)]
 fn centred(s: &mut Session, caller: &str, g: &G, c: &Common, style: &Option<crate::types::StyleArgs>, through: &P, dir: &P, length: f64, what: &str) -> Result<Outcome> {
     let half = pscale(&unit(dir), &n(length / 2.0));
     let (p0, p1) = (psub(through, &half), padd(through, &half));
@@ -572,6 +576,8 @@ fn geo_squares_on_sides(s: &mut Session, a: GeoSquaresArgs) -> Result<Outcome> {
 }
 
 /// Shared tail of reflect/rotate/translate/dilate: draw the images as dots or one polygon.
+// mirrors the tool parameter list.
+#[allow(clippy::too_many_arguments)]
 fn images(s: &mut Session, caller: &str, g: &G, c: &Common, style: &Option<crate::types::StyleArgs>, polygon: Option<bool>, imgs: Vec<P>, what: &str) -> Result<Outcome> {
     let data = json!({"points": imgs.iter().map(|p| g.data_pt(p)).collect::<Vec<_>>()});
     if polygon == Some(true) {

@@ -284,7 +284,7 @@ fn retime_rescales_beat_durations_and_keeps_relative_timing() {
     run(&mut s, "timeline_beat", json!({"caption": c2, "steps": [{"tool": "anim_fade_in", "args": {"target": "d2", "duration": 0.5}, "at": 1.0}]}));
     let ids: Vec<String> = arr(s.scene(), "objects").iter().filter(|o| o.get("role").and_then(Value::as_str) == Some("caption")).map(|o| o["id"].as_str().unwrap().to_string()).collect();
     let before: Vec<(f64, f64)> = ids.iter().map(|i| caption_span(&s, i)).collect();
-    let d2_before = arr(s.scene(), "timeline").iter().find(|a| action_target(a) == Some("d2")).map(|a| action_span(a)).unwrap();
+    let d2_before = arr(s.scene(), "timeline").iter().find(|a| action_target(a) == Some("d2")).map(action_span).unwrap();
     let rel_before = d2_before.0 - before[1].0;
 
     // slow reading: 7.5 chars/s
@@ -300,7 +300,7 @@ fn retime_rescales_beat_durations_and_keeps_relative_timing() {
     assert!(o.data["duration_after"].as_f64().unwrap() > o.data["duration_before"].as_f64().unwrap());
     // the step 1 s into beat 2 is still in proportion
     let (a2, b2) = caption_span(&s, &ids[1]);
-    let d2 = arr(s.scene(), "timeline").iter().find(|a| action_target(a) == Some("d2")).map(|a| action_span(a)).unwrap();
+    let d2 = arr(s.scene(), "timeline").iter().find(|a| action_target(a) == Some("d2")).map(action_span).unwrap();
     let factor = (b2 - a2) / (before[1].1 - before[1].0);
     assert!(((d2.0 - a2) - rel_before * factor).abs() < 0.02, "relative timing kept: {} vs {}", d2.0 - a2, rel_before * factor);
     assert!(((d2.1 - d2.0) - 0.5 * factor).abs() < 0.02, "action durations scale too");

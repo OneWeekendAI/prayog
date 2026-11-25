@@ -75,6 +75,8 @@ fn default_rect(d: &Doc) -> [f64; 4] {
     [w * 0.1, h * 0.12, w * 0.8, h * 0.76]
 }
 
+// mirrors the tool parameter list.
+#[allow(clippy::too_many_arguments)]
 fn add_axes(d: &mut Doc, pal: &crate::types::Palette, c: &Common, xr: [f64; 3], yr: [f64; 3], rect: [f64; 4], show: bool, w: &mut Vec<String>, inner: bool) -> Result<String> {
     add_object(d, pal, c, "ax", json!({"type": "axes", "x_range": xr, "y_range": yr, "rect": rect, "show": show}), w, inner)
 }

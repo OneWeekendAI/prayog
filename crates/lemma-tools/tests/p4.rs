@@ -268,7 +268,7 @@ fn anim_highlight_ok_and_errors() {
     run(&mut s, "style_set", json!({"ids": ["sq1"], "style": {"color": "#112233"}}));
     assert_composed(&mut s, "anim_highlight", json!({"target": "sq1", "style": "color"}), &["anim_recolor"]);
     let t = tl(&s);
-    let back = t.iter().filter(|a| a["action"] == "recolor").last().unwrap();
+    let back = t.iter().rfind(|a| a["action"] == "recolor").unwrap();
     assert_eq!(back["to"], "#112233", "the colour flashes back");
     assert!(fail(&mut s, "anim_highlight", json!({"target": "txt1", "style": "sparkle"})).contains("unknown highlight style"));
     assert!(fail(&mut s, "anim_highlight", json!({"target": "ghost"})).contains("no object"));
@@ -301,6 +301,8 @@ fn anim_morph_ok_and_errors() {
 }
 
 #[test]
+// test data uses intentionally truncated literals, not exact constants.
+#[allow(clippy::approx_constant)]
 fn anim_trace_path_ok_and_errors() {
     let mut s = demo();
     let o = assert_composed(&mut s, "anim_trace_path", json!({"path": "sin", "duration": 4}), &["var_add", "shape_point", "anim_tween_var"]);
@@ -444,6 +446,8 @@ fn timeline_beat_ok_and_errors() {
 // ------------------------------------------------------------ graph
 
 #[test]
+// test data uses intentionally truncated literals, not exact constants.
+#[allow(clippy::approx_constant)]
 fn graph_tier1_tools_ok_and_errors() {
     let mut s = demo();
     run(&mut s, "var_add", json!({"name": "t", "value": 1}));
@@ -582,6 +586,8 @@ fn math_check_steps_ok_and_errors() {
 }
 
 #[test]
+// test data uses intentionally truncated literals, not exact constants.
+#[allow(clippy::approx_constant)]
 fn math_table_roots_extrema() {
     let mut s = demo();
     let o = run(&mut s, "math_table_of_values", json!({"of": "x^2", "from": 0, "to": 3, "step": 1}));
@@ -617,6 +623,8 @@ fn math_table_roots_extrema() {
 // ------------------------------------------------------------ ids and times
 
 #[test]
+// test data uses intentionally truncated literals, not exact constants.
+#[allow(clippy::approx_constant)]
 fn every_action_gets_a_readable_id_even_reveals_from_older_tools() {
     let mut s = demo();
     run(&mut s, "shape_circle", json!({"id": "c1", "center": [500, 500], "radius": 30, "reveal": true}));
@@ -637,6 +645,8 @@ fn every_action_gets_a_readable_id_even_reveals_from_older_tools() {
 // ------------------------------------------------------------ compose: derivative of sin, built only from tools
 
 /// The tool calls of the derivative demo, shared in spirit with scripts/tools-compose-p4.mjs.
+// test data uses intentionally truncated literals, not exact constants.
+#[allow(clippy::approx_constant)]
 fn build_derivative_demo(s: &mut Session) {
     run(s, "scene_new", json!({"title": "Derivative of sin (built from tools)", "aspect": "16:9"}));
     run(s, "var_add", json!({"name": "t", "value": -6.28}));

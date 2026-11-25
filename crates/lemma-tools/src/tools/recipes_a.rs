@@ -221,7 +221,7 @@ fn pythagoras_in(s: &mut Session, a: PythagorasArgs) -> Result<Outcome> {
     let (fw, fh) = (r.w * 0.6, r.h);
     let ppu = (fw / (la + 2.0 * lb)).min(fh / (lb + 2.0 * la)).min(80.0);
     let (fcx, fcy) = (r.x + fw / 2.0, r.cy());
-    let bx = fcx - (la / 2.0) * ppu - (lb - lb) * ppu;
+    let bx = fcx - (la / 2.0) * ppu;
     let by = fcy + (lb / 2.0) * ppu;
     // y-up units -> canvas
     let cv = |x: f64, y: f64| -> [f64; 2] { [r3(bx + x * ppu), r3(by - y * ppu)] };
@@ -316,6 +316,8 @@ fn unit_circle(s: &mut Session, a: UnitCircleArgs) -> Result<Outcome> {
     s.batch("recipe_unit_circle", |s| unit_circle_in(s, a))
 }
 
+// 6.283185307 is the intentionally truncated literal used in scene output, not exact TAU.
+#[allow(clippy::approx_constant)]
 fn unit_circle_in(s: &mut Session, a: UnitCircleArgs) -> Result<Outcome> {
     let pause = a.pause_at.unwrap_or(45.0);
     let sweep = a.sweep_to.unwrap_or(360.0);

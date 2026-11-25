@@ -122,6 +122,8 @@ pub fn object_fields(kind: &str) -> Option<Vec<Field>> {
     Some(v)
 }
 
+// 6.2832 is a deliberately rounded editor default, not TAU; keep the value unchanged.
+#[allow(clippy::approx_constant)]
 fn object_fields_base(kind: &str) -> Option<Vec<Field>> {
     Some(match kind {
         "axes" => obj_common(vec![

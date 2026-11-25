@@ -70,7 +70,7 @@ fn visibility(scene: &Scene, obj: &Object, t: f64) -> Option<(f32, f64)> {
             ActionKind::Create { target } | ActionKind::FadeIn { target } | ActionKind::FadeOut { target } => target,
             _ => continue,
         };
-        if *target == obj.id && a.start <= t && best.map_or(true, |b| a.start >= b.start) {
+        if *target == obj.id && a.start <= t && best.is_none_or(|b| a.start >= b.start) {
             best = Some(a);
         }
     }
@@ -504,7 +504,7 @@ impl Cx<'_> {
         let mut best: Option<&Action> = None;
         for a in &self.cp.scene.timeline {
             if let ActionKind::Recolor { target, .. } = &a.kind {
-                if *target == obj.id && a.start <= self.t && best.map_or(true, |b| a.start >= b.start) {
+                if *target == obj.id && a.start <= self.t && best.is_none_or(|b| a.start >= b.start) {
                     best = Some(a);
                 }
             }
@@ -670,7 +670,7 @@ impl Cx<'_> {
                     }
                     None => (fr.xr[0], fr.xr[1]),
                 };
-                if !(a < b) {
+                if a.partial_cmp(&b) != Some(std::cmp::Ordering::Less) {
                     return out;
                 }
                 let d = if matches!(obj.kind, Kind::Graph { .. }) { "#58c4dd" } else { "#ff8a65" };
@@ -748,7 +748,7 @@ impl Cx<'_> {
                 let Some(fr) = frame_of(scene, on) else { return out };
                 let (Some(ex), Some(ey)) = (cp.exprs.get(x), cp.exprs.get(y)) else { return out };
                 let (Some(s0), Some(s1)) = (self.bound(&s_range[0]), self.bound(&s_range[1])) else { return out };
-                if !(s0 < s1) {
+                if s0.partial_cmp(&s1) != Some(std::cmp::Ordering::Less) {
                     return out;
                 }
                 let mut vs = self.vars.clone();

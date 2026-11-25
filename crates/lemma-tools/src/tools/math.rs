@@ -72,7 +72,7 @@ fn math_check_steps(_: &mut Session, a: CheckStepsArgs) -> Result<Outcome> {
     }
     let var = a.var.clone().unwrap_or_else(|| "x".into());
     let range = a.range.unwrap_or([-3.0, 3.0]);
-    if !(range[0] < range[1]) {
+    if range[0].partial_cmp(&range[1]) != Some(std::cmp::Ordering::Less) {
         return Err("range must be [min, max] with min < max".into());
     }
     let exprs: Vec<Expr> = steps.iter().map(|s| side(s, &var)).collect::<Result<_>>()?;

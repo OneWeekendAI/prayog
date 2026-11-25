@@ -235,10 +235,14 @@ pub fn defs() -> Vec<ToolDef> {
 
 // ---------------------------------------------------------------- builders shared with other tools
 
+// mirrors the tool parameter list.
+#[allow(clippy::too_many_arguments)]
 pub fn mk_point(d: &mut Doc, pal: &Palette, c: &Common, on: &str, p: &[String; 2], radius: Option<f32>, w: &mut Vec<String>, inner: bool) -> Result<String> {
     add_object(d, pal, c, "pt", json!({"type": "point", "on": on, "x": p[0], "y": p[1], "radius": radius}), w, inner)
 }
 
+// mirrors the tool parameter list.
+#[allow(clippy::too_many_arguments)]
 pub fn mk_segment(d: &mut Doc, pal: &Palette, c: &Common, on: &str, a: &[String; 2], b: &[String; 2], arrow: ArrowArg, w: &mut Vec<String>, inner: bool) -> Result<String> {
     let mut f = json!({"type": "segment", "on": on, "from": pt_json(a), "to": pt_json(b)});
     if arrow != ArrowArg::None {
@@ -247,6 +251,8 @@ pub fn mk_segment(d: &mut Doc, pal: &Palette, c: &Common, on: &str, a: &[String;
     add_object(d, pal, c, "seg", f, w, inner)
 }
 
+// mirrors the tool parameter list.
+#[allow(clippy::too_many_arguments)]
 pub fn mk_polyline(d: &mut Doc, pal: &Palette, c: &Common, on: &str, pts: &[[String; 2]], closed: bool, arrow: ArrowArg, w: &mut Vec<String>, inner: bool) -> Result<String> {
     let mut f = json!({"type": "polyline", "on": on, "points": pts.iter().map(pt_json).collect::<Vec<_>>(), "closed": closed});
     if arrow != ArrowArg::None {
@@ -442,6 +448,8 @@ fn rect_corners(at: &[String; 2], wd: f64, ht: f64, anchor: &Anchor) -> Result<[
     ])
 }
 
+// mirrors the tool parameter list.
+#[allow(clippy::too_many_arguments)]
 fn rect_like(s: &mut Session, space: &Option<String>, c: Common, at: &Point, wd: f64, ht: f64, anchor: &Option<AnchorArg>, what: &str) -> Result<Outcome> {
     positive(wd, "width")?;
     positive(ht, "height")?;
@@ -551,11 +559,15 @@ fn curve_shape(s: &mut Session, space: &Option<String>, c: Common, ctr: &Point, 
     finish_one(format!("{what} `{id}`"), id, w)
 }
 
+// 6.283185307 is the intentionally truncated literal used in scene output, not exact TAU.
+#[allow(clippy::approx_constant)]
 fn shape_circle(s: &mut Session, a: CircleArgs) -> Result<Outcome> {
     positive(a.radius, "radius")?;
     curve_shape(s, &a.space, a.common(), &a.center, a.radius, a.radius, 0.0, 6.283185307, ArrowArg::None, false, "circle")
 }
 
+// 6.283185307 is the intentionally truncated literal used in scene output, not exact TAU.
+#[allow(clippy::approx_constant)]
 fn shape_ellipse(s: &mut Session, a: EllipseArgs) -> Result<Outcome> {
     positive(a.rx, "rx")?;
     positive(a.ry, "ry")?;
@@ -682,7 +694,7 @@ fn shape_tick_marks(s: &mut Session, a: TickMarksArgs) -> Result<Outcome> {
         return Err(ToolError(format!("count must be 1, 2 or 3, got {count}")));
     }
     let size = a.size.unwrap_or(14.0) as f64;
-    if !(size > 0.0) {
+    if size.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
         return Err("size must be > 0".into());
     }
     let (c, pal, mut w) = (a.common(), s.palette().clone(), vec![]);

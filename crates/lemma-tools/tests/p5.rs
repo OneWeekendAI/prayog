@@ -311,7 +311,7 @@ fn recipe_args_customise_and_speed_changes_length() {
     run(&mut s2, "recipe_pythagoras", json!({"a": 5, "b": 12, "speed": 0.5, "id": "p1"}));
     let t2 = s2.scene()["duration"].as_f64().unwrap();
     assert!(t2 > t1 * 1.4, "speed 0.5 should be much longer: {t2} vs {t1}");
-    assert_eq!(find_object(s.scene(), "title").is_some() || find_object(s.scene(), "p1_title").is_some(), true);
+    assert!(find_object(s.scene(), "title").is_some() || find_object(s.scene(), "p1_title").is_some());
     // two recipes in one scene need different ids
     let o = run(&mut s, "recipe_vector_addition", json!({"id": "v2", "u": [2, 2], "v": [-3, 1]}));
     assert_eq!(o.data["sum"], json!([-1.0, 3.0]));
@@ -380,6 +380,8 @@ fn linear_equation_checks_every_step_with_the_cas_and_handles_negatives() {
 }
 
 #[test]
+// test data uses intentionally truncated literals, not exact constants.
+#[allow(clippy::approx_constant)]
 fn recipe_variants_stay_lint_clean() {
     let cases: [(&str, Value); 8] = [
         ("fraction_compare", json!({"kind": "pies", "fractions": [[1, 2], [2, 4], [3, 6]]})),

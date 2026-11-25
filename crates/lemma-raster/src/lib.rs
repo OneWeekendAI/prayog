@@ -46,6 +46,8 @@ pub fn text_width(text: &str, size: f32) -> f32 {
 }
 
 /// Draw text with the baseline at `y`; `align` is left | center | right.
+// mirrors the render parameter list; a struct would not aid readability.
+#[allow(clippy::too_many_arguments)]
 pub fn draw_text(pm: &mut Pixmap, x: f32, y: f32, text: &str, size: f32, color: &str, align: &str, opacity: f32) {
     draw_text_ex(pm, x, y, text, size, color, align, opacity, None, 0.0);
 }

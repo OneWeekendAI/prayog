@@ -176,23 +176,23 @@ fn neg(a: Expr) -> Expr {
 fn add(a: Expr, c: Expr) -> Expr {
     match (a, c) {
         (Num(x), Num(y)) => Num(x + y),
-        (Num(z), e) | (e, Num(z)) if z == 0.0 => e,
+        (Num(0.0), e) | (e, Num(0.0)) => e,
         (a, c) => Add(b(a), b(c)),
     }
 }
 fn sub(a: Expr, c: Expr) -> Expr {
     match (a, c) {
         (Num(x), Num(y)) => Num(x - y),
-        (e, Num(z)) if z == 0.0 => e,
-        (Num(z), e) if z == 0.0 => neg(e),
+        (e, Num(0.0)) => e,
+        (Num(0.0), e) => neg(e),
         (a, c) => Sub(b(a), b(c)),
     }
 }
 fn mul(a: Expr, c: Expr) -> Expr {
     match (a, c) {
         (Num(x), Num(y)) => Num(x * y),
-        (Num(z), _) | (_, Num(z)) if z == 0.0 => Num(0.0),
-        (Num(o), e) | (e, Num(o)) if o == 1.0 => e,
+        (Num(0.0), _) | (_, Num(0.0)) => Num(0.0),
+        (Num(1.0), e) | (e, Num(1.0)) => e,
         (Num(o), e) | (e, Num(o)) if o == -1.0 => neg(e),
         (a, c) => Mul(b(a), b(c)),
     }
@@ -200,15 +200,15 @@ fn mul(a: Expr, c: Expr) -> Expr {
 fn div(a: Expr, c: Expr) -> Expr {
     match (a, c) {
         (Num(x), Num(y)) if y != 0.0 => Num(x / y),
-        (Num(z), _) if z == 0.0 => Num(0.0),
-        (e, Num(o)) if o == 1.0 => e,
+        (Num(0.0), _) => Num(0.0),
+        (e, Num(1.0)) => e,
         (a, c) => Div(b(a), b(c)),
     }
 }
 fn pow(a: Expr, c: Expr) -> Expr {
     match (a, c) {
-        (_, Num(z)) if z == 0.0 => Num(1.0),
-        (e, Num(o)) if o == 1.0 => e,
+        (_, Num(0.0)) => Num(1.0),
+        (e, Num(1.0)) => e,
         (Num(x), Num(y)) => Num(x.powf(y)),
         (a, c) => Pow(b(a), b(c)),
     }
