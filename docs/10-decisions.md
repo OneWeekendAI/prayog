@@ -5,6 +5,7 @@ Settles the open questions from [09-risks-and-open-questions](09-risks-and-open-
 | # | Topic | Decision |
 |---|---|---|
 | D1 | Math typesetting | Own math layout in Rust, driven by the OpenType MATH table |
+| D1a | Typesetting build (M5) | Own TeX-math subset parser to a `MathAst` with stable node ids; STIX Two Math via `ttf-parser`; output glyph outlines as vector paths |
 | D2 | Prototype language | Rust-first for Core and Motion; no TypeScript prototype |
 | D3 | UI framework | SolidJS |
 | D4 | DSL syntax | Braces, `//` comments, `lemma 0.1` version header, `at "word"` timing anchors |
@@ -27,6 +28,14 @@ Why:
 
 v0 coverage: fractions, super- and subscripts, radicals, big operators (sum, integral, limit), delimiters, matrices, accents, Greek letters and common symbols. That covers school and undergraduate material. KaTeX is used only as a **visual reference in golden tests**, never shipped.
 Spike 1 changes to: "build the subset and compare 50 equations against KaTeX renders".
+
+## D1a - Typesetting build details (M5, 2026-11-25)
+Refines D1 for the M5 build. Not to be re-litigated.
+- **Own TeX-math subset parser to a dedicated `MathAst`**, where every node has a stable id. Not the CAS `Expr` tree: it cannot express integral limits, matrices, accents or text runs. A later converter may map CAS `Expr` to `MathAst`.
+- **Layout from the OpenType MATH table via `ttf-parser`.** Font: **STIX Two Math** (OFL), vendored with its licence under the `lemma-typeset` crate's `assets/` directory; subset to the glyphs we use when wasm size requires it.
+- **Output: positioned glyph outlines as vector paths, plus rules**, each tagged with its `MathAst` node id and emitted into the existing display list. Web and native render identically, and the browser never loads the font.
+- **KaTeX is only a visual reference** (golden contact sheet), never shipped.
+- Out of scope for this pass: the equation step morph (AST-diff transform), the next M5 item.
 
 ## D2 - Rust-first
 Rust from day one for the CAS, compiler, Motion and renderer core. The UI stays TypeScript.

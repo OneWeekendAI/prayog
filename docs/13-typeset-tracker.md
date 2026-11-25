@@ -1,0 +1,27 @@
+# 13 - Typesetting tracker (M5)
+
+Decisions: D1 and D1a in [10-decisions](10-decisions.md). Branch `m5-typesetting`.
+
+## T1 - `lemma-typeset` crate
+- [ ] Vendor STIX Two Math (.otf + OFL) in `crates/lemma-typeset/assets/`
+- [ ] Parser: TeX subset to `MathAst` with stable node ids
+- [ ] Layout from the MATH table (fractions, scripts, radicals, big operators with limits, stretchy delimiters, accents, matrices/cases, spacing classes, text)
+- [ ] Output: glyph outline paths + rules tagged with node ids, bbox and baseline
+- [ ] Unit tests per construct
+- [ ] Golden contact sheet `docs/img/typeset-golden.png` (~50 equations), reviewed against KaTeX
+
+## T2 - IR + engine
+- [ ] `math` object kind (tex, size, color, anchor/align, per-node colours)
+- [ ] Display list item for filled vector paths; lemma-raster and web renderer
+- [ ] ui_schema Inspector fields
+- [ ] wasm size check (budget gzipped <= 250 KB including font; subset if over)
+
+## T3 - Tools + lint
+- [ ] `text_math`; `text_equation` takes tex
+- [ ] Multi-line `align_on: "="` (GAPS #7)
+- [ ] `anim_write`/`anim_draw` reveal in glyph order; `anim_highlight`/recolour by node id
+- [ ] Lint uses math bboxes; scene_schema, catalog, make_lesson prompt
+- [ ] FTC project uses real math; contact sheet reviewed; GAPS #7 marked fixed
+
+## Next M5 item (out of scope here)
+- Equation step morph (AST-diff transform).
