@@ -99,7 +99,7 @@ pub fn render(dl: &DisplayList, vw: f32, vh: f32, background: &str, width: u32) 
     let tf = Transform::from_scale(s, s);
     for it in dl {
         match it {
-            Item::Path { points, stroke, width: lw, opacity, closed, fill } => {
+            Item::Path { points, stroke, width: lw, opacity, closed, fill, .. } => {
                 if points.len() < 2 {
                     continue;
                 }
@@ -118,12 +118,12 @@ pub fn render(dl: &DisplayList, vw: f32, vh: f32, background: &str, width: u32) 
                 let st = Stroke { width: *lw, line_cap: LineCap::Round, line_join: LineJoin::Round, ..Stroke::default() };
                 pm.stroke_path(&path, &paint(stroke, *opacity), &st, tf, None);
             }
-            Item::Circle { c, r, fill, opacity } => {
+            Item::Circle { c, r, fill, opacity, .. } => {
                 if let Some(path) = PathBuilder::from_circle(c[0], c[1], *r) {
                     pm.fill_path(&path, &paint(fill, *opacity), FillRule::Winding, tf, None);
                 }
             }
-            Item::Text { pos, text, size, color, align, opacity } => {
+            Item::Text { pos, text, size, color, align, opacity, .. } => {
                 draw_text(&mut pm, pos[0] * s, pos[1] * s, text, size * s, color, align, *opacity);
             }
         }
@@ -164,8 +164,8 @@ mod tests {
     #[test]
     fn renders_png_with_text() {
         let dl = vec![
-            Item::Circle { c: [50.0, 50.0], r: 20.0, fill: "#ff0000".into(), opacity: 1.0 },
-            Item::Text { pos: [10.0, 90.0], text: "hi".into(), size: 20.0, color: "#fff".into(), align: "left".into(), opacity: 1.0 },
+            Item::Circle { id: String::new(), c: [50.0, 50.0], r: 20.0, fill: "#ff0000".into(), opacity: 1.0 },
+            Item::Text { id: String::new(), pos: [10.0, 90.0], text: "hi".into(), size: 20.0, color: "#fff".into(), align: "left".into(), opacity: 1.0 },
         ];
         let pm = render(&dl, 100.0, 100.0, "#000", 200).unwrap();
         let png = encode_png(&pm).unwrap();

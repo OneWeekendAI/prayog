@@ -1,0 +1,289 @@
+//! Field descriptors for every object and action kind, so UIs can generate forms.
+//! Adding an IR kind without a descriptor fails the tests below.
+use serde::Serialize;
+use serde_json::{json, Value};
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Opt {
+    pub value: &'static str,
+    pub label: &'static str,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Field {
+    pub key: &'static str,
+    pub label: &'static str,
+    /// number | range | rect | expr | color | text | enum | object_ref | tracker_ref | bool | point2
+    pub kind: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hint: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub default: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub step: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub options: Option<Vec<Opt>>,
+    /// For `object_ref`: which object kinds may be referenced.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ref_kinds: Option<Vec<&'static str>>,
+    /// Field may be absent in the JSON (empty in the form).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub optional: bool,
+}
+
+fn f(key: &'static str, label: &'static str, kind: &'static str) -> Field {
+    Field { key, label, kind, hint: None, default: None, min: None, max: None, step: None, options: None, ref_kinds: None, optional: false }
+}
+impl Field {
+    fn hint(mut self, h: &'static str) -> Self { self.hint = Some(h); self }
+    fn def(mut self, v: Value) -> Self { self.default = Some(v); self }
+    fn lim(mut self, min: f64, max: f64, step: f64) -> Self { self.min = Some(min); self.max = Some(max); self.step = Some(step); self }
+    fn opt(mut self) -> Self { self.optional = true; self }
+    fn refs(mut self, k: &[&'static str]) -> Self { self.ref_kinds = Some(k.to_vec()); self }
+    fn options(mut self, o: &[(&'static str, &'static str)]) -> Self {
+        self.options = Some(o.iter().map(|(value, label)| Opt { value, label }).collect());
+        self
+    }
+}
+
+pub const OBJECT_KINDS: &[&str] = &["axes", "graph", "derivative_graph", "point", "tangent", "trace", "text"];
+pub const ACTION_KINDS: &[&str] = &["create", "fade_in", "fade_out", "tween"];
+
+fn obj_common(extra: Vec<Field>) -> Vec<Field> {
+    let mut v = vec![f("id", "Name", "text").hint("A unique name used to refer to this object")];
+    v.extend(extra);
+    v.push(f("color", "Colour", "color").opt());
+    v.push(f("width", "Line width", "number").lim(0.5, 20.0, 0.5).opt());
+    v
+}
+
+fn on() -> Field {
+    f("on", "Drawn on axes", "object_ref").refs(&["axes"])
+}
+fn graph_ref(key: &'static str, label: &'static str) -> Field {
+    f(key, label, "object_ref").refs(&["graph", "derivative_graph"])
+}
+
+pub fn object_label(kind: &str) -> &'static str {
+    match kind {
+        "axes" => "Axes",
+        "graph" => "Graph",
+        "derivative_graph" => "Derivative graph",
+        "point" => "Point",
+        "tangent" => "Tangent line",
+        "trace" => "Trace",
+        "text" => "Text",
+        _ => "Object",
+    }
+}
+
+pub fn object_fields(kind: &str) -> Option<Vec<Field>> {
+    Some(match kind {
+        "axes" => obj_common(vec![
+            f("x_range", "X range", "range").def(json!([-7, 7, 1])).hint("Smallest, largest, tick spacing"),
+            f("y_range", "Y range", "range").def(json!([-1.5, 1.5, 0.5])).hint("Smallest, largest, tick spacing"),
+            f("rect", "Position and size", "rect").def(json!([90, 100, 1100, 240])).hint("Left, top, width, height on the canvas"),
+        ]),
+        "graph" => obj_common(vec![
+            on(),
+            f("expr", "Formula", "expr").def(json!("sin(x)")).hint("A formula in x, for example sin(x) or x^2"),
+            f("x_range", "Only between x =", "range").opt().hint("Leave empty to use the whole axis"),
+        ]),
+        "derivative_graph" => obj_common(vec![
+            on(),
+            graph_ref("of", "Derivative of"),
+            f("x_range", "Only between x =", "range").opt().hint("Leave empty to use the whole axis"),
+        ]),
+        "point" => obj_common(vec![
+            on(),
+            f("x", "X position", "expr").def(json!("0")).hint("A number or a tracker name, for example t"),
+            graph_ref("graph", "Sits on graph").opt().hint("Choose a graph, or set a Y position instead"),
+            f("y", "Y position", "expr").opt().hint("Used when no graph is chosen"),
+            f("radius", "Radius", "number").lim(1.0, 40.0, 1.0).opt(),
+        ]),
+        "tangent" => obj_common(vec![
+            on(),
+            graph_ref("graph", "Tangent to graph"),
+            f("x", "At x =", "expr").def(json!("0")).hint("A number or a tracker name"),
+            f("length", "Length (px)", "number").def(json!(200)).lim(10.0, 1000.0, 10.0),
+        ]),
+        "trace" => obj_common(vec![
+            on(),
+            graph_ref("graph", "Traces graph"),
+            f("x_from", "From x =", "expr").def(json!("0")),
+            f("x_to", "To x =", "expr").def(json!("0")).hint("Usually a tracker name that is animated"),
+        ]),
+        "text" => obj_common(vec![
+            f("text", "Text", "text").def(json!("Hello")),
+            f("pos", "Position", "point2").def(json!([640, 360])),
+            f("size", "Font size", "number").def(json!(28)).lim(8.0, 120.0, 1.0),
+            f("align", "Alignment", "enum").def(json!("center")).opt().options(&[("left", "Left"), ("center", "Centre"), ("right", "Right")]),
+        ]),
+        _ => return None,
+    })
+}
+
+pub fn action_label(kind: &str) -> &'static str {
+    match kind {
+        "create" => "Draw",
+        "fade_in" => "Fade in",
+        "fade_out" => "Fade out",
+        "tween" => "Animate value",
+        _ => "Action",
+    }
+}
+
+fn timing() -> Vec<Field> {
+    vec![
+        f("start", "Starts at (s)", "number").def(json!(0)).lim(0.0, 600.0, 0.1),
+        f("duration", "Lasts (s)", "number").def(json!(1)).lim(0.0, 600.0, 0.1),
+        f("ease", "Easing", "enum").def(json!("smooth")).options(&[("smooth", "Smooth"), ("linear", "Constant speed")]),
+    ]
+}
+fn target() -> Field {
+    f("target", "Object", "object_ref").refs(&[])
+}
+
+pub fn action_fields(kind: &str) -> Option<Vec<Field>> {
+    let mut v = match kind {
+        "create" | "fade_in" | "fade_out" => vec![target()],
+        "tween" => vec![
+            f("tracker", "Value name", "tracker_ref"),
+            f("from", "From", "number").def(json!(0)).lim(-1000.0, 1000.0, 0.1),
+            f("to", "To", "number").def(json!(1)).lim(-1000.0, 1000.0, 0.1),
+        ],
+        _ => return None,
+    };
+    v.extend(timing());
+    Some(v)
+}
+
+pub fn scene_fields() -> Vec<Field> {
+    vec![
+        f("title", "Title", "text"),
+        f("duration", "Length (s)", "number").def(json!(10)).lim(0.5, 600.0, 0.5),
+        f("background", "Background", "color").def(json!("#0f1117")),
+    ]
+}
+
+/// The whole schema as JSON.
+pub fn schema_json() -> String {
+    let objs: serde_json::Map<String, Value> = OBJECT_KINDS
+        .iter()
+        .map(|k| (k.to_string(), json!({ "label": object_label(k), "fields": object_fields(k) })))
+        .collect();
+    let acts: serde_json::Map<String, Value> = ACTION_KINDS
+        .iter()
+        .map(|k| (k.to_string(), json!({ "label": action_label(k), "fields": action_fields(k) })))
+        .collect();
+    json!({ "objects": objs, "actions": acts, "scene": scene_fields() }).to_string()
+}
+
+/// Empty string when `s` is a valid expression, otherwise a plain-language error.
+pub fn validate_expr(s: &str) -> String {
+    match crate::expr::Expr::parse(s) {
+        Ok(_) => String::new(),
+        Err(e) => e.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ir::{Action, ActionKind, Kind, Object};
+    use std::collections::BTreeSet;
+
+    /// Compile-time exhaustiveness: adding a Kind variant breaks this match.
+    fn obj_tag(k: &Kind) -> &'static str {
+        match k {
+            Kind::Axes { .. } => "axes",
+            Kind::Graph { .. } => "graph",
+            Kind::DerivativeGraph { .. } => "derivative_graph",
+            Kind::Point { .. } => "point",
+            Kind::Tangent { .. } => "tangent",
+            Kind::Trace { .. } => "trace",
+            Kind::Text { .. } => "text",
+        }
+    }
+    fn act_tag(k: &ActionKind) -> &'static str {
+        match k {
+            ActionKind::Create { .. } => "create",
+            ActionKind::FadeIn { .. } => "fade_in",
+            ActionKind::FadeOut { .. } => "fade_out",
+            ActionKind::Tween { .. } => "tween",
+        }
+    }
+
+    fn sample(fields: &[Field], tag_key: &str, tag: &str) -> Value {
+        let mut m = serde_json::Map::new();
+        m.insert(tag_key.into(), json!(tag));
+        for fl in fields {
+            let v = fl.default.clone().unwrap_or_else(|| match fl.kind {
+                "object_ref" | "tracker_ref" | "text" | "expr" | "color" => json!("x"),
+                "range" => json!([0, 1]),
+                "number" => json!(1),
+                _ => json!(null),
+            });
+            m.insert(fl.key.into(), v);
+        }
+        Value::Object(m)
+    }
+    fn keys(v: &Value) -> BTreeSet<String> {
+        v.as_object().unwrap().keys().cloned().collect()
+    }
+
+    #[test]
+    fn every_object_kind_has_matching_descriptors() {
+        let mut seen = BTreeSet::new();
+        for k in OBJECT_KINDS {
+            let fields = object_fields(k).unwrap_or_else(|| panic!("no descriptor for object kind {k}"));
+            let mut j = sample(&fields, "type", k);
+            // Range fields in the IR may need 3 numbers (axes).
+            if *k == "axes" {
+                j["rect"] = json!([0, 0, 10, 10]);
+            }
+            let o: Object = serde_json::from_value(j.clone()).unwrap_or_else(|e| panic!("{k}: {e}"));
+            assert_eq!(obj_tag(&o.kind), *k);
+            seen.insert(*k);
+            let back = serde_json::to_value(&o).unwrap();
+            let mut want = keys(&j);
+            want.insert("type".into());
+            // Every serialised key must be described, and every descriptor key must exist.
+            assert_eq!(keys(&back), want, "descriptor keys differ from serde keys for `{k}`");
+        }
+        assert_eq!(seen.len(), OBJECT_KINDS.len());
+    }
+
+    #[test]
+    fn every_action_kind_has_matching_descriptors() {
+        for k in ACTION_KINDS {
+            let fields = action_fields(k).unwrap_or_else(|| panic!("no descriptor for action kind {k}"));
+            let j = sample(&fields, "action", k);
+            let a: Action = serde_json::from_value(j.clone()).unwrap_or_else(|e| panic!("{k}: {e}"));
+            assert_eq!(act_tag(&a.kind), *k);
+            let back = serde_json::to_value(&a).unwrap();
+            assert_eq!(keys(&back), keys(&j), "descriptor keys differ from serde keys for `{k}`");
+        }
+    }
+
+    #[test]
+    fn scene_fields_exist_on_scene() {
+        let s = crate::ir::Scene::from_json(r#"{"version":"0.1","duration":1}"#).unwrap();
+        let v = serde_json::to_value(&s).unwrap();
+        for fl in scene_fields() {
+            assert!(v.get(fl.key).is_some(), "scene has no `{}`", fl.key);
+        }
+    }
+
+    #[test]
+    fn schema_json_and_validate_expr() {
+        let v: Value = serde_json::from_str(&schema_json()).unwrap();
+        assert_eq!(v["objects"].as_object().unwrap().len(), OBJECT_KINDS.len());
+        assert_eq!(validate_expr("sin(x)+1"), "");
+        assert_ne!(validate_expr("sin(x"), "");
+    }
+}

@@ -1,0 +1,74 @@
+import { render } from "@solidjs/testing-library";
+import { describe, expect, it } from "vitest";
+import { realSchema, validate_expr } from "../test-wasm";
+import { Inspector } from "./Inspector";
+import { createEditorStore } from "./store";
+import { normalizeScene, type FieldDesc, type Scene, type SceneObj } from "./schema";
+
+const schema = realSchema();
+
+const sample = (f: FieldDesc): unknown => {
+  if (f.default !== undefined) return f.default;
+  switch (f.kind) {
+    case "number": return 1;
+    case "range": return [0, 1];
+    default: return "x";
+  }
+};
+
+function mount(scene: Record<string, unknown>) {
+  const store = createEditorStore(normalizeScene(scene) as Scene);
+  const empty = { objects: {}, actions: {}, scene: {}, general: [] as string[] };
+  const r = render(() => <Inspector store={store} schema={schema} errors={empty} validateExpr={validate_expr} />);
+  return { store, container: r.container };
+}
+const base = { version: "0.1", duration: 5 };
+const fieldKeys = (c: HTMLElement) => new Set([...c.querySelectorAll("[data-field]")].map((e) => e.getAttribute("data-field")));
+
+describe("Inspector generated from the real schema JSON", () => {
+  it("schema covers every object and action kind", () => {
+    expect(Object.keys(schema.objects).sort()).toEqual(["axes", "derivative_graph", "graph", "point", "tangent", "text", "trace"]);
+    expect(Object.keys(schema.actions).sort()).toEqual(["create", "fade_in", "fade_out", "tween"]);
+  });
+
+  for (const [kind, desc] of Object.entries(schema.objects)) {
+    it(`renders a field for every descriptor of object kind ${kind}`, () => {
+      const obj: SceneObj = { id: "o1", type: kind };
+      for (const f of desc.fields) if (f.key !== "id") obj[f.key] = sample(f);
+      const { store, container } = mount({ ...base, objects: [obj] });
+      store.select({ type: "object", id: "o1" });
+      const keys = fieldKeys(container);
+      for (const f of desc.fields) expect(keys.has(f.key), `${kind}.${f.key}`).toBe(true);
+    });
+
+    it(`renders optional fields of ${kind} even when absent`, () => {
+      const { store, container } = mount({ ...base, objects: [{ id: "o1", type: kind }] });
+      store.select({ type: "object", id: "o1" });
+      const keys = fieldKeys(container);
+      for (const f of desc.fields) expect(keys.has(f.key), `${kind}.${f.key}`).toBe(true);
+    });
+  }
+
+  for (const [kind, desc] of Object.entries(schema.actions)) {
+    it(`renders a field for every descriptor of action kind ${kind}`, () => {
+      const a: Record<string, unknown> = { action: kind };
+      for (const f of desc.fields) a[f.key] = sample(f);
+      const { store, container } = mount({ ...base, objects: [{ id: "x", type: "text", text: "a", pos: [0, 0], size: 10 }], trackers: { x: 0 }, timeline: [a] });
+      store.select({ type: "action", index: 0 });
+      const keys = fieldKeys(container);
+      for (const f of desc.fields) expect(keys.has(f.key), `${kind}.${f.key}`).toBe(true);
+    });
+  }
+
+  it("renders scene settings", () => {
+    const { container } = mount(base);
+    const keys = fieldKeys(container);
+    for (const f of schema.scene) expect(keys.has(f.key)).toBe(true);
+  });
+
+  it("shows the engine's error inline for a bad formula", async () => {
+    const { store, container } = mount({ ...base, objects: [{ id: "g", type: "graph", on: "a", expr: "sin(x" }] });
+    store.select({ type: "object", id: "g" });
+    expect(container.querySelector('[data-field="expr"] .ui-error')?.textContent).toBeTruthy();
+  });
+});

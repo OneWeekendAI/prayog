@@ -1,0 +1,235 @@
+import { createMemo, For, Match, Show, Switch as SolidSwitch } from "solid-js";
+import {
+  Button, ColorField, ExprField, Field, IconButton, NumberField, RangeField, Section, SegmentedControl, Select, Switch, TextField,
+} from "../ui";
+import type { FieldDesc, Scene, Schema } from "./schema";
+import type { EditorStore, FieldTarget } from "./store";
+import type { FieldErrors } from "./errors";
+
+type Rec = Record<string, unknown>;
+
+export interface InspectorProps {
+  store: EditorStore;
+  schema: Schema;
+  errors: FieldErrors;
+  validateExpr: (s: string) => string;
+}
+
+const empty = {};
+
+/** One generated form control for a descriptor. No per-kind code lives here. */
+export function FieldControl(props: {
+  desc: FieldDesc;
+  value: unknown;
+  scene: Scene;
+  onChange: (v: unknown) => void;
+  error?: string;
+  validateExpr: (s: string) => string;
+  /** The object that owns this field (excluded from its own reference lists). */
+  selfId?: string;
+}) {
+  const d = () => props.desc;
+  const common = () => ({ label: d().label, hint: d().hint, error: props.error, name: d().key });
+  const optional = () => !!d().optional;
+  const nums = (): number[] | undefined => (Array.isArray(props.value) ? (props.value as number[]) : undefined);
+  const objectOptions = createMemo(() => {
+    const kinds = d().ref_kinds ?? [];
+    const list = props.scene.objects.filter((o) => o.id !== props.selfId && (kinds.length === 0 || kinds.includes(o.type)));
+    return [...(optional() || !props.value ? [{ value: "", label: optional() ? "None" : "Choose..." }] : []), ...list.map((o) => ({ value: o.id, label: o.id }))];
+  });
+  const trackerOptions = createMemo(() => [
+    ...(props.value ? [] : [{ value: "", label: "Choose..." }]),
+    ...Object.keys(props.scene.trackers).map((k) => ({ value: k, label: k })),
+  ]);
+  const setNum = (i: number, v: number | undefined, len: number, fallback: number[]) => {
+    const a = [...(nums() ?? fallback)];
+    while (a.length < len) a.push(fallback[a.length] ?? 0);
+    a[i] = v ?? 0;
+    props.onChange(a);
+  };
+  return (
+    <SolidSwitch>
+      <Match when={d().kind === "number"}>
+        <NumberField {...common()} value={props.value as number | undefined} min={d().min} max={d().max} step={d().step}
+          allowEmpty={optional()} placeholder={optional() ? "default" : undefined} onChange={props.onChange} />
+      </Match>
+      <Match when={d().kind === "range"}>
+        <Show
+          when={nums()}
+          fallback={
+            <Field {...common()}>
+              <Button size="sm" icon="plus" onClick={() => props.onChange([-5, 5])}>Set range</Button>
+            </Field>
+          }
+        >
+          {(v) => (
+            <div class="ui-field" data-field={d().key}>
+              <div class="ui-row">
+                <RangeField label={d().label} value={[v()[0], v()[1]]} step={d().step} hint={d().hint} error={props.error}
+                  onChange={([a, b]) => props.onChange(v().length > 2 ? [a, b, v()[2]] : [a, b])} />
+                <Show when={v().length > 2}>
+                  <NumberField label="Tick spacing" value={v()[2]} min={0.001} step={0.1} onChange={(n) => setNum(2, n, 3, [0, 1, 1])} />
+                </Show>
+                <Show when={optional()}>
+                  <IconButton class="fixed" icon="trash" label={`Clear ${d().label}`} size="sm" onClick={() => props.onChange(undefined)} />
+                </Show>
+              </div>
+            </div>
+          )}
+        </Show>
+      </Match>
+      <Match when={d().kind === "rect"}>
+        <div class="ui-field" data-field={d().key}>
+          <span class="ui-label">{d().label}</span>
+          <div class="ui-row">
+            <NumberField label="Left" value={nums()?.[0]} onChange={(n) => setNum(0, n, 4, [0, 0, 100, 100])} />
+            <NumberField label="Top" value={nums()?.[1]} onChange={(n) => setNum(1, n, 4, [0, 0, 100, 100])} />
+          </div>
+          <div class="ui-row">
+            <NumberField label="Width" value={nums()?.[2]} min={1} onChange={(n) => setNum(2, n, 4, [0, 0, 100, 100])} />
+            <NumberField label="Height" value={nums()?.[3]} min={1} onChange={(n) => setNum(3, n, 4, [0, 0, 100, 100])} />
+          </div>
+          <Show when={props.error}><span class="ui-error" role="alert">{props.error}</span></Show>
+          <Show when={d().hint && !props.error}><span class="ui-hint">{d().hint}</span></Show>
+        </div>
+      </Match>
+      <Match when={d().kind === "point2"}>
+        <div class="ui-field" data-field={d().key}>
+          <span class="ui-label">{d().label}</span>
+          <div class="ui-row">
+            <NumberField label="X" value={nums()?.[0]} onChange={(n) => setNum(0, n, 2, [0, 0])} />
+            <NumberField label="Y" value={nums()?.[1]} onChange={(n) => setNum(1, n, 2, [0, 0])} />
+          </div>
+        </div>
+      </Match>
+      <Match when={d().kind === "expr"}>
+        <ExprField {...common()} value={(props.value as string | undefined) ?? ""} validate={(s) => (s || optional() ? (s ? props.validateExpr(s) : "") : "")}
+          onChange={(s) => props.onChange(s === "" && optional() ? undefined : s)} />
+      </Match>
+      <Match when={d().kind === "color"}>
+        <ColorField {...common()} value={props.value as string | undefined} allowEmpty={optional()} onChange={props.onChange} />
+      </Match>
+      <Match when={d().kind === "text"}>
+        <TextField {...common()} value={(props.value as string | undefined) ?? ""} onChange={props.onChange} />
+      </Match>
+      <Match when={d().kind === "enum"}>
+        <Show
+          when={(d().options?.length ?? 0) <= 3 && !optional()}
+          fallback={
+            <Select {...common()} value={(props.value as string | undefined) ?? ""}
+              options={[...(optional() ? [{ value: "", label: "Default" }] : []), ...(d().options ?? [])]}
+              onChange={(v) => props.onChange(v === "" ? undefined : v)} />
+          }
+        >
+          <SegmentedControl {...common()} value={(props.value as string | undefined) ?? (d().default as string) ?? ""} options={d().options ?? []} onChange={props.onChange} />
+        </Show>
+      </Match>
+      <Match when={d().kind === "object_ref"}>
+        <Select {...common()} value={(props.value as string | undefined) ?? ""} options={objectOptions()}
+          onChange={(v) => props.onChange(v === "" ? undefined : v)} />
+      </Match>
+      <Match when={d().kind === "tracker_ref"}>
+        <Select {...common()} value={(props.value as string | undefined) ?? ""} options={trackerOptions()}
+          onChange={(v) => props.onChange(v === "" ? undefined : v)} />
+      </Match>
+      <Match when={d().kind === "bool"}>
+        <Switch label={d().label} name={d().key} checked={!!props.value} onChange={props.onChange} />
+      </Match>
+    </SolidSwitch>
+  );
+}
+
+function Form(props: InspectorProps & { fields: FieldDesc[]; target: FieldTarget; data: Rec; errs: Record<string, string> }) {
+  return (
+    <For each={props.fields}>
+      {(f) => (
+        <FieldControl
+          desc={f}
+          scene={props.store.state.scene}
+          value={props.data[f.key]}
+          error={props.errs[f.key]}
+          validateExpr={props.validateExpr}
+          selfId={props.target.type === "object" ? props.target.id : undefined}
+          onChange={(v) =>
+            f.key === "id" && props.target.type === "object"
+              ? props.store.renameObject(props.target.id, String(v))
+              : props.store.setField(props.target, f.key, v)
+          }
+        />
+      )}
+    </For>
+  );
+}
+
+function Trackers(props: { store: EditorStore }) {
+  const names = () => Object.keys(props.store.state.scene.trackers);
+  return (
+    <Section title="Values that change over time" defaultOpen={false}>
+      <span class="ui-hint">Named numbers you can use in formulas and animate on the timeline.</span>
+      <For each={names()}>
+        {(n) => (
+          <div class="ui-row" data-tracker={n}>
+            <TextField label="Name" value={n} onChange={(v) => props.store.renameTracker(n, v)} />
+            <NumberField label="Starts at" value={props.store.state.scene.trackers[n]} step={0.1} onChange={(v) => props.store.setTracker(n, v ?? 0)} />
+            <IconButton class="fixed" icon="trash" label={`Delete ${n}`} size="sm" onClick={() => props.store.setTracker(n, undefined)} />
+          </div>
+        )}
+      </For>
+      <Button size="sm" icon="plus" onClick={() => props.store.addTracker()}>Add value</Button>
+    </Section>
+  );
+}
+
+/** Generated form for the selected object, action, or the scene settings. */
+export function Inspector(props: InspectorProps) {
+  const sel = () => props.store.state.selection;
+  const scene = () => props.store.state.scene;
+  const obj = createMemo(() => {
+    const s = sel();
+    return s.type === "object" ? scene().objects.find((o) => o.id === s.id) : undefined;
+  });
+  const act = createMemo(() => {
+    const s = sel();
+    return s.type === "action" ? scene().timeline[s.index] : undefined;
+  });
+  return (
+    <div class="inspector" aria-label="Inspector" role="region">
+      <Show when={obj()}>
+        {(o) => (
+          <>
+            <Section title={`${props.schema.objects[o().type]?.label ?? o().type}`}>
+              <Form {...props} fields={props.schema.objects[o().type]?.fields ?? []} target={{ type: "object", id: o().id }}
+                data={o() as Rec} errs={props.errors.objects[o().id] ?? empty} />
+            </Section>
+          </>
+        )}
+      </Show>
+      <Show when={act()}>
+        {(a) => {
+          const idx = () => (sel() as { index: number }).index;
+          return (
+            <Section title="Action">
+              <Select label="What happens" name="action" value={a().action}
+                options={Object.entries(props.schema.actions).map(([value, k]) => ({ value, label: k.label }))}
+                onChange={(k) => props.store.setActionKind(props.schema, idx(), k)} />
+              <Form {...props} fields={props.schema.actions[a().action]?.fields ?? []} target={{ type: "action", index: idx() }}
+                data={a() as Rec} errs={props.errors.actions[idx()] ?? empty} />
+              <Button variant="danger" size="sm" icon="trash" onClick={() => props.store.deleteAction(idx())}>Delete action</Button>
+            </Section>
+          );
+        }}
+      </Show>
+      <Show when={sel().type === "scene"}>
+        <Section title="Scene settings">
+          <Form {...props} fields={props.schema.scene} target={{ type: "scene" }} data={scene() as Rec} errs={props.errors.scene} />
+        </Section>
+      </Show>
+      <Trackers store={props.store} />
+      <Show when={props.errors.general.length}>
+        <Section title="Problems">
+          <For each={props.errors.general}>{(e) => <span class="ui-error" role="alert">{e}</span>}</For>
+        </Section>
+      </Show>
+    </div>
+  );
+}

@@ -3,6 +3,7 @@ pub mod display;
 pub mod expr;
 pub mod ir;
 pub mod motion;
+pub mod ui_schema;
 
 pub use display::{DisplayList, Item};
 pub use ir::Scene;

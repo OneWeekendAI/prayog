@@ -48,3 +48,15 @@ pub fn validate_json(json: &str) -> String {
     };
     serde_json::to_string(&errs).unwrap_or_else(|_| "[]".into())
 }
+
+/// Field descriptors for every object/action kind (drives the generated editor forms).
+#[wasm_bindgen]
+pub fn ui_schema_json() -> String {
+    lemma_core::ui_schema::schema_json()
+}
+
+/// Empty string if `s` is a valid expression, else a readable error.
+#[wasm_bindgen]
+pub fn validate_expr(s: &str) -> String {
+    lemma_core::ui_schema::validate_expr(s)
+}

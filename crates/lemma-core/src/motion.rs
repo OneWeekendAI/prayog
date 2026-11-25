@@ -160,7 +160,7 @@ fn reveal(segs: Vec<Vec<[f32; 2]>>, frac: f64) -> Vec<Vec<[f32; 2]>> {
 
 fn push_paths(out: &mut DisplayList, segs: Vec<Vec<[f32; 2]>>, color: &str, width: f32, opacity: f32) {
     for points in segs {
-        out.push(Item::Path { points, stroke: color.into(), width, opacity, closed: false, fill: None });
+        out.push(Item::Path { id: String::new(), points, stroke: color.into(), width, opacity, closed: false, fill: None });
     }
 }
 
@@ -241,7 +241,13 @@ pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
     let mut out: DisplayList = Vec::new();
     let ev = |s: &str| cp.exprs.get(s).and_then(|e| e.eval(&vars).ok()).filter(|v| v.is_finite());
 
+    let (mut mark, mut prev) = (0usize, "");
     for obj in &scene.objects {
+        for it in &mut out[mark..] {
+            it.set_id(prev);
+        }
+        mark = out.len();
+        prev = obj.id.as_str();
         let Some((op, rv)) = visibility(scene, obj, t) else { continue };
         let col = |d: &str| obj.color.clone().unwrap_or_else(|| d.to_string());
         let wid = |d: f32| obj.width.unwrap_or(d);
@@ -260,24 +266,24 @@ pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
                     let o2 = op * rv as f32;
                     for x in ticks(*x_range) {
                         let p = fr.map(x, ay);
-                        out.push(Item::Path {
+                        out.push(Item::Path { id: String::new(),
                             points: vec![[p[0], p[1] - 5.0], [p[0], p[1] + 5.0]],
                             stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None,
                         });
-                        out.push(Item::Text {
-                            pos: [p[0], p[1] + 22.0], text: fmt_num(x), size: 14.0,
+                        out.push(Item::Text { id: String::new(),
+                            pos: [p[0], p[1] + 28.0], text: fmt_num(x), size: 20.0,
                             color: c.clone(), align: "center".into(), opacity: o2,
                         });
                     }
                     for y in ticks(*y_range) {
                         let p = fr.map(ax, y);
-                        out.push(Item::Path {
+                        out.push(Item::Path { id: String::new(),
                             points: vec![[p[0] - 5.0, p[1]], [p[0] + 5.0, p[1]]],
                             stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None,
                         });
                         if y.abs() > 1e-9 {
-                            out.push(Item::Text {
-                                pos: [p[0] - 10.0, p[1] + 5.0], text: fmt_num(y), size: 14.0,
+                            out.push(Item::Text { id: String::new(),
+                                pos: [p[0] - 12.0, p[1] + 7.0], text: fmt_num(y), size: 20.0,
                                 color: c.clone(), align: "right".into(), opacity: o2,
                             });
                         }
@@ -299,7 +305,7 @@ pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
                     _ => None,
                 };
                 let Some(py) = py.filter(|v| v.is_finite() && *v >= fr.yr[0] && *v <= fr.yr[1]) else { continue };
-                out.push(Item::Circle { c: fr.map(px, py), r: radius.unwrap_or(6.0), fill: col("#ffd166"), opacity: op });
+                out.push(Item::Circle { id: String::new(), c: fr.map(px, py), r: radius.unwrap_or(6.0), fill: col("#ffd166"), opacity: op });
             }
             Kind::Tangent { on, graph, x, length } => {
                 let Some(fr) = frame_of(scene, on) else { continue };
@@ -328,12 +334,15 @@ pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
                 push_paths(&mut out, reveal(sample(g, a, b, n, &fr), rv), &col("#ff8a65"), wid(3.0), op);
             }
             Kind::Text { text, pos, size, align } => {
-                out.push(Item::Text {
+                out.push(Item::Text { id: String::new(),
                     pos: [pos[0] as f32, pos[1] as f32], text: text.clone(), size: *size,
                     color: col("#e8eaed"), align: align.clone().unwrap_or_else(|| "left".into()), opacity: op,
                 });
             }
         }
+    }
+    for it in &mut out[mark..] {
+        it.set_id(prev);
     }
     out
 }

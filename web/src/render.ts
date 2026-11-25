@@ -1,8 +1,8 @@
 // Canvas2D renderer for the engine's display list.
 export type Item =
-  | { type: "path"; points: [number, number][]; stroke: string; width: number; opacity: number; closed: boolean; fill?: string }
-  | { type: "circle"; c: [number, number]; r: number; fill: string; opacity: number }
-  | { type: "text"; pos: [number, number]; text: string; size: number; color: string; align: string; opacity: number };
+  | { type: "path"; id?: string; points: [number, number][]; stroke: string; width: number; opacity: number; closed: boolean; fill?: string }
+  | { type: "circle"; id?: string; c: [number, number]; r: number; fill: string; opacity: number }
+  | { type: "text"; id?: string; pos: [number, number]; text: string; size: number; color: string; align: string; opacity: number };
 
 export interface Meta {
   title: string;
@@ -70,4 +70,63 @@ export function draw(
     }
   }
   ctx.globalAlpha = 1;
+}
+
+/** Canvas CSS pixel -> scene units (inverse of the letterbox transform in `draw`). */
+export function toScene(meta: Meta, cw: number, ch: number, px: number, py: number) {
+  const s = Math.min(cw / meta.viewport.w, ch / meta.viewport.h);
+  return { x: (px - (cw - meta.viewport.w * s) / 2) / s, y: (py - (ch - meta.viewport.h * s) / 2) / s, scale: s };
+}
+
+const segDist = (px: number, py: number, a: [number, number], b: [number, number]) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const l2 = dx * dx + dy * dy;
+  const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l2));
+  return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
+};
+
+/**
+ * Which object is at scene point (x, y)? Nearest path within `tol` scene px, circle, or text bbox.
+ * Later items win ties (they are drawn on top). Items without an id are ignored.
+ */
+export function hitTest(
+  items: Item[],
+  x: number,
+  y: number,
+  tol: number,
+  textWidth: (text: string, size: number) => number,
+): string | null {
+  let best: string | null = null;
+  let bestD = Infinity;
+  for (const it of items) {
+    if (!it.id || it.opacity <= 0.02) continue;
+    let d = Infinity;
+    if (it.type === "path") {
+      for (let i = 1; i < it.points.length; i++) d = Math.min(d, segDist(x, y, it.points[i - 1], it.points[i]) - it.width / 2);
+      if (it.closed && it.points.length > 2) d = Math.min(d, segDist(x, y, it.points[it.points.length - 1], it.points[0]));
+      if (d > tol) continue;
+    } else if (it.type === "circle") {
+      d = Math.hypot(x - it.c[0], y - it.c[1]) - it.r;
+      if (d > tol) continue;
+    } else {
+      const w = textWidth(it.text, it.size);
+      const x0 = it.align === "center" ? it.pos[0] - w / 2 : it.align === "right" ? it.pos[0] - w : it.pos[0];
+      if (x < x0 || x > x0 + w || y < it.pos[1] - it.size || y > it.pos[1] + it.size * 0.25) continue;
+      d = 0;
+    }
+    if (d <= bestD) {
+      bestD = d;
+      best = it.id;
+    }
+  }
+  return best;
+}
+
+let measureCtx: CanvasRenderingContext2D | null = null;
+/** Text width in scene px using the same font as `draw`. */
+export function measureText(text: string, size: number): number {
+  measureCtx ??= document.createElement("canvas").getContext("2d");
+  if (!measureCtx) return text.length * size * 0.55;
+  measureCtx.font = `${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  return measureCtx.measureText(text).width;
 }

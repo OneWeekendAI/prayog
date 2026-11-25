@@ -5,6 +5,8 @@ use serde::{Deserialize, Serialize};
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Item {
     Path {
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        id: String,
         points: Vec<[f32; 2]>,
         stroke: String,
         width: f32,
@@ -14,12 +16,16 @@ pub enum Item {
         fill: Option<String>,
     },
     Circle {
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        id: String,
         c: [f32; 2],
         r: f32,
         fill: String,
         opacity: f32,
     },
     Text {
+        #[serde(default, skip_serializing_if = "String::is_empty")]
+        id: String,
         pos: [f32; 2],
         text: String,
         size: f32,
@@ -30,3 +36,12 @@ pub enum Item {
 }
 
 pub type DisplayList = Vec<Item>;
+
+impl Item {
+    /// Tag this item with the id of the scene object that produced it.
+    pub fn set_id(&mut self, new_id: &str) {
+        match self {
+            Item::Path { id, .. } | Item::Circle { id, .. } | Item::Text { id, .. } => *id = new_id.to_string(),
+        }
+    }
+}

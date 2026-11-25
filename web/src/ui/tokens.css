@@ -1,0 +1,94 @@
+/* Design tokens. Components use only these variables. Dark is the default. */
+:root {
+  color-scheme: dark;
+  --bg-app: #07080c;
+  --bg-panel: #12141b;
+  --bg-raised: #1a1d28;
+  --bg-input: #0b0d12;
+  --bg-hover: #242a3d;
+  --border: #2a2f42;
+  --border-strong: #3d4560;
+  --text: #e8eaed;
+  --text-muted: #a0a7b8;
+  --text-faint: #6f7690;
+  --accent: #58c4dd;
+  --accent-strong: #7fd6ea;
+  --on-accent: #06222a;
+  --danger: #ff6b7a;
+  --danger-bg: #2a1518;
+  --success: #6bd68f;
+  --warning: #ffd166;
+
+  --palette-1: #58c4dd;
+  --palette-2: #ff8a65;
+  --palette-3: #ffd166;
+  --palette-4: #6bd68f;
+  --palette-5: #b794f6;
+  --palette-6: #ff6b9d;
+  --palette-7: #e8eaed;
+  --palette-8: #8b93a1;
+
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 24px;
+  --space-7: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-round: 999px;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-lg: 15px;
+  --fs-xl: 18px;
+  --fs-2xl: 24px;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-md: 0 4px 14px rgb(0 0 0 / 45%);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 55%);
+
+  --focus-ring: 0 0 0 2px var(--bg-panel), 0 0 0 4px var(--accent);
+
+  --dur-fast: 90ms;
+  --dur-med: 180ms;
+  --dur-slow: 320ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --control-h-sm: 26px;
+  --control-h-md: 32px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-app: #eef0f5;
+  --bg-panel: #ffffff;
+  --bg-raised: #f4f6fa;
+  --bg-input: #ffffff;
+  --bg-hover: #e3e7f0;
+  --border: #d3d8e4;
+  --border-strong: #aab2c5;
+  --text: #1b1f2a;
+  --text-muted: #4d556b;
+  --text-faint: #7a8197;
+  --accent: #0b7a99;
+  --accent-strong: #095f77;
+  --on-accent: #ffffff;
+  --danger: #c62839;
+  --danger-bg: #fdecee;
+  --success: #1c8a46;
+  --warning: #a86b00;
+  --shadow-sm: 0 1px 2px rgb(20 30 60 / 15%);
+  --shadow-md: 0 4px 14px rgb(20 30 60 / 18%);
+  --shadow-lg: 0 12px 32px rgb(20 30 60 / 25%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-med: 0ms; --dur-slow: 0ms; }
+}
