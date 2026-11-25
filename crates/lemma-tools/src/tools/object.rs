@@ -20,6 +20,8 @@ pub struct DeleteArgs {
     pub ids: Vec<String>,
     /// Also delete objects that depend on these (default false: refuse instead).
     pub cascade: Option<bool>,
+    /// Deleting a group (text_list, text_equation, recipe groups ...) also deletes its children, recursively. Default false; pass true to delete only the group and leave the children in the scene.
+    pub keep_children: Option<bool>,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -78,7 +80,7 @@ pub struct InspectArgs {
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        tool!("object_delete", "object", 1, "Delete objects and their animations. Refuses when other objects depend on them, unless cascade is true.", DeleteArgs, r#"{"ids":["pt1"]}"#, object_delete),
+        tool!("object_delete", "object", 1, "Delete objects and their animations. A group takes all its children (recursively) with it unless keep_children is true; the result lists every deleted id (`data.deleted`). Refuses when other objects depend on them, unless cascade is true. One undo step.", DeleteArgs, r#"{"ids":["pt1"]}"#, object_delete),
         tool!("object_duplicate", "object", 1, "Copy an object (and its reveal animations) under a new readable id.", DuplicateArgs, r#"{"id":"txt1","copies":2,"offset":[0,40]}"#, object_duplicate),
         tool!("object_rename", "object", 1, "Change an object's id; every reference to it is updated.", RenameArgs, r#"{"id":"pt1","new_id":"tip"}"#, object_rename),
         tool!("object_set", "object", 1, "Set any fields on an object (text, size, pos, expr, label ...). The result must stay a valid scene.", SetArgs, r#"{"id":"txt1","fields":{"text":"Hello","size":28}}"#, object_set),
@@ -108,8 +110,13 @@ fn object_delete(s: &mut Session, a: DeleteArgs) -> Result<Outcome> {
         must_exist(s, id)?;
     }
     let mut gone: BTreeSet<String> = a.ids.iter().cloned().collect();
+    if a.keep_children != Some(true) {
+        for id in &a.ids {
+            gone.extend(crate::tools::group::descendants(s.scene(), id));
+        }
+    }
     loop {
-        let more: Vec<String> = gone.iter().flat_map(|g| dependents(s.scene(), g)).filter(|d| !gone.contains(d)).collect();
+        let more: Vec<String> = gone.iter().flat_map(|g| dependents(s.scene(), g)).filter(|d| !gone.contains(d)).collect::<BTreeSet<_>>().into_iter().collect();
         if more.is_empty() {
             break;
         }
@@ -128,7 +135,7 @@ fn object_delete(s: &mut Session, a: DeleteArgs) -> Result<Outcome> {
         Ok(())
     })?;
     let list: Vec<String> = gone.into_iter().collect();
-    Ok(Outcome::new(format!("deleted {} object(s) ({}) and {n_actions} action(s)", list.len(), list.join(", "))).changed(list))
+    Ok(Outcome::new(format!("deleted {} object(s) ({}) and {n_actions} action(s)", list.len(), list.join(", "))).data(json!({"deleted": list, "actions_removed": n_actions})).changed(list))
 }
 
 fn shift(o: &mut Value, off: [f64; 2]) -> bool {

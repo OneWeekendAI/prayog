@@ -14,6 +14,7 @@ pub const SAMPLES: &[(&str, &str)] = &[
     ("derivative-of-sin", include_str!("../../../web/src/scenes/derivative-of-sin.json")),
     ("engine-features", include_str!("../../../web/src/scenes/engine-features.json")),
     ("fourier", include_str!("../../../web/src/scenes/fourier.json")),
+    ("ftc", include_str!("../../../web/src/scenes/ftc.json")),
     ("pythagoras", include_str!("../../../web/src/scenes/pythagoras.json")),
 ];
 

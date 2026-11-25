@@ -109,6 +109,7 @@ try {
   // ============================================================ 3. storyboard part (recipe beat + steps beat), prompt step 3/5
   const sb = await call("lesson_storyboard", {
     title: "The Fundamental Theorem of Calculus",
+    recap: false, // the lesson continues with timeline_beat below; the closing recap is the L9 beat
     beats: [
       {
         caption: "The signed area under f from 1 to 4 is a limit of Riemann sums: it settles at −1.5.",
@@ -130,17 +131,6 @@ try {
   log(`storyboard: ${sb.summary ?? JSON.stringify(sb).slice(0, 300)}`);
   await shot("1-storyboard", 3);
 
-  // The storyboard always appends a recap that repeats its captions. Our lesson continues, so remove it now.
-  const recapIds = (await call("object_find", { text: "Recap" }));
-  log(`recap objects: ${JSON.stringify(recapIds).slice(0, 300)}`);
-  const sum0 = await call("scene_summary", {});
-  const beatsSb = JSON.stringify(sum0).match(/"(recap[^"]*)"/g) ?? [];
-  log(`recap-like ids in summary: ${[...new Set(beatsSb)].join(", ")}`);
-  await tryCall("object_delete", { ids: ["recap_head", "recap_list", "recap_list_i0", "recap_list_i1", "beat6_caption"] });
-  const tl = await call("timeline_list", {});
-  log(`timeline tail: ${JSON.stringify(tl.data ?? tl).slice(-500)}`);
-  const capFind = await tryCall("object_find", { kind: "text", text: "Recap" });
-  log(`after recap delete: ${JSON.stringify(capFind.r ?? capFind.e).slice(0, 300)}`);
   const sum1 = await call("scene_summary", {});
   const sbEnd = sum1.data?.duration;
   log(`storyboard part ends at ${sbEnd}s`);

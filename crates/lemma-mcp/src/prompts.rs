@@ -23,14 +23,14 @@ pub fn make_lesson_text(topic: &str, length_seconds: u32, audience: &str) -> Str
         "Make a {length_seconds}-second animated math lesson on \"{topic}\" for a {audience} audience, using the Lemma tools. Work through these steps in order.\n\
 \n\
 1. Orient. Call `help` and `toolsets_list`. Read the resources lemma://style-guide and lemma://catalog, and look at one lemma://samples/<name> scene if you want a model.\n\
-2. Enable what you need. Call `toolsets_enable` for the toolsets your plan uses (at least lesson, and usually object, style, text, anim, graph, math, output). Then call `open_preview` so the user can watch the lesson take shape in their browser as you edit; `preview_status` tells you whether a tab is connected.\n\
-3. Plan the beats. Aim for about {beats} beats, so each caption has time to be read. Write one short caption per beat and decide what is shown. Prefer `lesson_storyboard` with a recipe per beat (the recipe_* tools list what exists); for a beat with no fitting recipe, give a caption plus tier-1 steps, which `lesson_storyboard` wraps with `timeline_beat`.\n\
+2. Enable what you need. Call `toolsets_enable` for the toolsets your plan uses (at least lesson, and usually object, style, text, anim, graph, math, output). Then call `open_preview` so the user can watch the lesson take shape in their browser as you edit (do this first, before building anything); `preview_status` tells you whether a tab is connected.\n\
+3. Plan the beats. Aim for about {beats} beats, so each caption has time to be read. Write one short caption per beat and decide what is shown. Prefer `lesson_storyboard` with a recipe per beat (the recipe_* tools list what exists); for a beat with no fitting recipe, give a caption plus tier-1 steps, which `lesson_storyboard` wraps with `timeline_beat`. Know its limits: it REPLACES the whole scene, takes 1 to 12 beats, and adds a title card and a closing recap unless you pass recap: false and title_card: false. A recipe beat plays the recipe's own captions and then shows your beat caption. pace (0.25 to 4) speeds up or slows down recipes and the card, and the default pace is slow (two beats can use 40 s), so budget the length. For a lesson that is only partly recipes, build the first part with `lesson_storyboard` (recap off) and add the rest with `timeline_beat`, using start: \"after:<beat id>+0.5\" for a gap after an earlier beat.\n\
 4. Verify the math before you show it. Use `cas` (derivative, simplify, evaluate, equivalent) on every equation step and every claimed result. Fix any step that is not equivalent before it goes into a caption or label.\n\
-5. Build. Call `lesson_storyboard` (or `scene_new` then the creating tools). It validates everything first and rolls back on failure, so read the error and retry.\n\
-6. Check quality. Call `lint_scene`, then `lesson_autofix`, then `lint_scene` again. Resolve whatever `lesson_autofix` returns as remaining by hand.\n\
-7. Fit the pacing. Call `lesson_retime` so each caption lasts its reading time, then check the total is near {length_seconds} seconds. If it is far off, cut or merge beats and rebuild.\n\
+5. Build. Call `lesson_storyboard` (or `scene_new` then the creating tools). It validates everything first and rolls back on failure, so read the error and retry. Text labels can show live numbers: `text_value` and `text_add` accept full expressions in templates, e.g. {{X^3/6 - X^2 + X:.2f}}, so a readout needs no extra variable. Deleting a group with `object_delete` removes its children too.\n\
+6. Check quality. Call `lint_scene`, then `lesson_autofix`, then `lint_scene` again. Resolve whatever `lesson_autofix` returns as remaining by hand (it never moves objects that follow axes or variables; resize the figure instead).\n\
+7. Fit the pacing. Call `lesson_retime` so each caption lasts its reading time, then call `lint_scene` again (retiming moves things) and check the total is near {length_seconds} seconds. If it is far off, cut or merge beats and rebuild.\n\
 8. Look at it. Call `render_contact_sheet` and actually look at the image: overlaps, clipping, empty frames, unreadable text. If something is wrong, fix it and look again.\n\
-9. Save and export. Call `scene_save` with a short name, then `export_video` and report the file path.\n\
+9. Save and export. Call `scene_save` with a short name, then `export_vtt` for the captions and `export_video`, and report the file paths.\n\
 \n\
 Do not skip the math check or the contact sheet. Finish with a two-line summary: what the lesson covers and where the file is.",
         beats = (length_seconds / 6).clamp(2, 12),
@@ -71,7 +71,7 @@ mod tests {
                 assert!(registry().iter().any(|d| d.name == part), "prompt mentions unregistered tool `{part}`");
             }
         }
-        for must in ["help", "toolsets_list", "toolsets_enable", "lesson_storyboard", "timeline_beat", "cas", "lint_scene", "lesson_autofix", "lesson_retime", "render_contact_sheet", "scene_save", "export_video", "open_preview", "preview_status"] {
+        for must in ["help", "toolsets_list", "toolsets_enable", "lesson_storyboard", "timeline_beat", "cas", "lint_scene", "lesson_autofix", "lesson_retime", "render_contact_sheet", "scene_save", "export_video", "open_preview", "preview_status", "export_vtt", "object_delete", "text_value"] {
             assert!(text.contains(&format!("`{must}`")), "missing {must}");
         }
     }

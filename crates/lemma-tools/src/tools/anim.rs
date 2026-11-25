@@ -5,7 +5,7 @@ use super::build::{as_num, n};
 use crate::geometry::object_boxes;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
-use crate::scene::{action_kind, action_span, arr, find_object, find_object_mut, fresh_action_id, kind_of};
+use crate::scene::{action_kind, action_span, action_target, arr, find_object, find_object_mut, fresh_action_id, kind_of};
 use crate::session::{check_scene, Doc, Session};
 use crate::tool;
 use crate::types::{check_id, resolve_space, Color, Coord, Point, Space, Time};
@@ -362,7 +362,7 @@ anim_args!(
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        tool!("anim_draw", "anim", 1, "Draw an object in: strokes trace along their length, text types out, points and fills fade in. Default 1 s, starts after everything so far.", TargetArgs, r#"{"target":"sin","duration":2}"#, anim_draw),
+        tool!("anim_draw", "anim", 1, "Draw an object in: strokes trace along their length, text types out, points and fills fade in. A group of text parts (text_equation, text_list) is typed part by part, left to right, so every frame shows a clean prefix. Default 1 s, starts after everything so far.", TargetArgs, r#"{"target":"sin","duration":2}"#, anim_draw),
         tool!("anim_fade_in", "anim", 1, "Fade an object in (default 0.6 s).", TargetArgs, r#"{"target":"title","duration":0.8}"#, anim_fade_in),
         tool!("anim_fade_out", "anim", 1, "Fade an object out (default 0.6 s). It can be revealed again later.", TargetArgs, r#"{"target":"title"}"#, anim_fade_out),
         tool!("anim_opacity", "anim", 1, "Fade an object to a partial opacity (0 to 1) and keep it there: a dimmed 'ghost' instead of a full fade-out. Uses a hidden variable multiplied into the object's opacity; combine with anim_fade_in to reveal first.", OpacityArgs, r#"{"target":"square","to":0.3,"duration":0.6}"#, anim_opacity),
@@ -386,10 +386,45 @@ fn reveal(s: &mut Session, a: TargetArgs, kind: &str, default_dur: f64, verb: &s
             a.timing(d, dur)?
         };
         let base = format!("{}_{}", match kind { "create" => "draw", "fade_in" => "fadein", _ => "fadeout" }, safe(&a.target));
+        // a group of text parts (text_equation, text_list) is typed part by part, left to right: if every part were
+        // typed at once, a frame halfway through would show a prefix of each part (garbled)
+        if kind == "create" {
+            if let Some(kids) = text_parts(&d.scene, &a.target) {
+                let id = push_action(d, &Tm { duration: 0.01, ..tm.clone() }, &base, json!({"action": "fade_in", "target": a.target}), None);
+                let total: f64 = kids.iter().map(|(_, n)| *n).sum();
+                let mut at = tm.start;
+                for (kid, n) in &kids {
+                    let dur = tm.duration * n / total;
+                    let part = Tm { id: None, start: r6(at), duration: r6(dur), ease: "linear" };
+                    push_action(d, &part, &format!("draw_{}", safe(kid)), json!({"action": "create", "target": kid}), None);
+                    at += dur;
+                }
+                return Ok((id, tm));
+            }
+        }
         let id = push_action(d, &tm, &base, json!({"action": kind, "target": a.target}), None);
         Ok((id, tm))
     })?;
     Ok(finish(format!("{verb} `{}` at {}s for {}s", a.target, aid.1.start, aid.1.duration), aid.0, Some(&a.target), &aid.1, vec![], vec![]))
+}
+
+/// The children (id, character count) of group `id` when it holds only text objects that have no reveal of their own.
+fn text_parts(scene: &Value, id: &str) -> Option<Vec<(String, f64)>> {
+    let g = find_object(scene, id).filter(|o| kind_of(o) == "group")?;
+    let kids: Vec<String> = g.get("children")?.as_array()?.iter().filter_map(|c| c.as_str().map(String::from)).collect();
+    if kids.is_empty() {
+        return None;
+    }
+    let tl = arr(scene, "timeline");
+    let mut out = vec![];
+    for k in kids {
+        let o = find_object(scene, &k).filter(|o| kind_of(o) == "text")?;
+        if tl.iter().any(|a| action_target(a) == Some(k.as_str())) {
+            return None;
+        }
+        out.push((k, (o.get("text").and_then(Value::as_str).map_or(1, |t| t.chars().count()).max(1)) as f64));
+    }
+    Some(out)
 }
 
 fn anim_draw(s: &mut Session, a: TargetArgs) -> Result<Outcome> {

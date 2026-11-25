@@ -104,7 +104,7 @@ pub fn defs() -> Vec<ToolDef> {
         tool!("text_add", "text", 1, "Add text at a point (canvas or axes space). Hidden until animated; reveal:true adds a typewriter reveal.", TextAddArgs, r#"{"text":"Hello","at":[640,360],"size":32}"#, text_add),
         tool!("text_title", "text", 1, "The scene title: large text at the top centre.", TextTitleArgs, r#"{"text":"Pythagoras' theorem"}"#, text_title),
         tool!("text_caption", "text", 1, "A caption (role caption, exported as a subtitle): bottom centre.", TextCaptionArgs, r#"{"text":"The squares on the legs add up to the square on the hypotenuse."}"#, text_caption),
-        tool!("text_value", "text", 1, "Text with live numbers from variables, e.g. \"a = {a:.2f}\".", TextValueArgs, r#"{"template":"x = {x:.1f}","at":[640,100]}"#, text_value),
+        tool!("text_value", "text", 1, "Text with live numbers from variables, e.g. \"a = {a:.2f}\". Any expression works inside the braces, e.g. \"{x^3/6 - x^2 + x:.2f}\".", TextValueArgs, r#"{"template":"x = {x:.1f}","at":[640,100]}"#, text_value),
         tool!("text_label", "text", 1, "A label attached to an object's anchor point, on a side with an offset (placed once: it does not follow later moves).", TextLabelArgs, r#"{"target":"tri1","text":"A","anchor":"vertex:0","side":"left"}"#, text_label),
     ]
 }

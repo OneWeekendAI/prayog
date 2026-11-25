@@ -54,6 +54,10 @@ pub struct StoryboardArgs {
     pub beats: Vec<BeatSpec>,
     /// Pace of recipes and the title card: 1 is the default, 2 twice as fast, 0.5 half speed (0.25 to 4).
     pub pace: Option<f64>,
+    /// Add the closing recap (heading, list of the beat captions, "Recap: ..." caption). Default true. Pass false to build only part of a lesson and carry on with `timeline_beat`.
+    pub recap: Option<bool>,
+    /// Add the opening title card. Default true; false starts the first beat at 0 s.
+    pub title_card: Option<bool>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -71,7 +75,7 @@ pub fn defs() -> Vec<ToolDef> {
             "lesson_storyboard",
             "lesson",
             5,
-            "Build a whole lesson in one call: a new scene with a title card, then each beat in order (a recipe, or a caption with tier-1 steps), then a recap. Recipes get a region that fits the canvas and fade out when their beat ends. Steps are validated before anything runs; any failure rolls the whole storyboard back (one undo step). Returns the scene summary with each beat's time span.",
+            "Build a whole lesson in one call: a new scene (this REPLACES the current scene) with a title card, then each beat in order (1 to 12 beats; a recipe, or a caption with tier-1 steps), then a recap. `recap: false` and `title_card: false` leave those out, so you can build a partial lesson and continue with `timeline_beat` (start \"end\" or \"after:<id>+s\"). `pace` speeds up or slows down recipes and the title card. A recipe beat plays the recipe's own captions first, then the beat's `caption` is shown as a closing caption (with any `steps` before it) while the recipe is still on screen, so the caption always appears in the video and in export_vtt. Recipes get a region that fits the canvas and fade out when their beat ends. Steps are validated before anything runs; any failure rolls the whole storyboard back (one undo step). Returns the scene summary with each beat's time span.",
             StoryboardArgs,
             r#"{"title":"What is a derivative?","beats":[{"caption":"The slope of a curve","recipe":{"name":"derivative_slope"}},{"caption":"Zooming in on a limit","recipe":{"name":"limit_approach"}}]}"#,
             lesson_storyboard
@@ -229,27 +233,30 @@ fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Vec<String>) 
     let u = vw.min(vh) / 720.0;
 
     // title card (wraps to at most two lines)
-    let safe = r3(vw * 0.9);
-    let mut size = 60.0 * u;
-    while size > 30.0 * u && lemma_core::text::line_count(&title, size as f32, Some(safe as f32)) > 2 {
-        size *= 0.92;
+    if a.title_card != Some(false) {
+        let safe = r3(vw * 0.9);
+        let mut size = 60.0 * u;
+        while size > 30.0 * u && lemma_core::text::line_count(&title, size as f32, Some(safe as f32)) > 2 {
+            size *= 0.92;
+        }
+        let lh = size * lemma_core::text::LINE_HEIGHT as f64;
+        let card_lines = lemma_core::text::line_count(&title, size as f32, Some(safe as f32)) as f64;
+        note(&mut created, &call_nested(s, ME, "text_add", json!({"text": title, "at": [r3(vw / 2.0), r3(vh * 0.48 - (card_lines - 1.0) * lh / 2.0)], "size": r3(size), "max_width": safe, "id": "card_title"}))?);
+        note(
+            &mut created,
+            &call_nested(
+                s,
+                ME,
+                "timeline_sequence",
+                json!({"id": "card", "gap": 0.0, "steps": [
+                    {"tool": "anim_fade_in", "args": {"target": "card_title", "duration": r3(0.8 / pace)}},
+                    {"tool": "anim_wait", "args": {"seconds": r3(1.4 / pace)}},
+                    {"tool": "anim_fade_out", "args": {"target": "card_title", "duration": r3(0.5 / pace)}}
+                ]}),
+            )?,
+        );
+
     }
-    let lh = size * lemma_core::text::LINE_HEIGHT as f64;
-    let card_lines = lemma_core::text::line_count(&title, size as f32, Some(safe as f32)) as f64;
-    note(&mut created, &call_nested(s, ME, "text_add", json!({"text": title, "at": [r3(vw / 2.0), r3(vh * 0.48 - (card_lines - 1.0) * lh / 2.0)], "size": r3(size), "max_width": safe, "id": "card_title"}))?);
-    note(
-        &mut created,
-        &call_nested(
-            s,
-            ME,
-            "timeline_sequence",
-            json!({"id": "card", "gap": 0.0, "steps": [
-                {"tool": "anim_fade_in", "args": {"target": "card_title", "duration": r3(0.8 / pace)}},
-                {"tool": "anim_wait", "args": {"seconds": r3(1.4 / pace)}},
-                {"tool": "anim_fade_out", "args": {"target": "card_title", "duration": r3(0.5 / pace)}}
-            ]}),
-        )?,
-    );
 
     let mut spans: Vec<Value> = vec![];
     let region_at = [r3(vw / 2.0), r3(vh * 0.52)];
@@ -286,6 +293,10 @@ fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Vec<String>) 
                 mine.extend(o.created.iter().cloned());
                 note(&mut created, &o);
             }
+            // the beat's own caption closes the beat, shown while the recipe's picture is still on screen
+            let o = call_nested(s, ME, "timeline_beat", json!({"caption": b.caption.trim(), "steps": [], "start": r3(end_of(s.scene())), "id": format!("l{n}_caption")})).map_err(fail)?;
+            mine.extend(o.created.iter().cloned());
+            note(&mut created, &o);
         } else {
             kind = if steps.is_empty() { "caption".to_string() } else { "steps".to_string() };
             // every beat has a section title that fades in with the beat
@@ -344,49 +355,57 @@ fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Vec<String>) 
         next_start = end;
     }
 
-    // recap: items appear one by one, each readable for its reading time; the recap lasts reading time + RECAP_PAD
-    let u_chars = |t: &str| t.chars().count() as f64;
-    let reads: Vec<f64> = a.beats.iter().map(|b| (u_chars(b.caption.trim()) / CHARS_PER_SEC).max(1.0)).collect();
-    let reading: f64 = reads.iter().sum();
-    let left = vw * 0.12;
-    let max_w = (vw * 0.95 - left).max(120.0);
-    let items: Vec<String> = a.beats.iter().map(|b| b.caption.trim().to_string()).collect();
-    let (y0, y_max) = (vh * 0.30, vh * 0.9);
-    let layout = |sz: f64| -> (f64, f64) {
-        let lh = sz * lemma_core::text::LINE_HEIGHT as f64;
-        let spacing = sz * 1.5;
-        let h: f64 = items.iter().map(|t| spacing + (lemma_core::text::line_count(&format!("• {t}"), sz as f32, Some(max_w as f32)) as f64 - 1.0) * lh).sum::<f64>() - spacing;
-        (spacing, h)
-    };
-    let mut sz = 30.0 * u;
-    while sz > 20.0 * u && y0 + layout(sz).1 > y_max {
-        sz *= 0.94;
+    if a.recap != Some(false) {
+        // recap: items appear one by one, each readable for its reading time; the recap lasts reading time + RECAP_PAD
+        let u_chars = |t: &str| t.chars().count() as f64;
+        let reads: Vec<f64> = a.beats.iter().map(|b| (u_chars(b.caption.trim()) / CHARS_PER_SEC).max(1.0)).collect();
+        let reading: f64 = reads.iter().sum();
+        let left = vw * 0.12;
+        let max_w = (vw * 0.95 - left).max(120.0);
+        let items: Vec<String> = a.beats.iter().map(|b| b.caption.trim().to_string()).collect();
+        let (y0, y_max) = (vh * 0.30, vh * 0.9);
+        let layout = |sz: f64| -> (f64, f64) {
+            let lh = sz * lemma_core::text::LINE_HEIGHT as f64;
+            let spacing = sz * 1.5;
+            let h: f64 = items.iter().map(|t| spacing + (lemma_core::text::line_count(&format!("• {t}"), sz as f32, Some(max_w as f32)) as f64 - 1.0) * lh).sum::<f64>() - spacing;
+            (spacing, h)
+        };
+        let mut sz = 30.0 * u;
+        while sz > 20.0 * u && y0 + layout(sz).1 > y_max {
+            sz *= 0.94;
+        }
+        let spacing = layout(sz).0;
+        note(&mut created, &call_nested(s, ME, "text_add", json!({"text": "Recap", "at": [r3(vw / 2.0), r3(vh * 0.17)], "size": r3(44.0 * u), "id": "recap_head"}))?);
+        note(&mut created, &call_nested(s, ME, "text_list", json!({"items": items, "at": [r3(left), r3(y0)], "size": r3(sz), "spacing": r3(spacing), "max_width": r3(max_w), "id": "recap_list"}))?);
+        let start = next_start;
+        let want = reading + RECAP_PAD;
+        let cap = if title.chars().count() <= 60 && (u_chars(&title) + 7.0) / CHARS_PER_SEC <= want { format!("Recap: {title}") } else { "Recap".to_string() };
+        let mut steps = vec![
+            json!({"tool": "anim_fade_in", "args": {"target": "recap_head", "duration": 0.6}}),
+            // the list group has no reveal of its own: switch it on, then reveal the items one at a time
+            json!({"tool": "anim_fade_in", "args": {"target": "recap_list", "duration": 0.01}}),
+        ];
+        let mut t = RECAP_FIRST;
+        for (k, r) in reads.iter().enumerate() {
+            steps.push(json!({"tool": "anim_fade_in", "args": {"target": format!("recap_list_i{k}"), "duration": 0.5}, "at": r3(t)}));
+            t += r;
+        }
+        let o = call_nested(s, ME, "timeline_beat", json!({"caption": cap, "start": r3(start), "min_duration": r3(want), "steps": steps}))?;
+        note(&mut created, &o);
+        let beat_end = o.data["beat_end"].as_f64().unwrap_or(start + want);
+        spans.push(json!({"beat": a.beats.len() + 1, "caption": cap, "kind": "recap", "start": r3(start), "end": r3(end_of(s.scene())), "reading_time": r3(reading), "duration": r3(beat_end - start)}));
+
     }
-    let spacing = layout(sz).0;
-    note(&mut created, &call_nested(s, ME, "text_add", json!({"text": "Recap", "at": [r3(vw / 2.0), r3(vh * 0.17)], "size": r3(44.0 * u), "id": "recap_head"}))?);
-    note(&mut created, &call_nested(s, ME, "text_list", json!({"items": items, "at": [r3(left), r3(y0)], "size": r3(sz), "spacing": r3(spacing), "max_width": r3(max_w), "id": "recap_list"}))?);
-    let start = next_start;
-    let want = reading + RECAP_PAD;
-    let cap = if title.chars().count() <= 60 && (u_chars(&title) + 7.0) / CHARS_PER_SEC <= want { format!("Recap: {title}") } else { "Recap".to_string() };
-    let mut steps = vec![
-        json!({"tool": "anim_fade_in", "args": {"target": "recap_head", "duration": 0.6}}),
-        // the list group has no reveal of its own: switch it on, then reveal the items one at a time
-        json!({"tool": "anim_fade_in", "args": {"target": "recap_list", "duration": 0.01}}),
-    ];
-    let mut t = RECAP_FIRST;
-    for (k, r) in reads.iter().enumerate() {
-        steps.push(json!({"tool": "anim_fade_in", "args": {"target": format!("recap_list_i{k}"), "duration": 0.5}, "at": r3(t)}));
-        t += r;
-    }
-    let o = call_nested(s, ME, "timeline_beat", json!({"caption": cap, "start": r3(start), "min_duration": r3(want), "steps": steps}))?;
-    note(&mut created, &o);
-    let beat_end = o.data["beat_end"].as_f64().unwrap_or(start + want);
-    spans.push(json!({"beat": a.beats.len() + 1, "caption": cap, "kind": "recap", "start": r3(start), "end": r3(end_of(s.scene())), "reading_time": r3(reading), "duration": r3(beat_end - start)}));
 
     let summary = call_nested(s, ME, "scene_summary", json!({}))?;
     let duration = s.scene()["duration"].as_f64().unwrap_or(0.0);
     let nobj = arr(s.scene(), "objects").len();
-    Ok(Outcome::new(format!("lesson \"{title}\": {} beat(s) plus title card and recap, {duration:.1}s, {nobj} objects", a.beats.len()))
+    Ok(Outcome::new(format!(
+        "lesson \"{title}\": {} beat(s){}{}, {duration:.1}s, {nobj} objects",
+        a.beats.len(),
+        if a.title_card == Some(false) { "" } else { " plus title card" },
+        if a.recap == Some(false) { "" } else if a.title_card == Some(false) { " plus recap" } else { " and recap" }
+    ))
         .created(created)
         .warnings(warnings)
         .data(json!({
@@ -583,6 +602,40 @@ fn wrap_text_in(s: &mut Session, id: &str, r: &Rect, vw: f64) -> Result<Option<F
     }
 }
 
+/// Why moving `ids` (a target and its descendants) with a static translate would break them, if it would: they sit in
+/// the maths space of axes outside the moved set, or their geometry is an expression over variables.
+fn anchored(scene: &Value, ids: &[String]) -> Option<String> {
+    fn exprs(v: &Value, out: &mut bool) {
+        match v {
+            Value::String(t) if t.trim().parse::<f64>().is_err() => *out = true,
+            Value::Array(a) => a.iter().for_each(|x| exprs(x, out)),
+            _ => {}
+        }
+    }
+    for id in ids {
+        let Some(o) = find_object(scene, id) else { continue };
+        let kind = kind_of(o);
+        if kind == "group" || kind == "text" {
+            continue;
+        }
+        let mut driven = false;
+        for f in ["points", "from", "to", "center", "at", "x", "y", "graph"] {
+            if let Some(v) = o.get(f) {
+                exprs(v, &mut driven);
+            }
+        }
+        if driven {
+            return Some(format!("`{id}` is a {kind} whose geometry depends on variables or other objects"));
+        }
+        if let Some(on) = o.get("on").and_then(Value::as_str) {
+            if !ids.iter().any(|i| i == on) {
+                return Some(format!("`{id}` is drawn in the coordinates of axes `{on}`"));
+            }
+        }
+    }
+    None
+}
+
 fn fix_off_canvas(s: &mut Session, id: &str) -> Result<Fix> {
     let scene = s.scene().clone();
     let Some(o) = find_object(&scene, id) else { return Ok(Fix::Gone) };
@@ -600,6 +653,9 @@ fn fix_off_canvas(s: &mut Session, id: &str) -> Result<Fix> {
         return Ok(Fix::Stuck(format!("`{id}` is a {tk}: moving it alone would break its link to the axes; resize the figure instead")));
     }
     let ids = descendants(&scene, &target);
+    if let Some(why) = anchored(&scene, &ids) {
+        return Ok(Fix::Stuck(format!("{why}: moving it would detach it from what it follows; resize or move the figure it belongs to (axes rect or ranges), or make it smaller")));
+    }
     let cp = Compiled::new(typed);
     let mut worst: Option<(f64, Rect)> = None;
     for tm in sample_times(&cp.scene) {

@@ -15,7 +15,7 @@ Object types:
 - point: on, x (expr over trackers), graph? (graph id: y = graph(x)) or y? (expr over trackers), radius?.
 - tangent: on, graph, x (expr over trackers), length (px).
 - trace: on, graph, x_from, x_to (exprs over trackers): the part of a graph between two x values.
-- text: text (may hold {tracker:.2f} templates), pos [x,y] (baseline, px), size (px), align? left|center|right, max_width? (wrap width, px), role? ("caption" text becomes WebVTT cues). Or on (axes id) + at [x_expr,y_expr]: placed in the maths coordinates of those axes (pos ignored).
+- text: text (may hold live templates: {tracker:.2f} or any full expression over trackers with an optional format, e.g. {X^3/6 - X^2 + X:.2f}, a numeric derivative quotient {(f(X+0.001)-f(X-0.001))/0.002:.2f}, {2*a+1}; write {{ and }} for literal braces), pos [x,y] (baseline, px), size (px), align? left|center|right, max_width? (wrap width, px), role? ("caption" text becomes WebVTT cues). Or on (axes id) + at [x_expr,y_expr]: placed in the maths coordinates of those axes (pos ignored).
 - polygon: on, points [[x_expr,y_expr],...] (exprs over trackers, so shapes can move/rotate), closed (default true), fill? (#hex), fill_opacity? (0..1, default 1). Outline uses `color`.
 - segment: on, from [x_expr,y_expr], to [x_expr,y_expr], arrow? none|end|both.
 - parametric: on, x, y (expressions in s and trackers), s_range [a,b] (each end a number or an expression over trackers: ["0","t"] grows as t grows), arrow?.

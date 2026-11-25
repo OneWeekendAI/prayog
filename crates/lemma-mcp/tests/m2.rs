@@ -70,7 +70,7 @@ fn prompts_and_resources_over_stdio() {
     let got = c.ok("prompts/get", json!({"name":"make_lesson","arguments":{"topic":"chain rule"}}));
     let text = got["messages"][0]["content"]["text"].as_str().expect("text message");
     assert_eq!(got["messages"][0]["role"], "user");
-    for needle in ["chain rule", "30-second", "high school", "lesson_storyboard", "cas", "lint_scene", "lesson_autofix", "lesson_retime", "render_contact_sheet", "scene_save", "export_video"] {
+    for needle in ["chain rule", "30-second", "high school", "lesson_storyboard", "cas", "lint_scene", "lesson_autofix", "lesson_retime", "render_contact_sheet", "scene_save", "export_video", "export_vtt", "recap: false", "after:<beat id>+0.5", "open_preview"] {
         assert!(text.contains(needle), "prompt lacks {needle}");
     }
     assert!(c.request("prompts/get", json!({"name":"make_lesson","arguments":{}})).get("error").is_some(), "missing topic must error");
