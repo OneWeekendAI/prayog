@@ -6,7 +6,7 @@ use lemma_core::{expr::Expr, frame_compiled, Compiled, Scene};
 use lemma_tools::io::{safe_name, SceneIo};
 use lemma_tools::outcome::{Result as ToolResult, ToolError};
 use lemma_tools::registry::{self, parse_args, registry as all_tools, ToolDef};
-use lemma_tools::tools::output::{ExportPngArgs, ExportSheetArgs, ExportVideoArgs, ExportVttArgs};
+use lemma_tools::tools::output::{OpenPreviewArgs, PreviewStatusArgs, ExportPngArgs, ExportSheetArgs, ExportVideoArgs, ExportVttArgs};
 use lemma_tools::tools::legacy::{CasArgs, DlArgs, FrameArgs, SaveArgs, SceneRef, SheetArgs};
 use rmcp::{
     model::{
@@ -22,6 +22,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 mod export;
+mod preview;
 mod prompts;
 mod resources;
 
@@ -291,6 +292,9 @@ fn tool_for(def: &ToolDef) -> Tool {
 #[derive(Clone)]
 struct Lemma {
     session: Arc<Mutex<lemma_tools::Session>>,
+    /// Session revision; the one place the live preview hears about scene changes (see `dispatch`).
+    rev: Arc<tokio::sync::watch::Sender<u64>>,
+    preview: Arc<Mutex<Option<Arc<preview::Preview>>>>,
 }
 
 impl Lemma {
@@ -299,7 +303,7 @@ impl Lemma {
         if all {
             s.enabled = lemma_tools::toolsets().iter().map(|t| t.0.to_string()).collect();
         }
-        Lemma { session: Arc::new(Mutex::new(s)) }
+        Lemma { session: Arc::new(Mutex::new(s)), rev: Arc::new(tokio::sync::watch::channel(0).0), preview: Arc::new(Mutex::new(None)) }
     }
 
     /// Run a tool; returns the result and whether the visible tool list changed.
@@ -315,12 +319,46 @@ impl Lemma {
                 Err(e) => err_text(e.0),
             }
         } else if s.enabled.contains(def.toolset) {
-            run_host(&mut s, name, args)
+            match name {
+                "open_preview" | "preview_status" => self.run_preview(name, args, s.revision()),
+                _ => run_host(&mut s, name, args),
+            }
         } else {
             err_text(format!("tool `{name}` is in the `{0}` toolset, which is off. Call toolsets_enable([\"{0}\"]) first", def.toolset))
         };
         let changed = s.enabled != before;
+        // The single choke point for live preview: every scene change bumps the session revision.
+        let rev = s.revision();
+        self.rev.send_if_modified(|cur| std::mem::replace(cur, rev) != rev);
         (res, changed)
+    }
+
+    fn run_preview(&self, name: &str, args: Value, revision: u64) -> CallToolResult {
+        let mut slot = self.preview.lock().unwrap_or_else(|p| p.into_inner());
+        if name == "preview_status" {
+            if let Err(e) = parse_args::<PreviewStatusArgs>(args) {
+                return err_text(e.0);
+            }
+            let v = match slot.as_ref() {
+                Some(p) => serde_json::json!({"running": true, "url": p.url(), "clients": p.clients(), "revision": revision}),
+                None => serde_json::json!({"running": false, "url": null, "clients": 0, "revision": revision}),
+            };
+            return ok_text(v.to_string());
+        }
+        let a: OpenPreviewArgs = match parse_args(args) {
+            Ok(a) => a,
+            Err(e) => return err_text(e.0),
+        };
+        if slot.is_none() {
+            match preview::start(self.session.clone(), self.rev.subscribe()) {
+                Ok(p) => *slot = Some(Arc::new(p)),
+                Err(e) => return err_text(e),
+            }
+        }
+        let p = slot.as_ref().expect("just started");
+        let url = p.url();
+        let opened = a.open_browser.unwrap_or(true) && preview::open_browser(&url);
+        ok_text(serde_json::json!({"url": url, "browser_opened": opened, "revision": revision}).to_string())
     }
 }
 

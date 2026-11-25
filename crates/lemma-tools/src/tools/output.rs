@@ -52,8 +52,21 @@ pub struct ExportVideoArgs {
     pub path: Option<String>,
 }
 
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct OpenPreviewArgs {
+    /// Open the default browser at the preview URL (default true). Set false to just get the URL.
+    pub open_browser: Option<bool>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct PreviewStatusArgs {}
+
 pub fn defs() -> Vec<ToolDef> {
     vec![
+        host_tool!("open_preview", "output", 5, "Start the local live-preview server (127.0.0.1) and open the browser on it. The page shows the session scene and updates after every edit, undo or redo. Returns the URL. Safe to call again.", OpenPreviewArgs, r#"{"open_browser":true}"#),
+        host_tool!("preview_status", "output", 5, "Is the live preview running? Returns its URL, how many browser tabs are connected, and the scene revision.", PreviewStatusArgs, r#"{}"#),
         host_tool!("export_png", "output", 5, "Render the session scene at time t to a PNG file (and show it). Default path exports/<title>-t<t>.png.", ExportPngArgs, r#"{"t":4,"width":1280}"#),
         host_tool!("export_contact_sheet", "output", 5, "Render N evenly spaced frames as one labelled PNG grid file (and show it). Default path exports/<title>-sheet.png.", ExportSheetArgs, r#"{"frames":8,"width":1600,"path":"docs/img/my-lesson.png"}"#),
         host_tool!("export_vtt", "output", 5, "Write the caption texts as a WebVTT subtitle file: one cue per caption, from when it appears to when it fades out. Default path exports/<title>.vtt.", ExportVttArgs, r#"{}"#),

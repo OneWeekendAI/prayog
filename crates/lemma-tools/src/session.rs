@@ -108,6 +108,8 @@ pub struct Session {
     pub io: Box<dyn SceneIo>,
     /// Tool being run (labels history entries).
     pub current_tool: String,
+    /// Bumped on every change to the document (edit, replace, undo, redo, rollback). Hosts watch it to push live previews.
+    revision: u64,
 }
 
 impl Default for Session {
@@ -128,7 +130,13 @@ impl Session {
             name: None,
             io,
             current_tool: String::new(),
+            revision: 0,
         }
+    }
+
+    /// Change counter of the document; differs after every change to the scene.
+    pub fn revision(&self) -> u64 {
+        self.revision
     }
 
     pub fn doc(&self) -> &Doc {
@@ -171,6 +179,7 @@ impl Session {
         }
         self.push_undo();
         self.doc = work;
+        self.revision += 1;
         Ok(out)
     }
 
@@ -179,6 +188,7 @@ impl Session {
         check_scene(&doc.scene).map_err(|e| ToolError(format!("scene is invalid:\n- {}", e.join("\n- "))))?;
         self.push_undo();
         self.doc = doc;
+        self.revision += 1;
         Ok(())
     }
 
@@ -203,6 +213,7 @@ impl Session {
                 let keep = self.undo.len() - n;
                 self.undo.truncate(keep);
                 self.doc = saved_doc;
+                self.revision += 1;
                 self.redo = saved_redo;
                 // the rolled-back edits no longer count, so an enclosing batch that also fails removes only its own
                 self.pushes = before;
@@ -228,12 +239,14 @@ impl Session {
     pub fn undo(&mut self) -> Result<String> {
         let (prev, label) = self.undo.pop().ok_or_else(|| ToolError("nothing to undo".into()))?;
         self.redo.push((std::mem::replace(&mut self.doc, prev), label.clone()));
+        self.revision += 1;
         Ok(label)
     }
 
     pub fn redo(&mut self) -> Result<String> {
         let (next, label) = self.redo.pop().ok_or_else(|| ToolError("nothing to redo".into()))?;
         self.undo.push((std::mem::replace(&mut self.doc, next), label.clone()));
+        self.revision += 1;
         Ok(label)
     }
 

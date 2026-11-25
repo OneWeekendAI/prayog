@@ -181,3 +181,21 @@ export function Menu(props: { label: string; icon?: IconName; items: MenuItem[];
     </div>
   );
 }
+
+/* ---------- Badge (small status pill) ---------- */
+
+export function Badge(props: { label: string; tone?: "neutral" | "success" | "warning" | "danger" }) {
+
+  return (
+
+    <span class={`ui-badge ${props.tone ?? "neutral"}`} role="status">
+
+      <span class="ui-badge-dot" aria-hidden="true" />
+
+      {props.label}
+
+    </span>
+
+  );
+
+}

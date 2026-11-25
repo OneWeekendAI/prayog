@@ -2,6 +2,8 @@ import { render } from "solid-js/web";
 import "./ui";
 import Gallery from "./ui/Gallery";
 import Editor, { type SceneEntry } from "./editor/Editor";
+import LivePlayer from "./live/LivePlayer";
+import { isLive } from "./live/live";
 import { getSchema, loadWasm } from "./wasm";
 import demo from "./scenes/derivative-of-sin.json?raw";
 
@@ -14,6 +16,9 @@ const scenes: SceneEntry[] = Object.entries(sceneFiles)
 const root = document.getElementById("root")!;
 if (new URLSearchParams(location.search).has("gallery")) {
   render(() => <Gallery />, root);
+} else if (isLive(location.search)) {
+  await loadWasm();
+  render(() => <LivePlayer />, root);
 } else {
   await loadWasm();
   const schema = getSchema();

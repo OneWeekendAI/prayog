@@ -46,7 +46,7 @@ fn every_registry_tool_has_a_schema_and_a_valid_example() {
         assert!(!t.description.is_empty());
         n += 1;
     }
-    assert_eq!(n, 152, "tool count (33 from P2 + 43 from P3 + 43 from P4 (incl. anim_opacity) + 14 geometry + 12 recipes from P5 + 3 lesson + 4 output from P6)");
+    assert_eq!(n, 154, "tool count (33 from P2 + 43 from P3 + 43 from P4 (incl. anim_opacity) + 14 geometry + 12 recipes from P5 + 3 lesson + 4 output from P6 + 2 preview from M3)");
 }
 
 #[test]

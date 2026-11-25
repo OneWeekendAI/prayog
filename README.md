@@ -55,6 +55,11 @@ There is no AI-generation step yet. Today an LLM authors scenes through the MCP 
 
 Needs Rust with the `wasm32-unknown-unknown` target and `wasm-pack` (or `wasm-bindgen-cli`), plus Node.
 
+### Live preview
+
+In an MCP session, enable `output`, run `cd web && npm run build` once, then call `open_preview`. A browser tab opens at `http://127.0.0.1:<port>/?live=1` and redraws after every edit, undo or redo.
+`preview_status` shows the URL and connected tabs. Set `LEMMA_PREVIEW_PORT` to fix the port. The tab is read-only and never touches the editor autosave.
+
 ## Check
 
 ```

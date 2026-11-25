@@ -1,0 +1,10 @@
+.live { display: flex; flex-direction: column; height: 100%; background: var(--bg-app); }
+.live-top { display: flex; align-items: center; gap: var(--space-4); height: 48px; padding: 0 var(--space-4); background: var(--bg-panel); border-bottom: 1px solid var(--border); }
+.live-top .brand { font-size: var(--fs-lg); color: var(--accent); }
+.live-top .scene-title { color: var(--text-muted); }
+.live-top .spacer { flex: 1; }
+.live-stage { flex: 1; min-height: 0; position: relative; background: #07080c; }
+.live-stage canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; }
+.live-controls { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--bg-panel); border-top: 1px solid var(--border); }
+.live-controls .scrub { flex: 1; accent-color: var(--accent); }
+.live-controls .time { font-variant-numeric: tabular-nums; min-width: 130px; text-align: center; color: var(--text-muted); }

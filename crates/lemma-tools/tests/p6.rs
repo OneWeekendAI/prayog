@@ -51,7 +51,7 @@ fn derivative_lesson() -> Value {
 #[test]
 fn p6_counts_help_and_examples() {
     let n = |set: &str| registry().iter().filter(|t| t.toolset == set).count();
-    assert_eq!((n("lesson"), n("output")), (3, 4));
+    assert_eq!((n("lesson"), n("output")), (3, 6));
     let mut s = all_on();
     for t in registry().iter().filter(|t| ["lesson", "output"].contains(&t.toolset)) {
         assert_eq!(t.tier, 5, "{} tier", t.name);

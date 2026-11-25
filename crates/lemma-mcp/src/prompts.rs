@@ -23,7 +23,7 @@ pub fn make_lesson_text(topic: &str, length_seconds: u32, audience: &str) -> Str
         "Make a {length_seconds}-second animated math lesson on \"{topic}\" for a {audience} audience, using the Lemma tools. Work through these steps in order.\n\
 \n\
 1. Orient. Call `help` and `toolsets_list`. Read the resources lemma://style-guide and lemma://catalog, and look at one lemma://samples/<name> scene if you want a model.\n\
-2. Enable what you need. Call `toolsets_enable` for the toolsets your plan uses (at least lesson, and usually object, style, text, anim, graph, math, output).\n\
+2. Enable what you need. Call `toolsets_enable` for the toolsets your plan uses (at least lesson, and usually object, style, text, anim, graph, math, output). Then call `open_preview` so the user can watch the lesson take shape in their browser as you edit; `preview_status` tells you whether a tab is connected.\n\
 3. Plan the beats. Aim for about {beats} beats, so each caption has time to be read. Write one short caption per beat and decide what is shown. Prefer `lesson_storyboard` with a recipe per beat (the recipe_* tools list what exists); for a beat with no fitting recipe, give a caption plus tier-1 steps, which `lesson_storyboard` wraps with `timeline_beat`.\n\
 4. Verify the math before you show it. Use `cas` (derivative, simplify, evaluate, equivalent) on every equation step and every claimed result. Fix any step that is not equivalent before it goes into a caption or label.\n\
 5. Build. Call `lesson_storyboard` (or `scene_new` then the creating tools). It validates everything first and rolls back on failure, so read the error and retry.\n\
@@ -71,7 +71,7 @@ mod tests {
                 assert!(registry().iter().any(|d| d.name == part), "prompt mentions unregistered tool `{part}`");
             }
         }
-        for must in ["help", "toolsets_list", "toolsets_enable", "lesson_storyboard", "timeline_beat", "cas", "lint_scene", "lesson_autofix", "lesson_retime", "render_contact_sheet", "scene_save", "export_video"] {
+        for must in ["help", "toolsets_list", "toolsets_enable", "lesson_storyboard", "timeline_beat", "cas", "lint_scene", "lesson_autofix", "lesson_retime", "render_contact_sheet", "scene_save", "export_video", "open_preview", "preview_status"] {
             assert!(text.contains(&format!("`{must}`")), "missing {must}");
         }
     }
