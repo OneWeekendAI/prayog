@@ -1,0 +1,36 @@
+{
+  "version": "0.1",
+  "title": "Derivative of sin",
+  "duration": 12,
+  "background": "#0f1117",
+  "viewport": { "w": 1280, "h": 720 },
+  "trackers": { "t": -6.28 },
+  "objects": [
+    { "id": "title", "type": "text", "text": "The derivative of sin(x)", "pos": [640, 56], "size": 36, "align": "center" },
+    { "id": "ax1", "type": "axes", "x_range": [-7, 7, 1], "y_range": [-1.5, 1.5, 0.5], "rect": [90, 100, 1100, 240] },
+    { "id": "ax2", "type": "axes", "x_range": [-7, 7, 1], "y_range": [-1.5, 1.5, 0.5], "rect": [90, 390, 1100, 240] },
+    { "id": "sin", "type": "graph", "on": "ax1", "expr": "sin(x)", "color": "#58c4dd" },
+    { "id": "dsin", "type": "derivative_graph", "on": "ax2", "of": "sin" },
+    { "id": "pt", "type": "point", "on": "ax1", "graph": "sin", "x": "t", "color": "#ffd166" },
+    { "id": "tan", "type": "tangent", "on": "ax1", "graph": "sin", "x": "t", "length": 220, "color": "#ffd166" },
+    { "id": "slope", "type": "trace", "on": "ax2", "graph": "dsin", "x_from": "-6.28", "x_to": "t", "color": "#ff8a65" },
+    { "id": "pt2", "type": "point", "on": "ax2", "graph": "dsin", "x": "t", "color": "#ff8a65" },
+    { "id": "lab1", "type": "text", "text": "f(x) = sin(x)", "pos": [1180, 120], "size": 22, "align": "right", "color": "#58c4dd" },
+    { "id": "lab2", "type": "text", "text": "slope of the tangent = f'(x)", "pos": [1180, 410], "size": 22, "align": "right", "color": "#ff8a65" },
+    { "id": "caption", "type": "text", "text": "The slope of sin(x) traces out cos(x).", "pos": [640, 690], "size": 30, "align": "center" }
+  ],
+  "timeline": [
+    { "action": "fade_in", "target": "title", "start": 0, "duration": 1 },
+    { "action": "create", "target": "ax1", "start": 0.5, "duration": 1.2 },
+    { "action": "create", "target": "ax2", "start": 1, "duration": 1.2 },
+    { "action": "create", "target": "sin", "start": 1.8, "duration": 2 },
+    { "action": "fade_in", "target": "lab1", "start": 2.5, "duration": 0.8 },
+    { "action": "fade_in", "target": "pt", "start": 3.8, "duration": 0.4 },
+    { "action": "fade_in", "target": "tan", "start": 3.8, "duration": 0.4 },
+    { "action": "fade_in", "target": "pt2", "start": 3.8, "duration": 0.4 },
+    { "action": "fade_in", "target": "lab2", "start": 3.8, "duration": 0.8 },
+    { "action": "create", "target": "slope", "start": 4, "duration": 0.1 },
+    { "action": "tween", "tracker": "t", "from": -6.28, "to": 6.28, "start": 4.2, "duration": 6, "ease": "linear" },
+    { "action": "fade_in", "target": "caption", "start": 10.6, "duration": 1 }
+  ]
+}

@@ -1,0 +1,9 @@
+//! Lemma core: scene IR, tiny CAS, motion engine, display list. No wasm deps.
+pub mod display;
+pub mod expr;
+pub mod ir;
+pub mod motion;
+
+pub use display::{DisplayList, Item};
+pub use ir::Scene;
+pub use motion::frame;

@@ -1,0 +1,300 @@
+//! Scene IR (serde) and validation.
+use crate::expr::Expr;
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, HashSet};
+
+fn d_bg() -> String {
+    "#0f1117".into()
+}
+fn d_vp() -> Viewport {
+    Viewport { w: 1280.0, h: 720.0 }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Viewport {
+    pub w: f32,
+    pub h: f32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Scene {
+    pub version: String,
+    #[serde(default)]
+    pub title: String,
+    pub duration: f64,
+    #[serde(default = "d_bg")]
+    pub background: String,
+    #[serde(default = "d_vp")]
+    pub viewport: Viewport,
+    #[serde(default)]
+    pub objects: Vec<Object>,
+    #[serde(default)]
+    pub timeline: Vec<Action>,
+    #[serde(default)]
+    pub trackers: BTreeMap<String, f64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Object {
+    pub id: String,
+    #[serde(default)]
+    pub color: Option<String>,
+    #[serde(default)]
+    pub width: Option<f32>,
+    #[serde(flatten)]
+    pub kind: Kind,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum Kind {
+    Axes {
+        x_range: [f64; 3],
+        y_range: [f64; 3],
+        /// [x, y, w, h] in scene units (top-left origin, y down)
+        rect: [f64; 4],
+    },
+    Graph {
+        on: String,
+        expr: String,
+        #[serde(default)]
+        x_range: Option<[f64; 2]>,
+    },
+    DerivativeGraph {
+        on: String,
+        of: String,
+        #[serde(default)]
+        x_range: Option<[f64; 2]>,
+    },
+    Point {
+        on: String,
+        #[serde(default)]
+        graph: Option<String>,
+        x: String,
+        #[serde(default)]
+        y: Option<String>,
+        #[serde(default)]
+        radius: Option<f32>,
+    },
+    Tangent {
+        on: String,
+        graph: String,
+        x: String,
+        /// length in scene px
+        length: f64,
+    },
+    Trace {
+        on: String,
+        graph: String,
+        x_from: String,
+        x_to: String,
+    },
+    Text {
+        text: String,
+        pos: [f64; 2],
+        size: f32,
+        #[serde(default)]
+        align: Option<String>,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Ease {
+    Linear,
+    #[default]
+    Smooth,
+}
+
+impl Ease {
+    pub fn apply(self, p: f64) -> f64 {
+        let p = p.clamp(0.0, 1.0);
+        match self {
+            Ease::Linear => p,
+            Ease::Smooth => {
+                if p < 0.5 {
+                    4.0 * p * p * p
+                } else {
+                    1.0 - (-2.0 * p + 2.0).powi(3) / 2.0
+                }
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Action {
+    #[serde(flatten)]
+    pub kind: ActionKind,
+    pub start: f64,
+    pub duration: f64,
+    #[serde(default)]
+    pub ease: Ease,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "action", rename_all = "snake_case")]
+pub enum ActionKind {
+    Create { target: String },
+    FadeIn { target: String },
+    FadeOut { target: String },
+    Tween { tracker: String, from: f64, to: f64 },
+}
+
+impl Scene {
+    pub fn from_json(s: &str) -> Result<Scene, String> {
+        serde_json::from_str(s).map_err(|e| format!("invalid scene JSON: {e}"))
+    }
+
+    pub fn object(&self, id: &str) -> Option<&Object> {
+        self.objects.iter().find(|o| o.id == id)
+    }
+
+    /// Expression for a `graph` or `derivative_graph` object (var `x`).
+    pub fn graph_expr(&self, id: &str) -> Result<Expr, String> {
+        self.graph_expr_depth(id, 0)
+    }
+
+    fn graph_expr_depth(&self, id: &str, depth: u32) -> Result<Expr, String> {
+        if depth > 16 {
+            return Err(format!("derivative chain too deep at `{id}`"));
+        }
+        match self.object(id).map(|o| &o.kind) {
+            Some(Kind::Graph { expr, .. }) => Expr::parse(expr).map_err(|e| format!("graph `{id}`: {e}")),
+            Some(Kind::DerivativeGraph { of, .. }) => {
+                Ok(self.graph_expr_depth(of, depth + 1)?.derivative("x"))
+            }
+            Some(_) => Err(format!("`{id}` is not a graph or derivative_graph")),
+            None => Err(format!("unknown graph id `{id}`")),
+        }
+    }
+
+    /// Readable errors; empty means valid.
+    pub fn validate(&self) -> Vec<String> {
+        let mut errs = Vec::new();
+        if self.version != "0.1" {
+            errs.push(format!("unsupported version `{}` (expected \"0.1\")", self.version));
+        }
+        if !(self.duration >= 0.0) {
+            errs.push("duration must be >= 0".into());
+        }
+        if !(self.viewport.w > 0.0 && self.viewport.h > 0.0) {
+            errs.push("viewport w and h must be > 0".into());
+        }
+        let mut seen = HashSet::new();
+        for o in &self.objects {
+            if !seen.insert(o.id.as_str()) {
+                errs.push(format!("duplicate object id `{}`", o.id));
+            }
+        }
+        let trackers: Vec<String> = self.trackers.keys().cloned().collect();
+        let is_axes = |id: &str| matches!(self.object(id).map(|o| &o.kind), Some(Kind::Axes { .. }));
+        let is_graph = |id: &str| {
+            matches!(
+                self.object(id).map(|o| &o.kind),
+                Some(Kind::Graph { .. } | Kind::DerivativeGraph { .. })
+            )
+        };
+        // expression over trackers only
+        let tracker_expr = |what: &str, src: &str, errs: &mut Vec<String>| match Expr::parse(src) {
+            Err(e) => errs.push(format!("{what}: {e}")),
+            Ok(ex) => {
+                let mut vs = Vec::new();
+                ex.free_vars(&mut vs);
+                for v in vs {
+                    if !trackers.contains(&v) {
+                        errs.push(format!("{what}: unknown tracker `{v}` in `{src}`"));
+                    }
+                }
+            }
+        };
+        let check_on = |id: &str, on: &str, errs: &mut Vec<String>| {
+            if !is_axes(on) {
+                errs.push(format!("object `{id}`: `on` = `{on}` is not an axes object"));
+            }
+        };
+        let check_graph = |id: &str, g: &str, errs: &mut Vec<String>| {
+            if !is_graph(g) {
+                errs.push(format!("object `{id}`: unknown graph id `{g}`"));
+            } else if let Err(e) = self.graph_expr(g) {
+                errs.push(format!("object `{id}`: {e}"));
+            }
+        };
+        for o in &self.objects {
+            let id = o.id.as_str();
+            match &o.kind {
+                Kind::Axes { x_range, y_range, rect } => {
+                    for (n, r) in [("x_range", x_range), ("y_range", y_range)] {
+                        if !(r[0] < r[1] && r[2] > 0.0) {
+                            errs.push(format!("axes `{id}`: {n} must have min < max and step > 0"));
+                        }
+                    }
+                    if !(rect[2] > 0.0 && rect[3] > 0.0) {
+                        errs.push(format!("axes `{id}`: rect w and h must be > 0"));
+                    }
+                }
+                Kind::Graph { on, expr, .. } => {
+                    check_on(id, on, &mut errs);
+                    match Expr::parse(expr) {
+                        Err(e) => errs.push(format!("graph `{id}`: {e}")),
+                        Ok(ex) => {
+                            let mut vs = Vec::new();
+                            ex.free_vars(&mut vs);
+                            for v in vs.iter().filter(|v| *v != "x") {
+                                errs.push(format!("graph `{id}`: only `x` allowed, found `{v}`"));
+                            }
+                        }
+                    }
+                }
+                Kind::DerivativeGraph { on, of, .. } => {
+                    check_on(id, on, &mut errs);
+                    check_graph(id, of, &mut errs);
+                }
+                Kind::Point { on, graph, x, y, .. } => {
+                    check_on(id, on, &mut errs);
+                    tracker_expr(&format!("point `{id}` x"), x, &mut errs);
+                    match (graph, y) {
+                        (Some(g), _) => check_graph(id, g, &mut errs),
+                        (None, Some(y)) => tracker_expr(&format!("point `{id}` y"), y, &mut errs),
+                        (None, None) => errs.push(format!("point `{id}`: needs `graph` or `y`")),
+                    }
+                }
+                Kind::Tangent { on, graph, x, length } => {
+                    check_on(id, on, &mut errs);
+                    check_graph(id, graph, &mut errs);
+                    tracker_expr(&format!("tangent `{id}` x"), x, &mut errs);
+                    if !(*length > 0.0) {
+                        errs.push(format!("tangent `{id}`: length must be > 0"));
+                    }
+                }
+                Kind::Trace { on, graph, x_from, x_to } => {
+                    check_on(id, on, &mut errs);
+                    check_graph(id, graph, &mut errs);
+                    tracker_expr(&format!("trace `{id}` x_from"), x_from, &mut errs);
+                    tracker_expr(&format!("trace `{id}` x_to"), x_to, &mut errs);
+                }
+                Kind::Text { .. } => {}
+            }
+        }
+        for (i, a) in self.timeline.iter().enumerate() {
+            if !(a.start >= 0.0) || !(a.duration >= 0.0) {
+                errs.push(format!("timeline[{i}]: start and duration must be >= 0"));
+            }
+            match &a.kind {
+                ActionKind::Create { target }
+                | ActionKind::FadeIn { target }
+                | ActionKind::FadeOut { target } => {
+                    if self.object(target).is_none() {
+                        errs.push(format!("timeline[{i}]: unknown object id `{target}`"));
+                    }
+                }
+                ActionKind::Tween { tracker, .. } => {
+                    if !self.trackers.contains_key(tracker) {
+                        errs.push(format!("timeline[{i}]: unknown tracker `{tracker}`"));
+                    }
+                }
+            }
+        }
+        errs
+    }
+}
