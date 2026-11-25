@@ -13,7 +13,7 @@ pub struct Opt {
 pub struct Field {
     pub key: &'static str,
     pub label: &'static str,
-    /// number | range | rect | size | expr | color | text | enum | object_ref | tracker_ref | bool | point2 | expr2 (pair of expressions) | expr_range (two range ends, each a number or an expression) | expr_points (list of expression pairs) | transform (object of expressions) | object_refs (list of object ids) | pair (two numbers) | color_map (object of name to colour)
+    /// number | range | rect | size | expr | color | text | enum | object_ref | tracker_ref | bool | point2 | expr2 (pair of expressions) | expr_range (two range ends, each a number or an expression) | expr_points (list of expression pairs) | transform (object of expressions) | object_refs (list of object ids) | pair (two numbers) | color_map (object of name to colour) | name_list (list of names)
     pub kind: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hint: Option<&'static str>,
@@ -254,6 +254,7 @@ pub fn action_fields(kind: &str) -> Option<Vec<Field>> {
             target(),
             f("from", "From colour", "color").def(json!("#ffffff")),
             f("to", "To colour", "color").def(json!("#ff8a65")),
+            f("parts", "Only these parts", "name_list").def(json!([])).opt().hint("For a formula: names of parts (\\id{name}{...} labels). Leave empty to colour the whole object"),
         ],
         _ => return None,
     };

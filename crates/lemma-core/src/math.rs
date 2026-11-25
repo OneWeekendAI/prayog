@@ -33,6 +33,51 @@ pub fn check(tex: &str) -> Result<(), String> {
     layout(tex, true).map(|_| ())
 }
 
+/// Node ids (with all descendants) named by `parts`: `\id` labels or numeric node ids. Unknown names are skipped.
+pub fn resolve_parts(lay: &Layout, parts: &[String]) -> Vec<NodeId> {
+    let mut out = Vec::new();
+    for key in parts {
+        let id = key.parse::<u32>().ok().map(NodeId).filter(|id| lay.ast.contains(*id)).or_else(|| lay.ast.find_label(key));
+        if let Some(id) = id {
+            out.push(id);
+            out.extend(lay.ast.descendants(id));
+        }
+    }
+    out
+}
+
+/// Every `\id{label}` label in the layout, in reading order.
+pub fn labels(lay: &Layout) -> Vec<String> {
+    lay.ast.nodes.iter().filter_map(|n| n.label.clone()).collect()
+}
+
+/// Does `key` name a node (label or numeric id)?
+pub fn has_part(lay: &Layout, key: &str) -> bool {
+    key.parse::<u32>().ok().is_some_and(|n| lay.ast.contains(NodeId(n))) || lay.ast.find_label(key).is_some()
+}
+
+/// Horizontal position (em, from the layout origin) of the first glyph `ch` that sits at the
+/// top level of the formula (not inside a fraction, script, root or delimiters). Used to line
+/// up several equations on `=`.
+pub fn top_level_x(lay: &Layout, ch: char) -> Option<f32> {
+    top_level_shape(lay, ch).map(|i| lay.shapes[i].bbox[0])
+}
+
+/// Index (in reading order, the same as the emitted `Item::Shape`s) of the first top-level glyph `ch`.
+pub fn top_level_shape(lay: &Layout, ch: char) -> Option<usize> {
+    use lemma_typeset::NodeKind;
+    lay.shapes.iter().position(|sh| {
+        matches!(&sh.kind, ShapeKind::Glyph { ch: c, .. } if *c == ch)
+            && lay.ast.ancestors(sh.node).iter().all(|a| matches!(lay.ast.node(*a).kind, NodeKind::Row | NodeKind::Group))
+    })
+}
+
+/// The glyph a user-written alignment symbol (`=`, `\\le`, `&lt;`) typesets to.
+pub fn glyph_of(tex: &str) -> Option<char> {
+    let lay = layout(tex, true).ok()?;
+    lay.shapes.iter().find_map(|s| if let ShapeKind::Glyph { ch, .. } = &s.kind { Some(*ch) } else { None })
+}
+
 /// Colour per node from `node_colors`: keys are `\id{label}` labels or numeric node ids; the
 /// colour applies to the node and all its descendants.
 fn node_colour_map(lay: &Layout, node_colors: &BTreeMap<String, String>) -> HashMap<NodeId, String> {
@@ -94,8 +139,8 @@ fn shape_path(kind: &ShapeKind, x0: f32, y0: f32, s: f32) -> String {
 }
 
 /// Shape items for a layout, in layout (reading) order. `reveal` in 0..=1 shows the first
-/// `ceil(n * reveal)` shapes. Colour: `node_colors`, then the TeX `\color`, then `base`.
-pub fn items(lay: &Layout, place: &Place, base: &str, node_colors: &BTreeMap<String, String>, opacity: f32, reveal: f64) -> Vec<Item> {
+/// `ceil(n * reveal)` shapes. Colour: `over` (timed part recolours), `node_colors`, then the TeX `\color`, then `base`.
+pub fn items(lay: &Layout, place: &Place, base: &str, node_colors: &BTreeMap<String, String>, over: &HashMap<NodeId, String>, opacity: f32, reveal: f64) -> Vec<Item> {
     let n = lay.shapes.len();
     let k = if reveal >= 1.0 { n } else { ((n as f64 * reveal.max(0.0)).ceil() as usize).min(n) };
     let x0 = left_x(place.anchor[0], lay.width * place.size, place.align);
@@ -107,7 +152,7 @@ pub fn items(lay: &Layout, place: &Place, base: &str, node_colors: &BTreeMap<Str
             id: String::new(),
             node: sh.node.0,
             d: shape_path(&sh.kind, x0, place.anchor[1], place.size),
-            fill: colours.get(&sh.node).cloned().or_else(|| sh.color.clone()).unwrap_or_else(|| base.to_string()),
+            fill: over.get(&sh.node).cloned().or_else(|| colours.get(&sh.node).cloned()).or_else(|| sh.color.clone()).unwrap_or_else(|| base.to_string()),
             opacity,
         })
         .collect()

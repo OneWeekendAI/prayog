@@ -49,6 +49,26 @@ shape_args!(
     }
 );
 shape_args!(
+    TextMathArgs {
+        /// TeX math, e.g. "\\frac{a}{b}=\\int_0^1 \\id{f}{f(x)}\\,dx". `\\id{name}{...}` labels a part so anim_highlight / anim_recolor / node_colors can target it. Supported: fractions, scripts, roots, big operators, delimiters, accents, matrices, cases, \\text.
+        tex: String,
+        /// Position `[x, y]` of the baseline anchor (see `align`). Canvas: numbers, y down. On axes: numbers or expressions.
+        at: Point,
+        /// "canvas" (default) or an axes id.
+        space: Option<String>,
+        /// Pixels per em (default 48).
+        size: Option<f32>,
+        /// Which part of the formula sits at `at` (default center).
+        align: Option<AlignArg>,
+        /// Display style: big fractions and limits above/below sums (default true); false is compact inline style.
+        display: Option<bool>,
+        /// Colour of the whole formula (palette role or hex). `style.color` works too.
+        color: Option<crate::types::Color>,
+        /// Colour per labelled part: `{"num": "accent"}` (labels from `\\id{num}{...}`, or numeric node ids). The part and everything inside it.
+        node_colors: Option<std::collections::BTreeMap<String, crate::types::Color>>,
+    }
+);
+shape_args!(
     TextTitleArgs {
         text: String,
         /// Font size (default 38).
@@ -102,6 +122,7 @@ shape_args!(
 pub fn defs() -> Vec<ToolDef> {
     vec![
         tool!("text_add", "text", 1, "Add text at a point (canvas or axes space). Hidden until animated; reveal:true adds a typewriter reveal.", TextAddArgs, r#"{"text":"Hello","at":[640,360],"size":32}"#, text_add),
+        tool!("text_math", "text", 1, "Typeset TeX math (fractions, scripts, roots, sums, matrices ...) as a `math` object: one filled shape per glyph. anim_write / anim_draw reveal it glyph by glyph; label parts with \\id{name}{...} and target them with anim_highlight / anim_recolor `parts`. Bad TeX is an error with the position.", TextMathArgs, r#"{"tex":"\\frac{\\id{num}{a}}{b}=x^2","at":[640,360],"size":56}"#, text_math),
         tool!("text_title", "text", 1, "The scene title: large text at the top centre.", TextTitleArgs, r#"{"text":"Pythagoras' theorem"}"#, text_title),
         tool!("text_caption", "text", 1, "A caption (role caption, exported as a subtitle): bottom centre.", TextCaptionArgs, r#"{"text":"The squares on the legs add up to the square on the hypotenuse."}"#, text_caption),
         tool!("text_value", "text", 1, "Text with live numbers from variables, e.g. \"a = {a:.2f}\". Any expression works inside the braces, e.g. \"{x^3/6 - x^2 + x:.2f}\".", TextValueArgs, r#"{"template":"x = {x:.1f}","at":[640,100]}"#, text_value),
@@ -186,6 +207,57 @@ fn text_add(s: &mut Session, a: TextAddArgs) -> Result<Outcome> {
 
 pub fn canvas_size(d: &Doc) -> (f64, f64) {
     (d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0), d.scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0))
+}
+
+/// Validate TeX and explain what failed.
+pub fn check_tex(tex: &str) -> Result<()> {
+    if tex.trim().is_empty() {
+        return Err("tex is empty".into());
+    }
+    lemma_core::math::check(tex).map_err(|e| ToolError(format!("cannot typeset `{tex}`: {e}. Check braces, \\commands and \\left/\\right pairs")))
+}
+
+fn text_math(s: &mut Session, a: TextMathArgs) -> Result<Outcome> {
+    check_tex(&a.tex)?;
+    let size = check_size(a.size.unwrap_or(48.0))?;
+    let align = a.align.unwrap_or(AlignArg::Center).name();
+    let pal = s.palette().clone();
+    let mut c = a.common();
+    if let Some(col) = &a.color {
+        c.style.get_or_insert_with(Default::default).color = Some(col.clone());
+    }
+    let mut node_colors = serde_json::Map::new();
+    let display = a.display.unwrap_or(true);
+    if let Some(m) = &a.node_colors {
+        let lay = lemma_core::math::layout(&a.tex, display).map_err(ToolError)?;
+        for (k, col) in m {
+            if !lemma_core::math::has_part(&lay, k) {
+                return Err(ToolError(format!("node_colors: no part `{k}` in the formula (labels: {})", labels_text(&a.tex, display))));
+            }
+            node_colors.insert(k.clone(), json!(col.resolve(&pal)?));
+        }
+    }
+    let (mut w, tex) = (vec![], a.tex.clone());
+    let id = s.edit(|d| {
+        let mut f = text_fields(d, a.space.as_deref(), &a.at, "", size, align, None, None)?;
+        if let Some(o) = f.as_object_mut() {
+            o.remove("text");
+            o.insert("type".into(), json!("math"));
+            o.insert("tex".into(), json!(tex));
+            o.insert("display".into(), json!(display));
+            if !node_colors.is_empty() {
+                o.insert("node_colors".into(), Value::Object(node_colors.clone()));
+            }
+        }
+        add_object(d, &pal, &c, "math", f, &mut w, false)
+    })?;
+    Ok(done(format!("math `{id}`: {}", a.tex.chars().take(40).collect::<String>()), vec![id], w))
+}
+
+/// The `\\id` labels of a layout for error messages.
+pub fn labels_text(tex: &str, display: bool) -> String {
+    let l = lemma_core::math::layout(tex, display).map(|lay| lemma_core::math::labels(&lay)).unwrap_or_default();
+    if l.is_empty() { "none: mark parts with \\id{name}{...} in the tex".into() } else { l.join(", ") }
 }
 
 fn text_title(s: &mut Session, a: TextTitleArgs) -> Result<Outcome> {

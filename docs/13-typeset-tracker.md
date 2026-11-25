@@ -19,9 +19,10 @@ Notes (T1): crate `crates/lemma-typeset` (parser.rs, ast.rs, layout.rs, font.rs)
 - [x] wasm size check: 448,178 B raw / 169,913 B gzip -9 before; 725,043 B / 325,676 B after (+155,763 B gzip, budget 250 KB). Font subset 136 KB (98 KB gz); `assets/subset.sh` regenerates it, the full font is no longer vendored
 
 ## T3 - Tools + lint
-- [ ] `text_math`; `text_equation` takes tex
-- [ ] Multi-line `align_on: "="` (GAPS #7)
-- [ ] `anim_write`/`anim_draw` reveal in glyph order; `anim_highlight`/recolour by node id
+- [x] `text_math` (tier 1, text toolset; 156 tools); `text_equation` takes `lines` + `tex:true` (`<id>.l0..`)
+- [x] Multi-line `align_on: "="` (GAPS #7; plain text uses the width table, tex uses the first top-level glyph via `math::top_level_x`)
+- [x] `anim_write`/`anim_draw` reveal in glyph order (default duration ~12 glyphs/s; equation groups line by line); `anim_highlight`/`anim_recolor` take `parts` (recolor action has optional `parts`, per-node colour override in the engine; ui_schema field kind `name_list`). Tests: `crates/lemma-tools/tests/p11.rs`
+- Notes (T3a): a part recolor overrides `node_colors`; a highlight restores each part to its `node_colors` colour or the object colour. `parts` needs a math object (target one line of a tex equation, e.g. `eq.l0`).
 - [ ] Lint uses math bboxes; scene_schema, catalog, make_lesson prompt
 - [ ] FTC project uses real math; contact sheet reviewed; GAPS #7 marked fixed
 

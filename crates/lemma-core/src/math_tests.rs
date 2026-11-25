@@ -91,3 +91,31 @@ fn transform_moves_shapes() {
     let b = crate::math_bbox(&Scene::from_json(&j).unwrap(), "m").unwrap();
     assert!((b[0] - a[0] - 50.0).abs() < 0.1, "{a:?} {b:?}");
 }
+
+fn shapes_owned(dl: &[Item]) -> Vec<(u32, String)> {
+    shapes(dl).into_iter().map(|x| (x.1, x.3.to_string())).collect()
+}
+
+#[test]
+fn recolor_with_parts_colours_only_the_named_nodes_over_time() {
+    let j = M.replace(
+        r#""timeline":["#,
+        r##""timeline":[{"action":"recolor","target":"m","from":"#ffffff","to":"#00ff00","parts":["num"],"start":2,"duration":1,"ease":"linear"},"##,
+    );
+    let s = Scene::from_json(&j).unwrap();
+    assert!(s.validate().is_empty(), "{:?}", s.validate());
+    let lay = crate::math::layout("\\frac{\\id{num}{a}+b}{c}=x^2", true).unwrap();
+    let num: std::collections::HashSet<u32> = crate::math::resolve_parts(&lay, &["num".to_string()]).into_iter().map(|n| n.0).collect();
+    let at = |t: f64| shapes_owned(&frame(&s, t));
+    // before the action the node colour from node_colors (red) is untouched
+    assert!(at(1.5).iter().any(|x| num.contains(&x.0) && x.1 == "#ff0000"));
+    // at the end the part is green and the rest keeps the object colour
+    for (node, fill) in at(3.5) {
+        assert_eq!(fill, if num.contains(&node) { "#00ff00" } else { "#ffffff" });
+    }
+    // an empty `parts` list recolours the whole object's base colour (node colours stay)
+    let j2 = j.replace(r#""parts":["num"]"#, r#""parts":[]"#);
+    let s2 = Scene::from_json(&j2).unwrap();
+    assert!(shapes_owned(&frame(&s2, 3.5)).iter().all(|x| x.1 == "#00ff00" || x.1 == "#ff0000"));
+    assert!(shapes_owned(&frame(&s2, 3.5)).iter().any(|x| x.1 == "#00ff00"));
+}

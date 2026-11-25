@@ -70,10 +70,10 @@ fn p3_counts_help_and_examples() {
     let get = |n: &str| c.iter().find(|t| t.0 == n).map(|t| t.1).unwrap_or(0);
     let by_tier = |set: &str, tier: u8| registry().iter().filter(|t| t.toolset == set && t.tier == tier).count();
     assert_eq!((by_tier("shape", 1), by_tier("shape", 2)), (18, 3));
-    assert_eq!((by_tier("text", 1), by_tier("text", 2)), (5, 3));
+    assert_eq!((by_tier("text", 1), by_tier("text", 2)), (6, 3));
     assert_eq!((by_tier("layout", 1), by_tier("layout", 2)), (3, 6));
     assert_eq!((by_tier("group", 1), by_tier("group", 2)), (2, 3));
-    assert_eq!(get("shape") + get("text") + get("layout") + get("group"), 43);
+    assert_eq!(get("shape") + get("text") + get("layout") + get("group"), 44);
     let mut s = all_on();
     for t in registry().iter().filter(|t| ["shape", "text", "layout", "group"].contains(&t.toolset)) {
         let h = run(&mut s, "help", json!({"topic": t.name}));

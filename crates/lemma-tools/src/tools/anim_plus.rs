@@ -28,6 +28,8 @@ anim_args!(
         style: Option<String>,
         /// Highlight colour: palette role or hex (default accent).
         color: Option<Color>,
+        /// Math objects only: highlight just these parts (`\\id{name}{...}` labels or numeric node ids, with everything inside them) by flashing their colour (style `color`, the default here), then restoring it. Unknown labels are an error listing the available ones.
+        parts: Option<Vec<String>>,
     }
 );
 anim_args!(
@@ -76,7 +78,7 @@ anim_args!(
 pub fn defs() -> Vec<ToolDef> {
     vec![
         tool!("anim_pulse", "anim", 2, "Emphasise an object: scale up and back (anim_scale twice). Default 0.6 s, factor 1.25.", PulseArgs, r#"{"target":"sq1","factor":1.3}"#, anim_pulse),
-        tool!("anim_highlight", "anim", 2, "Flash a box or underline around an object, or flash its colour. Default 1.2 s.", HighlightArgs, r#"{"target":"txt1","style":"box"}"#, anim_highlight),
+        tool!("anim_highlight", "anim", 2, "Flash a box or underline around an object, or flash its colour. With `parts` (labels of a math object) only those parts of the formula take the highlight colour and then return to their own. Default 1.2 s.", HighlightArgs, r#"{"target":"txt1","style":"box"}"#, anim_highlight),
         tool!("anim_morph", "anim", 2, "Morph one polygon into another through a lerp variable (both resampled to the same point count).", MorphArgs, r#"{"from":"poly1","to":"poly2","duration":2}"#, anim_morph),
         tool!("anim_trace_path", "anim", 2, "A dot travels along a graph or parametric curve (a variable drives it).", TracePathArgs, r#"{"path":"sin","duration":4}"#, anim_trace_path),
         tool!("anim_count", "anim", 2, "A live number counts from a to b (live text bound to a tweened variable).", CountArgs, r#"{"count_from":0,"count_to":100,"at":[640,360],"template":"n = {n:.0f}"}"#, anim_count),
@@ -118,7 +120,7 @@ fn anim_pulse(s: &mut Session, a: PulseArgs) -> Result<Outcome> {
 }
 
 fn anim_highlight(s: &mut Session, a: HighlightArgs) -> Result<Outcome> {
-    let style = a.style.clone().unwrap_or_else(|| "box".into());
+    let style = a.style.clone().unwrap_or_else(|| if a.parts.is_some() { "color".into() } else { "box".into() });
     if !["box", "underline", "color"].contains(&style.as_str()) {
         return Err(ToolError(format!("unknown highlight style `{style}` (box, underline or color)")));
     }
@@ -129,6 +131,12 @@ fn anim_highlight(s: &mut Session, a: HighlightArgs) -> Result<Outcome> {
     if find_object(s.scene(), &a.target).is_none() {
         return Err(ToolError(format!("no object with id `{}` (see object_find)", a.target)));
     }
+    if let Some(parts) = &a.parts {
+        if style != "color" {
+            return Err(ToolError("`parts` highlights by colour: use style \"color\" (or leave style out)".into()));
+        }
+        super::anim::check_parts(s.scene(), &a.target, parts)?;
+    }
     let col = a.color.clone().unwrap_or(Color("accent".into()));
     let tag = composite_tag(s.scene(), &a.id, &format!("highlight_{}", safe_id(&a.target)))?;
     s.batch("anim_highlight", |s| {
@@ -136,6 +144,24 @@ fn anim_highlight(s: &mut Session, a: HighlightArgs) -> Result<Outcome> {
         let start = t0(s, &a.start)?;
         let mut acc = Acc::default();
         match style.as_str() {
+            "color" if a.parts.is_some() => {
+                let hex = col.resolve(s.palette())?;
+                // parts with the same colour now share one recolor each way
+                let mut groups: Vec<(String, Vec<String>)> = vec![];
+                for p in a.parts.iter().flatten() {
+                    let orig = super::anim::part_color(s.scene(), &a.target, p, start);
+                    match groups.iter_mut().find(|g| g.0 == orig) {
+                        Some(g) => g.1.push(p.clone()),
+                        None => groups.push((orig, vec![p.clone()])),
+                    }
+                }
+                for (orig, ps) in groups {
+                    let o1 = call_nested(s, "anim_highlight", "anim_recolor", json!({"target": a.target, "parts": ps, "from": orig, "to": hex, "duration": 0.25, "start": start}))?;
+                    acc.add(&o1);
+                    let o2 = call_nested(s, "anim_highlight", "anim_recolor", json!({"target": a.target, "parts": ps, "from": hex, "to": orig, "duration": 0.35, "start": start + dur - 0.35}))?;
+                    acc.add(&o2);
+                }
+            }
             "color" => {
                 let hex = col.resolve(s.palette())?;
                 let orig = current_color(s.scene(), &a.target, start, 0);

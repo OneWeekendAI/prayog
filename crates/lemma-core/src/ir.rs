@@ -301,7 +301,14 @@ pub enum ActionKind {
     FadeOut { target: String },
     Tween { tracker: String, from: f64, to: f64 },
     /// Interpolates the target's colour (sRGB) from `from` to `to`; held after the end.
-    Recolor { target: String, from: String, to: String },
+    /// With `parts` (labels or node ids of a `math` target) only those nodes and their descendants change colour.
+    Recolor {
+        target: String,
+        from: String,
+        to: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        parts: Option<Vec<String>>,
+    },
 }
 
 /// `#rgb` or `#rrggbb` to bytes.
@@ -628,7 +635,7 @@ impl Scene {
                         errs.push(format!("timeline[{i}]: unknown object id `{target}`"));
                     }
                 }
-                ActionKind::Recolor { target, from, to } => {
+                ActionKind::Recolor { target, from, to, .. } => {
                     if self.object(target).is_none() {
                         errs.push(format!("timeline[{i}]: unknown object id `{target}`"));
                     }

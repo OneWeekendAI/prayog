@@ -511,8 +511,8 @@ impl Cx<'_> {
     fn recolor(&self, obj: &Object, depth: u32) -> Option<String> {
         let mut best: Option<&Action> = None;
         for a in &self.cp.scene.timeline {
-            if let ActionKind::Recolor { target, .. } = &a.kind {
-                if *target == obj.id && a.start <= self.t && best.is_none_or(|b| a.start >= b.start) {
+            if let ActionKind::Recolor { target, parts, .. } = &a.kind {
+                if *target == obj.id && parts.as_ref().is_none_or(|p| p.is_empty()) && a.start <= self.t && best.is_none_or(|b| a.start >= b.start) {
                     best = Some(a);
                 }
             }
@@ -527,6 +527,29 @@ impl Cx<'_> {
         }
         let parent = self.cp.scene.object(self.cp.parent.get(&obj.id)?)?;
         self.recolor(parent, depth + 1)
+    }
+
+    /// Per-node colour overrides from started `recolor` actions with `parts` on a math object
+    /// (later starts win; each holds after its end).
+    fn part_colours(&self, obj: &Object, lay: &lemma_typeset::Layout) -> std::collections::HashMap<lemma_typeset::NodeId, String> {
+        let mut acts: Vec<&Action> = self
+            .cp
+            .scene
+            .timeline
+            .iter()
+            .filter(|a| a.start <= self.t && matches!(&a.kind, ActionKind::Recolor { target, parts: Some(p), .. } if *target == obj.id && !p.is_empty()))
+            .collect();
+        acts.sort_by(|a, b| a.start.partial_cmp(&b.start).unwrap_or(std::cmp::Ordering::Equal));
+        let mut m = std::collections::HashMap::new();
+        for a in acts {
+            if let ActionKind::Recolor { from, to, parts: Some(parts), .. } = &a.kind {
+                let c = lerp_color(from, to, a.ease.apply(progress(self.t, a.start, a.duration)));
+                for id in crate::math::resolve_parts(lay, parts) {
+                    m.insert(id, c.clone());
+                }
+            }
+        }
+        m
     }
 
     /// The object's own items, before its transform. Groups gather their children's final items.
@@ -841,7 +864,8 @@ impl Cx<'_> {
                 let Ok(lay) = crate::math::layout(tex, *display) else { return out };
                 let place = crate::math::Place { anchor: p, size: *size, align: align.as_deref().unwrap_or("left") };
                 let empty = std::collections::BTreeMap::new();
-                out.extend(crate::math::items(&lay, &place, &col("#e8eaed"), node_colors.as_ref().unwrap_or(&empty), op, rv));
+                let over = self.part_colours(obj, &lay);
+                out.extend(crate::math::items(&lay, &place, &col("#e8eaed"), node_colors.as_ref().unwrap_or(&empty), &over, op, rv));
             }
             Kind::Text { text, pos, size, align, on, at, max_width, .. } => {
                 let p = match (on, at) {

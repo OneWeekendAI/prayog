@@ -14,11 +14,19 @@ shape_args!(
         parts: Option<Vec<String>>,
         /// Alternative to `parts`: one string split on spaces.
         text: Option<String>,
+        /// Alternative: several lines stacked top to bottom, one object `<id>.l0`, `<id>.l1` ... per line (instead of `parts`/`text`). With `tex: true` each line is a typeset `math` object (see text_math), otherwise a plain text object.
+        lines: Option<Vec<String>>,
+        /// Typeset the line(s) as TeX math (`math` objects): use with `lines`, or with `text` for one line. Default false (plain text, old behaviour).
+        tex: Option<bool>,
+        /// With several `lines`: line them up so the first occurrence of this symbol lines up horizontally, e.g. "=" (TeX math: the first top-level glyph, so `\\le` and `\\approx` work; not inside fractions or scripts). Without it every line is centred.
+        align_on: Option<String>,
+        /// Distance between baselines for `lines` (default 1.5 x size; 1.9 x for tex).
+        line_height: Option<f64>,
         /// Centre of the equation.
         at: Point,
-        /// Font size (default 40).
+        /// Font size (default 40; 48 for tex lines).
         size: Option<f32>,
-        /// One colour per part (palette role or hex); shorter lists leave the rest default.
+        /// One colour per part, or per line with `lines` (palette role or hex); shorter lists leave the rest default.
         colors: Option<Vec<Color>>,
         space: Option<String>,
     }
@@ -59,7 +67,7 @@ shape_args!(
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        tool!("text_equation", "text", 2, "An equation split into addressable parts `<id>.p0..pn` (dotted, a group of text objects; text_list uses `<id>_i0..` instead), so parts can be coloured or animated separately.", EquationArgs, r#"{"parts":["a²","+","b²","=","c²"],"at":[900,300],"id":"eq1"}"#, text_equation),
+        tool!("text_equation", "text", 2, "An equation split into addressable parts `<id>.p0..pn` (dotted, a group of text objects; text_list uses `<id>_i0..` instead), so parts can be coloured or animated separately. Or `lines` (stacked, `<id>.l0..`): with `tex:true` each line is a typeset math object, and `align_on:\"=\"` lines the first top-level `=` up across lines (works for plain text too).", EquationArgs, r#"{"parts":["a²","+","b²","=","c²"],"at":[900,300],"id":"eq1"}"#, text_equation),
         tool!("text_table", "text", 2, "A rows x cols table of text with optional grid lines and a header row.", TableArgs, r#"{"rows":[["x","y"],["1","2"],["2","4"]],"at":[640,360]}"#, text_table),
         tool!("text_list", "text", 2, "A bulleted list, one text object per item. The items are `<id>_i0`, `<id>_i1` ... (underscore, unlike the dotted parts of text_equation); the result lists them in `created`.", ListArgs, r#"{"items":["first","second"],"at":[200,200]}"#, text_list),
     ]
@@ -128,7 +136,106 @@ fn pick_id(s: &Session, c: &Common, prefix: &str) -> Result<String> {
     Ok(gid)
 }
 
+/// One stacked line: its text, width and the x of the alignment symbol (px).
+struct Line {
+    text: String,
+    width: f64,
+    anchor: Option<f64>,
+}
+
+fn text_equation_lines(s: &mut Session, a: EquationArgs, lines: Vec<String>) -> Result<Outcome> {
+    let tex = a.tex == Some(true);
+    if lines.is_empty() || lines.iter().any(|l| l.trim().is_empty()) {
+        return Err("the equation has no lines, or an empty line".into());
+    }
+    if lines.len() > 12 {
+        return Err("an equation has at most 12 lines".into());
+    }
+    let size = a.size.unwrap_or(if tex { 48.0 } else { 40.0 }) as f64;
+    if !(6.0..=400.0).contains(&size) {
+        return Err(ToolError(format!("size {size} must be between 6 and 400")));
+    }
+    let lh = a.line_height.unwrap_or(size * if tex { 1.9 } else { 1.5 });
+    if !(lh.is_finite() && lh > 0.0) {
+        return Err("line_height must be above 0".into());
+    }
+    let sym = a.align_on.clone().filter(|x| !x.is_empty());
+    let sym_glyph = match (&sym, tex) {
+        (Some(x), true) => Some(lemma_core::math::glyph_of(x).ok_or_else(|| ToolError(format!("align_on `{x}` is not a TeX symbol that typesets to a glyph (try \"=\")")))?),
+        _ => None,
+    };
+    let mut ls = vec![];
+    for (i, l) in lines.iter().enumerate() {
+        let (width, anchor) = if tex {
+            super::text::check_tex(l).map_err(|e| ToolError(format!("line {i}: {}", e.0)))?;
+            let lay = lemma_core::math::layout(l, true).map_err(ToolError)?;
+            let anchor = match sym_glyph {
+                Some(g) => Some(lemma_core::math::top_level_x(&lay, g).ok_or_else(|| ToolError(format!("line {i} has no top-level `{}` to align on (a symbol inside a fraction or script does not count)", sym.clone().unwrap_or_default())))? as f64 * size),
+                None => None,
+            };
+            (lay.width as f64 * size, anchor)
+        } else {
+            let sz = size as f32;
+            let anchor = match &sym {
+                Some(x) => Some(l.find(x.as_str()).map(|b| lemma_core::text::text_width(&l[..b], sz) as f64).ok_or_else(|| ToolError(format!("line {i} has no `{x}` to align on")))?),
+                None => None,
+            };
+            (lemma_core::text::text_width(l, sz) as f64, anchor)
+        };
+        ls.push(Line { text: l.clone(), width, anchor });
+    }
+    // left edge of each line: the symbols share one x; the whole block is centred on `at`
+    let mut lefts: Vec<f64> = ls.iter().map(|l| if sym.is_some() { -l.anchor.unwrap_or(0.0) } else { -l.width / 2.0 }).collect();
+    let (lo, hi) = lefts.iter().zip(&ls).fold((f64::MAX, f64::MIN), |(lo, hi), (x, l)| (lo.min(*x), hi.max(*x + l.width)));
+    for x in &mut lefts {
+        *x -= (lo + hi) / 2.0;
+    }
+    let lay = Layout::new(s, &a.space, &a.at)?;
+    let c = a.common();
+    let gid = pick_id(s, &c, "eq")?;
+    let n = ls.len();
+    s.batch("text_equation", |s| {
+        let mut kids = vec![];
+        for (i, l) in ls.iter().enumerate() {
+            let dy = (i as f64 - (n as f64 - 1.0) / 2.0) * lh + size * if tex { 0.0 } else { 0.3 };
+            let mut args = json!({"at": lay.at(lefts[i], dy), "size": size, "align": "left", "space": a.space, "id": format!("{gid}.l{i}"), "label": format!("Equation line {}", i + 1)});
+            let col = a.colors.as_ref().and_then(|c| c.get(i)).map(|c| json!({"color": c})).or_else(|| c.style.as_ref().and_then(|st| st.color.as_ref()).map(|col| json!({"color": col})));
+            if let Some(st) = col {
+                args["style"] = st;
+            }
+            let created = if tex {
+                args["tex"] = json!(l.text);
+                call_nested(s, "text_equation", "text_math", args)?
+            } else {
+                args["text"] = json!(l.text);
+                call_nested(s, "text_equation", "text_add", args)?
+            };
+            kids.extend(created.created);
+        }
+        group_up(s, "text_equation", &c, &gid, kids, format!("equation `{gid}` with {n} lines ({gid}.l0..{gid}.l{})", n - 1))
+    })
+}
+
 fn text_equation(s: &mut Session, a: EquationArgs) -> Result<Outcome> {
+    if a.lines.is_some() {
+        if a.parts.is_some() || a.text.is_some() {
+            return Err("give `lines` or `parts`/`text`, not both".into());
+        }
+        let lines = a.lines.clone().unwrap_or_default();
+        return text_equation_lines(s, a, lines);
+    }
+    if a.tex == Some(true) {
+        match (&a.text, &a.parts) {
+            (Some(t), None) => {
+                let lines = vec![t.clone()];
+                return text_equation_lines(s, a, lines);
+            }
+            _ => return Err("with tex: true give the TeX as `lines` (one math object per line) or as `text` (one line); `parts` are plain-text pieces".into()),
+        }
+    }
+    if a.align_on.is_some() {
+        return Err("align_on needs `lines` (it lines several lines up)".into());
+    }
     let parts: Vec<String> = match (&a.parts, &a.text) {
         (Some(p), None) => p.clone(),
         (None, Some(t)) => t.split_whitespace().map(String::from).collect(),

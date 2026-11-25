@@ -351,6 +351,8 @@ anim_args!(
         to: Color,
         /// Start colour (default: the colour it has when the recolor starts).
         from: Option<Color>,
+        /// Only for a `math` target: recolour just these parts (`\id{name}{...}` labels or numeric node ids) and everything inside them. An unknown label is an error that lists the available ones.
+        parts: Option<Vec<String>>,
     }
 );
 anim_args!(
@@ -362,16 +364,16 @@ anim_args!(
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        tool!("anim_draw", "anim", 1, "Draw an object in: strokes trace along their length, text types out, points and fills fade in. A group of text parts (text_equation, text_list) is typed part by part, left to right, so every frame shows a clean prefix. Default 1 s, starts after everything so far.", TargetArgs, r#"{"target":"sin","duration":2}"#, anim_draw),
+        tool!("anim_draw", "anim", 1, "Draw an object in: strokes trace along their length, text types out, math appears glyph by glyph in reading order, points and fills fade in. A group of text parts (text_equation, text_list) is typed part by part, left to right, so every frame shows a clean prefix. Default 1 s, starts after everything so far.", TargetArgs, r#"{"target":"sin","duration":2}"#, anim_draw),
         tool!("anim_fade_in", "anim", 1, "Fade an object in (default 0.6 s).", TargetArgs, r#"{"target":"title","duration":0.8}"#, anim_fade_in),
         tool!("anim_fade_out", "anim", 1, "Fade an object out (default 0.6 s). It can be revealed again later.", TargetArgs, r#"{"target":"title"}"#, anim_fade_out),
         tool!("anim_opacity", "anim", 1, "Fade an object to a partial opacity (0 to 1) and keep it there: a dimmed 'ghost' instead of a full fade-out. Uses a hidden variable multiplied into the object's opacity; combine with anim_fade_in to reveal first.", OpacityArgs, r#"{"target":"square","to":0.3,"duration":0.6}"#, anim_opacity),
-        tool!("anim_write", "anim", 1, "Write text with a typewriter reveal (duration defaults to about 25 chars/s).", TargetArgs, r#"{"target":"txt1"}"#, anim_write),
+        tool!("anim_write", "anim", 1, "Write text with a typewriter reveal (duration defaults to about 25 chars/s). A math object is written glyph by glyph in reading order (about 12 glyphs/s); a text_equation group of lines is written line by line.", TargetArgs, r#"{"target":"txt1"}"#, anim_write),
         tool!("anim_tween_var", "anim", 1, "Animate a variable to a value. Anything built on the variable (points, tangents, live text) follows.", TweenVarArgs, r#"{"var":"t","from":-6,"to":6,"duration":6,"ease":"linear"}"#, anim_tween_var),
         tool!("anim_move", "anim", 1, "Move any object to a point or by an offset. Uses a transform bound to hidden variables; a second move continues from where the first ended.", MoveArgs, r#"{"target":"sq1","by":[200,0]}"#, anim_move),
         tool!("anim_rotate", "anim", 1, "Rotate any object by an angle in degrees (counter-clockwise), about its centre or a point.", RotateArgs, r#"{"target":"tri","angle":90}"#, anim_rotate),
         tool!("anim_scale", "anim", 1, "Scale any object by a factor, about its centre or a point.", ScaleArgs, r#"{"target":"circ","factor":1.5}"#, anim_scale),
-        tool!("anim_recolor", "anim", 1, "Change an object's colour smoothly (palette role or hex).", RecolorArgs, r#"{"target":"sq1","to":"warn"}"#, anim_recolor),
+        tool!("anim_recolor", "anim", 1, "Change an object's colour smoothly (palette role or hex). With `parts` on a math object only those labelled parts change.", RecolorArgs, r#"{"target":"sq1","to":"warn"}"#, anim_recolor),
         tool!("anim_wait", "anim", 1, "Hold still for some seconds; later steps started with \"end\" or \"after:<id>\" wait for it.", WaitArgs, r#"{"seconds":1.5}"#, anim_wait),
     ]
 }
@@ -382,7 +384,14 @@ fn reveal(s: &mut Session, a: TargetArgs, kind: &str, default_dur: f64, verb: &s
     let aid = s.edit(|d| {
         must_obj(d, &a.target)?;
         let tm = {
-            let dur = if kind == "create" && find_object(&d.scene, &a.target).is_some_and(|o| kind_of(o) == "text") && a.duration.is_none() { default_dur.max(0.6) } else { default_dur };
+            let tgt = find_object(&d.scene, &a.target);
+            let dur = if kind == "create" && tgt.is_some_and(|o| kind_of(o) == "text") && a.duration.is_none() {
+                default_dur.max(0.6)
+            } else if kind == "create" && tgt.is_some_and(|o| kind_of(o) == "math") {
+                (math_glyphs(tgt.unwrap_or(&Value::Null)) / MATH_GLYPHS_PER_S).clamp(default_dur, 5.0)
+            } else {
+                default_dur
+            };
             a.timing(d, dur)?
         };
         let base = format!("{}_{}", match kind { "create" => "draw", "fade_in" => "fadein", _ => "fadeout" }, safe(&a.target));
@@ -390,6 +399,11 @@ fn reveal(s: &mut Session, a: TargetArgs, kind: &str, default_dur: f64, verb: &s
         // typed at once, a frame halfway through would show a prefix of each part (garbled)
         if kind == "create" {
             if let Some(kids) = text_parts(&d.scene, &a.target) {
+                let tm = if a.duration.is_none() && kids.iter().any(|(k, _)| find_object(&d.scene, k).is_some_and(|o| kind_of(o) == "math")) {
+                    Tm { duration: r6((kids.iter().map(|(_, n)| n).sum::<f64>() / MATH_GLYPHS_PER_S).clamp(default_dur, 8.0)), ..tm }
+                } else {
+                    tm
+                };
                 let id = push_action(d, &Tm { duration: 0.01, ..tm.clone() }, &base, json!({"action": "fade_in", "target": a.target}), None);
                 let total: f64 = kids.iter().map(|(_, n)| *n).sum();
                 let mut at = tm.start;
@@ -408,7 +422,17 @@ fn reveal(s: &mut Session, a: TargetArgs, kind: &str, default_dur: f64, verb: &s
     Ok(finish(format!("{verb} `{}` at {}s for {}s", a.target, aid.1.start, aid.1.duration), aid.0, Some(&a.target), &aid.1, vec![], vec![]))
 }
 
-/// The children (id, character count) of group `id` when it holds only text objects that have no reveal of their own.
+const MATH_GLYPHS_PER_S: f64 = 12.0;
+
+/// Number of glyph/rule shapes a math object draws (1 when the TeX does not typeset).
+fn math_glyphs(o: &Value) -> f64 {
+    let tex = o.get("tex").and_then(Value::as_str).unwrap_or("");
+    let display = o.get("display").and_then(Value::as_bool).unwrap_or(true);
+    lemma_core::math::layout(tex, display).map_or(1.0, |l| l.shapes.len().max(1) as f64)
+}
+
+/// The children (id, weight) of group `id` when it holds only text or math objects that have no reveal of their own.
+/// The weight is the character count (text) or the glyph count (math).
 fn text_parts(scene: &Value, id: &str) -> Option<Vec<(String, f64)>> {
     let g = find_object(scene, id).filter(|o| kind_of(o) == "group")?;
     let kids: Vec<String> = g.get("children")?.as_array()?.iter().filter_map(|c| c.as_str().map(String::from)).collect();
@@ -418,11 +442,12 @@ fn text_parts(scene: &Value, id: &str) -> Option<Vec<(String, f64)>> {
     let tl = arr(scene, "timeline");
     let mut out = vec![];
     for k in kids {
-        let o = find_object(scene, &k).filter(|o| kind_of(o) == "text")?;
+        let o = find_object(scene, &k).filter(|o| matches!(kind_of(o), "text" | "math"))?;
         if tl.iter().any(|a| action_target(a) == Some(k.as_str())) {
             return None;
         }
-        out.push((k, (o.get("text").and_then(Value::as_str).map_or(1, |t| t.chars().count()).max(1)) as f64));
+        let w = if kind_of(o) == "math" { math_glyphs(o) } else { (o.get("text").and_then(Value::as_str).map_or(1, |t| t.chars().count()).max(1)) as f64 };
+        out.push((k, w));
     }
     Some(out)
 }
@@ -468,11 +493,29 @@ fn anim_opacity(s: &mut Session, a: OpacityArgs) -> Result<Outcome> {
 }
 
 fn anim_write(s: &mut Session, a: TargetArgs) -> Result<Outcome> {
-    let (aid, tm) = s.edit(|d| {
+    let kind = s.edit(|d| {
         must_obj(d, &a.target)?;
+        Ok(find_object(&d.scene, &a.target).map(|o| kind_of(o).to_string()).unwrap_or_default())
+    })?;
+    if kind == "math" {
+        // glyph by glyph in reading order: the engine's reveal fraction shows the first shapes
+        return reveal(s, a, "create", 1.0, "write");
+    }
+    if kind == "group" {
+        if let Some(kids) = text_parts(s.scene(), &a.target) {
+            let chars: f64 = kids.iter().map(|(_, n)| n).sum();
+            let math = kids.iter().any(|(id, _)| find_object(s.scene(), id).is_some_and(|o| kind_of(o) == "math"));
+            let mut a = a;
+            if a.duration.is_none() && !math {
+                a.duration = Some((chars / 25.0).max(0.6));
+            }
+            return reveal(s, a, "create", 1.0, "write");
+        }
+    }
+    let (aid, tm) = s.edit(|d| {
         let o = find_object(&d.scene, &a.target).ok_or("vanished")?;
         if kind_of(o) != "text" {
-            return Err(ToolError(format!("anim_write needs a text object, but `{}` is a {} (use anim_draw)", a.target, kind_of(o))));
+            return Err(ToolError(format!("anim_write needs a text object or a math object (or a group of them), but `{}` is a {} (use anim_draw)", a.target, kind_of(o))));
         }
         let chars = o.get("text").and_then(Value::as_str).map_or(0, |t| t.chars().count()) as f64;
         let tm = a.timing(d, (chars / 25.0).max(0.6))?;
@@ -590,7 +633,7 @@ fn anim_scale(s: &mut Session, a: ScaleArgs) -> Result<Outcome> {
 pub fn current_color(scene: &Value, id: &str, t: f64, depth: u32) -> String {
     let latest = arr(scene, "timeline")
         .iter()
-        .filter(|a| action_kind(a) == "recolor" && a.get("target").and_then(Value::as_str) == Some(id) && action_span(a).0 <= t + 1e-9)
+        .filter(|a| action_kind(a) == "recolor" && a.get("target").and_then(Value::as_str) == Some(id) && !has_parts(a) && action_span(a).0 <= t + 1e-9)
         .max_by(|x, y| action_span(x).0.partial_cmp(&action_span(y).0).unwrap_or(std::cmp::Ordering::Equal));
     if let Some(c) = latest.and_then(|a| a.get("to")).and_then(Value::as_str) {
         return c.to_string();
@@ -610,6 +653,52 @@ pub fn current_color(scene: &Value, id: &str, t: f64, depth: u32) -> String {
     "#e8eaed".into()
 }
 
+fn has_parts(a: &Value) -> bool {
+    a.get("parts").and_then(Value::as_array).is_some_and(|p| !p.is_empty())
+}
+
+/// `parts` of a math `target` must all exist; the error lists the available labels.
+pub fn check_parts(scene: &Value, target: &str, parts: &[String]) -> Result<()> {
+    let o = find_object(scene, target).ok_or_else(|| ToolError(format!("no object `{target}`")))?;
+    if kind_of(o) != "math" {
+        let hint = if kind_of(o) == "group" { " (for a text_equation of tex lines target one line, e.g. `<id>.l0`)" } else { "" };
+        return Err(ToolError(format!("`parts` needs a math object, but `{target}` is a {}{hint}", kind_of(o))));
+    }
+    if parts.is_empty() {
+        return Err("`parts` is empty: list labels like [\"num\"] or leave it out".into());
+    }
+    let tex = o.get("tex").and_then(Value::as_str).unwrap_or("");
+    let display = o.get("display").and_then(Value::as_bool).unwrap_or(true);
+    let lay = lemma_core::math::layout(tex, display).map_err(|e| ToolError(format!("`{target}` has bad tex: {e}")))?;
+    for p in parts {
+        if !lemma_core::math::has_part(&lay, p) {
+            let l = lemma_core::math::labels(&lay);
+            return Err(ToolError(format!(
+                "no part `{p}` in `{target}`; available labels: {}",
+                if l.is_empty() { "none (mark parts with \\id{name}{...} in the tex)".to_string() } else { l.join(", ") }
+            )));
+        }
+    }
+    Ok(())
+}
+
+/// The colour a part of a math object has at time `t`: the latest earlier recolor of that part, else its
+/// `node_colors` entry, else the object's colour.
+pub fn part_color(scene: &Value, target: &str, part: &str, t: f64) -> String {
+    let latest = arr(scene, "timeline")
+        .iter()
+        .filter(|a| action_kind(a) == "recolor" && a.get("target").and_then(Value::as_str) == Some(target) && action_span(a).0 <= t + 1e-9)
+        .filter(|a| a.get("parts").and_then(Value::as_array).is_some_and(|p| p.iter().any(|x| x.as_str() == Some(part))))
+        .max_by(|x, y| action_span(x).0.partial_cmp(&action_span(y).0).unwrap_or(std::cmp::Ordering::Equal));
+    if let Some(c) = latest.and_then(|a| a.get("to")).and_then(Value::as_str) {
+        return c.to_string();
+    }
+    if let Some(c) = find_object(scene, target).and_then(|o| o.pointer(&format!("/node_colors/{part}"))).and_then(Value::as_str) {
+        return c.to_string();
+    }
+    current_color(scene, target, t, 0)
+}
+
 fn anim_recolor(s: &mut Session, a: RecolorArgs) -> Result<Outcome> {
     let pal = s.palette().clone();
     let to = a.to.resolve(&pal)?;
@@ -617,11 +706,34 @@ fn anim_recolor(s: &mut Session, a: RecolorArgs) -> Result<Outcome> {
     let (aid, tm) = s.edit(|d| {
         must_obj(d, &a.target)?;
         let tm = a.timing(d, 0.5)?;
+        let to6 = expand_hex(&to);
+        if let Some(parts) = &a.parts {
+            check_parts(&d.scene, &a.target, parts)?;
+            // parts may start from different colours: one action per distinct start colour
+            let mut groups: Vec<(String, Vec<String>)> = vec![];
+            for p in parts {
+                let from = from_arg.clone().unwrap_or_else(|| part_color(&d.scene, &a.target, p, tm.start));
+                if lemma_core::ir::parse_hex_color(&from).is_none() {
+                    return Err(ToolError(format!("start colour `{from}` is not a hex colour; pass `from`")));
+                }
+                let from = expand_hex(&from);
+                match groups.iter_mut().find(|g| g.0 == from) {
+                    Some(g) => g.1.push(p.clone()),
+                    None => groups.push((from, vec![p.clone()])),
+                }
+            }
+            let mut first = None;
+            for (i, (from, ps)) in groups.into_iter().enumerate() {
+                let t = if i == 0 { tm.clone() } else { Tm { id: None, ..tm.clone() } };
+                let id = push_action(d, &t, &format!("recolor_{}", safe(&a.target)), json!({"action": "recolor", "target": a.target, "from": from, "to": to6, "parts": ps}), None);
+                first.get_or_insert(id);
+            }
+            return Ok((first.unwrap_or_default(), tm));
+        }
         let from = from_arg.clone().unwrap_or_else(|| current_color(&d.scene, &a.target, tm.start, 0));
         if lemma_core::ir::parse_hex_color(&from).is_none() {
             return Err(ToolError(format!("start colour `{from}` is not a hex colour; pass `from`")));
         }
-        let to6 = expand_hex(&to);
         let from6 = expand_hex(&from);
         let id = push_action(d, &tm, &format!("recolor_{}", safe(&a.target)), json!({"action": "recolor", "target": a.target, "from": from6, "to": to6}), None);
         Ok((id, tm))

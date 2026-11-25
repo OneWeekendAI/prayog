@@ -301,6 +301,15 @@ export function FieldControl(props: {
           );
         })()}
       </Match>
+      <Match when={d().kind === "name_list"}>
+        {/* a list of names typed as comma separated text; an empty list is written back as absent */}
+        <TextField {...common()}
+          value={Array.isArray(props.value) ? (props.value as string[]).join(", ") : ""}
+          onChange={(v) => {
+            const names = v.split(",").map((x) => x.trim()).filter((x) => x !== "");
+            props.onChange(names.length ? names : optional() ? undefined : []);
+          }} />
+      </Match>
       <Match when={d().kind === "color"}>
         <ColorField {...common()} value={props.value as string | undefined} allowEmpty={optional()} onChange={props.onChange} />
       </Match>
