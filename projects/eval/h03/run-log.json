@@ -1,0 +1,1033 @@
+{
+ "runLog": [
+  {
+   "name": "help",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), object (6), style (3), number (3), shape (21), text (9), layout (9), group (5), anim (16), timeline (8), graph (16), math (4), geometry (14), recipes (12), lesson (3), output (6). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (9)\",\"group (5)\",\"anim (16)\",\"timeline (8)\",\"graph (16)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"output (6)\"]}}"
+  },
+  {
+   "name": "toolsets_list",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, core, geometry, graph, group, layout, lesson, math, number, object, output, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"style_set\",\"style_copy\",\"palette_set\"]},{\"n"
+  },
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "derivative",
+    "expr": "sin(x^2)"
+   },
+   "r": "cos(x^2)*(2*x)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "cos(x^2)*(2*x)",
+    "other": "cos(x^2)*2*x"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "cos(x^2)*2*x",
+    "other": "2*x*cos(x^2)"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "derivative",
+    "expr": "x^2*sin(x)"
+   },
+   "r": "2*x*sin(x) + x^2*cos(x)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "2*x*sin(x) + x^2*cos(x)",
+    "other": "2*x*sin(x) + x^2*cos(x)"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "x^2",
+    "vars": {
+     "x": 1.5
+    }
+   },
+   "r": "2.25"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(x^2)",
+    "vars": {
+     "x": 1.5
+    }
+   },
+   "r": "0.7780731968879212"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*x*cos(x^2)",
+    "vars": {
+     "x": 1.5
+    }
+   },
+   "r": "-1.8845208681682175"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*x*sin(x) + x^2*cos(x)",
+    "vars": {
+     "x": 1.5
+    }
+   },
+   "r": "3.151643663564495"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "derivative",
+    "expr": "x^2"
+   },
+   "r": "2*x"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "2*x",
+    "other": "2*x"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "derivative",
+    "expr": "sin(u)",
+    "var": "u"
+   },
+   "r": "cos(u)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "cos(u)",
+    "other": "cos(u)"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  "CAS: d/dx sin(x^2) = cos(x^2)*(2*x); d/dx x^2 sin x = 2*x*sin(x) + x^2*cos(x); 9 checks; values at 1.5: -1.88452, 3.15164",
+  {
+   "name": "scene_new",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Untitled\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_settings",
+   "args": {
+    "title": "Chain rule and product rule"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"updated title\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_title",
+   "args": {
+    "text": "Chain rule and product rule",
+    "id": "ttl",
+    "size": 44
+   },
+   "r": "{\"created\":[\"ttl\"],\"changed\":[],\"summary\":\"title `ttl`: \\\"Chain rule and product rule\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "cx",
+    "tex": "x",
+    "at": [
+     110,
+     215
+    ],
+    "size": 52
+   },
+   "r": "{\"created\":[\"cx\"],\"changed\":[],\"summary\":\"math `cx`: x\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_arrow",
+   "args": {
+    "id": "ar1",
+    "from": [
+     150,
+     215
+    ],
+    "to": [
+     290,
+     215
+    ],
+    "style": {
+     "color": "#c9ced6",
+     "width": 3
+    }
+   },
+   "r": "{\"created\":[\"ar1\"],\"changed\":[],\"summary\":\"arrow `ar1`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_rect",
+   "args": {
+    "id": "bg",
+    "at": [
+     390,
+     215
+    ],
+    "width": 170,
+    "height": 110,
+    "style": {
+     "color": "#ffd166",
+     "width": 4
+    }
+   },
+   "r": "{\"created\":[\"bg\"],\"changed\":[],\"summary\":\"rectangle `bg` 170 x 110\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "tg",
+    "tex": "\\color{#ffd166}{(\\ \\cdot\\ )^2}",
+    "at": [
+     390,
+     215
+    ],
+    "size": 46
+   },
+   "r": "{\"created\":[\"tg\"],\"changed\":[],\"summary\":\"math `tg`: \\\\color{#ffd166}{(\\\\ \\\\cdot\\\\ )^2}\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_arrow",
+   "args": {
+    "id": "ar2",
+    "from": [
+     480,
+     215
+    ],
+    "to": [
+     580,
+     215
+    ],
+    "style": {
+     "color": "#c9ced6",
+     "width": 3
+    }
+   },
+   "r": "{\"created\":[\"ar2\"],\"changed\":[],\"summary\":\"arrow `ar2`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "cu",
+    "tex": "\\color{#ffd166}{x^2}",
+    "at": [
+     650,
+     215
+    ],
+    "size": 52
+   },
+   "r": "{\"created\":[\"cu\"],\"changed\":[],\"summary\":\"math `cu`: \\\\color{#ffd166}{x^2}\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_arrow",
+   "args": {
+    "id": "ar3",
+    "from": [
+     715,
+     215
+    ],
+    "to": [
+     810,
+     215
+    ],
+    "style": {
+     "color": "#c9ced6",
+     "width": 3
+    }
+   },
+   "r": "{\"created\":[\"ar3\"],\"changed\":[],\"summary\":\"arrow `ar3`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_rect",
+   "args": {
+    "id": "bf",
+    "at": [
+     910,
+     215
+    ],
+    "width": 170,
+    "height": 110,
+    "style": {
+     "color": "#58c4dd",
+     "width": 4
+    }
+   },
+   "r": "{\"created\":[\"bf\"],\"changed\":[],\"summary\":\"rectangle `bf` 170 x 110\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "tf",
+    "tex": "\\color{#58c4dd}{\\sin(\\ \\cdot\\ )}",
+    "at": [
+     910,
+     215
+    ],
+    "size": 46
+   },
+   "r": "{\"created\":[\"tf\"],\"changed\":[],\"summary\":\"math `tf`: \\\\color{#58c4dd}{\\\\sin(\\\\ \\\\cdot\\\\ )}\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_arrow",
+   "args": {
+    "id": "ar4",
+    "from": [
+     1000,
+     215
+    ],
+    "to": [
+     1060,
+     215
+    ],
+    "style": {
+     "color": "#c9ced6",
+     "width": 3
+    }
+   },
+   "r": "{\"created\":[\"ar4\"],\"changed\":[],\"summary\":\"arrow `ar4`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "co",
+    "tex": "\\sin(x^2)",
+    "at": [
+     1150,
+     215
+    ],
+    "size": 50
+   },
+   "r": "{\"created\":[\"co\"],\"changed\":[],\"summary\":\"math `co`: \\\\sin(x^2)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_add",
+   "args": {
+    "id": "lin",
+    "text": "inner g",
+    "at": [
+     390,
+     305
+    ],
+    "size": 28,
+    "style": {
+     "color": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"lin\"],\"changed\":[],\"summary\":\"text `lin`: \\\"inner g\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_add",
+   "args": {
+    "id": "lou",
+    "text": "outer f",
+    "at": [
+     910,
+     305
+    ],
+    "size": 28,
+    "style": {
+     "color": "#58c4dd"
+    }
+   },
+   "r": "{\"created\":[\"lou\"],\"changed\":[],\"summary\":\"text `lou`: \\\"outer f\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "chain",
+    "tex": "\\frac{d}{dx}\\,\\color{#58c4dd}{f}(\\color{#ffd166}{g(x)}) = \\id{o}{f'(g(x))}\\cdot\\id{i}{g'(x)}",
+    "node_colors": {
+     "o": "#58c4dd",
+     "i": "#ffd166"
+    },
+    "at": [
+     640,
+     400
+    ],
+    "size": 52
+   },
+   "r": "{\"created\":[\"chain\"],\"changed\":[],\"summary\":\"math `chain`: \\\\frac{d}{dx}\\\\,\\\\color{#58c4dd}{f}(\\\\color{\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "ex",
+    "tex": "\\frac{d}{dx}\\sin(x^2) = \\id{o}{\\cos(x^2)}\\cdot\\id{i}{2x} = 2x\\cos(x^2)",
+    "node_colors": {
+     "o": "#58c4dd",
+     "i": "#ffd166"
+    },
+    "at": [
+     640,
+     540
+    ],
+    "size": 52
+   },
+   "r": "{\"created\":[\"ex\"],\"changed\":[],\"summary\":\"math `ex`: \\\\frac{d}{dx}\\\\sin(x^2) = \\\\id{o}{\\\\cos(x^2)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "prod",
+    "tex": "(uv)' = \\id{a}{u'v} + \\id{b}{uv'}",
+    "node_colors": {
+     "a": "#ff8a65",
+     "b": "#83e377"
+    },
+    "at": [
+     640,
+     170
+    ],
+    "size": 64
+   },
+   "r": "{\"created\":[\"prod\"],\"changed\":[],\"summary\":\"math `prod`: (uv)' = \\\\id{a}{u'v} + \\\\id{b}{uv'}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "uvdef",
+    "tex": "u = x^2, \\quad v = \\sin x",
+    "at": [
+     640,
+     290
+    ],
+    "size": 40,
+    "color": "#c9ced6"
+   },
+   "r": "{\"created\":[\"uvdef\"],\"changed\":[],\"summary\":\"math `uvdef`: u = x^2, \\\\quad v = \\\\sin x\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "pex",
+    "tex": "\\frac{d}{dx}\\left(x^2\\sin x\\right) = \\id{a}{2x\\sin x} + \\id{b}{x^2\\cos x}",
+    "node_colors": {
+     "a": "#ff8a65",
+     "b": "#83e377"
+    },
+    "at": [
+     640,
+     430
+    ],
+    "size": 52
+   },
+   "r": "{\"created\":[\"pex\"],\"changed\":[],\"summary\":\"math `pex`: \\\\frac{d}{dx}\\\\left(x^2\\\\sin x\\\\right) = \\\\id\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_add",
+   "args": {
+    "id": "mnem",
+    "text": "change the first, keep the second; keep the first, change the second",
+    "at": [
+     640,
+     540
+    ],
+    "size": 30,
+    "style": {
+     "color": "#c9ced6"
+    }
+   },
+   "r": "{\"created\":[\"mnem\"],\"changed\":[],\"summary\":\"text `mnem`: \\\"change the first, keep the sec\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "rc1",
+    "tex": "\\frac{d}{dx}\\,f(g(x)) = f'(g(x))\\,g'(x)",
+    "at": [
+     640,
+     230
+    ],
+    "size": 56
+   },
+   "r": "{\"created\":[\"rc1\"],\"changed\":[],\"summary\":\"math `rc1`: \\\\frac{d}{dx}\\\\,f(g(x)) = f'(g(x))\\\\,g'(x)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "rc2",
+    "tex": "(uv)' = u'v + uv'",
+    "at": [
+     640,
+     400
+    ],
+    "size": 56
+   },
+   "r": "{\"created\":[\"rc2\"],\"changed\":[],\"summary\":\"math `rc2`: (uv)' = u'v + uv'\",\"warnings\":[]}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B1",
+    "caption": "A composite function is a chain of two steps: square x first, then take the sine.",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "ttl",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "cx",
+       "duration": 0.6
+      },
+      "at": 0.3
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ar1",
+       "duration": 0.4
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "bg",
+       "duration": 0.6
+      },
+      "at": 0.9
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "tg",
+       "duration": 0.6
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lin",
+       "duration": 0.6
+      },
+      "at": 1.2
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ar2",
+       "duration": 0.4
+      },
+      "at": 1.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "cu",
+       "duration": 0.6
+      },
+      "at": 1.9
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ar3",
+       "duration": 0.4
+      },
+      "at": 2.3
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "bf",
+       "duration": 0.6
+      },
+      "at": 2.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "tf",
+       "duration": 0.6
+      },
+      "at": 2.7
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lou",
+       "duration": 0.6
+      },
+      "at": 2.9
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ar4",
+       "duration": 0.4
+      },
+      "at": 3.3
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "co",
+       "duration": 0.6
+      },
+      "at": 3.6
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B1_caption\",\"fadein_B1_caption\",\"fadein_ttl\",\"fadein_cx\",\"draw_ar1\",\"draw_bg\",\"fadein_tg\",\"fadein_lin\",\"draw_ar2\",\"fadein_cu\",\"draw_ar3\",\"draw_bf\",\"fadein_tf\",\"fadein_lou\",\"draw_ar4\",\"fadein_co\",\"fadeout_B1_caption\"],\"changed\":[\"ttl\",\"cx\",\"ar1\",\"bg\",\"tg\",\"lin\",\"ar2\",\"cu\",\"ar3\",\"bf\",\"tf\",\"lou\",\"ar4\",\"co\"],\"summary\":\"beat `B1` from 0s to 6s: \\\"A composite function is a chain of two steps: square x first, then take the sine.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B1\",\"start\":0,\"end\":6.4,\"beat_end\":6}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B2",
+    "caption": "Chain rule: differentiate the outer function, keep the inner one inside, then multiply by the inner derivative.",
+    "steps": [
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "chain",
+       "duration": 2
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_highlight",
+      "args": {
+       "target": "chain",
+       "parts": [
+        "o"
+       ],
+       "color": "#ffffff",
+       "duration": 1
+      },
+      "at": 3
+     },
+     {
+      "tool": "anim_highlight",
+      "args": {
+       "target": "chain",
+       "parts": [
+        "i"
+       ],
+       "color": "#ffffff",
+       "duration": 1
+      },
+      "at": 4.2
+     }
+    ],
+    "min_duration": 7
+   },
+   "r": "{\"created\":[\"B2_caption\",\"fadein_B2_caption\",\"draw_chain\",\"recolor_chain\",\"recolor_chain_2\",\"recolor_chain_3\",\"recolor_chain_4\",\"fadeout_B2_caption\"],\"changed\":[\"chain\"],\"summary\":\"beat `B2` from 6.4s to 13.8s: \\\"Chain rule: differentiate the outer function, keep the inner one inside, then multiply by the inner derivative.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B2\",\"start\":6.4,\"end\":14.2,\"beat_end\":13.8}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B3",
+    "caption": "For sin(x²): the outer derivative is cos(x²), the inner derivative is 2x.",
+    "steps": [
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "ex",
+       "duration": 2.2
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_highlight",
+      "args": {
+       "target": "ex",
+       "parts": [
+        "o"
+       ],
+       "color": "#58c4dd",
+       "duration": 1
+      },
+      "at": 2.8
+     },
+     {
+      "tool": "anim_highlight",
+      "args": {
+       "target": "ex",
+       "parts": [
+        "i"
+       ],
+       "color": "#ffd166",
+       "duration": 1
+      },
+      "at": 3.8
+     }
+    ],
+    "min_duration": 7
+   },
+   "r": "{\"created\":[\"B3_caption\",\"fadein_B3_caption\",\"draw_ex\",\"recolor_ex\",\"recolor_ex_2\",\"recolor_ex_3\",\"recolor_ex_4\",\"fadeout_B3_caption\"],\"changed\":[\"ex\"],\"summary\":\"beat `B3` from 14.2s to 21.3s: \\\"For sin(x²): the outer derivative is cos(x²), the inner derivative is 2x.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B3\",\"start\":14.2,\"end\":21.7,\"beat_end\":21.3}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B4",
+    "caption": "Product rule: for two functions multiplied, differentiate one factor at a time.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "chain",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ex",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "cx",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ar1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "bg",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "tg",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "lin",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ar2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "cu",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ar3",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "bf",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "tf",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "lou",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ar4",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "co",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "prod",
+       "duration": 1.6
+      },
+      "at": 0.7
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "uvdef",
+       "duration": 0.6
+      },
+      "at": 2.4
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B4_caption\",\"fadein_B4_caption\",\"fadeout_chain\",\"fadeout_ex\",\"fadeout_cx\",\"fadeout_ar1\",\"fadeout_bg\",\"fadeout_tg\",\"fadeout_lin\",\"fadeout_ar2\",\"fadeout_cu\",\"fadeout_ar3\",\"fadeout_bf\",\"fadeout_tf\",\"fadeout_lou\",\"fadeout_ar4\",\"fadeout_co\",\"draw_prod\",\"fadein_uvdef\",\"fadeout_B4_caption\"],\"changed\":[\"chain\",\"ex\",\"cx\",\"ar1\",\"bg\",\"tg\",\"lin\",\"ar2\",\"cu\",\"ar3\",\"bf\",\"tf\",\"lou\",\"ar4\",\"co\",\"prod\",\"uvdef\"],\"summary\":\"beat `B4` from 21.7s to 27.7s: \\\"Product rule: for two functions multiplied, differentiate one factor at a time.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B4\",\"start\":21.7,\"end\":28.1,\"beat_end\":27.7}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B5",
+    "caption": "Example: x² sin x gives 2x sin x plus x² cos x.",
+    "steps": [
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "pex",
+       "duration": 2
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_highlight",
+      "args": {
+       "target": "pex",
+       "parts": [
+        "a"
+       ],
+       "color": "#ff8a65",
+       "duration": 1
+      },
+      "at": 2.6
+     },
+     {
+      "tool": "anim_highlight",
+      "args": {
+       "target": "pex",
+       "parts": [
+        "b"
+       ],
+       "color": "#83e377",
+       "duration": 1
+      },
+      "at": 3.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "mnem",
+       "duration": 0.6
+      },
+      "at": 4.4
+     }
+    ],
+    "min_duration": 7
+   },
+   "r": "{\"created\":[\"B5_caption\",\"fadein_B5_caption\",\"draw_pex\",\"recolor_pex\",\"recolor_pex_2\",\"recolor_pex_3\",\"recolor_pex_4\",\"fadein_mnem\",\"fadeout_B5_caption\"],\"changed\":[\"pex\",\"mnem\"],\"summary\":\"beat `B5` from 28.1s to 35.1s: \\\"Example: x² sin x gives 2x sin x plus x² cos x.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B5\",\"start\":28.1,\"end\":35.5,\"beat_end\":35.1}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B6",
+    "caption": "Chain rule for nesting, product rule for multiplying: together they cover most derivatives you will meet.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "prod",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "uvdef",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "pex",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "mnem",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "rc1",
+       "duration": 1.8
+      },
+      "at": 0.7
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "rc2",
+       "duration": 1.4
+      },
+      "at": 2.6
+     }
+    ],
+    "min_duration": 6.5
+   },
+   "r": "{\"created\":[\"B6_caption\",\"fadein_B6_caption\",\"fadeout_prod\",\"fadeout_uvdef\",\"fadeout_pex\",\"fadeout_mnem\",\"draw_rc1\",\"draw_rc2\",\"fadeout_B6_caption\"],\"changed\":[\"prod\",\"uvdef\",\"pex\",\"mnem\",\"rc1\",\"rc2\"],\"summary\":\"beat `B6` from 35.5s to 42.5s: \\\"Chain rule for nesting, product rule for multiplying: together they cover most derivatives you will meet.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B6\",\"start\":35.5,\"end\":42.9,\"beat_end\":42.5}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 0 issue(s); lint is clean {\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 6 beat(s) to 15.0 chars/s: 49 action(s) moved, 43.9s to 39.8s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"A composite function is a chain of two steps: squ…\",\"shown_before\":6,\"shown_after\":6,\"factor\":1},{\"caption\":\"Chain rule: differentiate the outer function, kee…\",\"shown_before\":7.4,\"shown_after\":8,\"factor\":1.081},{\"caption\":\"For sin(x²): the outer derivative is cos(x²), the…\",\"shown_before\":7.1,\"shown_after\":5.467,\"factor\":0.77},{\"caption\":\"Product rule: for two functions multiplied, diffe…\",\"shown_before\":6,\"shown_after\":5.867,\"factor\":0.978},{\"caption\":\"Example: x² sin x gives 2x sin x plus x² cos x.\",\"shown_before\":7,\"shown_after\":3.733,\"factor\":0.533},{\"caption\":\"Chain rule for nesting, product rule for multiply…\",\"sho"
+  },
+  "retime: retimed 6 beat(s) to 15.0 chars/s: 49 action(s) moved, 43.9s to 39.8s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Chain rule and product rule\\\", 39.8s, 29 objects, 65 actions, 0 vars\",\"warnings\":[],\"data\":{\"title\":\"Chain rule and product rule\",\"duration\":39.8,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"ttl\",\"kind\":\"text\",\"name\":\"Chain rule and product rule\"},{\"id\":\"cx\",\"kind\":\"math\",\"name\":\"Math: x\"},{\"id\":\"ar1\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"bg\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"tg\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#ffd166}{(\\\\ \\\\cdot\\\\ )…\"},{\"id\":\"ar2\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"cu\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#ffd166}{x^2}\"},{\"id\":\"ar3\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"bf\",\"kind\":\"polygon\",\"name\":\"Polygo"
+  },
+  "duration: 39.8s",
+  {
+   "name": "scene_save",
+   "args": {
+    "name": "eval_h03"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `eval_h03` (/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aecc049052d3e12bd/web/src/scenes/eval_h03.json)\",\"warnings\":[]}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/eval/h03.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aecc049052d3e12bd/exports/eval/h03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1194,\"encoded_frames\":1194,\"duration\":39.8,\"scene_duration\":39.8,\"size_bytes\":2356918,\"elapsed_s\":12.57}"
+  },
+  "video: /Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aecc049052d3e12bd/exports/eval/h03.mp4 1280x720 1194 frames, 39.8s",
+  "done"
+ ]
+}
