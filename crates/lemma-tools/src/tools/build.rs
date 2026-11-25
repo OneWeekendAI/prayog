@@ -220,7 +220,8 @@ pub fn timeline_end(d: &Doc) -> f64 {
 pub fn push_reveal(d: &mut Doc, id: &str) {
     let dur = if find_object(&d.scene, id).is_some_and(|o| kind_of(o) == "text") { 0.6 } else { 0.8 };
     let start = (timeline_end(d) * 10.0).round() / 10.0;
-    d.timeline_mut().push(json!({"action": "create", "target": id, "start": start, "duration": dur, "ease": "smooth"}));
+    let aid = crate::scene::fresh_action_id(&d.scene, &format!("create_{}", id.replace('.', "_")));
+    d.timeline_mut().push(json!({"id": aid, "action": "create", "target": id, "start": start, "duration": dur, "ease": "smooth"}));
 }
 
 pub fn join_group(d: &mut Doc, group: &str, id: &str) -> Result<()> {

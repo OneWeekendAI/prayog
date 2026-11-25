@@ -86,6 +86,14 @@ pub fn registry() -> &'static [ToolDef] {
         v.extend(crate::tools::layout::defs());
         v.extend(crate::tools::layout_plus::defs());
         v.extend(crate::tools::group::defs());
+        v.extend(crate::tools::anim::defs());
+        v.extend(crate::tools::anim_plus::defs());
+        v.extend(crate::tools::timeline::defs());
+        v.extend(crate::tools::timeline_plus::defs());
+        v.extend(crate::tools::graph::defs());
+        v.extend(crate::tools::graph_plus::defs());
+        v.extend(crate::tools::math::defs());
+        v.extend(crate::tools::math_plus::defs());
         v
     })
 }

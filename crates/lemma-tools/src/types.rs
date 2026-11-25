@@ -206,8 +206,14 @@ impl Time {
     /// `with:id` when the first one starts, `end` when everything has ended.
     pub fn resolve(&self, scene: &Value) -> Result<f64> {
         let spans = |id: &str| -> Result<Vec<(f64, f64)>> {
+            // an action id, or a tag (move, beat, sequence ...), wins over an object id
+            let named = crate::scene::actions_named(scene, id);
+            if !named.is_empty() {
+                let tl = arr(scene, "timeline");
+                return Ok(named.into_iter().map(|i| action_span(&tl[i])).collect());
+            }
             if find_object(scene, id).is_none() {
-                return Err(ToolError(format!("unknown id `{id}` in time (see object_find)")));
+                return Err(ToolError(format!("unknown id `{id}` in time (use an action id from timeline_list, a beat id, or an object id)")));
             }
             let v: Vec<_> = arr(scene, "timeline").iter().filter(|a| action_target(a) == Some(id)).map(action_span).collect();
             if v.is_empty() {
