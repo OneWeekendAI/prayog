@@ -1,0 +1,1715 @@
+{
+  "version": "0.1",
+  "title": "Adding with carrying",
+  "duration": 39.2,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "wait_clock": 0,
+    "sc_cy": 1.0,
+    "sc_p65l": 1.0
+  },
+  "objects": [
+    {
+      "id": "canvas",
+      "label": "Canvas frame (invisible)",
+      "type": "axes",
+      "x_range": [
+        -1280.0,
+        2560.0,
+        100
+      ],
+      "y_range": [
+        -1440.0,
+        720.0,
+        100
+      ],
+      "rect": [
+        -1280.0,
+        -720.0,
+        3840.0,
+        2160.0
+      ],
+      "show": false
+    },
+    {
+      "id": "card_title",
+      "type": "text",
+      "text": "Adding with carrying",
+      "pos": [
+        640.0,
+        345.6
+      ],
+      "size": 60.0,
+      "align": "center",
+      "max_width": 1152.0
+    },
+    {
+      "id": "l1_title",
+      "type": "text",
+      "text": "The question",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "What is 38 + 27? Let's add the ones first, then the tens.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "q",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        330.0
+      ],
+      "size": 96.0,
+      "tex": "\\color{#ffd166}{38} + \\color{#58c4dd}{27} = \\ ?",
+      "display": true
+    },
+    {
+      "id": "a3",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        560.0,
+        270.0
+      ],
+      "size": 110.0,
+      "tex": "3",
+      "display": true,
+      "color": "#e8eaed"
+    },
+    {
+      "id": "a8",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        680.0,
+        270.0
+      ],
+      "size": 110.0,
+      "tex": "8",
+      "display": true,
+      "color": "#e8eaed"
+    },
+    {
+      "id": "plus",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        440.0,
+        380.0
+      ],
+      "size": 100.0,
+      "tex": "+",
+      "display": true,
+      "color": "#e8eaed"
+    },
+    {
+      "id": "b2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        560.0,
+        380.0
+      ],
+      "size": 110.0,
+      "tex": "2",
+      "display": true,
+      "color": "#e8eaed"
+    },
+    {
+      "id": "b7",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        680.0,
+        380.0
+      ],
+      "size": 110.0,
+      "tex": "7",
+      "display": true,
+      "color": "#e8eaed"
+    },
+    {
+      "id": "bar",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "400",
+        "-440"
+      ],
+      "to": [
+        "760",
+        "-440"
+      ],
+      "color": "#e8eaed",
+      "width": 5.0
+    },
+    {
+      "id": "r5",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        680.0,
+        510.0
+      ],
+      "size": 110.0,
+      "tex": "5",
+      "display": true,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "r6",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        560.0,
+        510.0
+      ],
+      "size": 110.0,
+      "tex": "6",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "cy",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        550.0,
+        150.0
+      ],
+      "size": 70.0,
+      "tex": "1",
+      "display": true,
+      "color": "#ff8a65",
+      "transform": {
+        "scale": "sc_cy"
+      }
+    },
+    {
+      "id": "onesT",
+      "type": "text",
+      "text": "ones",
+      "pos": [
+        680.0,
+        590.0
+      ],
+      "size": 30.0,
+      "align": "center",
+      "color": "#58c4dd"
+    },
+    {
+      "id": "tensT",
+      "type": "text",
+      "text": "tens",
+      "pos": [
+        560.0,
+        590.0
+      ],
+      "size": 30.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "s1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1000.0,
+        300.0
+      ],
+      "size": 60.0,
+      "tex": "\\color{#58c4dd}{8 + 7 = 15}",
+      "display": true
+    },
+    {
+      "id": "s1b",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1000.0,
+        400.0
+      ],
+      "size": 40.0,
+      "tex": "15 = \\color{#ff8a65}{1}\\text{ ten} + \\color{#58c4dd}{5}\\text{ ones}",
+      "display": true
+    },
+    {
+      "id": "s2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1000.0,
+        330.0
+      ],
+      "size": 60.0,
+      "tex": "\\color{#ffd166}{3 + 2 + \\color{#ff8a65}{1} = 6}",
+      "display": true
+    },
+    {
+      "id": "nl",
+      "label": "Number line",
+      "type": "axes",
+      "x_range": [
+        35.0,
+        70.0,
+        5.0
+      ],
+      "y_range": [
+        -1.0,
+        1.0,
+        10.0
+      ],
+      "rect": [
+        90.0,
+        519.0,
+        1100.0,
+        2.0
+      ],
+      "show": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "j0",
+      "type": "parametric",
+      "on": "canvas",
+      "x": "498.5714285714286+314.285714*cos(s)",
+      "y": "-520+314.285714*sin(s)",
+      "s_range": [
+        0.0,
+        3.141592654
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 6.0
+    },
+    {
+      "id": "jl0",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        498.5714285714286,
+        177.71428571428572
+      ],
+      "size": 48.0,
+      "tex": "+20",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "j1",
+      "type": "parametric",
+      "on": "canvas",
+      "x": "844.2857142857142+31.428571*cos(s)",
+      "y": "-520+31.428571*sin(s)",
+      "s_range": [
+        0.0,
+        3.141592654
+      ],
+      "arrow": "end",
+      "color": "#ff8a65",
+      "width": 6.0
+    },
+    {
+      "id": "jl1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        844.2857142857142,
+        460.5714285714286
+      ],
+      "size": 48.0,
+      "tex": "+2",
+      "display": true,
+      "color": "#ff8a65"
+    },
+    {
+      "id": "j2",
+      "type": "parametric",
+      "on": "canvas",
+      "x": "954.2857142857142+78.571429*cos(s)",
+      "y": "-520+78.571429*sin(s)",
+      "s_range": [
+        0.0,
+        3.141592654
+      ],
+      "arrow": "end",
+      "color": "#58c4dd",
+      "width": 6.0
+    },
+    {
+      "id": "jl2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        954.2857142857142,
+        413.4285714285714
+      ],
+      "size": 48.0,
+      "tex": "+5",
+      "display": true,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "p38",
+      "type": "point",
+      "on": "canvas",
+      "x": "184.2857142857143",
+      "y": "-520",
+      "radius": null,
+      "color": "#ffd166"
+    },
+    {
+      "id": "p38l",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        184.2857142857143,
+        592.0
+      ],
+      "size": 52.0,
+      "tex": "38",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "p58",
+      "type": "point",
+      "on": "canvas",
+      "x": "812.8571428571429",
+      "y": "-520",
+      "radius": null,
+      "color": "#ffd166"
+    },
+    {
+      "id": "p58l",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        786.8571428571429,
+        592.0
+      ],
+      "size": 52.0,
+      "tex": "58",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "p60",
+      "type": "point",
+      "on": "canvas",
+      "x": "875.7142857142857",
+      "y": "-520",
+      "radius": null,
+      "color": "#ff8a65"
+    },
+    {
+      "id": "p60l",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        901.7142857142856,
+        592.0
+      ],
+      "size": 52.0,
+      "tex": "60",
+      "display": true,
+      "color": "#ff8a65"
+    },
+    {
+      "id": "p65",
+      "type": "point",
+      "on": "canvas",
+      "x": "1032.857142857143",
+      "y": "-520",
+      "radius": null,
+      "color": "#83e377"
+    },
+    {
+      "id": "p65l",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1032.857142857143,
+        592.0
+      ],
+      "size": 52.0,
+      "tex": "65",
+      "display": true,
+      "color": "#83e377",
+      "transform": {
+        "scale": "sc_p65l"
+      }
+    },
+    {
+      "id": "why",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        85.0
+      ],
+      "size": 36.0,
+      "tex": "\\text{crossing } 60 = \\text{a new ten (the carry)}",
+      "display": true,
+      "color": "#ff8a65"
+    },
+    {
+      "id": "rec",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        280.0
+      ],
+      "size": 100.0,
+      "tex": "\\color{#ffd166}{38} + \\color{#58c4dd}{27} = \\color{#83e377}{65}",
+      "display": true
+    },
+    {
+      "id": "rec2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        440.0
+      ],
+      "size": 50.0,
+      "tex": "8 + 7 = 15 \\;\\to\\; \\text{write } 5,\\ \\text{carry } \\color{#ff8a65}{1}",
+      "display": true
+    },
+    {
+      "id": "B2_caption",
+      "type": "text",
+      "text": "Stack the numbers. Start with the ones: 8 + 7 = 15.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "hl1",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "647.840027",
+          "-188.830002"
+        ],
+        [
+          "712.059997",
+          "-188.830002"
+        ],
+        [
+          "712.059997",
+          "-281.320008"
+        ],
+        [
+          "647.840027",
+          "-281.320008"
+        ]
+      ],
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 3.0
+    },
+    {
+      "id": "hl2",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "647.400025",
+          "-300.700013"
+        ],
+        [
+          "713.820007",
+          "-300.700013"
+        ],
+        [
+          "713.820007",
+          "-390.880005"
+        ],
+        [
+          "647.400025",
+          "-390.880005"
+        ]
+      ],
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 3.0
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "15 is one ten and five ones. Write 5, and carry the 1 ten to the tens column.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "Now the tens: 3 + 2 + the carried 1 makes 6. So the answer is 65.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "hl3",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "527.849976",
+          "-95.269996"
+        ],
+        [
+          "572.48999",
+          "-95.269996"
+        ],
+        [
+          "572.48999",
+          "-160"
+        ],
+        [
+          "527.849976",
+          "-160"
+        ]
+      ],
+      "closed": true,
+      "color": "#ff8a65",
+      "width": 3.0
+    },
+    {
+      "id": "B5_caption",
+      "type": "text",
+      "text": "Check on a number line. Start at 38 and jump 20.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B6_caption",
+      "type": "text",
+      "text": "Add 7 more: jump 2 to reach 60, a brand new ten, then jump 5 more.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B7_caption",
+      "type": "text",
+      "text": "Both ways agree: 38 + 27 = 65. Remember: write the ones, carry the ten.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_card_title",
+      "action": "fade_in",
+      "target": "card_title",
+      "start": 0.0,
+      "duration": 0.8,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "wait",
+      "action": "tween",
+      "tracker": "wait_clock",
+      "from": 0,
+      "to": 0,
+      "start": 0.8,
+      "duration": 1.4,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadeout_card_title",
+      "action": "fade_out",
+      "target": "card_title",
+      "start": 2.2,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 2.4,
+      "duration": 0.463158,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_l1_title",
+      "action": "fade_in",
+      "target": "l1_title",
+      "start": 2.4,
+      "duration": 0.694737,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_q",
+      "action": "create",
+      "target": "q",
+      "start": 2.747368,
+      "duration": 1.852632,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 6.8,
+      "duration": 0.463158,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_l1_title",
+      "action": "fade_out",
+      "target": "l1_title",
+      "start": 6.8,
+      "duration": 0.694737,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadeout_q",
+      "action": "fade_out",
+      "target": "q",
+      "start": 6.8,
+      "duration": 0.694737,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_B2_caption",
+      "action": "fade_in",
+      "target": "B2_caption",
+      "start": 7.494737,
+      "duration": 0.266667,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_q_2",
+      "action": "fade_out",
+      "target": "q",
+      "start": 7.494737,
+      "duration": 0.333333,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_a3",
+      "action": "fade_in",
+      "target": "a3",
+      "start": 7.761404,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_a8",
+      "action": "fade_in",
+      "target": "a8",
+      "start": 7.761404,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_plus",
+      "action": "fade_in",
+      "target": "plus",
+      "start": 8.02807,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_b2",
+      "action": "fade_in",
+      "target": "b2",
+      "start": 8.02807,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_b7",
+      "action": "fade_in",
+      "target": "b7",
+      "start": 8.02807,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_bar",
+      "action": "create",
+      "target": "bar",
+      "start": 8.294737,
+      "duration": 0.533333,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_onesT",
+      "action": "fade_in",
+      "target": "onesT",
+      "start": 8.561404,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_tensT",
+      "action": "fade_in",
+      "target": "tensT",
+      "start": 8.561404,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_s1",
+      "action": "create",
+      "target": "s1",
+      "start": 9.094737,
+      "duration": 0.8,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_hl1",
+      "action": "create",
+      "target": "hl1",
+      "start": 9.094737,
+      "duration": 0.2,
+      "ease": "smooth",
+      "tags": [
+        "highlight_a8",
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_hl1",
+      "action": "fade_out",
+      "target": "hl1",
+      "start": 9.561404,
+      "duration": 0.2,
+      "ease": "smooth",
+      "tags": [
+        "highlight_a8",
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_hl2",
+      "action": "create",
+      "target": "hl2",
+      "start": 9.094737,
+      "duration": 0.2,
+      "ease": "smooth",
+      "tags": [
+        "highlight_b7",
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_hl2",
+      "action": "fade_out",
+      "target": "hl2",
+      "start": 9.561404,
+      "duration": 0.2,
+      "ease": "smooth",
+      "tags": [
+        "highlight_b7",
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_B2_caption",
+      "action": "fade_out",
+      "target": "B2_caption",
+      "start": 11.494737,
+      "duration": 0.266667,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 11.761404,
+      "duration": 0.375956,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_s1b",
+      "action": "fade_in",
+      "target": "s1b",
+      "start": 11.761404,
+      "duration": 0.751913,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_r5",
+      "action": "fade_in",
+      "target": "r5",
+      "start": 12.701294,
+      "duration": 0.563934,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_cy",
+      "action": "fade_in",
+      "target": "cy",
+      "start": 13.829163,
+      "duration": 0.751913,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "scale_cy",
+      "action": "tween",
+      "tracker": "sc_cy",
+      "from": 1.0,
+      "to": 1.25,
+      "start": 14.769054,
+      "duration": 0.375956,
+      "ease": "smooth",
+      "tags": [
+        "pulse_cy",
+        "B3"
+      ]
+    },
+    {
+      "id": "scale_cy_2",
+      "action": "tween",
+      "tracker": "sc_cy",
+      "from": 1.25,
+      "to": 1.0,
+      "start": 15.14501,
+      "duration": 0.375956,
+      "ease": "smooth",
+      "tags": [
+        "pulse_cy",
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 17.494737,
+      "duration": 0.375956,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 17.870693,
+      "duration": 0.328889,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_s1",
+      "action": "fade_out",
+      "target": "s1",
+      "start": 17.870693,
+      "duration": 0.411111,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_s1b",
+      "action": "fade_out",
+      "target": "s1b",
+      "start": 17.870693,
+      "duration": 0.411111,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_s2",
+      "action": "create",
+      "target": "s2",
+      "start": 18.446249,
+      "duration": 0.986667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_r6",
+      "action": "fade_in",
+      "target": "r6",
+      "start": 19.679582,
+      "duration": 0.493333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_hl3",
+      "action": "create",
+      "target": "hl3",
+      "start": 18.85736,
+      "duration": 0.246667,
+      "ease": "smooth",
+      "tags": [
+        "highlight_cy",
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_hl3",
+      "action": "fade_out",
+      "target": "hl3",
+      "start": 19.432915,
+      "duration": 0.246667,
+      "ease": "smooth",
+      "tags": [
+        "highlight_cy",
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 22.804026,
+      "duration": 0.328889,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_B5_caption",
+      "action": "fade_in",
+      "target": "B5_caption",
+      "start": 23.132915,
+      "duration": 0.253333,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_a3",
+      "action": "fade_out",
+      "target": "a3",
+      "start": 23.132915,
+      "duration": 0.316667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_a8",
+      "action": "fade_out",
+      "target": "a8",
+      "start": 23.132915,
+      "duration": 0.316667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_plus",
+      "action": "fade_out",
+      "target": "plus",
+      "start": 23.132915,
+      "duration": 0.316667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_b2",
+      "action": "fade_out",
+      "target": "b2",
+      "start": 23.132915,
+      "duration": 0.316667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_b7",
+      "action": "fade_out",
+      "target": "b7",
+      "start": 23.132915,
+      "duration": 0.316667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_bar",
+      "action": "fade_out",
+      "target": "bar",
+      "start": 23.132915,
+      "duration": 0.316667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_r5",
+      "action": "fade_out",
+      "target": "r5",
+      "start": 23.132915,
+      "duration": 0.316667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_r6",
+      "action": "fade_out",
+      "target": "r6",
+      "start": 23.132915,
+      "duration": 0.316667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_cy",
+      "action": "fade_out",
+      "target": "cy",
+      "start": 23.132915,
+      "duration": 0.316667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_onesT",
+      "action": "fade_out",
+      "target": "onesT",
+      "start": 23.132915,
+      "duration": 0.316667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_tensT",
+      "action": "fade_out",
+      "target": "tensT",
+      "start": 23.132915,
+      "duration": 0.316667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_s2",
+      "action": "fade_out",
+      "target": "s2",
+      "start": 23.132915,
+      "duration": 0.316667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_nl",
+      "action": "fade_in",
+      "target": "nl",
+      "start": 23.576249,
+      "duration": 0.506667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_p38",
+      "action": "fade_in",
+      "target": "p38",
+      "start": 24.082915,
+      "duration": 0.38,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_p38l",
+      "action": "fade_in",
+      "target": "p38l",
+      "start": 24.082915,
+      "duration": 0.38,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_j0",
+      "action": "create",
+      "target": "j0",
+      "start": 24.526249,
+      "duration": 0.633333,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_jl0",
+      "action": "fade_in",
+      "target": "jl0",
+      "start": 24.906249,
+      "duration": 0.38,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_p58",
+      "action": "fade_in",
+      "target": "p58",
+      "start": 25.159582,
+      "duration": 0.38,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_p58l",
+      "action": "fade_in",
+      "target": "p58l",
+      "start": 25.159582,
+      "duration": 0.38,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_B5_caption",
+      "action": "fade_out",
+      "target": "B5_caption",
+      "start": 26.932915,
+      "duration": 0.253333,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_B6_caption",
+      "action": "fade_in",
+      "target": "B6_caption",
+      "start": 27.186249,
+      "duration": 0.285714,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_j1",
+      "action": "create",
+      "target": "j1",
+      "start": 27.329106,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_jl1",
+      "action": "fade_in",
+      "target": "jl1",
+      "start": 27.61482,
+      "duration": 0.428571,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_p60",
+      "action": "fade_in",
+      "target": "p60",
+      "start": 27.829106,
+      "duration": 0.428571,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_p60l",
+      "action": "fade_in",
+      "target": "p60l",
+      "start": 27.829106,
+      "duration": 0.428571,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_why",
+      "action": "fade_in",
+      "target": "why",
+      "start": 28.186249,
+      "duration": 0.571429,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_j2",
+      "action": "create",
+      "target": "j2",
+      "start": 29.186249,
+      "duration": 0.642857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_jl2",
+      "action": "fade_in",
+      "target": "jl2",
+      "start": 29.543392,
+      "duration": 0.428571,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_p65",
+      "action": "fade_in",
+      "target": "p65",
+      "start": 29.829106,
+      "duration": 0.428571,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_p65l",
+      "action": "fade_in",
+      "target": "p65l",
+      "start": 29.829106,
+      "duration": 0.428571,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "scale_p65l",
+      "action": "tween",
+      "tracker": "sc_p65l",
+      "from": 1.0,
+      "to": 1.25,
+      "start": 30.186249,
+      "duration": 0.285714,
+      "ease": "smooth",
+      "tags": [
+        "pulse_p65l",
+        "B6"
+      ]
+    },
+    {
+      "id": "scale_p65l_2",
+      "action": "tween",
+      "tracker": "sc_p65l",
+      "from": 1.25,
+      "to": 1.0,
+      "start": 30.471963,
+      "duration": 0.285714,
+      "ease": "smooth",
+      "tags": [
+        "pulse_p65l",
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_B6_caption",
+      "action": "fade_out",
+      "target": "B6_caption",
+      "start": 32.186249,
+      "duration": 0.285714,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_B7_caption",
+      "action": "fade_in",
+      "target": "B7_caption",
+      "start": 32.471963,
+      "duration": 0.355556,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_nl",
+      "action": "fade_out",
+      "target": "nl",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_j0",
+      "action": "fade_out",
+      "target": "j0",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_j1",
+      "action": "fade_out",
+      "target": "j1",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_j2",
+      "action": "fade_out",
+      "target": "j2",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_jl0",
+      "action": "fade_out",
+      "target": "jl0",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_jl1",
+      "action": "fade_out",
+      "target": "jl1",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_jl2",
+      "action": "fade_out",
+      "target": "jl2",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_p38",
+      "action": "fade_out",
+      "target": "p38",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_p58",
+      "action": "fade_out",
+      "target": "p58",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_p60",
+      "action": "fade_out",
+      "target": "p60",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_p65",
+      "action": "fade_out",
+      "target": "p65",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_p38l",
+      "action": "fade_out",
+      "target": "p38l",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_p58l",
+      "action": "fade_out",
+      "target": "p58l",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_p60l",
+      "action": "fade_out",
+      "target": "p60l",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_p65l",
+      "action": "fade_out",
+      "target": "p65l",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_why",
+      "action": "fade_out",
+      "target": "why",
+      "start": 32.471963,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "draw_rec",
+      "action": "create",
+      "target": "rec",
+      "start": 33.094185,
+      "duration": 1.244444,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadein_rec2",
+      "action": "fade_in",
+      "target": "rec2",
+      "start": 34.605296,
+      "duration": 0.711111,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_B7_caption",
+      "action": "fade_out",
+      "target": "B7_caption",
+      "start": 37.805296,
+      "duration": 0.355556,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    }
+  ]
+}
