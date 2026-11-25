@@ -111,6 +111,9 @@ pub enum Kind {
         on: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         at: Option<[String; 2]>,
+        /// Optional semantic role; `"caption"` text is exported as WebVTT cues.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        role: Option<String>,
     },
     /// Polygon (or open polyline) through points whose coordinates are expressions over trackers.
     Polygon {

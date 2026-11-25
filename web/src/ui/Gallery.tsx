@@ -1,6 +1,6 @@
 import { createSignal, For, type JSX } from "solid-js";
 import {
-  Button, ColorField, ExprField, Field, Icon, ICON_NAMES, IconButton, Menu, NumberField, RangeField, Section, SegmentedControl,
+  Button, ColorField, Dialog, ProgressBar, ExprField, Field, Icon, ICON_NAMES, IconButton, Menu, NumberField, RangeField, Section, SegmentedControl,
   Select, Slider, Switch, Tabs, TextField, Toaster, toast, Tooltip, getTheme, setTheme,
 } from "./index";
 
@@ -27,6 +27,7 @@ export default function Gallery() {
   const [tab, setTab] = createSignal("a");
   const [theme, setT] = createSignal(getTheme());
   const [loading, setLoading] = createSignal(false);
+  const [dlg, setDlg] = createSignal(false);
   const opts = [{ value: "a", label: "Alpha" }, { value: "b", label: "Beta" }, { value: "c", label: "Gamma" }];
   return (
     <div class="ui-text" style={{ background: "var(--bg-app)", "min-height": "100%", padding: "var(--space-6)", display: "flex", "flex-direction": "column", gap: "var(--space-6)" }} data-testid="gallery">
@@ -100,6 +101,16 @@ export default function Gallery() {
         <Button onClick={() => toast("Something failed", "error")}>Error toast</Button>
         <Button onClick={() => toast("Just so you know")}>Info toast</Button>
       </Row>
+      <Row title="ProgressBar: determinate and indeterminate">
+        <Cell><ProgressBar label="Demo progress" value={0.4} detail="144 / 360 frames, about 12s left" /></Cell>
+        <Cell><ProgressBar label="Waiting" /></Cell>
+      </Row>
+      <Row title="Dialog">
+        <Button onClick={() => setDlg(true)}>Open dialog</Button>
+      </Row>
+      <Dialog open={dlg()} title="Example dialog" onClose={() => setDlg(false)} footer={<><Button onClick={() => setDlg(false)}>Cancel</Button><Button variant="primary" onClick={() => setDlg(false)}>OK</Button></>}>
+        <p style={{ margin: 0 }}>Focus stays inside; Escape or the close button dismisses it.</p>
+      </Dialog>
       <Toaster />
     </div>
   );

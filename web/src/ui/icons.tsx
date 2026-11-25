@@ -25,6 +25,8 @@ const PATHS = {
   segment: () => <path d="M4 16L16 4M4 16m-1.5 0a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0M16 4m-1.5 0a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0" />,
   right_angle: () => <path d="M4 3v13h13M4 11h5v5" />,
   reset: () => <path d="M4 10a6 6 0 106-6H6M6 1L3.5 4 6 7" />,
+  close: () => <path d="M5 5l10 10M15 5L5 15" />,
+  download: () => <path d="M10 3v10M6 9l4 4 4-4M4 16h12" />,
   check: () => <path d="M4 10l4 4 8-8" />,
 } satisfies Record<string, () => JSX.Element>;
 

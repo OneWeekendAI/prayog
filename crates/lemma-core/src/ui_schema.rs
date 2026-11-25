@@ -135,6 +135,7 @@ pub fn object_fields(kind: &str) -> Option<Vec<Field>> {
             f("align", "Alignment", "enum").def(json!("center")).opt().options(&[("left", "Left"), ("center", "Centre"), ("right", "Right")]),
             f("on", "Place on axes", "object_ref").refs(&["axes"]).opt().hint("Optional: position the text in the maths coordinates of these axes instead of by pixels"),
             f("at", "At (x, y)", "expr2").def(json!(["0", "0"])).opt().hint("Used with axes above: numbers or tracker names"),
+            f("role", "Role", "enum").def(json!("caption")).opt().options(&[("caption", "Caption")]).hint("Caption text becomes subtitle cues (.vtt) when you export"),
         ]),
         "polygon" => obj_common(vec![
             on(),

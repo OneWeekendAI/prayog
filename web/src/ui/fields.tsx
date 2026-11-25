@@ -265,6 +265,7 @@ export function RangeField(props: RangeFieldProps) {
 export interface Option<T extends string = string> {
   value: T;
   label: string;
+  disabled?: boolean;
 }
 export interface SelectProps {
   label: string;
@@ -289,7 +290,7 @@ export function Select(props: SelectProps) {
         aria-describedby={describe(id, props)}
         onChange={(e) => props.onChange(e.currentTarget.value)}
       >
-        <For each={props.options}>{(o) => <option value={o.value} selected={o.value === props.value}>{o.label}</option>}</For>
+        <For each={props.options}>{(o) => <option value={o.value} selected={o.value === props.value} disabled={o.disabled}>{o.label}</option>}</For>
       </select>
     </Field>
   );

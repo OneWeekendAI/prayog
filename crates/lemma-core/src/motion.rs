@@ -393,7 +393,7 @@ pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
                 ]];
                 push_paths(&mut out, reveal(line, rv), &col("#e8eaed"), wid(2.0), op);
             }
-            Kind::Text { text, pos, size, align, on, at } => {
+            Kind::Text { text, pos, size, align, on, at, .. } => {
                 let p = match (on, at) {
                     (Some(on), Some(at)) => {
                         let Some(fr) = frame_of(scene, on) else { continue };

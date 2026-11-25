@@ -11,28 +11,19 @@ export interface Meta {
   viewport: { w: number; h: number };
 }
 
-/** Draw items letterboxed into the canvas (CSS size cw x ch, device pixel ratio dpr). */
-export function draw(
-  canvas: HTMLCanvasElement,
-  items: Item[],
-  meta: Meta,
-  cw: number,
-  ch: number,
-  dpr: number,
-) {
-  const w = Math.max(1, Math.round(cw * dpr));
-  const h = Math.max(1, Math.round(ch * dpr));
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
-  }
-  const ctx = canvas.getContext("2d")!;
+/** Either kind of 2D context: the on-screen player and the export worker share one drawing path. */
+export type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+/** Draw items letterboxed into a w x h pixel surface. The single drawing routine for player and export. */
+export function drawScene(ctx: Ctx2D, items: Item[], meta: Meta, w: number, h: number) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
   ctx.fillStyle = "#07080c";
   ctx.fillRect(0, 0, w, h);
 
   const { w: vw, h: vh } = meta.viewport;
   const s = Math.min(w / vw, h / vh);
+  ctx.save();
   ctx.setTransform(s, 0, 0, s, (w - vw * s) / 2, (h - vh * s) / 2);
   ctx.fillStyle = meta.background;
   ctx.fillRect(0, 0, vw, vh);
@@ -74,6 +65,25 @@ export function draw(
     }
   }
   ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+/** Draw items letterboxed into the canvas (CSS size cw x ch, device pixel ratio dpr). */
+export function draw(
+  canvas: HTMLCanvasElement,
+  items: Item[],
+  meta: Meta,
+  cw: number,
+  ch: number,
+  dpr: number,
+) {
+  const w = Math.max(1, Math.round(cw * dpr));
+  const h = Math.max(1, Math.round(ch * dpr));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  drawScene(canvas.getContext("2d")!, items, meta, w, h);
 }
 
 /** Canvas CSS pixel -> scene units (inverse of the letterbox transform in `draw`). */

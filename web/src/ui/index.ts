@@ -5,6 +5,7 @@ export * from "./icons";
 export * from "./Button";
 export * from "./fields";
 export * from "./layout";
+export * from "./Dialog";
 
 export type Theme = "dark" | "light";
 export function setTheme(t: Theme) {

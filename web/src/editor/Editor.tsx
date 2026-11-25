@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, lazy, onCleanup, onMount, Show, Suspense } from "solid-js";
 import { Button, IconButton, Select, Switch, Tabs, Toaster, toast, getTheme, setTheme } from "../ui";
 import { draw, hitTest, measureText, toScene, type Item, type Meta } from "../render";
 import { Engine, validate_expr, validate_json } from "../wasm";
@@ -9,6 +9,9 @@ import { Timeline } from "./Timeline";
 import { looksLikeScene, normalizeScene, type Scene, type Schema } from "./schema";
 import { createEditorStore } from "./store";
 import "./editor.css";
+
+// All export code (worker, muxer, codecs) loads on first use.
+const ExportDialog = lazy(() => import("../export/ExportDialog"));
 
 const STORAGE_KEY = "lemma.scene.v1";
 const THEME_KEY = "lemma.theme";
@@ -43,6 +46,7 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
   const [rev, setRev] = createSignal(0);
   const [playing, setPlaying] = createSignal(false);
   const [speed, setSpeed] = createSignal(1);
+  const [exportOpen, setExportOpen] = createSignal(false);
   const [advanced, setAdvanced] = createSignal(false);
   const [jsonText, setJsonText] = createSignal(store.json());
   const [jsonError, setJsonError] = createSignal("");
@@ -202,6 +206,7 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
         <IconButton icon="redo" label="Redo" disabled={!store.canRedo()} onClick={() => store.redo()} />
         <Select label="Scene" value="" options={[{ value: "", label: "Open sample..." }, ...props.scenes.map((s) => ({ value: s.name, label: s.name }))]} onChange={pickScene} />
         <Button size="sm" icon="reset" onClick={reset}>Reset to demo</Button>
+        <Button size="sm" variant="primary" icon="download" onClick={() => setExportOpen(true)}>Export</Button>
         <IconButton icon={themeName() === "dark" ? "sun" : "moon"} label="Toggle theme" onClick={toggleTheme} />
         <Switch label="Advanced" checked={advanced()} onChange={setAdvanced} />
       </header>
@@ -238,6 +243,11 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
       <footer class="bottom">
         <Timeline store={store} schema={props.schema} time={time} onSeek={seek} />
       </footer>
+      <Show when={exportOpen()}>
+        <Suspense>
+          <ExportDialog open={exportOpen()} onClose={() => setExportOpen(false)} scene={scene()} time={time()} hidden={[...store.state.hidden]} />
+        </Suspense>
+      </Show>
       <Toaster />
     </div>
   );

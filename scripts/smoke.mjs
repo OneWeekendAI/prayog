@@ -11,7 +11,11 @@ initSync({ module: readFileSync(join(wasmDir, "lemma_wasm_bg.wasm")) });
 
 const json = readFileSync(join(root, "web/src/scenes/derivative-of-sin.json"), "utf8");
 assert.equal(validate_json(json), "[]", "demo scene validates");
-const bad = JSON.parse(validate_json(json.replace('"on": "ax1", "expr"', '"on": "nope", "expr"')));
+const broken = JSON.parse(json);
+const graph = broken.objects.find((o) => o.type === "graph");
+assert.ok(graph, "demo has a graph");
+graph.on = "nope";
+const bad = JSON.parse(validate_json(JSON.stringify(broken)));
 assert.ok(bad.some((e) => e.includes("nope")), "validation catches unknown id");
 
 const eng = new Engine(json);
