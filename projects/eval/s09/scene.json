@@ -1,0 +1,819 @@
+{
+  "version": "0.1",
+  "title": "Vectors: addition and scalar multiples",
+  "duration": 34.7,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {},
+  "objects": [
+    {
+      "id": "ttl",
+      "type": "text",
+      "text": "Vectors: addition and scalar multiples",
+      "pos": [
+        640.0,
+        56.0
+      ],
+      "size": 36.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "ax",
+      "type": "axes",
+      "x_range": [
+        0.0,
+        8.0,
+        1.0
+      ],
+      "y_range": [
+        0.0,
+        5.0,
+        1.0
+      ],
+      "rect": [
+        320.0,
+        80.0,
+        640.0,
+        390.0
+      ],
+      "show": true
+    },
+    {
+      "id": "a",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "3",
+        "1"
+      ],
+      "arrow": "end",
+      "color": "#58c4dd",
+      "width": 6.0
+    },
+    {
+      "id": "ax_",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "3",
+        "0"
+      ],
+      "arrow": "end",
+      "color": "#c9ced6",
+      "width": 3.0
+    },
+    {
+      "id": "ay_",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "3",
+        "0"
+      ],
+      "to": [
+        "3",
+        "1"
+      ],
+      "arrow": "end",
+      "color": "#c9ced6",
+      "width": 3.0
+    },
+    {
+      "id": "aL",
+      "type": "math",
+      "align": "center",
+      "on": "ax",
+      "at": [
+        "1.4",
+        "0.75"
+      ],
+      "size": 40.0,
+      "tex": "\\vec{a}",
+      "display": true,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "axL",
+      "type": "math",
+      "align": "center",
+      "on": "ax",
+      "at": [
+        "1.5",
+        "-0.6"
+      ],
+      "size": 32.0,
+      "tex": "3",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ayL",
+      "type": "math",
+      "align": "center",
+      "on": "ax",
+      "at": [
+        "3.3",
+        "0.5"
+      ],
+      "size": 32.0,
+      "tex": "1",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "eqA",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        580.0
+      ],
+      "size": 46.0,
+      "tex": "\\color{#58c4dd}{\\vec{a}} = \\begin{pmatrix} 3 \\\\ 1 \\end{pmatrix} = \\text{3 right, 1 up}",
+      "display": true,
+      "transform": {
+        "translate": [
+          "0",
+          "9.919983"
+        ]
+      }
+    },
+    {
+      "id": "b0",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "2",
+        "3"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 4.0,
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "b",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "3",
+        "1"
+      ],
+      "to": [
+        "5",
+        "4"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 6.0
+    },
+    {
+      "id": "bL",
+      "type": "math",
+      "align": "center",
+      "on": "ax",
+      "at": [
+        "4.45",
+        "2.3"
+      ],
+      "size": 40.0,
+      "tex": "\\vec{b}",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "s",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "5",
+        "4"
+      ],
+      "arrow": "end",
+      "color": "#81c784",
+      "width": 7.0
+    },
+    {
+      "id": "sL",
+      "type": "math",
+      "align": "center",
+      "on": "ax",
+      "at": [
+        "2.1",
+        "2.9"
+      ],
+      "size": 40.0,
+      "tex": "\\vec{a}+\\vec{b}",
+      "display": true,
+      "color": "#81c784"
+    },
+    {
+      "id": "eqS",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        580.0
+      ],
+      "size": 46.0,
+      "tex": "\\color{#58c4dd}{\\begin{pmatrix} 3 \\\\ 1 \\end{pmatrix}} + \\color{#ffd166}{\\begin{pmatrix} 2 \\\\ 3 \\end{pmatrix}} = \\color{#81c784}{\\begin{pmatrix} 5 \\\\ 4 \\end{pmatrix}}",
+      "display": true
+    },
+    {
+      "id": "k",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "6",
+        "2"
+      ],
+      "arrow": "end",
+      "color": "#ff8a65",
+      "width": 7.0
+    },
+    {
+      "id": "kL",
+      "type": "math",
+      "align": "center",
+      "on": "ax",
+      "at": [
+        "5",
+        "2.5"
+      ],
+      "size": 40.0,
+      "tex": "2\\vec{a}",
+      "display": true,
+      "color": "#ff8a65"
+    },
+    {
+      "id": "eqK",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        580.0
+      ],
+      "size": 44.0,
+      "tex": "2\\color{#58c4dd}{\\begin{pmatrix} 3 \\\\ 1 \\end{pmatrix}} = \\color{#ff8a65}{\\begin{pmatrix} 6 \\\\ 2 \\end{pmatrix}}\\quad \\text{same direction, twice as long}",
+      "display": true
+    },
+    {
+      "id": "B1_caption",
+      "type": "text",
+      "text": "A vector has a direction and a length. Its components say how far across and how far up.",
+      "pos": [
+        640.0,
+        647.5
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B2_caption",
+      "type": "text",
+      "text": "To add b, slide it so its tail sits on the tip of a. Tip to tail.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "The sum runs from the first tail to the last tip. Add components: 3+2 = 5 and 1+3 = 4.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "A scalar multiple stretches a vector. 2a has twice the components and twice the length.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "eqEnd",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        580.0
+      ],
+      "size": 34.0,
+      "tex": "\\text{add tip to tail, component by component}\\qquad \\text{scale every component}",
+      "display": true
+    },
+    {
+      "id": "B5_caption",
+      "type": "text",
+      "text": "Recap: add vectors tip to tail, component by component. Multiplying by a number scales every component.",
+      "pos": [
+        640.0,
+        647.5
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_B1_caption",
+      "action": "fade_in",
+      "target": "B1_caption",
+      "start": 0.0,
+      "duration": 0.431111,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_ttl",
+      "action": "fade_in",
+      "target": "ttl",
+      "start": 0.0,
+      "duration": 0.538889,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_ax",
+      "action": "create",
+      "target": "ax",
+      "start": 0.215556,
+      "duration": 0.862222,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_a",
+      "action": "create",
+      "target": "a",
+      "start": 1.077778,
+      "duration": 0.862222,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_aL",
+      "action": "fade_in",
+      "target": "aL",
+      "start": 1.724444,
+      "duration": 0.538889,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_ax_",
+      "action": "create",
+      "target": "ax_",
+      "start": 2.155556,
+      "duration": 0.646667,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_axL",
+      "action": "fade_in",
+      "target": "axL",
+      "start": 2.694444,
+      "duration": 0.538889,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_ay_",
+      "action": "create",
+      "target": "ay_",
+      "start": 3.017778,
+      "duration": 0.646667,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_ayL",
+      "action": "fade_in",
+      "target": "ayL",
+      "start": 3.556667,
+      "duration": 0.538889,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_eqA",
+      "action": "create",
+      "target": "eqA",
+      "start": 3.772222,
+      "duration": 1.508889,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadeout_B1_caption",
+      "action": "fade_out",
+      "target": "B1_caption",
+      "start": 6.466667,
+      "duration": 0.431111,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_B2_caption",
+      "action": "fade_in",
+      "target": "B2_caption",
+      "start": 6.897778,
+      "duration": 0.394667,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_eqA",
+      "action": "fade_out",
+      "target": "eqA",
+      "start": 6.897778,
+      "duration": 0.493333,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_b0",
+      "action": "fade_in",
+      "target": "b0",
+      "start": 7.292444,
+      "duration": 0.493333,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_b",
+      "action": "create",
+      "target": "b",
+      "start": 8.081778,
+      "duration": 0.986667,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_bL",
+      "action": "fade_in",
+      "target": "bL",
+      "start": 8.871111,
+      "duration": 0.493333,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_b0",
+      "action": "fade_out",
+      "target": "b0",
+      "start": 8.871111,
+      "duration": 0.493333,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_B2_caption",
+      "action": "fade_out",
+      "target": "B2_caption",
+      "start": 11.831111,
+      "duration": 0.394667,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 12.225778,
+      "duration": 0.436782,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_s",
+      "action": "create",
+      "target": "s",
+      "start": 12.225778,
+      "duration": 1.091954,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_sL",
+      "action": "fade_in",
+      "target": "sL",
+      "start": 13.099341,
+      "duration": 0.545977,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_eqS",
+      "action": "create",
+      "target": "eqS",
+      "start": 13.317732,
+      "duration": 1.965517,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 18.559111,
+      "duration": 0.436782,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 18.995893,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_s",
+      "action": "fade_out",
+      "target": "s",
+      "start": 18.995893,
+      "duration": 0.533333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_sL",
+      "action": "fade_out",
+      "target": "sL",
+      "start": 18.995893,
+      "duration": 0.533333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_b",
+      "action": "fade_out",
+      "target": "b",
+      "start": 18.995893,
+      "duration": 0.533333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_bL",
+      "action": "fade_out",
+      "target": "bL",
+      "start": 18.995893,
+      "duration": 0.533333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_eqS",
+      "action": "fade_out",
+      "target": "eqS",
+      "start": 18.995893,
+      "duration": 0.533333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_axL",
+      "action": "fade_out",
+      "target": "axL",
+      "start": 18.995893,
+      "duration": 0.533333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_ayL",
+      "action": "fade_out",
+      "target": "ayL",
+      "start": 18.995893,
+      "duration": 0.533333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_ax_",
+      "action": "fade_out",
+      "target": "ax_",
+      "start": 18.995893,
+      "duration": 0.533333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_ay_",
+      "action": "fade_out",
+      "target": "ay_",
+      "start": 18.995893,
+      "duration": 0.533333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_k",
+      "action": "create",
+      "target": "k",
+      "start": 19.635893,
+      "duration": 1.066667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_kL",
+      "action": "fade_in",
+      "target": "kL",
+      "start": 20.489226,
+      "duration": 0.533333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_eqK",
+      "action": "create",
+      "target": "eqK",
+      "start": 20.702559,
+      "duration": 1.92,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 25.395893,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_B5_caption",
+      "action": "fade_in",
+      "target": "B5_caption",
+      "start": 25.822559,
+      "duration": 0.43285,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_eqK",
+      "action": "fade_out",
+      "target": "eqK",
+      "start": 25.822559,
+      "duration": 0.541063,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_eqEnd",
+      "action": "create",
+      "target": "eqEnd",
+      "start": 26.471835,
+      "duration": 1.731401,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_B5_caption",
+      "action": "fade_out",
+      "target": "B5_caption",
+      "start": 33.289226,
+      "duration": 0.43285,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    }
+  ]
+}
