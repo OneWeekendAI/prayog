@@ -1,0 +1,107 @@
+# 12 - Tool Catalog (MCP)
+
+The tool layer is how any assistant, and later the in-app AI and the drag-and-drop builder, builds a video. Tools go from the simplest (add a dot) to the most complex (build a whole lesson). They are designed to combine in any permutation.
+
+## Design rules
+1. **Tiers compose downwards.** A tier-N tool is implemented *only* by calling tier < N tools. A recipe is just a scripted chain of shapes, texts and animations. That way every behaviour exists once and higher tools stay thin.
+2. **One engine-agnostic crate.** `crates/lemma-tools` is pure Rust: `(SceneDoc, args) -> Outcome`. `lemma-mcp` exposes it over MCP. The same crate compiles to WASM later, for the in-app AI and drag-and-drop.
+3. **Session scene.** The server holds a current scene with an undo stack. Tools edit it and never take the whole scene as JSON. `scene_save` writes it to `web/src/scenes/`.
+4. **Every tool returns** `{ created: [ids], changed: [ids], summary: "<one line>", warnings: [] }`. Ids are short and readable (`tri1`, `sq_a`), so tools chain naturally.
+5. **Shared argument types**, the same everywhere:
+   - **Point**: `[x, y]`, where each value is a number or an expression using variables (`"3*cos(t)"`). Coordinates are in `space`: `"canvas"` (scene units, 720 short side) or an axes id.
+   - **Color**: a palette role (`primary`, `accent`, `warn`, `muted`, `a`, `b`, `c`…) or a hex value.
+   - **Time**: seconds, or `"after:<id>"`, `"with:<id>"`, `"end"`. Beats and sequences resolve these into seconds.
+   - **Anchor**: `center | top | bottom | left | right | start | end | mid | vertex:<i> | at_x:<x>`.
+   - **Common optional args**: `id`, `label`, `style{color,width,opacity,fill,fill_opacity,dash}`, `group`.
+6. **Toolsets keep context small.** Only `core` is on at start. `toolsets_enable(["shape","anim"])` turns more on, and the server sends `tools/list_changed`. A client that ignores list changes can start the server with `--all`.
+7. **Every tool is tested.** There is a unit test per tool, plus one "compose" test per tier that builds something real only from tools, then validates and lints it clean.
+
+## Engine additions the tools need (minimal, generic)
+Each one gets ui_schema descriptors, so the editor gains its UI automatically.
+
+| Addition | Unlocks |
+|---|---|
+| Per-object `transform {translate:[e,e], rotate:e, scale:e, origin:[e,e]}` and `opacity: e` (expressions over variables) | move, rotate, scale, pulse and fade on *any* object, driven by variable tweens |
+| `group {children}`, which shares transform and visibility | moving or animating composite shapes as one |
+| `parametric {on, x:e(s), y:e(s), s_range}` | circle, ellipse, arc, sector edge, polar curves, curved arrows |
+| `arrow: none/end/both` on segment, polyline and parametric | arrows, vectors, jumps |
+| `dash` style | asymptotes, construction lines |
+| Text templates `"a = {a:.2f}"` | live numbers |
+| `create` on text = typewriter reveal | write animation |
+| `recolor {target, from, to}` action | colour change |
+| `polyline {points, closed:false}` | braces, paths |
+
+## The catalog, from simplest to most complex
+
+### Tier 0 - Core (always on)
+| Tool | What it does |
+|---|---|
+| `scene_new` | New empty scene: title, aspect, background, duration (auto by default) |
+| `scene_open` / `scene_save` / `scene_list` | Load or save samples and user scenes |
+| `scene_summary` | Compact outline: objects, labels, beats, timeline (cheap to read) |
+| `scene_settings` | Title, aspect, background, duration |
+| `undo` / `redo` | Session history |
+| `toolsets_list` / `toolsets_enable` / `toolsets_disable` | Show or hide compartments |
+| `help` | Usage and an example for any tool or compartment |
+| `validate_scene`, `render_frame`, `render_contact_sheet`, `display_list`, `cas`, `scene_schema`, `save_scene`, `list_scenes` | Existing tools; they now default to the session scene |
+
+### Tier 1 - Atomic, one object or action each
+
+**object** (generic): `object_delete`, `object_duplicate`, `object_rename`, `object_set` (any field), `object_find` (by kind/label/region), `object_inspect`.
+
+**style**: `style_set` (on many ids), `style_copy`, `palette_set` (theme roles).
+
+**number** (variables): `var_add`, `var_set`, `var_list`.
+
+**shape**: `shape_point`, `shape_segment`, `shape_line` (infinite, clipped), `shape_ray`, `shape_polyline`, `shape_polygon`, `shape_rect`, `shape_square`, `shape_regular_polygon`, `shape_circle`, `shape_ellipse`, `shape_arc`, `shape_sector`, `shape_arrow` (single or double), `shape_vector` (from a point on axes), `shape_right_angle`, `shape_angle_mark` (arc + optional label), `shape_tick_marks` (equal-length marks).
+
+**text**: `text_add` (canvas or math coords), `text_title`, `text_caption` (caption role), `text_value` (live template), `text_label` (attached to an object's anchor, side and offset).
+
+**layout** (frames): `layout_axes` (visible or invisible frame), `layout_number_line`, `layout_grid` (plane with grid lines).
+
+**anim** (one action each): `anim_draw`, `anim_fade_in`, `anim_fade_out`, `anim_write`, `anim_tween_var`, `anim_move` (to or by), `anim_rotate`, `anim_scale`, `anim_recolor`, `anim_wait`.
+
+### Tier 2 - Composites (built from tier 1)
+**shape+**: `shape_triangle` (by vertices, SSS, or right triangle by legs, with optional side labels and right angle), `shape_brace` (polyline + label), `shape_dot_grid`.
+
+**text+**: `text_equation` (splits into addressable parts `eq1.p0..pn`, so parts can be coloured or animated), `text_table` (rows × cols), `text_list` (bullets).
+
+**layout+**: `layout_place` (anchor on canvas, or `above/below/left_of/right_of` another object with a gap), `layout_align`, `layout_distribute`, `layout_row` / `layout_column`, `layout_fit` (fit content to canvas).
+
+**group**: `group_create`, `group_ungroup`, `group_array` (n copies along a line or circle), `group_reflect`, `group_rotate_copy`.
+
+**anim+**: `anim_pulse` (indicate: scale up and back), `anim_highlight` (flash box or underline), `anim_morph` (polygon → polygon via a variable lerp, resampled to equal points), `anim_trace_path` (dot travels along a curve), `anim_count` (live number counts from a to b).
+
+**timeline** (composition): `timeline_list`, `timeline_retime`, `timeline_remove`, `timeline_sequence` (steps back to back, with a gap), `timeline_parallel`, `timeline_stagger` (same action over many targets with a lag), `timeline_insert_time` (shift everything after t), `timeline_beat` (caption + steps; duration ≥ reading time).
+
+**graph**: `graph_function`, `graph_parametric`, `graph_polar`, `graph_derivative`, `graph_point_on`, `graph_tangent`, `graph_secant`, `graph_trace`, `graph_vline` / `graph_hline`, `graph_area` (under a curve or between two; bounds may be variables), `graph_riemann` (n rectangles; left/right/mid), `graph_slope_triangle`, `graph_intersections` (numeric; marks points), `graph_asymptote` (dashed).
+
+**math**: `math_check_steps` (a chain of equal expressions, verified by the CAS), `math_roots`, `math_extrema`, `math_table_of_values`.
+
+### Tier 3 - Constructions (geometry, built from tiers 1-2)
+`geo_midpoint`, `geo_perpendicular`, `geo_parallel`, `geo_perp_bisector`, `geo_angle_bisector`, `geo_foot`, `geo_circumcircle`, `geo_incircle`, `geo_squares_on_sides`, `geo_reflect`, `geo_rotate`, `geo_translate`, `geo_dilate`, `geo_measure` (length, angle or area, returned as numbers with an optional live label).
+
+### Tier 4 - Recipes (topic building blocks; each returns a group and its beats)
+`recipe_derivative_slope`, `recipe_pythagoras`, `recipe_unit_circle` (sin/cos projections from an angle variable), `recipe_riemann_convergence` (n grows, area approaches the integral), `recipe_function_transform` (a·f(b(x−c))+d, animated one parameter at a time), `recipe_vector_addition` (tip-to-tail), `recipe_number_line_arithmetic` (jumps for a ± b), `recipe_fraction_compare` (bars or pies), `recipe_linear_equation` (CAS-checked steps with highlighted moves), `recipe_angle_sum_triangle`, `recipe_limit_approach` (x → a with a table of values), `recipe_area_of_circle` (slices rearranged into a near-rectangle).
+
+### Tier 5 - Lesson (whole video)
+`lesson_storyboard` (title + beats; each beat = caption + recipe call or tool steps; builds the full scene with timing), `lesson_autofix` (fixes lint issues: nudges overlapping labels, lengthens short beats, clamps off-canvas items), `lesson_retime` (to a reading or speaking speed).
+
+### Output
+`export_png`, `export_contact_sheet`, `export_vtt`, `export_video` (native MP4: lemma-raster frames → openh264 → MP4 muxer; no browser, no system ffmpeg).
+
+### Inspect (quality)
+`lint_scene` (off-canvas, overlaps, tiny text, unrevealed objects, beats too short to read, dangling references) sits in core, since everything else relies on it.
+
+## Build plan
+| Phase | Scope | Done when |
+|---|---|---|
+| P1 | Engine additions (table above), in core, raster, canvas and ui_schema | cargo + web checks; new kinds render the same in raster and canvas |
+| P2 | `lemma-tools` foundation: registry, schemas, session + undo, shared types, toolsets with list_changed, core + object + style + number + lint | mcp-smoke covers toolsets, undo, lint |
+| P3 | shape, text, layout, group (tiers 1-2) | compose test: Pythagoras figure built only from tools, lint clean |
+| P4 | anim, timeline, graph, math | compose test: derivative demo rebuilt only from tools |
+| P5 | geometry, recipes | each recipe renders lint clean; contact sheets saved |
+| P6 | lesson, output (native MP4) | a 3-beat lesson from one `lesson_storyboard` call, exported to MP4 |
+
+P1 and P2 run in parallel (different crates). P3 to P6 run in order.
+Progress is tracked in `docs/12-tool-tracker.md`.
