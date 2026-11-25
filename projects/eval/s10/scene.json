@@ -1,0 +1,855 @@
+{
+  "version": "0.1",
+  "title": "Binomial theorem and Pascal's triangle",
+  "duration": 42.7,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {},
+  "objects": [
+    {
+      "id": "ttl",
+      "type": "text",
+      "text": "Pascal's triangle and the binomial theorem",
+      "pos": [
+        640.0,
+        56.0
+      ],
+      "size": 36.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "r0",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        120.0
+      ],
+      "size": 46.0,
+      "tex": "1",
+      "display": true
+    },
+    {
+      "id": "r1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        188.0
+      ],
+      "size": 46.0,
+      "tex": "1\\;\\;\\;\\;1",
+      "display": true
+    },
+    {
+      "id": "r2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        256.0
+      ],
+      "size": 46.0,
+      "tex": "1\\;\\;\\;\\;2\\;\\;\\;\\;1",
+      "display": true
+    },
+    {
+      "id": "r3",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        324.0
+      ],
+      "size": 46.0,
+      "tex": "1\\;\\;\\;\\;3\\;\\;\\;\\;3\\;\\;\\;\\;1",
+      "display": true
+    },
+    {
+      "id": "r4",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        392.0
+      ],
+      "size": 46.0,
+      "tex": "1\\;\\;\\;\\;4\\;\\;\\;\\;6\\;\\;\\;\\;4\\;\\;\\;\\;1",
+      "display": true
+    },
+    {
+      "id": "r5",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        460.0
+      ],
+      "size": 46.0,
+      "tex": "1\\;\\;\\;\\;5\\;\\;\\;\\;10\\;\\;\\;\\;10\\;\\;\\;\\;5\\;\\;\\;\\;1",
+      "display": true
+    },
+    {
+      "id": "rule",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        535.0
+      ],
+      "size": 36.0,
+      "tex": "\\color{#ffd166}{6} = \\color{#58c4dd}{3} + \\color{#58c4dd}{3}\\qquad\\text{each number is the sum of the two above}",
+      "display": true
+    },
+    {
+      "id": "sums",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        600.0
+      ],
+      "size": 40.0,
+      "tex": "1,\\;2,\\;4,\\;8,\\;16,\\;32 = 2^n",
+      "display": true,
+      "color": "#81c784"
+    },
+    {
+      "id": "e2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        150.0
+      ],
+      "size": 44.0,
+      "tex": "(a+b)^{2} = a^{2}+\\color{#ffd166}{2}ab+b^{2}",
+      "display": true
+    },
+    {
+      "id": "e3",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        245.0
+      ],
+      "size": 44.0,
+      "tex": "(a+b)^{3} = a^{3}+\\color{#ffd166}{3}a^{2}b+\\color{#ffd166}{3}ab^{2}+b^{3}",
+      "display": true
+    },
+    {
+      "id": "e4",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        340.0
+      ],
+      "size": 44.0,
+      "tex": "(a+b)^{4} = a^{4}+\\color{#ffd166}{4}a^{3}b+\\color{#ffd166}{6}a^{2}b^{2}+\\color{#ffd166}{4}ab^{3}+b^{4}",
+      "display": true
+    },
+    {
+      "id": "rowL",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        470.0
+      ],
+      "size": 44.0,
+      "tex": "\\text{row } 4:\\quad \\color{#ffd166}{1\\;\\;\\;4\\;\\;\\;6\\;\\;\\;4\\;\\;\\;1}",
+      "display": true
+    },
+    {
+      "id": "note",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        570.0
+      ],
+      "size": 38.0,
+      "tex": "\\text{powers of } a \\text{ go down, powers of } b \\text{ go up}",
+      "display": true,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "e5",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        250.0
+      ],
+      "size": 42.0,
+      "tex": "(a+b)^{5} = a^{5}+\\color{#ffd166}{5}a^{4}b+\\color{#ffd166}{10}a^{3}b^{2}+\\color{#ffd166}{10}a^{2}b^{3}+\\color{#ffd166}{5}ab^{4}+b^{5}",
+      "display": true
+    },
+    {
+      "id": "row5",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        370.0
+      ],
+      "size": 44.0,
+      "tex": "\\text{row } 5:\\quad \\color{#ffd166}{1\\;\\;\\;5\\;\\;\\;10\\;\\;\\;10\\;\\;\\;5\\;\\;\\;1}",
+      "display": true
+    },
+    {
+      "id": "end",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        520.0
+      ],
+      "size": 44.0,
+      "tex": "\\text{row } n \\text{ gives the coefficients of } (a+b)^n",
+      "display": true,
+      "color": "#81c784"
+    },
+    {
+      "id": "B1_caption",
+      "type": "text",
+      "text": "Pascal's triangle starts with a 1 at the top. Every row starts and ends with 1.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B2_caption",
+      "type": "text",
+      "text": "Each number is the sum of the two above it: 3 + 3 = 6.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "Row n adds up to 2 to the n: 1, 2, 4, 8, 16, 32.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "Now expand brackets. (a+b) squared, cubed and to the fourth. Look at the coefficients.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B5_caption",
+      "type": "text",
+      "text": "They are exactly row 4 of the triangle: 1, 4, 6, 4, 1.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B6_caption",
+      "type": "text",
+      "text": "In each term the power of a goes down and the power of b goes up.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B7_caption",
+      "type": "text",
+      "text": "So (a+b) to the fifth uses row 5: 1, 5, 10, 10, 5, 1.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B8_caption",
+      "type": "text",
+      "text": "Recap: row n of Pascal's triangle gives the coefficients of (a+b) to the n.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_B1_caption",
+      "action": "fade_in",
+      "target": "B1_caption",
+      "start": 0.0,
+      "duration": 0.391111,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_ttl",
+      "action": "fade_in",
+      "target": "ttl",
+      "start": 0.0,
+      "duration": 0.488889,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_r0",
+      "action": "create",
+      "target": "r0",
+      "start": 0.586667,
+      "duration": 0.586667,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_r1",
+      "action": "create",
+      "target": "r1",
+      "start": 1.075556,
+      "duration": 0.586667,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_r2",
+      "action": "create",
+      "target": "r2",
+      "start": 1.564444,
+      "duration": 0.586667,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_r3",
+      "action": "create",
+      "target": "r3",
+      "start": 2.053333,
+      "duration": 0.586667,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_r4",
+      "action": "create",
+      "target": "r4",
+      "start": 2.542222,
+      "duration": 0.586667,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_r5",
+      "action": "create",
+      "target": "r5",
+      "start": 3.031111,
+      "duration": 0.586667,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadeout_B1_caption",
+      "action": "fade_out",
+      "target": "B1_caption",
+      "start": 5.866667,
+      "duration": 0.391111,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_B2_caption",
+      "action": "fade_in",
+      "target": "B2_caption",
+      "start": 6.257778,
+      "duration": 0.336,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_rule",
+      "action": "create",
+      "target": "rule",
+      "start": 6.257778,
+      "duration": 1.512,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_B2_caption",
+      "action": "fade_out",
+      "target": "B2_caption",
+      "start": 10.457778,
+      "duration": 0.336,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 10.793778,
+      "duration": 0.304,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_sums",
+      "action": "fade_in",
+      "target": "sums",
+      "start": 10.793778,
+      "duration": 0.608,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 14.593778,
+      "duration": 0.304,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 14.897778,
+      "duration": 0.316667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_r0",
+      "action": "fade_out",
+      "target": "r0",
+      "start": 14.897778,
+      "duration": 0.395833,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_r1",
+      "action": "fade_out",
+      "target": "r1",
+      "start": 14.897778,
+      "duration": 0.395833,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_r2",
+      "action": "fade_out",
+      "target": "r2",
+      "start": 14.897778,
+      "duration": 0.395833,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_r3",
+      "action": "fade_out",
+      "target": "r3",
+      "start": 14.897778,
+      "duration": 0.395833,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_r4",
+      "action": "fade_out",
+      "target": "r4",
+      "start": 14.897778,
+      "duration": 0.395833,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_r5",
+      "action": "fade_out",
+      "target": "r5",
+      "start": 14.897778,
+      "duration": 0.395833,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_rule",
+      "action": "fade_out",
+      "target": "rule",
+      "start": 14.897778,
+      "duration": 0.395833,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_sums",
+      "action": "fade_out",
+      "target": "sums",
+      "start": 14.897778,
+      "duration": 0.395833,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_e2",
+      "action": "create",
+      "target": "e2",
+      "start": 15.451944,
+      "duration": 1.1875,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_e3",
+      "action": "create",
+      "target": "e3",
+      "start": 16.797778,
+      "duration": 1.425,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_e4",
+      "action": "create",
+      "target": "e4",
+      "start": 18.381111,
+      "duration": 1.583333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 21.231111,
+      "duration": 0.316667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_B5_caption",
+      "action": "fade_in",
+      "target": "B5_caption",
+      "start": 21.547778,
+      "duration": 0.336,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_rowL",
+      "action": "create",
+      "target": "rowL",
+      "start": 21.547778,
+      "duration": 1.512,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_B5_caption",
+      "action": "fade_out",
+      "target": "B5_caption",
+      "start": 25.747778,
+      "duration": 0.336,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_B6_caption",
+      "action": "fade_in",
+      "target": "B6_caption",
+      "start": 26.083778,
+      "duration": 0.394667,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_note",
+      "action": "create",
+      "target": "note",
+      "start": 26.083778,
+      "duration": 1.48,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_B6_caption",
+      "action": "fade_out",
+      "target": "B6_caption",
+      "start": 31.017111,
+      "duration": 0.394667,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_B7_caption",
+      "action": "fade_in",
+      "target": "B7_caption",
+      "start": 31.411778,
+      "duration": 0.206667,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_e2",
+      "action": "fade_out",
+      "target": "e2",
+      "start": 31.411778,
+      "duration": 0.258333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_e3",
+      "action": "fade_out",
+      "target": "e3",
+      "start": 31.411778,
+      "duration": 0.258333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_e4",
+      "action": "fade_out",
+      "target": "e4",
+      "start": 31.411778,
+      "duration": 0.258333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_rowL",
+      "action": "fade_out",
+      "target": "rowL",
+      "start": 31.411778,
+      "duration": 0.258333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_note",
+      "action": "fade_out",
+      "target": "note",
+      "start": 31.411778,
+      "duration": 0.258333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "draw_e5",
+      "action": "create",
+      "target": "e5",
+      "start": 31.773444,
+      "duration": 1.136667,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "draw_row5",
+      "action": "create",
+      "target": "row5",
+      "start": 32.961778,
+      "duration": 0.93,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_B7_caption",
+      "action": "fade_out",
+      "target": "B7_caption",
+      "start": 35.545111,
+      "duration": 0.206667,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadein_B8_caption",
+      "action": "fade_in",
+      "target": "B8_caption",
+      "start": 35.751778,
+      "duration": 0.373333,
+      "ease": "smooth",
+      "tags": [
+        "B8"
+      ]
+    },
+    {
+      "id": "fadeout_e5",
+      "action": "fade_out",
+      "target": "e5",
+      "start": 35.751778,
+      "duration": 0.466667,
+      "ease": "smooth",
+      "tags": [
+        "B8"
+      ]
+    },
+    {
+      "id": "fadeout_row5",
+      "action": "fade_out",
+      "target": "row5",
+      "start": 35.751778,
+      "duration": 0.466667,
+      "ease": "smooth",
+      "tags": [
+        "B8"
+      ]
+    },
+    {
+      "id": "draw_end",
+      "action": "create",
+      "target": "end",
+      "start": 36.311778,
+      "duration": 1.68,
+      "ease": "smooth",
+      "tags": [
+        "B8"
+      ]
+    },
+    {
+      "id": "fadeout_B8_caption",
+      "action": "fade_out",
+      "target": "B8_caption",
+      "start": 41.351778,
+      "duration": 0.373333,
+      "ease": "smooth",
+      "tags": [
+        "B8"
+      ]
+    }
+  ]
+}
