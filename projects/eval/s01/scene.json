@@ -1,0 +1,912 @@
+{
+  "version": "0.1",
+  "title": "Quadratics: completing the square",
+  "duration": 37.5,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "wait_clock": 0,
+    "sc_r1": 1.0,
+    "sc_r5": 1.0
+  },
+  "objects": [
+    {
+      "id": "card_title",
+      "type": "text",
+      "text": "Quadratics: completing the square",
+      "pos": [
+        640.0,
+        345.6
+      ],
+      "size": 60.0,
+      "align": "center",
+      "max_width": 1152.0
+    },
+    {
+      "id": "l1_title",
+      "type": "text",
+      "text": "The question",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "Where does the parabola y = x² − 6x + 5 cross the x-axis?",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "q",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        330.0
+      ],
+      "size": 64.0,
+      "tex": "x^2 - 6x + 5 = 0 \\quad ?",
+      "display": true
+    },
+    {
+      "id": "cs",
+      "type": "group",
+      "children": [
+        "cs.l0",
+        "cs.l1"
+      ]
+    },
+    {
+      "id": "cs.l0",
+      "label": "Equation line 1",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        283.469405,
+        250.0
+      ],
+      "size": 50.0,
+      "tex": "x^2 - 6x + 5 = x^2 - 6x + \\id{nine}{9} \\id{minus}{{}- 9} + 5",
+      "display": true
+    },
+    {
+      "id": "cs.l1",
+      "label": "Equation line 2",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        539.027743,
+        350.0
+      ],
+      "size": 50.0,
+      "tex": "= \\id{sq}{(x-3)^2} {}- 4",
+      "display": true
+    },
+    {
+      "id": "ax",
+      "type": "axes",
+      "x_range": [
+        -1.0,
+        7.0,
+        1.0
+      ],
+      "y_range": [
+        -5.0,
+        6.0,
+        1.0
+      ],
+      "rect": [
+        50.0,
+        90.0,
+        640.0,
+        470.0
+      ],
+      "show": true
+    },
+    {
+      "id": "par",
+      "type": "graph",
+      "on": "ax",
+      "expr": "x^2-6*x+5",
+      "color": "#58c4dd",
+      "width": 5.0
+    },
+    {
+      "id": "vtx",
+      "type": "point",
+      "on": "ax",
+      "x": "3",
+      "y": "-4",
+      "radius": null,
+      "color": "#ffd166"
+    },
+    {
+      "id": "vl",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        490.0,
+        540.0
+      ],
+      "size": 32.0,
+      "tex": "(3,\\,-4)",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "r1",
+      "type": "point",
+      "on": "ax",
+      "x": "1",
+      "y": "0",
+      "radius": null,
+      "color": "#81c784",
+      "transform": {
+        "scale": "sc_r1"
+      }
+    },
+    {
+      "id": "r5",
+      "type": "point",
+      "on": "ax",
+      "x": "5",
+      "y": "0",
+      "radius": null,
+      "color": "#81c784",
+      "transform": {
+        "scale": "sc_r5"
+      }
+    },
+    {
+      "id": "vf",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        980.0,
+        170.0
+      ],
+      "size": 48.0,
+      "tex": "y = \\id{sq}{(x-3)^2} \\id{k}{{}- 4}",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "vfn",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        980.0,
+        235.0
+      ],
+      "size": 28.0,
+      "tex": "\\text{vertex form: vertex at } (3,-4)",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "rt",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        980.0,
+        335.0
+      ],
+      "size": 36.0,
+      "tex": "(x-3)^2 - 4 = 0 \\;\\Rightarrow\\; x = 3 \\pm 2",
+      "display": true
+    },
+    {
+      "id": "rt2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        980.0,
+        400.0
+      ],
+      "size": 40.0,
+      "tex": "x = 1 \\quad\\text{or}\\quad x = 5",
+      "display": true,
+      "color": "#81c784"
+    },
+    {
+      "id": "qf",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        980.0,
+        330.0
+      ],
+      "size": 48.0,
+      "tex": "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "qf2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        980.0,
+        460.0
+      ],
+      "size": 38.0,
+      "tex": "= \\frac{6 \\pm \\sqrt{16}}{2} = \\frac{6 \\pm 4}{2} = 1 \\text{ or } 5",
+      "display": true,
+      "color": "#81c784"
+    },
+    {
+      "id": "abc",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        980.0,
+        540.0
+      ],
+      "size": 30.0,
+      "tex": "a=1,\\; b=-6,\\; c=5",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "B2_caption",
+      "type": "text",
+      "text": "Completing the square: add 9 and take it away, so the first three terms make (x − 3)².",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "Vertex form y = (x − 3)² − 4 shows the lowest point of the parabola: (3, −4).",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "Set it to zero: (x − 3)² = 4, so x − 3 = ±2 and the roots are 1 and 5.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B5_caption",
+      "type": "text",
+      "text": "Doing this for any a x² + b x + c gives the quadratic formula.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B6_caption",
+      "type": "text",
+      "text": "Same answer both ways: the parabola crosses the x-axis at 1 and 5.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_card_title",
+      "action": "fade_in",
+      "target": "card_title",
+      "start": 0.0,
+      "duration": 0.8,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "wait",
+      "action": "tween",
+      "tracker": "wait_clock",
+      "from": 0,
+      "to": 0,
+      "start": 0.8,
+      "duration": 1.4,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadeout_card_title",
+      "action": "fade_out",
+      "target": "card_title",
+      "start": 2.2,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 2.4,
+      "duration": 0.463158,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_l1_title",
+      "action": "fade_in",
+      "target": "l1_title",
+      "start": 2.4,
+      "duration": 0.694737,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_q",
+      "action": "create",
+      "target": "q",
+      "start": 2.747368,
+      "duration": 1.621053,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 6.8,
+      "duration": 0.463158,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_l1_title",
+      "action": "fade_out",
+      "target": "l1_title",
+      "start": 6.8,
+      "duration": 0.694737,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadeout_q",
+      "action": "fade_out",
+      "target": "q",
+      "start": 6.8,
+      "duration": 0.694737,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_B2_caption",
+      "action": "fade_in",
+      "target": "B2_caption",
+      "start": 7.494737,
+      "duration": 0.422222,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_q_2",
+      "action": "fade_out",
+      "target": "q",
+      "start": 7.494737,
+      "duration": 0.527778,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_cs_l0",
+      "action": "create",
+      "target": "cs.l0",
+      "start": 8.022515,
+      "duration": 1.9,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "recolor_cs_l0",
+      "action": "recolor",
+      "target": "cs.l0",
+      "from": "#e8eaed",
+      "to": "#ff8a65",
+      "parts": [
+        "nine",
+        "minus"
+      ],
+      "start": 10.02807,
+      "duration": 0.263889,
+      "ease": "smooth",
+      "tags": [
+        "highlight_cs_l0",
+        "B2"
+      ]
+    },
+    {
+      "id": "recolor_cs_l0_2",
+      "action": "recolor",
+      "target": "cs.l0",
+      "from": "#ff8a65",
+      "to": "#e8eaed",
+      "parts": [
+        "nine",
+        "minus"
+      ],
+      "start": 10.714181,
+      "duration": 0.369444,
+      "ease": "smooth",
+      "tags": [
+        "highlight_cs_l0",
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_cs_l1",
+      "action": "create",
+      "target": "cs.l1",
+      "start": 11.083626,
+      "duration": 1.266667,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "recolor_cs_l1",
+      "action": "recolor",
+      "target": "cs.l1",
+      "from": "#e8eaed",
+      "to": "#ffd166",
+      "parts": [
+        "sq"
+      ],
+      "start": 12.350292,
+      "duration": 0.263889,
+      "ease": "smooth",
+      "tags": [
+        "highlight_cs_l1",
+        "B2"
+      ]
+    },
+    {
+      "id": "recolor_cs_l1_2",
+      "action": "recolor",
+      "target": "cs.l1",
+      "from": "#ffd166",
+      "to": "#e8eaed",
+      "parts": [
+        "sq"
+      ],
+      "start": 13.036404,
+      "duration": 0.369444,
+      "ease": "smooth",
+      "tags": [
+        "highlight_cs_l1",
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_B2_caption",
+      "action": "fade_out",
+      "target": "B2_caption",
+      "start": 13.82807,
+      "duration": 0.422222,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 14.250292,
+      "duration": 0.375956,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_cs_l0",
+      "action": "fade_out",
+      "target": "cs.l0",
+      "start": 14.250292,
+      "duration": 0.469945,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_cs_l1",
+      "action": "fade_out",
+      "target": "cs.l1",
+      "start": 14.250292,
+      "duration": 0.469945,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_ax",
+      "action": "create",
+      "target": "ax",
+      "start": 14.626249,
+      "duration": 0.845902,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_par",
+      "action": "create",
+      "target": "par",
+      "start": 15.378161,
+      "duration": 1.315847,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_vf",
+      "action": "create",
+      "target": "vf",
+      "start": 15.378161,
+      "duration": 1.127869,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_vtx",
+      "action": "fade_in",
+      "target": "vtx",
+      "start": 16.694008,
+      "duration": 0.563934,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_vl",
+      "action": "fade_in",
+      "target": "vl",
+      "start": 16.881986,
+      "duration": 0.563934,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_vfn",
+      "action": "fade_in",
+      "target": "vfn",
+      "start": 17.069965,
+      "duration": 0.563934,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 19.983626,
+      "duration": 0.375956,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 20.359582,
+      "duration": 0.351111,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_vfn",
+      "action": "fade_out",
+      "target": "vfn",
+      "start": 20.359582,
+      "duration": 0.438889,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_rt",
+      "action": "create",
+      "target": "rt",
+      "start": 20.710693,
+      "duration": 1.316667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_r1",
+      "action": "fade_in",
+      "target": "r1",
+      "start": 22.115138,
+      "duration": 0.526667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_r5",
+      "action": "fade_in",
+      "target": "r5",
+      "start": 22.378471,
+      "duration": 0.526667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_rt2",
+      "action": "create",
+      "target": "rt2",
+      "start": 22.466249,
+      "duration": 0.877778,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 25.626249,
+      "duration": 0.351111,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_B5_caption",
+      "action": "fade_in",
+      "target": "B5_caption",
+      "start": 25.97736,
+      "duration": 0.315556,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_rt",
+      "action": "fade_out",
+      "target": "rt",
+      "start": 25.97736,
+      "duration": 0.394444,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_rt2",
+      "action": "fade_out",
+      "target": "rt2",
+      "start": 25.97736,
+      "duration": 0.394444,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_vf",
+      "action": "fade_out",
+      "target": "vf",
+      "start": 25.97736,
+      "duration": 0.394444,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_qf",
+      "action": "create",
+      "target": "qf",
+      "start": 26.450693,
+      "duration": 1.42,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_abc",
+      "action": "fade_in",
+      "target": "abc",
+      "start": 27.870693,
+      "duration": 0.473333,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_qf2",
+      "action": "create",
+      "target": "qf2",
+      "start": 28.028471,
+      "duration": 1.42,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_B5_caption",
+      "action": "fade_out",
+      "target": "B5_caption",
+      "start": 30.710693,
+      "duration": 0.315556,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_B6_caption",
+      "action": "fade_in",
+      "target": "B6_caption",
+      "start": 31.026249,
+      "duration": 0.454545,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "scale_r1",
+      "action": "tween",
+      "tracker": "sc_r1",
+      "from": 1.0,
+      "to": 1.25,
+      "start": 31.253521,
+      "duration": 0.340909,
+      "ease": "smooth",
+      "tags": [
+        "pulse_r1",
+        "B6"
+      ]
+    },
+    {
+      "id": "scale_r1_2",
+      "action": "tween",
+      "tracker": "sc_r1",
+      "from": 1.25,
+      "to": 1.0,
+      "start": 31.59443,
+      "duration": 0.340909,
+      "ease": "smooth",
+      "tags": [
+        "pulse_r1",
+        "B6"
+      ]
+    },
+    {
+      "id": "scale_r5",
+      "action": "tween",
+      "tracker": "sc_r5",
+      "from": 1.0,
+      "to": 1.25,
+      "start": 31.708067,
+      "duration": 0.340909,
+      "ease": "smooth",
+      "tags": [
+        "pulse_r5",
+        "B6"
+      ]
+    },
+    {
+      "id": "scale_r5_2",
+      "action": "tween",
+      "tracker": "sc_r5",
+      "from": 1.25,
+      "to": 1.0,
+      "start": 32.048976,
+      "duration": 0.340909,
+      "ease": "smooth",
+      "tags": [
+        "pulse_r5",
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_B6_caption",
+      "action": "fade_out",
+      "target": "B6_caption",
+      "start": 36.026249,
+      "duration": 0.454545,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    }
+  ]
+}
