@@ -1,0 +1,782 @@
+{
+  "version": "0.1",
+  "title": "Derivative as the slope of the tangent",
+  "duration": 33.4,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "A": 1.0,
+    "H": 1.5,
+    "sc_dL": 1.0
+  },
+  "objects": [
+    {
+      "id": "ttl",
+      "type": "text",
+      "text": "Derivative as the slope of the tangent",
+      "pos": [
+        640.0,
+        64.0
+      ],
+      "size": 44.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "axL",
+      "type": "axes",
+      "x_range": [
+        -1.0,
+        3.0,
+        1.0
+      ],
+      "y_range": [
+        -1.0,
+        5.0,
+        1.0
+      ],
+      "rect": [
+        60.0,
+        130.0,
+        560.0,
+        410.0
+      ],
+      "show": true
+    },
+    {
+      "id": "fG",
+      "type": "graph",
+      "on": "axL",
+      "expr": "x^2/2",
+      "color": "#58c4dd",
+      "width": 5.0
+    },
+    {
+      "id": "fL",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        200.0,
+        190.0
+      ],
+      "size": 34.0,
+      "tex": "\\color{#58c4dd}{f(x)=\\tfrac{x^2}{2}}",
+      "display": true,
+      "transform": {
+        "translate": [
+          "66",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "P",
+      "type": "point",
+      "on": "axL",
+      "graph": "fG",
+      "x": "A",
+      "radius": 8.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "Q",
+      "type": "point",
+      "on": "axL",
+      "graph": "fG",
+      "x": "A+H",
+      "radius": 8.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "sec",
+      "type": "segment",
+      "on": "axL",
+      "from": [
+        "(A)+(-0.35)*((A+H)-(A))",
+        "((A)^2/2)+(-0.35)*(((A+H)^2/2)-((A)^2/2))"
+      ],
+      "to": [
+        "(A)+(1.35)*((A+H)-(A))",
+        "((A)^2/2)+(1.35)*(((A+H)^2/2)-((A)^2/2))"
+      ],
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "slope",
+      "type": "text",
+      "text": "slope = {A+H/2:.2f}",
+      "pos": [
+        930.0,
+        470.0
+      ],
+      "size": 40.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "hv",
+      "type": "text",
+      "text": "h = {H:.2f}",
+      "pos": [
+        930.0,
+        410.0
+      ],
+      "size": 34.0,
+      "align": "center",
+      "color": "#c9ced6"
+    },
+    {
+      "id": "rise",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        250.0
+      ],
+      "size": 40.0,
+      "tex": "\\text{slope of } PQ = \\frac{f(a+h)-f(a)}{h}",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "lim",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        250.0
+      ],
+      "size": 42.0,
+      "tex": "\\color{#83e377}{f'(a)} = \\lim_{h\\to 0}\\frac{f(a+h)-f(a)}{h}",
+      "display": true
+    },
+    {
+      "id": "res",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        340.0
+      ],
+      "size": 38.0,
+      "tex": "f'(a)=a \\;\\Rightarrow\\; f'(1)=1",
+      "display": true,
+      "color": "#83e377"
+    },
+    {
+      "id": "axR",
+      "type": "axes",
+      "x_range": [
+        -1.0,
+        3.0,
+        1.0
+      ],
+      "y_range": [
+        -1.0,
+        5.0,
+        1.0
+      ],
+      "rect": [
+        700.0,
+        130.0,
+        540.0,
+        410.0
+      ],
+      "show": true
+    },
+    {
+      "id": "dG",
+      "type": "derivative_graph",
+      "on": "axR",
+      "of": "fG",
+      "color": "#83e377",
+      "width": 5.0
+    },
+    {
+      "id": "dL",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        830.0,
+        190.0
+      ],
+      "size": 34.0,
+      "tex": "\\color{#83e377}{f'(x)=x}",
+      "display": true,
+      "transform": {
+        "scale": "sc_dL",
+        "translate": [
+          "87",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "Pd",
+      "type": "point",
+      "on": "axR",
+      "graph": "dG",
+      "x": "A",
+      "radius": 8.0,
+      "color": "#83e377"
+    },
+    {
+      "id": "tan",
+      "type": "tangent",
+      "on": "axL",
+      "graph": "fG",
+      "x": "A",
+      "length": 170.0,
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "B1_caption",
+      "type": "text",
+      "text": "Pick a point P on the curve and a second point Q, a distance h away. The line PQ is a secant.",
+      "pos": [
+        640.0,
+        647.5
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B2_caption",
+      "type": "text",
+      "text": "Its slope is rise over run.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "Slide Q toward P: h shrinks and the secant settles into the tangent.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "That limit is the derivative: the slope of the tangent at P.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B5_caption",
+      "type": "text",
+      "text": "Move P along the curve. Plotting the tangent slope at each point draws the graph of f'.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B6_caption",
+      "type": "text",
+      "text": "At every x, f'(x) is the slope of the tangent: here f'(x) = x.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_B1_caption",
+      "action": "fade_in",
+      "target": "B1_caption",
+      "start": 0.0,
+      "duration": 0.43871,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_ttl",
+      "action": "fade_in",
+      "target": "ttl",
+      "start": 0.0,
+      "duration": 0.658065,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_axL",
+      "action": "create",
+      "target": "axL",
+      "start": 0.0,
+      "duration": 0.877419,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_fG",
+      "action": "create",
+      "target": "fG",
+      "start": 0.658065,
+      "duration": 1.316129,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_fL",
+      "action": "fade_in",
+      "target": "fL",
+      "start": 1.096774,
+      "duration": 0.658065,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_P",
+      "action": "fade_in",
+      "target": "P",
+      "start": 1.974194,
+      "duration": 0.658065,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_Q",
+      "action": "fade_in",
+      "target": "Q",
+      "start": 2.522581,
+      "duration": 0.658065,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_sec",
+      "action": "create",
+      "target": "sec",
+      "start": 2.632258,
+      "duration": 0.877419,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadeout_B1_caption",
+      "action": "fade_out",
+      "target": "B1_caption",
+      "start": 6.8,
+      "duration": 0.43871,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_B2_caption",
+      "action": "fade_in",
+      "target": "B2_caption",
+      "start": 7.23871,
+      "duration": 0.309677,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_rise",
+      "action": "fade_in",
+      "target": "rise",
+      "start": 7.23871,
+      "duration": 0.696774,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_hv",
+      "action": "fade_in",
+      "target": "hv",
+      "start": 7.858065,
+      "duration": 0.464516,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_slope",
+      "action": "fade_in",
+      "target": "slope",
+      "start": 7.858065,
+      "duration": 0.464516,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_B2_caption",
+      "action": "fade_out",
+      "target": "B2_caption",
+      "start": 9.63871,
+      "duration": 0.309677,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 9.948387,
+      "duration": 0.410667,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "tween_H",
+      "action": "tween",
+      "tracker": "H",
+      "from": 1.5,
+      "to": 0.01,
+      "start": 10.15372,
+      "duration": 4.106667,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 15.08172,
+      "duration": 0.410667,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 15.492387,
+      "duration": 0.408889,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_rise",
+      "action": "fade_out",
+      "target": "rise",
+      "start": 15.492387,
+      "duration": 0.511111,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_hv",
+      "action": "fade_out",
+      "target": "hv",
+      "start": 15.492387,
+      "duration": 0.511111,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_lim",
+      "action": "fade_in",
+      "target": "lim",
+      "start": 16.10572,
+      "duration": 1.022222,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_res",
+      "action": "fade_in",
+      "target": "res",
+      "start": 17.332387,
+      "duration": 0.817778,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 20.092387,
+      "duration": 0.408889,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_B5_caption",
+      "action": "fade_in",
+      "target": "B5_caption",
+      "start": 20.501276,
+      "duration": 0.301176,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_lim",
+      "action": "fade_out",
+      "target": "lim",
+      "start": 20.501276,
+      "duration": 0.376471,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_res",
+      "action": "fade_out",
+      "target": "res",
+      "start": 20.501276,
+      "duration": 0.376471,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_sec",
+      "action": "fade_out",
+      "target": "sec",
+      "start": 20.501276,
+      "duration": 0.376471,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_Q",
+      "action": "fade_out",
+      "target": "Q",
+      "start": 20.501276,
+      "duration": 0.376471,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_tan",
+      "action": "fade_in",
+      "target": "tan",
+      "start": 20.727158,
+      "duration": 0.451765,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_slope",
+      "action": "fade_out",
+      "target": "slope",
+      "start": 20.501276,
+      "duration": 0.376471,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_axR",
+      "action": "create",
+      "target": "axR",
+      "start": 20.727158,
+      "duration": 0.602353,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_dG",
+      "action": "create",
+      "target": "dG",
+      "start": 21.178923,
+      "duration": 0.978824,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_dL",
+      "action": "fade_in",
+      "target": "dL",
+      "start": 21.178923,
+      "duration": 0.451765,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_Pd",
+      "action": "fade_in",
+      "target": "Pd",
+      "start": 22.007158,
+      "duration": 0.451765,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "tween_A",
+      "action": "tween",
+      "tracker": "A",
+      "from": 1.0,
+      "to": -0.6,
+      "start": 22.157747,
+      "duration": 1.054118,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "tween_A_2",
+      "action": "tween",
+      "tracker": "A",
+      "from": -0.6,
+      "to": 2.6,
+      "start": 23.362452,
+      "duration": 3.011765,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_B5_caption",
+      "action": "fade_out",
+      "target": "B5_caption",
+      "start": 26.901276,
+      "duration": 0.301176,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_B6_caption",
+      "action": "fade_in",
+      "target": "B6_caption",
+      "start": 27.202452,
+      "duration": 0.450794,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "scale_dL",
+      "action": "tween",
+      "tracker": "sc_dL",
+      "from": 1.0,
+      "to": 1.25,
+      "start": 27.765945,
+      "duration": 0.338095,
+      "ease": "smooth",
+      "tags": [
+        "pulse_dL",
+        "B6"
+      ]
+    },
+    {
+      "id": "scale_dL_2",
+      "action": "tween",
+      "tracker": "sc_dL",
+      "from": 1.25,
+      "to": 1.0,
+      "start": 28.10404,
+      "duration": 0.338095,
+      "ease": "smooth",
+      "tags": [
+        "pulse_dL",
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_B6_caption",
+      "action": "fade_out",
+      "target": "B6_caption",
+      "start": 31.935786,
+      "duration": 0.450794,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    }
+  ]
+}

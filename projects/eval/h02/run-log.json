@@ -1,0 +1,768 @@
+{
+ "runLog": [
+  {
+   "name": "help",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), object (6), style (3), number (3), shape (21), text (9), layout (9), group (5), anim (16), timeline (8), graph (16), math (4), geometry (14), recipes (12), lesson (3), output (6). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (9)\",\"group (5)\",\"anim (16)\",\"timeline (8)\",\"graph (16)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"output (6)\"]}}"
+  },
+  {
+   "name": "toolsets_list",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, core, geometry, graph, group, layout, lesson, math, number, object, output, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"style_set\",\"style_copy\",\"palette_set\"]},{\"n"
+  },
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "derivative",
+    "expr": "x^2/2"
+   },
+   "r": "2*x*2/4"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "2*x*2/4",
+    "other": "x"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "simplify",
+    "expr": "(((a+h)^2/2) - (a^2/2))/h"
+   },
+   "r": "((a + h)^2/2 - a^2/2)/h"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "(((a+h)^2/2) - (a^2/2))/h",
+    "other": "a + h/2"
+   },
+   "r": "equivalent at 20 random points (max relative error 5.6e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "a + h/2",
+    "vars": {
+     "a": 1,
+     "h": 1.5
+    }
+   },
+   "r": "1.75"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "a + h/2",
+    "vars": {
+     "a": 1,
+     "h": 0.5
+    }
+   },
+   "r": "1.25"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "a + h/2",
+    "vars": {
+     "a": 1,
+     "h": 0.01
+    }
+   },
+   "r": "1.005"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(((a+h)^2/2) - (a^2/2))/h",
+    "vars": {
+     "a": 1,
+     "h": 0.01
+    }
+   },
+   "r": "1.0050000000000003"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "x",
+    "vars": {
+     "x": 1
+    }
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "x",
+    "vars": {
+     "x": 2.5
+    }
+   },
+   "r": "2.5"
+  },
+  "derivative 2*x*2/4; secant slope simplifies to ((a + h)^2/2 - a^2/2)/h; readouts 1.75, 1.25, 1.005; limit h->0: ERR cas failed: unknown op `limit` (derivative | simplify | evaluate | equivalent)\nargs: {\"op\":\"limit\",\"expr\":\"(((a+h)^2/2) ",
+  {
+   "name": "scene_new",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Untitled\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_settings",
+   "args": {
+    "title": "Derivative as the slope of the tangent"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"updated title\",\"warnings\":[]}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "A",
+    "value": 1
+   },
+   "r": "{\"created\":[\"A\"],\"changed\":[],\"summary\":\"added variable A = 1\",\"warnings\":[]}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "H",
+    "value": 1.5
+   },
+   "r": "{\"created\":[\"H\"],\"changed\":[],\"summary\":\"added variable H = 1.5\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_title",
+   "args": {
+    "text": "Derivative as the slope of the tangent",
+    "id": "ttl",
+    "size": 44
+   },
+   "r": "{\"created\":[\"ttl\"],\"changed\":[],\"summary\":\"title `ttl`: \\\"Derivative as the slope of the\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "axL",
+    "x_range": [
+     -1,
+     3,
+     1
+    ],
+    "y_range": [
+     -1,
+     5,
+     1
+    ],
+    "rect": [
+     60,
+     130,
+     560,
+     410
+    ]
+   },
+   "r": "{\"created\":[\"axL\"],\"changed\":[],\"summary\":\"visible axes `axL`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "fG",
+    "on": "axL",
+    "expr": "x^2/2",
+    "style": {
+     "color": "#58c4dd",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"fG\"],\"changed\":[],\"summary\":\"graph y = x^2/2 `fG`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "fL",
+    "tex": "\\color{#58c4dd}{f(x)=\\tfrac{x^2}{2}}",
+    "at": [
+     200,
+     190
+    ],
+    "size": 34
+   },
+   "r": "{\"created\":[\"fL\"],\"changed\":[],\"summary\":\"math `fL`: \\\\color{#58c4dd}{f(x)=\\\\tfrac{x^2}{2}}\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_point_on",
+   "args": {
+    "id": "P",
+    "graph": "fG",
+    "x": "A",
+    "radius": 8,
+    "style": {
+     "color": "#ffffff"
+    }
+   },
+   "r": "{\"created\":[\"P\"],\"changed\":[],\"summary\":\"point on `fG` `P`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_point_on",
+   "args": {
+    "id": "Q",
+    "graph": "fG",
+    "x": "A+H",
+    "radius": 8,
+    "style": {
+     "color": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"Q\"],\"changed\":[],\"summary\":\"point on `fG` `Q`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_secant",
+   "args": {
+    "id": "sec",
+    "graph": "fG",
+    "x1": "A",
+    "x2": "A+H",
+    "extend": 0.35,
+    "style": {
+     "color": "#ffd166",
+     "width": 4
+    }
+   },
+   "r": "{\"created\":[\"sec\"],\"changed\":[],\"summary\":\"secant of `fG` between x = A and A+H\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "slope",
+    "template": "slope = {A+H/2:.2f}",
+    "at": [
+     930,
+     470
+    ],
+    "size": 40,
+    "style": {
+     "color": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"slope\"],\"changed\":[],\"summary\":\"live text `slope`: \\\"slope = {A+H/2:.2f}\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "hv",
+    "template": "h = {H:.2f}",
+    "at": [
+     930,
+     410
+    ],
+    "size": 34,
+    "style": {
+     "color": "#c9ced6"
+    }
+   },
+   "r": "{\"created\":[\"hv\"],\"changed\":[],\"summary\":\"live text `hv`: \\\"h = {H:.2f}\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "rise",
+    "tex": "\\text{slope of } PQ = \\frac{f(a+h)-f(a)}{h}",
+    "at": [
+     930,
+     250
+    ],
+    "size": 40,
+    "color": "#ffd166"
+   },
+   "r": "{\"created\":[\"rise\"],\"changed\":[],\"summary\":\"math `rise`: \\\\text{slope of } PQ = \\\\frac{f(a+h)-f(a)}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lim",
+    "tex": "\\color{#83e377}{f'(a)} = \\lim_{h\\to 0}\\frac{f(a+h)-f(a)}{h}",
+    "at": [
+     930,
+     250
+    ],
+    "size": 42
+   },
+   "r": "{\"created\":[\"lim\"],\"changed\":[],\"summary\":\"math `lim`: \\\\color{#83e377}{f'(a)} = \\\\lim_{h\\\\to 0}\\\\f\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "res",
+    "tex": "f'(a)=a \\;\\Rightarrow\\; f'(1)=1",
+    "at": [
+     930,
+     340
+    ],
+    "size": 38,
+    "color": "#83e377"
+   },
+   "r": "{\"created\":[\"res\"],\"changed\":[],\"summary\":\"math `res`: f'(a)=a \\\\;\\\\Rightarrow\\\\; f'(1)=1\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "axR",
+    "x_range": [
+     -1,
+     3,
+     1
+    ],
+    "y_range": [
+     -1,
+     5,
+     1
+    ],
+    "rect": [
+     700,
+     130,
+     540,
+     410
+    ]
+   },
+   "r": "{\"created\":[\"axR\"],\"changed\":[],\"summary\":\"visible axes `axR`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_derivative",
+   "args": {
+    "id": "dG",
+    "of": "fG",
+    "on": "axR",
+    "style": {
+     "color": "#83e377",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"dG\"],\"changed\":[],\"summary\":\"derivative of `fG` `dG`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "dL",
+    "tex": "\\color{#83e377}{f'(x)=x}",
+    "at": [
+     830,
+     190
+    ],
+    "size": 34
+   },
+   "r": "{\"created\":[\"dL\"],\"changed\":[],\"summary\":\"math `dL`: \\\\color{#83e377}{f'(x)=x}\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_point_on",
+   "args": {
+    "id": "Pd",
+    "graph": "dG",
+    "x": "A",
+    "radius": 8,
+    "style": {
+     "color": "#83e377"
+    }
+   },
+   "r": "{\"created\":[\"Pd\"],\"changed\":[],\"summary\":\"point on `dG` `Pd`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_tangent",
+   "args": {
+    "id": "tan",
+    "graph": "fG",
+    "x": "A",
+    "length": 170,
+    "style": {
+     "color": "#ffd166",
+     "width": 4
+    }
+   },
+   "r": "{\"created\":[\"tan\"],\"changed\":[],\"summary\":\"tangent to `fG` `tan`\",\"warnings\":[]}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B1",
+    "caption": "Pick a point P on the curve and a second point Q, a distance h away. The line PQ is a secant.",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "ttl",
+       "duration": 0.6
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "axL",
+       "duration": 0.8
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "fG",
+       "duration": 1.2
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "fL",
+       "duration": 0.6
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "P",
+       "duration": 0.6
+      },
+      "at": 1.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "Q",
+       "duration": 0.6
+      },
+      "at": 2.3
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "sec",
+       "duration": 0.8
+      },
+      "at": 2.4
+     }
+    ],
+    "min_duration": 5.5
+   },
+   "r": "{\"created\":[\"B1_caption\",\"fadein_B1_caption\",\"fadein_ttl\",\"draw_axL\",\"draw_fG\",\"fadein_fL\",\"fadein_P\",\"fadein_Q\",\"draw_sec\",\"fadeout_B1_caption\"],\"changed\":[\"ttl\",\"axL\",\"fG\",\"fL\",\"P\",\"Q\",\"sec\"],\"summary\":\"beat `B1` from 0s to 6.2s: \\\"Pick a point P on the curve and a second point Q, a distance h away. The line PQ is a secant.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B1\",\"start\":0,\"end\":6.6,\"beat_end\":6.2}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B2",
+    "caption": "Its slope is rise over run.",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "rise",
+       "duration": 0.9
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "hv",
+       "duration": 0.6
+      },
+      "at": 0.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "slope",
+       "duration": 0.6
+      },
+      "at": 0.8
+     }
+    ],
+    "min_duration": 3
+   },
+   "r": "{\"created\":[\"B2_caption\",\"fadein_B2_caption\",\"fadein_rise\",\"fadein_hv\",\"fadein_slope\",\"fadeout_B2_caption\"],\"changed\":[\"rise\",\"hv\",\"slope\"],\"summary\":\"beat `B2` from 6.6s to 9.7s: \\\"Its slope is rise over run.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B2\",\"start\":6.6,\"end\":10.1,\"beat_end\":9.7}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B3",
+    "caption": "Slide Q toward P: h shrinks and the secant settles into the tangent.",
+    "steps": [
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "H",
+       "to": 0.01,
+       "duration": 4,
+       "ease": "smooth"
+      },
+      "at": 0.2
+     }
+    ],
+    "min_duration": 5
+   },
+   "r": "{\"created\":[\"B3_caption\",\"fadein_B3_caption\",\"tween_H\",\"fadeout_B3_caption\"],\"changed\":[\"H\"],\"summary\":\"beat `B3` from 10.1s to 15.1s: \\\"Slide Q toward P: h shrinks and the secant settles into the tangent.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B3\",\"start\":10.1,\"end\":15.5,\"beat_end\":15.1}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B4",
+    "caption": "That limit is the derivative: the slope of the tangent at P.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "rise",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "hv",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lim",
+       "duration": 1
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "res",
+       "duration": 0.8
+      },
+      "at": 1.8
+     }
+    ],
+    "min_duration": 4.5
+   },
+   "r": "{\"created\":[\"B4_caption\",\"fadein_B4_caption\",\"fadeout_rise\",\"fadeout_hv\",\"fadein_lim\",\"fadein_res\",\"fadeout_B4_caption\"],\"changed\":[\"rise\",\"hv\",\"lim\",\"res\"],\"summary\":\"beat `B4` from 15.5s to 20s: \\\"That limit is the derivative: the slope of the tangent at P.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B4\",\"start\":15.5,\"end\":20.4,\"beat_end\":20}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B5",
+    "caption": "Move P along the curve. Plotting the tangent slope at each point draws the graph of f'.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "lim",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "res",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "sec",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "Q",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "tan",
+       "duration": 0.6
+      },
+      "at": 0.3
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "slope",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "axR",
+       "duration": 0.8
+      },
+      "at": 0.3
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "dG",
+       "duration": 1.3
+      },
+      "at": 0.9
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "dL",
+       "duration": 0.6
+      },
+      "at": 0.9
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "Pd",
+       "duration": 0.6
+      },
+      "at": 2
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "A",
+       "to": -0.6,
+       "duration": 1.4,
+       "ease": "smooth"
+      },
+      "at": 2.2
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "A",
+       "to": 2.6,
+       "duration": 4,
+       "ease": "smooth"
+      },
+      "at": 3.8
+     }
+    ],
+    "min_duration": 8.5
+   },
+   "r": "{\"created\":[\"B5_caption\",\"fadein_B5_caption\",\"fadeout_lim\",\"fadeout_res\",\"fadeout_sec\",\"fadeout_Q\",\"fadein_tan\",\"fadeout_slope\",\"draw_axR\",\"draw_dG\",\"fadein_dL\",\"fadein_Pd\",\"tween_A\",\"tween_A_2\",\"fadeout_B5_caption\"],\"changed\":[\"lim\",\"res\",\"sec\",\"Q\",\"tan\",\"slope\",\"axR\",\"dG\",\"dL\",\"Pd\",\"A\"],\"summary\":\"beat `B5` from 20.4s to 28.9s: \\\"Move P along the curve. Plotting the tangent slope at each point draws the graph of f'.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B5\",\"start\":20.4,\"end\":29.3,\"beat_end\":28.9}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B6",
+    "caption": "At every x, f'(x) is the slope of the tangent: here f'(x) = x.",
+    "steps": [
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "dL"
+      },
+      "at": 0.5
+     }
+    ],
+    "min_duration": 4
+   },
+   "r": "{\"created\":[\"B6_caption\",\"fadein_B6_caption\",\"scale_dL\",\"sc_dL\",\"scale_dL_2\",\"fadeout_B6_caption\"],\"changed\":[\"dL\"],\"summary\":\"beat `B6` from 29.3s to 33.5s: \\\"At every x, f'(x) is the slope of the tangent: here f'(x) = x.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B6\",\"start\":29.3,\"end\":33.9,\"beat_end\":33.5}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"2 issue(s): 0 error(s), 2 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":2,\"issues\":[{\"severity\":\"warning\",\"code\":\"tick_overlap\",\"ids\":[\"dL\",\"axR\"],\"message\":\"text `dL` overlaps the tick labels of axes `axR` at t=21.8s\"},{\"severity\":\"warning\",\"code\":\"tick_overlap\",\"ids\":[\"fL\",\"axL\"],\"message\":\"text `fL` overlaps the tick labels of axes `axL` at t=1.6s\"}]}}"
+  },
+  "lint before autofix: 2 issue(s): [?] text `dL` overlaps the tick labels of axes `axR` at t=21.8s | [?] text `fL` overlaps the tick labels of axes `axL` at t=1.6s",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"tick_overlap\",\"ids\":[\"dL\",\"axR\"],\"what\":\"moved `dL` by (87, 0) off the tick labels of `axR`\"},{\"code\":\"tick_overlap\",\"ids\":[\"fL\",\"axL\"],\"what\":\"moved `fL` by (66, 0) off the tick labels of `axL`\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 2 issue(s); lint is clean {\"clean\":true,\"fixed\":[{\"code\":\"tick_overlap\",\"ids\":[\"dL\",\"axR\"],\"what\":\"moved `dL` by (87, 0) off the tick labels of `axR`\"},{\"code\":\"tick_overlap\",\"ids\":[\"fL\",\"axL\"],\"what\":\"moved `fL` by (66, 0) off the tick labels of `axL`\"}],\"remaining\":[],\"rounds\":1}",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 6 beat(s) to 15.0 chars/s: 41 action(s) moved, 34.9s to 33.4s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"Pick a point P on the curve and a second point Q,…\",\"shown_before\":6.2,\"shown_after\":6.8,\"factor\":1.097},{\"caption\":\"Its slope is rise over run.\",\"shown_before\":3.1,\"shown_after\":2.4,\"factor\":0.774},{\"caption\":\"Slide Q toward P: h shrinks and the secant settle…\",\"shown_before\":5,\"shown_after\":5.133,\"factor\":1.027},{\"caption\":\"That limit is the derivative: the slope of the ta…\",\"shown_before\":4.5,\"shown_after\":4.6,\"factor\":1.022},{\"caption\":\"Move P along the curve. Plotting the tangent slop…\",\"shown_before\":8.5,\"shown_after\":6.4,\"factor\":0.753},{\"caption\":\"At every x, f'(x) is the slope of the tangent: he…\",\"shown_before\":"
+  },
+  "retime: retimed 6 beat(s) to 15.0 chars/s: 41 action(s) moved, 34.9s to 33.4s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Derivative as the slope of the tangent\\\", 33.4s, 23 objects, 41 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Derivative as the slope of the tangent\",\"duration\":33.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"A\":1,\"H\":1.5,\"sc_dL\":1},\"objects\":[{\"id\":\"ttl\",\"kind\":\"text\",\"name\":\"Derivative as the slope of…\"},{\"id\":\"axL\",\"kind\":\"axes\",\"name\":\"Axes 1\"},{\"id\":\"fG\",\"kind\":\"graph\",\"name\":\"Graph of x^2/2\"},{\"id\":\"fL\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#58c4dd}{f(x)=\\\\tfrac…\"},{\"id\":\"P\",\"kind\":\"point\",\"name\":\"Point on Graph of x^2/2\"},{\"id\":\"Q\",\"kind\":\"point\",\"name\":\"Point on Graph of x^2/2\"},{\"id\":\"sec\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"slope\",\"kind\":\"text\",\"name\":\"slope = {A+H/2:.2f}\"},{\"id\":\"hv\",\"kind\":\"text\",\"name\":\"h = {H:.2f}\"},{\"id\":\"rise\","
+  },
+  "duration: 33.4s",
+  {
+   "name": "scene_save",
+   "args": {
+    "name": "eval_h02"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `eval_h02` (/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aecc049052d3e12bd/web/src/scenes/eval_h02.json)\",\"warnings\":[]}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/eval/h02.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aecc049052d3e12bd/exports/eval/h02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1002,\"encoded_frames\":1002,\"duration\":33.4,\"scene_duration\":33.4,\"size_bytes\":2609991,\"elapsed_s\":8.22}"
+  },
+  "video: /Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aecc049052d3e12bd/exports/eval/h02.mp4 1280x720 1002 frames, 33.4s",
+  "done"
+ ]
+}
