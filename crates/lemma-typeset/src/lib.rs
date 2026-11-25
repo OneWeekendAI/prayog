@@ -24,6 +24,8 @@ mod ast;
 mod font;
 mod layout;
 mod parser;
+#[cfg(test)]
+mod font_coverage;
 
 pub use ast::{Class, MathAst, MatrixEnv, Node, NodeId, NodeKind};
 

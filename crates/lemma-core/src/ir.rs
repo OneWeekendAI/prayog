@@ -185,6 +185,28 @@ pub enum Kind {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         max_width: Option<f32>,
     },
+    /// Typeset TeX math (see `lemma-typeset`): one filled shape per glyph or rule.
+    Math {
+        tex: String,
+        /// Pixel position of the baseline anchor (left, centre or right per `align`); ignored
+        /// when `on` and `at` are set.
+        #[serde(default)]
+        pos: [f64; 2],
+        /// Pixels per em.
+        size: f32,
+        #[serde(default)]
+        align: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        on: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        at: Option<[String; 2]>,
+        /// Display style (big operators with limits, large fractions); false is inline style.
+        #[serde(default = "d_true")]
+        display: bool,
+        /// Colour per `\id{label}` label or numeric node id; applies to the node and its descendants.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        node_colors: Option<std::collections::BTreeMap<String, String>>,
+    },
     /// Polygon (or open polyline) through points whose coordinates are expressions over trackers.
     Polygon {
         on: String,
@@ -489,6 +511,25 @@ impl Scene {
                         pt_expr(&format!("text `{id}` at"), at, &mut errs);
                     }
                     _ => errs.push(format!("text `{id}`: `on` and `at` must be given together")),
+                    }
+                }
+                Kind::Math { on, at, tex, size, align, .. } => {
+                    if let Err(e) = crate::math::check(tex) {
+                        errs.push(format!("math `{id}`: tex: {e}"));
+                    }
+                    if size.is_nan() || *size <= 0.0 {
+                        errs.push(format!("math `{id}`: size must be positive"));
+                    }
+                    if align.as_deref().is_some_and(|a| !matches!(a, "left" | "center" | "right")) {
+                        errs.push(format!("math `{id}`: align must be left, center or right"));
+                    }
+                    match (on, at) {
+                        (None, None) => {}
+                        (Some(on), Some(at)) => {
+                            check_on(id, on, &mut errs);
+                            pt_expr(&format!("math `{id}` at"), at, &mut errs);
+                        }
+                        _ => errs.push(format!("math `{id}`: `on` and `at` must be given together")),
                     }
                 }
                 Kind::Polygon { on, points, fill_opacity, .. } => {

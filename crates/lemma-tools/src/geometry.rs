@@ -131,6 +131,10 @@ pub fn object_boxes(scene: &serde_json::Value) -> crate::outcome::Result<std::co
                 (id, Rect { x0: x - r, y0: y - r, x1: x + r, y1: y + r })
             }
             Item::Text { id, pos, text, size, align, .. } => (id, text_rect(*pos, text, *size, align)),
+            Item::Shape { id, d, .. } => {
+                let Some(b) = lemma_core::display::path_bbox(d) else { continue };
+                (id, Rect { x0: b[0] as f64, y0: b[1] as f64, x1: b[2] as f64, y1: b[3] as f64 })
+            }
         };
         if id.is_empty() {
             continue;

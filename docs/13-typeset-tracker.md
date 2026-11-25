@@ -13,10 +13,10 @@ Decisions: D1 and D1a in [10-decisions](10-decisions.md). Branch `m5-typesetting
 Notes (T1): crate `crates/lemma-typeset` (parser.rs, ast.rs, layout.rs, font.rs); STIX Two Math 2.x full font, 808 KB raw. 27 construct tests. Golden sheet: `cargo run -p lemma-raster --example typeset_golden` (52 equations). Known: a prime plus an explicit `^` (`f'^2`) uses the plain script path.
 
 ## T2 - IR + engine
-- [ ] `math` object kind (tex, size, color, anchor/align, per-node colours)
-- [ ] Display list item for filled vector paths; lemma-raster and web renderer
-- [ ] ui_schema Inspector fields
-- [ ] wasm size check (budget gzipped <= 250 KB including font; subset if over)
+- [x] `math` object kind (tex, size, color, anchor/align, per-node colours)
+- [x] Display list item for filled vector paths (`Item::Shape`); lemma-raster and web renderer
+- [x] ui_schema Inspector fields (`color_map` field kind for per-part colours)
+- [x] wasm size check: 448,178 B raw / 169,913 B gzip -9 before; 725,043 B / 325,676 B after (+155,763 B gzip, budget 250 KB). Font subset 136 KB (98 KB gz); `assets/subset.sh` regenerates it, the full font is no longer vendored
 
 ## T3 - Tools + lint
 - [ ] `text_math`; `text_equation` takes tex

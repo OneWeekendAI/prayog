@@ -27,7 +27,7 @@ const fieldKeys = (c: HTMLElement) => new Set([...c.querySelectorAll("[data-fiel
 
 describe("Inspector generated from the real schema JSON", () => {
   it("schema covers every object and action kind", () => {
-    expect(Object.keys(schema.objects).sort()).toEqual(["axes", "derivative_graph", "graph", "group", "parametric", "point", "polygon", "polyline", "right_angle", "segment", "tangent", "text", "trace"]);
+    expect(Object.keys(schema.objects).sort()).toEqual(["axes", "derivative_graph", "graph", "group", "math", "parametric", "point", "polygon", "polyline", "right_angle", "segment", "tangent", "text", "trace"]);
     expect(Object.keys(schema.actions).sort()).toEqual(["create", "fade_in", "fade_out", "recolor", "tween"]);
   });
 
@@ -118,5 +118,43 @@ describe("Inspector generated from the real schema JSON", () => {
     const adv = mount({ ...base, objects: [{ id: "a", type: "axes", x_range: [0, 1, 1], y_range: [0, 1, 1], rect: [0, 0, 10, 10] }, obj] }, true);
     adv.store.select({ type: "object", id: "g" });
     expect(fieldKeys(adv.container).has("helper")).toBe(true);
+  });
+
+  it("edits per-part colours with a name/colour list, never raw JSON", () => {
+    const { store, container } = mount({ ...base, objects: [{ id: "m", type: "math", tex: "\\id{a}{x}+1", pos: [0, 0], size: 40, node_colors: { a: "#ff0000" } }] });
+    store.select({ type: "object", id: "m" });
+    const field = container.querySelector('[data-field="node_colors"]')!;
+    const get = () => (store.state.scene.objects.find((o) => o.id === "m") as SceneObj).node_colors;
+    expect(field.querySelector("textarea")).toBeNull();
+    expect(field.querySelectorAll("[data-colour-row]").length).toBe(1);
+    const nameInput = field.querySelector("[data-colour-row] input") as HTMLInputElement;
+    expect(nameInput.value).toBe("a");
+    // add a row
+    (([...field.querySelectorAll("button")] as HTMLButtonElement[]).find((b) => /Add part colour/.test(b.textContent ?? "")))!.click();
+    expect(Object.keys(get() as object)).toEqual(["a", "part1"]);
+    // rename the first part
+    const first = container.querySelector('[data-field="node_colors"] [data-colour-row] input') as HTMLInputElement;
+    first.value = "num";
+    first.dispatchEvent(new Event("input", { bubbles: true }));
+    first.dispatchEvent(new Event("change", { bubbles: true }));
+    first.dispatchEvent(new Event("blur", { bubbles: true }));
+    expect(Object.keys(get() as object)).toEqual(["num", "part1"]);
+    expect((get() as Record<string, string>).num).toBe("#ff0000");
+    // remove a row
+    (container.querySelector('[aria-label="Remove colour for part1"]') as HTMLButtonElement).click();
+    expect(get()).toEqual({ num: "#ff0000" });
+    (container.querySelector('[aria-label="Remove colour for num"]') as HTMLButtonElement).click();
+    expect(get()).toBeUndefined();
+  });
+
+  it("shows the formula as a plain text input and the display toggle for a math object", () => {
+    const { store, container } = mount({ ...base, objects: [{ id: "m", type: "math", tex: "x^2", pos: [0, 0], size: 40 }] });
+    store.select({ type: "object", id: "m" });
+    const tex = container.querySelector('[data-field="tex"] input') as HTMLInputElement;
+    expect(tex.value).toBe("x^2");
+    const toggle = container.querySelector('[data-field="display"][role="switch"]') as HTMLButtonElement;
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    toggle.click();
+    expect((store.state.scene.objects.find((o) => o.id === "m") as SceneObj).display).toBe(false);
   });
 });

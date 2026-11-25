@@ -117,6 +117,22 @@ pub fn draw_text_ex(pm: &mut Pixmap, x: f32, y: f32, text: &str, size: f32, colo
 }
 
 /// Render a display list. `vw`/`vh` is the scene viewport; output width is `width` px (aspect kept).
+/// Build a tiny-skia path from `Item::Shape` path data (the `M L Q C Z` subset).
+fn shape_path(d: &str) -> Option<tiny_skia::Path> {
+    use lemma_core::display::PathSeg;
+    let mut pb = PathBuilder::new();
+    for seg in lemma_core::display::parse_path(d)? {
+        match seg {
+            PathSeg::Move(p) => pb.move_to(p[0], p[1]),
+            PathSeg::Line(p) => pb.line_to(p[0], p[1]),
+            PathSeg::Quad(a, b) => pb.quad_to(a[0], a[1], b[0], b[1]),
+            PathSeg::Cubic(a, b, c) => pb.cubic_to(a[0], a[1], b[0], b[1], c[0], c[1]),
+            PathSeg::Close => pb.close(),
+        }
+    }
+    pb.finish()
+}
+
 pub fn render(dl: &DisplayList, vw: f32, vh: f32, background: &str, width: u32) -> Result<Pixmap, String> {
     let width = width.clamp(16, 4096);
     let s = width as f32 / vw;
@@ -154,6 +170,11 @@ pub fn render(dl: &DisplayList, vw: f32, vh: f32, background: &str, width: u32) 
             }
             Item::Circle { c, r, fill, opacity, .. } => {
                 if let Some(path) = PathBuilder::from_circle(c[0], c[1], *r) {
+                    pm.fill_path(&path, &paint(fill, *opacity), FillRule::Winding, tf, None);
+                }
+            }
+            Item::Shape { d, fill, opacity, .. } => {
+                if let Some(path) = shape_path(d) {
                     pm.fill_path(&path, &paint(fill, *opacity), FillRule::Winding, tf, None);
                 }
             }
@@ -208,6 +229,31 @@ mod tests {
         let px = pm.pixel(100, 100).unwrap();
         assert!(px.red() > 200 && px.green() < 50);
         assert!(pm.pixels().iter().filter(|p| p.green() > 100 && p.red() > 100).count() > 10);
+    }
+
+    #[test]
+    fn renders_math_shapes_x_squared() {
+        let s = lemma_core::Scene::from_json(r##"{"version":"0.1","duration":1,"viewport":{"w":200,"h":120},"background":"#000000","objects":[
+          {"id":"m","type":"math","tex":"x^2","pos":[20,100],"size":80,"color":"#ff0000"}],
+          "timeline":[{"action":"fade_in","target":"m","start":0,"duration":0}]}"##).unwrap();
+        let dl = lemma_core::frame(&s, 0.5);
+        assert!(dl.iter().any(|i| matches!(i, Item::Shape { .. })));
+        let pm = render(&dl, 200.0, 120.0, "#000", 200).unwrap();
+        let red = |x: u32, y: u32| {
+            let p = pm.pixel(x, y).unwrap();
+            p.red() > 128 && p.green() < 40 && p.blue() < 40
+        };
+        let ink: Vec<(u32, u32)> = (0..120).flat_map(|y| (0..200).map(move |x| (x, y))).filter(|&(x, y)| red(x, y)).collect();
+        assert!(ink.len() > 400, "some ink: {}", ink.len());
+        let (x0, x1) = (ink.iter().map(|p| p.0).min().unwrap(), ink.iter().map(|p| p.0).max().unwrap());
+        assert!((15..45).contains(&x0), "starts near the anchor: {x0}");
+        let split = x0 + (x1 - x0) * 2 / 3;
+        let left_bottom = ink.iter().filter(|p| p.0 < split).map(|p| p.1).max().unwrap();
+        let right_bottom = ink.iter().filter(|p| p.0 >= split).map(|p| p.1).max().unwrap();
+        assert!(left_bottom >= 97, "x sits on the baseline (y = 100): {left_bottom}");
+        assert!(right_bottom < 84, "the exponent is raised: {right_bottom}");
+        // nothing left of the anchor or below the baseline by more than a hair
+        assert!(ink.iter().all(|p| p.1 <= 102));
     }
 
     #[test]

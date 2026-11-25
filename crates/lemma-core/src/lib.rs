@@ -2,12 +2,15 @@
 pub mod display;
 pub mod expr;
 pub mod ir;
+pub mod math;
 pub mod motion;
 pub mod ui_schema;
 
 pub use display::{DisplayList, Item};
 pub use ir::Scene;
-pub use motion::{frame, frame_compiled, Compiled};
+pub use motion::{frame, frame_compiled, math_bbox, Compiled};
 pub mod names;
 pub mod template;
 pub mod text;
+#[cfg(test)]
+mod math_tests;

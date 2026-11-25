@@ -265,6 +265,42 @@ export function FieldControl(props: {
           );
         })()}
       </Match>
+      <Match when={d().kind === "color_map"}>
+        {(() => {
+          // name -> colour list: UI controls, never raw JSON. An empty map is written back as absent.
+          const entries = (): [string, string][] =>
+            props.value && typeof props.value === "object" && !Array.isArray(props.value) ? Object.entries(props.value as Record<string, string>) : [];
+          const write = (e: [string, string][]) => props.onChange(e.length ? Object.fromEntries(e) : optional() ? undefined : {});
+          const rename = (i: number, name: string) => {
+            const n = name.trim();
+            if (!n || entries().some(([k], j) => j !== i && k === n)) return;
+            write(entries().map(([k, c], j): [string, string] => (j === i ? [n, c] : [k, c])));
+          };
+          const recolor = (i: number, c: string | undefined) => write(entries().map(([k, old], j): [string, string] => (j === i ? [k, c ?? old] : [k, old])));
+          const add = () => {
+            const used = new Set(entries().map(([k]) => k));
+            let n = 1;
+            while (used.has(`part${n}`)) n++;
+            write([...entries(), [`part${n}`, "#ff8a65"]]);
+          };
+          return (
+            <div class="ui-field" data-field={d().key}>
+              <span class="ui-label">{d().label}</span>
+              <For each={entries()}>
+                {([name, colour], i) => (
+                  <div class="ui-row" data-colour-row={name}>
+                    <TextField label="Part" value={name} onChange={(v) => rename(i(), v)} />
+                    <ColorField label="Colour" value={colour} onChange={(c) => recolor(i(), c)} />
+                    <IconButton class="fixed" icon="trash" label={`Remove colour for ${name}`} size="sm" onClick={() => write(entries().filter((_, j) => j !== i()))} />
+                  </div>
+                )}
+              </For>
+              <Button size="sm" icon="plus" onClick={add}>Add part colour</Button>
+              <Show when={d().hint}><span class="ui-hint">{d().hint}</span></Show>
+            </div>
+          );
+        })()}
+      </Match>
       <Match when={d().kind === "color"}>
         <ColorField {...common()} value={props.value as string | undefined} allowEmpty={optional()} onChange={props.onChange} />
       </Match>

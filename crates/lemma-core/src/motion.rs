@@ -78,7 +78,7 @@ fn visibility(scene: &Scene, obj: &Object, t: f64) -> Option<(f32, f64)> {
     let p = a.ease.apply(progress(t, a.start, a.duration));
     Some(match &a.kind {
         ActionKind::Create { .. } => {
-            if is_stroke(&obj.kind) || matches!(obj.kind, Kind::Text { .. }) {
+            if is_stroke(&obj.kind) || matches!(obj.kind, Kind::Text { .. } | Kind::Math { .. }) {
                 (1.0, p)
             } else {
                 (p as f32, 1.0)
@@ -253,6 +253,7 @@ impl Compiled {
                     at.iter().flatten().for_each(|e| add(e, &mut exprs));
                     template::exprs(text).iter().for_each(|e| add(e, &mut exprs));
                 }
+                Kind::Math { at, .. } => at.iter().flatten().for_each(|e| add(e, &mut exprs)),
                 Kind::Polygon { points, .. } => points.iter().flatten().for_each(|e| add(e, &mut exprs)),
                 Kind::Segment { from, to, .. } => from.iter().chain(to).for_each(|e| add(e, &mut exprs)),
                 Kind::Parametric { x, y, s_range, .. } => {
@@ -408,6 +409,7 @@ impl Xf {
                 *c = self.map(*c);
                 *r *= self.k;
             }
+            Item::Shape { d, .. } => *d = crate::display::map_path(d, |p| self.map(p)),
             Item::Text { pos, size, rotate, .. } => {
                 *pos = self.map(*pos);
                 *size *= self.k;
@@ -432,6 +434,12 @@ fn bbox(items: &[Item]) -> Option<[f32; 4]> {
             Item::Circle { c, r, .. } => {
                 add(c[0] - r, c[1] - r);
                 add(c[0] + r, c[1] + r);
+            }
+            Item::Shape { d, .. } => {
+                if let Some(v) = crate::display::path_bbox(d) {
+                    add(v[0], v[1]);
+                    add(v[2], v[3]);
+                }
             }
             Item::Text { pos, text, size, align, .. } => {
                 let w = crate::text::text_width(text, *size);
@@ -492,7 +500,7 @@ impl Cx<'_> {
         }
         let (pop, prv) = self.vis(scene.object(pid)?, depth + 1)?;
         let (oc, rc) = own;
-        Some(if is_stroke(&obj.kind) || matches!(obj.kind, Kind::Text { .. }) {
+        Some(if is_stroke(&obj.kind) || matches!(obj.kind, Kind::Text { .. } | Kind::Math { .. }) {
             (oc * pop, rc * prv)
         } else {
             (oc * pop * prv as f32, rc)
@@ -576,7 +584,7 @@ impl Cx<'_> {
                             *f *= k;
                         }
                     }
-                    Item::Circle { opacity, .. } | Item::Text { opacity, .. } => *opacity *= k,
+                    Item::Circle { opacity, .. } | Item::Text { opacity, .. } | Item::Shape { opacity, .. } => *opacity *= k,
                 }
             }
         }
@@ -821,6 +829,20 @@ impl Cx<'_> {
                 ]];
                 push_paths(&mut out, reveal(line, rv), &col("#e8eaed"), wid(2.0), op);
             }
+            Kind::Math { tex, pos, size, align, on, at, display, node_colors } => {
+                let p = match (on, at) {
+                    (Some(on), Some(at)) => {
+                        let Some(fr) = frame_of(scene, on) else { return out };
+                        let Some(p) = pt(&ev, &fr, at) else { return out };
+                        p
+                    }
+                    _ => [pos[0] as f32, pos[1] as f32],
+                };
+                let Ok(lay) = crate::math::layout(tex, *display) else { return out };
+                let place = crate::math::Place { anchor: p, size: *size, align: align.as_deref().unwrap_or("left") };
+                let empty = std::collections::BTreeMap::new();
+                out.extend(crate::math::items(&lay, &place, &col("#e8eaed"), node_colors.as_ref().unwrap_or(&empty), op, rv));
+            }
             Kind::Text { text, pos, size, align, on, at, max_width, .. } => {
                 let p = match (on, at) {
                     (Some(on), Some(at)) => {
@@ -874,6 +896,21 @@ impl Cx<'_> {
 
         out
     }
+}
+
+/// Scene bounding box `[x0, y0, x1, y1]` (px, ink) of a math object when fully shown, with its
+/// transform applied, at the initial tracker values. `None` if `id` is not a placeable math
+/// object. Used by the linter.
+pub fn math_bbox(scene: &Scene, id: &str) -> Option<[f32; 4]> {
+    let obj = scene.object(id)?;
+    if !matches!(obj.kind, Kind::Math { .. }) {
+        return None;
+    }
+    let cp = Compiled::new(scene.clone());
+    let tv = tracker_values(&cp.scene, 0.0);
+    let cx = Cx { cp: &cp, vars: tv.iter().map(|(k, v)| (k.as_str(), *v)).collect(), t: 0.0 };
+    let items = cx.world(obj, true, 0);
+    bbox(&items)
 }
 
 pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {

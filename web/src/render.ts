@@ -4,7 +4,32 @@ import { SCENE_FONT_STACK } from "./font";
 export type Item =
   | { type: "path"; id?: string; points: [number, number][]; stroke: string; width: number; opacity: number; closed: boolean; fill?: string; fill_opacity?: number; dash?: [number, number] }
   | { type: "circle"; id?: string; c: [number, number]; r: number; fill: string; opacity: number }
+  | { type: "shape"; id?: string; node: number; d: string; fill: string; opacity: number }
   | { type: "text"; id?: string; pos: [number, number]; text: string; size: number; color: string; align: string; opacity: number; rotate?: number; shown?: number };
+
+/** Path2D per path-data string: a math display list repeats the same glyph outlines every frame. */
+const path2d = new Map<string, Path2D>();
+function pathFor(d: string): Path2D {
+  let p = path2d.get(d);
+  if (!p) {
+    if (path2d.size > 4000) path2d.clear();
+    p = new Path2D(d);
+    path2d.set(d, p);
+  }
+  return p;
+}
+
+/** [x0, y0, x1, y1] of the numbers in M L Q C Z path data (control points included). */
+export function shapeBox(d: string): [number, number, number, number] | null {
+  const n = d.match(/-?\d*\.?\d+/g)?.map(Number);
+  if (!n || n.length < 2) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i + 1 < n.length; i += 2) {
+    x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]);
+    y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]);
+  }
+  return [x0, y0, x1, y1];
+}
 
 export interface Meta {
   title: string;
@@ -56,6 +81,9 @@ export function drawScene(ctx: Ctx2D, items: Item[], meta: Meta, w: number, h: n
         ctx.stroke();
         if (it.dash) ctx.setLineDash([]);
       }
+    } else if (it.type === "shape") {
+      ctx.fillStyle = it.fill;
+      ctx.fill(pathFor(it.d));
     } else if (it.type === "circle") {
       ctx.beginPath();
       ctx.arc(it.c[0], it.c[1], it.r, 0, Math.PI * 2);
@@ -129,6 +157,10 @@ export function hitTest(
       for (let i = 1; i < it.points.length; i++) d = Math.min(d, segDist(x, y, it.points[i - 1], it.points[i]) - it.width / 2);
       if (it.closed && it.points.length > 2) d = Math.min(d, segDist(x, y, it.points[it.points.length - 1], it.points[0]));
       if (d > tol) continue;
+    } else if (it.type === "shape") {
+      const b = shapeBox(it.d);
+      if (!b || x < b[0] - tol || x > b[2] + tol || y < b[1] - tol || y > b[3] + tol) continue;
+      d = 0;
     } else if (it.type === "circle") {
       d = Math.hypot(x - it.c[0], y - it.c[1]) - it.r;
       if (d > tol) continue;

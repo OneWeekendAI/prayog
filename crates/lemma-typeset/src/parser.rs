@@ -6,8 +6,8 @@ use crate::TypesetError;
 
 type Res<T> = Result<T, TypesetError>;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum FontStyle {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum FontStyle {
     Italic,
     Upright,
     Bold,
@@ -856,7 +856,7 @@ fn symbol(n: &str) -> Option<(char, Class)> {
     })
 }
 
-fn style_greek(c: char, st: FontStyle) -> char {
+pub(crate) fn style_greek(c: char, st: FontStyle) -> char {
     let cp = c as u32;
     let lower = (0x3B1..=0x3C9).contains(&cp);
     let upper = (0x391..=0x3A9).contains(&cp);
@@ -893,7 +893,7 @@ fn style_greek(c: char, st: FontStyle) -> char {
     }
 }
 
-fn style_char(c: char, st: FontStyle) -> char {
+pub(crate) fn style_char(c: char, st: FontStyle) -> char {
     let (up, lo, dig): (u32, u32, Option<u32>) = match st {
         FontStyle::Upright => return c,
         FontStyle::Italic => (0x1D434, 0x1D44E, None),

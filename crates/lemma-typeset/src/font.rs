@@ -1,11 +1,11 @@
 //! The math font: STIX Two Math (OFL), parsed once. Everything in em units, y up.
-//! A subset font can later replace `FONT_BYTES` without touching the layout code.
+//! The embedded font is a subset (assets/subset.sh); the full font is not vendored.
 
 use crate::PathCmd;
 use std::sync::OnceLock;
 use ttf_parser::{math, Face, GlyphId, OutlineBuilder};
 
-static FONT_BYTES: &[u8] = include_bytes!("../assets/STIXTwoMath-Regular.otf");
+static FONT_BYTES: &[u8] = include_bytes!("../assets/STIXTwoMath-subset.otf");
 
 /// MATH-table constants in em.
 #[derive(Debug, Clone, Default)]

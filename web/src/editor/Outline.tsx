@@ -6,7 +6,7 @@ import { displayNames } from "./names";
 import type { FieldErrors } from "./errors";
 
 const KIND_ICON: Record<string, IconName> = {
-  axes: "axes", graph: "graph", derivative_graph: "derivative", point: "point", tangent: "tangent", trace: "trace", text: "text", polygon: "polygon", segment: "segment", right_angle: "right_angle",
+  axes: "axes", graph: "graph", derivative_graph: "derivative", point: "point", tangent: "tangent", trace: "trace", text: "text", math: "text", polygon: "polygon", segment: "segment", right_angle: "right_angle",
 };
 export const kindIcon = (k: string): IconName => KIND_ICON[k] ?? "point";
 

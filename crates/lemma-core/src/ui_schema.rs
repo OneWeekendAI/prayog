@@ -13,7 +13,7 @@ pub struct Opt {
 pub struct Field {
     pub key: &'static str,
     pub label: &'static str,
-    /// number | range | rect | size | expr | color | text | enum | object_ref | tracker_ref | bool | point2 | expr2 (pair of expressions) | expr_range (two range ends, each a number or an expression) | expr_points (list of expression pairs) | transform (object of expressions) | object_refs (list of object ids) | pair (two numbers)
+    /// number | range | rect | size | expr | color | text | enum | object_ref | tracker_ref | bool | point2 | expr2 (pair of expressions) | expr_range (two range ends, each a number or an expression) | expr_points (list of expression pairs) | transform (object of expressions) | object_refs (list of object ids) | pair (two numbers) | color_map (object of name to colour)
     pub kind: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hint: Option<&'static str>,
@@ -58,7 +58,7 @@ impl Field {
     }
 }
 
-pub const OBJECT_KINDS: &[&str] = &["axes", "graph", "derivative_graph", "point", "tangent", "trace", "text", "polygon", "segment", "right_angle", "group", "parametric", "polyline"];
+pub const OBJECT_KINDS: &[&str] = &["axes", "graph", "derivative_graph", "point", "tangent", "trace", "text", "math", "polygon", "segment", "right_angle", "group", "parametric", "polyline"];
 pub const ACTION_KINDS: &[&str] = &["create", "fade_in", "fade_out", "tween", "recolor"];
 
 fn obj_common(extra: Vec<Field>) -> Vec<Field> {
@@ -104,6 +104,7 @@ pub fn object_label(kind: &str) -> &'static str {
         "tangent" => "Tangent line",
         "trace" => "Trace",
         "text" => "Text",
+        "math" => "Math",
         "polygon" => "Polygon",
         "segment" => "Line segment",
         "right_angle" => "Right-angle marker",
@@ -170,6 +171,16 @@ fn object_fields_base(kind: &str) -> Option<Vec<Field>> {
             f("on", "Place on axes", "object_ref").refs(&["axes"]).opt().hint("Optional: position the text in the maths coordinates of these axes instead of by pixels"),
             f("at", "At (x, y)", "expr2").def(json!(["0", "0"])).opt().hint("Used with axes above: numbers or tracker names"),
             f("role", "Role", "enum").def(json!("caption")).opt().options(&[("caption", "Caption")]).hint("Caption text becomes subtitle cues (.vtt) when you export"),
+        ]),
+        "math" => obj_common(vec![
+            f("tex", "Formula (TeX)", "text").def(json!("x^2")).hint("TeX math, for example \\frac{a}{b} or \\sum_{i=1}^n i. Mark a part with \\id{name}{...} to colour it by name below"),
+            f("pos", "Position (baseline)", "point2").def(json!([640, 360])),
+            f("size", "Size (px per em)", "number").def(json!(48)).lim(8.0, 300.0, 1.0).scales(),
+            f("align", "Alignment", "enum").def(json!("center")).opt().options(&[("left", "Left"), ("center", "Centre"), ("right", "Right")]),
+            f("display", "Display style", "bool").def(json!(true)).hint("On: large fractions and limits above and below sums. Off: compact, inline style"),
+            f("node_colors", "Colour parts", "color_map").def(json!({})).opt().hint("Name of a part (an \\id{name}{...} label) and the colour to give it"),
+            f("on", "Place on axes", "object_ref").refs(&["axes"]).opt().hint("Optional: position the formula in the maths coordinates of these axes instead of by pixels"),
+            f("at", "At (x, y)", "expr2").def(json!(["0", "0"])).opt().hint("Used with axes above: numbers or tracker names"),
         ]),
         "polygon" => obj_common(vec![
             on(),
@@ -301,6 +312,7 @@ mod tests {
             Kind::Tangent { .. } => "tangent",
             Kind::Trace { .. } => "trace",
             Kind::Text { .. } => "text",
+            Kind::Math { .. } => "math",
             Kind::Polygon { .. } => "polygon",
             Kind::Segment { .. } => "segment",
             Kind::RightAngle { .. } => "right_angle",
