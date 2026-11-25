@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { existsSync } from "node:fs";
 
-// Real Google Chrome ships an H.264 encoder; run the MP4 export test on it when it is installed.
+// Also run the export tests on real Google Chrome (the browser users have) when it is installed.
 const chromePaths = ["/Applications/Google Chrome.app", "/usr/bin/google-chrome", "/opt/google/chrome/chrome", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"];
 const hasChrome = chromePaths.some((p) => existsSync(p));
 
@@ -15,7 +15,7 @@ export default defineConfig({
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     ...(hasChrome
-      ? [{ name: "chrome", grep: /MP4 720p30|export time|export pythagoras|export derivative/, use: { ...devices["Desktop Chrome"], channel: "chrome", viewport: { width: 1440, height: 900 } } }]
+      ? [{ name: "chrome", grep: /fills the frame|MP4 720p30|export time|export pythagoras|export derivative/, use: { ...devices["Desktop Chrome"], channel: "chrome", viewport: { width: 1440, height: 900 } } }]
       : []),
   ],
   webServer: { command: "npm run preview -- --host 127.0.0.1 --port 4173 --strictPort", url: "http://127.0.0.1:4173", reuseExistingServer: false, timeout: 60_000 },

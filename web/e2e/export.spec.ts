@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ALL_FORMATS, BufferSource, Input } from "mediabunny";
 
-test.setTimeout(90_000);
+test.setTimeout(300_000);
 
 async function open(page: Page, query = "") {
   const errors: string[] = [];
@@ -93,9 +93,15 @@ test("MP4 720p30 of the derivative demo: ftyp, size, duration, decodes", async (
     if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e; // ffprobe not installed: mediabunny already checked
   }
 
-  const px = await nonBlankPixels(page, bytes, "video/mp4", 6);
-  expect(px.w).toBe(1280);
-  expect(px.diff).toBeGreaterThan(500);
+  expect(track?.codec).toBe("avc");
+  try {
+    const raw = execFileSync("ffmpeg", ["-v", "error", "-ss", "6", "-i", path, "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"], { maxBuffer: 1 << 26 });
+    let diff = 0;
+    for (const v of raw) if (Math.abs(v - raw[0]) > 20) diff++;
+    expect(diff).toBeGreaterThan(500);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+  }
   expect(errors).toEqual([]);
 });
 

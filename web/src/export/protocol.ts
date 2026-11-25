@@ -1,7 +1,5 @@
-import type { Container } from "./codecs";
-
 export type WorkerRequest =
-  | { type: "video"; sceneJson: string; container: Container; width: number; height: number; fps: number; start: number; end: number; hidden: string[]; encoderStallMs?: number; testHook?: string }
+  | { type: "video"; sceneJson: string; width: number; height: number; fps: number; start: number; end: number; hidden: string[]; testHook?: string }
   | { type: "png"; sceneJson: string; width: number; height: number; t: number; hidden: string[] };
 
 export type WorkerResponse =

@@ -2,6 +2,7 @@
 import { createMemo, createSignal, Show } from "solid-js";
 import { Button, Dialog, NumberField, ProgressBar, SegmentedControl, Select } from "../ui";
 import type { Scene } from "../editor/schema";
+import type { Stage } from "./mp4";
 import { hasWebCodecs } from "./protocol";
 import { CancelledError, recordRealtime, runInWorker, UnsupportedError, type Job, type Result } from "./run";
 import { withoutHidden, FPS_CHOICES, fileBase, formatEta, frameCount, normalizeRange, scaleResolution, type ResolutionId } from "./timing";
@@ -27,10 +28,9 @@ function testOptions() {
   const q = new URLSearchParams(location.search);
   const num = (k: string) => (q.has(k) ? Number(q.get(k)) : undefined);
   const stallMs = num("exportStallMs");
-  const encoderStallMs = num("exportEncoderStallMs");
   const hook = q.get("exportTest") ?? undefined;
   return {
-    req: { ...(hook ? { testHook: hook } : {}), ...(encoderStallMs ? { encoderStallMs } : {}) },
+    req: { ...(hook ? { testHook: hook } : {}), },
     run: stallMs ? { stallMs } : {},
   };
 }
@@ -60,6 +60,7 @@ export default function ExportDialog(props: { open: boolean; onClose: () => void
   const [total, setTotal] = createSignal(0);
   const [eta, setEta] = createSignal("--");
   const [message, setMessage] = createSignal("");
+  const [stage, setStage] = createSignal<Stage | null>(null);
   let job: Job | undefined;
 
   const cues = createMemo(() => captionCues(props.scene as never, props.hidden));
@@ -83,6 +84,7 @@ export default function ExportDialog(props: { open: boolean; onClose: () => void
     setMessage("");
     setDone(0);
     setEta("--");
+    setStage(null);
     const r = range();
     const sceneJson = JSON.stringify(props.scene);
     const f = format();
@@ -125,21 +127,26 @@ export default function ExportDialog(props: { open: boolean; onClose: () => void
         const fpsN = Number(fps());
         setTotal(frameCount(r, fpsN));
         const opts = { width, height, fps: fpsN, range: r, hidden: props.hidden };
-        job = noWebCodecs()
+        const first: Job = noWebCodecs()
           ? recordRealtime(sceneJson, opts, onProgress)
-          : runInWorker({ type: "video", sceneJson, container: f as "mp4" | "webm", width, height, fps: fpsN, start: r.start, end: r.end, hidden: props.hidden, ...testOpts.req }, onProgress, testOpts.run);
-        if (!noWebCodecs()) {
-          const wj = job;
-          job = {
-            cancel: wj.cancel,
-            promise: wj.promise.catch((e) => {
-              if (!(e instanceof UnsupportedError)) throw e;
-              setMessage("No video encoder is available here, so this is recorded in real time instead.");
-              job = recordRealtime(sceneJson, opts, onProgress);
-              return job.promise;
-            }),
-          };
-        }
+          : runInWorker({ type: "video", sceneJson, width, height, fps: fpsN, start: r.start, end: r.end, hidden: props.hidden, ...testOpts.req }, onProgress, testOpts.run);
+        let active = first;
+        const encode = first.promise.catch((e) => {
+          if (noWebCodecs() || !(e instanceof UnsupportedError)) throw e;
+          setMessage("No video encoder is available here, so this is recorded in real time instead.");
+          active = recordRealtime(sceneJson, opts, onProgress);
+          return active.promise;
+        });
+        job = {
+          cancel: () => active.cancel(),
+          // MP4 = the WebM export above, transcoded to H.264 by ffmpeg.wasm (loaded only now).
+          promise: encode.then(async (res) => {
+            if (f !== "mp4" || res.realtime) return res;
+            const { convertToMp4 } = await import("./mp4");
+            active = convertToMp4(res.blob, { fps: fpsN, seconds: r.end - r.start }, setStage);
+            return active.promise;
+          }),
+        };
       }
       finish(await job.promise);
     } catch (e) {
@@ -219,8 +226,16 @@ export default function ExportDialog(props: { open: boolean; onClose: () => void
         </div>
       </Show>
       <Show when={running()}>
-        <ProgressBar label="Export progress" value={total() ? done() / total() : undefined}
-          detail={`${done()} / ${total()} frames, ${eta() === "--" ? "estimating time left" : `${eta()} left`}`} />
+        <Show
+          when={stage()}
+          fallback={<ProgressBar label="Export progress" value={total() ? done() / total() : undefined}
+            detail={`${done()} / ${total()} frames, ${eta() === "--" ? "estimating time left" : `${eta()} left`}`} />}
+        >
+          {(st) => (
+            <ProgressBar label="Export progress" value={st().ratio}
+              detail={st().kind === "download" ? "Downloading converter (~30 MB, one time)…" : `Converting to MP4… ${Math.round((st().ratio ?? 0) * 100)}%`} />
+          )}
+        </Show>
       </Show>
       <Show when={message()}>
         <div class={phase() === "error" ? "ui-error" : "ui-hint"} role={phase() === "error" ? "alert" : "status"} data-testid="export-result" data-phase={phase()}>

@@ -1,7 +1,6 @@
 // Runs one export job. Video and PNG go to a dedicated worker; MediaRecorder is the real-time fallback.
 import { drawScene, type Item, type Meta } from "../render";
 import { Engine } from "../wasm";
-import type { Container } from "./codecs";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
 import { frameCount, withoutHidden, type Range } from "./timing";
 
@@ -126,5 +125,3 @@ export function recordRealtime(
   })();
   return { promise, cancel: () => ((cancelled = true), stop()) };
 }
-
-export type { Container };

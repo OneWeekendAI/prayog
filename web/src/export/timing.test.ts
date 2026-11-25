@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { withoutHidden, bitrateFor, fileBase, frameCount, frameTime, frameTimestampUs, isKeyFrame, normalizeRange, scaleResolution } from "./timing";
-import { avcLevel, candidates } from "./codecs";
 
 describe("resolution scaling", () => {
   it("16:9 uses the preset as height", () => {
@@ -82,19 +81,5 @@ describe("bitrate and names", () => {
     expect(fileBase("Pythagoras' theorem")).toBe("pythagoras-theorem");
     expect(fileBase("The derivative of sin(x)")).toBe("the-derivative-of-sin-x");
     expect(fileBase("///")).toBe("lemma-scene");
-  });
-});
-
-describe("codec candidates", () => {
-  it("MP4 prefers H.264 High, then Baseline, then VP9; WebM VP9 then VP8", () => {
-    expect(candidates("mp4", 1280, 720, 30).map((c) => c.string.slice(0, 8))).toEqual(["avc1.640", "avc1.420", "vp09.00."]);
-    expect(candidates("webm", 1280, 720, 30).map((c) => c.codec)).toEqual(["vp9", "vp8"]);
-  });
-  it("picks a level that fits", () => {
-    expect(avcLevel(1280, 720, 30)).toBe("1f");
-    expect(avcLevel(1920, 1080, 30)).toBe("28");
-    expect(avcLevel(1920, 1080, 60)).toBe("2a");
-    expect(avcLevel(3840, 2160, 30)).toBe("33");
-    expect(avcLevel(3840, 2160, 60)).toBe("34");
   });
 });

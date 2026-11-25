@@ -1,8 +1,8 @@
 // Dedicated export worker: same wasm engine and same drawScene as the player, on an OffscreenCanvas.
-import { BufferTarget, EncodedPacket, EncodedVideoPacketSource, Mp4OutputFormat, Output, WebMOutputFormat } from "mediabunny";
+import { BufferTarget, EncodedPacket, EncodedVideoPacketSource, Output, WebMOutputFormat } from "mediabunny";
 import { drawScene, type Item, type Meta } from "../render";
 import { Engine, loadWasm } from "../wasm";
-import { negotiateAll, type Negotiated } from "./codecs";
+import { negotiate } from "./codecs";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
 import { frameCount, frameTime, frameTimestampUs, isKeyFrame, normalizeRange, withoutHidden } from "./timing";
 
@@ -15,65 +15,31 @@ async function openEngine(sceneJson: string) {
   return { engine, meta };
 }
 
-/** The encoder errored or stopped consuming frames; the next encoder configuration may work. */
-class EncoderFailure extends Error {}
-
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-/** Test hook syntax: "hang:5", "throw:5", "encoder-error:5", "stall-encoder:3" (frame index after the colon). */
+/** Test hook syntax: "hang:5", "throw:5", "encoder-error:5" (frame index after the colon). */
 function parseHook(h?: string): { kind: string; at: number } | null {
   if (!h) return null;
   const [kind, at] = h.split(":");
   return { kind, at: Number(at ?? 0) };
 }
 
+/** Always WebM (VP9/VP8) here; the MP4 option transcodes this file afterwards (see mp4.ts). */
 async function exportVideo(req: Extract<WorkerRequest, { type: "video" }>) {
   const { engine, meta } = await openEngine(req.sceneJson);
-  const { width, height, fps, container } = req;
+  const { width, height, fps } = req;
   const range = normalizeRange(meta.duration, req.start, req.end);
   if (!range) throw new Error("The chosen range is empty.");
   const total = frameCount(range, fps);
-
-  const attempts = await negotiateAll(container, width, height, fps);
-  if (!attempts.length) {
-    const err = new Error("This browser has no video encoder for the chosen format and size.");
+  const chosen = await negotiate(width, height, fps);
+  if (!chosen) {
+    const err = new Error("This browser has no video encoder for the chosen size.");
     (err as Error & { unsupported?: boolean }).unsupported = true;
     throw err;
   }
   const hook = parseHook(req.testHook);
-  let lastFailure: Error | null = null;
-  for (let k = 0; k < attempts.length; k++) {
-    try {
-      await encodeAttempt({ req, engine, meta, range, total, chosen: attempts[k], k, n: attempts.length, hook });
-      engine.free();
-      return;
-    } catch (e) {
-      if (!(e instanceof EncoderFailure)) throw e;
-      lastFailure = e;
-      post({ type: "progress", done: 0, total, info: `${attempts[k].label} failed (${e.message}); trying the next encoder` });
-    }
-  }
-  throw new Error(`Every video encoder configuration failed (tried ${attempts.length}). Last error: ${lastFailure?.message}`);
-}
-
-interface Attempt {
-  req: Extract<WorkerRequest, { type: "video" }>;
-  engine: Engine;
-  meta: Meta;
-  range: { start: number; end: number };
-  total: number;
-  chosen: Negotiated;
-  k: number;
-  n: number;
-  hook: { kind: string; at: number } | null;
-}
-
-async function encodeAttempt(a: Attempt) {
-  const { req, engine, meta, range, total, chosen, hook } = a;
-  const { width, height, fps, container } = req;
-  const stallMs = req.encoderStallMs ?? 3000;
   const target = new BufferTarget();
-  const output = new Output({ format: container === "mp4" ? new Mp4OutputFormat() : new WebMOutputFormat(), target });
+  const output = new Output({ format: new WebMOutputFormat(), target });
   const source = new EncodedVideoPacketSource(chosen.codec);
   output.addVideoTrack(source, { frameRate: fps });
   await output.start();
@@ -81,7 +47,7 @@ async function encodeAttempt(a: Attempt) {
   const canvas = new OffscreenCanvas(width, height);
   const ctx = canvas.getContext("2d")!;
 
-  // `failed` rejects as soon as the encoder errors or stalls, so no await below can hang on a dead encoder.
+  // `failed` rejects as soon as the encoder errors, so no await below can hang on a dead encoder.
   let rejectFail!: (e: Error) => void;
   const failed = new Promise<never>((_, rej) => (rejectFail = rej));
   failed.catch(() => {});
@@ -91,29 +57,15 @@ async function encodeAttempt(a: Attempt) {
     failure = e;
     rejectFail(e);
   };
-  let lastActivity = performance.now();
-  let waitingSince = 0;
-  let simulateStall = false;
   let pending: Promise<void> = Promise.resolve();
-  let encoder!: VideoEncoder;
-  const info = () => `${chosen.label} ${chosen.string}, attempt ${a.k + 1}/${a.n}, encoder state ${encoder?.state}, queue ${encoder?.encodeQueueSize}`;
-
-  encoder = new VideoEncoder({
+  const encoder = new VideoEncoder({
     output: (chunk, meta2) => {
-      if (simulateStall) return;
-      lastActivity = performance.now();
       // Keep packets in order; mediabunny applies writer backpressure through the returned promise.
       pending = pending.then(() => source.add(EncodedPacket.fromEncodedChunk(chunk), meta2));
       pending.catch((e) => fail(new Error(`Writing the video file failed: ${(e as Error).message}`)));
     },
-    error: (e) => fail(new EncoderFailure(`${e.name}: ${e.message}`)),
+    error: (e) => fail(new Error(`Video encoder error: ${e.name}: ${e.message}`)),
   });
-  encoder.addEventListener("dequeue", () => {
-    if (!simulateStall) lastActivity = performance.now();
-  });
-  const monitor = setInterval(() => {
-    if (waitingSince && performance.now() - Math.max(waitingSince, lastActivity) > stallMs) fail(new EncoderFailure(`encoder made no progress for ${stallMs / 1000} s`));
-  }, 100);
 
   try {
     encoder.configure(chosen.config);
@@ -123,51 +75,41 @@ async function encodeAttempt(a: Attempt) {
       if (hook && hook.at === i) {
         if (hook.kind === "hang") for (;;) /* a frame that never finishes */;
         if (hook.kind === "throw") throw new Error("Injected frame error");
-        if (hook.kind === "encoder-error") fail(new EncoderFailure("Injected encoder error"));
-        if (hook.kind === "stall-encoder" && a.k === 0) {
-          simulateStall = true;
-          waitingSince = performance.now();
-          await failed;
-        }
+        if (hook.kind === "encoder-error") fail(new Error("Video encoder error: injected"));
       }
       const items: Item[] = withoutHidden(JSON.parse(engine.frame_json(frameTime(range, fps, i))), req.hidden);
       drawScene(ctx, items, meta, width, height);
       const frame = new VideoFrame(canvas, { timestamp: frameTimestampUs(fps, i), duration: Math.round(1e6 / fps) });
+      if (frame.displayWidth !== width || frame.displayHeight !== height) {
+        frame.close();
+        throw new Error(`Frame is ${frame.displayWidth}x${frame.displayHeight}, expected ${width}x${height}`);
+      }
       encoder.encode(frame, { keyFrame: isKeyFrame(fps, i) });
       frame.close();
       // Backpressure: never let the encoder queue (and the GPU frames behind it) run away.
-      if (encoder.encodeQueueSize > 6) {
-        waitingSince = performance.now();
-        while (encoder.encodeQueueSize > 6) {
-          await Promise.race([new Promise<void>((r) => encoder.addEventListener("dequeue", () => r(), { once: true })), failed, sleep(100)]);
-        }
-        waitingSince = 0;
+      while (encoder.encodeQueueSize > 6) {
+        await Promise.race([new Promise<void>((r) => encoder.addEventListener("dequeue", () => r(), { once: true })), failed, sleep(100)]);
       }
       const now = performance.now();
       if (now - lastPost > 50 || i % 10 === 0 || i === total - 1) {
         lastPost = now;
-        post({ type: "progress", done: i + 1, total, info: info() });
+        post({ type: "progress", done: i + 1, total, info: `${chosen.label} ${chosen.string}, encoder state ${encoder.state}, queue ${encoder.encodeQueueSize}` });
       }
     }
-    waitingSince = performance.now();
     await Promise.race([encoder.flush(), failed]);
     await Promise.race([pending, failed]);
-    waitingSince = 0;
     if (failure) throw failure;
     await output.finalize();
   } finally {
-    clearInterval(monitor);
     try {
       if (encoder.state !== "closed") encoder.close();
     } catch {
       /* already closed */
     }
   }
+  engine.free();
   const buffer = (target.buffer as ArrayBuffer).slice(0);
-  post(
-    { type: "done", buffer, mime: container === "mp4" ? "video/mp4" : "video/webm", ext: container, codec: chosen.string, label: chosen.label },
-    [buffer],
-  );
+  post({ type: "done", buffer, mime: "video/webm", ext: "webm", codec: chosen.string, label: chosen.label }, [buffer]);
 }
 
 async function exportPng(req: Extract<WorkerRequest, { type: "png" }>) {
