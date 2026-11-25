@@ -182,3 +182,20 @@ test("gallery page renders every component", async ({ page }) => {
   await page.screenshot({ path: join(IMG, "ui-gallery.png"), fullPage: true });
   expect(errors).toEqual([]);
 });
+
+test("Pythagoras sample opens from the menu and animates on the canvas", async ({ page }) => {
+  const errors = await open(page);
+  await page.getByLabel("Scene", { exact: true }).selectOption({ label: "pythagoras" });
+  await expect(page.locator(".scene-title")).toHaveText("Pythagoras' theorem");
+  await expect(page.locator('[data-object="sq_c"]')).toBeVisible();
+  await seek(page, 2);
+  await page.waitForTimeout(300);
+  const early = await canvasPixels(page);
+  const max = await page.getByLabel("Seek").getAttribute("max");
+  await seek(page, Number(max));
+  await page.waitForTimeout(300);
+  const end = await canvasPixels(page);
+  expect(end).not.toBe(early);
+  expect(end.length).toBeGreaterThan(5000);
+  expect(errors).toEqual([]);
+});

@@ -6,6 +6,9 @@ use std::collections::{BTreeMap, HashSet};
 fn d_bg() -> String {
     "#0f1117".into()
 }
+fn d_true() -> bool {
+    true
+}
 fn d_vp() -> Viewport {
     Viewport { w: 1280.0, h: 720.0 }
 }
@@ -56,6 +59,9 @@ pub enum Kind {
         y_range: [f64; 3],
         /// [x, y, w, h] in scene units (top-left origin, y down)
         rect: [f64; 4],
+        /// `false` makes the axes an invisible coordinate frame (nothing is drawn).
+        #[serde(default = "d_true")]
+        show: bool,
     },
     Graph {
         on: String,
@@ -94,10 +100,42 @@ pub enum Kind {
     },
     Text {
         text: String,
+        /// Pixel position (baseline); ignored when `on` and `at` are set.
+        #[serde(default)]
         pos: [f64; 2],
         size: f32,
         #[serde(default)]
         align: Option<String>,
+        /// Optional: place the text at math coordinates `at` of these axes instead of `pos`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        on: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        at: Option<[String; 2]>,
+    },
+    /// Polygon (or open polyline) through points whose coordinates are expressions over trackers.
+    Polygon {
+        on: String,
+        points: Vec<[String; 2]>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fill: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fill_opacity: Option<f32>,
+        #[serde(default = "d_true")]
+        closed: bool,
+    },
+    Segment {
+        on: String,
+        from: [String; 2],
+        to: [String; 2],
+    },
+    /// Right-angle marker at `at`; `dir1`/`dir2` are the directions (math coords) of the two arms.
+    RightAngle {
+        on: String,
+        at: [String; 2],
+        dir1: [String; 2],
+        dir2: [String; 2],
+        /// arm length in scene px
+        size: f32,
     },
 }
 
@@ -211,6 +249,10 @@ impl Scene {
                 }
             }
         };
+        let pt_expr = |what: &str, p: &[String; 2], errs: &mut Vec<String>| {
+            tracker_expr(&format!("{what} x"), &p[0], errs);
+            tracker_expr(&format!("{what} y"), &p[1], errs);
+        };
         let check_on = |id: &str, on: &str, errs: &mut Vec<String>| {
             if !is_axes(on) {
                 errs.push(format!("object `{id}`: `on` = `{on}` is not an axes object"));
@@ -226,7 +268,7 @@ impl Scene {
         for o in &self.objects {
             let id = o.id.as_str();
             match &o.kind {
-                Kind::Axes { x_range, y_range, rect } => {
+                Kind::Axes { x_range, y_range, rect, .. } => {
                     for (n, r) in [("x_range", x_range), ("y_range", y_range)] {
                         if !(r[0] < r[1] && r[2] > 0.0) {
                             errs.push(format!("axes `{id}`: {n} must have min < max and step > 0"));
@@ -276,7 +318,40 @@ impl Scene {
                     tracker_expr(&format!("trace `{id}` x_from"), x_from, &mut errs);
                     tracker_expr(&format!("trace `{id}` x_to"), x_to, &mut errs);
                 }
-                Kind::Text { .. } => {}
+                Kind::Text { on, at, .. } => match (on, at) {
+                    (None, None) => {}
+                    (Some(on), Some(at)) => {
+                        check_on(id, on, &mut errs);
+                        pt_expr(&format!("text `{id}` at"), at, &mut errs);
+                    }
+                    _ => errs.push(format!("text `{id}`: `on` and `at` must be given together")),
+                },
+                Kind::Polygon { on, points, fill_opacity, .. } => {
+                    check_on(id, on, &mut errs);
+                    if points.len() < 2 {
+                        errs.push(format!("polygon `{id}`: needs at least 2 points"));
+                    }
+                    for (i, p) in points.iter().enumerate() {
+                        pt_expr(&format!("polygon `{id}` point {}", i + 1), p, &mut errs);
+                    }
+                    if fill_opacity.is_some_and(|v| !(0.0..=1.0).contains(&v)) {
+                        errs.push(format!("polygon `{id}`: fill_opacity must be between 0 and 1"));
+                    }
+                }
+                Kind::Segment { on, from, to } => {
+                    check_on(id, on, &mut errs);
+                    pt_expr(&format!("segment `{id}` from"), from, &mut errs);
+                    pt_expr(&format!("segment `{id}` to"), to, &mut errs);
+                }
+                Kind::RightAngle { on, at, dir1, dir2, size } => {
+                    check_on(id, on, &mut errs);
+                    pt_expr(&format!("right_angle `{id}` at"), at, &mut errs);
+                    pt_expr(&format!("right_angle `{id}` dir1"), dir1, &mut errs);
+                    pt_expr(&format!("right_angle `{id}` dir2"), dir2, &mut errs);
+                    if !(*size > 0.0) {
+                        errs.push(format!("right_angle `{id}`: size must be > 0"));
+                    }
+                }
             }
         }
         for (i, a) in self.timeline.iter().enumerate() {

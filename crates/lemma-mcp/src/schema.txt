@@ -6,18 +6,21 @@ Every object: {id (unique), label? (friendly name shown in the UI), type, color?
 Nothing is visible until a timeline action reveals it.
 
 Object types:
-- axes: x_range [min,max,step], y_range [min,max,step], rect [x,y,w,h] (px). Draws axes through 0 with ticks and labels.
+- axes: x_range [min,max,step], y_range [min,max,step], rect [x,y,w,h] (px), show? (default true; false = invisible coordinate frame, nothing drawn). Draws axes through 0 with ticks and labels.
 - graph: on (axes id), expr (string in x), x_range? [a,b]. Curve is clipped where y leaves the axes y_range.
 - derivative_graph: on, of (graph id), x_range?. Symbolic derivative of another graph.
 - point: on, x (expr over trackers), graph? (graph id: y = graph(x)) or y? (expr over trackers), radius?.
 - tangent: on, graph, x (expr over trackers), length (px).
 - trace: on, graph, x_from, x_to (exprs over trackers): the part of a graph between two x values.
-- text: text, pos [x,y] (baseline), size (px), align? left|center|right.
+- text: text, pos [x,y] (baseline, px), size (px), align? left|center|right. Or on (axes id) + at [x_expr,y_expr]: placed in the maths coordinates of those axes (pos ignored).
+- polygon: on, points [[x_expr,y_expr],...] (exprs over trackers, so shapes can move/rotate), closed (default true), fill? (#hex), fill_opacity? (0..1, default 1). Outline uses `color`.
+- segment: on, from [x_expr,y_expr], to [x_expr,y_expr].
+- right_angle: on, at [x_expr,y_expr] (corner), dir1, dir2 [x_expr,y_expr] (arm directions in maths coords), size (px). Square marker.
 
 Expressions: numbers, x, tracker names, + - * / ^, parentheses, sin cos tan exp ln sqrt abs.
 
 Timeline actions: {action, target, start (s), duration (s), ease?: "smooth" (default) | "linear"}
-- create: strokes (axes, graph, trace, tangent) draw progressively; others fade in.
+- create: strokes (axes, graph, trace, tangent, polygon, segment, right_angle) draw progressively; others fade in. For a polygon the fill fades in alongside the outline.
 - fade_in / fade_out: opacity. The latest-started action on an object wins.
 - tween: {action:"tween", tracker, from, to, start, duration, ease?} animates a tracker; points, tangents and traces follow it. The value is held after the tween ends.
 Defaults: graph #58c4dd, derivative_graph/trace #ff8a65, point/tangent #ffd166, axes #8b93a1, text #e8eaed.

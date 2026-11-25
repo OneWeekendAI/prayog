@@ -99,7 +99,7 @@ pub fn render(dl: &DisplayList, vw: f32, vh: f32, background: &str, width: u32) 
     let tf = Transform::from_scale(s, s);
     for it in dl {
         match it {
-            Item::Path { points, stroke, width: lw, opacity, closed, fill, .. } => {
+            Item::Path { points, stroke, width: lw, opacity, closed, fill, fill_opacity, .. } => {
                 if points.len() < 2 {
                     continue;
                 }
@@ -113,7 +113,10 @@ pub fn render(dl: &DisplayList, vw: f32, vh: f32, background: &str, width: u32) 
                 }
                 let Some(path) = pb.finish() else { continue };
                 if let Some(f) = fill {
-                    pm.fill_path(&path, &paint(f, *opacity), FillRule::Winding, tf, None);
+                    pm.fill_path(&path, &paint(f, fill_opacity.unwrap_or(*opacity)), FillRule::Winding, tf, None);
+                }
+                if *lw <= 0.0 {
+                    continue;
                 }
                 let st = Stroke { width: *lw, line_cap: LineCap::Round, line_join: LineJoin::Round, ..Stroke::default() };
                 pm.stroke_path(&path, &paint(stroke, *opacity), &st, tf, None);

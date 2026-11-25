@@ -14,6 +14,9 @@ pub enum Item {
         closed: bool,
         #[serde(skip_serializing_if = "Option::is_none")]
         fill: Option<String>,
+        /// Opacity of the fill; falls back to `opacity` when absent.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fill_opacity: Option<f32>,
     },
     Circle {
         #[serde(default, skip_serializing_if = "String::is_empty")]

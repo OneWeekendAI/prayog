@@ -127,6 +127,53 @@ export function FieldControl(props: {
         <ExprField {...common()} value={(props.value as string | undefined) ?? ""} validate={(s) => (s || optional() ? (s ? props.validateExpr(s) : "") : "")}
           onChange={(s) => props.onChange(s === "" && optional() ? undefined : s)} />
       </Match>
+      <Match when={d().kind === "expr2"}>
+        {(() => {
+          const pair = (): string[] => (Array.isArray(props.value) ? (props.value as string[]) : ((d().default as string[] | undefined) ?? ["0", "0"]));
+          const set = (i: number, v: string) => {
+            const a = [...pair()];
+            a[i] = v;
+            props.onChange(optional() && a.every((x) => x === "") ? undefined : a);
+          };
+          return (
+            <div class="ui-field" data-field={d().key}>
+              <span class="ui-label">{d().label}</span>
+              <div class="ui-row">
+                <ExprField label="X" value={pair()[0] ?? ""} validate={(x) => (x ? props.validateExpr(x) : "")} onChange={(v) => set(0, v)} />
+                <ExprField label="Y" value={pair()[1] ?? ""} validate={(x) => (x ? props.validateExpr(x) : "")} onChange={(v) => set(1, v)} />
+                <Show when={optional() && Array.isArray(props.value)}>
+                  <IconButton class="fixed" icon="trash" label={`Clear ${d().label}`} size="sm" onClick={() => props.onChange(undefined)} />
+                </Show>
+              </div>
+              <Show when={props.error}><span class="ui-error" role="alert">{props.error}</span></Show>
+              <Show when={d().hint && !props.error}><span class="ui-hint">{d().hint}</span></Show>
+            </div>
+          );
+        })()}
+      </Match>
+      <Match when={d().kind === "expr_points"}>
+        {(() => {
+          const list = (): string[][] => (Array.isArray(props.value) ? (props.value as string[][]) : []);
+          const setAt = (i: number, j: number, v: string) => props.onChange(list().map((p, k) => (k === i ? p.map((c, m) => (m === j ? v : c)) : p)));
+          return (
+            <div class="ui-field" data-field={d().key}>
+              <span class="ui-label">{d().label}</span>
+              <For each={list()}>
+                {(p, i) => (
+                  <div class="ui-row" data-point={i()}>
+                    <ExprField label={`Point ${i() + 1} X`} value={p[0] ?? ""} validate={(x) => (x ? props.validateExpr(x) : "")} onChange={(v) => setAt(i(), 0, v)} />
+                    <ExprField label={`Point ${i() + 1} Y`} value={p[1] ?? ""} validate={(x) => (x ? props.validateExpr(x) : "")} onChange={(v) => setAt(i(), 1, v)} />
+                    <IconButton class="fixed" icon="trash" label={`Remove point ${i() + 1}`} size="sm" onClick={() => props.onChange(list().filter((_, k) => k !== i()))} />
+                  </div>
+                )}
+              </For>
+              <Button size="sm" icon="plus" onClick={() => props.onChange([...list(), ["0", "0"]])}>Add point</Button>
+              <Show when={props.error}><span class="ui-error" role="alert">{props.error}</span></Show>
+              <Show when={d().hint && !props.error}><span class="ui-hint">{d().hint}</span></Show>
+            </div>
+          );
+        })()}
+      </Match>
       <Match when={d().kind === "color"}>
         <ColorField {...common()} value={props.value as string | undefined} allowEmpty={optional()} onChange={props.onChange} />
       </Match>
@@ -154,7 +201,7 @@ export function FieldControl(props: {
           onChange={(v) => props.onChange(v === "" ? undefined : v)} />
       </Match>
       <Match when={d().kind === "bool"}>
-        <Switch label={d().label} name={d().key} checked={!!props.value} onChange={props.onChange} />
+        <Switch label={d().label} name={d().key} checked={props.value === undefined ? !!d().default : !!props.value} onChange={props.onChange} />
       </Match>
     </SolidSwitch>
   );

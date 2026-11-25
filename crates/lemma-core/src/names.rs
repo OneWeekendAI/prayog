@@ -55,6 +55,9 @@ fn name_depth(scene: &Scene, id: &str, depth: u32) -> String {
         Kind::Point { on, .. } => format!("Point on {}", n(on)),
         Kind::Tangent { graph, .. } => format!("Tangent to {}", n(graph)),
         Kind::Trace { graph, .. } => format!("Trace of {}", n(graph)),
+        Kind::Polygon { points, .. } => format!("Polygon ({} points)", points.len()),
+        Kind::Segment { .. } => "Line segment".into(),
+        Kind::RightAngle { .. } => "Right-angle marker".into(),
         Kind::Text { text, .. } => {
             let t = truncate(text);
             if t.is_empty() { "Text".into() } else { t }
@@ -86,6 +89,9 @@ mod tests {
                {"id":"t","type":"tangent","on":"a1","graph":"g","x":"0","length":10},
                {"id":"r","type":"trace","on":"a1","graph":"g","x_from":"0","x_to":"1"},
                {"id":"x","type":"text","text":"A very long caption that goes on and on","pos":[0,0],"size":10},
+               {"id":"pg","type":"polygon","on":"a1","points":[["0","0"],["1","0"],["0","1"]],"closed":true},
+               {"id":"sg","type":"segment","on":"a1","from":["0","0"],"to":["1","1"]},
+               {"id":"ra","type":"right_angle","on":"a1","at":["0","0"],"dir1":["1","0"],"dir2":["0","1"],"size":20},
                {"id":"l","type":"graph","on":"a1","expr":"x","label":"Line"},
                {"id":"dl","type":"derivative_graph","on":"a2","of":"l"}"#,
         );
@@ -98,6 +104,9 @@ mod tests {
         assert_eq!(n["t"], "Tangent to Graph of sin(x)");
         assert_eq!(n["r"], "Trace of Graph of sin(x)");
         assert!(n["x"].starts_with("A very long caption") && n["x"].chars().count() <= 28, "{}", n["x"]);
+        assert_eq!(n["pg"], "Polygon (3 points)");
+        assert_eq!(n["sg"], "Line segment");
+        assert_eq!(n["ra"], "Right-angle marker");
         assert_eq!(n["l"], "Line");
         assert_eq!(n["dl"], "Derivative of Line");
     }

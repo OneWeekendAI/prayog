@@ -1,6 +1,6 @@
 // Canvas2D renderer for the engine's display list.
 export type Item =
-  | { type: "path"; id?: string; points: [number, number][]; stroke: string; width: number; opacity: number; closed: boolean; fill?: string }
+  | { type: "path"; id?: string; points: [number, number][]; stroke: string; width: number; opacity: number; closed: boolean; fill?: string; fill_opacity?: number }
   | { type: "circle"; id?: string; c: [number, number]; r: number; fill: string; opacity: number }
   | { type: "text"; id?: string; pos: [number, number]; text: string; size: number; color: string; align: string; opacity: number };
 
@@ -51,12 +51,16 @@ export function draw(
       for (let i = 1; i < it.points.length; i++) ctx.lineTo(it.points[i][0], it.points[i][1]);
       if (it.closed) ctx.closePath();
       if (it.fill) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, it.fill_opacity ?? it.opacity));
         ctx.fillStyle = it.fill;
         ctx.fill();
+        ctx.globalAlpha = Math.max(0, Math.min(1, it.opacity));
       }
-      ctx.strokeStyle = it.stroke;
-      ctx.lineWidth = it.width;
-      ctx.stroke();
+      if (it.width > 0) {
+        ctx.strokeStyle = it.stroke;
+        ctx.lineWidth = it.width;
+        ctx.stroke();
+      }
     } else if (it.type === "circle") {
       ctx.beginPath();
       ctx.arc(it.c[0], it.c[1], it.r, 0, Math.PI * 2);

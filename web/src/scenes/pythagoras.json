@@ -1,0 +1,1124 @@
+{
+ "version": "0.1",
+ "title": "Pythagoras' theorem",
+ "duration": 24,
+ "background": "#0f1117",
+ "viewport": {
+  "w": 1280,
+  "h": 720
+ },
+ "trackers": {},
+ "objects": [
+  {
+   "id": "title",
+   "label": "Title",
+   "type": "text",
+   "text": "Pythagoras' theorem",
+   "pos": [
+    640,
+    56
+   ],
+   "size": 38,
+   "align": "center"
+  },
+  {
+   "id": "frame",
+   "label": "Coordinate frame (invisible)",
+   "type": "axes",
+   "x_range": [
+    -3,
+    7,
+    1
+   ],
+   "y_range": [
+    -4,
+    7,
+    1
+   ],
+   "rect": [
+    140,
+    90,
+    460,
+    506
+   ],
+   "show": false
+  },
+  {
+   "id": "triangle",
+   "label": "Right triangle (3-4-5)",
+   "type": "polygon",
+   "on": "frame",
+   "points": [
+    [
+     "0",
+     "0"
+    ],
+    [
+     "4",
+     "0"
+    ],
+    [
+     "0",
+     "3"
+    ]
+   ],
+   "closed": true,
+   "fill": "#e8eaed",
+   "fill_opacity": 0.12,
+   "color": "#e8eaed",
+   "width": 4
+  },
+  {
+   "id": "rightangle",
+   "label": "Right-angle marker",
+   "type": "right_angle",
+   "on": "frame",
+   "at": [
+    "0",
+    "0"
+   ],
+   "dir1": [
+    "1",
+    "0"
+   ],
+   "dir2": [
+    "0",
+    "1"
+   ],
+   "size": 20,
+   "color": "#e8eaed",
+   "width": 2.5
+  },
+  {
+   "id": "lab_a",
+   "label": "Side label a",
+   "type": "text",
+   "text": "a",
+   "on": "frame",
+   "at": [
+    "0.25",
+    "1.45"
+   ],
+   "size": 28,
+   "align": "left",
+   "color": "#4fc3f7"
+  },
+  {
+   "id": "lab_b",
+   "label": "Side label b",
+   "type": "text",
+   "text": "b",
+   "on": "frame",
+   "at": [
+    "1.9",
+    "0.3"
+   ],
+   "size": 28,
+   "align": "center",
+   "color": "#81c784"
+  },
+  {
+   "id": "lab_c",
+   "label": "Side label c",
+   "type": "text",
+   "text": "c",
+   "on": "frame",
+   "at": [
+    "1.3",
+    "1.15"
+   ],
+   "size": 28,
+   "align": "center",
+   "color": "#ffb74d"
+  },
+  {
+   "id": "sq_a",
+   "label": "Square on side a",
+   "type": "polygon",
+   "on": "frame",
+   "points": [
+    [
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "3"
+    ],
+    [
+     "-3",
+     "3"
+    ],
+    [
+     "-3",
+     "0"
+    ]
+   ],
+   "closed": true,
+   "fill": "#4fc3f7",
+   "fill_opacity": 0.28,
+   "color": "#4fc3f7",
+   "width": 3
+  },
+  {
+   "id": "gh_a",
+   "label": "Unit grid of a² (rows)",
+   "type": "polygon",
+   "on": "frame",
+   "points": [
+    [
+     "-1",
+     "0"
+    ],
+    [
+     "-1",
+     "3"
+    ],
+    [
+     "-2",
+     "3"
+    ],
+    [
+     "-2",
+     "0"
+    ]
+   ],
+   "closed": false,
+   "color": "#4fc3f7",
+   "width": 1.5
+  },
+  {
+   "id": "gv_a",
+   "label": "Unit grid of a² (columns)",
+   "type": "polygon",
+   "on": "frame",
+   "points": [
+    [
+     "0",
+     "1"
+    ],
+    [
+     "-3",
+     "1"
+    ],
+    [
+     "-3",
+     "2"
+    ],
+    [
+     "0",
+     "2"
+    ]
+   ],
+   "closed": false,
+   "color": "#4fc3f7",
+   "width": 1.5
+  },
+  {
+   "id": "sq_b",
+   "label": "Square on side b",
+   "type": "polygon",
+   "on": "frame",
+   "points": [
+    [
+     "0",
+     "0"
+    ],
+    [
+     "4",
+     "0"
+    ],
+    [
+     "4",
+     "-4"
+    ],
+    [
+     "0",
+     "-4"
+    ]
+   ],
+   "closed": true,
+   "fill": "#81c784",
+   "fill_opacity": 0.28,
+   "color": "#81c784",
+   "width": 3
+  },
+  {
+   "id": "gh_b",
+   "label": "Unit grid of b² (rows)",
+   "type": "polygon",
+   "on": "frame",
+   "points": [
+    [
+     "0",
+     "-1"
+    ],
+    [
+     "4",
+     "-1"
+    ],
+    [
+     "4",
+     "-2"
+    ],
+    [
+     "0",
+     "-2"
+    ],
+    [
+     "0",
+     "-3"
+    ],
+    [
+     "4",
+     "-3"
+    ]
+   ],
+   "closed": false,
+   "color": "#81c784",
+   "width": 1.5
+  },
+  {
+   "id": "gv_b",
+   "label": "Unit grid of b² (columns)",
+   "type": "polygon",
+   "on": "frame",
+   "points": [
+    [
+     "1",
+     "0"
+    ],
+    [
+     "1",
+     "-4"
+    ],
+    [
+     "2",
+     "-4"
+    ],
+    [
+     "2",
+     "0"
+    ],
+    [
+     "3",
+     "0"
+    ],
+    [
+     "3",
+     "-4"
+    ]
+   ],
+   "closed": false,
+   "color": "#81c784",
+   "width": 1.5
+  },
+  {
+   "id": "sq_c",
+   "label": "Square on side c",
+   "type": "polygon",
+   "on": "frame",
+   "points": [
+    [
+     "4",
+     "0"
+    ],
+    [
+     "0",
+     "3"
+    ],
+    [
+     "3",
+     "7"
+    ],
+    [
+     "7",
+     "4"
+    ]
+   ],
+   "closed": true,
+   "fill": "#ffb74d",
+   "fill_opacity": 0.28,
+   "color": "#ffb74d",
+   "width": 3
+  },
+  {
+   "id": "gh_c",
+   "label": "Unit grid of c² (rows)",
+   "type": "polygon",
+   "on": "frame",
+   "points": [
+    [
+     "4.6",
+     "0.8"
+    ],
+    [
+     "0.6",
+     "3.8"
+    ],
+    [
+     "1.2",
+     "4.6"
+    ],
+    [
+     "5.2",
+     "1.6"
+    ],
+    [
+     "5.8",
+     "2.4"
+    ],
+    [
+     "1.8",
+     "5.4"
+    ],
+    [
+     "2.4",
+     "6.2"
+    ],
+    [
+     "6.4",
+     "3.2"
+    ]
+   ],
+   "closed": false,
+   "color": "#ffb74d",
+   "width": 1.5
+  },
+  {
+   "id": "gv_c",
+   "label": "Unit grid of c² (columns)",
+   "type": "polygon",
+   "on": "frame",
+   "points": [
+    [
+     "3.2",
+     "0.6"
+    ],
+    [
+     "6.2",
+     "4.6"
+    ],
+    [
+     "5.4",
+     "5.2"
+    ],
+    [
+     "2.4",
+     "1.2"
+    ],
+    [
+     "1.6",
+     "1.8"
+    ],
+    [
+     "4.6",
+     "5.8"
+    ],
+    [
+     "3.8",
+     "6.4"
+    ],
+    [
+     "0.8",
+     "2.4"
+    ]
+   ],
+   "closed": false,
+   "color": "#ffb74d",
+   "width": 1.5
+  },
+  {
+   "id": "area_a",
+   "label": "Area label a² = 9",
+   "type": "text",
+   "text": "a² = 9",
+   "on": "frame",
+   "at": [
+    "-1.5",
+    "1.35"
+   ],
+   "size": 30,
+   "align": "center",
+   "color": "#ffffff"
+  },
+  {
+   "id": "area_b",
+   "label": "Area label b² = 16",
+   "type": "text",
+   "text": "b² = 16",
+   "on": "frame",
+   "at": [
+    "2",
+    "-2.15"
+   ],
+   "size": 30,
+   "align": "center",
+   "color": "#ffffff"
+  },
+  {
+   "id": "area_c",
+   "label": "Area label c² = 25",
+   "type": "text",
+   "text": "c² = 25",
+   "on": "frame",
+   "at": [
+    "3.5",
+    "3.35"
+   ],
+   "size": 30,
+   "align": "center",
+   "color": "#ffffff"
+  },
+  {
+   "id": "len_a",
+   "label": "Side length a = 3",
+   "type": "text",
+   "text": "a = 3",
+   "pos": [
+    690,
+    250
+   ],
+   "size": 38,
+   "align": "left",
+   "color": "#4fc3f7"
+  },
+  {
+   "id": "tally_a",
+   "label": "Area sum a² = 3 × 3",
+   "type": "text",
+   "text": "a² = 3 × 3 = 9",
+   "pos": [
+    850,
+    250
+   ],
+   "size": 38,
+   "align": "left",
+   "color": "#4fc3f7"
+  },
+  {
+   "id": "len_b",
+   "label": "Side length b = 4",
+   "type": "text",
+   "text": "b = 4",
+   "pos": [
+    690,
+    320
+   ],
+   "size": 38,
+   "align": "left",
+   "color": "#81c784"
+  },
+  {
+   "id": "tally_b",
+   "label": "Area sum b² = 4 × 4",
+   "type": "text",
+   "text": "b² = 4 × 4 = 16",
+   "pos": [
+    850,
+    320
+   ],
+   "size": 38,
+   "align": "left",
+   "color": "#81c784"
+  },
+  {
+   "id": "len_c",
+   "label": "Side length c = 5",
+   "type": "text",
+   "text": "c = 5",
+   "pos": [
+    690,
+    390
+   ],
+   "size": 38,
+   "align": "left",
+   "color": "#ffb74d"
+  },
+  {
+   "id": "tally_c",
+   "label": "Area sum c² = 5 × 5",
+   "type": "text",
+   "text": "c² = 5 × 5 = 25",
+   "pos": [
+    850,
+    390
+   ],
+   "size": 38,
+   "align": "left",
+   "color": "#ffb74d"
+  },
+  {
+   "id": "eq0",
+   "label": "Equation: a²",
+   "type": "text",
+   "text": "a²",
+   "pos": [
+    790,
+    300
+   ],
+   "size": 56,
+   "align": "center",
+   "color": "#4fc3f7"
+  },
+  {
+   "id": "eq1",
+   "label": "Equation: +",
+   "type": "text",
+   "text": "+",
+   "pos": [
+    880,
+    300
+   ],
+   "size": 56,
+   "align": "center",
+   "color": "#e8eaed"
+  },
+  {
+   "id": "eq2",
+   "label": "Equation: b²",
+   "type": "text",
+   "text": "b²",
+   "pos": [
+    970,
+    300
+   ],
+   "size": 56,
+   "align": "center",
+   "color": "#81c784"
+  },
+  {
+   "id": "eq3",
+   "label": "Equation: =",
+   "type": "text",
+   "text": "=",
+   "pos": [
+    1060,
+    300
+   ],
+   "size": 56,
+   "align": "center",
+   "color": "#e8eaed"
+  },
+  {
+   "id": "eq4",
+   "label": "Equation: c²",
+   "type": "text",
+   "text": "c²",
+   "pos": [
+    1150,
+    300
+   ],
+   "size": 56,
+   "align": "center",
+   "color": "#ffb74d"
+  },
+  {
+   "id": "num0",
+   "label": "Numbers: 9",
+   "type": "text",
+   "text": "9",
+   "pos": [
+    790,
+    390
+   ],
+   "size": 56,
+   "align": "center",
+   "color": "#4fc3f7"
+  },
+  {
+   "id": "num1",
+   "label": "Numbers: +",
+   "type": "text",
+   "text": "+",
+   "pos": [
+    880,
+    390
+   ],
+   "size": 56,
+   "align": "center",
+   "color": "#e8eaed"
+  },
+  {
+   "id": "num2",
+   "label": "Numbers: 16",
+   "type": "text",
+   "text": "16",
+   "pos": [
+    970,
+    390
+   ],
+   "size": 56,
+   "align": "center",
+   "color": "#81c784"
+  },
+  {
+   "id": "num3",
+   "label": "Numbers: =",
+   "type": "text",
+   "text": "=",
+   "pos": [
+    1060,
+    390
+   ],
+   "size": 56,
+   "align": "center",
+   "color": "#e8eaed"
+  },
+  {
+   "id": "num4",
+   "label": "Numbers: 25",
+   "type": "text",
+   "text": "25",
+   "pos": [
+    1150,
+    390
+   ],
+   "size": 56,
+   "align": "center",
+   "color": "#ffb74d"
+  },
+  {
+   "id": "cap1",
+   "label": "Caption 1",
+   "type": "text",
+   "text": "Take any right triangle: one corner is a right angle.",
+   "pos": [
+    640,
+    684
+   ],
+   "size": 28,
+   "align": "center",
+   "color": "#c9ced6"
+  },
+  {
+   "id": "cap2",
+   "label": "Caption 2",
+   "type": "text",
+   "text": "Its legs are a = 3 and b = 4. The long side, c, faces the right angle.",
+   "pos": [
+    640,
+    684
+   ],
+   "size": 28,
+   "align": "center",
+   "color": "#c9ced6"
+  },
+  {
+   "id": "cap3",
+   "label": "Caption 3",
+   "type": "text",
+   "text": "Now build a square on each side.",
+   "pos": [
+    640,
+    684
+   ],
+   "size": 28,
+   "align": "center",
+   "color": "#c9ced6"
+  },
+  {
+   "id": "cap4",
+   "label": "Caption 4",
+   "type": "text",
+   "text": "Divide each square into unit squares so we can count them.",
+   "pos": [
+    640,
+    684
+   ],
+   "size": 28,
+   "align": "center",
+   "color": "#c9ced6"
+  },
+  {
+   "id": "cap5",
+   "label": "Caption 5",
+   "type": "text",
+   "text": "Count them: a gives 9, b gives 16 and c gives 25.",
+   "pos": [
+    640,
+    684
+   ],
+   "size": 28,
+   "align": "center",
+   "color": "#c9ced6"
+  },
+  {
+   "id": "cap6",
+   "label": "Caption 6",
+   "type": "text",
+   "text": "Put the areas side by side: a² + b² = c².",
+   "pos": [
+    640,
+    684
+   ],
+   "size": 28,
+   "align": "center",
+   "color": "#c9ced6"
+  },
+  {
+   "id": "cap7",
+   "label": "Caption 7",
+   "type": "text",
+   "text": "With the numbers: 9 + 16 = 25. The two small squares fill the big one exactly.",
+   "pos": [
+    640,
+    684
+   ],
+   "size": 28,
+   "align": "center",
+   "color": "#c9ced6"
+  },
+  {
+   "id": "cap8",
+   "label": "Caption 8",
+   "type": "text",
+   "text": "That is Pythagoras' theorem: in a right triangle, a² + b² = c².",
+   "pos": [
+    640,
+    684
+   ],
+   "size": 28,
+   "align": "center",
+   "color": "#c9ced6"
+  }
+ ],
+ "timeline": [
+  {
+   "action": "fade_in",
+   "target": "title",
+   "start": 0,
+   "duration": 1
+  },
+  {
+   "action": "create",
+   "target": "frame",
+   "start": 0,
+   "duration": 0.1
+  },
+  {
+   "action": "create",
+   "target": "triangle",
+   "start": 0.8,
+   "duration": 2
+  },
+  {
+   "action": "create",
+   "target": "rightangle",
+   "start": 2.8,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "lab_a",
+   "start": 3.2,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "lab_b",
+   "start": 3.6,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "lab_c",
+   "start": 4.0,
+   "duration": 0.6
+  },
+  {
+   "action": "create",
+   "target": "sq_a",
+   "start": 5.0,
+   "duration": 1.6
+  },
+  {
+   "action": "create",
+   "target": "sq_b",
+   "start": 6.0,
+   "duration": 1.6
+  },
+  {
+   "action": "create",
+   "target": "sq_c",
+   "start": 7.0,
+   "duration": 1.6
+  },
+  {
+   "action": "create",
+   "target": "gh_a",
+   "start": 9.2,
+   "duration": 0.8
+  },
+  {
+   "action": "create",
+   "target": "gv_a",
+   "start": 9.5,
+   "duration": 0.8
+  },
+  {
+   "action": "create",
+   "target": "gh_b",
+   "start": 9.9,
+   "duration": 0.8
+  },
+  {
+   "action": "create",
+   "target": "gv_b",
+   "start": 10.200000000000001,
+   "duration": 0.8
+  },
+  {
+   "action": "create",
+   "target": "gh_c",
+   "start": 10.6,
+   "duration": 0.8
+  },
+  {
+   "action": "create",
+   "target": "gv_c",
+   "start": 10.9,
+   "duration": 0.8
+  },
+  {
+   "action": "fade_in",
+   "target": "area_a",
+   "start": 12.2,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "area_b",
+   "start": 12.9,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "area_c",
+   "start": 13.6,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "len_a",
+   "start": 3.4000000000000004,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "len_b",
+   "start": 3.8000000000000003,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "len_c",
+   "start": 4.2,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "tally_a",
+   "start": 12.4,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "tally_b",
+   "start": 13.1,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "tally_c",
+   "start": 13.8,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_out",
+   "target": "len_a",
+   "start": 14.6,
+   "duration": 0.4
+  },
+  {
+   "action": "fade_out",
+   "target": "tally_a",
+   "start": 14.6,
+   "duration": 0.4
+  },
+  {
+   "action": "fade_out",
+   "target": "len_b",
+   "start": 14.6,
+   "duration": 0.4
+  },
+  {
+   "action": "fade_out",
+   "target": "tally_b",
+   "start": 14.6,
+   "duration": 0.4
+  },
+  {
+   "action": "fade_out",
+   "target": "len_c",
+   "start": 14.6,
+   "duration": 0.4
+  },
+  {
+   "action": "fade_out",
+   "target": "tally_c",
+   "start": 14.6,
+   "duration": 0.4
+  },
+  {
+   "action": "fade_in",
+   "target": "eq0",
+   "start": 15.2,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "eq1",
+   "start": 15.9,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "eq2",
+   "start": 16.3,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "eq3",
+   "start": 17.0,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "eq4",
+   "start": 17.4,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "num0",
+   "start": 18.2,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "num1",
+   "start": 18.9,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "num2",
+   "start": 19.3,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "num3",
+   "start": 20.0,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "num4",
+   "start": 20.4,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_in",
+   "target": "cap1",
+   "start": 0.6,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_out",
+   "target": "cap1",
+   "start": 2.9,
+   "duration": 0.4
+  },
+  {
+   "action": "fade_in",
+   "target": "cap2",
+   "start": 3.0,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_out",
+   "target": "cap2",
+   "start": 4.9,
+   "duration": 0.4
+  },
+  {
+   "action": "fade_in",
+   "target": "cap3",
+   "start": 5.0,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_out",
+   "target": "cap3",
+   "start": 8.9,
+   "duration": 0.4
+  },
+  {
+   "action": "fade_in",
+   "target": "cap4",
+   "start": 9.0,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_out",
+   "target": "cap4",
+   "start": 11.9,
+   "duration": 0.4
+  },
+  {
+   "action": "fade_in",
+   "target": "cap5",
+   "start": 12.0,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_out",
+   "target": "cap5",
+   "start": 14.9,
+   "duration": 0.4
+  },
+  {
+   "action": "fade_in",
+   "target": "cap6",
+   "start": 15.0,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_out",
+   "target": "cap6",
+   "start": 17.9,
+   "duration": 0.4
+  },
+  {
+   "action": "fade_in",
+   "target": "cap7",
+   "start": 18.0,
+   "duration": 0.6
+  },
+  {
+   "action": "fade_out",
+   "target": "cap7",
+   "start": 20.9,
+   "duration": 0.4
+  },
+  {
+   "action": "fade_in",
+   "target": "cap8",
+   "start": 21.0,
+   "duration": 0.6
+  }
+ ]
+}

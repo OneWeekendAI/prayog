@@ -21,6 +21,9 @@ const PATHS = {
   tangent: () => <path d="M3 15L17 5M10 10m-2 0a2 2 0 104 0 2 2 0 10-4 0" />,
   trace: () => <path d="M2 14c3-8 5-8 8 0M10 14l0 0" stroke-width="3" />,
   text: () => <path d="M4 5h12M10 5v11M7 16h6" />,
+  polygon: () => <path d="M10 3l7 5-3 9H6L3 8z" />,
+  segment: () => <path d="M4 16L16 4M4 16m-1.5 0a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0M16 4m-1.5 0a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0" />,
+  right_angle: () => <path d="M4 3v13h13M4 11h5v5" />,
   reset: () => <path d="M4 10a6 6 0 106-6H6M6 1L3.5 4 6 7" />,
   check: () => <path d="M4 10l4 4 8-8" />,
 } satisfies Record<string, () => JSX.Element>;

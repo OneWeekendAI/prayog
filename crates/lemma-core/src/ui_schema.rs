@@ -13,7 +13,7 @@ pub struct Opt {
 pub struct Field {
     pub key: &'static str,
     pub label: &'static str,
-    /// number | range | rect | size | expr | color | text | enum | object_ref | tracker_ref | bool | point2
+    /// number | range | rect | size | expr | color | text | enum | object_ref | tracker_ref | bool | point2 | expr2 (pair of expressions) | expr_points (list of expression pairs)
     pub kind: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hint: Option<&'static str>,
@@ -54,7 +54,7 @@ impl Field {
     }
 }
 
-pub const OBJECT_KINDS: &[&str] = &["axes", "graph", "derivative_graph", "point", "tangent", "trace", "text"];
+pub const OBJECT_KINDS: &[&str] = &["axes", "graph", "derivative_graph", "point", "tangent", "trace", "text", "polygon", "segment", "right_angle"];
 pub const ACTION_KINDS: &[&str] = &["create", "fade_in", "fade_out", "tween"];
 
 fn obj_common(extra: Vec<Field>) -> Vec<Field> {
@@ -84,6 +84,9 @@ pub fn object_label(kind: &str) -> &'static str {
         "tangent" => "Tangent line",
         "trace" => "Trace",
         "text" => "Text",
+        "polygon" => "Polygon",
+        "segment" => "Line segment",
+        "right_angle" => "Right-angle marker",
         _ => "Object",
     }
 }
@@ -94,6 +97,7 @@ pub fn object_fields(kind: &str) -> Option<Vec<Field>> {
             f("x_range", "X range", "range").def(json!([-7, 7, 1])).hint("Smallest, largest, tick spacing"),
             f("y_range", "Y range", "range").def(json!([-1.5, 1.5, 0.5])).hint("Smallest, largest, tick spacing"),
             f("rect", "Position and size", "rect").def(json!([90, 100, 1100, 240])).hint("Left, top, width, height on the canvas"),
+            f("show", "Show axes", "bool").def(json!(true)).hint("Turn off to use the axes as an invisible coordinate frame for shapes and labels"),
         ]),
         "graph" => obj_common(vec![
             on(),
@@ -129,6 +133,27 @@ pub fn object_fields(kind: &str) -> Option<Vec<Field>> {
             f("pos", "Position", "point2").def(json!([640, 360])),
             f("size", "Font size", "number").def(json!(28)).lim(8.0, 120.0, 1.0),
             f("align", "Alignment", "enum").def(json!("center")).opt().options(&[("left", "Left"), ("center", "Centre"), ("right", "Right")]),
+            f("on", "Place on axes", "object_ref").refs(&["axes"]).opt().hint("Optional: position the text in the maths coordinates of these axes instead of by pixels"),
+            f("at", "At (x, y)", "expr2").def(json!(["0", "0"])).opt().hint("Used with axes above: numbers or tracker names"),
+        ]),
+        "polygon" => obj_common(vec![
+            on(),
+            f("points", "Corner points", "expr_points").def(json!([["0", "0"], ["1", "0"], ["0", "1"]])).hint("Each corner is an x and a y; use tracker names to move or rotate the shape"),
+            f("closed", "Close the shape", "bool").def(json!(true)),
+            f("fill", "Fill colour", "color").opt(),
+            f("fill_opacity", "Fill opacity", "number").lim(0.0, 1.0, 0.05).opt().hint("0 is see-through, 1 is solid"),
+        ]),
+        "segment" => obj_common(vec![
+            on(),
+            f("from", "From (x, y)", "expr2").def(json!(["0", "0"])),
+            f("to", "To (x, y)", "expr2").def(json!(["1", "1"])),
+        ]),
+        "right_angle" => obj_common(vec![
+            on(),
+            f("at", "Corner (x, y)", "expr2").def(json!(["0", "0"])),
+            f("dir1", "First arm direction", "expr2").def(json!(["1", "0"])).hint("Direction in maths coordinates, for example 1 and 0"),
+            f("dir2", "Second arm direction", "expr2").def(json!(["0", "1"])),
+            f("size", "Size (px)", "number").def(json!(20)).lim(4.0, 200.0, 1.0),
         ]),
         _ => return None,
     })
@@ -220,6 +245,9 @@ mod tests {
             Kind::Tangent { .. } => "tangent",
             Kind::Trace { .. } => "trace",
             Kind::Text { .. } => "text",
+            Kind::Polygon { .. } => "polygon",
+            Kind::Segment { .. } => "segment",
+            Kind::RightAngle { .. } => "right_angle",
         }
     }
     fn act_tag(k: &ActionKind) -> &'static str {
