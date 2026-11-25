@@ -3,12 +3,14 @@
 Decisions: D1 and D1a in [10-decisions](10-decisions.md). Branch `m5-typesetting`.
 
 ## T1 - `lemma-typeset` crate
-- [ ] Vendor STIX Two Math (.otf + OFL) in `crates/lemma-typeset/assets/`
-- [ ] Parser: TeX subset to `MathAst` with stable node ids
-- [ ] Layout from the MATH table (fractions, scripts, radicals, big operators with limits, stretchy delimiters, accents, matrices/cases, spacing classes, text)
-- [ ] Output: glyph outline paths + rules tagged with node ids, bbox and baseline
-- [ ] Unit tests per construct
-- [ ] Golden contact sheet `docs/img/typeset-golden.png` (~50 equations), reviewed against KaTeX
+- [x] Vendor STIX Two Math (.otf + OFL) in `crates/lemma-typeset/assets/`
+- [x] Parser: TeX subset to `MathAst` with stable node ids
+- [x] Layout from the MATH table (fractions, scripts, radicals, big operators with limits, stretchy delimiters, accents, matrices/cases, spacing classes, text)
+- [x] Output: glyph outline paths + rules tagged with node ids, bbox and baseline
+- [x] Unit tests per construct
+- [x] Golden contact sheet `docs/img/typeset-golden.png` (~50 equations), reviewed against KaTeX
+
+Notes (T1): crate `crates/lemma-typeset` (parser.rs, ast.rs, layout.rs, font.rs); STIX Two Math 2.x full font, 808 KB raw. 27 construct tests. Golden sheet: `cargo run -p lemma-raster --example typeset_golden` (52 equations). Known: a prime plus an explicit `^` (`f'^2`) uses the plain script path.
 
 ## T2 - IR + engine
 - [ ] `math` object kind (tex, size, color, anchor/align, per-node colours)
