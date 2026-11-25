@@ -16,6 +16,7 @@ pub const SAMPLES: &[(&str, &str)] = &[
     ("fourier", include_str!("../../../web/src/scenes/fourier.json")),
     ("ftc", include_str!("../../../web/src/scenes/ftc.json")),
     ("pythagoras", include_str!("../../../web/src/scenes/pythagoras.json")),
+    ("taylor", include_str!("../../../web/src/scenes/taylor.json")),
 ];
 
 pub struct Entry {
