@@ -204,6 +204,8 @@ impl Session {
                 self.undo.truncate(keep);
                 self.doc = saved_doc;
                 self.redo = saved_redo;
+                // the rolled-back edits no longer count, so an enclosing batch that also fails removes only its own
+                self.pushes = before;
                 Err(e)
             }
         }

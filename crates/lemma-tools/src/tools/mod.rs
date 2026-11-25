@@ -24,3 +24,5 @@ pub mod geo;
 pub mod recipes;
 pub mod recipes_a;
 pub mod recipes_b;
+pub mod lesson;
+pub mod output;

@@ -33,7 +33,7 @@ flowchart LR
     end
 
     subgraph Native["Local / native"]
-        MCP["lemma-mcp<br/>stdio MCP server, 8 tools"]
+        MCP["lemma-mcp<br/>stdio MCP server, 151 tools"]
         RASTER["lemma-raster<br/>display list → PNG (tiny-skia)"]
         MCP --> RASTER
     end
@@ -78,6 +78,18 @@ Tools:
 - `save_scene(name, scene_json)`: validate, then write `web/src/scenes/<name>.json` (the web player lists it); `list_scenes()`.
 
 Every tool taking `scene_json` also accepts `scene_name` (a file in `web/src/scenes`). Check: `node scripts/mcp-smoke.mjs` after a release build.
+
+### Toolsets and quickstart
+
+The server also exposes the tool layer (`crates/lemma-tools`): 151 tools in 16 toolsets. Only `core` (21 tools) is listed at start; `toolsets_enable([...])` adds more and sends `tools/list_changed` (or start with `--all`). Toolsets: core, object, style, number, shape, text, layout, group, anim, timeline, graph, math, geometry, recipes (12 topic recipes), lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`), output (4: `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`). See [docs/12-tool-catalog.md](docs/12-tool-catalog.md).
+
+```
+toolsets_enable({"names":["shape","text","anim","timeline","graph","layout","number","recipes","lesson","output"]})
+lesson_storyboard({"title":"What is a derivative?","beats":[{"caption":"The slope of a curve","recipe":{"name":"derivative_slope"}},{"caption":"Zooming in on a limit","recipe":{"name":"limit_approach"}}]})
+lesson_autofix({})            // then lint_scene: clean
+export_video({"preset":"720p","fps":30})   // exports/<title>.mp4, native H.264, no ffmpeg
+export_vtt({}) ; export_contact_sheet({"frames":12,"path":"docs/img/my-lesson.png"})
+```
 
 ![demo contact sheet](docs/img/demo-contact-sheet.png)
 

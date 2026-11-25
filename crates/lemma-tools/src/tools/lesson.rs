@@ -1,0 +1,625 @@
+//! Tier 5 lesson tools, built ONLY by calling lower-tier tools through the registry:
+//! `lesson_storyboard` (a whole scene from beats), `lesson_autofix` (fix what lint finds),
+//! `lesson_retime` (rescale beats to a reading or speaking pace).
+use super::anim::{r3, r6};
+use super::build::{nested_set, transform_moved};
+use super::group::{descendants, owner_of};
+use super::lint::{CHARS_PER_SEC, MIN_CAPTION_SECS, MIN_TEXT};
+use super::timeline_plus::Step;
+use crate::geometry::{placed_at, sample_times, Rect};
+use crate::outcome::{Outcome, Result, ToolError};
+use crate::registry::{call_nested, find_tool, ToolDef};
+use crate::scene::{action_kind, action_span, action_target, arr, find_object, is_reveal, kind_of, obj_id};
+use crate::session::{check_scene, Session};
+use crate::tool;
+use crate::tools::core::Empty;
+use crate::types::Time;
+use lemma_core::Compiled;
+use schemars::JsonSchema;
+use serde::Deserialize;
+use serde_json::{json, Value};
+
+/// A recipe to run inside a beat.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RecipeCall {
+    /// Recipe name, with or without the prefix: "derivative_slope" or "recipe_derivative_slope".
+    pub name: String,
+    /// The recipe's own arguments (f, x_range, a, b ...). The storyboard fills in `id`, `at`, `size`, `title` (the beat caption) and `speed` unless you set them.
+    pub args: Option<Value>,
+}
+
+/// One beat of the lesson.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct BeatSpec {
+    /// What the viewer reads. Shown as the caption of a steps beat, or as the heading of a recipe beat.
+    pub caption: String,
+    /// A recipe to build and play in this beat.
+    pub recipe: Option<RecipeCall>,
+    /// Tier-1 tool calls (creating tools, `anim_*`) played in this beat, wrapped in `timeline_beat` with the caption. After a recipe they play once the recipe ends.
+    pub steps: Option<Vec<Step>>,
+}
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct StoryboardArgs {
+    /// Lesson title: shown on the title card and used as the scene title.
+    pub title: String,
+    /// 16:9 (default), 9:16, 1:1 or 4:3.
+    pub aspect: Option<String>,
+    /// 1 to 12 beats, played in order.
+    pub beats: Vec<BeatSpec>,
+    /// Pace of recipes and the title card: 1 is the default, 2 twice as fast, 0.5 half speed (0.25 to 4).
+    pub pace: Option<f64>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RetimeArgs {
+    /// Reading speed in characters per second (3 to 40). Give this or `wpm`.
+    pub chars_per_sec: Option<f64>,
+    /// Speaking speed in words per minute (30 to 400; chars/s = wpm / 10, so 150 wpm = 15 chars/s). Give this or `chars_per_sec`.
+    pub wpm: Option<f64>,
+}
+
+pub fn defs() -> Vec<ToolDef> {
+    vec![
+        tool!(
+            "lesson_storyboard",
+            "lesson",
+            5,
+            "Build a whole lesson in one call: a new scene with a title card, then each beat in order (a recipe, or a caption with tier-1 steps), then a recap. Recipes get a region that fits the canvas and fade out when their beat ends. Steps are validated before anything runs; any failure rolls the whole storyboard back (one undo step). Returns the scene summary with each beat's time span.",
+            StoryboardArgs,
+            r#"{"title":"What is a derivative?","beats":[{"caption":"The slope of a curve","recipe":{"name":"derivative_slope"}},{"caption":"Zooming in on a limit","recipe":{"name":"limit_approach"}}]}"#,
+            lesson_storyboard
+        ),
+        tool!(
+            "lesson_autofix",
+            "lesson",
+            5,
+            "Run lint and fix what can be fixed: nudge overlapping text apart, lengthen captions that are shown too briefly, pull off-canvas items back into the canvas, raise tiny text, reveal never-shown objects that something else animates. Returns what was fixed and what remains (with reasons). One undo step.",
+            Empty,
+            "{}",
+            lesson_autofix
+        ),
+        tool!(
+            "lesson_retime",
+            "lesson",
+            5,
+            "Rescale every beat to a reading or speaking pace: each captioned beat lasts its caption's reading time at that pace (plus a short pad), with the timing inside the beat kept in proportion. Beats stretch or shrink by at most 2x to 3x.",
+            RetimeArgs,
+            r#"{"wpm":130}"#,
+            lesson_retime
+        ),
+    ]
+}
+
+// ---------------------------------------------------------------- shared helpers
+
+fn viewport(scene: &Value) -> (f64, f64) {
+    (scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0), scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0))
+}
+
+fn end_of(scene: &Value) -> f64 {
+    Time::Ref("end".into()).resolve(scene).unwrap_or(0.0)
+}
+
+fn short(text: &str, max: usize) -> String {
+    let t = text.trim();
+    if t.chars().count() <= max {
+        t.to_string()
+    } else {
+        let cut: String = t.chars().take(max.saturating_sub(1)).collect();
+        format!("{}…", cut.trim_end())
+    }
+}
+
+fn recipe_tool(name: &str) -> String {
+    let n = name.trim();
+    format!("recipe_{}", n.strip_prefix("recipe_").unwrap_or(n))
+}
+
+fn step_json(st: &Step) -> Value {
+    let mut v = json!({"tool": st.tool});
+    if let Some(a) = &st.args {
+        v["args"] = a.clone();
+    }
+    if let Some(at) = st.at {
+        v["at"] = json!(at);
+    }
+    v
+}
+
+fn note(created: &mut Vec<String>, o: &Outcome) {
+    for c in &o.created {
+        if !created.contains(c) {
+            created.push(c.clone());
+        }
+    }
+}
+
+// ---------------------------------------------------------------- lesson_storyboard
+
+/// Everything that can be checked without touching the session. Returns warnings.
+fn validate_storyboard(a: &StoryboardArgs) -> Result<Vec<String>> {
+    let mut warnings = vec![];
+    if a.title.trim().is_empty() {
+        return Err("title is empty".into());
+    }
+    if a.beats.is_empty() || a.beats.len() > 12 {
+        return Err(ToolError(format!("a storyboard needs 1 to 12 beats (got {})", a.beats.len())));
+    }
+    if let Some(p) = a.pace {
+        if !(0.25..=4.0).contains(&p) {
+            return Err(ToolError(format!("pace {p} must be between 0.25 and 4")));
+        }
+    }
+    if let Some(asp) = &a.aspect {
+        crate::session::viewport_for(asp)?;
+    }
+    for (i, b) in a.beats.iter().enumerate() {
+        let at = |m: String| ToolError(format!("beat {} (\"{}\"): {m}", i + 1, short(&b.caption, 30)));
+        if b.caption.trim().is_empty() {
+            return Err(at("the caption is empty".into()));
+        }
+        let max = if b.recipe.is_some() { 60 } else { 85 };
+        if b.caption.chars().count() > max {
+            warnings.push(format!("beat {} caption has {} characters; over {max} it runs off the canvas", i + 1, b.caption.chars().count()));
+        }
+        if b.recipe.is_none() && b.steps.as_ref().is_none_or(|s| s.is_empty()) {
+            // a caption alone is fine
+        }
+        if let Some(r) = &b.recipe {
+            let tool = recipe_tool(&r.name);
+            let def = find_tool(&tool).filter(|d| d.toolset == "recipes").ok_or_else(|| {
+                let names: Vec<String> = crate::registry::registry().iter().filter(|d| d.toolset == "recipes").map(|d| d.name.trim_start_matches("recipe_").to_string()).collect();
+                at(format!("no recipe `{}` (have: {})", r.name, names.join(", ")))
+            })?;
+            let args = match &r.args {
+                None | Some(Value::Null) => json!({}),
+                Some(v @ Value::Object(_)) => v.clone(),
+                Some(_) => return Err(at("recipe args must be an object".into())),
+            };
+            (def.check_args)(args).map_err(|e| at(format!("{tool}: {e}")))?;
+        }
+        for (k, st) in b.steps.iter().flatten().enumerate() {
+            let def = find_tool(&st.tool).ok_or_else(|| at(format!("step {} calls `{}`, which is not a registered tool (see help)", k + 1, st.tool)))?;
+            if def.tier != 1 {
+                return Err(at(format!("step {} calls `{}` (tier {}); steps must be tier-1 tools such as shape_*, graph_function, anim_draw, anim_fade_in", k + 1, st.tool, def.tier)));
+            }
+            let args = match &st.args {
+                None | Some(Value::Null) => json!({}),
+                Some(v @ Value::Object(_)) => v.clone(),
+                Some(_) => return Err(at(format!("args of step {} must be an object", k + 1))),
+            };
+            (def.check_args)(args).map_err(|e| at(format!("step {} `{}`: {e}", k + 1, st.tool)))?;
+            if st.at.is_some_and(|x| !(x.is_finite() && x >= 0.0)) {
+                return Err(at(format!("`at` of step {} must be seconds >= 0", k + 1)));
+            }
+        }
+    }
+    Ok(warnings)
+}
+
+fn lesson_storyboard(s: &mut Session, a: StoryboardArgs) -> Result<Outcome> {
+    let warnings = validate_storyboard(&a)?;
+    let saved_name = s.name.clone();
+    let r = s.batch("lesson_storyboard", |s| build_storyboard(s, &a, warnings));
+    if r.is_err() {
+        s.name = saved_name;
+    }
+    r.map_err(|e| ToolError(format!("{e} (nothing was changed)")))
+}
+
+fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Vec<String>) -> Result<Outcome> {
+    const ME: &str = "lesson_storyboard";
+    let title = a.title.trim().to_string();
+    let pace = a.pace.unwrap_or(1.0);
+    let mut created: Vec<String> = vec![];
+    note(&mut created, &call_nested(s, ME, "scene_new", json!({"title": title, "aspect": a.aspect.clone().unwrap_or_else(|| "16:9".into())}))?);
+    let (vw, vh) = viewport(s.scene());
+    let u = vw.min(vh) / 720.0;
+
+    // title card
+    let chars = title.chars().count().max(1) as f64;
+    let size = (60.0 * u).min(vw * 0.9 / (0.55 * chars)).max(26.0 * u);
+    note(&mut created, &call_nested(s, ME, "text_add", json!({"text": title, "at": [r3(vw / 2.0), r3(vh * 0.48)], "size": r3(size), "id": "card_title"}))?);
+    note(
+        &mut created,
+        &call_nested(
+            s,
+            ME,
+            "timeline_sequence",
+            json!({"id": "card", "gap": 0.0, "steps": [
+                {"tool": "anim_fade_in", "args": {"target": "card_title", "duration": r3(0.8 / pace)}},
+                {"tool": "anim_wait", "args": {"seconds": r3(1.4 / pace)}},
+                {"tool": "anim_fade_out", "args": {"target": "card_title", "duration": r3(0.5 / pace)}}
+            ]}),
+        )?,
+    );
+
+    let mut spans: Vec<Value> = vec![];
+    let region_at = [r3(vw / 2.0), r3(vh * 0.52)];
+    let region_size = [r3(vw * 0.94), r3(vh * 0.69)];
+    for (i, b) in a.beats.iter().enumerate() {
+        let n = i + 1;
+        let fail = |e: ToolError| ToolError(format!("beat {n} (\"{}\"): {e}", short(&b.caption, 30)));
+        let start = end_of(s.scene());
+        let mut mine: Vec<String> = vec![];
+        let steps: Vec<Value> = b.steps.iter().flatten().map(step_json).collect();
+        let kind;
+        if let Some(r) = &b.recipe {
+            kind = format!("recipe {}", r.name.trim_start_matches("recipe_"));
+            let mut args = match &r.args {
+                Some(v @ Value::Object(_)) => v.clone(),
+                _ => json!({}),
+            };
+            for (k, v) in [("id", json!(format!("l{n}"))), ("at", json!(region_at)), ("size", json!(region_size)), ("title", json!(b.caption.trim()))] {
+                if args.get(k).is_none() {
+                    args[k] = v;
+                }
+            }
+            if pace != 1.0 && args.get("speed").is_none() {
+                args["speed"] = json!(pace);
+            }
+            let o = call_nested(s, ME, &recipe_tool(&r.name), args).map_err(fail)?;
+            mine.extend(o.created.iter().cloned());
+            note(&mut created, &o);
+            if !steps.is_empty() {
+                let o = call_nested(s, ME, "timeline_sequence", json!({"steps": steps, "gap": 0.2, "id": format!("l{n}_steps")})).map_err(fail)?;
+                mine.extend(o.created.iter().cloned());
+                note(&mut created, &o);
+            }
+        } else {
+            kind = if steps.is_empty() { "caption".to_string() } else { "steps".to_string() };
+            let mut args = json!({"caption": b.caption.trim()});
+            if !steps.is_empty() {
+                args["steps"] = json!(steps);
+            }
+            let o = call_nested(s, ME, "timeline_beat", args).map_err(fail)?;
+            mine.extend(o.created.iter().cloned());
+            note(&mut created, &o);
+        }
+        let end = end_of(s.scene());
+        spans.push(json!({"beat": n, "caption": b.caption.trim(), "kind": kind, "start": r3(start), "end": r3(end)}));
+
+        // clear the stage: fade out what this beat showed (top-level things that were revealed).
+        // A group built by a recipe has no reveal of its own (its children are revealed one by one) and the
+        // engine keeps an object hidden until its first action, so such a group is switched on at the beat start first.
+        let scene = s.scene().clone();
+        let revealed = |id: &str| arr(&scene, "timeline").iter().any(|a| action_target(a) == Some(id) && is_reveal(a));
+        let top: Vec<&String> = mine
+            .iter()
+            .filter(|id| {
+                find_object(&scene, id).is_some_and(|o| o.get("role").and_then(Value::as_str) != Some("caption") && !(kind_of(o) == "axes" && o.get("show") == Some(&json!(false))))
+                    && owner_of(&scene, id).is_none()
+            })
+            .collect();
+        let mut gone: Vec<Value> = vec![];
+        for id in top {
+            let is_group = find_object(&scene, id).is_some_and(|o| kind_of(o) == "group");
+            if !revealed(id) {
+                if !is_group {
+                    continue;
+                }
+                note(&mut created, &call_nested(s, ME, "anim_fade_in", json!({"target": id, "start": r6(start), "duration": 0.01})).map_err(fail)?);
+            }
+            gone.push(json!({"tool": "anim_fade_out", "args": {"target": id, "duration": 0.5}}));
+        }
+        if !gone.is_empty() {
+            let o = call_nested(s, ME, "timeline_parallel", json!({"steps": gone, "id": format!("out{n}")})).map_err(fail)?;
+            note(&mut created, &o);
+        }
+    }
+
+    // recap
+    let items: Vec<String> = {
+        let per_line = ((vw * 0.8) / (0.55 * 30.0 * u)).floor().max(20.0) as usize;
+        a.beats.iter().map(|b| short(&b.caption, per_line.min(58))).collect()
+    };
+    let spacing = (((vh * 0.56) - (vh * 0.34)) / (items.len().max(2) - 1) as f64).clamp(34.0 * u, 48.0 * u);
+    note(&mut created, &call_nested(s, ME, "text_add", json!({"text": "Recap", "at": [r3(vw / 2.0), r3(vh * 0.17)], "size": r3(44.0 * u), "id": "recap_head"}))?);
+    note(&mut created, &call_nested(s, ME, "text_list", json!({"items": items, "at": [r3(vw * 0.12), r3(vh * 0.34)], "size": r3(30.0 * u), "spacing": r3(spacing), "id": "recap_list"}))?);
+    let start = end_of(s.scene());
+    let cap = if title.chars().count() <= 60 { format!("Recap: {title}") } else { "Recap".to_string() };
+    let o = call_nested(
+        s,
+        ME,
+        "timeline_beat",
+        json!({"caption": cap, "min_duration": r3(3.0 + 0.8 * a.beats.len() as f64), "steps": [
+            {"tool": "anim_fade_in", "args": {"target": "recap_head", "duration": 0.6}},
+            {"tool": "anim_fade_in", "args": {"target": "recap_list", "duration": 0.8}, "at": 0.4}
+        ]}),
+    )?;
+    note(&mut created, &o);
+    spans.push(json!({"beat": a.beats.len() + 1, "caption": cap, "kind": "recap", "start": r3(start), "end": r3(end_of(s.scene()))}));
+
+    let summary = call_nested(s, ME, "scene_summary", json!({}))?;
+    let duration = s.scene()["duration"].as_f64().unwrap_or(0.0);
+    let nobj = arr(s.scene(), "objects").len();
+    Ok(Outcome::new(format!("lesson \"{title}\": {} beat(s) plus title card and recap, {duration:.1}s, {nobj} objects", a.beats.len()))
+        .created(created)
+        .warnings(warnings)
+        .data(json!({
+            "title": title,
+            "duration": duration,
+            "objects": nobj,
+            "beats": spans,
+            "scene": {"title": summary.data["title"], "duration": summary.data["duration"], "viewport": summary.data["viewport"], "captions": summary.data["beats"]},
+        })))
+}
+
+// ---------------------------------------------------------------- lesson_autofix
+
+enum Fix {
+    Fixed(String),
+    /// Nothing to do any more (an earlier fix removed the problem).
+    Gone,
+    Stuck(String),
+}
+
+const MARGIN: f64 = 6.0;
+
+/// Rect of `ids` (union of their items) at `t`, for items at least `min_opacity` visible.
+fn rect_at(cp: &Compiled, t: f64, ids: &[String], min_opacity: f32) -> Option<Rect> {
+    let mut acc: Option<Rect> = None;
+    for p in placed_at(cp, t).iter().filter(|p| p.opacity >= min_opacity && ids.contains(&p.id)) {
+        acc = Some(acc.map_or(p.rect, |a| a.union(&p.rect)));
+    }
+    acc
+}
+
+fn move_obj(s: &mut Session, id: &str, dx: f64, dy: f64) -> Result<()> {
+    let cur = find_object(s.scene(), id).cloned().ok_or_else(|| ToolError(format!("no object `{id}`")))?;
+    let t = transform_moved(&cur, dx, dy)?;
+    nested_set(s, "lesson_autofix", id, json!({"transform": t}))?;
+    Ok(())
+}
+
+fn is_caption(scene: &Value, id: &str) -> bool {
+    find_object(scene, id).is_some_and(|o| o.get("role").and_then(Value::as_str) == Some("caption"))
+}
+
+fn fix_caption(s: &mut Session, id: &str) -> Result<Fix> {
+    let scene = s.scene().clone();
+    let Some(o) = find_object(&scene, id) else { return Ok(Fix::Gone) };
+    let chars = o.get("text").and_then(Value::as_str).map_or(0, |t| t.chars().count()) as f64;
+    let need = (chars / CHARS_PER_SEC).max(MIN_CAPTION_SECS);
+    let tl = arr(&scene, "timeline");
+    let Some(start) = tl.iter().filter(|a| action_target(a) == Some(id) && is_reveal(a)).map(|a| action_span(a).0).reduce(f64::min) else { return Ok(Fix::Gone) };
+    let fade = tl.iter().filter(|a| action_target(a) == Some(id) && action_kind(a) == "fade_out" && action_span(a).0 >= start).map(|a| action_span(a).0).reduce(f64::min);
+    let Some(fade) = fade else { return Ok(Fix::Stuck("the caption stays until the scene ends, so lengthen the scene (scene_settings duration)".into())) };
+    let missing = need - (fade - start);
+    if missing <= 1e-6 {
+        return Ok(Fix::Gone);
+    }
+    let amount = ((missing + 0.05) * 10.0).ceil() / 10.0;
+    call_nested(s, "lesson_autofix", "timeline_insert_time", json!({"at": r6(fade), "amount": amount}))?;
+    Ok(Fix::Fixed(format!("caption `{id}` now stays {amount:.1}s longer (needs {need:.1}s to read)")))
+}
+
+fn fix_overlap(s: &mut Session, a: &str, b: &str) -> Result<Fix> {
+    let scene = s.scene().clone();
+    let Ok(typed) = check_scene(&scene) else { return Ok(Fix::Stuck("the scene is invalid".into())) };
+    let (vw, vh) = viewport(&scene);
+    let cp = Compiled::new(typed);
+    let (ia, ib) = (vec![a.to_string()], vec![b.to_string()]);
+    let mut found = None;
+    for tm in sample_times(&cp.scene) {
+        if let (Some(ra), Some(rb)) = (rect_at(&cp, tm, &ia, 0.5), rect_at(&cp, tm, &ib, 0.5)) {
+            let small = ra.area().min(rb.area());
+            if small > 0.0 && ra.intersection_area(&rb) > 0.15 * small {
+                found = Some((ra, rb));
+                break;
+            }
+        }
+    }
+    let Some((ra, rb)) = found else { return Ok(Fix::Gone) };
+    // (id, dx, dy, resulting rect)
+    let mut cands: Vec<(String, f64, f64)> = vec![];
+    let ((up_id, up), (dn_id, dn)) = if ra.center()[1] <= rb.center()[1] { ((a, ra), (b, rb)) } else { ((b, rb), (a, ra)) };
+    let dy = up.y1 - dn.y0 + MARGIN;
+    cands.push((dn_id.to_string(), 0.0, dy));
+    cands.push((up_id.to_string(), 0.0, -dy));
+    let ((l_id, l), (r_id, r)) = if ra.center()[0] <= rb.center()[0] { ((a, ra), (b, rb)) } else { ((b, rb), (a, ra)) };
+    let dx = l.x1 - r.x0 + MARGIN;
+    cands.push((r_id.to_string(), dx, 0.0));
+    cands.push((l_id.to_string(), -dx, 0.0));
+    // captions stay where they are when anything else can move
+    cands.sort_by_key(|(id, _, _)| is_caption(&scene, id));
+    let mut why = String::from("no free place on the canvas");
+    for (id, dx, dy) in cands {
+        let r = if id == a { ra } else { rb };
+        let (x0, y0, x1, y1) = (r.x0 + dx, r.y0 + dy, r.x1 + dx, r.y1 + dy);
+        if x0 < MARGIN || y0 < MARGIN || x1 > vw - MARGIN || y1 > vh - MARGIN {
+            continue;
+        }
+        match move_obj(s, &id, dx, dy) {
+            Ok(()) => return Ok(Fix::Fixed(format!("moved `{id}` by ({dx:.0}, {dy:.0}) so `{a}` and `{b}` no longer overlap"))),
+            Err(e) => why = e.0,
+        }
+    }
+    Ok(Fix::Stuck(why))
+}
+
+fn fix_off_canvas(s: &mut Session, id: &str) -> Result<Fix> {
+    let scene = s.scene().clone();
+    let Some(o) = find_object(&scene, id) else { return Ok(Fix::Gone) };
+    let Ok(typed) = check_scene(&scene) else { return Ok(Fix::Stuck("the scene is invalid".into())) };
+    let (vw, vh) = viewport(&scene);
+    // what to move: the text itself, otherwise the whole group it belongs to
+    let mut target = id.to_string();
+    if kind_of(o) != "text" {
+        while let Some(g) = owner_of(&scene, &target) {
+            target = g;
+        }
+    }
+    let tk = find_object(&scene, &target).map(kind_of).unwrap_or("").to_string();
+    if ["axes", "graph", "derivative_graph", "tangent", "trace"].contains(&tk.as_str()) {
+        return Ok(Fix::Stuck(format!("`{id}` is a {tk}: moving it alone would break its link to the axes; resize the figure instead")));
+    }
+    let ids = descendants(&scene, &target);
+    let cp = Compiled::new(typed);
+    let mut worst: Option<(f64, Rect)> = None;
+    for tm in sample_times(&cp.scene) {
+        if let Some(r) = rect_at(&cp, tm, &ids, 0.05) {
+            let over = (-r.x0).max(r.x1 - vw).max(-r.y0).max(r.y1 - vh);
+            if over > 2.0 && worst.as_ref().is_none_or(|w| over > w.0) {
+                worst = Some((over, r));
+            }
+        }
+    }
+    let Some((_, r)) = worst else { return Ok(Fix::Gone) };
+    if r.x1 - r.x0 > vw - 2.0 * MARGIN || r.y1 - r.y0 > vh - 2.0 * MARGIN {
+        return Ok(Fix::Stuck(format!("`{target}` is larger than the canvas ({:.0} x {:.0}); shorten the text or make it smaller", r.x1 - r.x0, r.y1 - r.y0)));
+    }
+    let dx = if r.x0 < MARGIN { MARGIN - r.x0 } else if r.x1 > vw - MARGIN { vw - MARGIN - r.x1 } else { 0.0 };
+    let dy = if r.y0 < MARGIN { MARGIN - r.y0 } else if r.y1 > vh - MARGIN { vh - MARGIN - r.y1 } else { 0.0 };
+    match move_obj(s, &target, dx, dy) {
+        Ok(()) => Ok(Fix::Fixed(format!("moved `{target}` by ({dx:.0}, {dy:.0}) back onto the canvas"))),
+        Err(e) => Ok(Fix::Stuck(e.0)),
+    }
+}
+
+fn fix_tiny_text(s: &mut Session, id: &str) -> Result<Fix> {
+    let (vw, vh) = viewport(s.scene());
+    let min = (MIN_TEXT * vw.min(vh) / 720.0).ceil();
+    let Some(o) = find_object(s.scene(), id) else { return Ok(Fix::Gone) };
+    if o.get("size").and_then(Value::as_f64).unwrap_or(0.0) >= min {
+        return Ok(Fix::Gone);
+    }
+    nested_set(s, "lesson_autofix", id, json!({"size": min}))?;
+    Ok(Fix::Fixed(format!("text `{id}` raised to size {min}")))
+}
+
+fn fix_never_revealed(s: &mut Session, id: &str) -> Result<Fix> {
+    let scene = s.scene().clone();
+    let tl = arr(&scene, "timeline");
+    if tl.iter().any(|a| action_target(a) == Some(id) && is_reveal(a)) {
+        return Ok(Fix::Stuck(format!("`{id}` is revealed at or after the end of the scene: move that reveal earlier (timeline_retime)")));
+    }
+    let first = tl.iter().filter(|a| action_target(a) == Some(id) && action_kind(a) != "fade_out").map(|a| action_span(a).0).reduce(f64::min);
+    match first {
+        Some(t) => {
+            call_nested(s, "lesson_autofix", "anim_fade_in", json!({"target": id, "start": r6(t), "duration": 0.3}))?;
+            Ok(Fix::Fixed(format!("`{id}` fades in at {t:.1}s, where the timeline first uses it")))
+        }
+        None => Ok(Fix::Stuck(format!("`{id}` is never shown and nothing animates it: reveal it with anim_fade_in or anim_draw at the right moment, or delete it"))),
+    }
+}
+
+fn lesson_autofix(s: &mut Session, _: Empty) -> Result<Outcome> {
+    s.batch("lesson_autofix", |s| {
+        let mut fixed: Vec<Value> = vec![];
+        let mut stuck: Vec<(String, String)> = vec![]; // (key, reason) from the last round
+        let mut rounds = 0;
+        let mut issues: Vec<Value>;
+        loop {
+            let lint = call_nested(s, "lesson_autofix", "lint_scene", json!({}))?;
+            issues = lint.data["issues"].as_array().cloned().unwrap_or_default();
+            if issues.is_empty() || rounds >= 8 {
+                break;
+            }
+            rounds += 1;
+            stuck.clear();
+            let mut progress = false;
+            for is in &issues {
+                let code = is["code"].as_str().unwrap_or("");
+                let ids: Vec<String> = is["ids"].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
+                let key = format!("{code} {}", ids.join(" "));
+                let r = match (code, ids.as_slice()) {
+                    ("caption_too_short", [id]) => fix_caption(s, id),
+                    ("text_overlap", [a, b]) => fix_overlap(s, a, b),
+                    ("off_canvas", [id]) => fix_off_canvas(s, id),
+                    ("tiny_text", [id]) => fix_tiny_text(s, id),
+                    ("never_revealed", [id]) => fix_never_revealed(s, id),
+                    _ => Ok(Fix::Stuck("lesson_autofix cannot fix this kind of issue; edit the scene by hand".into())),
+                };
+                match r? {
+                    Fix::Fixed(what) => {
+                        progress = true;
+                        fixed.push(json!({"code": code, "ids": ids, "what": what}));
+                    }
+                    Fix::Gone => {}
+                    Fix::Stuck(why) => stuck.push((key, why)),
+                }
+            }
+            if !progress {
+                break;
+            }
+        }
+        let remaining: Vec<Value> = issues
+            .iter()
+            .map(|is| {
+                let key = format!("{} {}", is["code"].as_str().unwrap_or(""), is["ids"].as_array().map(|a| a.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(" ")).unwrap_or_default());
+                let mut v = is.clone();
+                if let Some((_, why)) = stuck.iter().find(|(k, _)| *k == key) {
+                    v["reason"] = json!(why);
+                }
+                v
+            })
+            .collect();
+        let summary = if remaining.is_empty() { format!("fixed {} issue(s); lint is clean", fixed.len()) } else { format!("fixed {} issue(s); {} remain", fixed.len(), remaining.len()) };
+        Ok(Outcome::new(summary).data(json!({"clean": remaining.is_empty(), "fixed": fixed, "remaining": remaining, "rounds": rounds})))
+    })
+}
+
+// ---------------------------------------------------------------- lesson_retime
+
+/// Pad after the reading time: the caption fades in over 0.4 s and needs a moment before it fades out.
+const PAD: f64 = 0.6;
+
+fn lesson_retime(s: &mut Session, a: RetimeArgs) -> Result<Outcome> {
+    let cps = match (a.chars_per_sec, a.wpm) {
+        (Some(_), Some(_)) => return Err("give chars_per_sec or wpm, not both".into()),
+        (Some(c), None) if (3.0..=40.0).contains(&c) => c,
+        (Some(c), None) => return Err(ToolError(format!("chars_per_sec {c} must be between 3 and 40"))),
+        (None, Some(w)) if (30.0..=400.0).contains(&w) => w / 10.0,
+        (None, Some(w)) => return Err(ToolError(format!("wpm {w} must be between 30 and 400"))),
+        (None, None) => return Err("give chars_per_sec (e.g. 15) or wpm (e.g. 150)".into()),
+    };
+    let before = s.scene()["duration"].as_f64().unwrap_or(0.0);
+    s.batch("lesson_retime", |s| {
+        // beats: every caption with its reveal start and the start of its fade-out
+        let scene = s.scene().clone();
+        let tl = arr(&scene, "timeline");
+        let mut beats: Vec<(f64, f64, String, f64)> = vec![]; // (start, shown, text, factor)
+        for o in arr(&scene, "objects").iter().filter(|o| kind_of(o) == "text" && o.get("role").and_then(Value::as_str) == Some("caption")) {
+            let id = obj_id(o);
+            let Some(start) = tl.iter().filter(|x| action_target(x) == Some(id) && is_reveal(x)).map(|x| action_span(x).0).reduce(f64::min) else { continue };
+            let Some(fade) = tl.iter().filter(|x| action_target(x) == Some(id) && action_kind(x) == "fade_out" && action_span(x).0 >= start).map(|x| action_span(x).0).reduce(f64::min) else { continue };
+            let text = o.get("text").and_then(Value::as_str).unwrap_or("").to_string();
+            let want = (text.chars().count() as f64 / cps).max(MIN_CAPTION_SECS) + PAD;
+            let shown = (fade - start).max(0.1);
+            beats.push((start, shown, text, (want / shown).clamp(0.5, 3.0)));
+        }
+        beats.sort_by(|x, y| x.0.total_cmp(&y.0));
+        if beats.is_empty() {
+            return Err("the scene has no captioned beats to retime (add some with timeline_beat or lesson_storyboard)".into());
+        }
+        // new start of each segment [beats[i].start, beats[i+1].start)
+        let mut new_start = vec![beats[0].0];
+        for i in 1..beats.len() {
+            let prev = new_start[i - 1] + (beats[i].0 - beats[i - 1].0) * beats[i - 1].3;
+            new_start.push(prev);
+        }
+        let list = call_nested(s, "lesson_retime", "timeline_list", json!({}))?;
+        let rows = list.data["actions"].as_array().cloned().unwrap_or_default();
+        let mut changed = 0;
+        for row in &rows {
+            let (Some(id), Some(st), Some(du)) = (row["id"].as_str(), row["start"].as_f64(), row["duration"].as_f64()) else { continue };
+            let Some(i) = beats.iter().rposition(|b| b.0 <= st + 1e-9) else { continue };
+            let f = beats[i].3;
+            let (ns, nd) = (new_start[i] + (st - beats[i].0) * f, du * f);
+            if (ns - st).abs() < 1e-4 && (nd - du).abs() < 1e-4 {
+                continue;
+            }
+            call_nested(s, "lesson_retime", "timeline_retime", json!({"id": id, "start": r6(ns), "duration": r6(nd)}))?;
+            changed += 1;
+        }
+        let after = s.scene()["duration"].as_f64().unwrap_or(0.0);
+        let list: Vec<Value> = beats.iter().map(|b| json!({"caption": short(&b.2, 50), "shown_before": r3(b.1), "shown_after": r3(b.1 * b.3), "factor": r3(b.3)})).collect();
+        Ok(Outcome::new(format!("retimed {} beat(s) to {cps:.1} chars/s: {} action(s) moved, {before:.1}s to {after:.1}s", beats.len(), changed)).data(json!({"chars_per_sec": cps, "beats": list, "actions_moved": changed, "duration_before": before, "duration_after": after})))
+    })
+}

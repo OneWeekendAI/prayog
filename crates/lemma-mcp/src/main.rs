@@ -6,6 +6,7 @@ use lemma_core::{expr::Expr, frame_compiled, Compiled, Scene};
 use lemma_tools::io::{safe_name, SceneIo};
 use lemma_tools::outcome::{Result as ToolResult, ToolError};
 use lemma_tools::registry::{self, parse_args, registry as all_tools, ToolDef};
+use lemma_tools::tools::output::{ExportPngArgs, ExportSheetArgs, ExportVideoArgs, ExportVttArgs};
 use lemma_tools::tools::legacy::{CasArgs, DlArgs, FrameArgs, SaveArgs, SceneRef, SheetArgs};
 use rmcp::{
     model::{
@@ -18,6 +19,8 @@ use rmcp::{
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+
+mod export;
 
 const SCHEMA_TEXT: &str = include_str!("schema.txt");
 
@@ -166,6 +169,43 @@ fn run_host_inner(session: &mut lemma_tools::Session, name: &str, args: Value) -
         "list_scenes" => {
             let names = FsIo.list().map_err(e)?;
             ok_text(if names.is_empty() { "(none)".into() } else { names.join("\n") })
+        }
+        "export_png" => {
+            let a: ExportPngArgs = parse_args(args).map_err(e)?;
+            let cp = load(session, &None, &None)?;
+            let t = a.t.clamp(0.0, cp.scene.duration);
+            let png = render_at(&cp, t, a.width.unwrap_or(1280)).and_then(|pm| lemma_raster::encode_png(&pm))?;
+            let path = export::resolve_path(&repo_root(), &a.path, &format!("{}-t{}", export::slug(&cp.scene.title), t), "png")?;
+            export::write_file(&path, &png)?;
+            png_result(&png, serde_json::json!({"path": path.display().to_string(), "t": t, "size_bytes": png.len()}).to_string())
+        }
+        "export_contact_sheet" => {
+            let a: ExportSheetArgs = parse_args(args).map_err(e)?;
+            let cp = load(session, &None, &None)?;
+            let png = contact_sheet_png(&cp, a.frames.unwrap_or(8), a.width.unwrap_or(1600))?;
+            let path = export::resolve_path(&repo_root(), &a.path, &format!("{}-sheet", export::slug(&cp.scene.title)), "png")?;
+            export::write_file(&path, &png)?;
+            png_result(&png, serde_json::json!({"path": path.display().to_string(), "frames": a.frames.unwrap_or(8).clamp(1, 24), "size_bytes": png.len()}).to_string())
+        }
+        "export_vtt" => {
+            let a: ExportVttArgs = parse_args(args).map_err(e)?;
+            session.typed().map_err(|x| x.0)?;
+            let text = lemma_tools::tools::output::vtt(session.scene());
+            let cues = lemma_tools::tools::output::cues(session.scene()).len();
+            if cues == 0 {
+                return Err("the scene has no captions (text with role caption that is revealed): add some with timeline_beat or text_caption".into());
+            }
+            let title = session.scene()["title"].as_str().unwrap_or("scene").to_string();
+            let path = export::resolve_path(&repo_root(), &a.path, &export::slug(&title), "vtt")?;
+            export::write_file(&path, text.as_bytes())?;
+            ok_text(serde_json::json!({"path": path.display().to_string(), "cues": cues, "size_bytes": text.len()}).to_string())
+        }
+        "export_video" => {
+            let a: ExportVideoArgs = parse_args(args).map_err(e)?;
+            let cp = load(session, &None, &None)?;
+            let path = export::resolve_path(&repo_root(), &a.path, &export::slug(&cp.scene.title), "mp4")?;
+            let report = export::export_video(&cp, &a, &path)?;
+            ok_text(report.to_string())
         }
         other => return Err(format!("unknown tool `{other}`")),
     })

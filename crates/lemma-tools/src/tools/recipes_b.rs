@@ -377,8 +377,8 @@ fn linear_equation_in(s: &mut Session, a: LinearEquationArgs) -> Result<Outcome>
     };
     let eq2 = if ca != 1.0 { Some(b.make("text_equation", "eq2", json!({"parts": line2, "at": [cx, ys[y_i]], "size": 62, "colors": [acc, "primary", acc]}))?) } else { None };
     let last_y = ys[y_i.min(2)];
-    let n1 = if cb != 0.0 { Some(b.text("n1", &format!("{}{} on both sides", if cb > 0.0 { "−" } else { "+" }, fnum(cb.abs())), [cx + 290.0, ys[0] + 19.0], 30.0, "warn", "left")?) } else { None };
-    let n2 = if ca != 1.0 { Some(b.text("n2", &format!("÷{} on both sides", fnum(ca).replace('-', "−")), [cx + 290.0, ys[if cb != 0.0 { 1 } else { 0 }] + 19.0], 30.0, "warn", "left")?) } else { None };
+    let n1 = if cb != 0.0 { Some(b.text("n1", &format!("{}{} on both sides", if cb > 0.0 { "−" } else { "+" }, fnum(cb.abs())), [cx + 290.0, ys[1] + 19.0], 30.0, "warn", "left")?) } else { None };
+    let n2 = if ca != 1.0 { Some(b.text("n2", &format!("÷{} on both sides", fnum(ca).replace('-', "−")), [cx + 290.0, ys[if cb != 0.0 { 2 } else { 1 }] + 19.0], 30.0, "warn", "left")?) } else { None };
     let check = b.text("check", &format!("Check: {}({}) {} {} = {}", fnum(ca), sol_t, if cb < 0.0 { "−" } else { "+" }, fnum(cb.abs()), fnum(cc)).replace(" + 0 ", " ").replace("1(", "(").replace('-', "−"), [r.cx(), (last_y + 110.0).min(r.b() - 30.0)], 32.0, "good", "center")?;
 
     let mut steps = b.title_steps();
@@ -389,19 +389,20 @@ fn linear_equation_in(s: &mut Session, a: LinearEquationArgs) -> Result<Outcome>
     if let (Some(e1), Some(n1)) = (&eq1, &n1) {
         // the moved term and its partner on the right
         let (t_b, t_c) = (format!("{eq0}.p2"), format!("{eq0}.p4"));
-        let steps = vec![b.st("anim_recolor", json!({"target": t_b, "to": "warn", "duration": 0.5}), 0.3), b.st("anim_recolor", json!({"target": t_c, "to": "warn", "duration": 0.5}), 0.3), b.st("anim_fade_in", json!({"target": n1, "duration": 0.6}), 0.5)];
+        let steps = vec![b.st("anim_recolor", json!({"target": t_b, "to": "warn", "duration": 0.5}), 0.3), b.st("anim_recolor", json!({"target": t_c, "to": "warn", "duration": 0.5}), 0.3)];
         b.beat(&format!("Undo the {} {}: {} {} from both sides.", if cb > 0.0 { "+" } else { "−" }, fnum(cb.abs()), if cb > 0.0 { "subtract" } else { "add" }, fnum(cb.abs())), steps, 3.8)?;
         let at = b.abs(0.8);
         b.call("anim_highlight", json!({"target": t_b, "style": "box", "color": "warn", "start": at, "duration": 1.0}))?;
-        let steps = vec![b.st("anim_fade_in", json!({"target": e1, "duration": 0.9}), 0.2), b.st("anim_fade_out", json!({"target": n1, "duration": 0.5}), 1.2)];
+        // the note sits next to the line the move produced and stays there
+        let steps = vec![b.st("anim_fade_in", json!({"target": e1, "duration": 0.9}), 0.2), b.st("anim_fade_in", json!({"target": n1, "duration": 0.6}), 0.8)];
         b.beat(&format!("That leaves {} = {}.", coef(ca), fnum(rhs1).replace('-', "−")), steps, 3.2)?;
         last_eq = e1.clone();
     }
     if let (Some(e2), Some(n2)) = (&eq2, &n2) {
         let (t_x, t_c) = (format!("{last_eq}.p0"), format!("{last_eq}.p2"));
-        let steps = vec![b.st("anim_recolor", json!({"target": t_x, "to": "warn", "duration": 0.5}), 0.3), b.st("anim_recolor", json!({"target": t_c, "to": "warn", "duration": 0.5}), 0.3), b.st("anim_fade_in", json!({"target": n2, "duration": 0.6}), 0.5)];
+        let steps = vec![b.st("anim_recolor", json!({"target": t_x, "to": "warn", "duration": 0.5}), 0.3), b.st("anim_recolor", json!({"target": t_c, "to": "warn", "duration": 0.5}), 0.3)];
         b.beat(&format!("Now undo the multiplication: divide both sides by {}.", fnum(ca).replace('-', "−")), steps, 3.8)?;
-        let steps = vec![b.st("anim_fade_in", json!({"target": e2, "duration": 0.9}), 0.2), b.st("anim_fade_out", json!({"target": n2, "duration": 0.5}), 1.2)];
+        let steps = vec![b.st("anim_fade_in", json!({"target": e2, "duration": 0.9}), 0.2), b.st("anim_fade_in", json!({"target": n2, "duration": 0.6}), 0.8)];
         b.beat(&format!("So x = {sol_t}."), steps, 3.0)?;
         let at = b.abs(0.9);
         b.call("anim_highlight", json!({"target": e2, "style": "box", "start": at, "duration": 1.2}))?;

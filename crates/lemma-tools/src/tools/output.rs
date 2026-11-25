@@ -1,0 +1,94 @@
+//! Output tools. Their arguments are declared here (so help and schemas are uniform) and the host
+//! (lemma-mcp) runs them, because they need files and the rasteriser. `vtt` is pure and lives here
+//! so it can be tested without a host.
+use crate::host_tool;
+use crate::registry::ToolDef;
+use crate::scene::{action_kind, action_span, action_target, arr, is_reveal, kind_of, obj_id};
+use schemars::JsonSchema;
+use serde::Deserialize;
+use serde_json::Value;
+
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ExportPngArgs {
+    /// Time in seconds (clamped to the scene).
+    pub t: f64,
+    /// Image width in pixels (default 1280).
+    pub width: Option<u32>,
+    /// File to write, relative to the repo (default exports/<scene title>-t<t>.png). Must end in .png.
+    pub path: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ExportSheetArgs {
+    /// Number of evenly spaced frames, 1 to 24 (default 8).
+    pub frames: Option<u32>,
+    /// Sheet width in pixels (default 1600).
+    pub width: Option<u32>,
+    /// File to write, relative to the repo (default exports/<scene title>-sheet.png). Must end in .png.
+    pub path: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ExportVttArgs {
+    /// File to write, relative to the repo (default exports/<scene title>.vtt). Must end in .vtt.
+    pub path: Option<String>,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ExportVideoArgs {
+    /// Only "mp4" (H.264) for now.
+    pub format: Option<String>,
+    /// Output width in pixels (even; 160 to 3840). Give this or `preset`.
+    pub width: Option<u32>,
+    /// "720p" (default) or "1080p": the short side of the frame.
+    pub preset: Option<String>,
+    /// 24, 30 (default) or 60.
+    pub fps: Option<u32>,
+    /// File to write, relative to the repo (default exports/<scene title>.mp4, which is gitignored). Must end in .mp4.
+    pub path: Option<String>,
+}
+
+pub fn defs() -> Vec<ToolDef> {
+    vec![
+        host_tool!("export_png", "output", 5, "Render the session scene at time t to a PNG file (and show it). Default path exports/<title>-t<t>.png.", ExportPngArgs, r#"{"t":4,"width":1280}"#),
+        host_tool!("export_contact_sheet", "output", 5, "Render N evenly spaced frames as one labelled PNG grid file (and show it). Default path exports/<title>-sheet.png.", ExportSheetArgs, r#"{"frames":8,"width":1600,"path":"docs/img/my-lesson.png"}"#),
+        host_tool!("export_vtt", "output", 5, "Write the caption texts as a WebVTT subtitle file: one cue per caption, from when it appears to when it fades out. Default path exports/<title>.vtt.", ExportVttArgs, r#"{}"#),
+        host_tool!("export_video", "output", 5, "Render the session scene to an H.264 MP4, natively (no browser, no ffmpeg): frames are rendered in parallel, encoded with openh264 and muxed in Rust. Returns path, duration, frame count, size and elapsed time. Default path exports/<title>.mp4.", ExportVideoArgs, r#"{"preset":"720p","fps":30}"#),
+    ]
+}
+
+fn stamp(t: f64) -> String {
+    let ms = (t.max(0.0) * 1000.0).round() as u64;
+    format!("{:02}:{:02}:{:02}.{:03}", ms / 3_600_000, ms / 60_000 % 60, ms / 1000 % 60, ms % 1000)
+}
+
+/// A caption cue: from when the caption appears to when it starts to fade out (or the scene ends).
+pub fn cues(scene: &Value) -> Vec<(f64, f64, String)> {
+    let duration = scene.get("duration").and_then(Value::as_f64).unwrap_or(0.0);
+    let tl = arr(scene, "timeline");
+    let mut out: Vec<(f64, f64, String)> = vec![];
+    for o in arr(scene, "objects").iter().filter(|o| kind_of(o) == "text" && o.get("role").and_then(Value::as_str) == Some("caption")) {
+        let id = obj_id(o);
+        let Some(start) = tl.iter().filter(|a| action_target(a) == Some(id) && is_reveal(a)).map(|a| action_span(a).0).reduce(f64::min) else { continue };
+        let end = tl.iter().filter(|a| action_target(a) == Some(id) && action_kind(a) == "fade_out" && action_span(a).0 >= start).map(|a| action_span(a).0).reduce(f64::min).unwrap_or(duration);
+        let text = o.get("text").and_then(Value::as_str).unwrap_or("").trim().to_string();
+        if !text.is_empty() && end > start {
+            out.push((start, end, text));
+        }
+    }
+    out.sort_by(|a, b| a.0.total_cmp(&b.0));
+    out
+}
+
+/// WebVTT text for the scene's captions.
+pub fn vtt(scene: &Value) -> String {
+    let mut s = String::from("WEBVTT\n");
+    for (i, (a, b, text)) in cues(scene).iter().enumerate() {
+        s.push_str(&format!("\n{}\n{} --> {}\n{}\n", i + 1, stamp(*a), stamp(*b), text));
+    }
+    s
+}
