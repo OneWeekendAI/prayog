@@ -1,6 +1,51 @@
 # Lemma
 
-Prototype v0.1 of a math animation engine. A JSON Scene IR is turned into frames by a Rust engine compiled to WASM (`frame(scene, t)` is a pure function), and a SolidJS app plays it on a Canvas2D with play/pause, scrub and speed. The demo scene is "Derivative of sin".
+Prototype (v0.2) of a math animation platform. A scene (JSON IR) is turned into frames by a Rust engine (`frame(scene, t)` is a pure function). The same engine runs as WASM in a SolidJS editor and natively in a local MCP server that an LLM can drive. Samples: "Derivative of sin" and "Pythagoras' theorem".
+
+## How it works today
+
+```mermaid
+flowchart LR
+    subgraph Core["crates/lemma-core (Rust)"]
+        IR["ir.rs<br/>Scene IR: objects, timeline, trackers"]
+        EXPR["expr.rs<br/>tiny CAS: parse, eval, derivative, simplify"]
+        MOTION["motion.rs<br/>Compiled scene → frame(t)<br/>(pure, deterministic)"]
+        DL["display.rs<br/>Display list: paths, circles, text + object ids"]
+        UIS["ui_schema.rs<br/>field descriptors per object/action kind"]
+        NAMES["names.rs<br/>friendly object names"]
+        IR --> MOTION
+        EXPR --> MOTION
+        MOTION --> DL
+    end
+
+    subgraph Web["Browser: web/ (SolidJS)"]
+        WASM["lemma-wasm<br/>Engine: frame_json, ui_schema_json,<br/>validate, names"]
+        STORE["editor/store.ts<br/>scene store + undo/redo + autosave"]
+        EDITOR["Editor UI (web/src/ui kit)<br/>Outline · Inspector (generated) · Timeline · Advanced JSON"]
+        CANVAS["render.ts<br/>Canvas2D renderer + player"]
+        SCENES[("web/src/scenes/*.json<br/>samples")]
+        SCENES --> STORE
+        EDITOR <--> STORE
+        STORE -->|scene JSON| WASM
+        WASM -->|display list| CANVAS
+        WASM -->|ui schema + names| EDITOR
+        CANVAS -->|click selects object| EDITOR
+    end
+
+    subgraph Native["Local / native"]
+        MCP["lemma-mcp<br/>stdio MCP server, 8 tools"]
+        RASTER["lemma-raster<br/>display list → PNG (tiny-skia)"]
+        MCP --> RASTER
+    end
+
+    LLM(["LLM / Claude Code"]) <-->|validate · cas · render_frame ·<br/>contact sheet · save_scene| MCP
+    Core --> WASM
+    Core --> MCP
+    MCP -->|save_scene| SCENES
+    USER(["User"]) <--> EDITOR
+```
+
+There is no AI-generation step yet. Today an LLM authors scenes through the MCP tools, and a person edits them in the editor. See [docs/](docs/README.md) for the full design.
 
 ## Run
 
