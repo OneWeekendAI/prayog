@@ -1,7 +1,8 @@
 //! Motion: `frame(scene, t)` is a pure function from IR + time to a display list.
 use crate::display::{DisplayList, Item};
 use crate::expr::Expr;
-use crate::ir::{ActionKind, Kind, Object, Scene};
+use crate::ir::{parse_hex_color, Arrow, Action, ActionKind, Kind, Object, Scene, Transform};
+use crate::template;
 use std::collections::HashMap;
 
 const SAMPLES: usize = 200;
@@ -47,10 +48,20 @@ fn is_stroke(k: &Kind) -> bool {
             | Kind::Polygon { .. }
             | Kind::Segment { .. }
             | Kind::RightAngle { .. }
+            | Kind::Group { .. }
+            | Kind::Parametric { .. }
+            | Kind::Polyline { .. }
     )
 }
 
-/// (opacity, reveal) of an object at t, or None while hidden.
+fn has_actions(scene: &Scene, obj: &Object) -> bool {
+    scene.timeline.iter().any(|a| match &a.kind {
+        ActionKind::Create { target } | ActionKind::FadeIn { target } | ActionKind::FadeOut { target } => *target == obj.id,
+        _ => false,
+    })
+}
+
+/// (opacity, reveal) of an object at t from its own actions, or None while hidden.
 fn visibility(scene: &Scene, obj: &Object, t: f64) -> Option<(f32, f64)> {
     let mut best: Option<&crate::ir::Action> = None;
     for a in &scene.timeline {
@@ -66,7 +77,7 @@ fn visibility(scene: &Scene, obj: &Object, t: f64) -> Option<(f32, f64)> {
     let p = a.ease.apply(progress(t, a.start, a.duration));
     Some(match &a.kind {
         ActionKind::Create { .. } => {
-            if is_stroke(&obj.kind) {
+            if is_stroke(&obj.kind) || matches!(obj.kind, Kind::Text { .. }) {
                 (1.0, p)
             } else {
                 (p as f32, 1.0)
@@ -168,14 +179,12 @@ fn reveal(segs: Vec<Vec<[f32; 2]>>, frac: f64) -> Vec<Vec<[f32; 2]>> {
 
 fn push_paths(out: &mut DisplayList, segs: Vec<Vec<[f32; 2]>>, color: &str, width: f32, opacity: f32) {
     for points in segs {
-        out.push(Item::Path { id: String::new(), points, stroke: color.into(), width, opacity, closed: false, fill: None, fill_opacity: None });
+        out.push(Item::Path { id: String::new(), points, stroke: color.into(), width, opacity, closed: false, fill: None, fill_opacity: None, dash: None });
     }
 }
 
 fn fmt_num(v: f64) -> String {
-    let s = format!("{:.4}", v);
-    let s = s.trim_end_matches('0').trim_end_matches('.');
-    if s == "-0" || s.is_empty() { "0".into() } else { s.into() }
+    template::fmt_default(v)
 }
 
 fn ticks(r: [f64; 3]) -> Vec<f64> {
@@ -192,6 +201,7 @@ pub struct Compiled {
     graphs: HashMap<String, Expr>,
     derivs: HashMap<String, Expr>,
     exprs: HashMap<String, Expr>,
+    parent: HashMap<String, String>,
 }
 
 impl Compiled {
@@ -207,6 +217,13 @@ impl Compiled {
             }
         };
         for o in &scene.objects {
+            if let Some(op) = &o.opacity {
+                add(op, &mut exprs);
+            }
+            if let Some(tf) = &o.transform {
+                tf.translate.iter().chain(tf.origin.iter()).flatten().for_each(|e| add(e, &mut exprs));
+                tf.rotate.iter().chain(tf.scale.iter()).for_each(|e| add(e, &mut exprs));
+            }
             match &o.kind {
                 Kind::Graph { .. } | Kind::DerivativeGraph { .. } => {
                     if let Ok(e) = scene.graph_expr(&o.id) {
@@ -221,9 +238,17 @@ impl Compiled {
                     }
                 }
                 Kind::Tangent { x, .. } => add(x, &mut exprs),
-                Kind::Text { at: Some(at), .. } => at.iter().for_each(|e| add(e, &mut exprs)),
+                Kind::Text { at, text, .. } => {
+                    at.iter().flatten().for_each(|e| add(e, &mut exprs));
+                    template::exprs(text).iter().for_each(|e| add(e, &mut exprs));
+                }
                 Kind::Polygon { points, .. } => points.iter().flatten().for_each(|e| add(e, &mut exprs)),
                 Kind::Segment { from, to, .. } => from.iter().chain(to).for_each(|e| add(e, &mut exprs)),
+                Kind::Parametric { x, y, .. } => {
+                    add(x, &mut exprs);
+                    add(y, &mut exprs);
+                }
+                Kind::Polyline { points, .. } => points.iter().flatten().for_each(|e| add(e, &mut exprs)),
                 Kind::RightAngle { at, dir1, dir2, .. } => at.iter().chain(dir1).chain(dir2).for_each(|e| add(e, &mut exprs)),
                 Kind::Trace { x_from, x_to, .. } => {
                     add(x_from, &mut exprs);
@@ -232,7 +257,8 @@ impl Compiled {
                 _ => {}
             }
         }
-        Compiled { scene, graphs, derivs, exprs }
+        let parent = scene.group_parents();
+        Compiled { scene, graphs, derivs, exprs, parent }
     }
 
     pub fn graph(&self, id: &str) -> Option<&Expr> {
@@ -246,22 +272,323 @@ pub fn frame(scene: &Scene, t: f64) -> DisplayList {
     frame_compiled(&Compiled::new(scene.clone()), t)
 }
 
-pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
-    let scene = &cp.scene;
-    let tv = tracker_values(scene, t);
-    let vars: Vec<(&str, f64)> = tv.iter().map(|(k, v)| (k.as_str(), *v)).collect();
-    let mut out: DisplayList = Vec::new();
-    let ev = |s: &str| cp.exprs.get(s).and_then(|e| e.eval(&vars).ok()).filter(|v| v.is_finite());
 
-    let (mut mark, mut prev) = (0usize, "");
-    for obj in &scene.objects {
-        for it in &mut out[mark..] {
-            it.set_id(prev);
+const PARAM_SAMPLES: usize = 400;
+
+/// Push stroked segments plus arrowheads. Heads are fill-only triangles sized by the stroke width.
+fn push_arrowed(out: &mut DisplayList, mut segs: Vec<Vec<[f32; 2]>>, color: &str, width: f32, opacity: f32, arrow: Option<Arrow>) {
+    let mode = arrow.unwrap_or(Arrow::None);
+    if mode == Arrow::None || segs.is_empty() {
+        return push_paths(out, segs, color, width, opacity);
+    }
+    let hl = (width * 5.0).max(6.0);
+    let hw = hl * 0.42;
+    let total: f32 = segs.iter().map(|s| s.windows(2).map(|w| seg_len(w[0], w[1])).sum::<f32>()).sum();
+    if total <= 0.0 {
+        return;
+    }
+    // heads grow in with the stroke
+    let k = (total / (2.0 * hl)).min(1.0);
+    let (hl, hw) = (hl * k, hw * k);
+    let mut heads: Vec<Vec<[f32; 2]>> = Vec::new();
+    let mut head = |tip: [f32; 2], from: [f32; 2]| {
+        let (dx, dy) = (tip[0] - from[0], tip[1] - from[1]);
+        let n = (dx * dx + dy * dy).sqrt();
+        if n <= 1e-6 {
+            return;
         }
-        mark = out.len();
-        prev = obj.id.as_str();
-        let Some((op, rv)) = visibility(scene, obj, t) else { continue };
-        let col = |d: &str| obj.color.clone().unwrap_or_else(|| d.to_string());
+        let (ux, uy) = (dx / n, dy / n);
+        let base = [tip[0] - ux * hl, tip[1] - uy * hl];
+        heads.push(vec![tip, [base[0] - uy * hw, base[1] + ux * hw], [base[0] + uy * hw, base[1] - ux * hw]]);
+    };
+    // point `d` of arc length back from the end of `pts`
+    let back = |pts: &[[f32; 2]], d: f32| -> [f32; 2] {
+        let mut left = d;
+        for w in pts.windows(2).rev() {
+            let l = seg_len(w[0], w[1]);
+            if l >= left {
+                let k = if l > 0.0 { left / l } else { 0.0 };
+                return [w[1][0] + (w[0][0] - w[1][0]) * k, w[1][1] + (w[0][1] - w[1][1]) * k];
+            }
+            left -= l;
+        }
+        pts[0]
+    };
+    let trim = hl * 0.8;
+    let last = segs.len() - 1;
+    {
+        let s = &segs[last];
+        let tip = *s.last().unwrap();
+        head(tip, back(s, hl));
+    }
+    if mode == Arrow::Both {
+        let mut r = segs[0].clone();
+        r.reverse();
+        let tip = r[r.len() - 1];
+        head(tip, back(&r, hl));
+    }
+    // shorten the stroke so it does not poke through the heads
+    let shorten = |pts: &mut Vec<[f32; 2]>| {
+        let l: f32 = pts.windows(2).map(|w| seg_len(w[0], w[1])).sum();
+        if l > trim * 2.0 + 1.0 {
+            let np = back(pts, trim);
+            let mut left = trim;
+            while pts.len() > 1 {
+                let n = pts.len();
+                let sl = seg_len(pts[n - 2], pts[n - 1]);
+                if sl <= left {
+                    left -= sl;
+                    pts.pop();
+                } else {
+                    break;
+                }
+            }
+            let n = pts.len();
+            pts[n - 1] = np;
+        }
+    };
+    shorten(&mut segs[last]);
+    if mode == Arrow::Both {
+        segs[0].reverse();
+        shorten(&mut segs[0]);
+        segs[0].reverse();
+    }
+    push_paths(out, segs, color, width, opacity);
+    for h in heads {
+        out.push(Item::Path { id: String::new(), points: h, stroke: color.into(), width: 0.0, opacity, closed: true, fill: Some(color.into()), fill_opacity: Some(opacity), dash: None });
+    }
+}
+
+fn lerp_color(from: &str, to: &str, p: f64) -> String {
+    match (parse_hex_color(from), parse_hex_color(to)) {
+        (Some(a), Some(b)) => {
+            let c = |i: usize| (a[i] as f64 + (b[i] as f64 - a[i] as f64) * p).round().clamp(0.0, 255.0) as u8;
+            format!("#{:02x}{:02x}{:02x}", c(0), c(1), c(2))
+        }
+        _ => (if p >= 1.0 { to } else { from }).to_string(),
+    }
+}
+
+/// Scene-space similarity transform about `o`: scale, rotate, then translate.
+struct Xf {
+    o: [f32; 2],
+    tr: [f32; 2],
+    cos: f32,
+    sin: f32,
+    k: f32,
+    /// rotation as drawn (clockwise radians on screen)
+    ang: f32,
+}
+
+impl Xf {
+    fn map(&self, p: [f32; 2]) -> [f32; 2] {
+        let (dx, dy) = ((p[0] - self.o[0]) * self.k, (p[1] - self.o[1]) * self.k);
+        [self.o[0] + self.cos * dx - self.sin * dy + self.tr[0], self.o[1] + self.sin * dx + self.cos * dy + self.tr[1]]
+    }
+    fn item(&self, it: &mut Item) {
+        match it {
+            Item::Path { points, .. } => points.iter_mut().for_each(|p| *p = self.map(*p)),
+            Item::Circle { c, r, .. } => {
+                *c = self.map(*c);
+                *r *= self.k;
+            }
+            Item::Text { pos, size, rotate, .. } => {
+                *pos = self.map(*pos);
+                *size *= self.k;
+                *rotate += self.ang;
+            }
+        }
+    }
+}
+
+/// Rough bounding box [x0, y0, x1, y1] of display items (text width is estimated).
+fn bbox(items: &[Item]) -> Option<[f32; 4]> {
+    let mut b: Option<[f32; 4]> = None;
+    let mut add = |x: f32, y: f32| {
+        b = Some(match b {
+            None => [x, y, x, y],
+            Some(v) => [v[0].min(x), v[1].min(y), v[2].max(x), v[3].max(y)],
+        });
+    };
+    for it in items {
+        match it {
+            Item::Path { points, .. } => points.iter().for_each(|p| add(p[0], p[1])),
+            Item::Circle { c, r, .. } => {
+                add(c[0] - r, c[1] - r);
+                add(c[0] + r, c[1] + r);
+            }
+            Item::Text { pos, text, size, align, .. } => {
+                let w = text.chars().count() as f32 * size * 0.55;
+                let x0 = match align.as_str() {
+                    "center" => pos[0] - w / 2.0,
+                    "right" => pos[0] - w,
+                    _ => pos[0],
+                };
+                add(x0, pos[1] - size * 0.8);
+                add(x0 + w, pos[1] + size * 0.2);
+            }
+        }
+    }
+    b
+}
+
+struct Cx<'a> {
+    cp: &'a Compiled,
+    vars: Vec<(&'a str, f64)>,
+    t: f64,
+}
+
+impl Cx<'_> {
+    fn ev(&self, s: &str) -> Option<f64> {
+        self.cp.exprs.get(s).and_then(|e| e.eval(&self.vars).ok()).filter(|v| v.is_finite())
+    }
+
+    /// (opacity, reveal) including everything inherited from enclosing groups; None while hidden.
+    /// Objects without actions are hidden, except inside a group and groups themselves (pass-through).
+    fn vis(&self, obj: &Object, depth: u32) -> Option<(f32, f64)> {
+        let scene = &self.cp.scene;
+        let pid = self.cp.parent.get(&obj.id);
+        let own = if has_actions(scene, obj) {
+            visibility(scene, obj, self.t)?
+        } else if pid.is_some() || matches!(obj.kind, Kind::Group { .. }) {
+            (1.0, 1.0)
+        } else {
+            return None;
+        };
+        let Some(pid) = pid else { return Some(own) };
+        if depth > 32 {
+            return None;
+        }
+        let (pop, prv) = self.vis(scene.object(pid)?, depth + 1)?;
+        let (oc, rc) = own;
+        Some(if is_stroke(&obj.kind) || matches!(obj.kind, Kind::Text { .. }) {
+            (oc * pop, rc * prv)
+        } else {
+            (oc * pop * prv as f32, rc)
+        })
+    }
+
+    /// Active recolor for `obj` or the nearest enclosing group that has one.
+    fn recolor(&self, obj: &Object, depth: u32) -> Option<String> {
+        let mut best: Option<&Action> = None;
+        for a in &self.cp.scene.timeline {
+            if let ActionKind::Recolor { target, .. } = &a.kind {
+                if *target == obj.id && a.start <= self.t && best.map_or(true, |b| a.start >= b.start) {
+                    best = Some(a);
+                }
+            }
+        }
+        if let Some(a) = best {
+            if let ActionKind::Recolor { from, to, .. } = &a.kind {
+                return Some(lerp_color(from, to, a.ease.apply(progress(self.t, a.start, a.duration))));
+            }
+        }
+        if depth > 32 {
+            return None;
+        }
+        let parent = self.cp.scene.object(self.cp.parent.get(&obj.id)?)?;
+        self.recolor(parent, depth + 1)
+    }
+
+    /// The object's own items, before its transform. Groups gather their children's final items.
+    fn local(&self, obj: &Object, full: bool, depth: u32) -> Vec<Item> {
+        if depth > 32 {
+            return Vec::new();
+        }
+        if let Kind::Group { children } = &obj.kind {
+            let mut out = Vec::new();
+            for c in children {
+                if let Some(co) = self.cp.scene.object(c) {
+                    out.extend(self.world(co, full, depth + 1));
+                }
+            }
+            return out;
+        }
+        let (op, rv) = if full {
+            (1.0, 1.0)
+        } else {
+            match self.vis(obj, 0) {
+                Some(v) => v,
+                None => return Vec::new(),
+            }
+        };
+        let mut items = self.gen(obj, op, rv);
+        for it in &mut items {
+            it.set_id(&obj.id);
+        }
+        items
+    }
+
+    /// Items with the object's own dash, opacity and transform applied. `full` ignores visibility
+    /// and reveal (used to find a stable bounding box).
+    fn world(&self, obj: &Object, full: bool, depth: u32) -> Vec<Item> {
+        let mut items = self.local(obj, full, depth);
+        if obj.dash.is_none() && obj.opacity.is_none() && obj.transform.is_none() {
+            return items;
+        }
+        if let Some(d) = obj.dash {
+            for it in &mut items {
+                if let Item::Path { width, dash, .. } = it {
+                    if *width > 0.0 && dash.is_none() {
+                        *dash = Some(d);
+                    }
+                }
+            }
+        }
+        if let Some(oe) = &obj.opacity {
+            let k = self.ev(oe).unwrap_or(1.0).clamp(0.0, 1.0) as f32;
+            for it in &mut items {
+                match it {
+                    Item::Path { opacity, fill_opacity, .. } => {
+                        *opacity *= k;
+                        if let Some(f) = fill_opacity {
+                            *f *= k;
+                        }
+                    }
+                    Item::Circle { opacity, .. } | Item::Text { opacity, .. } => *opacity *= k,
+                }
+            }
+        }
+        if let Some(tf) = &obj.transform {
+            if let Some(xf) = self.xf(tf, obj, &items, full, depth) {
+                items.iter_mut().for_each(|it| xf.item(it));
+            }
+        }
+        items
+    }
+
+    fn xf(&self, tf: &Transform, obj: &Object, items: &[Item], full: bool, depth: u32) -> Option<Xf> {
+        let num = |e: &Option<String>, d: f64| e.as_deref().and_then(|s| self.ev(s)).unwrap_or(d);
+        let pair = |p: &Option<[String; 2]>| -> Option<[f32; 2]> {
+            let p = p.as_ref()?;
+            Some([self.ev(&p[0])? as f32, self.ev(&p[1])? as f32])
+        };
+        let tr = pair(&tf.translate).unwrap_or([0.0, 0.0]);
+        let rot = num(&tf.rotate, 0.0);
+        let k = num(&tf.scale, 1.0) as f32;
+        if tr == [0.0, 0.0] && rot == 0.0 && k == 1.0 {
+            return None;
+        }
+        let o = match pair(&tf.origin) {
+            Some(o) => o,
+            None => {
+                let b = if full { bbox(items) } else { bbox(&self.local(obj, true, depth)) }?;
+                [(b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0]
+            }
+        };
+        // positive `rotate` is counter-clockwise on screen (y is down), like maths
+        let ang = -rot as f32;
+        Some(Xf { o, tr, cos: ang.cos(), sin: ang.sin(), k, ang })
+    }
+
+    /// Untransformed items for one object at (opacity, reveal).
+    fn gen(&self, obj: &Object, op: f32, rv: f64) -> Vec<Item> {
+        let cp = self.cp;
+        let scene = &cp.scene;
+        let ev = |s: &str| self.ev(s);
+        let mut out: DisplayList = Vec::new();
+        let rc = self.recolor(obj, 0);
+        let col = |d: &str| rc.clone().or_else(|| obj.color.clone()).unwrap_or_else(|| d.to_string());
         let wid = |d: f32| obj.width.unwrap_or(d);
         match &obj.kind {
             Kind::Axes { show: false, .. } => {}
@@ -281,51 +608,51 @@ pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
                         let p = fr.map(x, ay);
                         out.push(Item::Path { id: String::new(),
                             points: vec![[p[0], p[1] - 5.0], [p[0], p[1] + 5.0]],
-                            stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None,
+                            stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None, dash: None,
                         });
                         out.push(Item::Text { id: String::new(),
                             pos: [p[0], p[1] + 28.0], text: fmt_num(x), size: 20.0,
-                            color: c.clone(), align: "center".into(), opacity: o2,
+                            color: c.clone(), align: "center".into(), opacity: o2, rotate: 0.0, shown: None,
                         });
                     }
                     for y in ticks(*y_range) {
                         let p = fr.map(ax, y);
                         out.push(Item::Path { id: String::new(),
                             points: vec![[p[0] - 5.0, p[1]], [p[0] + 5.0, p[1]]],
-                            stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None,
+                            stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None, dash: None,
                         });
                         if y.abs() > 1e-9 {
                             out.push(Item::Text { id: String::new(),
                                 pos: [p[0] - 12.0, p[1] + 7.0], text: fmt_num(y), size: 20.0,
-                                color: c.clone(), align: "right".into(), opacity: o2,
+                                color: c.clone(), align: "right".into(), opacity: o2, rotate: 0.0, shown: None,
                             });
                         }
                     }
                 }
             }
             Kind::Graph { on, x_range, .. } | Kind::DerivativeGraph { on, x_range, .. } => {
-                let (Some(fr), Some(e)) = (frame_of(scene, on), cp.graph(&obj.id)) else { continue };
+                let (Some(fr), Some(e)) = (frame_of(scene, on), cp.graph(&obj.id)) else { return out };
                 let (a, b) = x_range.map(|r| (r[0], r[1])).unwrap_or((fr.xr[0], fr.xr[1]));
                 let d = if matches!(obj.kind, Kind::Graph { .. }) { "#58c4dd" } else { "#ff8a65" };
                 push_paths(&mut out, reveal(sample(e, a, b, SAMPLES, &fr), rv), &col(d), wid(3.0), op);
             }
             Kind::Point { on, graph, x, y, radius } => {
-                let Some(fr) = frame_of(scene, on) else { continue };
-                let Some(px) = ev(x) else { continue };
+                let Some(fr) = frame_of(scene, on) else { return out };
+                let Some(px) = ev(x) else { return out };
                 let py = match (graph, y) {
                     (Some(g), _) => cp.graph(g).and_then(|e| e.eval(&[("x", px)]).ok()),
                     (None, Some(y)) => ev(y),
                     _ => None,
                 };
-                let Some(py) = py.filter(|v| v.is_finite() && *v >= fr.yr[0] && *v <= fr.yr[1]) else { continue };
+                let Some(py) = py.filter(|v| v.is_finite() && *v >= fr.yr[0] && *v <= fr.yr[1]) else { return out };
                 out.push(Item::Circle { id: String::new(), c: fr.map(px, py), r: radius.unwrap_or(6.0), fill: col("#ffd166"), opacity: op });
             }
             Kind::Tangent { on, graph, x, length } => {
-                let Some(fr) = frame_of(scene, on) else { continue };
-                let (Some(x0), Some(g), Some(dg)) = (ev(x), cp.graph(graph), cp.derivs.get(graph)) else { continue };
-                let (Ok(y0), Ok(m)) = (g.eval(&[("x", x0)]), dg.eval(&[("x", x0)])) else { continue };
+                let Some(fr) = frame_of(scene, on) else { return out };
+                let (Some(x0), Some(g), Some(dg)) = (ev(x), cp.graph(graph), cp.derivs.get(graph)) else { return out };
+                let (Ok(y0), Ok(m)) = (g.eval(&[("x", x0)]), dg.eval(&[("x", x0)])) else { return out };
                 if !y0.is_finite() || !m.is_finite() {
-                    continue;
+                    return out;
                 }
                 let c = fr.map(x0, y0);
                 let sx = fr.rect[2] / (fr.xr[1] - fr.xr[0]);
@@ -337,27 +664,27 @@ pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
                 push_paths(&mut out, reveal(line, rv), &col("#ffd166"), wid(2.5), op);
             }
             Kind::Trace { on, graph, x_from, x_to } => {
-                let (Some(fr), Some(g)) = (frame_of(scene, on), cp.graph(graph)) else { continue };
-                let (Some(a), Some(b)) = (ev(x_from), ev(x_to)) else { continue };
+                let (Some(fr), Some(g)) = (frame_of(scene, on), cp.graph(graph)) else { return out };
+                let (Some(a), Some(b)) = (ev(x_from), ev(x_to)) else { return out };
                 let (a, b) = (a.max(fr.xr[0]), b.min(fr.xr[1]));
                 if b <= a {
-                    continue;
+                    return out;
                 }
                 let n = ((SAMPLES as f64 * (b - a) / (fr.xr[1] - fr.xr[0])).ceil() as usize).max(2);
                 push_paths(&mut out, reveal(sample(g, a, b, n, &fr), rv), &col("#ff8a65"), wid(3.0), op);
             }
             Kind::Polygon { on, points, fill, fill_opacity, closed } => {
-                let Some(fr) = frame_of(scene, on) else { continue };
-                let Some(pts) = points.iter().map(|p| pt(&ev, &fr, p)).collect::<Option<Vec<_>>>() else { continue };
+                let Some(fr) = frame_of(scene, on) else { return out };
+                let Some(pts) = points.iter().map(|p| pt(&ev, &fr, p)).collect::<Option<Vec<_>>>() else { return out };
                 if pts.len() < 2 {
-                    continue;
+                    return out;
                 }
                 let stroke = col("#e8eaed");
                 if let (Some(f), true) = (fill, rv > 0.0) {
                     // Fill fades in alongside the outline; it is a fill-only path (width 0).
                     let fo = fill_opacity.unwrap_or(1.0).clamp(0.0, 1.0) * op * rv as f32;
                     out.push(Item::Path { id: String::new(), points: pts.clone(), stroke: stroke.clone(), width: 0.0,
-                        opacity: op, closed: true, fill: Some(f.clone()), fill_opacity: Some(fo) });
+                        opacity: op, closed: true, fill: Some(f.clone()), fill_opacity: Some(fo), dash: None });
                 }
                 let mut ring = pts;
                 if *closed {
@@ -365,19 +692,75 @@ pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
                 }
                 if rv >= 1.0 && *closed {
                     ring.pop();
-                    out.push(Item::Path { id: String::new(), points: ring, stroke, width: wid(3.0), opacity: op, closed: true, fill: None, fill_opacity: None });
+                    out.push(Item::Path { id: String::new(), points: ring, stroke, width: wid(3.0), opacity: op, closed: true, fill: None, fill_opacity: None, dash: None });
                 } else {
                     push_paths(&mut out, reveal(vec![ring], rv), &stroke, wid(3.0), op);
                 }
             }
-            Kind::Segment { on, from, to } => {
-                let Some(fr) = frame_of(scene, on) else { continue };
-                let (Some(a), Some(b)) = (pt(&ev, &fr, from), pt(&ev, &fr, to)) else { continue };
-                push_paths(&mut out, reveal(vec![vec![a, b]], rv), &col("#e8eaed"), wid(3.0), op);
+            Kind::Segment { on, from, to, arrow } => {
+                let Some(fr) = frame_of(scene, on) else { return out };
+                let (Some(a), Some(b)) = (pt(&ev, &fr, from), pt(&ev, &fr, to)) else { return out };
+                push_arrowed(&mut out, reveal(vec![vec![a, b]], rv), &col("#e8eaed"), wid(3.0), op, *arrow);
+            }
+            Kind::Group { .. } => {}
+            Kind::Parametric { on, x, y, s_range, arrow } => {
+                let Some(fr) = frame_of(scene, on) else { return out };
+                let (Some(ex), Some(ey)) = (cp.exprs.get(x), cp.exprs.get(y)) else { return out };
+                let mut vs = self.vars.clone();
+                vs.push(("s", 0.0));
+                let li = vs.len() - 1;
+                let n = PARAM_SAMPLES;
+                let mut segs: Vec<Vec<[f32; 2]>> = Vec::new();
+                let mut cur: Vec<[f32; 2]> = Vec::new();
+                for i in 0..=n {
+                    vs[li].1 = s_range[0] + (s_range[1] - s_range[0]) * (i as f64 / n as f64);
+                    match (ex.eval(&vs), ey.eval(&vs)) {
+                        (Ok(px), Ok(py)) if px.is_finite() && py.is_finite() => cur.push(fr.map(px, py)),
+                        _ => {
+                            if cur.len() >= 2 {
+                                segs.push(std::mem::take(&mut cur));
+                            } else {
+                                cur.clear();
+                            }
+                        }
+                    }
+                }
+                if cur.len() >= 2 {
+                    segs.push(cur);
+                }
+                push_arrowed(&mut out, reveal(segs, rv), &col("#58c4dd"), wid(3.0), op, *arrow);
+            }
+            Kind::Polyline { on, points, closed, arrow } => {
+                let fr = match on {
+                    Some(on) => match frame_of(scene, on) {
+                        Some(f) => Some(f),
+                        None => return out,
+                    },
+                    None => None,
+                };
+                let map = |p: &[String; 2]| match &fr {
+                    Some(fr) => pt(&ev, fr, p),
+                    None => Some([ev(&p[0])? as f32, ev(&p[1])? as f32]),
+                };
+                let Some(mut ring) = points.iter().map(map).collect::<Option<Vec<_>>>() else { return out };
+                if ring.len() < 2 {
+                    return out;
+                }
+                let stroke = col("#e8eaed");
+                if *closed {
+                    if rv >= 1.0 {
+                        out.push(Item::Path { id: String::new(), points: ring, stroke, width: wid(3.0), opacity: op, closed: true, fill: None, fill_opacity: None, dash: None });
+                    } else {
+                        ring.push(ring[0]);
+                        push_paths(&mut out, reveal(vec![ring], rv), &stroke, wid(3.0), op);
+                    }
+                } else {
+                    push_arrowed(&mut out, reveal(vec![ring], rv), &stroke, wid(3.0), op, *arrow);
+                }
             }
             Kind::RightAngle { on, at, dir1, dir2, size } => {
-                let Some(fr) = frame_of(scene, on) else { continue };
-                let (Some(v), Some(d1), Some(d2)) = (pt(&ev, &fr, at), pt(&ev, &fr, dir1), pt(&ev, &fr, dir2)) else { continue };
+                let Some(fr) = frame_of(scene, on) else { return out };
+                let (Some(v), Some(d1), Some(d2)) = (pt(&ev, &fr, at), pt(&ev, &fr, dir1), pt(&ev, &fr, dir2)) else { return out };
                 // Directions are vectors in math space; map them through the axes scale, then normalise in px.
                 let o = fr.map(0.0, 0.0);
                 let unit = |d: [f32; 2]| {
@@ -385,7 +768,7 @@ pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
                     let n = (dx * dx + dy * dy).sqrt();
                     if n > 0.0 { Some([dx / n * size, dy / n * size]) } else { None }
                 };
-                let (Some(u1), Some(u2)) = (unit(d1), unit(d2)) else { continue };
+                let (Some(u1), Some(u2)) = (unit(d1), unit(d2)) else { return out };
                 let line = vec![vec![
                     [v[0] + u1[0], v[1] + u1[1]],
                     [v[0] + u1[0] + u2[0], v[1] + u1[1] + u2[1]],
@@ -396,21 +779,44 @@ pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
             Kind::Text { text, pos, size, align, on, at, .. } => {
                 let p = match (on, at) {
                     (Some(on), Some(at)) => {
-                        let Some(fr) = frame_of(scene, on) else { continue };
-                        let Some(p) = pt(&ev, &fr, at) else { continue };
+                        let Some(fr) = frame_of(scene, on) else { return out };
+                        let Some(p) = pt(&ev, &fr, at) else { return out };
                         p
                     }
                     _ => [pos[0] as f32, pos[1] as f32],
                 };
+                let shown_text = template::render(text, &ev);
+                let n = shown_text.chars().count();
+                let shown = if rv >= 1.0 {
+                    None
+                } else {
+                    let k = (n as f64 * rv).floor() as u32;
+                    if k == 0 {
+                        return out;
+                    }
+                    Some(k)
+                };
                 out.push(Item::Text { id: String::new(),
-                    pos: p, text: text.clone(), size: *size,
+                    pos: p, text: shown_text, size: *size,
                     color: col("#e8eaed"), align: align.clone().unwrap_or_else(|| "left".into()), opacity: op,
+                    rotate: 0.0, shown,
                 });
             }
         }
+
+        out
     }
-    for it in &mut out[mark..] {
-        it.set_id(prev);
+}
+
+pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
+    let tv = tracker_values(&cp.scene, t);
+    let cx = Cx { cp, vars: tv.iter().map(|(k, v)| (k.as_str(), *v)).collect(), t };
+    let mut out: DisplayList = Vec::new();
+    for obj in &cp.scene.objects {
+        if cp.parent.contains_key(&obj.id) {
+            continue; // drawn by its group
+        }
+        out.extend(cx.world(obj, false, 0));
     }
     out
 }
@@ -646,5 +1052,129 @@ mod tests {
             *expr = "sin(".into();
         }
         assert!(!s.validate().is_empty());
+    }
+
+    const ENG: &str = r##"{
+      "version":"0.1","duration":5,
+      "objects":[
+        {"id":"fr","type":"axes","x_range":[0,10,1],"y_range":[0,10,1],"rect":[0,0,1000,1000],"show":false},
+        {"id":"sg","type":"segment","on":"fr","from":["1","1"],"to":["3","1"],"width":4,"arrow":"end","dash":[10,5]},
+        {"id":"pa","type":"parametric","on":"fr","x":"5+2*cos(s)","y":"5+2*sin(s)","s_range":[0,6.2832]},
+        {"id":"pl","type":"polyline","points":[["100","100"],["200","100"],["200","200"]],"closed":false},
+        {"id":"dot","type":"point","on":"fr","x":"1","y":"1"},
+        {"id":"tx","type":"text","text":"a = {a:.2f}","pos":[50,50],"size":20},
+        {"id":"gr","type":"group","children":["dot","pl"],"transform":{"translate":["a*10","0"],"origin":["0","0"]},"opacity":"0.5"},
+        {"id":"rt","type":"segment","on":"fr","from":["2","5"],"to":["4","5"],"transform":{"rotate":"pi/2"}}
+      ],
+      "trackers":{"a":0},
+      "timeline":[
+        {"action":"create","target":"sg","start":0,"duration":2,"ease":"linear"},
+        {"action":"create","target":"pa","start":0,"duration":2,"ease":"linear"},
+        {"action":"create","target":"tx","start":0,"duration":2,"ease":"linear"},
+        {"action":"fade_in","target":"gr","start":0,"duration":2,"ease":"linear"},
+        {"action":"create","target":"rt","start":0,"duration":0,"ease":"linear"},
+        {"action":"tween","tracker":"a","from":0,"to":4,"start":0,"duration":4,"ease":"linear"},
+        {"action":"recolor","target":"sg","from":"#000000","to":"#ffffff","start":0,"duration":2,"ease":"linear"}
+      ]}"##;
+
+    fn heads(dl: &DisplayList, id: &str) -> usize {
+        paths(dl, id).iter().filter(|i| matches!(i, Item::Path { width, fill: Some(_), .. } if *width == 0.0)).count()
+    }
+
+    #[test]
+    fn engine_features_validate() {
+        let s = scene(ENG);
+        assert!(s.validate().is_empty(), "{:?}", s.validate());
+        for t in [0.0, 0.5, 1.3, 5.0] {
+            assert_eq!(frame(&s, t), frame(&s, t));
+        }
+    }
+
+    #[test]
+    fn arrow_dash_and_recolor() {
+        let s = scene(ENG);
+        let dl = frame(&s, 1.0);
+        assert_eq!(heads(&dl, "sg"), 1);
+        assert_eq!(heads(&frame(&s, 0.0), "sg"), 0);
+        let stroke = paths(&dl, "sg").into_iter().find_map(|i| match i {
+            Item::Path { width, stroke, dash, .. } if *width > 0.0 => Some((stroke.clone(), *dash)),
+            _ => None,
+        });
+        let (col, dash) = stroke.unwrap();
+        assert_eq!(dash, Some([10.0, 5.0]));
+        assert_eq!(col, "#808080");
+        // arrowhead scales with stroke width
+        let size = |w: f32| {
+            let mut sc = scene(ENG);
+            sc.objects[1].width = Some(w);
+            match paths(&frame(&sc, 2.0), "sg").into_iter().find(|i| matches!(i, Item::Path { width, .. } if *width == 0.0)) {
+                Some(Item::Path { points, .. }) => seg_len(points[0], points[1]),
+                _ => panic!("no head"),
+            }
+        };
+        assert!(size(8.0) > size(4.0) * 1.8);
+    }
+
+    #[test]
+    fn parametric_reveals_by_arc_length() {
+        let s = scene(ENG);
+        let full = outline_len(&frame(&s, 2.0), "pa");
+        assert!((full - 2.0 * std::f32::consts::PI * 200.0).abs() < 5.0, "{full}");
+        assert!((outline_len(&frame(&s, 1.0), "pa") / full - 0.5).abs() < 0.01);
+    }
+
+    #[test]
+    fn group_transform_opacity_and_typewriter() {
+        let s = scene(ENG);
+        let at = |t: f64| frame(&s, t);
+        // group translate = a*10 px; at t=2, a=2 -> +20 px. Children are faded by the group (fade 1.0) and opacity 0.5
+        let (p0, p2) = (first_point(&at(0.0001), "pl"), first_point(&at(2.0), "pl"));
+        assert!((p2[0] - p0[0] - 20.0).abs() < 0.1, "{p0:?} {p2:?}");
+        let op = |dl: &DisplayList| paths(dl, "pl").iter().find_map(|i| if let Item::Path { opacity, .. } = i { Some(*opacity) } else { None }).unwrap();
+        assert!((op(&at(2.0)) - 0.5).abs() < 1e-4);
+        assert!((op(&at(1.0)) - 0.25).abs() < 1e-3);
+        // a group member is invisible until its group fades in
+        assert_eq!(op(&at(0.0)), 0.0);
+        // text template + typewriter
+        let tx = |t: f64| at(t).into_iter().find_map(|i| match i { Item::Text { id, text, shown, .. } if id == "tx" => Some((text, shown)), _ => None });
+        assert_eq!(tx(2.0).unwrap(), ("a = 2.00".to_string(), None));
+        let (t1, sh) = tx(1.0).unwrap();
+        assert_eq!(t1, "a = 1.00");
+        assert_eq!(sh, Some(4));
+        assert!(tx(0.0).is_none());
+    }
+
+    #[test]
+    fn rotation_about_bbox_centre() {
+        let s = scene(ENG);
+        // segment (2,5)-(4,5) -> (200,500)-(400,500), centre (300,500); rotate pi/2 CCW on screen
+        match paths(&frame(&s, 1.0), "rt")[0] {
+            Item::Path { points, .. } => {
+                assert!((points[0][0] - 300.0).abs() < 0.01 && (points[0][1] - 600.0).abs() < 0.01, "{points:?}");
+                assert!((points[1][0] - 300.0).abs() < 0.01 && (points[1][1] - 400.0).abs() < 0.01, "{points:?}");
+            }
+            _ => unreachable!(),
+        }
+    }
+
+    #[test]
+    fn group_validation() {
+        let mut s = scene(ENG);
+        s.objects.push(crate::ir::Object {
+            id: "g2".into(), label: None, color: None, width: None, dash: None, opacity: None, transform: None,
+            kind: Kind::Group { children: vec!["dot".into()] },
+        });
+        assert!(s.validate().iter().any(|e| e.contains("more than one group")), "{:?}", s.validate());
+        let mut s = scene(ENG);
+        s.objects[6].kind = Kind::Group { children: vec!["gr".into()] };
+        assert!(s.validate().iter().any(|e| e.contains("itself")));
+        let mut s = scene(ENG);
+        s.objects[2].opacity = Some("zz".into());
+        assert!(s.validate().iter().any(|e| e.contains("zz")));
+        let mut s = scene(ENG);
+        if let ActionKind::Recolor { to, .. } = &mut s.timeline[6].kind {
+            *to = "red".into();
+        }
+        assert!(s.validate().iter().any(|e| e.contains("hex")));
     }
 }

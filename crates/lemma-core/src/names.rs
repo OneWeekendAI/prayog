@@ -57,6 +57,9 @@ fn name_depth(scene: &Scene, id: &str, depth: u32) -> String {
         Kind::Trace { graph, .. } => format!("Trace of {}", n(graph)),
         Kind::Polygon { points, .. } => format!("Polygon ({} points)", points.len()),
         Kind::Segment { .. } => "Line segment".into(),
+        Kind::Group { children } => format!("Group ({} objects)", children.len()),
+        Kind::Parametric { .. } => "Parametric curve".into(),
+        Kind::Polyline { points, .. } => format!("Polyline ({} points)", points.len()),
         Kind::RightAngle { .. } => "Right-angle marker".into(),
         Kind::Text { text, .. } => {
             let t = truncate(text);
@@ -92,6 +95,9 @@ mod tests {
                {"id":"pg","type":"polygon","on":"a1","points":[["0","0"],["1","0"],["0","1"]],"closed":true},
                {"id":"sg","type":"segment","on":"a1","from":["0","0"],"to":["1","1"]},
                {"id":"ra","type":"right_angle","on":"a1","at":["0","0"],"dir1":["1","0"],"dir2":["0","1"],"size":20},
+               {"id":"gr","type":"group","children":["pg","sg"]},
+               {"id":"pa","type":"parametric","on":"a1","x":"cos(s)","y":"sin(s)","s_range":[0,6.28]},
+               {"id":"pl","type":"polyline","points":[["0","0"],["1","1"]]},
                {"id":"l","type":"graph","on":"a1","expr":"x","label":"Line"},
                {"id":"dl","type":"derivative_graph","on":"a2","of":"l"}"#,
         );
@@ -107,6 +113,9 @@ mod tests {
         assert_eq!(n["pg"], "Polygon (3 points)");
         assert_eq!(n["sg"], "Line segment");
         assert_eq!(n["ra"], "Right-angle marker");
+        assert_eq!(n["gr"], "Group (2 objects)");
+        assert_eq!(n["pa"], "Parametric curve");
+        assert_eq!(n["pl"], "Polyline (2 points)");
         assert_eq!(n["l"], "Line");
         assert_eq!(n["dl"], "Derivative of Line");
     }

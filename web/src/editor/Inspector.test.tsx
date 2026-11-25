@@ -27,8 +27,8 @@ const fieldKeys = (c: HTMLElement) => new Set([...c.querySelectorAll("[data-fiel
 
 describe("Inspector generated from the real schema JSON", () => {
   it("schema covers every object and action kind", () => {
-    expect(Object.keys(schema.objects).sort()).toEqual(["axes", "derivative_graph", "graph", "point", "polygon", "right_angle", "segment", "tangent", "text", "trace"]);
-    expect(Object.keys(schema.actions).sort()).toEqual(["create", "fade_in", "fade_out", "tween"]);
+    expect(Object.keys(schema.objects).sort()).toEqual(["axes", "derivative_graph", "graph", "group", "parametric", "point", "polygon", "polyline", "right_angle", "segment", "tangent", "text", "trace"]);
+    expect(Object.keys(schema.actions).sort()).toEqual(["create", "fade_in", "fade_out", "recolor", "tween"]);
   });
 
   it("hides the raw id unless Advanced is on, and offers a Name (label) field", () => {

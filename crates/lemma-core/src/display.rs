@@ -17,6 +17,9 @@ pub enum Item {
         /// Opacity of the fill; falls back to `opacity` when absent.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         fill_opacity: Option<f32>,
+        /// Dash pattern `[on, off]` in scene px along the stroke.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        dash: Option<[f32; 2]>,
     },
     Circle {
         #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -35,7 +38,17 @@ pub enum Item {
         color: String,
         align: String,
         opacity: f32,
+        /// Rotation in radians (clockwise on screen) about `pos`.
+        #[serde(default, skip_serializing_if = "is_zero")]
+        rotate: f32,
+        /// Typewriter reveal: draw only the first `shown` characters, aligned as the full text.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        shown: Option<u32>,
     },
+}
+
+fn is_zero(v: &f32) -> bool {
+    *v == 0.0
 }
 
 pub type DisplayList = Vec<Item>;

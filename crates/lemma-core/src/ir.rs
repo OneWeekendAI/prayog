@@ -47,8 +47,40 @@ pub struct Object {
     pub color: Option<String>,
     #[serde(default)]
     pub width: Option<f32>,
+    /// Dash pattern `[on, off]` in px for any stroked item.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dash: Option<[f32; 2]>,
+    /// Opacity expression over trackers (0..1), multiplied into the object's own visibility.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub opacity: Option<String>,
+    /// Scene-space transform applied after the axes mapping.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transform: Option<Transform>,
     #[serde(flatten)]
     pub kind: Kind,
+}
+
+/// Similarity transform in scene px; every field is an expression over trackers.
+/// `origin` defaults to the centre of the object's bounding box.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct Transform {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub translate: Option<[String; 2]>,
+    /// radians, clockwise on screen (y is down)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rotate: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scale: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<[String; 2]>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Arrow {
+    None,
+    End,
+    Both,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -130,6 +162,31 @@ pub enum Kind {
         on: String,
         from: [String; 2],
         to: [String; 2],
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        arrow: Option<Arrow>,
+    },
+    /// Shares transform, opacity and visibility with its children. Draws nothing itself.
+    Group {
+        children: Vec<String>,
+    },
+    /// Curve (x(s), y(s)) for s in `s_range`; x and y are expressions over `s` and trackers.
+    Parametric {
+        on: String,
+        x: String,
+        y: String,
+        s_range: [f64; 2],
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        arrow: Option<Arrow>,
+    },
+    /// Open or closed path through expression points; canvas px when `on` is absent.
+    Polyline {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        on: Option<String>,
+        points: Vec<[String; 2]>,
+        #[serde(default)]
+        closed: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        arrow: Option<Arrow>,
     },
     /// Right-angle marker at `at`; `dir1`/`dir2` are the directions (math coords) of the two arms.
     RightAngle {
@@ -183,9 +240,36 @@ pub enum ActionKind {
     FadeIn { target: String },
     FadeOut { target: String },
     Tween { tracker: String, from: f64, to: f64 },
+    /// Interpolates the target's colour (sRGB) from `from` to `to`; held after the end.
+    Recolor { target: String, from: String, to: String },
+}
+
+/// `#rgb` or `#rrggbb` to bytes.
+pub fn parse_hex_color(s: &str) -> Option<[u8; 3]> {
+    let h = s.trim().strip_prefix('#')?;
+    let d: Option<Vec<u8>> = h.chars().map(|c| c.to_digit(16).map(|v| v as u8)).collect();
+    let d = d?;
+    match d.len() {
+        3 => Some([d[0] * 17, d[1] * 17, d[2] * 17]),
+        6 => Some([d[0] * 16 + d[1], d[2] * 16 + d[3], d[4] * 16 + d[5]]),
+        _ => None,
+    }
 }
 
 impl Scene {
+    /// child id -> id of the group that contains it (first group wins if invalid scenes list several).
+    pub fn group_parents(&self) -> std::collections::HashMap<String, String> {
+        let mut m = std::collections::HashMap::new();
+        for o in &self.objects {
+            if let Kind::Group { children } = &o.kind {
+                for c in children {
+                    m.entry(c.clone()).or_insert_with(|| o.id.clone());
+                }
+            }
+        }
+        m
+    }
+
     pub fn from_json(s: &str) -> Result<Scene, String> {
         serde_json::from_str(s).map_err(|e| format!("invalid scene JSON: {e}"))
     }
@@ -240,18 +324,19 @@ impl Scene {
             )
         };
         // expression over trackers only
-        let tracker_expr = |what: &str, src: &str, errs: &mut Vec<String>| match Expr::parse(src) {
+        let expr_with = |what: &str, src: &str, extra: &str, errs: &mut Vec<String>| match Expr::parse(src) {
             Err(e) => errs.push(format!("{what}: {e}")),
             Ok(ex) => {
                 let mut vs = Vec::new();
                 ex.free_vars(&mut vs);
                 for v in vs {
-                    if !trackers.contains(&v) {
+                    if !trackers.contains(&v) && v != extra {
                         errs.push(format!("{what}: unknown tracker `{v}` in `{src}`"));
                     }
                 }
             }
         };
+        let tracker_expr = |what: &str, src: &str, errs: &mut Vec<String>| expr_with(what, src, "", errs);
         let pt_expr = |what: &str, p: &[String; 2], errs: &mut Vec<String>| {
             tracker_expr(&format!("{what} x"), &p[0], errs);
             tracker_expr(&format!("{what} y"), &p[1], errs);
@@ -270,6 +355,28 @@ impl Scene {
         };
         for o in &self.objects {
             let id = o.id.as_str();
+            if let Some(op) = &o.opacity {
+                tracker_expr(&format!("object `{id}` opacity"), op, &mut errs);
+            }
+            if let Some(d) = o.dash {
+                if !(d[0].is_finite() && d[1].is_finite() && d[0] > 0.0 && d[1] >= 0.0) {
+                    errs.push(format!("object `{id}`: dash must be [on, off] with on > 0 and off >= 0"));
+                }
+            }
+            if let Some(tf) = &o.transform {
+                if let Some(p) = &tf.translate {
+                    pt_expr(&format!("object `{id}` transform translate"), p, &mut errs);
+                }
+                if let Some(p) = &tf.origin {
+                    pt_expr(&format!("object `{id}` transform origin"), p, &mut errs);
+                }
+                if let Some(r) = &tf.rotate {
+                    tracker_expr(&format!("object `{id}` transform rotate"), r, &mut errs);
+                }
+                if let Some(r) = &tf.scale {
+                    tracker_expr(&format!("object `{id}` transform scale"), r, &mut errs);
+                }
+            }
             match &o.kind {
                 Kind::Axes { x_range, y_range, rect, .. } => {
                     for (n, r) in [("x_range", x_range), ("y_range", y_range)] {
@@ -321,14 +428,19 @@ impl Scene {
                     tracker_expr(&format!("trace `{id}` x_from"), x_from, &mut errs);
                     tracker_expr(&format!("trace `{id}` x_to"), x_to, &mut errs);
                 }
-                Kind::Text { on, at, .. } => match (on, at) {
+                Kind::Text { on, at, text, .. } => {
+                    for e in crate::template::check(text, &trackers) {
+                        errs.push(format!("text `{id}`: {e}"));
+                    }
+                    match (on, at) {
                     (None, None) => {}
                     (Some(on), Some(at)) => {
                         check_on(id, on, &mut errs);
                         pt_expr(&format!("text `{id}` at"), at, &mut errs);
                     }
                     _ => errs.push(format!("text `{id}`: `on` and `at` must be given together")),
-                },
+                    }
+                }
                 Kind::Polygon { on, points, fill_opacity, .. } => {
                     check_on(id, on, &mut errs);
                     if points.len() < 2 {
@@ -341,10 +453,44 @@ impl Scene {
                         errs.push(format!("polygon `{id}`: fill_opacity must be between 0 and 1"));
                     }
                 }
-                Kind::Segment { on, from, to } => {
+                Kind::Segment { on, from, to, .. } => {
                     check_on(id, on, &mut errs);
                     pt_expr(&format!("segment `{id}` from"), from, &mut errs);
                     pt_expr(&format!("segment `{id}` to"), to, &mut errs);
+                }
+                Kind::Group { children } => {
+                    let mut once = HashSet::new();
+                    for c in children {
+                        if c == id {
+                            errs.push(format!("group `{id}`: cannot contain itself"));
+                        } else if self.object(c).is_none() {
+                            errs.push(format!("group `{id}`: unknown child id `{c}`"));
+                        } else if !once.insert(c.as_str()) {
+                            errs.push(format!("group `{id}`: child `{c}` listed twice"));
+                        }
+                    }
+                }
+                Kind::Parametric { on, x, y, s_range, .. } => {
+                    check_on(id, on, &mut errs);
+                    expr_with(&format!("parametric `{id}` x"), x, "s", &mut errs);
+                    expr_with(&format!("parametric `{id}` y"), y, "s", &mut errs);
+                    if !(s_range[0].is_finite() && s_range[1].is_finite() && s_range[0] < s_range[1]) {
+                        errs.push(format!("parametric `{id}`: s_range must have min < max"));
+                    }
+                }
+                Kind::Polyline { on, points, closed, arrow } => {
+                    if let Some(on) = on {
+                        check_on(id, on, &mut errs);
+                    }
+                    if points.len() < 2 {
+                        errs.push(format!("polyline `{id}`: needs at least 2 points"));
+                    }
+                    for (i, p) in points.iter().enumerate() {
+                        pt_expr(&format!("polyline `{id}` point {}", i + 1), p, &mut errs);
+                    }
+                    if *closed && matches!(arrow, Some(Arrow::End | Arrow::Both)) {
+                        errs.push(format!("polyline `{id}`: a closed polyline cannot have arrowheads"));
+                    }
                 }
                 Kind::RightAngle { on, at, dir1, dir2, size } => {
                     check_on(id, on, &mut errs);
@@ -354,6 +500,30 @@ impl Scene {
                     if !(*size > 0.0) {
                         errs.push(format!("right_angle `{id}`: size must be > 0"));
                     }
+                }
+            }
+        }
+        // an object belongs to at most one group; groups must not nest into a cycle
+        let mut owner: BTreeMap<&str, &str> = BTreeMap::new();
+        for o in &self.objects {
+            if let Kind::Group { children } = &o.kind {
+                for c in children {
+                    if let Some(prev) = owner.insert(c.as_str(), o.id.as_str()) {
+                        if prev != o.id {
+                            errs.push(format!("object `{c}` is in more than one group (`{prev}` and `{}`)", o.id));
+                        }
+                    }
+                }
+            }
+        }
+        for o in &self.objects {
+            let (mut cur, mut hops) = (o.id.as_str(), 0);
+            while let Some(p) = owner.get(cur) {
+                cur = p;
+                hops += 1;
+                if hops > self.objects.len() {
+                    errs.push(format!("group cycle through `{}`", o.id));
+                    break;
                 }
             }
         }
@@ -367,6 +537,16 @@ impl Scene {
                 | ActionKind::FadeOut { target } => {
                     if self.object(target).is_none() {
                         errs.push(format!("timeline[{i}]: unknown object id `{target}`"));
+                    }
+                }
+                ActionKind::Recolor { target, from, to } => {
+                    if self.object(target).is_none() {
+                        errs.push(format!("timeline[{i}]: unknown object id `{target}`"));
+                    }
+                    for (n, c) in [("from", from), ("to", to)] {
+                        if parse_hex_color(c).is_none() {
+                            errs.push(format!("timeline[{i}]: recolor `{n}` must be a hex colour like #ff8800, not `{c}`"));
+                        }
                     }
                 }
                 ActionKind::Tween { tracker, .. } => {

@@ -175,6 +175,70 @@ export function FieldControl(props: {
           );
         })()}
       </Match>
+      <Match when={d().kind === "pair"}>
+        <div class="ui-field" data-field={d().key}>
+          <span class="ui-label">{d().label}</span>
+          <div class="ui-row">
+            <NumberField label="On" value={nums()?.[0]} min={0.5} onChange={(n) => setNum(0, n, 2, (d().default as number[]) ?? [10, 8])} />
+            <NumberField label="Off" value={nums()?.[1]} min={0} onChange={(n) => setNum(1, n, 2, (d().default as number[]) ?? [10, 8])} />
+            <Show when={optional() && Array.isArray(props.value)}>
+              <IconButton class="fixed" icon="trash" label={`Clear ${d().label}`} size="sm" onClick={() => props.onChange(undefined)} />
+            </Show>
+          </div>
+          <Show when={d().hint}><span class="ui-hint">{d().hint}</span></Show>
+        </div>
+      </Match>
+      <Match when={d().kind === "object_refs"}>
+        {(() => {
+          const list = (): string[] => (Array.isArray(props.value) ? (props.value as string[]) : []);
+          const names = () => displayNames(props.scene);
+          const toggle = (id: string, on: boolean) => props.onChange(on ? [...list(), id] : list().filter((x) => x !== id));
+          return (
+            <div class="ui-field" data-field={d().key}>
+              <span class="ui-label">{d().label}</span>
+              <For each={props.scene.objects.filter((o) => o.id !== props.selfId)}>
+                {(o) => <Switch label={names()[o.id] ?? o.id} name={`${d().key}-${o.id}`} checked={list().includes(o.id)} onChange={(v) => toggle(o.id, v)} />}
+              </For>
+              <Show when={d().hint}><span class="ui-hint">{d().hint}</span></Show>
+            </div>
+          );
+        })()}
+      </Match>
+      <Match when={d().kind === "transform"}>
+        {(() => {
+          type Tf = { translate?: string[]; rotate?: string; scale?: string; origin?: string[] };
+          const tf = (): Tf => (props.value && typeof props.value === "object" ? (props.value as Tf) : {});
+          const clean = (t: Tf) => {
+            const o: Tf = {};
+            if (t.translate && t.translate.some((x) => x !== "")) o.translate = t.translate.map((x) => x || "0");
+            if (t.rotate) o.rotate = t.rotate;
+            if (t.scale) o.scale = t.scale;
+            if (t.origin && t.origin.some((x) => x !== "")) o.origin = t.origin.map((x) => x || "0");
+            props.onChange(Object.keys(o).length ? o : undefined);
+          };
+          const pair = (k: "translate" | "origin") => tf()[k] ?? ["", ""];
+          const setPair = (k: "translate" | "origin", i: number, v: string) => { const a = [...pair(k)]; a[i] = v; clean({ ...tf(), [k]: a }); };
+          const v = (x: string) => (x ? props.validateExpr(x) : "");
+          return (
+            <div class="ui-field" data-field={d().key}>
+              <span class="ui-label">{d().label}</span>
+              <div class="ui-row">
+                <ExprField label="Move X" value={pair("translate")[0] ?? ""} validate={v} onChange={(x) => setPair("translate", 0, x)} />
+                <ExprField label="Move Y" value={pair("translate")[1] ?? ""} validate={v} onChange={(x) => setPair("translate", 1, x)} />
+              </div>
+              <div class="ui-row">
+                <ExprField label="Turn (radians)" value={tf().rotate ?? ""} validate={v} onChange={(x) => clean({ ...tf(), rotate: x })} />
+                <ExprField label="Scale" value={tf().scale ?? ""} validate={v} onChange={(x) => clean({ ...tf(), scale: x })} />
+              </div>
+              <div class="ui-row">
+                <ExprField label="Centre X" value={pair("origin")[0] ?? ""} validate={v} onChange={(x) => setPair("origin", 0, x)} />
+                <ExprField label="Centre Y" value={pair("origin")[1] ?? ""} validate={v} onChange={(x) => setPair("origin", 1, x)} />
+              </div>
+              <Show when={d().hint}><span class="ui-hint">{d().hint}</span></Show>
+            </div>
+          );
+        })()}
+      </Match>
       <Match when={d().kind === "color"}>
         <ColorField {...common()} value={props.value as string | undefined} allowEmpty={optional()} onChange={props.onChange} />
       </Match>

@@ -10,7 +10,7 @@ import { displayNames } from "./names";
 const SNAP = 0.05;
 const snap = (v: number) => Math.round(v / SNAP) * SNAP;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-const LABEL: Record<string, string> = { create: "Draw", fade_in: "Fade in", fade_out: "Fade out", tween: "Animate" };
+const LABEL: Record<string, string> = { create: "Draw", fade_in: "Fade in", fade_out: "Fade out", tween: "Animate", recolor: "Colour" };
 
 interface Lane { id: string; label: string; icon: ReturnType<typeof kindIcon>; tracker?: boolean }
 

@@ -1,0 +1,41 @@
+{
+  "version": "0.1",
+  "title": "Engine features",
+  "duration": 10,
+  "background": "#0f1117",
+  "viewport": { "w": 1280, "h": 720 },
+  "trackers": { "ang": 0, "k": 1, "op": 1 },
+  "objects": [
+    { "id": "title", "type": "text", "text": "Engine features", "pos": [640, 70], "size": 44, "align": "center" },
+    { "id": "ax", "type": "axes", "x_range": [-4, 4, 1], "y_range": [-3.5, 3.5, 1], "rect": [70, 130, 560, 490] },
+    { "id": "spiral", "type": "parametric", "on": "ax", "x": "s*cos(s)/3", "y": "s*sin(s)/3", "s_range": [0, 9.4], "arrow": "end", "color": "#ff8a65" },
+    { "id": "circ", "type": "parametric", "on": "ax", "x": "2*cos(s)", "y": "2*sin(s)", "s_range": [0, 6.2832], "dash": [10, 8], "color": "#b794f6" },
+    { "id": "arr", "type": "segment", "on": "ax", "from": ["-3.5", "-3"], "to": ["3.5", "-3"], "arrow": "both", "color": "#58c4dd", "width": 4 },
+    { "id": "frame", "type": "axes", "x_range": [0, 1280, 100], "y_range": [0, 720, 100], "rect": [0, 0, 1280, 720], "show": false },
+    { "id": "sq", "type": "polyline", "points": [["880", "280"], ["1000", "280"], ["1000", "400"], ["880", "400"]], "closed": true, "color": "#ffd166", "width": 4 },
+    { "id": "pin", "type": "polyline", "points": [["940", "340"], ["1000", "280"]], "arrow": "end", "color": "#6bd68f", "width": 3 },
+    { "id": "dot", "type": "point", "on": "frame", "x": "940", "y": "380", "color": "#ff6b9d", "radius": 8 },
+    { "id": "grp", "type": "group", "children": ["sq", "pin", "dot"], "opacity": "op", "transform": { "rotate": "ang", "scale": "k" } },
+    { "id": "path", "type": "polyline", "points": [["740", "170"], ["840", "130"], ["1000", "190"], ["1160", "140"]], "arrow": "both", "dash": [14, 8], "color": "#e8eaed" },
+    { "id": "live", "type": "text", "text": "angle = {ang:.2f} rad", "pos": [940, 520], "size": 32, "align": "center" },
+    { "id": "live2", "type": "text", "text": "k = {k:.2f}, 2k = {2*k:.1f}", "pos": [940, 570], "size": 26, "align": "center", "color": "#8b93a1" },
+    { "id": "tilt", "type": "text", "text": "Rotated text", "pos": [940, 640], "size": 30, "align": "center", "color": "#6bd68f", "transform": { "rotate": "0.25" } }
+  ],
+  "timeline": [
+    { "action": "create", "target": "title", "start": 0, "duration": 1.2, "ease": "linear" },
+    { "action": "create", "target": "ax", "start": 0.5, "duration": 1, "ease": "smooth" },
+    { "action": "create", "target": "spiral", "start": 1.5, "duration": 2.5, "ease": "linear" },
+    { "action": "create", "target": "circ", "start": 2, "duration": 2, "ease": "linear" },
+    { "action": "create", "target": "arr", "start": 3.5, "duration": 1.2, "ease": "smooth" },
+    { "action": "recolor", "target": "arr", "from": "#58c4dd", "to": "#ff6b9d", "start": 5, "duration": 2, "ease": "smooth" },
+    { "action": "create", "target": "path", "start": 2.5, "duration": 2, "ease": "smooth" },
+    { "action": "fade_in", "target": "grp", "start": 4, "duration": 1, "ease": "smooth" },
+    { "action": "tween", "tracker": "ang", "from": 0, "to": 6.2832, "start": 5, "duration": 4, "ease": "smooth" },
+    { "action": "tween", "tracker": "k", "from": 1, "to": 1.4, "start": 5, "duration": 2, "ease": "smooth" },
+    { "action": "tween", "tracker": "k", "from": 1.4, "to": 1, "start": 7, "duration": 2, "ease": "smooth" },
+    { "action": "tween", "tracker": "op", "from": 1, "to": 0.4, "start": 8, "duration": 1.5, "ease": "linear" },
+    { "action": "create", "target": "live", "start": 4, "duration": 1.5, "ease": "linear" },
+    { "action": "create", "target": "live2", "start": 5, "duration": 1.5, "ease": "linear" },
+    { "action": "fade_in", "target": "tilt", "start": 6, "duration": 1, "ease": "smooth" }
+  ]
+}
