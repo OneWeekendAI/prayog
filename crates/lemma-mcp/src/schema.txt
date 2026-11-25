@@ -2,25 +2,34 @@ Lemma scene IR v0.1 (JSON). Coordinates are viewport pixels, origin top-left, y 
 
 Scene: {version:"0.1", title, duration (s), background (#hex, default #0f1117), viewport:{w,h},
         objects:[...], timeline:[...], trackers:{name: initial_number}}
-Every object: {id (unique), label? (friendly name shown in the UI), type, color?: "#hex", width?: stroke px, ...fields}.
+Every object: {id (unique), label? (friendly name shown in the UI), type, color?: "#hex", width?: stroke px,
+  dash?: [on, off] px (stroked kinds), opacity? (expression over trackers, 0..1), transform?: {translate?: [x_expr,y_expr] px, rotate? (radians, counter-clockwise),
+  scale?, origin?: [x_expr,y_expr] (default: the middle of the object)} (all expressions over trackers),
+  helper? (true: an intentional never-shown source object, e.g. the graph behind a trace; lint does not report it), ...fields}.
 Nothing is visible until a timeline action reveals it.
 
 Object types:
 - axes: x_range [min,max,step], y_range [min,max,step], rect [x,y,w,h] (px), show? (default true; false = invisible coordinate frame, nothing drawn). Draws axes through 0 with ticks and labels.
-- graph: on (axes id), expr (string in x), x_range? [a,b]. Curve is clipped where y leaves the axes y_range.
-- derivative_graph: on, of (graph id), x_range?. Symbolic derivative of another graph.
+- graph: on (axes id), expr (string in x AND tracker names, re-evaluated every frame, so tweening a tracker animates the curve), x_range? [a,b] (each end a number or an expression over trackers). Curve is clipped where y leaves the axes y_range.
+- derivative_graph: on, of (graph id), x_range?. Symbolic derivative (in x) of another graph; trackers are constants.
 - point: on, x (expr over trackers), graph? (graph id: y = graph(x)) or y? (expr over trackers), radius?.
 - tangent: on, graph, x (expr over trackers), length (px).
 - trace: on, graph, x_from, x_to (exprs over trackers): the part of a graph between two x values.
-- text: text, pos [x,y] (baseline, px), size (px), align? left|center|right. Or on (axes id) + at [x_expr,y_expr]: placed in the maths coordinates of those axes (pos ignored).
+- text: text (may hold {tracker:.2f} templates), pos [x,y] (baseline, px), size (px), align? left|center|right, max_width? (wrap width, px), role? ("caption" text becomes WebVTT cues). Or on (axes id) + at [x_expr,y_expr]: placed in the maths coordinates of those axes (pos ignored).
 - polygon: on, points [[x_expr,y_expr],...] (exprs over trackers, so shapes can move/rotate), closed (default true), fill? (#hex), fill_opacity? (0..1, default 1). Outline uses `color`.
-- segment: on, from [x_expr,y_expr], to [x_expr,y_expr].
+- segment: on, from [x_expr,y_expr], to [x_expr,y_expr], arrow? none|end|both.
+- parametric: on, x, y (expressions in s and trackers), s_range [a,b] (each end a number or an expression over trackers: ["0","t"] grows as t grows), arrow?.
+- polyline: on? (axes id; absent = canvas px), points [[x_expr,y_expr],...], closed (default false), arrow?.
+- group: children [ids]. Draws nothing; shares transform, opacity and fade with its children.
 - right_angle: on, at [x_expr,y_expr] (corner), dir1, dir2 [x_expr,y_expr] (arm directions in maths coords), size (px). Square marker.
 
-Expressions: numbers, x, tracker names, + - * / ^, parentheses, sin cos tan exp ln sqrt abs.
+Expressions: numbers, x (graphs) or s (parametric), tracker names, constants pi and e, + - * / ^, parentheses and functions:
+sin cos tan exp ln sqrt abs sign(x) (-1, 0, 1) step(x) (0 below zero, 1 from zero) floor ceil sinc(x) (sin(x)/x, 1 at 0)
+min(a,b) max(a,b) clamp(x,lo,hi) mod(a,b) (a - b*floor(a/b), in [0,b) for b>0).
 
 Timeline actions: {action, target, start (s), duration (s), ease?: "smooth" (default) | "linear"}
 - create: strokes (axes, graph, trace, tangent, polygon, segment, right_angle) draw progressively; others fade in. For a polygon the fill fades in alongside the outline.
 - fade_in / fade_out: opacity. The latest-started action on an object wins.
-- tween: {action:"tween", tracker, from, to, start, duration, ease?} animates a tracker; points, tangents and traces follow it. The value is held after the tween ends.
+- tween: {action:"tween", tracker, from, to, start, duration, ease?} animates a tracker; points, tangents, traces, graphs, parametrics and every expression follow it. The value is held after the tween ends.
+- recolor: {action:"recolor", target, from, to (#hex), start, duration}: the colour blends over time, then holds.
 Defaults: graph #58c4dd, derivative_graph/trace #ff8a65, point/tangent #ffd166, axes #8b93a1, text #e8eaed.

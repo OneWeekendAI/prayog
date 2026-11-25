@@ -1,6 +1,7 @@
 //! Motion: `frame(scene, t)` is a pure function from IR + time to a display list.
 use crate::display::{DisplayList, Item};
 use crate::expr::Expr;
+use crate::ir::Bound;
 use crate::ir::{parse_hex_color, Arrow, Action, ActionKind, Kind, Object, Scene, Transform};
 use crate::template;
 use std::collections::HashMap;
@@ -110,13 +111,18 @@ fn frame_of(scene: &Scene, on: &str) -> Option<Frame> {
 }
 
 /// Sample `expr` over [a,b]; break into segments where y is non-finite or outside the y range.
-fn sample(expr: &Expr, a: f64, b: f64, n: usize, fr: &Frame) -> Vec<Vec<[f32; 2]>> {
+fn sample(expr: &Expr, a: f64, b: f64, n: usize, fr: &Frame, vars: &[(&str, f64)]) -> Vec<Vec<[f32; 2]>> {
+    // trackers first, `x` last so it wins over a tracker of the same name
+    let mut vs = vars.to_vec();
+    vs.push(("x", 0.0));
+    let xi = vs.len() - 1;
     let mut segs: Vec<Vec<[f32; 2]>> = Vec::new();
     let mut cur: Vec<[f32; 2]> = Vec::new();
     let (lo, hi) = (fr.yr[0], fr.yr[1]);
     for i in 0..=n {
         let x = a + (b - a) * (i as f64 / n as f64);
-        match expr.eval(&[("x", x)]) {
+        vs[xi].1 = x;
+        match expr.eval(&vs) {
             Ok(y) if y.is_finite() && y >= lo && y <= hi => cur.push(fr.map(x, y)),
             _ => {
                 if cur.len() >= 2 {
@@ -225,7 +231,12 @@ impl Compiled {
                 tf.rotate.iter().chain(tf.scale.iter()).for_each(|e| add(e, &mut exprs));
             }
             match &o.kind {
-                Kind::Graph { .. } | Kind::DerivativeGraph { .. } => {
+                Kind::Graph { x_range, .. } | Kind::DerivativeGraph { x_range, .. } => {
+                    for b in x_range.iter().flatten() {
+                        if let Bound::Expr(src) = b {
+                            add(src, &mut exprs);
+                        }
+                    }
                     if let Ok(e) = scene.graph_expr(&o.id) {
                         derivs.insert(o.id.clone(), e.derivative("x"));
                         graphs.insert(o.id.clone(), e);
@@ -244,9 +255,14 @@ impl Compiled {
                 }
                 Kind::Polygon { points, .. } => points.iter().flatten().for_each(|e| add(e, &mut exprs)),
                 Kind::Segment { from, to, .. } => from.iter().chain(to).for_each(|e| add(e, &mut exprs)),
-                Kind::Parametric { x, y, .. } => {
+                Kind::Parametric { x, y, s_range, .. } => {
                     add(x, &mut exprs);
                     add(y, &mut exprs);
+                    for b in s_range {
+                        if let Bound::Expr(src) = b {
+                            add(src, &mut exprs);
+                        }
+                    }
                 }
                 Kind::Polyline { points, .. } => points.iter().flatten().for_each(|e| add(e, &mut exprs)),
                 Kind::RightAngle { at, dir1, dir2, .. } => at.iter().chain(dir1).chain(dir2).for_each(|e| add(e, &mut exprs)),
@@ -443,6 +459,21 @@ impl Cx<'_> {
         self.cp.exprs.get(s).and_then(|e| e.eval(&self.vars).ok()).filter(|v| v.is_finite())
     }
 
+    /// The trackers plus `x` (which wins over a tracker of the same name).
+    fn with_x(&self, x: f64) -> Vec<(&str, f64)> {
+        let mut v = self.vars.clone();
+        v.push(("x", x));
+        v
+    }
+
+    /// A range end: a number, or an expression over the trackers at this time.
+    fn bound(&self, b: &Bound) -> Option<f64> {
+        match b {
+            Bound::Num(n) => Some(*n).filter(|v| v.is_finite()),
+            Bound::Expr(s) => self.ev(s),
+        }
+    }
+
     /// (opacity, reveal) including everything inherited from enclosing groups; None while hidden.
     /// Objects without actions are hidden, except inside a group and groups themselves (pass-through).
     fn vis(&self, obj: &Object, depth: u32) -> Option<(f32, f64)> {
@@ -632,15 +663,24 @@ impl Cx<'_> {
             }
             Kind::Graph { on, x_range, .. } | Kind::DerivativeGraph { on, x_range, .. } => {
                 let (Some(fr), Some(e)) = (frame_of(scene, on), cp.graph(&obj.id)) else { return out };
-                let (a, b) = x_range.map(|r| (r[0], r[1])).unwrap_or((fr.xr[0], fr.xr[1]));
+                let (a, b) = match x_range {
+                    Some(r) => {
+                        let (Some(a), Some(b)) = (self.bound(&r[0]), self.bound(&r[1])) else { return out };
+                        (a, b)
+                    }
+                    None => (fr.xr[0], fr.xr[1]),
+                };
+                if !(a < b) {
+                    return out;
+                }
                 let d = if matches!(obj.kind, Kind::Graph { .. }) { "#58c4dd" } else { "#ff8a65" };
-                push_paths(&mut out, reveal(sample(e, a, b, SAMPLES, &fr), rv), &col(d), wid(3.0), op);
+                push_paths(&mut out, reveal(sample(e, a, b, SAMPLES, &fr, &self.vars), rv), &col(d), wid(3.0), op);
             }
             Kind::Point { on, graph, x, y, radius } => {
                 let Some(fr) = frame_of(scene, on) else { return out };
                 let Some(px) = ev(x) else { return out };
                 let py = match (graph, y) {
-                    (Some(g), _) => cp.graph(g).and_then(|e| e.eval(&[("x", px)]).ok()),
+                    (Some(g), _) => cp.graph(g).and_then(|e| e.eval(&self.with_x(px)).ok()),
                     (None, Some(y)) => ev(y),
                     _ => None,
                 };
@@ -650,7 +690,8 @@ impl Cx<'_> {
             Kind::Tangent { on, graph, x, length } => {
                 let Some(fr) = frame_of(scene, on) else { return out };
                 let (Some(x0), Some(g), Some(dg)) = (ev(x), cp.graph(graph), cp.derivs.get(graph)) else { return out };
-                let (Ok(y0), Ok(m)) = (g.eval(&[("x", x0)]), dg.eval(&[("x", x0)])) else { return out };
+                let vx = self.with_x(x0);
+                let (Ok(y0), Ok(m)) = (g.eval(&vx), dg.eval(&vx)) else { return out };
                 if !y0.is_finite() || !m.is_finite() {
                     return out;
                 }
@@ -671,7 +712,7 @@ impl Cx<'_> {
                     return out;
                 }
                 let n = ((SAMPLES as f64 * (b - a) / (fr.xr[1] - fr.xr[0])).ceil() as usize).max(2);
-                push_paths(&mut out, reveal(sample(g, a, b, n, &fr), rv), &col("#ff8a65"), wid(3.0), op);
+                push_paths(&mut out, reveal(sample(g, a, b, n, &fr, &self.vars), rv), &col("#ff8a65"), wid(3.0), op);
             }
             Kind::Polygon { on, points, fill, fill_opacity, closed } => {
                 let Some(fr) = frame_of(scene, on) else { return out };
@@ -706,6 +747,10 @@ impl Cx<'_> {
             Kind::Parametric { on, x, y, s_range, arrow } => {
                 let Some(fr) = frame_of(scene, on) else { return out };
                 let (Some(ex), Some(ey)) = (cp.exprs.get(x), cp.exprs.get(y)) else { return out };
+                let (Some(s0), Some(s1)) = (self.bound(&s_range[0]), self.bound(&s_range[1])) else { return out };
+                if !(s0 < s1) {
+                    return out;
+                }
                 let mut vs = self.vars.clone();
                 vs.push(("s", 0.0));
                 let li = vs.len() - 1;
@@ -713,7 +758,7 @@ impl Cx<'_> {
                 let mut segs: Vec<Vec<[f32; 2]>> = Vec::new();
                 let mut cur: Vec<[f32; 2]> = Vec::new();
                 for i in 0..=n {
-                    vs[li].1 = s_range[0] + (s_range[1] - s_range[0]) * (i as f64 / n as f64);
+                    vs[li].1 = s0 + (s1 - s0) * (i as f64 / n as f64);
                     match (ex.eval(&vs), ey.eval(&vs)) {
                         (Ok(px), Ok(py)) if px.is_finite() && py.is_finite() => cur.push(fr.map(px, py)),
                         _ => {
@@ -1184,7 +1229,7 @@ mod tests {
     fn group_validation() {
         let mut s = scene(ENG);
         s.objects.push(crate::ir::Object {
-            id: "g2".into(), label: None, color: None, width: None, dash: None, opacity: None, transform: None,
+            id: "g2".into(), label: None, color: None, width: None, dash: None, opacity: None, transform: None, helper: None,
             kind: Kind::Group { children: vec!["dot".into()] },
         });
         assert!(s.validate().iter().any(|e| e.contains("more than one group")), "{:?}", s.validate());
@@ -1231,5 +1276,111 @@ mod tests {
         assert!(v.len() >= 2 && v.len() < 4, "{v:?}");
         assert_eq!(v[0].1, None);
         assert!(v.last().unwrap().1.is_some());
+    }
+
+    // ---- graphs over trackers, expression ranges ----
+    const VARS: &str = r##"{
+      "version":"0.1","duration":5,"trackers":{"a":1,"hi":2,"len":0},
+      "objects":[
+        {"id":"ax","type":"axes","x_range":[0,10,1],"y_range":[-5,5,1],"rect":[0,0,1000,1000],"show":false},
+        {"id":"g","type":"graph","on":"ax","expr":"a*x"},
+        {"id":"gr","type":"graph","on":"ax","expr":"x","x_range":[0,"hi"]},
+        {"id":"d","type":"derivative_graph","on":"ax","of":"g"},
+        {"id":"pt","type":"point","on":"ax","graph":"g","x":"2"},
+        {"id":"tg","type":"tangent","on":"ax","graph":"g","x":"2","length":100},
+        {"id":"pa","type":"parametric","on":"ax","x":"s","y":"1","s_range":[0,"len"]},
+        {"id":"tr","type":"trace","on":"ax","graph":"g","x_from":"0","x_to":"hi"}
+      ],
+      "timeline":[
+        {"action":"fade_in","target":"g","start":0,"duration":0},
+        {"action":"fade_in","target":"gr","start":0,"duration":0},
+        {"action":"fade_in","target":"d","start":0,"duration":0},
+        {"action":"fade_in","target":"pt","start":0,"duration":0},
+        {"action":"fade_in","target":"tg","start":0,"duration":0},
+        {"action":"fade_in","target":"pa","start":0,"duration":0},
+        {"action":"fade_in","target":"tr","start":0,"duration":0},
+        {"action":"tween","tracker":"a","from":1,"to":3,"start":0,"duration":4,"ease":"linear"},
+        {"action":"tween","tracker":"len","from":0,"to":8,"start":0,"duration":4,"ease":"linear"}
+      ]}"##;
+
+    fn path_pts(dl: &DisplayList, id: &str) -> Vec<[f32; 2]> {
+        dl.iter().filter_map(|i| match i { Item::Path { id: pid, points, .. } if pid == id => Some(points.clone()), _ => None }).flatten().collect()
+    }
+
+    #[test]
+    fn graph_with_variable_is_reevaluated_per_frame() {
+        let s = scene(VARS);
+        assert!(s.validate().is_empty(), "{:?}", s.validate());
+        // a*x at the right end of the x range (x = 10): y = 10*a, drawn only while within [-5, 5]
+        let at = |t: f64| path_pts(&frame(&s, t), "g");
+        let y_end = |pts: &[[f32; 2]]| pts.last().map(|p| p[1]);
+        let (p0, p2) = (at(0.0), at(2.0));
+        // t=0: a=1, y(x) = x is on screen for x <= 5 -> last x px = 500; t=2: a=2 -> x <= 2.5 -> 250
+        assert!((p0.last().unwrap()[0] - 500.0).abs() < 8.0, "{:?}", p0.last());
+        assert!((p2.last().unwrap()[0] - 250.0).abs() < 8.0, "{:?}", p2.last());
+        assert_ne!(y_end(&p0), None);
+        // the point on the graph follows: x = 2, y = a*2
+        let dot = |t: f64| frame(&s, t).iter().find_map(|i| match i { Item::Circle { c, .. } => Some(*c), _ => None }).unwrap();
+        assert!((dot(0.0)[1] - (500.0 - 2.0 * 100.0)).abs() < 0.1, "{:?}", dot(0.0));
+        assert!((dot(2.0)[1] - (500.0 - 4.0 * 100.0)).abs() < 0.1, "{:?}", dot(2.0));
+        // the derivative graph is the constant a
+        let d = path_pts(&frame(&s, 2.0), "d");
+        assert!(d.iter().all(|p| (p[1] - 300.0).abs() < 0.1), "{:?}", &d[..2]);
+        // the tangent slope follows too (steeper at t=2)
+        let slope = |t: f64| { let p = path_pts(&frame(&s, t), "tg"); (p[0][1] - p[1][1]) / (p[1][0] - p[0][0]) };
+        assert!((slope(0.0) - 1.0).abs() < 1e-3 && (slope(2.0) - 2.0).abs() < 1e-3, "{} {}", slope(0.0), slope(2.0));
+    }
+
+    #[test]
+    fn graph_x_range_is_an_expression() {
+        let s = scene(VARS);
+        let right = |t: f64| path_pts(&frame(&s, t), "gr").iter().map(|p| p[0]).fold(f32::MIN, f32::max);
+        assert!((right(0.0) - 200.0).abs() < 1.0, "{}", right(0.0)); // hi = 2 -> x up to 2 -> 200 px
+        let mut s2 = s.clone();
+        s2.trackers.insert("hi".into(), 4.0);
+        let right6 = path_pts(&frame(&s2, 0.0), "gr").iter().map(|p| p[0]).fold(f32::MIN, f32::max);
+        assert!((right6 - 400.0).abs() < 1.0, "{right6}");
+        // the trace follows the same variable
+        let tr = path_pts(&frame(&s2, 0.0), "tr").iter().map(|p| p[0]).fold(f32::MIN, f32::max);
+        assert!(tr > 0.0);
+    }
+
+    #[test]
+    fn parametric_s_range_is_an_expression() {
+        let s = scene(VARS);
+        let width = |t: f64| { let p = path_pts(&frame(&s, t), "pa"); p.iter().map(|q| q[0]).fold(f32::MIN, f32::max) };
+        assert!(path_pts(&frame(&s, 0.0), "pa").is_empty(), "empty range draws nothing");
+        assert!((width(2.0) - 400.0).abs() < 1.0, "{}", width(2.0)); // len = 4 -> x to 4 -> 400 px
+        assert!((width(4.0) - 800.0).abs() < 1.0, "{}", width(4.0));
+    }
+
+    #[test]
+    fn range_and_graph_validation() {
+        let mut v: serde_json::Value = serde_json::from_str(VARS).unwrap();
+        v["objects"][1]["expr"] = "a*x + nope".into();
+        assert!(scene(&v.to_string()).validate().iter().any(|e| e.contains("nope")));
+        let mut v: serde_json::Value = serde_json::from_str(VARS).unwrap();
+        v["objects"][2]["x_range"] = serde_json::json!([0, "zz"]);
+        assert!(scene(&v.to_string()).validate().iter().any(|e| e.contains("zz")));
+        let mut v: serde_json::Value = serde_json::from_str(VARS).unwrap();
+        v["objects"][2]["x_range"] = serde_json::json!([5, 1]);
+        assert!(scene(&v.to_string()).validate().iter().any(|e| e.contains("min < max")));
+        let mut v: serde_json::Value = serde_json::from_str(VARS).unwrap();
+        v["objects"][6]["s_range"] = serde_json::json!(["2*pi", "pi"]);
+        assert!(scene(&v.to_string()).validate().iter().any(|e| e.contains("min < max")));
+        // numbers stay numbers through a round trip
+        let s = scene(VARS);
+        let back = serde_json::to_value(&s).unwrap();
+        assert_eq!(back["objects"][2]["x_range"], serde_json::json!([0.0, "hi"]));
+    }
+
+    #[test]
+    fn square_wave_from_sign_and_sin() {
+        let mut v: serde_json::Value = serde_json::from_str(VARS).unwrap();
+        v["objects"][1]["expr"] = "sign(sin(x))*min(a, 2)".into();
+        let s = scene(&v.to_string());
+        assert!(s.validate().is_empty(), "{:?}", s.validate());
+        let p = path_pts(&frame(&s, 0.0), "g");
+        assert!(p.iter().any(|q| (q[1] - 400.0).abs() < 0.1) && p.iter().any(|q| (q[1] - 600.0).abs() < 0.1));
     }
 }

@@ -29,15 +29,8 @@ const MORE = [17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39];
 // a fade-out step for a list of ids, inside a beat
 const fadeOut = (ids, at = 0, duration = 0.6) => ids.map((target) => ({ tool: "anim_fade_out", args: { target, duration }, at }));
 const fadeIn = (ids, at = 0, duration = 0.6) => ids.map((target) => ({ tool: "anim_fade_in", args: { target, duration }, at }));
-// timeline_beat only accepts tier-1 steps, so tier-2 steps (highlight, pulse) are run after the beat,
-// at an absolute time computed from the beat's start (see GAPS.md)
-const TIER2 = new Set(["anim_highlight", "anim_pulse"]);
-const beat = async (id, caption, steps, min_duration) => {
-  const t1 = steps.filter((s) => !TIER2.has(s.tool)), t2 = steps.filter((s) => TIER2.has(s.tool));
-  const r = await call("timeline_beat", { id, caption, steps: t1, ...(min_duration ? { min_duration } : {}) });
-  for (const s of t2) await call(s.tool, { ...s.args, start: r.data.start + (s.at || 0) });
-  return r;
-};
+// one beat per idea; steps may be any tier-1 tool or anim_* tool (highlight, pulse ...), `at` is the offset from the beat start
+const beat = (id, caption, steps, min_duration) => call("timeline_beat", { id, caption, steps, ...(min_duration ? { min_duration } : {}) });
 
 try {
   // ============================================================ 0. maths checks (CAS)
@@ -59,22 +52,25 @@ try {
   assert.ok(Math.abs(s20 - 1) < 0.04, `20-term sum at pi/2 = ${s20}`);
   log(`check partial sum: 20 terms at x = pi/2 gives ${s20.toFixed(4)} (target 1)`);
   // winding centre of mass of g(t) = 1 + cos(3t) over t in [0, 4 pi], wound at frequency f:
-  //   X(f) = (1/T) integral g(t) cos(f t) dt, closed form below (u = f - 3 shifted by 1e-4 to avoid 0/0 at the match)
-  const T = "12.566371";
-  const X = (f) => `(1/${T})*(sin(${f}*${T})/${f} + 0.5*(sin((${f}-2.9999)*${T})/(${f}-2.9999) + sin((${f}+3)*${T})/(${f}+3)))`;
-  const Y = (f) => `-(1/${T})*((1-cos(${f}*${T}))/${f} + 0.5*((1-cos((${f}-2.9999)*${T}))/(${f}-2.9999) + (1-cos((${f}+3)*${T}))/(${f}+3)))`;
+  //   X(f) = (1/T) integral g(t) cos(f t) dt with T = 4 pi. With sinc(u) = sin(u)/u (1 at 0) the closed form has no 0/0 at f = 3:
+  //   X(f) = sinc(fT) + (sinc((f-3)T) + sinc((f+3)T))/2,   Y(f) = -(H(f) + (H(f-3) + H(f+3))/2),   H(a) = (aT/2) sinc(aT/2)^2
+  const T = "4*pi";
+  const H = (a) => `((${a})*${T}/2)*sinc((${a})*${T}/2)^2`;
+  const X = (f) => `(sinc((${f})*${T}) + 0.5*(sinc(((${f})-3)*${T}) + sinc(((${f})+3)*${T})))`;
+  const Y = (f) => `(-(${H(f)} + 0.5*(${H(`(${f})-3`)} + ${H(`(${f})+3`)})))`;
   const x3 = Number(await call("cas", { op: "evaluate", expr: X("f"), vars: { f: 3 } }));
   const x2 = Number(await call("cas", { op: "evaluate", expr: X("f"), vars: { f: 2 } }));
   const y3 = Number(await call("cas", { op: "evaluate", expr: Y("f"), vars: { f: 3 } }));
-  assert.ok(Math.abs(x3 - 0.5) < 0.01 && Math.abs(y3) < 0.01 && Math.abs(x2) < 0.1, `X(3)=${x3} Y(3)=${y3} X(2)=${x2}`);
+  assert.ok(Math.abs(x3 - 0.5) < 1e-9 && Math.abs(y3) < 1e-9 && Math.abs(x2) < 0.1, `X(3)=${x3} Y(3)=${y3} X(2)=${x2}`);
   // independent numeric check of the closed form (midpoint rule)
   for (const f of [1.3, 2, 2.7, 3, 3.6]) {
-    let acc = 0; const n = 20000, TT = 4 * Math.PI;
-    for (let i = 0; i < n; i++) { const t = (i + 0.5) * TT / n; acc += (1 + Math.cos(3 * t)) * Math.cos(f * t); }
-    const got = Number(await call("cas", { op: "evaluate", expr: X("f"), vars: { f } }));
-    assert.ok(Math.abs(got - acc / n) < 2e-3, `X(${f}) closed form ${got} vs numeric ${acc / n}`);
+    let accX = 0, accY = 0; const n = 20000, TT = 4 * Math.PI;
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) * TT / n; const g = 1 + Math.cos(3 * t); accX += g * Math.cos(f * t); accY -= g * Math.sin(f * t); }
+    const gotX = Number(await call("cas", { op: "evaluate", expr: X("f"), vars: { f } }));
+    const gotY = Number(await call("cas", { op: "evaluate", expr: Y("f"), vars: { f } }));
+    assert.ok(Math.abs(gotX - accX / n) < 2e-3 && Math.abs(gotY - accY / n) < 2e-3, `f=${f}: closed form (${gotX}, ${gotY}) vs numeric (${accX / n}, ${accY / n})`);
   }
-  log(`check winding: centre of mass X(3) = ${x3.toFixed(3)}, X(2) = ${x2.toFixed(3)}; closed form matches numeric integral`);
+  log(`check winding: centre of mass X(3) = ${x3.toFixed(3)}, X(2) = ${x2.toFixed(3)}; closed form (sinc, no shift at f = 3) matches the numeric integral`);
 
   // ============================================================ scene
   await call("scene_new", { title: "Fourier transform", aspect: "16:9", background: "#0f1117" });
@@ -84,6 +80,7 @@ try {
   await call("layout_axes", { id: "cv", x_range: [-6.4, 6.4, 1], y_range: [-3.6, 3.6, 1], rect: [0, 0, 1280, 720], show: false });
 
   // ---- title card
+  // a large title (size >= 48) is a title card: it counts as content while the intro caption plays
   await call("text_title", { id: "title", text: "Fourier transform", size: 64, at: [640, 300] });
   await call("text_add", { id: "subtitle", text: "building any wave from circles and sines", at: [640, 370], size: 32 });
   await call("style_set", { ids: ["subtitle"], style: { color: COL.k1 } });
@@ -91,9 +88,8 @@ try {
   // ---- wave axes (beats 1-3)
   await call("layout_axes", { id: "ax", x_range: [0, 12.6, 1], y_range: [-1.5, 1.5, 0.5], rect: [90, 150, 1100, 400] });
   const P = Math.PI;
-  const sqPts = [[0, 0], [0, 1], [P, 1], [P, -1], [2 * P, -1], [2 * P, 1], [3 * P, 1], [3 * P, -1], [4 * P, -1], [4 * P, 0]];
-  await call("shape_polyline", { id: "square", points: sqPts, space: "ax", style: { color: COL.square, width: 4 } });
-  await call("shape_polyline", { id: "sqref", points: sqPts, space: "ax", style: { color: COL.square, width: 2, opacity: 0.45, dash: "dashed" } });
+  // the square wave is one formula now: sign(sin x)
+  await call("graph_function", { id: "square", on: "ax", expr: "sign(sin(x))", x_range: [0, 4 * P - 0.0005], style: { color: COL.square, width: 4 } });
   await call("text_add", { id: "sq_lbl", text: "square wave", at: [1.57, 1.18], space: "ax", size: 26 });
   await call("style_set", { ids: ["sq_lbl"], style: { color: COL.square } });
 
@@ -114,8 +110,9 @@ try {
   for (const k of ODD) await call("var_add", { name: `w${k}`, value: 0 });
   await call("var_add", { name: "wm", value: 0 });
   await call("var_add", { name: "nterms", value: 0 });
-  const sumY = `${PI4}*(` + ODD.map((k) => `w${k}*sin(${k}*s)/${k}`).join(" + ") + " + wm*(" + MORE.map((k) => `sin(${k}*s)/${k}`).join(" + ") + "))";
-  await call("graph_parametric", { id: "psum", on: "ax", x: "s", y: sumY, s_range: [0, 12.566] });
+  // a plain graph over x whose weights are variables, re-evaluated every frame
+  const sumY = `${PI4}*(` + ODD.map((k) => `w${k}*sin(${k}*x)/${k}`).join(" + ") + " + wm*(" + MORE.map((k) => `sin(${k}*x)/${k}`).join(" + ") + "))";
+  await call("graph_function", { id: "psum", on: "ax", expr: sumY, x_range: [0, 12.566] });
   await call("style_set", { ids: ["psum"], style: { color: COL.sum, width: 4 } });
   await call("text_add", { id: "sum_eq", text: "4/π · ( sin x + sin 3x/3 + sin 5x/5 + sin 7x/7 + … )", at: [640, 100], size: 30 });
   await call("text_value", { id: "terms", template: "terms = {nterms:.0f}", at: [1180, 590], size: 30, align: "right" });
@@ -146,11 +143,10 @@ try {
   const tip = cen(4);
   await call("shape_point", { id: "tip", at: tip, space: "cv", radius: 7 });
   await call("style_set", { ids: ["tip"], style: { color: COL.sum } });
-  // wave: x = X0 + 0.5 * s * m, y = height of the tip at time (tt - s*m), s in [0, 1]; m = min(tt, LT) so it grows then scrolls
+  // wave: x = X0 + s/2, y = height of the tip at time tt - s; s runs over [0, min(tt, LT)], so it grows, then scrolls
   const X0 = -0.6, LT = 13;
-  const m = `((tt + ${LT} - abs(tt - ${LT}))/2)`;
-  const waveY = `${CY} + ` + ks.map((k) => `${r(k)}*sin(${k}*(tt - s*${m}))`).join(" + ");
-  await call("graph_parametric", { id: "wave", on: "cv", x: `${X0} + 0.5*s*${m}`, y: waveY, s_range: [0, 1] });
+  const waveY = `${CY} + ` + ks.map((k) => `${r(k)}*sin(${k}*(tt - s))`).join(" + ");
+  await call("graph_parametric", { id: "wave", on: "cv", x: `${X0} + 0.5*s`, y: waveY, s_range: [0, `min(tt, ${LT})`] });
   await call("style_set", { ids: ["wave"], style: { color: COL.sum, width: 4 } });
   await call("shape_segment", { id: "link", from: tip, to: [`${X0}`, tip[1]], space: "cv", style: { color: COL.text, width: 2, opacity: 0.6, dash: "dashed" } });
   await call("shape_point", { id: "wave_head", at: [`${X0}`, tip[1]], space: "cv", radius: 6 });
@@ -205,7 +201,8 @@ try {
   await call("style_set", { ids: ["com_key"], style: { color: COL.com } });
   // right: X(f) against f (the transform), traced as f grows
   await call("layout_axes", { id: "wax", x_range: [0, 4.5, 1], y_range: [-0.3, 0.6, 0.3], rect: [660, 190, 540, 320] });
-  await call("graph_function", { id: "Xf", on: "wax", expr: X("x"), x_range: [0.8, 4.5] });
+  // Xf is never shown itself: graph_trace marks it as a helper, so lint accepts it hidden
+  await call("graph_function", { id: "Xf", on: "wax", expr: X("x") });
   await call("graph_trace", { id: "Xtrace", graph: "Xf", x_from: 0.8, x_to: "f" });
   await call("style_set", { ids: ["Xtrace"], style: { color: COL.com, width: 3 } });
   await call("graph_point_on", { id: "Xdot", graph: "Xf", x: "f" });
@@ -214,7 +211,7 @@ try {
   await call("text_add", { id: "wax_f", text: "f", at: [1215, 420], size: 24 });
   await call("text_add", { id: "match_lbl", text: "match at f = 3", at: [3, 0.55], space: "wax", size: 24 });
   await call("style_set", { ids: ["wax_lbl", "match_lbl"], style: { color: COL.com } });
-  const windAll = ["Xf", "wring", "wind", "wcen", "com_arrow", "com", "sig_lbl", "f_lbl", "com_key", "wax", "Xtrace", "Xdot", "wax_lbl", "wax_f", "match_lbl"];
+  const windAll = ["wring", "wind", "wcen", "com_arrow", "com", "sig_lbl", "f_lbl", "com_key", "wax", "Xtrace", "Xdot", "wax_lbl", "wax_f", "match_lbl"];
 
   // ---- beat 7: recap
   await call("text_add", { id: "formula", text: "F(ω) = ∫ f(t) · e^(−iωt) dt", at: [640, 210], size: 52 });
@@ -227,8 +224,8 @@ try {
 
   // ============================================================ timeline (one beat per idea)
   await beat("b0", "Today: how spinning circles and sine waves can build any wave.", [
-    { tool: "anim_write", args: { target: "title", duration: 1.2 } },
-    { tool: "anim_fade_in", args: { target: "subtitle", duration: 0.8 }, at: 1.2 },
+    { tool: "anim_fade_in", args: { target: "title", duration: 0.6 } },
+    { tool: "anim_fade_in", args: { target: "subtitle", duration: 0.8 }, at: 0.9 },
     ...fadeOut(["title", "subtitle"], 4.2),
   ], 5);
   await beat("b1", "A square wave: flat tops, sudden jumps, sharp corners.", [
@@ -240,8 +237,8 @@ try {
     { tool: "anim_highlight", args: { target: "square", duration: 1.4 }, at: 0.5 },
   ], 4.5);
   await beat("b2", "Ingredients: sines at odd frequencies 1, 3, 5, each shrunk by its frequency.", [
-    ...fadeOut(["square", "sq_lbl"], 0),
-    { tool: "anim_fade_in", args: { target: "sqref" }, at: 0.2 },
+    ...fadeOut(["sq_lbl"], 0),
+    { tool: "anim_opacity", args: { target: "square", to: 0.4, duration: 0.6 }, at: 0 },
     { tool: "anim_fade_in", args: { target: "scale_note" }, at: 0.2 },
     { tool: "anim_draw", args: { target: "s1", duration: 1.4 }, at: 0.6 },
     { tool: "anim_fade_in", args: { target: "s1_lbl" }, at: 0.9 },
@@ -272,7 +269,7 @@ try {
     { tool: "anim_fade_in", args: { target: "gibbs" }, at: 3.2 },
   ], 6);
   await beat("b4", "Each sine is a spinning circle: frequency k means k turns per cycle.", [
-    ...fadeOut(["ax", "sqref", "psum", "sum_eq", "terms", "gibbs"], 0),
+    ...fadeOut(["ax", "square", "psum", "sum_eq", "terms", "gibbs"], 0),
     { tool: "anim_draw", args: { target: "c1", duration: 0.8 }, at: 0.6 },
     { tool: "anim_draw", args: { target: "rad1", duration: 0.5 }, at: 0.9 },
     { tool: "anim_draw", args: { target: "c3", duration: 0.6 }, at: 1.4 },
@@ -335,8 +332,6 @@ try {
   ], 6.5);
   await beat("b6d", "Past 3 it falls back. That spike is what the Fourier transform reports.", [
     { tool: "anim_tween_var", args: { var: "f", from: 3, to: 4.4, duration: 4, ease: "linear" } },
-    // the hidden source graph of the trace; it coincides with the finished trace, so showing it is harmless (lint wants it shown)
-    { tool: "anim_fade_in", args: { target: "Xf", duration: 0.3 }, at: 4.1 },
   ]);
   await beat("b7", "Recap: any wave is a sum of sines, or of spinning circles.", [
     ...fadeOut(windAll, 0),

@@ -54,10 +54,13 @@ child.stdout.on("data", (d) => {
   }
 });
 const send = (m) => child.stdin.write(JSON.stringify(m) + "\n");
+// Exports are CPU bound (rayon + one encoder thread): a 1080p lesson takes ~16 s on an idle machine and much longer
+// when anything else is running, so the old flat 30 s limit failed at random. Export calls get 10 minutes.
 const request = (method, params) =>
   new Promise((resolve, reject) => {
     const id = nextId++;
-    const timer = setTimeout(() => reject(new Error(`timeout waiting for ${method}`)), 30000);
+    const slow = method === "tools/call" && String(params?.name ?? "").startsWith("export_");
+    const timer = setTimeout(() => reject(new Error(`timeout waiting for ${method}${params?.name ? ` (${params.name})` : ""}`)), slow ? 600000 : 60000);
     pending.set(id, (m) => {
       clearTimeout(timer);
       m.error ? reject(new Error(`${method}: ${JSON.stringify(m.error)}`)) : resolve(m.result);

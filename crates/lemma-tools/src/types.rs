@@ -164,7 +164,8 @@ impl Color {
 
 // ---------------------------------------------------------------- Time
 
-/// Seconds, or `"after:<id>"`, `"with:<id>"`, `"end"`.
+/// Seconds, or `"after:<id>"`, `"with:<id>"`, `"end"`, each optionally followed by an offset in seconds:
+/// `"after:b3+0.5"`, `"with:draw_sin-0.2"`, `"end+1"`.
 #[derive(Debug, Clone, PartialEq, Deserialize, Serialize, JsonSchema)]
 #[serde(untagged)]
 pub enum Time {
@@ -181,8 +182,26 @@ pub enum TimeSpec {
 }
 
 impl Time {
+    /// Split a trailing `+<seconds>` / `-<seconds>` off a reference: ("after:b3", 0.5).
+    fn split_offset(r: &str) -> (String, f64) {
+        let r = r.trim();
+        if r.parse::<f64>().is_ok() {
+            return (r.to_string(), 0.0);
+        }
+        if let Some(i) = r.rfind(['+', '-']) {
+            if let Ok(v) = r[i + 1..].trim().parse::<f64>() {
+                if i > 0 && v.is_finite() {
+                    let sign = if r.as_bytes()[i] == b'-' { -1.0 } else { 1.0 };
+                    return (r[..i].trim().to_string(), sign * v);
+                }
+            }
+        }
+        (r.to_string(), 0.0)
+    }
+
     pub fn spec(&self) -> Result<TimeSpec> {
         match self {
+            Time::Ref(r) if Time::split_offset(r).1 != 0.0 => Time::Ref(Time::split_offset(r).0).spec(),
             Time::Seconds(s) if s.is_finite() && *s >= 0.0 => Ok(TimeSpec::At(*s)),
             Time::Seconds(s) => Err(ToolError(format!("time {s} must be a number of seconds >= 0"))),
             Time::Ref(r) => {
@@ -196,7 +215,7 @@ impl Time {
                 } else if let Ok(v) = r.parse::<f64>() {
                     Time::Seconds(v).spec()
                 } else {
-                    Err(ToolError(format!("bad time `{r}` (use seconds, \"after:<id>\", \"with:<id>\" or \"end\")")))
+                    Err(ToolError(format!("bad time `{r}` (use seconds, \"after:<id>\", \"with:<id>\" or \"end\", optionally with an offset like \"after:b3+0.5\")")))
                 }
             }
         }
@@ -205,6 +224,16 @@ impl Time {
     /// Seconds in `scene`'s timeline. `after:id` is when the last action on `id` ends,
     /// `with:id` when the first one starts, `end` when everything has ended.
     pub fn resolve(&self, scene: &Value) -> Result<f64> {
+        if let Time::Ref(r) = self {
+            let (base, off) = Time::split_offset(r);
+            if off != 0.0 {
+                let t = Time::Ref(base).resolve(scene)? + off;
+                if !(t >= -1e-9) {
+                    return Err(ToolError(format!("time `{}` is before the start of the scene ({t:.2} s)", r.trim())));
+                }
+                return Ok(t.max(0.0));
+            }
+        }
         let spans = |id: &str| -> Result<Vec<(f64, f64)>> {
             // an action id, or a tag (move, beat, sequence ...), wins over an object id
             let named = crate::scene::actions_named(scene, id);

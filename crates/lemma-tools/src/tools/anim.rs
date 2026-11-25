@@ -303,6 +303,17 @@ anim_args!(
     }
 );
 anim_args!(
+    /// Fade an object to a partial opacity (it stays visible, dimmed).
+    OpacityArgs {
+        /// The object to dim (or brighten).
+        target: String,
+        /// Final opacity, 0 to 1 (for example 0.3 for a dimmed reference copy).
+        to: f64,
+        /// Start opacity (default: its current opacity).
+        from: Option<f64>,
+    }
+);
+anim_args!(
     MoveArgs {
         target: String,
         /// Move the object's centre to this point (plain numbers) in `space`.
@@ -354,6 +365,7 @@ pub fn defs() -> Vec<ToolDef> {
         tool!("anim_draw", "anim", 1, "Draw an object in: strokes trace along their length, text types out, points and fills fade in. Default 1 s, starts after everything so far.", TargetArgs, r#"{"target":"sin","duration":2}"#, anim_draw),
         tool!("anim_fade_in", "anim", 1, "Fade an object in (default 0.6 s).", TargetArgs, r#"{"target":"title","duration":0.8}"#, anim_fade_in),
         tool!("anim_fade_out", "anim", 1, "Fade an object out (default 0.6 s). It can be revealed again later.", TargetArgs, r#"{"target":"title"}"#, anim_fade_out),
+        tool!("anim_opacity", "anim", 1, "Fade an object to a partial opacity (0 to 1) and keep it there: a dimmed 'ghost' instead of a full fade-out. Uses a hidden variable multiplied into the object's opacity; combine with anim_fade_in to reveal first.", OpacityArgs, r#"{"target":"square","to":0.3,"duration":0.6}"#, anim_opacity),
         tool!("anim_write", "anim", 1, "Write text with a typewriter reveal (duration defaults to about 25 chars/s).", TargetArgs, r#"{"target":"txt1"}"#, anim_write),
         tool!("anim_tween_var", "anim", 1, "Animate a variable to a value. Anything built on the variable (points, tangents, live text) follows.", TweenVarArgs, r#"{"var":"t","from":-6,"to":6,"duration":6,"ease":"linear"}"#, anim_tween_var),
         tool!("anim_move", "anim", 1, "Move any object to a point or by an offset. Uses a transform bound to hidden variables; a second move continues from where the first ended.", MoveArgs, r#"{"target":"sq1","by":[200,0]}"#, anim_move),
@@ -388,6 +400,36 @@ fn anim_fade_in(s: &mut Session, a: TargetArgs) -> Result<Outcome> {
 }
 fn anim_fade_out(s: &mut Session, a: TargetArgs) -> Result<Outcome> {
     reveal(s, a, "fade_out", 0.6, "fade out")
+}
+
+fn anim_opacity(s: &mut Session, a: OpacityArgs) -> Result<Outcome> {
+    if !(a.to.is_finite() && (0.0..=1.0).contains(&a.to)) || a.from.is_some_and(|f| !(f.is_finite() && (0.0..=1.0).contains(&f))) {
+        return Err("to and from must be numbers between 0 and 1".into());
+    }
+    let (aid, tm, created) = s.edit(|d| {
+        must_obj(d, &a.target)?;
+        let tm = a.timing(d, 0.6)?;
+        // the object's opacity becomes `op_<id>` (or `(old)*op_<id>`), a variable that starts at 1
+        let old = find_object(&d.scene, &a.target).and_then(|o| o.get("opacity")).and_then(Value::as_str).map(|x| x.trim().to_string());
+        let existing = old.as_deref().filter(|v| d.scene.pointer(&format!("/trackers/{v}")).is_some() && v.starts_with("op_")).map(String::from);
+        let (var, created) = match existing {
+            Some(v) => (v, vec![]),
+            None => {
+                let nm = fresh_var(d, &format!("op_{}", safe(&a.target)));
+                d.trackers_mut().insert(nm.clone(), json!(1.0));
+                let expr = match old.as_deref() {
+                    None | Some("1") => nm.clone(),
+                    Some(o) => format!("({o})*{nm}"),
+                };
+                find_object_mut(&mut d.scene, &a.target).and_then(Value::as_object_mut).ok_or("object vanished")?.insert("opacity".into(), json!(expr));
+                (nm.clone(), vec![nm])
+            }
+        };
+        let from = a.from.unwrap_or_else(|| var_at(&d.scene, &var, tm.start));
+        let id = tween(d, &tm, &format!("opacity_{}", safe(&a.target)), &var, from, a.to, None);
+        Ok((id, tm, created))
+    })?;
+    Ok(finish(format!("fade `{}` to opacity {} at {}s for {}s", a.target, a.to, tm.start, tm.duration), aid, Some(&a.target), &tm, created, vec![]))
 }
 
 fn anim_write(s: &mut Session, a: TargetArgs) -> Result<Outcome> {

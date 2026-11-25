@@ -19,13 +19,17 @@ pub const MIN_CAPTION_SECS: f64 = 1.5;
 pub const EMPTY_STEP: f64 = 0.5;
 pub const EMPTY_FROM: f64 = 1.0;
 pub const EMPTY_SPAN: f64 = 1.5;
+/// Share of the smaller box that may touch an axis tick label before it is reported.
+pub const TICK_OVERLAP: f64 = 0.08;
+/// A title this big (scene units on a 720-unit short side) is a title card, which counts as content.
+pub const LARGE_TITLE: f64 = 48.0;
 
 pub fn defs() -> Vec<ToolDef> {
     vec![tool!(
         "lint_scene",
         "core",
         0,
-        "Quality report on the session scene: off-canvas items, overlapping text, text under ~18 units, objects never revealed, references to missing ids, captions shown shorter than their reading time (~15 chars/s, min 1.5 s), near-empty frames (more than 1.5 s, after the first second, with only axes, ticks or titles visible).",
+        "Quality report on the session scene: off-canvas items, overlapping text, text under ~18 units, objects never revealed, references to missing ids, captions shown shorter than their reading time (~15 chars/s, min 1.5 s), near-empty frames (more than 1.5 s, after the first second, with only axes, ticks, captions or small titles visible; a large title card counts as content), text overlapping axis tick labels. Objects marked `helper: true`, and graphs that a trace, point, tangent or derivative uses, are not reported as never shown.",
         Empty,
         "{}",
         lint_scene
@@ -132,6 +136,13 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
         if revealed_own.contains(id) || ancestor_revealed(id) || child_revealed(scene, id, &revealed_own, 0) {
             continue;
         }
+        // intentional helpers: flagged, or a graph that another object is built on
+        if o.get("helper").and_then(Value::as_bool) == Some(true) {
+            continue;
+        }
+        if matches!(kind_of(o), "graph" | "derivative_graph") && arr(scene, "objects").iter().any(|p| obj_id(p) != id && refs_of(p).iter().any(|r| r == id)) {
+            continue;
+        }
         let late = arr(scene, "timeline").iter().any(|a| action_target(a) == Some(id) && is_reveal(a));
         if late {
             issues.push(Issue { severity: "warning", code: "never_revealed", ids: vec![id.into()], message: format!("`{id}` is only revealed at or after the end of the scene ({duration}s)") });
@@ -165,6 +176,9 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
         let times = sample_times(&cp.scene);
         let mut off: BTreeMap<String, (f64, f64, String)> = BTreeMap::new();
         let mut overlaps: BTreeMap<(String, String), f64> = BTreeMap::new();
+        // (text id, axes id) -> first time a text overlaps that axes' tick labels
+        let mut tick_overlaps: BTreeMap<(String, String), f64> = BTreeMap::new();
+        let is_axes = |id: &str| crate::scene::find_object(scene, id).is_some_and(|o| kind_of(o) == "axes");
         for &tm in &times {
             let placed = placed_at(&cp, tm);
             for p in placed.iter().filter(|p| p.opacity > 0.05 && !p.id.is_empty()) {
@@ -182,16 +196,33 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
                         continue;
                     }
                     let small = a.rect.area().min(b.rect.area());
-                    if small > 0.0 && a.rect.intersection_area(&b.rect) > 0.15 * small {
+                    let (a_ax, b_ax) = (is_axes(&a.id), is_axes(&b.id));
+                    if a_ax && b_ax {
+                        continue;
+                    }
+                    if a_ax || b_ax {
+                        // text against axis tick labels: even a light touch looks wrong
+                        if small > 0.0 && a.rect.intersection_area(&b.rect) > TICK_OVERLAP * small {
+                            let key = if a_ax { (b.id.clone(), a.id.clone()) } else { (a.id.clone(), b.id.clone()) };
+                            tick_overlaps.entry(key).or_insert(tm);
+                        }
+                    } else if small > 0.0 && a.rect.intersection_area(&b.rect) > 0.15 * small {
                         let key = if a.id < b.id { (a.id.clone(), b.id.clone()) } else { (b.id.clone(), a.id.clone()) };
                         overlaps.entry(key).or_insert(tm);
                     }
                 }
             }
         }
-        // near-empty frames: sampled every 0.5 s from t = 1 s, only axes, ticks and titles visible (or nothing)
+        // near-empty frames: sampled every 0.5 s from t = 1 s, only axes, ticks, captions and small titles
+        // visible (or nothing). A caption is chrome (it narrates, it is not the picture); a large title is a title card.
+        let u = vw.min(vh) / 720.0;
         let chrome = |id: &str| {
-            crate::scene::find_object(scene, id).is_some_and(|o| kind_of(o) == "axes" || (kind_of(o) == "text" && o.get("role").and_then(Value::as_str) == Some("title")))
+            crate::scene::find_object(scene, id).is_some_and(|o| {
+                let role = o.get("role").and_then(Value::as_str);
+                kind_of(o) == "axes"
+                    || (kind_of(o) == "text" && role == Some("caption"))
+                    || (kind_of(o) == "text" && role == Some("title") && o.get("size").and_then(Value::as_f64).unwrap_or(0.0) < LARGE_TITLE * u)
+            })
         };
         let mut run: Vec<f64> = vec![];
         let mut spans: Vec<(f64, f64)> = vec![];
@@ -212,10 +243,13 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
             spans.push((run[0], run[run.len() - 1] + EMPTY_STEP));
         }
         for (a, b) in spans {
-            issues.push(Issue { severity: "warning", code: "near_empty_frame", ids: vec![], message: format!("from {a:.1}s to {:.1}s only axes, ticks or titles (or nothing) are visible: add content, or overlap the previous and next beat", b.min(duration)) });
+            issues.push(Issue { severity: "warning", code: "near_empty_frame", ids: vec![], message: format!("from {a:.1}s to {:.1}s only axes, ticks, captions or titles (or nothing) are visible: add content, show a large title, or overlap the previous and next beat", b.min(duration)) });
         }
         for (id, (by, tm, side)) in off {
             issues.push(Issue { severity: "warning", code: "off_canvas", ids: vec![id.clone()], message: format!("`{id}` extends {by:.0} units past the {side} edge at t={tm:.1}s") });
+        }
+        for ((t, ax), tm) in tick_overlaps {
+            issues.push(Issue { severity: "warning", code: "tick_overlap", ids: vec![t.clone(), ax.clone()], message: format!("text `{t}` overlaps the tick labels of axes `{ax}` at t={tm:.1}s") });
         }
         for ((a, b), tm) in overlaps {
             issues.push(Issue { severity: "warning", code: "text_overlap", ids: vec![a.clone(), b.clone()], message: format!("text of `{a}` and `{b}` overlap at t={tm:.1}s") });

@@ -52,7 +52,7 @@ const send = (m) => child.stdin.write(JSON.stringify(m) + "\n");
 const request = (method, params) =>
   new Promise((resolve, reject) => {
     const id = nextId++;
-    const timer = setTimeout(() => reject(new Error(`timeout waiting for ${method}`)), 30000);
+    const timer = setTimeout(() => reject(new Error(`timeout waiting for ${method}`)), 120000);
     pending.set(id, (m) => {
       clearTimeout(timer);
       m.error ? reject(new Error(`${method}: ${JSON.stringify(m.error)}`)) : resolve(m.result);
@@ -86,7 +86,7 @@ try {
   const { tools } = await request("tools/list", {});
   const names = new Set(tools.map((t) => t.name));
   const p4 = [
-    "anim_draw", "anim_fade_in", "anim_fade_out", "anim_write", "anim_tween_var", "anim_move", "anim_rotate", "anim_scale", "anim_recolor", "anim_wait",
+    "anim_draw", "anim_fade_in", "anim_fade_out", "anim_write", "anim_tween_var", "anim_move", "anim_rotate", "anim_scale", "anim_recolor", "anim_wait", "anim_opacity",
     "anim_pulse", "anim_highlight", "anim_morph", "anim_trace_path", "anim_count",
     "timeline_list", "timeline_retime", "timeline_remove", "timeline_sequence", "timeline_parallel", "timeline_stagger", "timeline_insert_time", "timeline_beat",
     "graph_function", "graph_parametric", "graph_polar", "graph_derivative", "graph_point_on", "graph_tangent", "graph_secant", "graph_trace", "graph_vline", "graph_hline",
@@ -94,7 +94,7 @@ try {
     "math_check_steps", "math_roots", "math_extrema", "math_table_of_values",
   ];
   for (const n of p4) assert.ok(names.has(n), `${n} is listed with --all`);
-  assert.equal(p4.length, 42);
+  assert.equal(p4.length, 43);
 
   // ---------------- the derivative of sin(x), tools only
   await must("scene_new", { title: "Derivative of sin (built from tools)", aspect: "16:9" });

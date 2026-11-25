@@ -59,9 +59,9 @@ shape_args!(
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        tool!("text_equation", "text", 2, "An equation split into addressable parts `<id>.p0..pn` (a group of text objects), so parts can be coloured or animated separately.", EquationArgs, r#"{"parts":["a²","+","b²","=","c²"],"at":[900,300],"id":"eq1"}"#, text_equation),
+        tool!("text_equation", "text", 2, "An equation split into addressable parts `<id>.p0..pn` (dotted, a group of text objects; text_list uses `<id>_i0..` instead), so parts can be coloured or animated separately.", EquationArgs, r#"{"parts":["a²","+","b²","=","c²"],"at":[900,300],"id":"eq1"}"#, text_equation),
         tool!("text_table", "text", 2, "A rows x cols table of text with optional grid lines and a header row.", TableArgs, r#"{"rows":[["x","y"],["1","2"],["2","4"]],"at":[640,360]}"#, text_table),
-        tool!("text_list", "text", 2, "A bulleted list, one text object per item.", ListArgs, r#"{"items":["first","second"],"at":[200,200]}"#, text_list),
+        tool!("text_list", "text", 2, "A bulleted list, one text object per item. The items are `<id>_i0`, `<id>_i1` ... (underscore, unlike the dotted parts of text_equation); the result lists them in `created`.", ListArgs, r#"{"items":["first","second"],"at":[200,200]}"#, text_list),
     ]
 }
 

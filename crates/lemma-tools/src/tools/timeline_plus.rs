@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Step {
-    /// A tier-1 tool name, e.g. "anim_draw" or "anim_tween_var".
+    /// A tier-1 tool or an animation tool, e.g. "anim_draw", "anim_tween_var", "anim_highlight" or "anim_pulse".
     pub tool: String,
     /// The tool's arguments. `start` is filled in for you.
     pub args: Option<Value>,
@@ -46,7 +46,7 @@ pub struct ParallelArgs {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct StaggerArgs {
-    /// The tier-1 tool to run on every target (it must take `target`), e.g. "anim_fade_in".
+    /// The tool to run on every target (a tier-1 tool or an anim_* tool; it must take `target`), e.g. "anim_fade_in" or "anim_pulse".
     pub tool: String,
     pub targets: Vec<String>,
     /// Other arguments for the tool (duration, ease ...).
@@ -75,10 +75,10 @@ pub struct BeatArgs {
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        tool!("timeline_sequence", "timeline", 2, "Run tier-1 steps back to back with a gap. Every action gets the sequence id as a tag.", SequenceArgs, r#"{"steps":[{"tool":"anim_draw","args":{"target":"sin"}},{"tool":"anim_fade_in","args":{"target":"pt"}}],"gap":0.3}"#, timeline_sequence),
-        tool!("timeline_parallel", "timeline", 2, "Run tier-1 steps at the same time (each may be offset with `at`).", ParallelArgs, r#"{"steps":[{"tool":"anim_draw","args":{"target":"sin"}},{"tool":"anim_fade_in","args":{"target":"lab1"},"at":0.5}]}"#, timeline_parallel),
+        tool!("timeline_sequence", "timeline", 2, "Run steps (tier-1 tools or anim_* tools such as anim_pulse and anim_highlight) back to back with a gap. Every action gets the sequence id as a tag.", SequenceArgs, r#"{"steps":[{"tool":"anim_draw","args":{"target":"sin"}},{"tool":"anim_fade_in","args":{"target":"pt"}}],"gap":0.3}"#, timeline_sequence),
+        tool!("timeline_parallel", "timeline", 2, "Run steps (tier-1 tools or anim_* tools) at the same time (each may be offset with `at`).", ParallelArgs, r#"{"steps":[{"tool":"anim_draw","args":{"target":"sin"}},{"tool":"anim_fade_in","args":{"target":"lab1"},"at":0.5}]}"#, timeline_parallel),
         tool!("timeline_stagger", "timeline", 2, "The same action on many targets, each starting a little after the last.", StaggerArgs, r#"{"tool":"anim_fade_in","targets":["a","b","c"],"lag":0.2}"#, timeline_stagger),
-        tool!("timeline_beat", "timeline", 2, "A caption plus animation steps. The beat lasts at least the caption's reading time (about 15 chars/s, min 1.5 s) and the caption fades out at its end.", BeatArgs, r#"{"caption":"The slope of sin(x) traces out cos(x).","steps":[{"tool":"anim_draw","args":{"target":"slope"}}]}"#, timeline_beat),
+        tool!("timeline_beat", "timeline", 2, "A caption plus animation steps (any tier-1 tool, or an anim_* tool such as anim_highlight or anim_pulse). The beat lasts at least the caption's reading time (about 15 chars/s, min 1.5 s) and the caption fades out at its end.", BeatArgs, r#"{"caption":"The slope of sin(x) traces out cos(x).","steps":[{"tool":"anim_draw","args":{"target":"slope"}}]}"#, timeline_beat),
     ]
 }
 
@@ -89,11 +89,17 @@ fn start_of(s: &Session, t: &Option<Time>) -> Result<f64> {
     })
 }
 
+/// Tools a beat, sequence, parallel group or stagger may run: every tier-1 tool, and the tier-2 animation
+/// tools (`anim_pulse`, `anim_highlight`, `anim_morph`, `anim_trace_path`, `anim_count`).
+pub fn is_step_tool(def: &ToolDef) -> bool {
+    def.tier == 1 || (def.tier == 2 && def.toolset == "anim")
+}
+
 /// Run one step starting at `start` seconds. Returns its outcome.
 fn run_step(s: &mut Session, caller: &str, step: &Step, start: f64) -> Result<Outcome> {
     let def = find_tool(&step.tool).ok_or_else(|| ToolError(format!("step tool `{}` does not exist (see help)", step.tool)))?;
-    if def.tier != 1 {
-        return Err(ToolError(format!("step tool `{}` is tier {}; steps must be tier-1 tools such as anim_draw, anim_fade_in, anim_tween_var", step.tool, def.tier)));
+    if !is_step_tool(def) {
+        return Err(ToolError(format!("step tool `{}` is tier {} ({}); steps must be tier-1 tools or animation tools (anim_*) such as anim_draw, anim_fade_in, anim_tween_var, anim_highlight, anim_pulse", step.tool, def.tier, def.toolset)));
     }
     let mut args = match &step.args {
         None | Some(Value::Null) => json!({}),

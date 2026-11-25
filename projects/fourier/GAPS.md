@@ -1,39 +1,33 @@
 # Tool gaps and bugs hit while building the Fourier video
 
-Ordered roughly by how much they cost. Each has the workaround used in `build.mjs`.
+Status after the gap-fix pass (see `docs/12-tool-tracker.md`, "Gap-fix pass"). `build.mjs` now uses the new capabilities; the old workarounds are gone except where noted.
 
-1. **`timeline_beat` rejects tier-2 steps** (`anim_highlight`, `anim_pulse`): "steps must be tier-1 tools". Emphasis is exactly what a beat wants.
-   *Workaround:* the `beat()` helper strips tier-2 steps, runs the beat, then calls each tier-2 tool with `start = beat.data.start + at`. The beat length does not account for them.
+1. **`timeline_beat` rejected tier-2 steps** (`anim_highlight`, `anim_pulse`). **FIXED.** Beat, sequence, parallel and stagger accept every tier-1 tool and every `anim_*` tool (pulse, highlight, morph, trace_path, count). The beat length accounts for them. `build.mjs` passes highlight/pulse as ordinary steps.
 
-2. **Captions never wrap, and `lesson_autofix` cannot fix a too-wide caption.** Five captions (80-112 chars at the default size 26) were flagged "extends N units past the left/right edge"; autofix reported "fixed 0, 6 remain" in a loop. The fix is mechanical (wrap to two lines or shrink the font), so autofix should do it, or `text_caption` / `timeline_beat` should wrap at the canvas width.
-   *Workaround:* rewrote captions to about 75 chars or less, and split the recap into two beats.
+2. **Captions never wrapped; autofix could not fix a too-wide caption.** **FIXED** earlier (P6 follow-up): text objects have `max_width`, captions and titles wrap at 90% of the canvas, autofix sets or shrinks `max_width`.
 
-3. **`graph_function` cannot use variables** ("no other variables"), so a curve driven by tweened weights is impossible with it.
-   *Workaround:* `graph_parametric` with `x = s`, `y = Σ w_k·sin(k s)/k`. The same trick is needed for any family-of-curves animation; `graph_function` could accept tracker names.
+3. **`graph_function` could not use variables.** **FIXED.** A graph formula may use variables besides `x` and is re-evaluated every frame (also `graph_derivative`, point/tangent/trace on it; secant, area and slope triangle keep numeric x live; roots/extrema/intersections/table use the variables' starting values). `psum` in `build.mjs` is a plain `graph_function` over tweened weights.
 
-4. **Parametric `s_range` is fixed numbers.** A "wave drawn over time" (epicycle trace) needs a growing range.
-   *Workaround:* `s ∈ [0, 1]`, with `x = x0 + 0.5·s·m` and `m = min(tt, 13)` written as `(tt + 13 − abs(tt − 13))/2`, because the expression language has no `min`, `max`, `clamp` or `sign`. Adding `min/max/clamp` (and allowing expressions in `s_range`) would remove the hack.
+4. **Parametric `s_range` was fixed numbers.** **FIXED.** `s_range` (and graph/derivative `x_range`) ends are numbers or expressions over variables; `min`, `max`, `clamp`, `sign`, `step`, `floor`, `ceil`, `mod`, `sinc` exist. The epicycle wave is `s in [0, min(tt, 13)]`.
 
-5. **Lint flags a source graph that exists only to feed a trace.** `graph_trace` needs a `graph`, but that hidden graph (`Xf`) is reported "never shown". Hidden helper objects are legitimate.
-   *Workaround:* fade `Xf` in at the very end, when it coincides with the finished trace, and restrict its `x_range` to the traced part. Suggest a `helper: true` flag, or not flagging graphs referenced by a trace.
+5. **Lint flagged a source graph that only feeds a trace.** **FIXED.** `helper: true` on any object (set automatically on a trace's hidden source graph, optional `helper` arg on `graph_function`/`graph_derivative`, settable with `object_set`), and lint also skips a graph another object is built on.
 
-6. **Inconsistent child-id conventions.** `text_equation` makes `<id>.p0..pn` (dotted), but `text_list` makes `<id>_i0..` (underscore). The docs only mention the dotted form, so `recap.0` failed with "no object".
-   *Workaround:* read `created` from the tool result and use `recap_i0`.
+6. **Inconsistent child-id conventions** (`<id>.p0` vs `<id>_i0`). **FIXED as documentation**: both tool descriptions now state their convention and `created` lists the ids. The ids themselves are unchanged (renaming would break saved scenes).
 
-7. **No way to fade to a partial opacity.** `anim_fade_out` goes to 0. Dimming the square wave to a "reference ghost" needed a second, dashed, semi-transparent copy (`sqref`) that is faded in while the original fades out.
+7. **No way to fade to a partial opacity.** **FIXED.** New tier-1 tool `anim_opacity` (to 0..1, keeps the value; drives a hidden `op_<id>` variable multiplied into the opacity). The dashed `sqref` copy is gone; the square wave is dimmed.
 
-8. **No piecewise or step functions in expressions.** A square wave cannot be a `graph_function` (`sign`, `floor` and `mod` are missing).
-   *Workaround:* `shape_polyline` with hand-computed corners at multiples of π.
+8. **No piecewise or step functions.** **FIXED.** `sign`, `step`, `floor`, `ceil`, `mod`, `min`, `max`, `clamp`. The square wave is `sign(sin(x))`.
 
-9. **Removable singularities have to be dodged by hand.** sin(u)/u at the match frequency gives 0/0, so the centre-of-mass formula uses `f − 2.9999` (and the evaluator gives no warning when a NaN appears). A `sinc` function, or NaN reporting in lint, would help.
+9. **Removable singularities dodged by hand.** **FIXED for the formula** with `sinc(x)` (1 at 0, with CAS derivative); the winding formulas use it with an exact `4*pi`, so the `2.9999` shift is gone. **OPEN:** lint does not report NaN/undefined regions of a graph (deferred: needs a sampling pass over every expression).
 
-10. **`scene_schema` is out of date.** It does not list `parametric`, `group`, transforms, `arrow` or `dash`, which the tools create. `help <tool>` was the reliable source.
+10. **`scene_schema` out of date.** **FIXED.** Lists parametric, polyline, group, transform, opacity, dash, arrow, helper, max_width, role, recolor and the full function list.
 
-11. **No integration in the CAS**, so Fourier coefficients cannot be checked symbolically.
-    *Workaround:* checked the antiderivative with `math_check_steps` (`d/dx`), evaluated the closed-form b_k with `cas evaluate`, and compared the winding closed form against a JS midpoint integral.
+11. **No integration in the CAS.** **DEFERRED:** a symbolic integrator is a large feature (pattern rules or Risch-style), not a gap-sized fix. Workaround stays: check the antiderivative with `math_check_steps` and compare a numeric integral.
 
-12. **Timeline time references have no offset.** You can write `"after:<id>"` or `"with:<id>"`, but not `"after:b3+0.5"`. This is what forced the absolute-time arithmetic in gap 1.
+12. **Time references had no offset.** **FIXED.** `after:b3+0.5`, `with:draw_sin-0.2`, `end+1` work everywhere a time is accepted.
 
 13. **Minor.**
-    - `export_video` prints an OpenH264 rate-control warning to stderr on every run (harmless).
-    - `text_label` doesn't follow moving objects (documented), so live labels on epicycles were skipped.
+    - OpenH264 rate-control warning on stderr: **OPEN** (harmless, comes from the bundled encoder).
+    - `text_label` does not follow moving objects: **DEFERRED** (needs live label anchoring in the engine; labels are positioned once).
+
+Found while fixing: lint now reports `tick_overlap` (text over axis tick labels; autofix moves the text, never the axes), `near_empty_frame` counts captions as chrome and a large title (size >= 48 on a 720 canvas) as content, and the `compose p6` flakiness was a fixed 30 s client timeout against a 1080p export that takes 16 to 33 s.

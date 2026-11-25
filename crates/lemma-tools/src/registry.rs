@@ -137,7 +137,10 @@ pub fn call(session: &mut Session, name: &str, args: Value) -> Result<Outcome> {
 pub fn call_nested(session: &mut Session, caller: &str, name: &str, args: Value) -> Result<Outcome> {
     let def = find_tool(name).ok_or_else(|| ToolError(format!("unknown tool `{name}`")))?;
     let me = find_tool(caller).ok_or_else(|| ToolError(format!("unknown caller `{caller}`")))?;
-    if def.tier >= me.tier {
+    // one sideways exception: the timeline composers (sequence, parallel, stagger, beat) may run the
+    // tier-2 animation tools (pulse, highlight, morph ...) as steps. Those never call the composers back.
+    let sideways = me.toolset == "timeline" && me.tier == 2 && def.toolset == "anim" && def.tier == 2;
+    if def.tier >= me.tier && !sideways {
         return Err(ToolError(format!("`{caller}` (tier {}) may only call lower tiers, not `{name}` (tier {})", me.tier, def.tier)));
     }
     let run = def.run.ok_or_else(|| ToolError(format!("`{name}` is run by the host application")))?;

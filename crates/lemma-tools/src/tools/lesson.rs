@@ -290,7 +290,18 @@ fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Vec<String>) 
             kind = if steps.is_empty() { "caption".to_string() } else { "steps".to_string() };
             // every beat has a section title that fades in with the beat
             let tid = format!("l{n}_title");
-            let o = call_nested(s, ME, "text_title", json!({"text": heading, "id": tid})).map_err(fail)?;
+            // a beat that is only words has nothing else to look at: its heading becomes a large centred title
+            // (a large title counts as content for the near-empty-frame lint)
+            let mut targs = json!({"text": heading, "id": tid});
+            if steps.is_empty() {
+                let size = 50.0 * u;
+                let safe = r3(vw * 0.9);
+                let lines = lemma_core::text::line_count(&heading, size as f32, Some(safe as f32)) as f64;
+                let lh = size * lemma_core::text::LINE_HEIGHT as f64;
+                targs["size"] = json!(r3(size));
+                targs["at"] = json!([r3(vw / 2.0), r3(vh * 0.45 - (lines - 1.0) * lh / 2.0)]);
+            }
+            let o = call_nested(s, ME, "text_title", targs).map_err(fail)?;
             mine.extend(o.created.iter().cloned());
             note(&mut created, &o);
             let mut all = vec![json!({"tool": "anim_fade_in", "args": {"target": tid, "duration": 0.6}, "at": 0.0})];
@@ -436,8 +447,76 @@ fn fix_caption(s: &mut Session, id: &str) -> Result<Fix> {
     Ok(Fix::Fixed(format!("caption `{id}` now stays {amount:.1}s longer (needs {need:.1}s to read)")))
 }
 
+/// Move text `t` (never the axes) clear of the tick labels of axes `ax` and of other text: the smallest
+/// shift, tried up, down, left, right, that stays on the canvas and is clear at every moment the text is visible.
+fn fix_tick_overlap(s: &mut Session, t: &str, ax: &str) -> Result<Fix> {
+    use super::lint::TICK_OVERLAP;
+    let scene = s.scene().clone();
+    let Ok(typed) = check_scene(&scene) else { return Ok(Fix::Stuck("the scene is invalid".into())) };
+    let (vw, vh) = viewport(&scene);
+    let cp = Compiled::new(typed);
+    // per sampled time: the text's box, every tick label box of any axes, every other text box
+    struct Snap {
+        text: Rect,
+        ticks: Vec<Rect>,
+        others: Vec<Rect>,
+    }
+    let mut snaps: Vec<Snap> = vec![];
+    let mut touching = false;
+    for tm in sample_times(&cp.scene) {
+        let placed = placed_at(&cp, tm);
+        let mine: Vec<&crate::geometry::Placed> = placed.iter().filter(|p| p.is_text && p.opacity >= 0.5 && p.id == t).collect();
+        let Some(text) = mine.iter().map(|p| p.rect).reduce(|a, b| a.union(&b)) else { continue };
+        let axes_like = |id: &str| find_object(&scene, id).is_some_and(|o| kind_of(o) == "axes");
+        let ticks: Vec<Rect> = placed.iter().filter(|p| p.is_text && p.opacity >= 0.5 && axes_like(&p.id)).map(|p| p.rect).collect();
+        let others: Vec<Rect> = placed.iter().filter(|p| p.is_text && p.opacity >= 0.5 && p.id != t && !axes_like(&p.id) && !p.id.is_empty()).map(|p| p.rect).collect();
+        let own_ticks = placed.iter().filter(|p| p.is_text && p.opacity >= 0.5 && p.id == ax);
+        for p in own_ticks {
+            let small = p.rect.area().min(text.area());
+            if small > 0.0 && p.rect.intersection_area(&text) > TICK_OVERLAP * small {
+                touching = true;
+            }
+        }
+        snaps.push(Snap { text, ticks, others });
+    }
+    if !touching {
+        return Ok(Fix::Gone);
+    }
+    let clear = |dx: f64, dy: f64| -> bool {
+        snaps.iter().all(|sn| {
+            let r = Rect { x0: sn.text.x0 + dx, y0: sn.text.y0 + dy, x1: sn.text.x1 + dx, y1: sn.text.y1 + dy };
+            r.x0 >= MARGIN && r.y0 >= MARGIN && r.x1 <= vw - MARGIN && r.y1 <= vh - MARGIN
+                && sn.ticks.iter().all(|k| r.intersection_area(&Rect { x0: k.x0 - 8.0, y0: k.y0 - 8.0, x1: k.x1 + 8.0, y1: k.y1 + 8.0 }) <= 0.0)
+                && sn.others.iter().all(|o| r.intersection_area(o) <= 0.15 * r.area().min(o.area()))
+        })
+    };
+    let mut best: Option<(f64, f64, f64)> = None; // (distance, dx, dy)
+    for (ux, uy) in [(0.0, -1.0), (0.0, 1.0), (-1.0, 0.0), (1.0, 0.0)] {
+        for k in 1..=100 {
+            let d = 3.0 * k as f64;
+            if clear(ux * d, uy * d) {
+                if best.is_none_or(|b| d < b.0) {
+                    best = Some((d, ux * d, uy * d));
+                }
+                break;
+            }
+        }
+    }
+    match best {
+        Some((_, dx, dy)) => match move_obj(s, t, dx, dy) {
+            Ok(()) => Ok(Fix::Fixed(format!("moved `{t}` by ({dx:.0}, {dy:.0}) off the tick labels of `{ax}`"))),
+            Err(e) => Ok(Fix::Stuck(e.0)),
+        },
+        None => Ok(Fix::Stuck(format!("no free place near `{t}` that avoids the tick labels of `{ax}`; move it by hand or shorten it"))),
+    }
+}
+
 fn fix_overlap(s: &mut Session, a: &str, b: &str) -> Result<Fix> {
     let scene = s.scene().clone();
+    // an axes object is never moved: the curves drawn on it would stay behind
+    if [a, b].iter().any(|i| find_object(&scene, i).is_some_and(|o| kind_of(o) == "axes")) {
+        return Ok(Fix::Stuck("one of the two is an axes object, which autofix does not move; move the text instead".into()));
+    }
     let Ok(typed) = check_scene(&scene) else { return Ok(Fix::Stuck("the scene is invalid".into())) };
     let (vw, vh) = viewport(&scene);
     let cp = Compiled::new(typed);
@@ -598,6 +677,7 @@ fn lesson_autofix(s: &mut Session, _: Empty) -> Result<Outcome> {
                 let r = match (code, ids.as_slice()) {
                     ("caption_too_short", [id]) => fix_caption(s, id),
                     ("text_overlap", [a, b]) => fix_overlap(s, a, b),
+                    ("tick_overlap", [t, ax]) => fix_tick_overlap(s, t, ax),
                     ("off_canvas", [id]) => fix_off_canvas(s, id),
                     ("tiny_text", [id]) => fix_tiny_text(s, id),
                     ("never_revealed", [id]) => fix_never_revealed(s, id),

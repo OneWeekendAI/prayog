@@ -16,10 +16,14 @@ shape_args!(
     GraphFunctionArgs {
         /// The axes to draw on.
         on: String,
-        /// Expression in `x`, e.g. "sin(x)" or "x^2 - 2*x" (no other variables).
+        /// Expression in `x` and variables, e.g. "sin(x)", "x^2 - 2*x" or "a*sin(k*x)" with variables a and k
+        /// (re-evaluated every frame, so tweening a or k animates the curve). Functions: sin cos tan exp ln sqrt abs
+        /// sign step floor ceil sinc min(a,b) max(a,b) clamp(x,lo,hi) mod(a,b); constants pi and e.
         expr: String,
-        /// Draw only this x interval (default: the whole axes).
-        x_range: Option<[f64; 2]>,
+        /// Draw only this x interval (default: the whole axes). Each end is a number or an expression over variables.
+        x_range: Option<[Coord; 2]>,
+        /// true: an intentional helper that is never shown (for example a source for graph_trace); lint ignores it.
+        helper: Option<bool>,
     }
 );
 shape_args!(
@@ -29,8 +33,9 @@ shape_args!(
         x: String,
         /// y(s).
         y: String,
-        /// Interval of the parameter `s`, e.g. [0, 6.283].
-        s_range: [f64; 2],
+        /// Interval of the parameter `s`, e.g. [0, 6.283]. Each end is a number or an expression over variables
+        /// (["0", "t"] draws a curve that grows as t grows).
+        s_range: [Coord; 2],
         /// none | end | both.
         arrow: Option<ArrowArg>,
     }
@@ -41,7 +46,10 @@ shape_args!(
         of: String,
         /// Axes to draw on (default: the same as `of`).
         on: Option<String>,
-        x_range: Option<[f64; 2]>,
+        /// Draw only this x interval; each end a number or an expression over variables.
+        x_range: Option<[Coord; 2]>,
+        /// true: an intentional helper that is never shown; lint ignores it.
+        helper: Option<bool>,
     }
 );
 shape_args!(
@@ -76,8 +84,8 @@ shape_args!(
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        tool!("graph_function", "graph", 1, "Plot y = f(x) on axes.", GraphFunctionArgs, r#"{"on":"ax1","expr":"sin(x)","id":"sin","style":{"color":"a"},"reveal":true}"#, graph_function),
-        tool!("graph_parametric", "graph", 1, "Plot a curve (x(s), y(s)) for s in a range; x and y may use variables.", GraphParametricArgs, r#"{"on":"ax1","x":"cos(s)","y":"sin(s)","s_range":[0,6.283]}"#, graph_parametric),
+        tool!("graph_function", "graph", 1, "Plot y = f(x) on axes. The formula may use variables (var_add) besides x and is re-evaluated every frame, so tweening a variable animates the curve; x_range ends may be expressions too.", GraphFunctionArgs, r#"{"on":"ax1","expr":"sin(x)","id":"sin","style":{"color":"a"},"reveal":true}"#, graph_function),
+        tool!("graph_parametric", "graph", 1, "Plot a curve (x(s), y(s)) for s in a range; x and y may use variables, and so may the ends of s_range (a growing range draws the curve over time).", GraphParametricArgs, r#"{"on":"ax1","x":"cos(s)","y":"sin(s)","s_range":[0,6.283]}"#, graph_parametric),
         tool!("graph_derivative", "graph", 1, "The derivative of a graph, computed by the CAS and drawn live.", GraphDerivativeArgs, r#"{"of":"sin","on":"ax2","id":"dsin"}"#, graph_derivative),
         tool!("graph_point_on", "graph", 1, "A dot on a graph at x (a number or a variable expression, so it can move).", GraphPointOnArgs, r#"{"graph":"sin","x":"t","style":{"color":"accent"}}"#, graph_point_on),
         tool!("graph_tangent", "graph", 1, "The tangent line to a graph at x (number or variable expression).", GraphTangentArgs, r#"{"graph":"sin","x":"t","length":220}"#, graph_tangent),
@@ -108,6 +116,12 @@ pub fn fval(expr: &str, xs: &str) -> Result<String> {
     match as_num(xs) {
         Some(v) => {
             let e = Expr::parse(expr).map_err(ToolError)?;
+            let mut fv = vec![];
+            e.free_vars(&mut fv);
+            if fv.iter().any(|f| f != "x") {
+                // the graph uses variables: keep the value live instead of folding it to a number
+                return Ok(crate::scene::subst_ident(expr, "x", &n(v)));
+            }
             let y = e.eval(&[("x", v)]).map_err(ToolError)?;
             if y.is_finite() { Ok(n(y)) } else { Err(ToolError(format!("the function is not defined at x = {v}"))) }
         }
@@ -153,18 +167,31 @@ fn must_graph(d: &Doc, id: &str) -> Result<String> {
     }
 }
 
-fn only_x(src: &str) -> Result<()> {
-    let e = Expr::parse(src).map_err(|e| ToolError(format!("bad expression `{src}`: {e}")))?;
-    let mut fv = vec![];
-    e.free_vars(&mut fv);
-    match fv.iter().find(|v| *v != "x") {
-        Some(v) => Err(ToolError(format!("a graph may only use the variable x, found `{v}` in `{src}` (for animated shapes use graph_parametric)"))),
-        None => Ok(()),
-    }
+/// A graph formula: `x` plus the scene's variables. Returns the trimmed text.
+fn graph_expr_ok(src: &str, d: &Doc) -> Result<String> {
+    let mut vs = vars(d);
+    vs.push("x".into());
+    check_expr(src, &vs)
 }
 
-fn range_ok(r: &[f64; 2], what: &str) -> Result<()> {
-    if r[0].is_finite() && r[1].is_finite() && r[0] < r[1] { Ok(()) } else { Err(ToolError(format!("{what} must be [min, max] with min < max"))) }
+/// A range given as two numbers or expressions over variables, checked (and ordered when both are fixed).
+fn range_pair(r: &[Coord; 2], d: &Doc, what: &str) -> Result<Value> {
+    let vs = vars(d);
+    let (a, b) = (r[0].to_expr(&vs)?, r[1].to_expr(&vs)?);
+    let fixed = |s: &str| Expr::parse(s).ok().and_then(|e| e.eval(&[]).ok());
+    if let (Some(x), Some(y)) = (fixed(&a), fixed(&b)) {
+        if !(x.is_finite() && y.is_finite() && x < y) {
+            return Err(ToolError(format!("{what} must be [min, max] with min < max")));
+        }
+    }
+    Ok(json!([cj(&a), cj(&b)]))
+}
+
+/// Mark `id` as a helper (an intentional hidden source object).
+pub fn mark_helper(d: &mut Doc, id: &str) {
+    if let Some(o) = crate::scene::find_object_mut(&mut d.scene, id).and_then(Value::as_object_mut) {
+        o.insert("helper".into(), json!(true));
+    }
 }
 
 fn made(d: &mut Doc, s_pal: &crate::types::Palette, c: &Common, prefix: &str, fields: Value, what: String) -> Result<Outcome> {
@@ -176,30 +203,30 @@ fn made(d: &mut Doc, s_pal: &crate::types::Palette, c: &Common, prefix: &str, fi
 // ---------------------------------------------------------------- tools
 
 fn graph_function(s: &mut Session, a: GraphFunctionArgs) -> Result<Outcome> {
-    only_x(&a.expr)?;
-    if let Some(r) = &a.x_range {
-        range_ok(r, "x_range")?;
-    }
     let (c, pal) = (a.common(), s.palette().clone());
     s.edit(|d| {
         must_axes(d, &a.on)?;
-        let mut f = json!({"type": "graph", "on": a.on, "expr": a.expr.trim()});
-        if let Some(r) = a.x_range {
-            f["x_range"] = json!(r);
+        let expr = graph_expr_ok(&a.expr, d)?;
+        let mut f = json!({"type": "graph", "on": a.on, "expr": expr});
+        if let Some(r) = &a.x_range {
+            f["x_range"] = range_pair(r, d, "x_range")?;
         }
-        made(d, &pal, &c, "gr", f, format!("graph y = {}", a.expr.trim()))
+        if a.helper == Some(true) {
+            f["helper"] = json!(true);
+        }
+        made(d, &pal, &c, "gr", f, format!("graph y = {}", expr))
     })
 }
 
 fn graph_parametric(s: &mut Session, a: GraphParametricArgs) -> Result<Outcome> {
-    range_ok(&a.s_range, "s_range")?;
     let (c, pal) = (a.common(), s.palette().clone());
     s.edit(|d| {
         must_axes(d, &a.on)?;
+        let s_range = range_pair(&a.s_range, d, "s_range")?;
         let mut vs = vars(d);
         vs.push("s".into());
         let (x, y) = (check_expr(&a.x, &vs)?, check_expr(&a.y, &vs)?);
-        let mut f = json!({"type": "parametric", "on": a.on, "x": x, "y": y, "s_range": a.s_range});
+        let mut f = json!({"type": "parametric", "on": a.on, "x": x, "y": y, "s_range": s_range});
         if let Some(ar) = a.arrow.map(|x| x.value()).filter(|v| !v.is_null()) {
             f["arrow"] = ar;
         }
@@ -208,17 +235,17 @@ fn graph_parametric(s: &mut Session, a: GraphParametricArgs) -> Result<Outcome> 
 }
 
 fn graph_derivative(s: &mut Session, a: GraphDerivativeArgs) -> Result<Outcome> {
-    if let Some(r) = &a.x_range {
-        range_ok(r, "x_range")?;
-    }
     let (c, pal) = (a.common(), s.palette().clone());
     s.edit(|d| {
         let from_on = must_graph(d, &a.of)?;
         let on = a.on.clone().unwrap_or(from_on);
         must_axes(d, &on)?;
         let mut f = json!({"type": "derivative_graph", "on": on, "of": a.of});
-        if let Some(r) = a.x_range {
-            f["x_range"] = json!(r);
+        if let Some(r) = &a.x_range {
+            f["x_range"] = range_pair(r, d, "x_range")?;
+        }
+        if a.helper == Some(true) {
+            f["helper"] = json!(true);
         }
         made(d, &pal, &c, "dg", f, format!("derivative of `{}`", a.of))
     })
@@ -260,6 +287,11 @@ fn graph_trace(s: &mut Session, a: GraphTraceArgs) -> Result<Outcome> {
             Some(x) => x.to_expr(&vs)?,
             None => n(axes_range(&d.scene, &on, "x_range")?[0]),
         };
+        // the source graph of a trace is usually a hidden helper: tell lint so
+        let hidden = !crate::scene::arr(&d.scene, "timeline").iter().any(|t| crate::scene::action_target(t) == Some(a.graph.as_str()) && crate::scene::is_reveal(t));
+        if hidden {
+            mark_helper(d, &a.graph);
+        }
         made(d, &pal, &c, "tr", json!({"type": "trace", "on": on, "graph": a.graph, "x_from": x_from, "x_to": x_to}), format!("trace of `{}`", a.graph))
     })
 }

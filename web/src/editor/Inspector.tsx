@@ -152,6 +152,32 @@ export function FieldControl(props: {
           );
         })()}
       </Match>
+      <Match when={d().kind === "expr_range"}>
+        {(() => {
+          // two range ends, each a number or a formula in value names; plain numbers stay numbers in the scene
+          const ends = (): (string | number)[] => (Array.isArray(props.value) ? (props.value as (string | number)[]) : ((d().default as (string | number)[] | undefined) ?? [0, 1]));
+          const set = (i: number, v: string) => {
+            const a = [...ends()];
+            const t = v.trim();
+            a[i] = t !== "" && Number.isFinite(Number(t)) ? Number(t) : v;
+            props.onChange(optional() && a.every((x) => x === "") ? undefined : a);
+          };
+          return (
+            <div class="ui-field" data-field={d().key}>
+              <span class="ui-label">{d().label}</span>
+              <div class="ui-row">
+                <ExprField label="From" value={String(ends()[0] ?? "")} validate={(x) => (x ? props.validateExpr(x) : "")} onChange={(v) => set(0, v)} />
+                <ExprField label="To" value={String(ends()[1] ?? "")} validate={(x) => (x ? props.validateExpr(x) : "")} onChange={(v) => set(1, v)} />
+                <Show when={optional() && Array.isArray(props.value)}>
+                  <IconButton class="fixed" icon="trash" label={`Clear ${d().label}`} size="sm" onClick={() => props.onChange(undefined)} />
+                </Show>
+              </div>
+              <Show when={props.error}><span class="ui-error" role="alert">{props.error}</span></Show>
+              <Show when={d().hint && !props.error}><span class="ui-hint">{d().hint}</span></Show>
+            </div>
+          );
+        })()}
+      </Match>
       <Match when={d().kind === "expr_points"}>
         {(() => {
           const list = (): string[][] => (Array.isArray(props.value) ? (props.value as string[][]) : []);

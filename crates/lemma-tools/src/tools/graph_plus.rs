@@ -389,7 +389,10 @@ fn graph_intersections(s: &mut Session, a: GraphIntersectionsArgs) -> Result<Out
         Some(_) => return Err("x_range must be [min, max] with min < max".into()),
         None => axes_range(s.scene(), &on, "x_range")?,
     };
-    let (fa, fb) = (Expr::parse(&ta).map_err(ToolError)?, Expr::parse(&tb).map_err(ToolError)?);
+    // graphs that use variables are intersected at the variables' starting values
+    let vals: Vec<(String, f64)> = s.scene().get("trackers").and_then(Value::as_object).map(|m| m.iter().filter_map(|(k, v)| v.as_f64().map(|x| (k.clone(), x))).collect()).unwrap_or_default();
+    let refs: Vec<(&str, f64)> = vals.iter().map(|(k, v)| (k.as_str(), *v)).collect();
+    let (fa, fb) = (Expr::parse(&ta).map_err(ToolError)?.subst(&refs), Expr::parse(&tb).map_err(ToolError)?.subst(&refs));
     let diff = |x: f64| -> Option<f64> { Some(fa.eval(&[("x", x)]).ok()? - fb.eval(&[("x", x)]).ok()?).filter(|v| v.is_finite()) };
     let steps = 800;
     let mut roots: Vec<f64> = vec![];

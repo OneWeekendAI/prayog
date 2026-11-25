@@ -76,7 +76,7 @@ fn find_action<'a>(t: &'a [Value], id: &str) -> &'a Value {
 #[test]
 fn p4_counts_help_and_examples() {
     let by_tier = |set: &str, tier: u8| registry().iter().filter(|t| t.toolset == set && t.tier == tier).count();
-    assert_eq!((by_tier("anim", 1), by_tier("anim", 2)), (10, 5));
+    assert_eq!((by_tier("anim", 1), by_tier("anim", 2)), (11, 5));
     assert_eq!((by_tier("timeline", 1), by_tier("timeline", 2)), (4, 4));
     assert_eq!((by_tier("graph", 1), by_tier("graph", 2)), (6, 9));
     assert_eq!((by_tier("math", 1), by_tier("math", 2)), (2, 2));
@@ -91,7 +91,7 @@ fn p4_counts_help_and_examples() {
         let ex: Value = serde_json::from_str(t.example).unwrap();
         (t.check_args)(ex).unwrap_or_else(|e| panic!("{} example: {e}", t.name));
     }
-    assert_eq!(n, 42);
+    assert_eq!(n, 43);
 }
 
 #[test]
@@ -403,7 +403,10 @@ fn timeline_sequence_parallel_stagger_ok_and_errors() {
     assert_eq!(find_action(&t, "fadein_c3")["start"], 10.5);
     // errors
     assert!(fail(&mut s, "timeline_sequence", json!({"steps": []})).contains("empty"));
-    assert!(fail(&mut s, "timeline_sequence", json!({"steps": [{"tool": "anim_pulse", "args": {"target": "sq1"}}]})).contains("tier-1"));
+    // tier-2 animation tools are steps now; other tier-2 tools and non-animation tools are not
+    run(&mut s, "timeline_sequence", json!({"steps": [{"tool": "anim_pulse", "args": {"target": "sq1"}}]}));
+    assert!(fail(&mut s, "timeline_sequence", json!({"steps": [{"tool": "shape_triangle", "args": {}}]})).contains("steps must be tier-1"));
+    assert!(fail(&mut s, "timeline_beat", json!({"caption": "x", "steps": [{"tool": "timeline_sequence", "args": {"steps": []}}]})).contains("steps must be tier-1"));
     assert!(fail(&mut s, "timeline_parallel", json!({"steps": [{"tool": "nope"}]})).contains("does not exist"));
     assert!(fail(&mut s, "timeline_stagger", json!({"tool": "anim_wait", "targets": ["c1"]})).contains("no `target`"));
     assert!(fail(&mut s, "timeline_stagger", json!({"tool": "anim_fade_in", "targets": []})).contains("empty"));
@@ -454,7 +457,8 @@ fn graph_tier1_tools_ok_and_errors() {
     run(&mut s, "graph_parametric", json!({"on": "ax1", "x": "cos(s)*t", "y": "sin(s)", "s_range": [0, 6.28], "arrow": "end"}));
     assert_eq!(obj(&s, "par1")["arrow"], "end");
     valid(&s);
-    assert!(fail(&mut s, "graph_function", json!({"on": "ax1", "expr": "sin(y)"})).contains("only use the variable x"));
+    // graphs may use variables now; an unknown name is still rejected
+    assert!(fail(&mut s, "graph_function", json!({"on": "ax1", "expr": "sin(y)"})).contains("unknown variable `y`"));
     assert!(fail(&mut s, "graph_function", json!({"on": "sq1", "expr": "x"})).contains("not axes"));
     assert!(fail(&mut s, "graph_function", json!({"on": "ax1", "expr": "x", "x_range": [3, 1]})).contains("min < max"));
     assert!(fail(&mut s, "graph_derivative", json!({"of": "ghost"})).contains("no graph"));

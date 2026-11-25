@@ -13,7 +13,7 @@ pub struct Opt {
 pub struct Field {
     pub key: &'static str,
     pub label: &'static str,
-    /// number | range | rect | size | expr | color | text | enum | object_ref | tracker_ref | bool | point2 | expr2 (pair of expressions) | expr_points (list of expression pairs) | transform (object of expressions) | object_refs (list of object ids) | pair (two numbers)
+    /// number | range | rect | size | expr | color | text | enum | object_ref | tracker_ref | bool | point2 | expr2 (pair of expressions) | expr_range (two range ends, each a number or an expression) | expr_points (list of expression pairs) | transform (object of expressions) | object_refs (list of object ids) | pair (two numbers)
     pub kind: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hint: Option<&'static str>,
@@ -69,6 +69,7 @@ fn obj_common(extra: Vec<Field>) -> Vec<Field> {
     v.extend(extra);
     v.push(f("color", "Colour", "color").opt());
     v.push(f("width", "Line width", "number").lim(0.5, 20.0, 0.5).opt());
+    v.push(f("helper", "Helper (never shown)", "bool").opt().adv().def(json!(false)).hint("Mark an object that only feeds others, such as the source graph of a trace, so the checker does not report it as never shown"));
     v.push(f("opacity", "Opacity", "expr").opt().def(json!("1")).hint("0 is invisible, 1 is solid. A number or a value name, so it can be animated"));
     v.push(
         f("transform", "Move, turn, scale", "transform")
@@ -131,13 +132,13 @@ fn object_fields_base(kind: &str) -> Option<Vec<Field>> {
         ]),
         "graph" => obj_common(vec![
             on(),
-            f("expr", "Formula", "expr").def(json!("sin(x)")).hint("A formula in x, for example sin(x) or x^2"),
-            f("x_range", "Only between x =", "range").opt().hint("Leave empty to use the whole axis"),
+            f("expr", "Formula", "expr").def(json!("sin(x)")).hint("A formula in x and value names, for example sin(x), x^2 or a*sin(x) with a animated"),
+            f("x_range", "Only between x =", "expr_range").opt().hint("Numbers or formulas in value names. Leave empty to use the whole axis"),
         ]),
         "derivative_graph" => obj_common(vec![
             on(),
             graph_ref("of", "Derivative of"),
-            f("x_range", "Only between x =", "range").opt().hint("Leave empty to use the whole axis"),
+            f("x_range", "Only between x =", "expr_range").opt().hint("Numbers or formulas in value names. Leave empty to use the whole axis"),
         ]),
         "point" => obj_common(vec![
             on(),
@@ -184,9 +185,9 @@ fn object_fields_base(kind: &str) -> Option<Vec<Field>> {
         "group" => obj_common(vec![f("children", "Contains", "object_refs").def(json!([])).hint("Members share this group's move, turn, scale, opacity and fade")]),
         "parametric" => obj_common(vec![
             on(),
-            f("x", "x(s)", "expr").def(json!("cos(s)")).hint("A formula in s, for example cos(s)"),
+            f("x", "x(s)", "expr").def(json!("cos(s)")).hint("A formula in s and value names, for example cos(s)"),
             f("y", "y(s)", "expr").def(json!("sin(s)")).hint("A formula in s, for example sin(s)"),
-            f("s_range", "s from, to", "range").def(json!([0, 6.2832])).hint("The curve is drawn for s between these values"),
+            f("s_range", "s from, to", "expr_range").def(json!([0, 6.2832])).hint("The curve is drawn for s between these two ends: numbers, or formulas in value names so the range can grow"),
             arrow(),
         ]),
         "polyline" => obj_common(vec![

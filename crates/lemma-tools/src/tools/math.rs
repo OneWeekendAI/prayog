@@ -121,7 +121,10 @@ fn math_check_steps(_: &mut Session, a: CheckStepsArgs) -> Result<Outcome> {
 pub fn expr_of(scene: &Value, of: &str) -> Result<Expr> {
     if find_object(scene, of).is_some_and(|o| matches!(kind_of(o), "graph" | "derivative_graph")) {
         let t = super::graph::graph_text(scene, of)?;
-        return Expr::parse(&t).map_err(ToolError);
+        // a graph that uses variables is solved at the variables' starting values
+        let vals: Vec<(String, f64)> = scene.get("trackers").and_then(Value::as_object).map(|m| m.iter().filter_map(|(k, v)| v.as_f64().map(|x| (k.clone(), x))).collect()).unwrap_or_default();
+        let refs: Vec<(&str, f64)> = vals.iter().map(|(k, v)| (k.as_str(), *v)).collect();
+        return Ok(Expr::parse(&t).map_err(ToolError)?.subst(&refs));
     }
     let e = Expr::parse(of).map_err(|e| ToolError(format!("`{of}` is neither a graph id nor an expression in x: {e}")))?;
     let mut fv = vec![];

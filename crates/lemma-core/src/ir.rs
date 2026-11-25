@@ -56,8 +56,43 @@ pub struct Object {
     /// Scene-space transform applied after the axes mapping.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transform: Option<Transform>,
+    /// An intentional helper that is never shown itself (for example the source graph of a trace):
+    /// lint does not report it as never revealed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub helper: Option<bool>,
     #[serde(flatten)]
     pub kind: Kind,
+}
+
+/// A range end: a plain number, or an expression over trackers (re-evaluated every frame).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Bound {
+    Num(f64),
+    Expr(String),
+}
+
+impl Bound {
+    /// Source text, as the expression engine reads it.
+    pub fn src(&self) -> String {
+        match self {
+            Bound::Num(n) => format!("{n}"),
+            Bound::Expr(s) => s.clone(),
+        }
+    }
+    /// The number, when it is fixed (a number, or an expression with no variables).
+    pub fn constant(&self) -> Option<f64> {
+        match self {
+            Bound::Num(n) => Some(*n),
+            Bound::Expr(s) => Expr::parse(s).ok()?.eval(&[]).ok(),
+        }
+    }
+}
+
+impl From<f64> for Bound {
+    fn from(n: f64) -> Bound {
+        Bound::Num(n)
+    }
 }
 
 /// Similarity transform in scene px; every field is an expression over trackers.
@@ -99,13 +134,13 @@ pub enum Kind {
         on: String,
         expr: String,
         #[serde(default)]
-        x_range: Option<[f64; 2]>,
+        x_range: Option<[Bound; 2]>,
     },
     DerivativeGraph {
         on: String,
         of: String,
         #[serde(default)]
-        x_range: Option<[f64; 2]>,
+        x_range: Option<[Bound; 2]>,
     },
     Point {
         on: String,
@@ -177,7 +212,7 @@ pub enum Kind {
         on: String,
         x: String,
         y: String,
-        s_range: [f64; 2],
+        s_range: [Bound; 2],
         #[serde(default, skip_serializing_if = "Option::is_none")]
         arrow: Option<Arrow>,
     },
@@ -340,6 +375,21 @@ impl Scene {
             }
         };
         let tracker_expr = |what: &str, src: &str, errs: &mut Vec<String>| expr_with(what, src, "", errs);
+        // range ends: numbers or expressions over trackers; fixed ends must be ordered
+        let bound_pair = |what: &str, r: &[Bound; 2], name: &str, errs: &mut Vec<String>| {
+            for (i, b) in r.iter().enumerate() {
+                match b {
+                    Bound::Num(n) if !n.is_finite() => errs.push(format!("{what}: end {} is not a finite number", i + 1)),
+                    Bound::Num(_) => {}
+                    Bound::Expr(src) => tracker_expr(&format!("{what} end {}", i + 1), src, errs),
+                }
+            }
+            if let (Some(a), Some(b)) = (r[0].constant(), r[1].constant()) {
+                if !(a < b) {
+                    errs.push(format!("{what}: {name} must have min < max"));
+                }
+            }
+        };
         let pt_expr = |what: &str, p: &[String; 2], errs: &mut Vec<String>| {
             tracker_expr(&format!("{what} x"), &p[0], errs);
             tracker_expr(&format!("{what} y"), &p[1], errs);
@@ -391,22 +441,19 @@ impl Scene {
                         errs.push(format!("axes `{id}`: rect w and h must be > 0"));
                     }
                 }
-                Kind::Graph { on, expr, .. } => {
+                Kind::Graph { on, expr, x_range } => {
                     check_on(id, on, &mut errs);
-                    match Expr::parse(expr) {
-                        Err(e) => errs.push(format!("graph `{id}`: {e}")),
-                        Ok(ex) => {
-                            let mut vs = Vec::new();
-                            ex.free_vars(&mut vs);
-                            for v in vs.iter().filter(|v| *v != "x") {
-                                errs.push(format!("graph `{id}`: only `x` allowed, found `{v}`"));
-                            }
-                        }
+                    expr_with(&format!("graph `{id}`"), expr, "x", &mut errs);
+                    if let Some(r) = x_range {
+                        bound_pair(&format!("graph `{id}` x_range"), r, "x_range", &mut errs);
                     }
                 }
-                Kind::DerivativeGraph { on, of, .. } => {
+                Kind::DerivativeGraph { on, of, x_range } => {
                     check_on(id, on, &mut errs);
                     check_graph(id, of, &mut errs);
+                    if let Some(r) = x_range {
+                        bound_pair(&format!("derivative_graph `{id}` x_range"), r, "x_range", &mut errs);
+                    }
                 }
                 Kind::Point { on, graph, x, y, .. } => {
                     check_on(id, on, &mut errs);
@@ -477,9 +524,7 @@ impl Scene {
                     check_on(id, on, &mut errs);
                     expr_with(&format!("parametric `{id}` x"), x, "s", &mut errs);
                     expr_with(&format!("parametric `{id}` y"), y, "s", &mut errs);
-                    if !(s_range[0].is_finite() && s_range[1].is_finite() && s_range[0] < s_range[1]) {
-                        errs.push(format!("parametric `{id}`: s_range must have min < max"));
-                    }
+                    bound_pair(&format!("parametric `{id}` s_range"), s_range, "s_range", &mut errs);
                 }
                 Kind::Polyline { on, points, closed, arrow } => {
                     if let Some(on) = on {

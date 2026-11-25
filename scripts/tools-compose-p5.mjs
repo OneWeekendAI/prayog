@@ -54,7 +54,7 @@ const send = (m) => child.stdin.write(JSON.stringify(m) + "\n");
 const request = (method, params) =>
   new Promise((resolve, reject) => {
     const id = nextId++;
-    const timer = setTimeout(() => reject(new Error(`timeout waiting for ${method}`)), 30000);
+    const timer = setTimeout(() => reject(new Error(`timeout waiting for ${method}`)), 120000);
     pending.set(id, (m) => {
       clearTimeout(timer);
       m.error ? reject(new Error(`${method}: ${JSON.stringify(m.error)}`)) : resolve(m.result);

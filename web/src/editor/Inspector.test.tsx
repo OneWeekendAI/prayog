@@ -81,4 +81,42 @@ describe("Inspector generated from the real schema JSON", () => {
     store.select({ type: "object", id: "g" });
     expect(container.querySelector('[data-field="expr"] .ui-error')?.textContent).toBeTruthy();
   });
+
+  it("accepts the new functions and rejects wrong argument counts (the engine's parser decides)", () => {
+    for (const ok of ["min(a, 2)", "max(1, x)", "clamp(x, 0, 1)", "sign(x)*step(x - 1)", "floor(x) + mod(x, 2)", "sinc(x)", "ceil(x)"]) expect(validate_expr(ok), ok).toBe("");
+    for (const bad of ["min(1)", "clamp(1, 2)", "mod(1, 2, 3)", "sin(1, 2)", "min(1,)", "foo(1, 2)"]) expect(validate_expr(bad), bad).not.toBe("");
+    expect(validate_expr("min(1)")).toContain("takes 2 arguments");
+  });
+
+  it("shows range ends as expressions and writes plain numbers back as numbers", async () => {
+    const { store, container } = mount({
+      ...base,
+      trackers: { hi: 2 },
+      objects: [
+        { id: "a", type: "axes", x_range: [0, 10, 1], y_range: [-1, 1, 1], rect: [0, 0, 100, 100] },
+        { id: "g", type: "graph", on: "a", expr: "min(hi, 3)*x", x_range: [0, "hi"] },
+        { id: "p", type: "parametric", on: "a", x: "s", y: "s", s_range: [0, "hi + 1"] },
+      ],
+    });
+    store.select({ type: "object", id: "g" });
+    const field = container.querySelector('[data-field="x_range"]')!;
+    const inputs = [...field.querySelectorAll("input")] as HTMLInputElement[];
+    expect(inputs.map((i) => i.value)).toEqual(["0", "hi"]);
+    expect(field.querySelector(".ui-error")).toBeNull();
+    inputs[1].value = "min(hi, 4)";
+    inputs[1].dispatchEvent(new Event("input", { bubbles: true }));
+    expect((store.state.scene.objects.find((o) => o.id === "g") as SceneObj).x_range).toEqual([0, "min(hi, 4)"]);
+    inputs[1].value = "7";
+    inputs[1].dispatchEvent(new Event("input", { bubbles: true }));
+    expect((store.state.scene.objects.find((o) => o.id === "g") as SceneObj).x_range).toEqual([0, 7]);
+    store.select({ type: "object", id: "p" });
+    expect(([...container.querySelectorAll('[data-field="s_range"] input')] as HTMLInputElement[]).map((i) => i.value)).toEqual(["0", "hi + 1"]);
+  });
+
+  it("offers the helper flag in the Advanced view only", () => {
+    const obj = { id: "g", type: "graph", on: "a", expr: "x" };
+    const adv = mount({ ...base, objects: [{ id: "a", type: "axes", x_range: [0, 1, 1], y_range: [0, 1, 1], rect: [0, 0, 10, 10] }, obj] }, true);
+    adv.store.select({ type: "object", id: "g" });
+    expect(fieldKeys(adv.container).has("helper")).toBe(true);
+  });
 });
