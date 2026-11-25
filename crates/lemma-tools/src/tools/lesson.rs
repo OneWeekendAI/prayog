@@ -681,6 +681,7 @@ fn lesson_autofix(s: &mut Session, _: Empty) -> Result<Outcome> {
                     ("off_canvas", [id]) => fix_off_canvas(s, id),
                     ("tiny_text", [id]) => fix_tiny_text(s, id),
                     ("never_revealed", [id]) => fix_never_revealed(s, id),
+                    ("undefined_region", _) => Ok(Fix::Stuck("formula undefined in range; narrow x_range or change formula".into())),
                     _ => Ok(Fix::Stuck("lesson_autofix cannot fix this kind of issue; edit the scene by hand".into())),
                 };
                 match r? {

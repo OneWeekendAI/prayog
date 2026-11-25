@@ -29,18 +29,18 @@ pub fn defs() -> Vec<ToolDef> {
         "lint_scene",
         "core",
         0,
-        "Quality report on the session scene: off-canvas items, overlapping text, text under ~18 units, objects never revealed, references to missing ids, captions shown shorter than their reading time (~15 chars/s, min 1.5 s), near-empty frames (more than 1.5 s, after the first second, with only axes, ticks, captions or small titles visible; a large title card counts as content), text overlapping axis tick labels. Objects marked `helper: true`, and graphs that a trace, point, tangent or derivative uses, are not reported as never shown.",
+        "Quality report on the session scene: off-canvas items, overlapping text, text under ~18 units, objects never revealed, references to missing ids, captions shown shorter than their reading time (~15 chars/s, min 1.5 s), near-empty frames (more than 1.5 s, after the first second, with only axes, ticks, captions or small titles visible; a large title card counts as content), text overlapping axis tick labels, graphs and parametric curves whose formula is undefined (NaN, infinite or a pole) inside the drawn range (`undefined_region`, sampled densely at several scene times). Objects marked `helper: true`, and graphs that a trace, point, tangent or derivative uses, are not reported as never shown.",
         Empty,
         "{}",
         lint_scene
     )]
 }
 
-struct Issue {
-    severity: &'static str,
-    code: &'static str,
-    ids: Vec<String>,
-    message: String,
+pub struct Issue {
+    pub severity: &'static str,
+    pub code: &'static str,
+    pub ids: Vec<String>,
+    pub message: String,
 }
 
 fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
@@ -174,6 +174,7 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
     if let Some(t) = typed {
         let cp = Compiled::new(t);
         let times = sample_times(&cp.scene);
+        issues.extend(super::lint_undefined::undefined_regions(&cp.scene, scene, &times));
         let mut off: BTreeMap<String, (f64, f64, String)> = BTreeMap::new();
         let mut overlaps: BTreeMap<(String, String), f64> = BTreeMap::new();
         // (text id, axes id) -> first time a text overlaps that axes' tick labels

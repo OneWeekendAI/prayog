@@ -18,7 +18,7 @@ Status after the gap-fix pass (see `docs/12-tool-tracker.md`, "Gap-fix pass"). `
 
 8. **No piecewise or step functions.** **FIXED.** `sign`, `step`, `floor`, `ceil`, `mod`, `min`, `max`, `clamp`. The square wave is `sign(sin(x))`.
 
-9. **Removable singularities dodged by hand.** **FIXED for the formula** with `sinc(x)` (1 at 0, with CAS derivative); the winding formulas use it with an exact `4*pi`, so the `2.9999` shift is gone. **OPEN:** lint does not report NaN/undefined regions of a graph (deferred: needs a sampling pass over every expression).
+9. **Removable singularities dodged by hand.** **FIXED for the formula** with `sinc(x)` (1 at 0, with CAS derivative); the winding formulas use it with an exact `4*pi`, so the `2.9999` shift is gone. **FIXED (lint):** `lint_scene` warns `undefined_region` where a graph, derivative graph or parametric is NaN/infinite or has a pole inside its drawn range.
 
 10. **`scene_schema` out of date.** **FIXED.** Lists parametric, polyline, group, transform, opacity, dash, arrow, helper, max_width, role, recolor and the full function list.
 
