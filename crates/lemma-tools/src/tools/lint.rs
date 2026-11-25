@@ -15,13 +15,17 @@ pub const MIN_TEXT: f64 = 18.0;
 /// Reading speed for captions.
 pub const CHARS_PER_SEC: f64 = 15.0;
 pub const MIN_CAPTION_SECS: f64 = 1.5;
+/// Near-empty frame rule: sampled every `EMPTY_STEP` s from `EMPTY_FROM`; a run longer than `EMPTY_SPAN` is flagged.
+pub const EMPTY_STEP: f64 = 0.5;
+pub const EMPTY_FROM: f64 = 1.0;
+pub const EMPTY_SPAN: f64 = 1.5;
 
 pub fn defs() -> Vec<ToolDef> {
     vec![tool!(
         "lint_scene",
         "core",
         0,
-        "Quality report on the session scene: off-canvas items, overlapping text, text under ~18 units, objects never revealed, references to missing ids, captions shown shorter than their reading time (~15 chars/s, min 1.5 s).",
+        "Quality report on the session scene: off-canvas items, overlapping text, text under ~18 units, objects never revealed, references to missing ids, captions shown shorter than their reading time (~15 chars/s, min 1.5 s), near-empty frames (more than 1.5 s, after the first second, with only axes, ticks or titles visible).",
         Empty,
         "{}",
         lint_scene
@@ -184,6 +188,31 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
                     }
                 }
             }
+        }
+        // near-empty frames: sampled every 0.5 s from t = 1 s, only axes, ticks and titles visible (or nothing)
+        let chrome = |id: &str| {
+            crate::scene::find_object(scene, id).is_some_and(|o| kind_of(o) == "axes" || (kind_of(o) == "text" && o.get("role").and_then(Value::as_str) == Some("title")))
+        };
+        let mut run: Vec<f64> = vec![];
+        let mut spans: Vec<(f64, f64)> = vec![];
+        let mut tm = EMPTY_FROM;
+        while tm < duration - 1e-9 {
+            let content = placed_at(&cp, tm).iter().any(|p| p.opacity > 0.05 && !p.id.is_empty() && !chrome(&p.id));
+            if content {
+                if run.len() as f64 * EMPTY_STEP > EMPTY_SPAN {
+                    spans.push((run[0], run[run.len() - 1] + EMPTY_STEP));
+                }
+                run.clear();
+            } else {
+                run.push(tm);
+            }
+            tm += EMPTY_STEP;
+        }
+        if run.len() as f64 * EMPTY_STEP > EMPTY_SPAN {
+            spans.push((run[0], run[run.len() - 1] + EMPTY_STEP));
+        }
+        for (a, b) in spans {
+            issues.push(Issue { severity: "warning", code: "near_empty_frame", ids: vec![], message: format!("from {a:.1}s to {:.1}s only axes, ticks or titles (or nothing) are visible: add content, or overlap the previous and next beat", b.min(duration)) });
         }
         for (id, (by, tm, side)) in off {
             issues.push(Issue { severity: "warning", code: "off_canvas", ids: vec![id.clone()], message: format!("`{id}` extends {by:.0} units past the {side} edge at t={tm:.1}s") });

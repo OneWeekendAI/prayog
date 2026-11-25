@@ -44,6 +44,8 @@ shape_args!(
         align: Option<AlignArg>,
         /// Optional role; "caption" is exported as a WebVTT cue.
         role: Option<String>,
+        /// Wrap width in scene units: longer text breaks into lines (line height 1.25 x size, aligned per `align`). Omit for one line.
+        max_width: Option<f32>,
     }
 );
 shape_args!(
@@ -51,8 +53,10 @@ shape_args!(
         text: String,
         /// Font size (default 38).
         size: Option<f32>,
-        /// Position (default: top centre of the canvas).
+        /// Position of the first baseline (default: top centre of the canvas).
         at: Option<[f64; 2]>,
+        /// Wrap width (default: 90% of the canvas width, the safe area). Long titles continue on further lines.
+        max_width: Option<f32>,
     }
 );
 shape_args!(
@@ -60,8 +64,10 @@ shape_args!(
         text: String,
         /// Font size (default 26).
         size: Option<f32>,
-        /// Position (default: bottom centre of the canvas).
+        /// Position of the first baseline (default: placed so the LAST line sits at the bottom centre of the canvas).
         at: Option<[f64; 2]>,
+        /// Wrap width (default: 90% of the canvas width, the safe area).
+        max_width: Option<f32>,
     }
 );
 shape_args!(
@@ -72,6 +78,8 @@ shape_args!(
         space: Option<String>,
         size: Option<f32>,
         align: Option<AlignArg>,
+        /// Wrap width in scene units: longer text breaks into lines (line height 1.25 x size, aligned per `align`). Omit for one line.
+        max_width: Option<f32>,
     }
 );
 shape_args!(
@@ -86,6 +94,8 @@ shape_args!(
         /// Which point of the target: center (default) | top | bottom | left | right | start | end | mid | vertex:<i>.
         anchor: Option<AnchorArg>,
         size: Option<f32>,
+        /// Wrap width in scene units: longer text breaks into lines (line height 1.25 x size, aligned per `align`). Omit for one line.
+        max_width: Option<f32>,
     }
 );
 
@@ -110,7 +120,7 @@ fn check_size(size: f32) -> Result<f32> {
 }
 
 /// Fields of a text object at `at` in `space`.
-pub fn text_fields(d: &Doc, space: Option<&str>, at: &Point, text: &str, size: f32, align: &str, role: Option<&str>) -> Result<Value> {
+pub fn text_fields(d: &Doc, space: Option<&str>, at: &Point, text: &str, size: f32, align: &str, role: Option<&str>, max_width: Option<f32>) -> Result<Value> {
     let mut f = match resolve_space(&d.scene, space)? {
         Space::Canvas => {
             let get = |c: &crate::types::Coord| match c {
@@ -128,7 +138,23 @@ pub fn text_fields(d: &Doc, space: Option<&str>, at: &Point, text: &str, size: f
     if let Some(r) = role {
         f["role"] = json!(r);
     }
+    if let Some(w) = check_width(max_width)? {
+        f["max_width"] = json!(w);
+    }
     Ok(f)
+}
+
+fn check_width(w: Option<f32>) -> Result<Option<f32>> {
+    match w {
+        Some(w) if !(w.is_finite() && (40.0..=4000.0).contains(&w)) => Err(ToolError(format!("max_width {w} must be between 40 and 4000 scene units"))),
+        Some(w) => Ok(Some((w * 10.0).round() / 10.0)),
+        None => Ok(None),
+    }
+}
+
+/// The text safe area: 90% of the canvas width.
+pub fn safe_width(d: &Doc) -> f32 {
+    (canvas_size(d).0 * 0.9) as f32
 }
 
 fn create_text(s: &mut Session, c: Common, prefix: &str, f: impl FnOnce(&Doc) -> Result<Value>, what: &str) -> Result<Outcome> {
@@ -152,11 +178,11 @@ fn text_add(s: &mut Session, a: TextAddArgs) -> Result<Outcome> {
     let align = a.align.unwrap_or(AlignArg::Center).name();
     create_text(s, a.common(), "txt", |d| {
         check_template(d, &a.text)?;
-        text_fields(d, a.space.as_deref(), &a.at, &a.text, size, align, a.role.as_deref())
+        text_fields(d, a.space.as_deref(), &a.at, &a.text, size, align, a.role.as_deref(), a.max_width)
     }, "text")
 }
 
-fn canvas_size(d: &Doc) -> (f64, f64) {
+pub fn canvas_size(d: &Doc) -> (f64, f64) {
     (d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0), d.scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0))
 }
 
@@ -171,7 +197,7 @@ fn text_title(s: &mut Session, a: TextTitleArgs) -> Result<Outcome> {
         check_template(d, &a.text)?;
         let (w, _) = canvas_size(d);
         let at = a.at.unwrap_or([w / 2.0, size as f64 + 20.0]);
-        text_fields(d, None, &[Coord::Num(at[0]), Coord::Num(at[1])], &a.text, size, "center", Some("title"))
+        text_fields(d, None, &[Coord::Num(at[0]), Coord::Num(at[1])], &a.text, size, "center", Some("title"), Some(a.max_width.unwrap_or_else(|| safe_width(d))))
     }, "title")
 }
 
@@ -181,8 +207,11 @@ fn text_caption(s: &mut Session, a: TextCaptionArgs) -> Result<Outcome> {
     create_text(s, a.common(), "cap", |d| {
         check_template(d, &a.text)?;
         let (w, h) = canvas_size(d);
-        let at = a.at.unwrap_or([w / 2.0, h - 40.0]);
-        text_fields(d, None, &[Coord::Num(at[0]), Coord::Num(at[1])], &a.text, size, "center", Some("caption"))
+        let mw = a.max_width.unwrap_or_else(|| safe_width(d));
+        // the last line sits at the bottom margin: extra lines grow upwards
+        let extra = lemma_core::text::line_count(&a.text, size, Some(mw)).saturating_sub(1) as f64;
+        let at = a.at.unwrap_or([w / 2.0, h - 40.0 - extra * size as f64 * lemma_core::text::LINE_HEIGHT as f64]);
+        text_fields(d, None, &[Coord::Num(at[0]), Coord::Num(at[1])], &a.text, size, "center", Some("caption"), Some(mw))
     }, "caption")
 }
 
@@ -194,7 +223,7 @@ fn text_value(s: &mut Session, a: TextValueArgs) -> Result<Outcome> {
     let align = a.align.unwrap_or(AlignArg::Center).name();
     create_text(s, a.common(), "val", |d| {
         check_template(d, &a.template)?;
-        text_fields(d, a.space.as_deref(), &a.at, &a.template, size, align, None)
+        text_fields(d, a.space.as_deref(), &a.at, &a.template, size, align, None, a.max_width)
     }, "live text")
 }
 
@@ -264,7 +293,11 @@ fn text_label(s: &mut Session, a: TextLabelArgs) -> Result<Outcome> {
     }
     create_text(s, c, "lab", |d| {
         check_template(d, &a.text)?;
-        Ok(json!({"type": "text", "text": a.text, "pos": pos, "size": size, "align": align}))
+        let mut f = json!({"type": "text", "text": a.text, "pos": pos, "size": size, "align": align});
+        if let Some(w) = check_width(a.max_width)? {
+            f["max_width"] = json!(w);
+        }
+        Ok(f)
     }, &format!("label for `{}`", a.target)).map(|mut o| {
         o.summary = format!("{} at ({}, {})", o.summary, pos[0], pos[1]);
         o

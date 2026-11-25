@@ -418,7 +418,7 @@ fn bbox(items: &[Item]) -> Option<[f32; 4]> {
                 add(c[0] + r, c[1] + r);
             }
             Item::Text { pos, text, size, align, .. } => {
-                let w = text.chars().count() as f32 * size * 0.55;
+                let w = crate::text::text_width(text, *size);
                 let x0 = match align.as_str() {
                     "center" => pos[0] - w / 2.0,
                     "right" => pos[0] - w,
@@ -776,7 +776,7 @@ impl Cx<'_> {
                 ]];
                 push_paths(&mut out, reveal(line, rv), &col("#e8eaed"), wid(2.0), op);
             }
-            Kind::Text { text, pos, size, align, on, at, .. } => {
+            Kind::Text { text, pos, size, align, on, at, max_width, .. } => {
                 let p = match (on, at) {
                     (Some(on), Some(at)) => {
                         let Some(fr) = frame_of(scene, on) else { return out };
@@ -796,11 +796,34 @@ impl Cx<'_> {
                     }
                     Some(k)
                 };
-                out.push(Item::Text { id: String::new(),
-                    pos: p, text: shown_text, size: *size,
-                    color: col("#e8eaed"), align: align.clone().unwrap_or_else(|| "left".into()), opacity: op,
-                    rotate: 0.0, shown,
-                });
+                let align = align.clone().unwrap_or_else(|| "left".into());
+                let line = |text: String, y: f32, shown: Option<u32>| Item::Text {
+                    id: String::new(), pos: [p[0], y], text, size: *size, color: col("#e8eaed"), align: align.clone(), opacity: op, rotate: 0.0, shown,
+                };
+                match max_width.filter(|w| *w > 0.0) {
+                    None if !shown_text.contains('\n') => out.push(line(shown_text, p[1], shown)),
+                    mw => {
+                        // wrapped: one item per line; `shown` counts characters of the whole text
+                        let lh = *size * crate::text::LINE_HEIGHT;
+                        let lines = crate::text::wrap_offsets(&shown_text, *size, mw.unwrap_or(f32::MAX));
+                        for (i, (txt, off)) in lines.into_iter().enumerate() {
+                            let n = txt.chars().count();
+                            let sh = match shown {
+                                None => None,
+                                Some(k) => {
+                                    let k = k as usize;
+                                    if k <= off {
+                                        continue;
+                                    }
+                                    (k - off < n).then_some((k - off) as u32)
+                                }
+                            };
+                            if n > 0 {
+                                out.push(line(txt, p[1] + lh * i as f32, sh));
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -1176,5 +1199,37 @@ mod tests {
             *to = "red".into();
         }
         assert!(s.validate().iter().any(|e| e.contains("hex")));
+    }
+
+    /// The fixture shared with `web/src/wrap.test.ts` (same lines and baselines in the browser build).
+    pub const WRAP_FIXTURE: &str = r##"{"version":"0.1","duration":2,"viewport":{"w":720,"h":1280},"objects":[
+      {"id":"w","type":"text","text":"The slope of the tangent line changes as the point moves along the curve","pos":[360,100],"size":28,"align":"center","max_width":300}],
+      "timeline":[{"action":"fade_in","target":"w","start":0,"duration":0}]}"##;
+
+    #[test]
+    fn wrapped_text_is_one_item_per_line() {
+        let dl = frame(&scene(WRAP_FIXTURE), 1.0);
+        let lines: Vec<(String, f32, f32)> = dl.iter().filter_map(|i| match i { Item::Text { text, pos, .. } => Some((text.clone(), pos[0], pos[1])), _ => None }).collect();
+        assert_eq!(lines.len(), 4, "{lines:?}");
+        assert_eq!(lines[0].0, "The slope of the");
+        for (k, (t, x, y)) in lines.iter().enumerate() {
+            assert!(crate::text::text_width(t, 28.0) <= 300.0 + 0.01, "{t}");
+            assert_eq!(*x, 360.0);
+            assert!((y - (100.0 + 35.0 * k as f32)).abs() < 1e-3, "line {k} at {y}");
+        }
+        assert_eq!(lines.iter().map(|l| l.0.as_str()).collect::<Vec<_>>().join(" "), "The slope of the tangent line changes as the point moves along the curve");
+    }
+
+    #[test]
+    fn typewriter_counts_characters_across_lines() {
+        let mut v: serde_json::Value = serde_json::from_str(WRAP_FIXTURE).unwrap();
+        v["timeline"] = serde_json::json!([{"action":"create","target":"w","start":0,"duration":2,"ease":"linear"}]);
+        let s = scene(&v.to_string());
+        let shown = |t: f64| frame(&s, t).iter().filter_map(|i| match i { Item::Text { text, shown, .. } => Some((text.clone(), *shown)), _ => None }).collect::<Vec<_>>();
+        // 72 chars; at t=1 half are shown: the first lines complete, a later one partial, the rest absent
+        let v = shown(1.0);
+        assert!(v.len() >= 2 && v.len() < 4, "{v:?}");
+        assert_eq!(v[0].1, None);
+        assert!(v.last().unwrap().1.is_some());
     }
 }

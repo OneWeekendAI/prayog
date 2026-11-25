@@ -217,6 +217,25 @@ try {
   const frame = await call("export_png", { t: 12, width: 640, path: "exports/p6-frame.png" });
   pngBytes(image(frame));
 
+  // 5. the same lesson in 9:16 (captions, titles and recap wrap; the hand-placed steps axes get a portrait rectangle)
+  const vertical = {
+    ...LESSON,
+    aspect: "9:16",
+    beats: LESSON.beats.map((b) =>
+      b.steps ? { ...b, steps: b.steps.map((st) => (st.tool === "layout_axes" ? { ...st, args: { ...st.args, rect: [100, 420, 520, 420] } } : st)) } : b,
+    ),
+  };
+  const sbv = await must("lesson_storyboard", vertical);
+  assert.equal(sbv.data.beats.length, 4, "3 beats + recap (9:16)");
+  const fixv = await must("lesson_autofix", {});
+  console.log(`9:16 autofix: ${fixv.summary}${fixv.data.fixed.length ? "\n  " + fixv.data.fixed.map((f) => f.what).join("\n  ") : ""}`);
+  const lintv = await must("lint_scene", {});
+  assert.equal(lintv.data.clean, true, `9:16 lint must be clean: ${JSON.stringify(lintv.data.issues, null, 1)}`);
+  assert.ok(!lintv.data.issues.some((i) => i.code === "off_canvas" || i.code === "near_empty_frame"));
+  const sheetv = await call("export_contact_sheet", { frames: 12, width: 1800, path: "docs/img/tools-p6-lesson-vertical.png" });
+  assert.ok(!sheetv.isError, text(sheetv));
+  assert.ok(pngBytes(image(sheetv)).length > 40 * 1024, "vertical contact sheet size");
+
   console.log(`tools compose p6 ok: lesson ${sceneDuration}s, ${cueCount} cues, lint clean\n  ${timings.join("\n  ")}`);
 } catch (e) {
   console.error("tools compose p6 FAILED:", e.message);

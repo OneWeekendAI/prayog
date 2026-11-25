@@ -340,3 +340,201 @@ fn vtt_has_one_cue_per_caption() {
     assert!(v.starts_with("WEBVTT\n\n1\n00:00:"), "{}", &v[..40]);
     assert!(v.contains(" --> ") && v.contains("Recap: What is a derivative?"));
 }
+
+// ------------------------------------------------------------ wrapping, beat titles, transitions, recap
+
+use lemma_core::{frame_compiled, Compiled, Item};
+
+/// Ids of the objects that are only chrome: axes frames and titles.
+fn is_chrome(scene: &Value, id: &str) -> bool {
+    find_object(scene, id).is_some_and(|o| o["type"] == "axes" || o.get("role").and_then(Value::as_str) == Some("title"))
+}
+
+/// Longest run (seconds, 0.05 s steps from `from`) with axes visible and nothing but axes and titles.
+fn longest_bare_axes(s: &Session, from: f64, to: f64) -> f64 {
+    let cp = Compiled::new(s.typed().unwrap());
+    let (mut best, mut cur, mut t) = (0.0f64, 0.0f64, from);
+    while t < to {
+        let items = frame_compiled(&cp, t);
+        let vis: Vec<&str> = items
+            .iter()
+            .filter_map(|i| match i {
+                Item::Path { id, opacity, .. } | Item::Circle { id, opacity, .. } | Item::Text { id, opacity, .. } if *opacity > 0.05 && !id.is_empty() => Some(id.as_str()),
+                _ => None,
+            })
+            .collect();
+        let axes = vis.iter().any(|id| find_object(s.scene(), id).is_some_and(|o| o["type"] == "axes"));
+        let content = vis.iter().any(|id| !is_chrome(s.scene(), id) && find_object(s.scene(), id).is_some_and(|o| o.get("role").and_then(Value::as_str) != Some("caption")));
+        if axes && !content {
+            cur += 0.05;
+            best = best.max(cur);
+        } else {
+            cur = 0.0;
+        }
+        t += 0.05;
+    }
+    best
+}
+
+#[test]
+fn text_max_width_wraps_in_the_engine() {
+    let mut s = all_on();
+    run(&mut s, "scene_new", json!({"title": "Wrap"}));
+    let long = "The slope of the tangent line changes as the point moves along the curve";
+    run(&mut s, "text_add", json!({"text": long, "at": [360, 100], "size": 28, "max_width": 300, "id": "w"}));
+    run(&mut s, "anim_fade_in", json!({"target": "w", "start": 0, "duration": 0.1}));
+    assert!(fail(&mut s, "text_add", json!({"text": "x", "at": [1, 1], "max_width": 5})).contains("max_width"));
+    let cp = Compiled::new(s.typed().unwrap());
+    let lines: Vec<(String, f32)> = frame_compiled(&cp, 1.0).into_iter().filter_map(|i| if let Item::Text { text, pos, .. } = i { Some((text, pos[1])) } else { None }).collect();
+    assert_eq!(lines.len(), 4, "{lines:?}");
+    for (k, (t, y)) in lines.iter().enumerate() {
+        assert!(lemma_core::text::text_width(t, 28.0) <= 300.01);
+        assert!((y - (100.0 + 35.0 * k as f32)).abs() < 1e-3);
+    }
+    // the box lint and layout use covers every wrapped line
+    let b = lemma_tools::geometry::object_boxes(s.scene()).unwrap();
+    let r = b["w"];
+    assert!(r.y1 - r.y0 > 3.0 * 35.0, "box height {}", r.y1 - r.y0);
+    // captions wrap by default and the last line stays at the bottom margin
+    run(&mut s, "text_caption", json!({"text": long.repeat(2), "id": "cap2"}));
+    let c = lemma_tools::geometry::object_boxes(s.scene()).unwrap()["cap2"];
+    assert!(c.y1 <= 720.0 - 30.0 && c.y0 < 720.0 - 60.0, "{c:?}");
+}
+
+#[test]
+fn near_empty_frame_lint_fires_and_exempts_the_first_second() {
+    let mut s = all_on();
+    run(&mut s, "scene_new", json!({"title": "Empty"}));
+    run(&mut s, "text_title", json!({"text": "Just a title"}));
+    run(&mut s, "anim_fade_in", json!({"target": "title", "start": 0.0, "duration": 0.5}));
+    run(&mut s, "text_add", json!({"text": "finally content", "at": [640, 360], "id": "c"}));
+    run(&mut s, "anim_fade_in", json!({"target": "c", "start": 6.0, "duration": 0.5}));
+    let l = lint(&mut s);
+    let near: Vec<&Value> = l["issues"].as_array().unwrap().iter().filter(|i| i["code"] == "near_empty_frame").collect();
+    assert_eq!(near.len(), 1, "{l}");
+    assert!(near[0]["message"].as_str().unwrap().contains("from 1.0s to 6"), "{}", near[0]);
+    // 1.5 s of nothing right at the start is exempt; later content ends the span
+    run(&mut s, "scene_new", json!({"title": "Late"}));
+    run(&mut s, "text_add", json!({"text": "hello", "at": [640, 360], "id": "h"}));
+    run(&mut s, "anim_fade_in", json!({"target": "h", "start": 0.0, "duration": 0.3}));
+    run(&mut s, "text_add", json!({"text": "again", "at": [640, 200], "id": "g"}));
+    run(&mut s, "anim_fade_in", json!({"target": "g", "start": 1.0, "duration": 0.3}));
+    assert!(!lint(&mut s)["issues"].as_array().unwrap().iter().any(|i| i["code"] == "near_empty_frame"));
+}
+
+#[test]
+fn every_storyboard_beat_has_a_title_and_no_near_empty_spans() {
+    let mut s = all_on();
+    let o = run(&mut s, "lesson_storyboard", derivative_lesson());
+    let n = o.data["beats"].as_array().unwrap().len() - 1;
+    assert_eq!(n, 3);
+    for k in 1..=n {
+        let t = find_object(s.scene(), &format!("l{k}_title")).unwrap_or_else(|| panic!("beat {k} has no title"));
+        assert_eq!(t["role"], "title", "beat {k}");
+        let revealed = arr(s.scene(), "timeline").iter().any(|a| action_target(a) == Some(&format!("l{k}_title")) && is_reveal(a));
+        assert!(revealed, "beat {k}'s title is revealed");
+        let b = &o.data["beats"][k - 1];
+        assert!(!b["title"].as_str().unwrap().is_empty());
+    }
+    let l = lint(&mut s);
+    assert!(!l["issues"].as_array().unwrap().iter().any(|i| i["code"] == "near_empty_frame"), "{l}");
+    // finer than the lint: after the title card nothing is empty for even 0.7 s, and at every beat boundary old and new overlap
+    let cp = Compiled::new(s.typed().unwrap());
+    let dur = s.scene()["duration"].as_f64().unwrap();
+    let card_end = o.data["beats"][0]["start"].as_f64().unwrap();
+    let (mut empty, mut worst, mut t) = (0.0f64, 0.0f64, card_end + 0.3);
+    while t < dur - 0.6 {
+        let any = frame_compiled(&cp, t).iter().any(|i| matches!(i, Item::Path { opacity, .. } | Item::Circle { opacity, .. } | Item::Text { opacity, .. } if *opacity > 0.05));
+        if any { empty = 0.0 } else { empty += 0.05; worst = worst.max(empty) }
+        t += 0.05;
+    }
+    assert!(worst < 0.15, "a blank frame run of {worst:.2}s between beats");
+    let beats = o.data["beats"].as_array().unwrap();
+    for b in &beats[..n] {
+        // the content of a beat is still fading out when the next beat has begun
+        let end = b["end"].as_f64().unwrap();
+        let outs: Vec<f64> = arr(s.scene(), "timeline").iter().filter(|a| action_kind(a) == "fade_out" && (action_span(a).0 - end).abs() < 0.6).map(|a| action_span(a).1).collect();
+        assert!(outs.iter().any(|e| *e > end + 0.05), "beat ending at {end}: fade-outs end at {outs:?}");
+    }
+}
+
+#[test]
+fn recipes_do_not_show_bare_axes_for_long() {
+    for name in ["derivative_slope", "pythagoras", "unit_circle", "riemann_convergence", "function_transform", "vector_addition", "number_line_arithmetic", "fraction_compare", "linear_equation", "angle_sum_triangle", "limit_approach", "area_of_circle"] {
+        let mut s = all_on();
+        run(&mut s, "scene_new", json!({"title": name}));
+        run(&mut s, &format!("recipe_{name}"), json!({}));
+        let dur = s.scene()["duration"].as_f64().unwrap();
+        let bare = longest_bare_axes(&s, 0.0, dur);
+        assert!(bare <= 0.55, "{name}: axes stand bare for {bare:.2}s");
+    }
+}
+
+#[test]
+fn recap_lasts_reading_time_plus_a_short_tail_and_reveals_item_by_item() {
+    let mut s = all_on();
+    let o = run(&mut s, "lesson_storyboard", derivative_lesson());
+    let recap = o.data["beats"].as_array().unwrap().last().unwrap().clone();
+    assert_eq!(recap["kind"], "recap");
+    let reading: f64 = ["The slope of a curve", "The tangent slides along the curve, and its slope changes.", "Zooming in on a limit"].iter().map(|c| (c.chars().count() as f64 / 15.0).max(1.0)).sum();
+    assert!((recap["reading_time"].as_f64().unwrap() - reading).abs() < 0.01);
+    let d = recap["duration"].as_f64().unwrap();
+    assert!(d >= reading + 1.5 - 1e-6 && d <= reading + 1.5 + 0.15, "recap shows for {d:.2}s, reading time {reading:.2}s");
+    // items appear one after another, each at least its reading time apart; the last stays for its reading time
+    let st = recap["start"].as_f64().unwrap();
+    let tl = arr(s.scene(), "timeline");
+    let at: Vec<f64> = (0..3).map(|k| tl.iter().filter(|a| action_target(a) == Some(&format!("recap_list_i{k}")) && is_reveal(a)).map(|a| action_span(a).0).fold(f64::MAX, f64::min)).collect();
+    assert!(at[0] > st && at[1] > at[0] + 1.0 && at[2] > at[1] + 1.0, "{at:?}");
+    let fade = tl.iter().filter(|a| action_target(a) == Some("recap_head") || action_kind(a) == "fade_out").map(|a| action_span(a).0).filter(|t| *t > at[2]).fold(f64::MAX, f64::min);
+    assert!(fade - at[2] >= 21.0 / 15.0 - 1e-6, "last item readable for {:.2}s", fade - at[2]);
+    // the whole lesson ends right after the recap (caption fade 0.4 s + the scene's 1 s hold), no long empty tail
+    let dur = s.scene()["duration"].as_f64().unwrap();
+    assert!(dur - (st + d) < 1.6, "scene ends {:.2}s after the recap", dur - (st + d));
+}
+
+#[test]
+fn portrait_storyboard_with_long_text_has_no_overflow_after_autofix() {
+    let mut s = all_on();
+    let mut portrait_steps = tangent_steps();
+    portrait_steps[1]["args"]["rect"] = json!([100, 420, 520, 400]);
+    run(
+        &mut s,
+        "lesson_storyboard",
+        json!({"title": "A rather long lesson title about derivatives and tangents", "aspect": "9:16", "beats": [
+            {"caption": "The derivative of a function at a point is the slope of the tangent line to its graph there.", "recipe": {"name": "derivative_slope"}},
+            {"caption": "Watch the tangent slide along the parabola while its slope changes from negative to positive.", "steps": portrait_steps},
+            {"caption": "Zooming in on a limit shows the values approaching a single number from both sides.", "recipe": {"name": "limit_approach"}},
+            {"caption": "Only words here, but a lot of them, so that the caption has to wrap onto several lines."}
+        ]}),
+    );
+    let o = run(&mut s, "lesson_autofix", json!({}));
+    let l = lint(&mut s);
+    let overflow: Vec<&Value> = l["issues"].as_array().unwrap().iter().filter(|i| i["code"] == "off_canvas").collect();
+    assert!(overflow.is_empty(), "overflow left: {overflow:?}; fixed: {}", o.data["fixed"]);
+    assert_eq!(l["clean"], json!(true), "{}", l["issues"]);
+    // no text on the canvas is wider than the canvas
+    let b = lemma_tools::geometry::object_boxes(s.scene()).unwrap();
+    for (id, r) in b {
+        if find_object(s.scene(), &id).is_some_and(|o| o["type"] == "text") {
+            assert!(r.x0 >= -2.0 && r.x1 <= 722.0, "{id} spans {:.0}..{:.0}", r.x0, r.x1);
+        }
+    }
+}
+
+#[test]
+fn autofix_wraps_wide_text_before_moving_it() {
+    let mut s = all_on();
+    run(&mut s, "scene_new", json!({"title": "Wide"}));
+    run(&mut s, "text_add", json!({"text": "This sentence is much too wide to fit on one line of the canvas at this size, so it must wrap.", "at": [640, 300], "size": 40, "id": "wide"}));
+    run(&mut s, "anim_fade_in", json!({"target": "wide", "start": 0.0}));
+    let o = run(&mut s, "lesson_autofix", json!({}));
+    assert_eq!(o.data["clean"], json!(true), "{}", o.data);
+    let t = find_object(s.scene(), "wide").unwrap();
+    assert!(t["max_width"].as_f64().unwrap() <= 1268.0, "{t}");
+    assert!(t.get("transform").is_none(), "wrapped, not moved: {t}");
+    // wrapped text that is still too wide gets a smaller max_width
+    run(&mut s, "object_set", json!({"id": "wide", "fields": {"max_width": 1500, "pos": [100, 300], "align": "left"}}));
+    let o = run(&mut s, "lesson_autofix", json!({}));
+    assert_eq!(o.data["clean"], json!(true), "{}", o.data);
+    assert!(find_object(s.scene(), "wide").unwrap()["max_width"].as_f64().unwrap() < 1200.0);
+}

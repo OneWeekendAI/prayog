@@ -36,16 +36,21 @@ macro_rules! recipe_args {
             pub color: Option<String>,
             /// Second colour.
             pub accent: Option<String>,
+            /// Start time in seconds of the recipe's first beat (default: right after everything built so far). A storyboard uses it to overlap the next beat with the previous one's fade-out.
+            pub start: Option<f64>,
             $($body)*
         }
         impl $name {
             pub fn base(&self) -> $crate::tools::recipes::Base {
-                $crate::tools::recipes::Base { id: self.id.clone(), at: self.at, size: self.size, title: self.title.clone(), speed: self.speed, color: self.color.clone(), accent: self.accent.clone() }
+                $crate::tools::recipes::Base { id: self.id.clone(), at: self.at, size: self.size, title: self.title.clone(), speed: self.speed, color: self.color.clone(), accent: self.accent.clone(), start: self.start }
             }
         }
     };
 }
 pub(crate) use recipe_args;
+
+/// Longest time, in seconds, that axes may show before the main content starts drawing.
+pub const BARE_AXES: f64 = 0.4;
 
 #[derive(Debug, Clone, Default)]
 pub struct Base {
@@ -56,6 +61,7 @@ pub struct Base {
     pub speed: Option<f64>,
     pub color: Option<String>,
     pub accent: Option<String>,
+    pub start: Option<f64>,
 }
 
 /// The rectangle a recipe fills (canvas units).
@@ -93,6 +99,8 @@ pub struct Rb<'a> {
     objs: Vec<String>,
     beats: Vec<String>,
     title: Option<String>,
+    /// Start of the first beat, until it has been used.
+    first_start: Option<f64>,
     /// Start of the most recent beat, in seconds.
     pub t0: f64,
     /// End of the most recent beat's caption (seconds).
@@ -177,7 +185,7 @@ impl<'a> Rb<'a> {
         if reg.x < -1.0 || reg.y < -1.0 || reg.r() > vw + 1.0 || reg.b() > vh + 1.0 {
             return Err(ToolError(format!("the region (centre {c:?}, size {sz:?}) does not fit the {vw} x {vh} canvas")));
         }
-        Ok(Rb { s, caller, p, speed, reg, col: b.color.clone().unwrap_or_else(|| col.into()), acc: b.accent.clone().unwrap_or_else(|| acc.into()), objs: vec![], beats: vec![], title: None, t0: 0.0, t_end: 0.0 })
+        Ok(Rb { s, caller, p, speed, reg, col: b.color.clone().unwrap_or_else(|| col.into()), acc: b.accent.clone().unwrap_or_else(|| acc.into()), objs: vec![], beats: vec![], title: None, first_start: b.start.filter(|t| t.is_finite() && *t >= 0.0), t0: 0.0, t_end: 0.0 })
     }
 
     pub fn id(&self, name: &str) -> String {
@@ -209,7 +217,9 @@ impl<'a> Rb<'a> {
     }
 
     pub fn text(&mut self, name: &str, text: &str, at: [f64; 2], size: f64, color: &str, align: &str) -> Result<String> {
-        self.make("text_add", name, json!({"text": text, "at": [r3(at[0]), r3(at[1])], "size": size, "align": align, "style": {"color": color}}))
+        // labels wrap inside the canvas safe area (90% of the width) instead of running off the edge
+        let mw = super::text::safe_width(self.s.doc());
+        self.make("text_add", name, json!({"text": text, "at": [r3(at[0]), r3(at[1])], "size": size, "align": align, "max_width": mw, "style": {"color": color}}))
     }
 
     /// The scene title (hidden until `title_step`).
@@ -237,7 +247,11 @@ impl<'a> Rb<'a> {
 
     /// One beat: caption + steps. Returns its start time; `t0`/`t_end` are updated.
     pub fn beat(&mut self, caption: &str, steps: Vec<Value>, min_secs: f64) -> Result<f64> {
+        let steps = self.tighten_bare_axes(steps);
         let mut args = json!({"caption": caption, "steps": steps});
+        if let Some(t) = self.first_start.take() {
+            args["start"] = json!(r3(t));
+        }
         args["min_duration"] = json!(self.d(min_secs));
         let o = self.call("timeline_beat", args)?;
         self.t0 = o.data["start"].as_f64().unwrap_or(0.0);
@@ -246,6 +260,28 @@ impl<'a> Rb<'a> {
             self.beats.push(id.to_string());
         }
         Ok(self.t0)
+    }
+
+    /// A frame with axes but nothing drawn on them looks empty: pull the main content of a beat (the first step on
+    /// anything that is not an axes frame, the title or a caption) to at most `BARE_AXES` seconds after the first
+    /// axes step, moving every later step by the same amount.
+    fn tighten_bare_axes(&self, mut steps: Vec<Value>) -> Vec<Value> {
+        let scene = self.s.scene();
+        let at = |st: &Value| st["at"].as_f64().unwrap_or(0.0);
+        let target = |st: &Value| st["args"]["target"].as_str().map(String::from);
+        let is_axes = |id: &str| find_object(scene, id).is_some_and(|o| kind_of(o) == "axes");
+        let chrome = |id: &str| is_axes(id) || Some(id) == self.title.as_deref() || find_object(scene, id).is_some_and(|o| o.get("role").and_then(Value::as_str) == Some("caption"));
+        let axes_first = steps.iter().filter(|st| target(st).is_some_and(|t| is_axes(&t))).map(at).reduce(f64::min);
+        let main_first = steps.iter().filter(|st| st["tool"].as_str().is_some_and(|t| t.starts_with("anim_")) && target(st).is_some_and(|t| !chrome(&t))).map(at).reduce(f64::min);
+        if let (Some(a), Some(m)) = (axes_first, main_first) {
+            let delta = m - a - BARE_AXES;
+            if delta > 1e-9 {
+                for st in steps.iter_mut().filter(|st| at(st) >= m - 1e-9) {
+                    st["at"] = json!(r3(at(st) - delta));
+                }
+            }
+        }
+        steps
     }
 
     /// Absolute time `off` seconds (unscaled) into the current beat.

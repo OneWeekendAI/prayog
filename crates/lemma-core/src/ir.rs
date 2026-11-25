@@ -146,6 +146,9 @@ pub enum Kind {
         /// Optional semantic role; `"caption"` text is exported as WebVTT cues.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         role: Option<String>,
+        /// Optional wrap width in scene units: longer text breaks into lines (line height 1.25 x size).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        max_width: Option<f32>,
     },
     /// Polygon (or open polyline) through points whose coordinates are expressions over trackers.
     Polygon {

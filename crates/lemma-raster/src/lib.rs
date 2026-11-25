@@ -209,6 +209,37 @@ mod tests {
     }
 
     #[test]
+    fn core_width_table_matches_the_bundled_font() {
+        // wrapping uses lemma_core::text; drawing uses fontdue: they must measure the same
+        for &(cp, _) in lemma_core::text::ADVANCES {
+            let c = char::from_u32(cp).unwrap();
+            let (a, b) = (lemma_core::text::char_width(c, 100.0), font().metrics(c, 100.0).advance_width);
+            assert!((a - b).abs() < 0.06, "U+{cp:04X}: table {a} vs font {b}");
+        }
+        let t = "Slope of the tangent: f'(x) = cos(x)";
+        assert!((lemma_core::text::text_width(t, 30.0) - text_width(t, 30.0)).abs() < 0.5);
+    }
+
+    #[test]
+    fn wrapped_lines_land_on_the_engine_baselines() {
+        // the rasteriser draws what the engine emits: every line's ink sits in its own band, none wider than max_width
+        let s = lemma_core::Scene::from_json(r##"{"version":"0.1","duration":1,"viewport":{"w":400,"h":300},"background":"#000000","objects":[
+          {"id":"w","type":"text","text":"the quick brown fox jumps over the lazy dog","pos":[200,60],"size":24,"align":"center","max_width":260}],
+          "timeline":[{"action":"fade_in","target":"w","start":0,"duration":0}]}"##).unwrap();
+        let dl = lemma_core::frame(&s, 0.5);
+        let ys: Vec<f32> = dl.iter().filter_map(|i| if let Item::Text { pos, .. } = i { Some(pos[1]) } else { None }).collect();
+        assert!(ys.len() >= 2);
+        assert!(ys.windows(2).all(|w| (w[1] - w[0] - 30.0).abs() < 1e-3));
+        let pm = render(&dl, 400.0, 300.0, "#000", 400).unwrap();
+        for x in [0u32, 399] {
+            // nothing drawn at the outer edges: lines stay inside max_width
+            assert!((0..300).all(|y| pm.pixel(x, y).unwrap().red() < 30 && pm.pixel(x, y).unwrap().green() < 30), "ink at x={x}");
+        }
+        let band = |k: usize| (0..400u32).any(|x| (((ys[k] - 20.0) as u32)..(ys[k] as u32)).any(|y| pm.pixel(x, y).unwrap().green() > 100));
+        assert!((0..ys.len()).all(band));
+    }
+
+    #[test]
     fn colors() {
         assert_eq!(parse_color("#f80"), [255, 136, 0, 255]);
         assert_eq!(parse_color("#0f1117"), [15, 17, 23, 255]);

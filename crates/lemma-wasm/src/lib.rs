@@ -69,3 +69,10 @@ pub fn object_names_json(json: &str) -> String {
         Err(_) => "{}".into(),
     }
 }
+
+/// JSON array of the lines `text` wraps into at `max_width` scene units (the same function the engine and the
+/// native rasteriser use, so the browser never decides where a line breaks).
+#[wasm_bindgen]
+pub fn wrap_lines_json(text: &str, size: f32, max_width: f32) -> String {
+    serde_json::to_string(&lemma_core::text::wrap(text, size, max_width)).unwrap_or_else(|_| "[]".into())
+}

@@ -163,6 +163,7 @@ fn object_fields_base(kind: &str) -> Option<Vec<Field>> {
             f("pos", "Position", "point2").def(json!([640, 360])),
             f("size", "Font size", "number").def(json!(28)).lim(8.0, 120.0, 1.0).scales(),
             f("align", "Alignment", "enum").def(json!("center")).opt().options(&[("left", "Left"), ("center", "Centre"), ("right", "Right")]),
+            f("max_width", "Wrap width", "number").lim(40.0, 4000.0, 10.0).opt().hint("Optional: words wrap onto new lines so no line is wider than this (scene units)"),
             f("on", "Place on axes", "object_ref").refs(&["axes"]).opt().hint("Optional: position the text in the maths coordinates of these axes instead of by pixels"),
             f("at", "At (x, y)", "expr2").def(json!(["0", "0"])).opt().hint("Used with axes above: numbers or tracker names"),
             f("role", "Role", "enum").def(json!("caption")).opt().options(&[("caption", "Caption")]).hint("Caption text becomes subtitle cues (.vtt) when you export"),

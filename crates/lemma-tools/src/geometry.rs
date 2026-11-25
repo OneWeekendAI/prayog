@@ -37,7 +37,7 @@ pub struct Placed {
 
 /// Estimated box of a text item (the display list gives the baseline position and font size only).
 pub fn text_rect(pos: [f32; 2], text: &str, size: f32, align: &str) -> Rect {
-    let w = text.chars().count() as f64 * size as f64 * 0.55;
+    let w = lemma_core::text::text_width(text, size) as f64;
     let (x, y, s) = (pos[0] as f64, pos[1] as f64, size as f64);
     let (x0, x1) = match align {
         "center" => (x - w / 2.0, x + w / 2.0),

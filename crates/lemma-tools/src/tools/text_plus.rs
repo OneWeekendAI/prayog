@@ -49,8 +49,10 @@ shape_args!(
         /// Bullet text (default "•").
         bullet: Option<String>,
         size: Option<f32>,
-        /// Distance between lines (default 1.6 x size).
+        /// Distance between items (default 1.6 x size); an item that wraps onto more lines pushes the next one down by the extra lines.
         spacing: Option<f64>,
+        /// Wrap width of each item in scene units (default on the canvas: from `at` to 95% of the canvas width).
+        max_width: Option<f32>,
         space: Option<String>,
     }
 );
@@ -241,11 +243,21 @@ fn text_list(s: &mut Session, a: ListArgs) -> Result<Outcome> {
     let lay = Layout::new(s, &a.space, &a.at)?;
     let c = a.common();
     let gid = pick_id(s, &c, "list")?;
+    let max_width = a.max_width.or_else(|| {
+        let (vw, _) = super::text::canvas_size(s.doc());
+        lay.canvas.then(|| (vw * 0.95 - lay.at[0]).max(120.0) as f32)
+    });
+    let lh = size as f64 * lemma_core::text::LINE_HEIGHT as f64;
     s.batch("text_list", |s| {
         let mut kids = vec![];
+        let mut dy = 0.0;
         for (i, it) in a.items.iter().enumerate() {
             let text = if bullet.is_empty() { it.clone() } else { format!("{bullet} {it}") };
-            let mut args = json!({"text": text, "at": lay.at(0.0, spacing * i as f64), "size": size, "align": "left", "space": a.space, "id": format!("{gid}_i{i}"), "label": format!("Item {it}")});
+            let mut args = json!({"text": text, "at": lay.at(0.0, dy), "size": size, "align": "left", "space": a.space, "id": format!("{gid}_i{i}"), "label": format!("Item {it}")});
+            if let Some(w) = max_width {
+                args["max_width"] = json!(w);
+            }
+            dy += spacing + lemma_core::text::line_count(&text, size, max_width).saturating_sub(1) as f64 * lh;
             if let Some(st) = &c.style {
                 if st.color.is_some() {
                     args["style"] = json!({"color": st.color});
