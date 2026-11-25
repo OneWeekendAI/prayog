@@ -2,11 +2,10 @@ import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js";
 import { Badge, IconButton } from "../ui";
 import { draw, type Item, type Meta } from "../render";
 import { Engine, validate_json } from "../wasm";
-import { clampTime, startLive, type LiveState } from "./live";
+import { badgeLabel, clampTime, createPulse, startLive, type LiveState } from "./live";
 import "./live.css";
 
 const fmt = (s: number) => `${s.toFixed(2)}s`;
-const LABEL: Record<LiveState, string> = { connecting: "Connecting", connected: "Live", reconnecting: "Reconnecting" };
 const TONE = { connecting: "warning", connected: "success", reconnecting: "warning" } as const;
 
 /** Read-only player for ?live=1: shows the scene the MCP server holds and follows every edit.
@@ -27,6 +26,9 @@ export default function LivePlayer() {
   const [rev, setRev] = createSignal(0);
   const [playing, setPlaying] = createSignal(true);
   const [loaded, setLoaded] = createSignal(false);
+  const [revision, setRevision] = createSignal<number | undefined>(undefined);
+  const [pulsing, setPulsing] = createSignal(false);
+  const pulse = createPulse(setPulsing);
 
   const paint = () => {
     rev();
@@ -75,13 +77,22 @@ export default function LivePlayer() {
   };
 
   onMount(() => {
-    const stop = startLive({ onScene, onState: setState, onError: setError });
+    const stop = startLive({
+      onScene,
+      onState: setState,
+      onError: setError,
+      onEvent: (r) => {
+        setRevision(r);
+        pulse.fire();
+      },
+    });
     last = performance.now();
     raf = requestAnimationFrame(tick);
     const ro = new ResizeObserver(paint);
     ro.observe(stage);
     onCleanup(() => {
       stop();
+      pulse.dispose();
       cancelAnimationFrame(raf);
       ro.disconnect();
       engine?.free();
@@ -94,7 +105,7 @@ export default function LivePlayer() {
         <strong class="brand">Lemma</strong>
         <span class="scene-title">{title() || "Waiting for a scene"}</span>
         <span class="spacer" />
-        <Badge tone={TONE[state()]} label={LABEL[state()]} />
+        <Badge tone={TONE[state()]} label={badgeLabel(state(), revision())} pulse={pulsing()} />
       </header>
       <div class="live-stage" ref={stage}>
         <canvas ref={canvas} data-testid="canvas" aria-label="Live scene preview" />

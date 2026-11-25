@@ -141,9 +141,9 @@ try {
   await call("layout_axes", { id: "fax", x_range: [0, 5, 1], y_range: [-1.5, 3.5, 1], rect: [60, 110, 560, 380] });
   await call("graph_function", { id: "f", on: "fax", expr: f_EXPR, x_range: [0, 5], style: { color: COL.f, width: 4 } });
   // signed area: three pieces with clamped bounds so each keeps its sign colour
-  await call("graph_area", { id: "ar1", graph: "f", from: 0, to: `min(X, ${R1.toFixed(5)})`, style: { fill: COL.pos, fill_opacity: 0.45, color: COL.pos, width: 1 } });
-  await call("graph_area", { id: "ar2", graph: "f", from: R1.toFixed(5), to: `clamp(X, ${R1.toFixed(5)}, ${R2.toFixed(5)})`, style: { fill: COL.neg, fill_opacity: 0.45, color: COL.neg, width: 1 } });
-  await call("graph_area", { id: "ar3", graph: "f", from: R2.toFixed(5), to: `max(X, ${R2.toFixed(5)})`, style: { fill: COL.pos, fill_opacity: 0.45, color: COL.pos, width: 1 } });
+  await call("graph_area", { id: "ar1", graph: "f", from: 0, to: `min(X, ${R1.toFixed(5)})`, style: { fill: COL.pos, fill_opacity: 0.45, color: COL.pos, width: 0 } });
+  await call("graph_area", { id: "ar2", graph: "f", from: R1.toFixed(5), to: `clamp(X, ${R1.toFixed(5)}, ${R2.toFixed(5)})`, style: { fill: COL.neg, fill_opacity: 0.45, color: COL.neg, width: 0 } });
+  await call("graph_area", { id: "ar3", graph: "f", from: R2.toFixed(5), to: `max(X, ${R2.toFixed(5)})`, style: { fill: COL.pos, fill_opacity: 0.45, color: COL.pos, width: 0 } });
   await call("graph_vline", { id: "xline", on: "fax", x: "X", style: { color: COL.muted, width: 2 } });
   await call("graph_point_on", { id: "fdot", graph: "f", x: "X", style: { color: COL.f } });
   await call("text_add", { id: "f_lbl", text: "f(t) = ½t² − 2t + 1", at: [340, 92], size: 28, style: { color: COL.f } });
@@ -157,9 +157,9 @@ try {
   await call("graph_point_on", { id: "Adot", graph: "Ag", x: "X", style: { color: COL.A } });
   await call("text_add", { id: "A_lbl", text: "A(x) = ∫₀ˣ f(t) dt", at: [960, 92], size: 28, style: { color: COL.A } });
 
-  // tangent + exact slope triangle on A at X (run 0.6, rise 0.6·f(X)), and live slope vs f readout
+  // tangent + slope triangle along it on A at X (run 0.4, rise 0.4·f(X)), and live slope vs f readout
   await call("graph_tangent", { id: "Atan", graph: "Ag", x: "X", length: 220, style: { color: COL.tan, width: 3 } });
-  await call("shape_polygon", { id: "Atri", points: [["X", AX], ["X + 0.4", AX], ["X + 0.4", `${AX} + 0.4*${fX}`]], space: "aax", style: { color: COL.tan, width: 2, fill: COL.tan, fill_opacity: 0.2 } });
+  await call("graph_tangent_triangle", { id: "Atri", graph: "Ag", x: "X", run: 0.4, style: { color: COL.tan, width: 2, fill: COL.tan, fill_opacity: 0.2 } });
   await call("text_value", { id: "rd_slope", template: `slope of A = {${slopeA}:.2f}    f(x) = {${fX}:.2f}`, at: [960, 545], size: 28, style: { color: COL.tan } });
   await shot("3-both-panels", 3);
 

@@ -1,4 +1,6 @@
 // Canvas2D renderer for the engine's display list.
+import { SCENE_FONT_STACK } from "./font";
+
 export type Item =
   | { type: "path"; id?: string; points: [number, number][]; stroke: string; width: number; opacity: number; closed: boolean; fill?: string; fill_opacity?: number; dash?: [number, number] }
   | { type: "circle"; id?: string; c: [number, number]; r: number; fill: string; opacity: number }
@@ -60,7 +62,7 @@ export function drawScene(ctx: Ctx2D, items: Item[], meta: Meta, w: number, h: n
       ctx.fillStyle = it.fill;
       ctx.fill();
     } else {
-      ctx.font = `${it.size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+      ctx.font = `${it.size}px ${SCENE_FONT_STACK}`;
       ctx.fillStyle = it.color;
       const w = ctx.measureText(it.text).width;
       const x0 = it.align === "center" ? -w / 2 : it.align === "right" ? -w : 0;
@@ -149,6 +151,6 @@ let measureCtx: CanvasRenderingContext2D | null = null;
 export function measureText(text: string, size: number): number {
   measureCtx ??= document.createElement("canvas").getContext("2d");
   if (!measureCtx) return text.length * size * 0.55;
-  measureCtx.font = `${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  measureCtx.font = `${size}px ${SCENE_FONT_STACK}`;
   return measureCtx.measureText(text).width;
 }

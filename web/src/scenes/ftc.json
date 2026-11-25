@@ -1580,7 +1580,7 @@
     {
       "id": "l1_nval",
       "type": "text",
-      "text": "n = {l1_n:.0f} rectangles",
+      "text": "n = {4+4*min(1,ceil(max(0,(l1_n-4)/4)))+8*min(1,ceil(max(0,(l1_n-8)/8)))+16*min(1,ceil(max(0,(l1_n-16)/16))):.0f} rectangles",
       "pos": [
         877.5120000000001,
         165.99999999999997
@@ -2335,7 +2335,7 @@
       ],
       "closed": true,
       "color": "#81c784",
-      "width": 1.0,
+      "width": 0.0,
       "fill": "#81c784",
       "fill_opacity": 0.44999998807907104
     },
@@ -2835,7 +2835,7 @@
       ],
       "closed": true,
       "color": "#ef5350",
-      "width": 1.0,
+      "width": 0.0,
       "fill": "#ef5350",
       "fill_opacity": 0.44999998807907104
     },
@@ -3335,7 +3335,7 @@
       ],
       "closed": true,
       "color": "#81c784",
-      "width": 1.0,
+      "width": 0.0,
       "fill": "#81c784",
       "fill_opacity": 0.44999998807907104
     },
@@ -3468,15 +3468,15 @@
       "points": [
         [
           "X",
-          "(X^3/6 - X^2 + X)"
+          "(X)^3/6 - (X)^2 + (X)"
         ],
         [
-          "X + 0.4",
-          "(X^3/6 - X^2 + X)"
+          "(X)+(0.4)",
+          "(X)^3/6 - (X)^2 + (X)"
         ],
         [
-          "X + 0.4",
-          "(X^3/6 - X^2 + X) + 0.4*(0.5*X^2 - 2*X + 1)"
+          "(X)+(0.4)",
+          "((X)^3/6 - (X)^2 + (X))+((3*(X)^2*6/36 - 2*(X) + 1)*(0.4))"
         ]
       ],
       "closed": true,
@@ -4006,7 +4006,7 @@
       "id": "fadein_l1_row1",
       "action": "fade_in",
       "target": "l1_row1",
-      "start": 13.110579,
+      "start": 12.294892,
       "duration": 0.305882,
       "ease": "smooth",
       "tags": [
@@ -4030,7 +4030,7 @@
       "id": "fadein_l1_row2",
       "action": "fade_in",
       "target": "l1_row2",
-      "start": 14.334108,
+      "start": 13.518422,
       "duration": 0.305882,
       "ease": "smooth",
       "tags": [
@@ -4054,7 +4054,7 @@
       "id": "fadein_l1_row3",
       "action": "fade_in",
       "target": "l1_row3",
-      "start": 15.557637,
+      "start": 14.741951,
       "duration": 0.305882,
       "ease": "smooth",
       "tags": [

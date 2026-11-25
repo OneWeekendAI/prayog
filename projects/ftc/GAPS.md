@@ -33,11 +33,13 @@ Totals: 0 blocker, 4 major, 10 minor.
 
 ## Minor
 
-5. **`graph_area` cannot draw a fill without an outline.** `style.width: 0` is rejected with `shape_polygon: width 0 must be > 0`. Workaround: `width: 1` in the fill colour.
+5. **`graph_area` cannot draw a fill without an outline.**
+   FIXED: `style.width: 0` is accepted (no outline, fill only) in every style; the FTC lesson uses it. `style.width: 0` is rejected with `shape_polygon: width 0 must be > 0`. Workaround: `width: 1` in the fill colour.
 6. **Equations made with `text_equation` cannot be typed with `anim_write`.** The error is clear ("use anim_draw"). But `anim_draw` reveals every part at once, so the frame halfway through reads `A(x  ∫₀ˣ f(t) d` (contact sheet t=60.4 s). Neither the prompt nor the catalog mentions this.
    FIXED: `anim_draw` on a text group (text_equation, text_list) types the parts one after another, left to right, so mid-frames show a clean prefix.
 7. **`text_equation` spacing is uneven, and two equations cannot be aligned on `=`.** `A(x)  = ∫₀ˣ f(t) dt` and `A′(x)    = f(x)` stack with the `=` signs misaligned. There is no `align_on` option and lint is silent. Workaround: none (cosmetic).
-8. **The Riemann recipe's live counter disagrees with its side list mid-step.** At t=14.2 s the big label reads "n = 15 rectangles" while the list has only reached n = 8, because the tweened n is shown with no rounding to the target steps.
+8. **The Riemann recipe's live counter disagrees with its side list mid-step.**
+   FIXED: the counter shows the step the tween is heading to (held), and each row appears as the counter changes. At t=14.2 s the big label reads "n = 15 rectangles" while the list has only reached n = 8, because the tweened n is shown with no rounding to the target steps.
 9. **The `make_lesson` prompt steers toward an all-storyboard build and leaves out key facts:**
    FIXED: prompt now covers storyboard limits and args, `after:` offsets, `export_vtt`, lint after retime, open_preview first and expression templates.
    - it never says `lesson_storyboard` replaces the scene, caps at 12 beats and always adds a recap (gap 1);
@@ -46,9 +48,12 @@ Totals: 0 blocker, 4 major, 10 minor.
    - the "about 12 beats" target clashes with the storyboard's default pace: 2 storyboard beats alone took 44 s of a 75 s budget, and the prompt never mentions `pace`.
 10. **The schema resource undersells text templates.** It documents `{tracker:.2f}`, but templates accept full expressions (`{X^3/6 - X^2 + X:.2f}`, a numeric derivative quotient). That feature is what made the live A(x), slope and f(x) readouts possible without derived variables. Only `template.rs` tests reveal it.
    FIXED: schema text documents full-expression templates.
-11. **No tool for a tangent slope triangle.** `graph_slope_triangle` is described as rise over run on the graph between x and x+dx, which is a secant. To show "the slope of A matches f" you need a hand-built `shape_polygon` along the tangent. (Judged from the tool description; not exercised.)
-12. **The live preview draws text with the browser's font, not the export font.** In `live-4-beats-built.png`, `f(tᵢ)` has a real subscript in a system sans. The native PNG and MP4 use another face and other metrics, so the preview is not WYSIWYG for text widths, and lint measures the native metrics.
-13. **The live preview gives no signal of a no-op edit.** While I built the panels (`live-2`, `live-3`), the canvas at t=3 stays the same, because nothing is revealed until a beat runs. That is correct, but the page has no revision counter or "updated" flash, so a user cannot tell that the edit arrived. `preview_status` does expose `revision`.
+11. **No tool for a tangent slope triangle.**
+   FIXED: new `graph_tangent_triangle` (graph, x, run, labels); attached to x; used in `build.mjs`. `graph_slope_triangle` is described as rise over run on the graph between x and x+dx, which is a secant. To show "the slope of A matches f" you need a hand-built `shape_polygon` along the tangent. (Judged from the tool description; not exercised.)
+12. **The live preview draws text with the browser's font, not the export font.**
+   FIXED: the web renderer loads the same DejaVu Sans file (FontFace) before the first draw; caption width preview 937 px vs native about 925 px (1.3%). In `live-4-beats-built.png`, `f(tᵢ)` has a real subscript in a system sans. The native PNG and MP4 use another face and other metrics, so the preview is not WYSIWYG for text widths, and lint measures the native metrics.
+13. **The live preview gives no signal of a no-op edit.**
+   FIXED: the Live badge shows `Live · rev N` and pulses on every event. While I built the panels (`live-2`, `live-3`), the canvas at t=3 stays the same, because nothing is revealed until a beat runs. That is correct, but the page has no revision counter or "updated" flash, so a user cannot tell that the edit arrived. `preview_status` does expose `revision`.
 14. **No integration in the CAS.** This was known. The antiderivative was verified by differentiating (`math_check_steps "d/dx (x^3/6 - x^2 + x) = 0.5*x^2 - 2*x + 1"`), the value F(4)−F(1) = −1.5 by `cas evaluate`, and the integral cross-checked in JS with the midpoint rule.
 
 ## Worked as intended (for the record)

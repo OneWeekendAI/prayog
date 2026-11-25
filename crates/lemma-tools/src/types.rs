@@ -342,7 +342,7 @@ impl Dash {
 #[serde(deny_unknown_fields)]
 pub struct StyleArgs {
     pub color: Option<Color>,
-    /// Stroke width in scene units (> 0).
+    /// Stroke width in scene units (>= 0). 0 draws no outline, so a filled shape is fill only.
     pub width: Option<f32>,
     /// 0..1
     pub opacity: Option<f32>,
@@ -362,8 +362,8 @@ impl StyleArgs {
             out.push(("color", Value::from(c.resolve(pal)?)));
         }
         if let Some(w) = self.width {
-            if !(w > 0.0 && w.is_finite()) {
-                return Err(ToolError(format!("width {w} must be > 0")));
+            if !(w >= 0.0 && w.is_finite()) {
+                return Err(ToolError(format!("width {w} must be >= 0 (0 = no outline)")));
             }
             out.push(("width", Value::from(w as f64)));
         }

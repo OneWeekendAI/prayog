@@ -396,6 +396,15 @@ fn riemann_sum(f: &str, a: f64, b: f64, n: u32, mode: &str) -> Option<f64> {
     Some(sum)
 }
 
+/// The counter expression: the step the tweened `var` is heading to (held, never an in-between count).
+fn counter_expr(var: &str, steps: &[u32]) -> String {
+    let mut e = format!("{}", steps[0]);
+    for w in steps.windows(2) {
+        e += &format!("+{}*min(1,ceil(max(0,({var}-{})/{})))", w[1] - w[0], w[0], w[1] - w[0]);
+    }
+    e
+}
+
 fn riemann_convergence(s: &mut Session, a: RiemannConvergenceArgs) -> Result<Outcome> {
     s.batch("recipe_riemann_convergence", |s| riemann_convergence_in(s, a))
 }
@@ -430,7 +439,7 @@ fn riemann_convergence_in(s: &mut Session, a: RiemannConvergenceArgs) -> Result<
     let area = b.make("graph_area", "area", json!({"graph": gf, "from": iv[0], "to": iv[1], "style": {"color": "muted", "fill": "muted", "fill_opacity": 0.12, "width": 1}}))?;
     let rects = b.make("graph_riemann", "rects", json!({"graph": gf, "from": iv[0], "to": iv[1], "n": n, "max_n": max_n, "mode": mode, "style": {"color": acc}}))?;
     let panel_x = rect[0] + rect[2] + 50.0;
-    let nval = b.make("text_value", "nval", json!({"template": format!("n = {{{n}:.0f}} rectangles"), "at": [panel_x, rect[1] + 34.0], "size": 30, "align": "left", "style": {"color": acc}}))?;
+    let nval = b.make("text_value", "nval", json!({"template": format!("n = {{{}:.0f}} rectangles", counter_expr(&n, &steps_n)), "at": [panel_x, rect[1] + 34.0], "size": 30, "align": "left", "style": {"color": acc}}))?;
     let mut rows = vec![];
     for (i, (nn, sm)) in steps_n.iter().zip(&sums).enumerate() {
         let id = b.text(&format!("row{i}"), &format!("n = {nn:<3} sum ≈ {:.3}", sm), [panel_x, rect[1] + 100.0 + 44.0 * i as f64], 24.0, &acc, "left")?;
@@ -458,7 +467,8 @@ fn riemann_convergence_in(s: &mut Session, a: RiemannConvergenceArgs) -> Result<
     let mut t = 0.3;
     for k in 1..steps_n.len() {
         steps.push(b.st("anim_tween_var", json!({"var": n, "from": steps_n[k - 1] as f64, "to": steps_n[k] as f64, "duration": 1.6, "ease": "linear"}), t));
-        steps.push(b.st("anim_fade_in", json!({"target": rows[k], "duration": 0.6}), t + 1.6));
+        // the counter jumps to the step's target as the tween starts, so its row appears with it
+        steps.push(b.st("anim_fade_in", json!({"target": rows[k], "duration": 0.6}), t));
         t += 2.4;
     }
     b.beat("Use more, thinner rectangles: the sum creeps closer to the true area.", steps, 3.0 + 2.4 * (steps_n.len() as f64 - 1.0))?;

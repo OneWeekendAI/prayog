@@ -184,11 +184,11 @@ export function Menu(props: { label: string; icon?: IconName; items: MenuItem[];
 
 /* ---------- Badge (small status pill) ---------- */
 
-export function Badge(props: { label: string; tone?: "neutral" | "success" | "warning" | "danger" }) {
+export function Badge(props: { label: string; tone?: "neutral" | "success" | "warning" | "danger"; pulse?: boolean }) {
 
   return (
 
-    <span class={`ui-badge ${props.tone ?? "neutral"}`} role="status">
+    <span class={`ui-badge ${props.tone ?? "neutral"}${props.pulse ? " pulse" : ""}`} role="status" data-pulse={props.pulse ? "on" : "off"}>
 
       <span class="ui-badge-dot" aria-hidden="true" />
 

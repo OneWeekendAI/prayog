@@ -16,6 +16,8 @@ export interface LiveOptions {
   fetch?: (url: string) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
   eventSource?: (url: string) => LiveSource;
   onScene: (json: string, revision: number | undefined) => void;
+  /** Called for EVERY change notification (also edits that leave the picture unchanged), with the server revision. */
+  onEvent?: (revision: number) => void;
   onState: (s: LiveState) => void;
   onError?: (message: string) => void;
 }
@@ -49,11 +51,37 @@ export function startLive(o: LiveOptions): () => void {
   src.addEventListener("scene", (e) => {
     let rev: number | undefined;
     try { rev = JSON.parse(e.data ?? "{}").revision; } catch { /* the payload is only a hint */ }
+    if (rev !== undefined) o.onEvent?.(rev);
     void load(rev);
   });
   return () => {
     stopped = true;
     src.close();
+  };
+}
+
+const STATE_LABEL: Record<LiveState, string> = { connecting: "Connecting", connected: "Live", reconnecting: "Reconnecting" };
+
+/** Text of the status badge: the connection state plus the server revision once one has arrived. */
+export const badgeLabel = (state: LiveState, revision: number | undefined) =>
+  revision === undefined ? STATE_LABEL[state] : `${STATE_LABEL[state]} · rev ${revision}`;
+
+/** A short "updated" flash: `set(true)` on every fire, `set(false)` after `ms` of quiet. */
+export function createPulse(set: (on: boolean) => void, ms = 900) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return {
+    fire() {
+      if (timer !== undefined) clearTimeout(timer);
+      set(true);
+      timer = setTimeout(() => {
+        timer = undefined;
+        set(false);
+      }, ms);
+    },
+    dispose() {
+      if (timer !== undefined) clearTimeout(timer);
+      timer = undefined;
+    },
   };
 }
 

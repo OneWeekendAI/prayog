@@ -100,6 +100,17 @@ shape_args!(
     }
 );
 shape_args!(
+    GraphTangentTriangleArgs {
+        graph: String,
+        /// Where the tangent touches the graph (number or variable expression; the triangle follows when it moves).
+        x: Coord,
+        /// Horizontal leg along the tangent (default 1; number or variable expression).
+        run: Option<Coord>,
+        /// true: add live "run = ..." and "rise = ..." labels (ids `<id>_run`, `<id>_rise`).
+        labels: Option<bool>,
+    }
+);
+shape_args!(
     GraphIntersectionsArgs {
         /// Two graphs (or derivative graphs) on the same axes.
         a: String,
@@ -120,6 +131,7 @@ pub fn defs() -> Vec<ToolDef> {
         tool!("graph_area", "graph", 2, "A filled area under a curve, or between two curves, from a to b (bounds may be variables).", GraphAreaArgs, r#"{"graph":"f","from":0,"to":"b"}"#, graph_area),
         tool!("graph_riemann", "graph", 2, "Riemann rectangles under a graph: n fixed, or a variable n that can be tweened (left, right or mid sums).", GraphRiemannArgs, r#"{"graph":"f","from":0,"to":3,"n":8,"mode":"mid"}"#, graph_riemann),
         tool!("graph_slope_triangle", "graph", 2, "The rise-over-run triangle on a graph starting at x with width dx.", GraphSlopeTriangleArgs, r#"{"graph":"sin","x":"t","dx":0.5}"#, graph_slope_triangle),
+        tool!("graph_tangent_triangle", "graph", 2, "Slope triangle along the TANGENT of a graph at x (run dx, rise = f'(x)*dx), attached: it follows when x is a variable. labels:true adds live run/rise readouts.", GraphTangentTriangleArgs, r#"{"graph":"f","x":"X","run":0.5,"labels":true}"#, graph_tangent_triangle),
         tool!("graph_intersections", "graph", 2, "Find where two graphs cross (numeric) and mark the points. Returns the coordinates.", GraphIntersectionsArgs, r#"{"a":"f","b":"g"}"#, graph_intersections),
         tool!("graph_asymptote", "graph", 2, "A dashed asymptote: vertical at x or horizontal at y.", GraphAsymptoteArgs, r#"{"on":"ax1","x":0}"#, graph_asymptote),
     ]
@@ -376,6 +388,58 @@ fn graph_slope_triangle(s: &mut Session, a: GraphSlopeTriangleArgs) -> Result<Ou
     pass(&c, &mut args);
     let o = call_nested(s, "graph_slope_triangle", "shape_polygon", args)?;
     Ok(wrap("graph_slope_triangle", format!("slope triangle on `{}` at x = {x0}", a.graph), o))
+}
+
+fn graph_tangent_triangle(s: &mut Session, a: GraphTangentTriangleArgs) -> Result<Outcome> {
+    let text = graph_text(s.scene(), &a.graph)?;
+    let on = on_of(s.scene(), &a.graph)?;
+    let vs = crate::scene::var_names(s.scene());
+    let x0 = a.x.to_expr(&vs)?;
+    let run = match &a.run {
+        Some(d) => d.to_expr(&vs)?,
+        None => "1".into(),
+    };
+    let dtext = Expr::parse(&text).map_err(ToolError)?.derivative("x").simplify().to_string();
+    let x1 = match (as_num(&x0), as_num(&run)) {
+        (Some(p), Some(q)) => n(p + q),
+        _ => format!("({x0})+({run})"),
+    };
+    let y0 = fval(&text, &x0)?;
+    let slope = fval(&dtext, &x0)?;
+    let rise = match (as_num(&slope), as_num(&run)) {
+        (Some(p), Some(q)) => n(p * q),
+        _ => format!("({slope})*({run})"),
+    };
+    let y1 = match as_num(&y0).zip(as_num(&rise)) {
+        Some((p, q)) => n(p + q),
+        None => format!("({y0})+({rise})"),
+    };
+    let mut st = style_json(&a.style);
+    st.entry("color").or_insert(json!("warn"));
+    st.entry("fill").or_insert(json!("warn"));
+    st.entry("fill_opacity").or_insert(json!(0.25));
+    let c = a.common();
+    let base = c.id.clone().unwrap_or_else(|| crate::scene::fresh_id(s.scene(), "tantri"));
+    let mut args = json!({"points": [[cj(&x0), cj(&y0)], [cj(&x1), cj(&y0)], [cj(&x1), cj(&y1)]], "space": on, "style": st});
+    pass(&c, &mut args);
+    args["id"] = json!(base);
+    let mut o = call_nested(s, "graph_tangent_triangle", "shape_polygon", args)?;
+    if a.labels == Some(true) {
+        let xr = axes_range(s.scene(), &on, "x_range")?;
+        let yr = axes_range(s.scene(), &on, "y_range")?;
+        let (dxu, dyu) = ((xr[1] - xr[0]) * 0.02, (yr[1] - yr[0]) * 0.06);
+        let col = st.get("color").cloned().unwrap_or(json!("warn"));
+        let mid = format!("(({x0})+({x1}))/2");
+        let specs = [
+            ("run", format!("run = {{{run}:.2f}}"), [mid, format!("({y0})-{}", n(dyu))], "center"),
+            ("rise", format!("rise = {{{rise}:.2f}}"), [format!("({x1})+{}", n(dxu)), format!("({y0})+({rise})/2")], "left"),
+        ];
+        for (k, template, at, align) in specs {
+            let lo = call_nested(s, "graph_tangent_triangle", "text_value", json!({"id": format!("{base}_{k}"), "template": template, "at": at, "space": on, "size": 22, "align": align, "style": {"color": col}, "reveal": c.reveal}))?;
+            o = Outcome::new(o.summary.clone()).created([o.created, lo.created].concat()).changed(o.changed).warnings(o.warnings).data(o.data);
+        }
+    }
+    Ok(wrap("graph_tangent_triangle", format!("tangent slope triangle on `{}` at x = {x0}", a.graph), o))
 }
 
 fn graph_intersections(s: &mut Session, a: GraphIntersectionsArgs) -> Result<Outcome> {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clampTime, isLive, startLive, type LiveSource, type LiveState } from "./live";
+import { badgeLabel, clampTime, createPulse, isLive, startLive, type LiveSource, type LiveState } from "./live";
 
 class FakeSource implements LiveSource {
   onopen: ((e: unknown) => void) | null = null;
@@ -117,5 +117,48 @@ describe("live client", () => {
     expect(clampTime(9, 4)).toBe(4);
     expect(clampTime(-1, 4)).toBe(0);
     expect(clampTime(2, 4)).toBe(2);
+  });
+
+  it("reports every event, even when the scene did not change", async () => {
+    const events: number[] = [];
+    const src = new FakeSource();
+    const stop = startLive({
+      fetch: async () => ({ ok: true, status: 200, text: async () => '{"same":1}' }),
+      eventSource: () => src,
+      onScene: () => {},
+      onState: () => {},
+      onEvent: (r) => events.push(r),
+    });
+    await flush();
+    src.emit(3);
+    src.emit(4); // the scene JSON is identical: still an event
+    await flush();
+    stop();
+    expect(events).toEqual([3, 4]);
+  });
+
+  it("badge shows the connection state and the revision", () => {
+    expect(badgeLabel("connected", undefined)).toBe("Live");
+    expect(badgeLabel("connected", 12)).toBe("Live · rev 12");
+    expect(badgeLabel("reconnecting", 12)).toBe("Reconnecting · rev 12");
+    expect(badgeLabel("connecting", undefined)).toBe("Connecting");
+  });
+
+  it("pulse turns on at each event and off after its time, restarting when events overlap", () => {
+    vi.useFakeTimers();
+    const seen: boolean[] = [];
+    const p = createPulse((on) => seen.push(on), 500);
+    p.fire();
+    vi.advanceTimersByTime(300);
+    p.fire(); // restarts the timer
+    vi.advanceTimersByTime(300);
+    expect(seen).toEqual([true, true]); // still on: 300 ms since the second event
+    vi.advanceTimersByTime(300);
+    expect(seen).toEqual([true, true, false]);
+    p.fire();
+    p.dispose();
+    vi.advanceTimersByTime(1000);
+    expect(seen[seen.length - 1]).toBe(true); // disposed: no timer fires afterwards
+    vi.useRealTimers();
   });
 });
