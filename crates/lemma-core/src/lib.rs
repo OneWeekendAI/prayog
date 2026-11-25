@@ -6,4 +6,4 @@ pub mod motion;
 
 pub use display::{DisplayList, Item};
 pub use ir::Scene;
-pub use motion::frame;
+pub use motion::{frame, frame_compiled, Compiled};

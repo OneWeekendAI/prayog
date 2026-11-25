@@ -2,6 +2,7 @@
 use crate::display::{DisplayList, Item};
 use crate::expr::Expr;
 use crate::ir::{ActionKind, Kind, Object, Scene};
+use std::collections::HashMap;
 
 const SAMPLES: usize = 200;
 
@@ -175,12 +176,70 @@ fn ticks(r: [f64; 3]) -> Vec<f64> {
     (k0..=k1).map(|k| k as f64 * r[2]).collect()
 }
 
+/// A scene with every expression parsed (and derivatives built) once, at load.
+/// Use this for repeated `frame_compiled` calls; `frame` compiles on each call.
+#[derive(Debug, Clone)]
+pub struct Compiled {
+    pub scene: Scene,
+    graphs: HashMap<String, Expr>,
+    derivs: HashMap<String, Expr>,
+    exprs: HashMap<String, Expr>,
+}
+
+impl Compiled {
+    /// Lenient: expressions that fail to parse are skipped (their objects don't draw).
+    /// Run `scene.validate()` first to report errors.
+    pub fn new(scene: Scene) -> Compiled {
+        let mut graphs = HashMap::new();
+        let mut derivs = HashMap::new();
+        let mut exprs = HashMap::new();
+        let add = |s: &str, exprs: &mut HashMap<String, Expr>| {
+            if let Ok(e) = Expr::parse(s) {
+                exprs.insert(s.to_string(), e);
+            }
+        };
+        for o in &scene.objects {
+            match &o.kind {
+                Kind::Graph { .. } | Kind::DerivativeGraph { .. } => {
+                    if let Ok(e) = scene.graph_expr(&o.id) {
+                        derivs.insert(o.id.clone(), e.derivative("x"));
+                        graphs.insert(o.id.clone(), e);
+                    }
+                }
+                Kind::Point { x, y, .. } => {
+                    add(x, &mut exprs);
+                    if let Some(y) = y {
+                        add(y, &mut exprs);
+                    }
+                }
+                Kind::Tangent { x, .. } => add(x, &mut exprs),
+                Kind::Trace { x_from, x_to, .. } => {
+                    add(x_from, &mut exprs);
+                    add(x_to, &mut exprs);
+                }
+                _ => {}
+            }
+        }
+        Compiled { scene, graphs, derivs, exprs }
+    }
+
+    pub fn graph(&self, id: &str) -> Option<&Expr> {
+        self.graphs.get(id)
+    }
+}
+
 /// The display list for time `t`. Pure: no state, deterministic.
+/// Compiles the scene each call; prefer `Compiled` + `frame_compiled` in loops.
 pub fn frame(scene: &Scene, t: f64) -> DisplayList {
+    frame_compiled(&Compiled::new(scene.clone()), t)
+}
+
+pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
+    let scene = &cp.scene;
     let tv = tracker_values(scene, t);
     let vars: Vec<(&str, f64)> = tv.iter().map(|(k, v)| (k.as_str(), *v)).collect();
     let mut out: DisplayList = Vec::new();
-    let ev = |s: &str| Expr::parse(s).ok().and_then(|e| e.eval(&vars).ok()).filter(|v| v.is_finite());
+    let ev = |s: &str| cp.exprs.get(s).and_then(|e| e.eval(&vars).ok()).filter(|v| v.is_finite());
 
     for obj in &scene.objects {
         let Some((op, rv)) = visibility(scene, obj, t) else { continue };
@@ -226,16 +285,16 @@ pub fn frame(scene: &Scene, t: f64) -> DisplayList {
                 }
             }
             Kind::Graph { on, x_range, .. } | Kind::DerivativeGraph { on, x_range, .. } => {
-                let (Some(fr), Ok(e)) = (frame_of(scene, on), scene.graph_expr(&obj.id)) else { continue };
+                let (Some(fr), Some(e)) = (frame_of(scene, on), cp.graph(&obj.id)) else { continue };
                 let (a, b) = x_range.map(|r| (r[0], r[1])).unwrap_or((fr.xr[0], fr.xr[1]));
                 let d = if matches!(obj.kind, Kind::Graph { .. }) { "#58c4dd" } else { "#ff8a65" };
-                push_paths(&mut out, reveal(sample(&e, a, b, SAMPLES, &fr), rv), &col(d), wid(3.0), op);
+                push_paths(&mut out, reveal(sample(e, a, b, SAMPLES, &fr), rv), &col(d), wid(3.0), op);
             }
             Kind::Point { on, graph, x, y, radius } => {
                 let Some(fr) = frame_of(scene, on) else { continue };
                 let Some(px) = ev(x) else { continue };
                 let py = match (graph, y) {
-                    (Some(g), _) => scene.graph_expr(g).ok().and_then(|e| e.eval(&[("x", px)]).ok()),
+                    (Some(g), _) => cp.graph(g).and_then(|e| e.eval(&[("x", px)]).ok()),
                     (None, Some(y)) => ev(y),
                     _ => None,
                 };
@@ -244,8 +303,8 @@ pub fn frame(scene: &Scene, t: f64) -> DisplayList {
             }
             Kind::Tangent { on, graph, x, length } => {
                 let Some(fr) = frame_of(scene, on) else { continue };
-                let (Some(x0), Ok(g)) = (ev(x), scene.graph_expr(graph)) else { continue };
-                let (Ok(y0), Ok(m)) = (g.eval(&[("x", x0)]), g.derivative("x").eval(&[("x", x0)])) else { continue };
+                let (Some(x0), Some(g), Some(dg)) = (ev(x), cp.graph(graph), cp.derivs.get(graph)) else { continue };
+                let (Ok(y0), Ok(m)) = (g.eval(&[("x", x0)]), dg.eval(&[("x", x0)])) else { continue };
                 if !y0.is_finite() || !m.is_finite() {
                     continue;
                 }
@@ -259,14 +318,14 @@ pub fn frame(scene: &Scene, t: f64) -> DisplayList {
                 push_paths(&mut out, reveal(line, rv), &col("#ffd166"), wid(2.5), op);
             }
             Kind::Trace { on, graph, x_from, x_to } => {
-                let (Some(fr), Ok(g)) = (frame_of(scene, on), scene.graph_expr(graph)) else { continue };
+                let (Some(fr), Some(g)) = (frame_of(scene, on), cp.graph(graph)) else { continue };
                 let (Some(a), Some(b)) = (ev(x_from), ev(x_to)) else { continue };
                 let (a, b) = (a.max(fr.xr[0]), b.min(fr.xr[1]));
                 if b <= a {
                     continue;
                 }
                 let n = ((SAMPLES as f64 * (b - a) / (fr.xr[1] - fr.xr[0])).ceil() as usize).max(2);
-                push_paths(&mut out, reveal(sample(&g, a, b, n, &fr), rv), &col("#ff8a65"), wid(3.0), op);
+                push_paths(&mut out, reveal(sample(g, a, b, n, &fr), rv), &col("#ff8a65"), wid(3.0), op);
             }
             Kind::Text { text, pos, size, align } => {
                 out.push(Item::Text {

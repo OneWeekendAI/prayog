@@ -1,6 +1,12 @@
 import { createSignal, onCleanup, onMount, Show } from "solid-js";
 import init, { Engine, validate_json } from "./wasm/lemma_wasm";
 import demo from "./scenes/derivative-of-sin.json?raw";
+
+// Every web/src/scenes/*.json, including ones saved by the MCP server.
+const sceneFiles = import.meta.glob("./scenes/*.json", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const scenes = Object.entries(sceneFiles)
+  .map(([p, src]) => ({ name: p.replace(/^.*\//, "").replace(/\.json$/, ""), src }))
+  .sort((a, b) => a.name.localeCompare(b.name));
 import { draw, type Item, type Meta } from "./render";
 
 const SPEEDS = [0.5, 1, 2];
@@ -20,6 +26,7 @@ export default function App() {
   const [speed, setSpeed] = createSignal(1);
   const [panel, setPanel] = createSignal(true);
   const [source, setSource] = createSignal(demo);
+  const [sceneName, setSceneName] = createSignal("derivative-of-sin");
   const [errors, setErrors] = createSignal<string[]>([]);
 
   const paint = () => {
@@ -32,6 +39,15 @@ export default function App() {
   const seek = (t: number) => {
     setTime(Math.max(0, Math.min(duration(), t)));
     paint();
+  };
+
+  const pick = (name: string) => {
+    const sc = scenes.find((x) => x.name === name);
+    if (!sc) return;
+    setSceneName(name);
+    setSource(sc.src);
+    setTime(0);
+    apply();
   };
 
   const apply = () => {
@@ -112,6 +128,11 @@ export default function App() {
           <span class="time">
             {fmt(time())} / {fmt(duration())}
           </span>
+          <select value={sceneName()} onChange={(e) => pick(e.currentTarget.value)} title="Scene">
+            {scenes.map((sc) => (
+              <option value={sc.name}>{sc.name}</option>
+            ))}
+          </select>
           <select value={speed()} onChange={(e) => setSpeed(parseFloat(e.currentTarget.value))}>
             {SPEEDS.map((s) => (
               <option value={s}>{s}x</option>

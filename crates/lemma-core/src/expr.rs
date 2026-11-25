@@ -164,6 +164,20 @@ impl Expr {
         }
     }
 
+    /// Rebuild bottom-up through the folding constructors (constants, 0/1 identities).
+    pub fn simplify(&self) -> Expr {
+        match self {
+            Num(_) | Var(_) => self.clone(),
+            Neg(a) => neg(a.simplify()),
+            Add(a, c) => add(a.simplify(), c.simplify()),
+            Sub(a, c) => sub(a.simplify(), c.simplify()),
+            Mul(a, c) => mul(a.simplify(), c.simplify()),
+            Div(a, c) => div(a.simplify(), c.simplify()),
+            Pow(a, c) => pow(a.simplify(), c.simplify()),
+            Call(f, a) => Call(*f, b(a.simplify())),
+        }
+    }
+
     fn has_var(&self, v: &str) -> bool {
         let mut o = Vec::new();
         self.free_vars(&mut o);

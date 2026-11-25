@@ -1,10 +1,10 @@
 //! wasm-bindgen wrapper over lemma-core. Display lists cross the boundary as JSON (v0).
-use lemma_core::Scene;
+use lemma_core::{Compiled, Scene};
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
 pub struct Engine {
-    scene: Scene,
+    scene: Compiled,
 }
 
 #[wasm_bindgen]
@@ -16,26 +16,26 @@ impl Engine {
         if !errs.is_empty() {
             return Err(JsError::new(&errs.join("\n")));
         }
-        Ok(Engine { scene })
+        Ok(Engine { scene: Compiled::new(scene) })
     }
 
     pub fn duration(&self) -> f64 {
-        self.scene.duration
+        self.scene.scene.duration
     }
 
     /// {title, duration, background, viewport:{w,h}}
     pub fn meta_json(&self) -> String {
         serde_json::json!({
-            "title": self.scene.title,
-            "duration": self.scene.duration,
-            "background": self.scene.background,
-            "viewport": { "w": self.scene.viewport.w, "h": self.scene.viewport.h },
+            "title": self.scene.scene.title,
+            "duration": self.scene.scene.duration,
+            "background": self.scene.scene.background,
+            "viewport": { "w": self.scene.scene.viewport.w, "h": self.scene.scene.viewport.h },
         })
         .to_string()
     }
 
     pub fn frame_json(&self, t: f64) -> String {
-        serde_json::to_string(&lemma_core::frame(&self.scene, t)).unwrap_or_else(|_| "[]".into())
+        serde_json::to_string(&lemma_core::frame_compiled(&self.scene, t)).unwrap_or_else(|_| "[]".into())
     }
 }
 
