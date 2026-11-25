@@ -1,0 +1,1592 @@
+{
+ "checks": [
+  {
+   "e": "cos(x)^2 + sin(x)^2",
+   "o": "1",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 1.1e-16)"
+  },
+  {
+   "e": "sin(x + 2*pi)",
+   "o": "sin(x)",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 4.5e-16)"
+  },
+  {
+   "e": "cos(x + 2*pi)",
+   "o": "cos(x)",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 4.6e-16)"
+  },
+  {
+   "e": "cos(x)",
+   "o": "sin(x + pi/2)",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 6.8e-17)"
+  },
+  {
+   "e": "sin(-x)",
+   "o": "-sin(x)",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "expr": "sin(0)",
+   "v": 0,
+   "y": 0
+  },
+  {
+   "expr": "sin(pi/2)",
+   "v": 1,
+   "y": 1
+  },
+  {
+   "expr": "sin(pi)",
+   "v": 1.2246467991473532e-16,
+   "y": 0
+  },
+  {
+   "expr": "sin(3*pi/2)",
+   "v": -1,
+   "y": -1
+  },
+  {
+   "expr": "sin(2*pi)",
+   "v": -2.4492935982947064e-16,
+   "y": 0
+  },
+  {
+   "expr": "cos(0)",
+   "v": 1,
+   "y": 1
+  },
+  {
+   "expr": "cos(pi/2)",
+   "v": 6.123233995736766e-17,
+   "y": 0
+  },
+  {
+   "expr": "cos(pi)",
+   "v": -1,
+   "y": -1
+  },
+  {
+   "expr": "cos(3*pi/2)",
+   "v": -1.8369701987210297e-16,
+   "y": 0
+  },
+  {
+   "expr": "cos(2*pi)",
+   "v": 1,
+   "y": 1
+  },
+  {
+   "expr": "pi/2",
+   "v": 1.5707963267948966,
+   "y": 1.5707963267948966
+  },
+  {
+   "expr": "2*pi",
+   "v": 6.283185307179586,
+   "y": 6.283185307179586
+  },
+  {
+   "e": "cos(x)",
+   "o": "cos(x)",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  }
+ ],
+ "runLog": [
+  "prompt ok 1",
+  "resource lemma://catalog 15714",
+  "resource lemma://style-guide 1848",
+  {
+   "name": "help",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), object (6), style (3), number (3), shape (21), text (9), layout (9), group (5), anim (16), timeline (8), graph (16), math (4), geometry (14), recipes (12), lesson (3), output (6). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (9)\",\"group (5)\",\"anim (16)\",\"timeline (8)\",\"graph (16)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"output (6)\"]}}"
+  },
+  {
+   "name": "toolsets_list",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, core, geometry, graph, group, layout, lesson, math, number, object, output, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"style_set\",\"style_copy\",\"palette_set\"]},{\"name\":\"number\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"var_add\",\"var_set\",\"var_list\"]},{\"name\":\"shape\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"shape_point\",\"shape_segment\",\"shape_line\",\"shape_ray\",\"shape_polyline\",\"shape_polygon\",\"shape_rect\",\"shape_square\",\"shape_regular_polygon\",\"shape_circle\",\"shape_ellipse\",\"shape_arc\",\"shape_sector\",\"shape_arrow\",\"shape_vector\",\"shape_right_angle\",\"shape_angl"
+  },
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "cos(x)^2 + sin(x)^2",
+    "other": "1"
+   },
+   "r": "equivalent at 20 random points (max relative error 1.1e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "sin(x + 2*pi)",
+    "other": "sin(x)"
+   },
+   "r": "equivalent at 20 random points (max relative error 4.5e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "cos(x + 2*pi)",
+    "other": "cos(x)"
+   },
+   "r": "equivalent at 20 random points (max relative error 4.6e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "cos(x)",
+    "other": "sin(x + pi/2)"
+   },
+   "r": "equivalent at 20 random points (max relative error 6.8e-17)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "sin(-x)",
+    "other": "-sin(x)"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(0)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "0"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(pi/2)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(pi)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "1.2246467991473532e-16"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(3*pi/2)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "-1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(2*pi)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "-2.4492935982947064e-16"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "cos(0)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "cos(pi/2)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "6.123233995736766e-17"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "cos(pi)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "-1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "cos(3*pi/2)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "-1.8369701987210297e-16"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "cos(2*pi)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "pi/2",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "1.5707963267948966"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*pi",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "6.283185307179586"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "derivative",
+    "expr": "sin(x)"
+   },
+   "r": "cos(x)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "cos(x)",
+    "other": "cos(x)"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  "cas checks ok 18",
+  {
+   "name": "lesson_storyboard",
+   "args": {
+    "title": "The unit circle and the sine wave",
+    "recap": false,
+    "beats": [
+     {
+      "title": "The question",
+      "caption": "Walk a point around a circle. What does its height do?",
+      "steps": [
+       {
+        "tool": "text_math",
+        "args": {
+         "id": "q",
+         "tex": "\\color{#ffd166}{\\text{circle}} \\;\\to\\; \\color{#58c4dd}{\\text{wave}}",
+         "at": [
+          640,
+          330
+         ],
+         "size": 72
+        }
+       },
+       {
+        "tool": "anim_write",
+        "args": {
+         "target": "q",
+         "duration": 1.4
+        },
+        "at": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "r": "{\"created\":[\"card_title\",\"fadein_card_title\",\"wait\",\"wait_clock\",\"fadeout_card_title\",\"l1_title\",\"beat1_caption\",\"fadein_beat1_caption\",\"fadein_l1_title\",\"q\",\"draw_q\",\"fadeout_beat1_caption\",\"fadeout_l1_title\",\"fadeout_q\"],\"changed\":[],\"summary\":\"lesson \\\"The unit circle and the sine wave\\\": 1 beat(s) plus title card, 7.6s, 4 objects\",\"warnings\":[],\"data\":{\"title\":\"The unit circle and the sine wave\",\"duration\":7.6,\"objects\":4,\"beats\":[{\"beat\":1,\"caption\":\"Walk a point around a circle. What does its height do?\",\"title\":\"The question\",\"kind\":\"steps\",\"start\":2.4,\"end\":6.4}],\"scene\":{\"title\":\"The unit circle and the sine wave\",\"duration\":7.6,\"viewport\":{\"w\":1280,\"h\":720},\"captions\":[{\"start\":2.4,\"text\":\"Walk a point around a circle. What does its height do?\"}]}}}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "T",
+    "value": 0
+   },
+   "r": "{\"created\":[\"T\"],\"changed\":[],\"summary\":\"added variable T = 0\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "ax",
+    "x_range": [
+     -1.5,
+     1.5,
+     0.5
+    ],
+    "y_range": [
+     -1.5,
+     1.5,
+     0.5
+    ],
+    "rect": [
+     50,
+     150,
+     400,
+     400
+    ]
+   },
+   "r": "{\"created\":[\"ax\"],\"changed\":[],\"summary\":\"visible axes `ax`\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "ax2",
+    "x_range": [
+     -0.5,
+     6.5,
+     10
+    ],
+    "y_range": [
+     -1.5,
+     1.5,
+     0.5
+    ],
+    "rect": [
+     520,
+     150,
+     720,
+     400
+    ]
+   },
+   "r": "{\"created\":[\"ax2\"],\"changed\":[],\"summary\":\"visible axes `ax2`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_circle",
+   "args": {
+    "id": "circ",
+    "space": "ax",
+    "center": [
+     0,
+     0
+    ],
+    "radius": 1,
+    "style": {
+     "color": "#c9ced6",
+     "width": 3
+    }
+   },
+   "r": "{\"created\":[\"circ\"],\"changed\":[],\"summary\":\"circle `circ`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_parametric",
+   "args": {
+    "id": "arc",
+    "on": "ax",
+    "x": "cos(s)",
+    "y": "sin(s)",
+    "s_range": [
+     0,
+     "T"
+    ],
+    "style": {
+     "color": "#ffd166",
+     "width": 7
+    }
+   },
+   "r": "{\"created\":[\"arc\"],\"changed\":[],\"summary\":\"parametric curve `arc`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "rad",
+    "space": "ax",
+    "from": [
+     0,
+     0
+    ],
+    "to": [
+     "cos(T)",
+     "sin(T)"
+    ],
+    "style": {
+     "color": "#c9ced6",
+     "width": 3
+    }
+   },
+   "r": "{\"created\":[\"rad\"],\"changed\":[],\"summary\":\"segment `rad`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "hgt",
+    "space": "ax",
+    "from": [
+     "cos(T)",
+     0
+    ],
+    "to": [
+     "cos(T)",
+     "sin(T)"
+    ],
+    "style": {
+     "color": "#58c4dd",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"hgt\"],\"changed\":[],\"summary\":\"segment `hgt`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "wid",
+    "space": "ax",
+    "from": [
+     0,
+     0
+    ],
+    "to": [
+     "cos(T)",
+     0
+    ],
+    "style": {
+     "color": "#ff8a65",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"wid\"],\"changed\":[],\"summary\":\"segment `wid`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "P",
+    "space": "ax",
+    "at": [
+     "cos(T)",
+     "sin(T)"
+    ],
+    "radius": 10,
+    "style": {
+     "color": "#ffd166",
+     "fill": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"P\"],\"changed\":[],\"summary\":\"point `P` at (cos(T), sin(T))\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "len",
+    "space": "ax2",
+    "from": [
+     0,
+     0
+    ],
+    "to": [
+     "T",
+     0
+    ],
+    "style": {
+     "color": "#ffd166",
+     "width": 7
+    }
+   },
+   "r": "{\"created\":[\"len\"],\"changed\":[],\"summary\":\"segment `len`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "sinG",
+    "on": "ax2",
+    "expr": "sin(x)",
+    "x_range": [
+     0,
+     "T"
+    ],
+    "style": {
+     "color": "#58c4dd",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"sinG\"],\"changed\":[],\"summary\":\"graph y = sin(x) `sinG`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "link",
+    "space": "canvas",
+    "from": [
+     "250 + 133.33333333333334*cos(T)",
+     "350 - 133.33333333333334*sin(T)"
+    ],
+    "to": [
+     "571.4285714285714 + 102.85714285714286*(T)",
+     "350 - 133.33333333333334*sin(T)"
+    ],
+    "style": {
+     "color": "#58c4dd",
+     "width": 3,
+     "dash": [
+      8,
+      6
+     ]
+    }
+   },
+   "r": "{\"created\":[\"link\"],\"changed\":[],\"summary\":\"segment `link`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "Q",
+    "space": "ax2",
+    "at": [
+     "T",
+     "sin(T)"
+    ],
+    "radius": 10,
+    "style": {
+     "color": "#58c4dd",
+     "fill": "#58c4dd"
+    }
+   },
+   "r": "{\"created\":[\"Q\"],\"changed\":[],\"summary\":\"point `Q` at (T, sin(T))\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "cosG",
+    "on": "ax2",
+    "expr": "cos(x)",
+    "x_range": [
+     0,
+     "T"
+    ],
+    "style": {
+     "color": "#ff8a65",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"cosG\"],\"changed\":[],\"summary\":\"graph y = cos(x) `cosG`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "Qc",
+    "space": "ax2",
+    "at": [
+     "T",
+     "cos(T)"
+    ],
+    "radius": 10,
+    "style": {
+     "color": "#ff8a65",
+     "fill": "#ff8a65"
+    }
+   },
+   "r": "{\"created\":[\"Qc\"],\"changed\":[],\"summary\":\"point `Qc` at (T, cos(T))\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "graph_vline",
+   "args": {
+    "id": "g0",
+    "on": "ax2",
+    "x": 1.5707963267948966,
+    "style": {
+     "color": "#5b6572",
+     "width": 1.5,
+     "dash": [
+      4,
+      6
+     ]
+    }
+   },
+   "r": "{\"created\":[\"g0\"],\"changed\":[],\"summary\":\"vertical line x = 1.5707963267948966\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_vline",
+   "args": {
+    "id": "g1",
+    "on": "ax2",
+    "x": 3.141592653589793,
+    "style": {
+     "color": "#5b6572",
+     "width": 1.5,
+     "dash": [
+      4,
+      6
+     ]
+    }
+   },
+   "r": "{\"created\":[\"g1\"],\"changed\":[],\"summary\":\"vertical line x = 3.141592653589793\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_vline",
+   "args": {
+    "id": "g2",
+    "on": "ax2",
+    "x": 4.71238898038469,
+    "style": {
+     "color": "#5b6572",
+     "width": 1.5,
+     "dash": [
+      4,
+      6
+     ]
+    }
+   },
+   "r": "{\"created\":[\"g2\"],\"changed\":[],\"summary\":\"vertical line x = 4.71238898038469\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_vline",
+   "args": {
+    "id": "g3",
+    "on": "ax2",
+    "x": 6.283185307179586,
+    "style": {
+     "color": "#5b6572",
+     "width": 1.5,
+     "dash": [
+      4,
+      6
+     ]
+    }
+   },
+   "r": "{\"created\":[\"g3\"],\"changed\":[],\"summary\":\"vertical line x = 6.283185307179586\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "pl0",
+    "tex": "\\frac{\\pi}{2}",
+    "at": [
+     732.9961936131893,
+     572
+    ],
+    "size": 30,
+    "color": "#c9ced6"
+   },
+   "r": "{\"created\":[\"pl0\"],\"changed\":[],\"summary\":\"math `pl0`: \\\\frac{\\\\pi}{2}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "pl1",
+    "tex": "\\pi",
+    "at": [
+     894.5638157978074,
+     572
+    ],
+    "size": 30,
+    "color": "#c9ced6"
+   },
+   "r": "{\"created\":[\"pl1\"],\"changed\":[],\"summary\":\"math `pl1`: \\\\pi\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "pl2",
+    "tex": "\\frac{3\\pi}{2}",
+    "at": [
+     1056.1314379824253,
+     572
+    ],
+    "size": 30,
+    "color": "#c9ced6"
+   },
+   "r": "{\"created\":[\"pl2\"],\"changed\":[],\"summary\":\"math `pl2`: \\\\frac{3\\\\pi}{2}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "pl3",
+    "tex": "2\\pi",
+    "at": [
+     1217.6990601670432,
+     572
+    ],
+    "size": 30,
+    "color": "#c9ced6"
+   },
+   "r": "{\"created\":[\"pl3\"],\"changed\":[],\"summary\":\"math `pl3`: 2\\\\pi\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "thx",
+    "tex": "\\theta",
+    "at": [
+     1262,
+     350
+    ],
+    "size": 34,
+    "color": "#c9ced6"
+   },
+   "r": "{\"created\":[\"thx\"],\"changed\":[],\"summary\":\"math `thx`: \\\\theta\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "yy",
+    "tex": "\\color{#58c4dd}{y=\\sin\\theta}",
+    "at": [
+     1050,
+     95
+    ],
+    "size": 44
+   },
+   "r": "{\"created\":[\"yy\"],\"changed\":[],\"summary\":\"math `yy`: \\\\color{#58c4dd}{y=\\\\sin\\\\theta}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "yc",
+    "tex": "\\color{#ff8a65}{y=\\cos\\theta}",
+    "at": [
+     1050,
+     95
+    ],
+    "size": 44
+   },
+   "r": "{\"created\":[\"yc\"],\"changed\":[],\"summary\":\"math `yc`: \\\\color{#ff8a65}{y=\\\\cos\\\\theta}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "th",
+    "template": "θ = {T:.2f} rad",
+    "at": [
+     250,
+     95
+    ],
+    "size": 38,
+    "style": {
+     "color": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"th\"],\"changed\":[],\"summary\":\"live text `th`: \\\"θ = {T:.2f} rad\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "sv",
+    "template": "sin θ = {sin(T):.2f}",
+    "at": [
+     640,
+     95
+    ],
+    "size": 38,
+    "style": {
+     "color": "#58c4dd"
+    }
+   },
+   "r": "{\"created\":[\"sv\"],\"changed\":[],\"summary\":\"live text `sv`: \\\"sin θ = {sin(T):.2f}\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "cv",
+    "template": "cos θ = {cos(T):.2f}",
+    "at": [
+     640,
+     95
+    ],
+    "size": 38,
+    "style": {
+     "color": "#ff8a65"
+    }
+   },
+   "r": "{\"created\":[\"cv\"],\"changed\":[],\"summary\":\"live text `cv`: \\\"cos θ = {cos(T):.2f}\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "pcoord",
+    "tex": "\\color{#ffd166}{P=(\\color{#ff8a65}{\\cos\\theta},\\ \\color{#58c4dd}{\\sin\\theta})}",
+    "at": [
+     250,
+     590
+    ],
+    "size": 36
+   },
+   "r": "{\"created\":[\"pcoord\"],\"changed\":[],\"summary\":\"math `pcoord`: \\\\color{#ffd166}{P=(\\\\color{#ff8a65}{\\\\cos\\\\\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_equation",
+   "args": {
+    "id": "sum",
+    "tex": true,
+    "align_on": "=",
+    "at": [
+     640,
+     200
+    ],
+    "size": 48,
+    "line_height": 100,
+    "lines": [
+     "\\color{#ff8a65}{\\cos^2\\theta} + \\color{#58c4dd}{\\sin^2\\theta} = 1",
+     "\\sin(\\theta + 2\\pi) = \\sin\\theta",
+     "\\color{#ff8a65}{\\cos\\theta} = \\color{#58c4dd}{\\sin}\\left(\\theta + \\tfrac{\\pi}{2}\\right)"
+    ]
+   },
+   "r": "{\"created\":[\"sum\",\"sum.l0\",\"sum.l1\",\"sum.l2\"],\"changed\":[],\"summary\":\"equation `sum` with 3 lines (sum.l0..sum.l2)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "vals",
+    "tex": "\\sin: 0,\\ 1,\\ 0,\\ -1,\\ 0 \\qquad \\cos: 1,\\ 0,\\ -1,\\ 0,\\ 1",
+    "at": [
+     640,
+     520
+    ],
+    "size": 38,
+    "color": "#c9ced6"
+   },
+   "r": "{\"created\":[\"vals\"],\"changed\":[],\"summary\":\"math `vals`: \\\\sin: 0,\\\\ 1,\\\\ 0,\\\\ -1,\\\\ 0 \\\\qquad \\\\cos: 1,\",\"warnings\":[]}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B2",
+    "caption": "A point P travels round the unit circle, radius 1. Its position is (cos θ, sin θ).",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "q",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ax",
+       "duration": 0.9
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "circ",
+       "duration": 1.2
+      },
+      "at": 0.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "rad",
+       "duration": 0.6
+      },
+      "at": 1.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "P",
+       "duration": 0.4
+      },
+      "at": 1.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "th",
+       "duration": 0.6
+      },
+      "at": 2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "pcoord",
+       "duration": 0.6
+      },
+      "at": 2.4
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "T",
+       "to": 0.9,
+       "duration": 1.6,
+       "ease": "smooth"
+      },
+      "at": 2.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "hgt",
+       "duration": 0.6
+      },
+      "at": 3
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "wid",
+       "duration": 0.6
+      },
+      "at": 3
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "arc",
+       "duration": 0.6
+      },
+      "at": 3
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B2_caption\",\"fadein_B2_caption\",\"fadeout_q_2\",\"draw_ax\",\"draw_circ\",\"fadein_rad\",\"fadein_P\",\"fadein_th\",\"fadein_pcoord\",\"tween_T\",\"fadein_hgt\",\"fadein_wid\",\"fadein_arc\",\"fadeout_B2_caption\"],\"changed\":[\"q\",\"ax\",\"circ\",\"rad\",\"P\",\"th\",\"pcoord\",\"T\",\"hgt\",\"wid\",\"arc\"],\"summary\":\"beat `B2` from 6.6s to 12.6s: \\\"A point P travels round the unit circle, radius 1. Its position is (cos θ, sin θ).\\\"\",\"warnings\":[],\"data\":{\"action\":\"B2\",\"start\":6.6,\"end\":13,\"beat_end\":12.6}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B3",
+    "caption": "Height is sine. Unwrap one lap: arc length in radians becomes distance along the axis.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "wid",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "cv",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "pcoord",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "sv",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ax2",
+       "duration": 0.8
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "thx",
+       "duration": 0.6
+      },
+      "at": 0.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "yy",
+       "duration": 0.6
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "g0",
+       "duration": 0.6
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "g1",
+       "duration": 0.6
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "g2",
+       "duration": 0.6
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "g3",
+       "duration": 0.6
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "pl0",
+       "duration": 0.6
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "pl1",
+       "duration": 0.6
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "pl2",
+       "duration": 0.6
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "pl3",
+       "duration": 0.6
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "link",
+       "duration": 0.4
+      },
+      "at": 1.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "Q",
+       "duration": 0.4
+      },
+      "at": 1.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "sinG",
+       "duration": 0.1
+      },
+      "at": 1.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "len",
+       "duration": 0.4
+      },
+      "at": 1.6
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "T",
+       "to": 6.283185307179586,
+       "duration": 8,
+       "ease": "linear"
+      },
+      "at": 2
+     }
+    ],
+    "min_duration": 10.5
+   },
+   "r": "{\"created\":[\"B3_caption\",\"fadein_B3_caption\",\"fadeout_wid\",\"fadeout_cv\",\"fadeout_pcoord\",\"fadein_sv\",\"draw_ax2\",\"fadein_thx\",\"fadein_yy\",\"fadein_g0\",\"fadein_g1\",\"fadein_g2\",\"fadein_g3\",\"fadein_pl0\",\"fadein_pl1\",\"fadein_pl2\",\"fadein_pl3\",\"fadein_link\",\"fadein_Q\",\"fadein_sinG\",\"fadein_len\",\"tween_T_2\",\"fadeout_B3_caption\"],\"changed\":[\"wid\",\"cv\",\"pcoord\",\"sv\",\"ax2\",\"thx\",\"yy\",\"g0\",\"g1\",\"g2\",\"g3\",\"pl0\",\"pl1\",\"pl2\",\"pl3\",\"link\",\"Q\",\"sinG\",\"len\",\"T\"],\"summary\":\"beat `B3` from 13s to 23.5s: \\\"Height is sine. Unwrap one lap: arc length in radians becomes distance along the axis.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B3\",\"start\":13,\"end\":23.9,\"beat_end\":23.5}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B4",
+    "caption": "Rewind. The orange leg is cosine.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "link",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "hgt",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "yy",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "sv",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "T",
+       "to": 0,
+       "duration": 1.4,
+       "ease": "smooth"
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "Q",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "sinG",
+       "duration": 0.3
+      },
+      "at": 1.2
+     }
+    ],
+    "min_duration": 2.5
+   },
+   "r": "{\"created\":[\"B4_caption\",\"fadein_B4_caption\",\"fadeout_link\",\"fadeout_hgt\",\"fadeout_yy\",\"fadeout_sv\",\"tween_T_3\",\"fadeout_Q\",\"fadeout_sinG\",\"fadeout_B4_caption\"],\"changed\":[\"link\",\"hgt\",\"yy\",\"sv\",\"T\",\"Q\",\"sinG\"],\"summary\":\"beat `B4` from 23.9s to 26.4s: \\\"Rewind. The orange leg is cosine.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B4\",\"start\":23.9,\"end\":26.8,\"beat_end\":26.4}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B5",
+    "caption": "Unwrap it too: the same wave, shifted left by a quarter turn.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "len",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "wid",
+       "duration": 0.6
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "cv",
+       "duration": 0.6
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "yc",
+       "duration": 0.6
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "sinG",
+       "duration": 0.5
+      },
+      "at": 0.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "cosG",
+       "duration": 0.1
+      },
+      "at": 0.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "Qc",
+       "duration": 0.3
+      },
+      "at": 0.8
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "T",
+       "to": 6.283185307179586,
+       "duration": 8,
+       "ease": "linear"
+      },
+      "at": 1.2
+     }
+    ],
+    "min_duration": 10
+   },
+   "r": "{\"created\":[\"B5_caption\",\"fadein_B5_caption\",\"fadeout_len\",\"fadein_wid_2\",\"fadein_cv\",\"fadein_yc\",\"fadein_sinG_2\",\"fadein_cosG\",\"fadein_Qc\",\"tween_T_4\",\"fadeout_B5_caption\"],\"changed\":[\"len\",\"wid\",\"cv\",\"yc\",\"sinG\",\"cosG\",\"Qc\",\"T\"],\"summary\":\"beat `B5` from 26.8s to 36.8s: \\\"Unwrap it too: the same wave, shifted left by a quarter turn.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B5\",\"start\":26.8,\"end\":37.2,\"beat_end\":36.8}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B6",
+    "caption": "Both waves repeat every 2π, and always cos² plus sin² equals 1.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ax",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ax2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "circ",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "arc",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "rad",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "hgt",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "wid",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "P",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "cosG",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "sinG",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "Qc",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "th",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "cv",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "yc",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "thx",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "g0",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "g1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "g2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "g3",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "pl0",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "pl1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "pl2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "pl3",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "sum",
+       "duration": 3
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "vals",
+       "duration": 0.6
+      },
+      "at": 4
+     }
+    ],
+    "min_duration": 8
+   },
+   "r": "{\"created\":[\"B6_caption\",\"fadein_B6_caption\",\"fadeout_ax\",\"fadeout_ax2\",\"fadeout_circ\",\"fadeout_arc\",\"fadeout_rad\",\"fadeout_hgt_2\",\"fadeout_wid_2\",\"fadeout_P\",\"fadeout_cosG\",\"fadeout_sinG_2\",\"fadeout_Qc\",\"fadeout_th\",\"fadeout_cv_2\",\"fadeout_yc\",\"fadeout_thx\",\"fadeout_g0\",\"fadeout_g1\",\"fadeout_g2\",\"fadeout_g3\",\"fadeout_pl0\",\"fadeout_pl1\",\"fadeout_pl2\",\"fadeout_pl3\",\"draw_sum\",\"fadein_vals\",\"fadeout_B6_caption\"],\"changed\":[\"ax\",\"ax2\",\"circ\",\"arc\",\"rad\",\"hgt\",\"wid\",\"P\",\"cosG\",\"sinG\",\"Qc\",\"th\",\"cv\",\"yc\",\"thx\",\"g0\",\"g1\",\"g2\",\"g3\",\"pl0\",\"pl1\",\"pl2\",\"pl3\",\"sum\",\"vals\"],\"summary\":\"beat `B6` from 37.2s to 45.2s: \\\"Both waves repeat every 2π, and always cos² plus sin² equals 1.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B6\",\"start\":37.2,\"end\":45.6,\"beat_end\":45.2}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 0 issue(s); lint is clean {\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 6 beat(s) to 15.0 chars/s: 90 action(s) moved, 46.6s to 34.8s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"Walk a point around a circle. What does its heigh…\",\"shown_before\":3.6,\"shown_after\":4.2,\"factor\":1.167},{\"caption\":\"A point P travels round the unit circle, radius 1…\",\"shown_before\":6,\"shown_after\":6.067,\"factor\":1.011},{\"caption\":\"Height is sine. Unwrap one lap: arc length in rad…\",\"shown_before\":10.5,\"shown_after\":6.333,\"factor\":0.603},{\"caption\":\"Rewind. The orange leg is cosine.\",\"shown_before\":2.5,\"shown_after\":2.8,\"factor\":1.12},{\"caption\":\"Unwrap it too: the same wave, shifted left by a q…\",\"shown_before\":10,\"shown_after\":5,\"factor\":0.5},{\"caption\":\"Both waves repeat every 2π, and always cos² plus…\",\"shown_before\":8,\"shown_after\":4.8,\"factor\":0.6}],\"actions_moved\":90,\"duration_before\":46.6,\"duration_after\":34.8}}"
+  },
+  "retime: retimed 6 beat(s) to 15.0 chars/s: 90 action(s) moved, 46.6s to 34.8s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"The unit circle and the sine wave\\\", 34.8s, 44 objects, 93 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"The unit circle and the sine wave\",\"duration\":34.8,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"wait_clock\":0,\"T\":0},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"card_title\",\"kind\":\"text\",\"name\":\"The unit circle and the sin…\"},{\"id\":\"l1_title\",\"kind\":\"text\",\"name\":\"The question\"},{\"id\":\"beat1_caption\",\"kind\":\"text\",\"name\":\"Walk a point around a circl…\"},{\"id\":\"q\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#ffd166}{\\\\text{circl…\"},{\"id\":\"ax\",\"kind\":\"axes\",\"name\":\"Axes 2\"},{\"id\":\"ax2\",\"kind\":\"axes\",\"name\":\"Axes 3\"},{\"id\":\"circ\",\"kind\":\"parametric\",\"name\":\"Parametric curve\"},{\"id\":\"arc\",\"kind\":\"parametric\",\"name\":\"Parametric curve\"},{\"id\":\"rad\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"hgt\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"wid\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"P\",\"kind\":\"point\",\"name\":\"Point on Axes 2\"},{\"id\":\"len\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"sinG\",\"kind\":\"graph\",\"name\":\"Graph of sin(x)\"},{\"id\":\"link\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"Q\",\"kind\":\"point\","
+  },
+  "duration: 34.8s",
+  {
+   "name": "scene_save",
+   "args": {
+    "name": "eval-s04"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `eval-s04` (/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aa561830f71846596/web/src/scenes/eval-s04.json)\",\"warnings\":[]}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/eval/s04.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aa561830f71846596/exports/eval/s04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1044,\"encoded_frames\":1044,\"duration\":34.8,\"scene_duration\":34.8,\"size_bytes\":3578552,\"elapsed_s\":15.31}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aa561830f71846596/exports/eval/s04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1044,\"encoded_frames\":1044,\"duration\":34.8,\"scene_duration\":34.8,\"size_bytes\":3578552,\"elapsed_s\":15.31}",
+  "done true"
+ ]
+}
