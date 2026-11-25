@@ -10,8 +10,9 @@ use lemma_tools::tools::output::{ExportPngArgs, ExportSheetArgs, ExportVideoArgs
 use lemma_tools::tools::legacy::{CasArgs, DlArgs, FrameArgs, SaveArgs, SceneRef, SheetArgs};
 use rmcp::{
     model::{
-        CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, ListToolsResult, PaginatedRequestParams,
-        ServerCapabilities, ServerConfig, Tool,
+        CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, GetPromptRequestParams, GetPromptResponse, ListPromptsResult,
+        ListResourcesResult, ListToolsResult, PaginatedRequestParams, ReadResourceRequestParams, ReadResourceResponse, ReadResourceResult,
+        Resource, ResourceContents, ServerCapabilities, ServerConfig, Tool,
     },
     service::RequestContext,
     ErrorData, RoleServer, ServerHandler, ServiceExt,
@@ -21,6 +22,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 mod export;
+mod prompts;
+mod resources;
 
 const SCHEMA_TEXT: &str = include_str!("schema.txt");
 
@@ -323,7 +326,7 @@ impl Lemma {
 
 impl ServerHandler for Lemma {
     fn get_info(&self) -> ServerConfig {
-        ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_tool_list_changed().build()).with_instructions(
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_tool_list_changed().enable_prompts().enable_resources().build()).with_instructions(
             "Author Lemma math-animation scenes. The server holds a session scene with undo. Start with help and toolsets_list; toolsets_enable([\"object\",\"style\",\"number\"]) adds tools (the list changes). Loop: scene_new or scene_open -> edit with tools -> lint_scene -> render_frame / render_contact_sheet to look -> scene_save. scene_schema describes the IR; cas checks the math.",
         )
     }
@@ -332,6 +335,26 @@ impl ServerHandler for Lemma {
         let enabled = self.session.lock().unwrap_or_else(|p| p.into_inner()).enabled.clone();
         let tools: Vec<Tool> = all_tools().iter().filter(|d| enabled.contains(d.toolset)).map(tool_for).collect();
         Ok(ListToolsResult::with_all_items(tools))
+    }
+
+    async fn list_prompts(&self, _: Option<PaginatedRequestParams>, _: RequestContext<RoleServer>) -> Result<ListPromptsResult, ErrorData> {
+        Ok(ListPromptsResult::with_all_items(prompts::list()))
+    }
+
+    async fn get_prompt(&self, request: GetPromptRequestParams, _: RequestContext<RoleServer>) -> Result<GetPromptResponse, ErrorData> {
+        prompts::get(&request.name, request.arguments.as_ref()).map(Into::into).map_err(|m| ErrorData::invalid_params(m, None))
+    }
+
+    async fn list_resources(&self, _: Option<PaginatedRequestParams>, _: RequestContext<RoleServer>) -> Result<ListResourcesResult, ErrorData> {
+        let items = resources::list().into_iter().map(|e| Resource::new(e.uri, e.name).with_description(e.description).with_mime_type(e.mime)).collect();
+        Ok(ListResourcesResult::with_all_items(items))
+    }
+
+    async fn read_resource(&self, request: ReadResourceRequestParams, _: RequestContext<RoleServer>) -> Result<ReadResourceResponse, ErrorData> {
+        match resources::read(&request.uri) {
+            Some((mime, text)) => Ok(ReadResourceResult::new(vec![ResourceContents::text(text, request.uri).with_mime_type(mime)]).into()),
+            None => Err(ErrorData::resource_not_found(format!("unknown resource `{}`", request.uri), None)),
+        }
     }
 
     async fn call_tool(&self, request: CallToolRequestParams, context: RequestContext<RoleServer>) -> Result<CallToolResponse, ErrorData> {

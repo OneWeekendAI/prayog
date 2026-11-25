@@ -1,0 +1,91 @@
+//! MCP prompts: guided workflows. Pure functions, unit-testable without stdio.
+use rmcp::model::{GetPromptResult, Prompt, PromptArgument, PromptMessage, Role};
+
+pub const MAKE_LESSON: &str = "make_lesson";
+const DEFAULT_LENGTH: u32 = 30;
+const DEFAULT_AUDIENCE: &str = "high school";
+
+pub fn list() -> Vec<Prompt> {
+    vec![Prompt::new(
+        MAKE_LESSON,
+        Some("Guided workflow: plan beats, build, verify the math, lint, look, fix and export a short math lesson video."),
+        Some(vec![
+            PromptArgument::new("topic").with_description("What the lesson explains, e.g. \"chain rule\"").with_required(true),
+            PromptArgument::new("length_seconds").with_description("Target length in seconds (default 30)").with_required(false),
+            PromptArgument::new("audience").with_description("Who it is for (default \"high school\")").with_required(false),
+        ]),
+    )]
+}
+
+/// Build the `make_lesson` text. Every backticked word is a registered tool name (checked by a unit test).
+pub fn make_lesson_text(topic: &str, length_seconds: u32, audience: &str) -> String {
+    format!(
+        "Make a {length_seconds}-second animated math lesson on \"{topic}\" for a {audience} audience, using the Lemma tools. Work through these steps in order.\n\
+\n\
+1. Orient. Call `help` and `toolsets_list`. Read the resources lemma://style-guide and lemma://catalog, and look at one lemma://samples/<name> scene if you want a model.\n\
+2. Enable what you need. Call `toolsets_enable` for the toolsets your plan uses (at least lesson, and usually object, style, text, anim, graph, math, output).\n\
+3. Plan the beats. Aim for about {beats} beats, so each caption has time to be read. Write one short caption per beat and decide what is shown. Prefer `lesson_storyboard` with a recipe per beat (the recipe_* tools list what exists); for a beat with no fitting recipe, give a caption plus tier-1 steps, which `lesson_storyboard` wraps with `timeline_beat`.\n\
+4. Verify the math before you show it. Use `cas` (derivative, simplify, evaluate, equivalent) on every equation step and every claimed result. Fix any step that is not equivalent before it goes into a caption or label.\n\
+5. Build. Call `lesson_storyboard` (or `scene_new` then the creating tools). It validates everything first and rolls back on failure, so read the error and retry.\n\
+6. Check quality. Call `lint_scene`, then `lesson_autofix`, then `lint_scene` again. Resolve whatever `lesson_autofix` returns as remaining by hand.\n\
+7. Fit the pacing. Call `lesson_retime` so each caption lasts its reading time, then check the total is near {length_seconds} seconds. If it is far off, cut or merge beats and rebuild.\n\
+8. Look at it. Call `render_contact_sheet` and actually look at the image: overlaps, clipping, empty frames, unreadable text. If something is wrong, fix it and look again.\n\
+9. Save and export. Call `scene_save` with a short name, then `export_video` and report the file path.\n\
+\n\
+Do not skip the math check or the contact sheet. Finish with a two-line summary: what the lesson covers and where the file is.",
+        beats = (length_seconds / 6).clamp(2, 12),
+    )
+}
+
+/// `prompts/get`. The error string is mapped to an invalid-params error by the caller.
+pub fn get(name: &str, args: Option<&serde_json::Map<String, serde_json::Value>>) -> Result<GetPromptResult, String> {
+    if name != MAKE_LESSON {
+        return Err(format!("unknown prompt `{name}` (available: {MAKE_LESSON})"));
+    }
+    let str_arg = |k: &str| args.and_then(|a| a.get(k)).and_then(|v| v.as_str()).map(str::trim).filter(|s| !s.is_empty());
+    let topic = str_arg("topic").ok_or("missing required argument `topic`")?;
+    let length = match args.and_then(|a| a.get("length_seconds")) {
+        None | Some(serde_json::Value::Null) => DEFAULT_LENGTH,
+        Some(v) => {
+            let n = v.as_f64().or_else(|| v.as_str().and_then(|s| s.trim().parse().ok())).ok_or("`length_seconds` must be a number")?;
+            if !(5.0..=600.0).contains(&n) {
+                return Err("`length_seconds` must be between 5 and 600".into());
+            }
+            n.round() as u32
+        }
+    };
+    let audience = str_arg("audience").unwrap_or(DEFAULT_AUDIENCE);
+    Ok(GetPromptResult::new(vec![PromptMessage::new_text(Role::User, make_lesson_text(topic, length, audience))]).with_description(format!("Make a {length}s lesson on {topic}")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use lemma_tools::registry::registry;
+
+    #[test]
+    fn every_backticked_tool_is_registered() {
+        let text = make_lesson_text("chain rule", 30, "high school");
+        for (i, part) in text.split('`').enumerate() {
+            if i % 2 == 1 {
+                assert!(registry().iter().any(|d| d.name == part), "prompt mentions unregistered tool `{part}`");
+            }
+        }
+        for must in ["help", "toolsets_list", "toolsets_enable", "lesson_storyboard", "timeline_beat", "cas", "lint_scene", "lesson_autofix", "lesson_retime", "render_contact_sheet", "scene_save", "export_video"] {
+            assert!(text.contains(&format!("`{must}`")), "missing {must}");
+        }
+    }
+
+    #[test]
+    fn defaults_and_errors() {
+        let mut a = serde_json::Map::new();
+        a.insert("topic".into(), "chain rule".into());
+        let r = get(MAKE_LESSON, Some(&a)).unwrap();
+        let s = serde_json::to_string(&r).unwrap();
+        assert!(s.contains("chain rule") && s.contains("30-second") && s.contains("high school"));
+        assert!(get(MAKE_LESSON, None).is_err());
+        assert!(get("nope", Some(&a)).is_err());
+        a.insert("length_seconds".into(), 0.into());
+        assert!(get(MAKE_LESSON, Some(&a)).is_err());
+    }
+}

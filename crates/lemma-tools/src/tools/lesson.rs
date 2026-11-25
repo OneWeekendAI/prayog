@@ -407,7 +407,7 @@ enum Fix {
     Stuck(String),
 }
 
-const MARGIN: f64 = 6.0;
+pub const MARGIN: f64 = 6.0;
 
 /// Rect of `ids` (union of their items) at `t`, for items at least `min_opacity` visible.
 fn rect_at(cp: &Compiled, t: f64, ids: &[String], min_opacity: f32) -> Option<Rect> {

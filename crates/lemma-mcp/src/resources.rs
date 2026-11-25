@@ -1,0 +1,133 @@
+//! MCP resources: schema, tool catalog, sample scenes, style guide. Pure functions, no stdio.
+use lemma_tools::registry::registry;
+use lemma_tools::tools::lesson::MARGIN;
+use lemma_tools::tools::lint::{CHARS_PER_SEC, LARGE_TITLE, MIN_CAPTION_SECS, MIN_TEXT};
+use lemma_tools::types::default_palette;
+
+const MD: &str = "text/markdown";
+const JSON: &str = "application/json";
+
+const SCHEMA_TEXT: &str = include_str!("schema.txt");
+
+/// Sample scenes embedded at compile time (web/src/scenes/*.json). A test checks none is missing.
+pub const SAMPLES: &[(&str, &str)] = &[
+    ("derivative-of-sin", include_str!("../../../web/src/scenes/derivative-of-sin.json")),
+    ("engine-features", include_str!("../../../web/src/scenes/engine-features.json")),
+    ("fourier", include_str!("../../../web/src/scenes/fourier.json")),
+    ("pythagoras", include_str!("../../../web/src/scenes/pythagoras.json")),
+];
+
+pub struct Entry {
+    pub uri: String,
+    pub name: String,
+    pub description: String,
+    pub mime: &'static str,
+}
+
+pub fn list() -> Vec<Entry> {
+    let mut v = vec![
+        Entry { uri: "lemma://schema".into(), name: "schema".into(), description: "The scene IR: objects, timeline actions, expressions.".into(), mime: MD },
+        Entry { uri: "lemma://catalog".into(), name: "catalog".into(), description: "Every tool by toolset with a one-line description (generated from the registry).".into(), mime: MD },
+        Entry { uri: "lemma://style-guide".into(), name: "style-guide".into(), description: "Colours, pacing, text sizes and margins that pass lint_scene.".into(), mime: MD },
+    ];
+    for (n, _) in SAMPLES {
+        v.push(Entry { uri: format!("lemma://samples/{n}"), name: format!("sample-{n}"), description: format!("Sample scene `{n}` (valid scene JSON)."), mime: JSON });
+    }
+    v
+}
+
+/// Returns `(mime, text)`, or `None` for an unknown URI.
+pub fn read(uri: &str) -> Option<(&'static str, String)> {
+    match uri {
+        "lemma://schema" => Some((MD, SCHEMA_TEXT.to_string())),
+        "lemma://catalog" => Some((MD, catalog())),
+        "lemma://style-guide" => Some((MD, style_guide())),
+        _ => {
+            let name = uri.strip_prefix("lemma://samples/")?;
+            SAMPLES.iter().find(|(n, _)| *n == name).map(|(_, j)| (JSON, j.to_string()))
+        }
+    }
+}
+
+/// First sentence of a description, capped, on one line.
+fn one_line(d: &str) -> String {
+    let first = d.split(". ").next().unwrap_or(d).trim().trim_end_matches('.').replace('\n', " ");
+    if first.chars().count() > 140 {
+        format!("{}...", first.chars().take(137).collect::<String>())
+    } else {
+        first
+    }
+}
+
+pub fn catalog() -> String {
+    let mut out = String::from("# Lemma tool catalog\n\nGenerated from the tool registry. Only `core` is on at start; call `toolsets_enable([\"name\"])` for the rest.\n");
+    for (set, n) in lemma_tools::toolsets() {
+        out.push_str(&format!("\n## {set} ({n} tools)\n\n"));
+        for d in registry().iter().filter(|d| d.toolset == set) {
+            out.push_str(&format!("- `{}`: {}\n", d.name, one_line(d.description)));
+        }
+    }
+    out
+}
+
+pub fn style_guide() -> String {
+    let pal: Vec<String> = default_palette().iter().map(|(k, v)| format!("`{k}` {v}")).collect();
+    format!(
+        "# Lemma style guide\n\n\
+Numbers below come from the code (lint rules in lemma-tools `lint.rs`, lesson tools in `lesson.rs`), so a scene that follows them passes `lint_scene`.\n\n\
+## Colours\n\
+Use palette roles, not hex, so `palette_set` can retheme. Default palette: {pal}.\n\
+Keep `primary` for main text, `accent` for the one thing to look at, `a` to `f` to tell objects apart, `good`/`bad`/`warn` only for meaning.\n\n\
+## Text sizes\n\
+Sizes are scene units on a 720-unit short side (they scale with the viewport). Minimum readable text is {MIN_TEXT}. Titles of {LARGE_TITLE} or more count as title cards. Prefer 28 to 36 for captions and labels.\n\n\
+## Pacing\n\
+Captions are read at {CHARS_PER_SEC} characters per second (150 words per minute, since wpm = chars/s x 10). A caption needs at least {MIN_CAPTION_SECS} s on screen. `lesson_retime` stretches each captioned beat to its reading time plus 0.6 s. One idea per beat; about 6 s per beat is typical, so a 30 s lesson is about 5 beats plus a title card and recap.\n\n\
+## Layout\n\
+Keep everything at least {MARGIN} units inside the canvas edges. `lesson_storyboard` places each recipe in a centred region of 94% x 69% of the canvas with the caption below. Do not let two texts overlap; avoid frames that are nearly empty for more than 1.5 s.\n",
+        pal = pal.join(", "),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn all_listed_uris_read() {
+        for e in list() {
+            let (mime, text) = read(&e.uri).unwrap_or_else(|| panic!("{} unreadable", e.uri));
+            assert_eq!(mime, e.mime);
+            assert!(!text.trim().is_empty(), "{} empty", e.uri);
+        }
+        assert!(read("lemma://nope").is_none());
+        assert!(read("lemma://samples/nope").is_none());
+    }
+
+    #[test]
+    fn samples_cover_the_scenes_dir_and_validate() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web/src/scenes");
+        let mut on_disk: Vec<String> = std::fs::read_dir(dir)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
+            .filter_map(|e| e.path().file_stem().map(|s| s.to_string_lossy().to_string()))
+            .collect();
+        on_disk.sort();
+        let listed: Vec<String> = SAMPLES.iter().map(|(n, _)| n.to_string()).collect();
+        assert_eq!(on_disk, listed, "SAMPLES must list every web/src/scenes/*.json");
+        for (n, j) in SAMPLES {
+            let s = lemma_core::Scene::from_json(j).unwrap_or_else(|e| panic!("{n}: {e}"));
+            assert!(s.validate().is_empty(), "{n} invalid");
+        }
+    }
+
+    #[test]
+    fn catalog_lists_every_tool_and_style_cites_constants() {
+        let c = catalog();
+        for d in registry() {
+            assert!(c.contains(&format!("`{}`", d.name)), "{} missing", d.name);
+        }
+        let g = style_guide();
+        assert!(g.contains(&format!("{MIN_TEXT}")) && g.contains(&format!("{CHARS_PER_SEC}")));
+    }
+}
