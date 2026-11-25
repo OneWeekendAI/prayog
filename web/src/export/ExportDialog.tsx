@@ -22,6 +22,19 @@ const RESOLUTIONS = [
   { value: "4k", label: "4K" },
 ];
 
+/** Query-string hooks so tests can inject a hanging frame or a failing encoder: ?exportTest=hang:5&exportStallMs=1500 */
+function testOptions() {
+  const q = new URLSearchParams(location.search);
+  const num = (k: string) => (q.has(k) ? Number(q.get(k)) : undefined);
+  const stallMs = num("exportStallMs");
+  const encoderStallMs = num("exportEncoderStallMs");
+  const hook = q.get("exportTest") ?? undefined;
+  return {
+    req: { ...(hook ? { testHook: hook } : {}), ...(encoderStallMs ? { encoderStallMs } : {}) },
+    run: stallMs ? { stallMs } : {},
+  };
+}
+
 const kb = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1000))} KB`);
 
 function download(blob: Blob, name: string) {
@@ -73,6 +86,7 @@ export default function ExportDialog(props: { open: boolean; onClose: () => void
     const r = range();
     const sceneJson = JSON.stringify(props.scene);
     const f = format();
+    const testOpts = testOptions();
     try {
       if (f === "vtt") {
         const rr = rangeMode() === "all" ? undefined : (r ?? undefined);
@@ -113,7 +127,7 @@ export default function ExportDialog(props: { open: boolean; onClose: () => void
         const opts = { width, height, fps: fpsN, range: r, hidden: props.hidden };
         job = noWebCodecs()
           ? recordRealtime(sceneJson, opts, onProgress)
-          : runInWorker({ type: "video", sceneJson, container: f as "mp4" | "webm", width, height, fps: fpsN, start: r.start, end: r.end, hidden: props.hidden }, onProgress);
+          : runInWorker({ type: "video", sceneJson, container: f as "mp4" | "webm", width, height, fps: fpsN, start: r.start, end: r.end, hidden: props.hidden, ...testOpts.req }, onProgress, testOpts.run);
         if (!noWebCodecs()) {
           const wj = job;
           job = {
@@ -158,9 +172,18 @@ export default function ExportDialog(props: { open: boolean; onClose: () => void
           fallback={
             <>
               <Button onClick={props.onClose}>Close</Button>
-              <Button variant="primary" icon="download" data-testid="export-start" disabled={!!rangeError()} onClick={start}>
-                {phase() === "done" ? "Export again" : "Start export"}
-              </Button>
+              <Show
+                when={phase() === "error"}
+                fallback={
+                  <Button variant="primary" icon="download" data-testid="export-start" disabled={!!rangeError()} onClick={start}>
+                    {phase() === "done" ? "Export again" : "Start export"}
+                  </Button>
+                }
+              >
+                <Button variant="primary" icon="download" data-testid="export-retry" disabled={!!rangeError()} onClick={start}>
+                  Retry
+                </Button>
+              </Show>
             </>
           }
         >

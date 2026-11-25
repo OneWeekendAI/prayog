@@ -24,34 +24,58 @@ export class CancelledError extends Error {
 /** Thrown when no encoder exists, so the UI can offer the MediaRecorder fallback. */
 export class UnsupportedError extends Error {}
 
-export function runInWorker(req: WorkerRequest, onProgress: (done: number, total: number) => void): Job {
+/** No progress message for this long means the export is stuck. */
+export const DEFAULT_STALL_MS = 10_000;
+
+export function runInWorker(req: WorkerRequest, onProgress: (done: number, total: number) => void, opts: { stallMs?: number } = {}): Job {
+  const stallMs = opts.stallMs ?? DEFAULT_STALL_MS;
   const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
   let reject!: (e: Error) => void;
+  let timer: ReturnType<typeof setInterval> | undefined;
   const promise = new Promise<Result>((res, rej) => {
-    reject = rej;
+    let settled = false;
+    let lastDone = 0;
+    let lastInfo = "no message received from the worker yet";
+    let lastProgressAt = performance.now();
+    const end = () => {
+      settled = true;
+      clearInterval(timer);
+      worker.terminate();
+    };
+    reject = (e) => {
+      if (settled) return;
+      end();
+      rej(e);
+    };
+    timer = setInterval(() => {
+      const quiet = performance.now() - lastProgressAt;
+      if (quiet > stallMs) reject(new Error(`Export stalled at frame ${lastDone} (no progress for ${(quiet / 1000).toFixed(0)} s). Details: ${lastInfo}`));
+    }, 250);
     worker.onmessage = (e: MessageEvent<WorkerResponse>) => {
+      if (settled) return;
       const m = e.data;
-      if (m.type === "progress") onProgress(m.done, m.total);
-      else if (m.type === "done") {
-        worker.terminate();
+      lastProgressAt = performance.now();
+      if (m.type === "progress") {
+        lastDone = m.done;
+        if (m.info) lastInfo = m.info;
+        onProgress(m.done, m.total);
+      } else if (m.type === "done") {
+        end();
         res({ blob: new Blob([m.buffer], { type: m.mime }), ext: m.ext, codec: m.codec === "png" ? "PNG" : `${m.label} (${m.codec})` });
       } else {
-        worker.terminate();
-        rej(m.unsupported ? new UnsupportedError(m.message) : new Error(m.message));
+        reject(m.unsupported ? new UnsupportedError(m.message) : new Error(`${m.message} (at frame ${lastDone}; ${lastInfo})`));
       }
     };
     worker.onerror = (e) => {
-      worker.terminate();
-      rej(new Error(e.message || "The export worker crashed."));
+      e.preventDefault?.();
+      reject(new Error(`The export worker crashed: ${e.message || "unknown error"}${e.filename ? ` (${e.filename}:${e.lineno})` : ""}. Frame ${lastDone}; ${lastInfo}`));
     };
+    worker.onmessageerror = () => reject(new Error(`The export worker sent a message the page could not read. Frame ${lastDone}; ${lastInfo}`));
     worker.postMessage(req);
   });
   return {
     promise,
-    cancel: () => {
-      worker.terminate();
-      reject(new CancelledError());
-    },
+    cancel: () => reject(new CancelledError()),
   };
 }
 

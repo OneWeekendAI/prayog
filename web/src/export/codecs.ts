@@ -50,24 +50,41 @@ export interface Negotiated extends Candidate {
   config: VideoEncoderConfig;
 }
 
-export async function negotiate(container: Container, width: number, height: number, fps: number): Promise<Negotiated | null> {
+/**
+ * Encoder attempts in preference order. Hardware H.264 encoders can stall (never dequeue) on some machines, so the
+ * worker walks this list when an attempt errors or stalls: default first, then a software realtime encoder, then
+ * H.264 Baseline, then the VP9/VP8 candidates.
+ */
+export async function negotiateAll(container: Container, width: number, height: number, fps: number): Promise<Negotiated[]> {
   const bitrate = bitrateFor(width, height, fps);
-  for (const c of candidates(container, width, height, fps)) {
+  const cs = candidates(container, width, height, fps);
+  const plan: { c: Candidate; software: boolean }[] = [];
+  cs.forEach((c, i) => {
+    plan.push({ c, software: false });
+    if (i === 0 || c.codec === "avc") plan.push({ c, software: true });
+  });
+  const out: Negotiated[] = [];
+  for (const { c, software } of plan) {
     const config: VideoEncoderConfig = {
       codec: c.string,
       width,
       height,
       bitrate,
       framerate: fps,
-      latencyMode: "quality",
+      latencyMode: software ? "realtime" : "quality",
+      ...(software ? { hardwareAcceleration: "prefer-software" as const } : {}),
       ...(c.codec === "avc" ? { avc: { format: "avc" as const } } : {}),
     };
     try {
       const r = await VideoEncoder.isConfigSupported(config);
-      if (r.supported) return { ...c, config: r.config ?? config };
+      if (r.supported) out.push({ ...c, label: software ? `${c.label}, software` : c.label, config: r.config ?? config });
     } catch {
       /* try the next candidate */
     }
   }
-  return null;
+  return out;
+}
+
+export async function negotiate(container: Container, width: number, height: number, fps: number): Promise<Negotiated | null> {
+  return (await negotiateAll(container, width, height, fps))[0] ?? null;
 }
