@@ -93,3 +93,66 @@ pub fn sample_times(scene: &lemma_core::Scene) -> Vec<f64> {
     }
     v
 }
+
+/// What the scene draws with EVERYTHING revealed (hidden objects included), at t = 0.
+/// Layout tools need this: objects are hidden until animated, but must still be measurable.
+pub fn full_display(scene: &serde_json::Value) -> crate::outcome::Result<Vec<Item>> {
+    use lemma_core::ir::{Action, ActionKind, Ease};
+    let mut typed = crate::session::check_scene(scene).map_err(|e| crate::outcome::ToolError(format!("scene is invalid:\n- {}", e.join("\n- "))))?;
+    typed.timeline.retain(|a| matches!(a.kind, ActionKind::Tween { .. }));
+    let ids: Vec<String> = typed.objects.iter().map(|o| o.id.clone()).collect();
+    for id in ids {
+        typed.timeline.push(Action { kind: ActionKind::FadeIn { target: id }, start: 0.0, duration: 0.0, ease: Ease::Linear });
+    }
+    Ok(frame_compiled(&Compiled::new(typed), 0.0))
+}
+
+/// Drawn box of every object (a group's box is the union of its descendants'), keyed by id.
+pub fn object_boxes(scene: &serde_json::Value) -> crate::outcome::Result<std::collections::BTreeMap<String, Rect>> {
+    use crate::scene::{arr, kind_of, obj_id};
+    let items = full_display(scene)?;
+    let mut map: std::collections::BTreeMap<String, Rect> = Default::default();
+    // reuse placed_at's box maths by wrapping the items in a throwaway call
+    for it in &items {
+        let (id, r) = match it {
+            Item::Path { id, points, width, .. } => {
+                if points.is_empty() {
+                    continue;
+                }
+                let h = *width as f64 / 2.0;
+                let mut r = Rect { x0: f64::MAX, y0: f64::MAX, x1: f64::MIN, y1: f64::MIN };
+                for p in points {
+                    r = r.union(&Rect { x0: p[0] as f64 - h, y0: p[1] as f64 - h, x1: p[0] as f64 + h, y1: p[1] as f64 + h });
+                }
+                (id, r)
+            }
+            Item::Circle { id, c, r, .. } => {
+                let (x, y, r) = (c[0] as f64, c[1] as f64, *r as f64);
+                (id, Rect { x0: x - r, y0: y - r, x1: x + r, y1: y + r })
+            }
+            Item::Text { id, pos, text, size, align, .. } => (id, text_rect(*pos, text, *size, align)),
+        };
+        if id.is_empty() {
+            continue;
+        }
+        map.entry(id.clone()).and_modify(|e| *e = e.union(&r)).or_insert(r);
+    }
+    // groups: union of children (children may themselves be groups; a few passes settle any depth)
+    for _ in 0..8 {
+        for o in arr(scene, "objects") {
+            if kind_of(o) != "group" {
+                continue;
+            }
+            let mut acc: Option<Rect> = None;
+            for c in o.get("children").and_then(|c| c.as_array()).into_iter().flatten().filter_map(|c| c.as_str()) {
+                if let Some(r) = map.get(c) {
+                    acc = Some(acc.map_or(*r, |a| a.union(r)));
+                }
+            }
+            if let Some(a) = acc {
+                map.insert(obj_id(o).to_string(), a);
+            }
+        }
+    }
+    Ok(map)
+}

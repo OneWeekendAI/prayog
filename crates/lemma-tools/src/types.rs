@@ -14,11 +14,16 @@ pub fn valid_id(s: &str) -> bool {
     s.len() <= 32 && c.next().is_some_and(|f| f.is_ascii_alphabetic()) && c.all(|x| x.is_ascii_alphanumeric() || x == '_')
 }
 
+/// Object ids may also contain inner dots: `eq1.p0` names part 0 of equation `eq1`.
+pub fn valid_object_id(s: &str) -> bool {
+    valid_id(s) || (s.len() <= 32 && s.chars().next().is_some_and(|f| f.is_ascii_alphabetic()) && !s.ends_with('.') && s.chars().all(|x| x.is_ascii_alphanumeric() || x == '_' || x == '.'))
+}
+
 pub fn check_id(s: &str) -> Result<()> {
-    if valid_id(s) {
+    if valid_object_id(s) {
         Ok(())
     } else {
-        Err(ToolError(format!("invalid id `{s}` (start with a letter; then letters, digits or _; max 32 chars)")))
+        Err(ToolError(format!("invalid id `{s}` (start with a letter; then letters, digits, _ or an inner dot; max 32 chars)")))
     }
 }
 
@@ -280,6 +285,24 @@ pub enum Dash {
     Pattern(Vec<f64>),
 }
 
+impl Dash {
+    /// The engine's `[on, off]` pair; `None` means "solid" (remove the dash).
+    pub fn pair(&self) -> Result<Option<[f64; 2]>> {
+        match self {
+            Dash::Flag(true) => Ok(Some([8.0, 6.0])),
+            Dash::Flag(false) => Ok(None),
+            Dash::Name(n) => match n.as_str() {
+                "dashed" | "dash" => Ok(Some([8.0, 6.0])),
+                "dotted" | "dot" => Ok(Some([2.0, 6.0])),
+                "solid" | "none" => Ok(None),
+                o => Err(ToolError(format!("unknown dash `{o}` (dashed, dotted, solid, true, false or [on, off])"))),
+            },
+            Dash::Pattern(p) if p.len() == 2 && p[0] > 0.0 && p[1] >= 0.0 && p.iter().all(|x| x.is_finite()) => Ok(Some([p[0], p[1]])),
+            Dash::Pattern(_) => Err(ToolError("dash pattern must be [on, off] with on > 0 and off >= 0".into())),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, Deserialize, Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct StyleArgs {
@@ -314,19 +337,22 @@ impl StyleArgs {
                 if !(0.0..=1.0).contains(&v) {
                     return Err(ToolError(format!("{k} {v} must be between 0 and 1")));
                 }
-                out.push((k, Value::from(v as f64)));
+                if k == "opacity" {
+                    // the engine stores opacity as an expression over variables
+                    out.push((k, Value::from(fmt_num((v as f64 * 1e4).round() / 1e4))));
+                } else {
+                    out.push((k, Value::from(v as f64)));
+                }
             }
         }
         if let Some(c) = &self.fill {
             out.push(("fill", Value::from(c.resolve(pal)?)));
         }
         if let Some(d) = &self.dash {
-            if let Dash::Pattern(p) = d {
-                if p.is_empty() || p.iter().any(|x| !(*x > 0.0)) {
-                    return Err(ToolError("dash pattern must be a list of positive numbers".into()));
-                }
-            }
-            out.push(("dash", serde_json::to_value(d).unwrap_or(Value::Null)));
+            out.push(("dash", match d.pair()? {
+                Some(p) => serde_json::json!([p[0], p[1]]),
+                None => Value::Null,
+            }));
         }
         out.sort_by_key(|(k, _)| STYLE_KEYS.iter().position(|s| s == k).unwrap_or(99));
         Ok(out)
@@ -340,7 +366,11 @@ impl StyleArgs {
         let f = self.to_fields(pal)?;
         let keys = f.iter().map(|(k, _)| *k).collect();
         for (k, v) in f {
-            obj.insert(k.to_string(), v);
+            if v.is_null() {
+                obj.shift_remove(k);
+            } else {
+                obj.insert(k.to_string(), v);
+            }
         }
         Ok(keys)
     }

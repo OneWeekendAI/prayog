@@ -79,6 +79,13 @@ pub fn registry() -> &'static [ToolDef] {
         v.extend(crate::tools::object::defs());
         v.extend(crate::tools::style::defs());
         v.extend(crate::tools::number::defs());
+        v.extend(crate::tools::shape::defs());
+        v.extend(crate::tools::shape_plus::defs());
+        v.extend(crate::tools::text::defs());
+        v.extend(crate::tools::text_plus::defs());
+        v.extend(crate::tools::layout::defs());
+        v.extend(crate::tools::layout_plus::defs());
+        v.extend(crate::tools::group::defs());
         v
     })
 }
@@ -111,4 +118,21 @@ pub fn call(session: &mut Session, name: &str, args: Value) -> Result<Outcome> {
     let run = def.run.ok_or_else(|| ToolError(format!("`{name}` is run by the host application, not the session")))?;
     session.current_tool = name.to_string();
     run(session, args)
+}
+
+/// A tier-N tool calling a tier < N tool. Skips the toolset switch (composites bring their own parts),
+/// enforces the tier rule, and records the call in `session.trace`.
+pub fn call_nested(session: &mut Session, caller: &str, name: &str, args: Value) -> Result<Outcome> {
+    let def = find_tool(name).ok_or_else(|| ToolError(format!("unknown tool `{name}`")))?;
+    let me = find_tool(caller).ok_or_else(|| ToolError(format!("unknown caller `{caller}`")))?;
+    if def.tier >= me.tier {
+        return Err(ToolError(format!("`{caller}` (tier {}) may only call lower tiers, not `{name}` (tier {})", me.tier, def.tier)));
+    }
+    let run = def.run.ok_or_else(|| ToolError(format!("`{name}` is run by the host application")))?;
+    let saved = std::mem::replace(&mut session.current_tool, name.to_string());
+    let out = run(session, args);
+    session.current_tool = saved;
+    let out = out.map_err(|e| ToolError(format!("{name}: {e}")))?;
+    session.trace.push(crate::session::NestedCall { caller: caller.into(), callee: name.into(), created: out.created.clone(), changed: out.changed.clone() });
+    Ok(out)
 }

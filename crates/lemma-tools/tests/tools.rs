@@ -46,7 +46,7 @@ fn every_registry_tool_has_a_schema_and_a_valid_example() {
         assert!(!t.description.is_empty());
         n += 1;
     }
-    assert_eq!(n, 33, "tool count");
+    assert_eq!(n, 76, "tool count (33 from P2 + 43 from P3)");
 }
 
 #[test]

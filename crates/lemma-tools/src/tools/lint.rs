@@ -83,17 +83,56 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
         }
     }
 
-    // never revealed
+    // never revealed (a child counts as revealed when its group, or a group above it, is; a group when a child is)
+    let revealed_own: HashSet<String> = arr(scene, "timeline")
+        .iter()
+        .filter(|a| is_reveal(a) && action_span(a).0 < duration)
+        .filter_map(|a| action_target(a).map(String::from))
+        .collect();
+    let parent_of: BTreeMap<String, String> = arr(scene, "objects")
+        .iter()
+        .filter(|o| kind_of(o) == "group")
+        .flat_map(|g| g.get("children").and_then(Value::as_array).into_iter().flatten().filter_map(|c| c.as_str()).map(|c| (c.to_string(), obj_id(g).to_string())).collect::<Vec<_>>())
+        .collect();
+    fn child_revealed(scene: &Value, id: &str, own: &HashSet<String>, depth: u32) -> bool {
+        if own.contains(id) {
+            return true;
+        }
+        if depth > 16 {
+            return false;
+        }
+        crate::scene::find_object(scene, id)
+            .filter(|o| kind_of(o) == "group")
+            .and_then(|o| o.get("children").and_then(Value::as_array))
+            .is_some_and(|c| c.iter().filter_map(|x| x.as_str()).any(|k| child_revealed(scene, k, own, depth + 1)))
+    }
+    let ancestor_revealed = |id: &str| {
+        let (mut cur, mut hops) = (id.to_string(), 0);
+        while let Some(p) = parent_of.get(&cur) {
+            if revealed_own.contains(p) {
+                return true;
+            }
+            cur = p.clone();
+            hops += 1;
+            if hops > 16 {
+                break;
+            }
+        }
+        false
+    };
     for o in arr(scene, "objects") {
         let id = obj_id(o);
         if kind_of(o) == "axes" && o.get("show") == Some(&json!(false)) {
             continue;
         }
-        let starts: Vec<f64> = arr(scene, "timeline").iter().filter(|a| action_target(a) == Some(id) && is_reveal(a)).map(|a| action_span(a).0).collect();
-        if starts.is_empty() {
-            issues.push(Issue { severity: "warning", code: "never_revealed", ids: vec![id.into()], message: format!("`{id}` is never shown: add a create or fade_in for it") });
-        } else if starts.iter().all(|s| *s >= duration) {
+        if revealed_own.contains(id) || ancestor_revealed(id) || child_revealed(scene, id, &revealed_own, 0) {
+            continue;
+        }
+        let late = arr(scene, "timeline").iter().any(|a| action_target(a) == Some(id) && is_reveal(a));
+        if late {
             issues.push(Issue { severity: "warning", code: "never_revealed", ids: vec![id.into()], message: format!("`{id}` is only revealed at or after the end of the scene ({duration}s)") });
+        } else {
+            issues.push(Issue { severity: "warning", code: "never_revealed", ids: vec![id.into()], message: format!("`{id}` is never shown: add a create or fade_in for it") });
         }
     }
 

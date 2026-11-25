@@ -85,8 +85,21 @@ pub fn auto_duration(scene: &Value) -> f64 {
     ((end + 1.0).max(2.0) * 10.0).round() / 10.0
 }
 
+/// One tool calling another through the registry (recorded so tests can prove a composite
+/// is built from lower-tier tools).
+#[derive(Debug, Clone, PartialEq)]
+pub struct NestedCall {
+    pub caller: String,
+    pub callee: String,
+    pub created: Vec<String>,
+    pub changed: Vec<String>,
+}
+
 pub struct Session {
     doc: Doc,
+    pushes: usize,
+    /// Nested tool calls made so far (cleared by `take_trace`).
+    pub trace: Vec<NestedCall>,
     undo: Vec<(Doc, String)>,
     redo: Vec<(Doc, String)>,
     pub enabled: BTreeSet<String>,
@@ -107,6 +120,8 @@ impl Session {
     pub fn new(io: Box<dyn SceneIo>) -> Session {
         Session {
             doc: Doc::empty(),
+            pushes: 0,
+            trace: vec![],
             undo: vec![],
             redo: vec![],
             enabled: ["core".to_string()].into_iter().collect(),
@@ -167,7 +182,37 @@ impl Session {
         Ok(())
     }
 
+    /// Run several edits as ONE undo step labelled `label`. If `f` fails, every edit it made is rolled back.
+    pub fn batch<T>(&mut self, label: &str, f: impl FnOnce(&mut Session) -> Result<T>) -> Result<T> {
+        let (saved_doc, saved_redo, before) = (self.doc.clone(), self.redo.clone(), self.pushes);
+        match f(self) {
+            Ok(v) => {
+                let n = self.pushes - before;
+                if n >= 1 {
+                    let keep = self.undo.len().saturating_sub(n.min(self.undo.len()));
+                    let first = self.undo[keep].0.clone();
+                    self.undo.truncate(keep);
+                    self.undo.push((first, label.to_string()));
+                }
+                Ok(v)
+            }
+            Err(e) => {
+                let n = (self.pushes - before).min(self.undo.len());
+                let keep = self.undo.len() - n;
+                self.undo.truncate(keep);
+                self.doc = saved_doc;
+                self.redo = saved_redo;
+                Err(e)
+            }
+        }
+    }
+
+    pub fn take_trace(&mut self) -> Vec<NestedCall> {
+        std::mem::take(&mut self.trace)
+    }
+
     fn push_undo(&mut self) {
+        self.pushes += 1;
         self.undo.push((self.doc.clone(), self.current_tool.clone()));
         if self.undo.len() > MAX_HISTORY {
             self.undo.remove(0);

@@ -157,6 +157,36 @@ fn shift(o: &mut Value, off: [f64; 2]) -> bool {
     }
 }
 
+/// Copy `id` under a fresh id. A group is copied deeply: its children are copied too and the copy owns them.
+fn clone_tree(d: &mut crate::session::Doc, id: &str, new_id: Option<String>, with_actions: bool, top: bool) -> Result<String> {
+    let src = find_object(&d.scene, id).cloned().ok_or_else(|| ToolError(format!("no object `{id}`")))?;
+    let nid = new_id.unwrap_or_else(|| d.fresh_id(base_of(id)));
+    let mut o = src.clone();
+    o["id"] = json!(nid);
+    if top {
+        if let Some(l) = src.get("label").and_then(Value::as_str) {
+            o["label"] = json!(format!("{l} (copy)"));
+        }
+    }
+    if kind_of(&src) == "group" {
+        let kids: Vec<String> = src.get("children").and_then(Value::as_array).map(|c| c.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
+        let mut new_kids = vec![];
+        for c in &kids {
+            new_kids.push(clone_tree(d, c, None, with_actions, false)?);
+        }
+        o["children"] = json!(new_kids);
+    }
+    d.objects_mut().push(o);
+    if with_actions {
+        let acts: Vec<Value> = arr(&d.scene, "timeline").iter().filter(|x| action_target(x) == Some(id) && action_kind(x) != "tween").cloned().collect();
+        for mut x in acts {
+            x["target"] = json!(nid);
+            d.timeline_mut().push(x);
+        }
+    }
+    Ok(nid)
+}
+
 fn object_duplicate(s: &mut Session, a: DuplicateArgs) -> Result<Outcome> {
     must_exist(s, &a.id)?;
     let copies = a.copies.unwrap_or(1);
@@ -177,25 +207,12 @@ fn object_duplicate(s: &mut Session, a: DuplicateArgs) -> Result<Outcome> {
     let mut warnings = vec![];
     s.edit(|d| {
         let src = find_object(&d.scene, &a.id).cloned().ok_or("object vanished")?;
-        let acts: Vec<Value> = arr(&d.scene, "timeline").iter().filter(|x| action_target(x) == Some(a.id.as_str()) && action_kind(x) != "tween").cloned().collect();
         for k in 1..=copies {
-            let id = a.new_id.clone().unwrap_or_else(|| d.fresh_id(base_of(&a.id)));
-            let mut o = src.clone();
-            o["id"] = json!(id);
-            if let Some(l) = src.get("label").and_then(Value::as_str) {
-                o["label"] = json!(format!("{l} (copy)"));
-            }
+            let id = clone_tree(d, &a.id, a.new_id.clone(), with_actions, true)?;
             if let Some(off) = a.offset {
-                if !shift(&mut o, [off[0] * k as f64, off[1] * k as f64]) {
+                let o = find_object_mut(&mut d.scene, &id).ok_or("copy vanished")?;
+                if !shift(o, [off[0] * k as f64, off[1] * k as f64]) {
                     warnings = vec![format!("offset ignored: `{}` is a {} (only canvas text and axes can be shifted)", a.id, kind_of(&src))];
-                }
-            }
-            d.objects_mut().push(o);
-            if with_actions {
-                for x in &acts {
-                    let mut x = x.clone();
-                    x["target"] = json!(id);
-                    d.timeline_mut().push(x);
                 }
             }
             created.push(id);

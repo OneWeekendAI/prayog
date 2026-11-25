@@ -1,0 +1,272 @@
+//! Tier 1 text: add, title, caption, value, label. Text tools only create objects (hidden until animated).
+use super::build::*;
+use crate::geometry::{full_display, object_boxes};
+use crate::outcome::{Outcome, Result, ToolError};
+use crate::registry::ToolDef;
+use crate::scene::{find_object, kind_of};
+use crate::session::{Doc, Session};
+use crate::tool;
+use crate::types::{resolve_space, Anchor, AnchorArg, Coord, Point, Space};
+use lemma_core::Item;
+use schemars::JsonSchema;
+use serde::Deserialize;
+use serde_json::{json, Value};
+
+/// left | center | right: which part of the text sits at the position.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum AlignArg {
+    Left,
+    Center,
+    Right,
+}
+impl AlignArg {
+    fn name(self) -> &'static str {
+        match self {
+            AlignArg::Left => "left",
+            AlignArg::Center => "center",
+            AlignArg::Right => "right",
+        }
+    }
+}
+
+shape_args!(
+    TextAddArgs {
+        /// The text. May contain live values like "a = {a:.2f}".
+        text: String,
+        /// Position `[x, y]`. On the canvas: plain numbers (y points down), the text baseline. On axes: numbers or expressions.
+        at: Point,
+        /// "canvas" (default) or an axes id.
+        space: Option<String>,
+        /// Font size in scene units (default 28; below ~18 is flagged by lint).
+        size: Option<f32>,
+        /// Which part of the text sits at `at` (default center).
+        align: Option<AlignArg>,
+        /// Optional role; "caption" is exported as a WebVTT cue.
+        role: Option<String>,
+    }
+);
+shape_args!(
+    TextTitleArgs {
+        text: String,
+        /// Font size (default 38).
+        size: Option<f32>,
+        /// Position (default: top centre of the canvas).
+        at: Option<[f64; 2]>,
+    }
+);
+shape_args!(
+    TextCaptionArgs {
+        text: String,
+        /// Font size (default 26).
+        size: Option<f32>,
+        /// Position (default: bottom centre of the canvas).
+        at: Option<[f64; 2]>,
+    }
+);
+shape_args!(
+    TextValueArgs {
+        /// Template with live numbers, e.g. "slope = {m:.2f}" (variables from var_add).
+        template: String,
+        at: Point,
+        space: Option<String>,
+        size: Option<f32>,
+        align: Option<AlignArg>,
+    }
+);
+shape_args!(
+    TextLabelArgs {
+        /// The object to label.
+        target: String,
+        text: String,
+        /// above (default) | below | left | right | center: where the label sits relative to the anchor point.
+        side: Option<String>,
+        /// Gap in scene units (default 10).
+        offset: Option<f64>,
+        /// Which point of the target: center (default) | top | bottom | left | right | start | end | mid | vertex:<i>.
+        anchor: Option<AnchorArg>,
+        size: Option<f32>,
+    }
+);
+
+pub fn defs() -> Vec<ToolDef> {
+    vec![
+        tool!("text_add", "text", 1, "Add text at a point (canvas or axes space). Hidden until animated; reveal:true adds a typewriter reveal.", TextAddArgs, r#"{"text":"Hello","at":[640,360],"size":32}"#, text_add),
+        tool!("text_title", "text", 1, "The scene title: large text at the top centre.", TextTitleArgs, r#"{"text":"Pythagoras' theorem"}"#, text_title),
+        tool!("text_caption", "text", 1, "A caption (role caption, exported as a subtitle): bottom centre.", TextCaptionArgs, r#"{"text":"The squares on the legs add up to the square on the hypotenuse."}"#, text_caption),
+        tool!("text_value", "text", 1, "Text with live numbers from variables, e.g. \"a = {a:.2f}\".", TextValueArgs, r#"{"template":"x = {x:.1f}","at":[640,100]}"#, text_value),
+        tool!("text_label", "text", 1, "A label attached to an object's anchor point, on a side with an offset (placed once: it does not follow later moves).", TextLabelArgs, r#"{"target":"tri1","text":"A","anchor":"vertex:0","side":"left"}"#, text_label),
+    ]
+}
+
+fn check_template(d: &Doc, text: &str) -> Result<()> {
+    let vars = vars(d);
+    let errs = lemma_core::template::check(text, &vars);
+    if errs.is_empty() { Ok(()) } else { Err(ToolError(format!("bad text template: {} (variables: {})", errs.join("; "), if vars.is_empty() { "none yet; add one with var_add".to_string() } else { vars.join(", ") }))) }
+}
+
+fn check_size(size: f32) -> Result<f32> {
+    if size.is_finite() && (6.0..=400.0).contains(&size) { Ok(size) } else { Err(ToolError(format!("size {size} must be between 6 and 400"))) }
+}
+
+/// Fields of a text object at `at` in `space`.
+pub fn text_fields(d: &Doc, space: Option<&str>, at: &Point, text: &str, size: f32, align: &str, role: Option<&str>) -> Result<Value> {
+    let mut f = match resolve_space(&d.scene, space)? {
+        Space::Canvas => {
+            let get = |c: &crate::types::Coord| match c {
+                crate::types::Coord::Num(v) if v.is_finite() => Ok(*v),
+                crate::types::Coord::Expr(s) => as_num(s).ok_or_else(|| ToolError(format!("on the canvas a text position must be plain numbers, not `{s}` (use an axes space for expressions)"))),
+                _ => Err(ToolError("text position is not a finite number".into())),
+            };
+            json!({"type": "text", "text": text, "pos": [get(&at[0])?, get(&at[1])?], "size": size, "align": align})
+        }
+        Space::Axes(id) => {
+            let v = vars(d);
+            json!({"type": "text", "text": text, "on": id, "at": [at[0].to_expr(&v)?, at[1].to_expr(&v)?], "size": size, "align": align})
+        }
+    };
+    if let Some(r) = role {
+        f["role"] = json!(r);
+    }
+    Ok(f)
+}
+
+fn create_text(s: &mut Session, c: Common, prefix: &str, f: impl FnOnce(&Doc) -> Result<Value>, what: &str) -> Result<Outcome> {
+    let (pal, mut w) = (s.palette().clone(), vec![]);
+    let (id, txt) = s.edit(|d| {
+        let fields = f(d)?;
+        let txt = fields.get("text").and_then(Value::as_str).unwrap_or("").to_string();
+        Ok((add_object(d, &pal, &c, prefix, fields, &mut w, false)?, txt))
+    })?;
+    let shown: String = txt.chars().take(30).collect();
+    Ok(done(format!("{what} `{id}`: \"{shown}\""), vec![id], w))
+}
+
+fn nonempty(t: &str) -> Result<()> {
+    if t.trim().is_empty() { Err(ToolError("text is empty".into())) } else { Ok(()) }
+}
+
+fn text_add(s: &mut Session, a: TextAddArgs) -> Result<Outcome> {
+    nonempty(&a.text)?;
+    let size = check_size(a.size.unwrap_or(28.0))?;
+    let align = a.align.unwrap_or(AlignArg::Center).name();
+    create_text(s, a.common(), "txt", |d| {
+        check_template(d, &a.text)?;
+        text_fields(d, a.space.as_deref(), &a.at, &a.text, size, align, a.role.as_deref())
+    }, "text")
+}
+
+fn canvas_size(d: &Doc) -> (f64, f64) {
+    (d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0), d.scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0))
+}
+
+fn text_title(s: &mut Session, a: TextTitleArgs) -> Result<Outcome> {
+    nonempty(&a.text)?;
+    let size = check_size(a.size.unwrap_or(38.0))?;
+    let mut c = a.common();
+    if c.id.is_none() && !s.scene()["objects"].as_array().is_some_and(|o| o.iter().any(|x| x["id"] == "title")) {
+        c.id = Some("title".into());
+    }
+    create_text(s, c, "title", |d| {
+        check_template(d, &a.text)?;
+        let (w, _) = canvas_size(d);
+        let at = a.at.unwrap_or([w / 2.0, size as f64 + 20.0]);
+        text_fields(d, None, &[Coord::Num(at[0]), Coord::Num(at[1])], &a.text, size, "center", Some("title"))
+    }, "title")
+}
+
+fn text_caption(s: &mut Session, a: TextCaptionArgs) -> Result<Outcome> {
+    nonempty(&a.text)?;
+    let size = check_size(a.size.unwrap_or(26.0))?;
+    create_text(s, a.common(), "cap", |d| {
+        check_template(d, &a.text)?;
+        let (w, h) = canvas_size(d);
+        let at = a.at.unwrap_or([w / 2.0, h - 40.0]);
+        text_fields(d, None, &[Coord::Num(at[0]), Coord::Num(at[1])], &a.text, size, "center", Some("caption"))
+    }, "caption")
+}
+
+fn text_value(s: &mut Session, a: TextValueArgs) -> Result<Outcome> {
+    if !a.template.contains('{') {
+        return Err("a value template needs at least one {variable}, e.g. \"a = {a:.2f}\" (use text_add for fixed text)".into());
+    }
+    let size = check_size(a.size.unwrap_or(28.0))?;
+    let align = a.align.unwrap_or(AlignArg::Center).name();
+    create_text(s, a.common(), "val", |d| {
+        check_template(d, &a.template)?;
+        text_fields(d, a.space.as_deref(), &a.at, &a.template, size, align, None)
+    }, "live text")
+}
+
+/// A point of an object, in canvas units, from what it really draws.
+pub fn anchor_point(scene: &Value, id: &str, anchor: &Anchor) -> Result<[f64; 2]> {
+    let o = find_object(scene, id).ok_or_else(|| ToolError(format!("no object `{id}` (see object_find)")))?;
+    let boxes = object_boxes(scene)?;
+    let b = boxes.get(id).ok_or_else(|| ToolError(format!("`{id}` draws nothing, so it has no anchor points (a point outside its axes, or an invisible frame)")))?;
+    let c = b.center();
+    let path_pts = || -> Result<Vec<[f32; 2]>> {
+        if kind_of(o) == "group" {
+            return Err(ToolError("start/end/mid/vertex anchors need a single shape, not a group".into()));
+        }
+        let items = full_display(scene)?;
+        let best = items.into_iter().filter_map(|i| match i {
+            Item::Path { id: pid, points, width, .. } if pid == id => Some((width > 0.0, points)),
+            _ => None,
+        });
+        let mut all: Vec<(bool, Vec<[f32; 2]>)> = best.collect();
+        all.sort_by_key(|(stroked, _)| !*stroked);
+        all.into_iter().next().map(|(_, p)| p).filter(|p| !p.is_empty()).ok_or_else(|| ToolError(format!("`{id}` has no path to anchor to")))
+    };
+    Ok(match anchor {
+        Anchor::Center => c,
+        Anchor::Top => [c[0], b.y0],
+        Anchor::Bottom => [c[0], b.y1],
+        Anchor::Left => [b.x0, c[1]],
+        Anchor::Right => [b.x1, c[1]],
+        Anchor::Start | Anchor::End | Anchor::Mid | Anchor::Vertex(_) => {
+            let p = path_pts()?;
+            let q = match anchor {
+                Anchor::Start => p[0],
+                Anchor::End => *p.last().unwrap_or(&p[0]),
+                Anchor::Mid if p.len() == 2 => [(p[0][0] + p[1][0]) / 2.0, (p[0][1] + p[1][1]) / 2.0],
+                Anchor::Mid => p[p.len() / 2],
+                Anchor::Vertex(i) => *p.get(*i).ok_or_else(|| ToolError(format!("`{id}` has {} points; vertex:{i} is out of range", p.len())))?,
+                _ => p[0],
+            };
+            [q[0] as f64, q[1] as f64]
+        }
+        Anchor::AtX(_) => return Err(ToolError("at_x anchors belong to graphs; use center, top, bottom, left, right, start, end, mid or vertex:<i>".into())),
+    })
+}
+
+fn text_label(s: &mut Session, a: TextLabelArgs) -> Result<Outcome> {
+    nonempty(&a.text)?;
+    let size = check_size(a.size.unwrap_or(26.0))?;
+    let anchor = a.anchor.as_ref().map(|x| x.parse()).transpose()?.unwrap_or(Anchor::Center);
+    let off = a.offset.unwrap_or(10.0);
+    let side = a.side.as_deref().unwrap_or("above");
+    if !["above", "below", "left", "right", "center"].contains(&side) {
+        return Err(ToolError(format!("unknown side `{side}` (above, below, left, right, center)")));
+    }
+    let p = anchor_point(s.scene(), &a.target, &anchor)?;
+    let sz = size as f64;
+    let (pos, align) = match side {
+        "above" => ([p[0], p[1] - off], "center"),
+        "below" => ([p[0], p[1] + off + sz * 0.8], "center"),
+        "left" => ([p[0] - off, p[1] + sz * 0.3], "right"),
+        "right" => ([p[0] + off, p[1] + sz * 0.3], "left"),
+        _ => ([p[0], p[1] + sz * 0.3], "center"),
+    };
+    let pos = [(pos[0] * 10.0).round() / 10.0, (pos[1] * 10.0).round() / 10.0];
+    let mut c = a.common();
+    if c.label.is_none() {
+        c.label = Some(format!("Label {}", a.text));
+    }
+    create_text(s, c, "lab", |d| {
+        check_template(d, &a.text)?;
+        Ok(json!({"type": "text", "text": a.text, "pos": pos, "size": size, "align": align}))
+    }, &format!("label for `{}`", a.target)).map(|mut o| {
+        o.summary = format!("{} at ({}, {})", o.summary, pos[0], pos[1]);
+        o
+    })
+}
