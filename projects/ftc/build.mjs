@@ -268,7 +268,7 @@ try {
 
   // ============================================================ 7. look, save, export
   await call("export_contact_sheet", { frames: 24, width: 2400, path: "projects/ftc/contact-sheet.png" });
-  await call("scene_save", { name: "ftc" });
+  await call("scene_save", { name: "ftc", as_sample: true });
   copyFileSync(join(root, "web/src/scenes/ftc.json"), join(here, "scene.json"));
   await call("export_vtt", { path: "exports/ftc.vtt" });
   if (wantVideo) {

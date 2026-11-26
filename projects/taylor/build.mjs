@@ -206,7 +206,7 @@ try {
   if (img) writeFileSync(join(here, "contact-sheet.png"), Buffer.from(img.data, "base64"));
   else log(`contact sheet: ${c.text(sheet).slice(0, 300)}`);
   if (!sheetOnly) {
-    await call("scene_save", { name: "taylor" });
+    await call("scene_save", { name: "taylor", as_sample: true });
     copyFileSync(join(root, "web/src/scenes/taylor.json"), join(here, "scene.json"));
     await call("export_vtt", { path: "exports/taylor.vtt" });
     if (wantVideo) {
