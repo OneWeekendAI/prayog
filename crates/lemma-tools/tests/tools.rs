@@ -337,7 +337,7 @@ fn object_inspect_ok_and_missing() {
     assert!(o.data["dependents"].as_array().unwrap().contains(&json!("pt")));
     assert!(!o.data["actions"].as_array().unwrap().is_empty());
     assert_eq!(o.data["drawn"]["visible"], true);
-    assert!(fail(&mut s, "object_inspect", json!({"id": "sinn"})).contains("similar"));
+    assert!(fail(&mut s, "object_inspect", json!({"id": "sinn"})).contains("did you mean"));
 }
 
 // ------------------------------------------------------------ style
