@@ -213,3 +213,136 @@ fn p3b_wave_rejects_a_world_that_is_too_short() {
     assert!(call(&mut s, "phys_wave", json!({"amplitude": 1, "wavelength": 4, "frequency": 0.5})).is_err());
     assert!(call(&mut s, "phys_wave", json!({"amplitude": 1, "wavelength": 4, "frequency": 0, "mode": "travelling"})).is_err());
 }
+
+// ---------------------------------------------------------------- 3c collisions
+
+fn coll_scene(args: Value) -> (Session, Outcome) {
+    let mut s = all_on();
+    run(&mut s, "phys_world", json!({"x_max": 16, "y_max": 4, "rect": [80.0, 150.0, 800.0, 200.0], "start": 0.0}));
+    let o = run(&mut s, "phys_collision", args);
+    valid(&s);
+    (s, o)
+}
+
+#[test]
+fn p3c_momentum_conserved_for_every_kind() {
+    for args in [
+        json!({"m1": 2, "v1": 3, "m2": 1, "v2": 0, "kind": "elastic"}),
+        json!({"m1": 2, "v1": 3, "m2": 1, "v2": 0, "kind": "inelastic"}),
+        json!({"m1": 3, "v1": 2.5, "m2": 1.5, "v2": -1, "kind": "restitution", "e": 0.6}),
+        json!({"m1": 1, "v1": 2, "m2": 4, "v2": 0.5, "kind": "elastic"}),
+    ] {
+        let (_, o) = coll_scene(args.clone());
+        let (m1, m2) = (args["m1"].as_f64().unwrap(), args["m2"].as_f64().unwrap());
+        let (v1, v2) = (args["v1"].as_f64().unwrap(), args["v2"].as_f64().unwrap());
+        close(num(&o, "p_before"), m1 * v1 + m2 * v2, 1e-9, "p before");
+        close(num(&o, "p_after"), num(&o, "p_before"), 1e-9, &format!("momentum conserved {args}"));
+        // and the motion drawn: velocities taken from the scene expressions before and after the collision
+        let tr = o.data["time"].as_str().unwrap().to_string();
+        let (va, vb) = (o.data["v1_expr"].as_str().unwrap(), o.data["v2_expr"].as_str().unwrap());
+        for t in [0.2, 0.9, 1.4] {
+            let p = m1 * eval_at(va, &[(&tr, t)]) + m2 * eval_at(vb, &[(&tr, t)]);
+            close(p, m1 * v1 + m2 * v2, 1e-5, "momentum before");
+        }
+        for t in [1.6, 2.4, 3.2] {
+            let p = m1 * eval_at(va, &[(&tr, t)]) + m2 * eval_at(vb, &[(&tr, t)]);
+            close(p, m1 * v1 + m2 * v2, 1e-5, "momentum drawn after");
+        }
+        // the carts never overlap: A's right edge stays left of B's left edge until contact, and they separate or stick afterwards
+        let (xa, xb) = (o.data["x1_expr"].as_str().unwrap(), o.data["x2_expr"].as_str().unwrap());
+        let (h1, h2) = (0.7 * num(&o, "size1"), 0.7 * num(&o, "size2"));
+        let mut t = 0.0;
+        while t < 3.3 {
+            let gap = eval_at(xb, &[(&tr, t)]) - eval_at(xa, &[(&tr, t)]) - h1 - h2;
+            assert!(gap > -1e-3, "carts overlap at t={t}: gap {gap}");
+            t += 0.05;
+        }
+    }
+}
+
+#[test]
+fn p3c_kinetic_energy_conserved_only_when_elastic() {
+    let (_, el) = coll_scene(json!({"m1": 2, "v1": 3, "m2": 1, "v2": 0, "kind": "elastic"}));
+    close(num(&el, "ke_after"), num(&el, "ke_before"), 1e-9, "elastic KE");
+    close(num(&el, "e_measured"), 1.0, 1e-9, "e = 1");
+    // classic result: equal masses swap velocities
+    let (_, sw) = coll_scene(json!({"m1": 1.5, "v1": 2, "m2": 1.5, "v2": 0, "kind": "elastic"}));
+    close(num(&sw, "v1_after"), 0.0, 1e-9, "A stops");
+    close(num(&sw, "v2_after"), 2.0, 1e-9, "B moves off at v");
+    let (_, inel) = coll_scene(json!({"m1": 2, "v1": 3, "m2": 1, "v2": 0, "kind": "inelastic"}));
+    assert!(num(&inel, "ke_after") < num(&inel, "ke_before") - 1.0, "KE lost");
+    close(num(&inel, "v1_after"), 2.0, 1e-9, "common velocity p/(m1+m2)");
+    close(num(&inel, "v2_after"), num(&inel, "v1_after"), 1e-12, "stick together");
+    // KE lost = 1/2 mu (1 - e^2) dv^2
+    let (_, r) = coll_scene(json!({"m1": 2, "v1": 3, "m2": 1, "v2": 0, "kind": "restitution", "e": 0.5}));
+    let mu = 2.0 * 1.0 / 3.0;
+    close(num(&r, "ke_lost"), 0.5 * mu * (1.0 - 0.25) * 9.0, 1e-9, "KE lost with e = 0.5");
+    close(num(&r, "e_measured"), 0.5, 1e-9, "e measured");
+    assert!(num(&r, "ke_after") < num(&r, "ke_before"));
+}
+
+#[test]
+fn p3c_collision_is_lint_clean_and_rejects_bad_input() {
+    for (kind, bars) in [("elastic", false), ("inelastic", false), ("elastic", true), ("restitution", true)] {
+        let mut s = all_on();
+        let rect = if bars { json!([80.0, 150.0, 560.0, 210.0]) } else { json!([80.0, 150.0, 800.0, 200.0]) };
+        run(&mut s, "phys_world", json!({"x_max": if bars { 16.0 } else { 16.0 }, "y_max": if bars { 6.0 } else { 4.0 }, "rect": rect, "start": 0.0}));
+        run(&mut s, "phys_collision", json!({"m1": 2, "v1": 3, "m2": 1, "kind": kind, "e": 0.5, "bars": bars}));
+        valid(&s);
+        let iss = issues(&mut s);
+        assert!(iss.is_empty(), "{kind}: {iss:#?}");
+    }
+    let mut s = all_on();
+    run(&mut s, "phys_world", json!({"x_max": 16, "y_max": 4, "rect": [80.0, 150.0, 800.0, 200.0]}));
+    assert!(call(&mut s, "phys_collision", json!({"m1": 1, "v1": 1, "m2": 1, "v2": 2})).is_err(), "A slower than B");
+    assert!(call(&mut s, "phys_collision", json!({"m1": 1, "v1": 3, "m2": 1, "kind": "restitution"})).is_err(), "needs e");
+    assert!(call(&mut s, "phys_collision", json!({"m1": 1, "v1": 3, "m2": 1, "kind": "restitution", "e": 1.5})).is_err());
+    assert!(call(&mut s, "phys_collision", json!({"m1": 1, "v1": 30, "m2": 1})).is_err(), "leaves the world");
+}
+
+// ---------------------------------------------------------------- 3d circular motion
+
+#[test]
+fn p3d_centripetal_acceleration_is_v_squared_over_r() {
+    for (r, t) in [(2.0, 2.0), (1.5, 0.8), (3.0, 5.0)] {
+        let mut s = all_on();
+        run(&mut s, "phys_world", json!({"x_max": 10, "x_min": -10, "y_min": -5, "y_max": 5, "ground": false, "scale_bar": false, "start": 0.0}));
+        let o = run(&mut s, "phys_circular", json!({"radius": r, "period": t, "mass": 2, "hide_axes": true}));
+        valid(&s);
+        let v = num(&o, "speed");
+        close(v, 2.0 * PI * r / t, 1e-5, "v = 2 pi r / T");
+        close(num(&o, "centripetal_acceleration"), v * v / r, 1e-5, "a = v^2/r");
+        close(num(&o, "centripetal_force"), 2.0 * v * v / r, 1e-5, "F = m a");
+        // the drawn vectors: |v| and |a| from the scene expressions, v perpendicular to a, a pointing at the centre
+        let ph = o.data["phi"].as_str().unwrap();
+        for p in [0.0, 0.7, 2.1, 4.0] {
+            let vars = [(ph, p)];
+            let g = |k: &str| eval_at(o.data[k].as_str().unwrap(), &vars);
+            close(g("vx_expr").hypot(g("vy_expr")), v, 1e-5, "|v| drawn");
+            close(g("ax_expr").hypot(g("ay_expr")), v * v / r, 1e-5, "|a| drawn");
+            assert!((g("vx_expr") * g("ax_expr") + g("vy_expr") * g("ay_expr")).abs() < 1e-6, "v perpendicular to a");
+            // acceleration points from the body to the centre (0, 0)
+            let (x, y) = (g("x_expr"), g("y_expr"));
+            assert!((g("ax_expr") * y - g("ay_expr") * x).abs() < 1e-6 && g("ax_expr") * x + g("ay_expr") * y < 0.0, "a points inward");
+        }
+        // velocity is the time derivative of the drawn position (phi = 2 pi t / T)
+        let w = 2.0 * PI / t;
+        let pos = |tt: f64| (eval_at(o.data["x_expr"].as_str().unwrap(), &[(ph, w * tt)]), eval_at(o.data["y_expr"].as_str().unwrap(), &[(ph, w * tt)]));
+        let (h, t1) = (1e-5, 0.37);
+        let (pa, pb) = (pos(t1 - h), pos(t1 + h));
+        let (dx, dy) = ((pb.0 - pa.0) / (2.0 * h), (pb.1 - pa.1) / (2.0 * h));
+        close(dx, eval_at(o.data["vx_expr"].as_str().unwrap(), &[(ph, w * t1)]), 1e-4, "dx/dt = vx");
+        close(dy, eval_at(o.data["vy_expr"].as_str().unwrap(), &[(ph, w * t1)]), 1e-4, "dy/dt = vy");
+        // period: one revolution takes T = 2 pi r / v
+        close(num(&o, "period"), 2.0 * PI * r / v, 1e-5, "T = 2 pi r / v");
+        let iss = issues(&mut s);
+        assert!(iss.is_empty(), "{iss:#?}");
+    }
+}
+
+#[test]
+fn p3d_circular_rejects_a_circle_outside_the_world() {
+    let mut s = all_on();
+    run(&mut s, "phys_world", json!({"x_max": 4, "y_max": 4}));
+    assert!(call(&mut s, "phys_circular", json!({"radius": 3, "period": 2})).is_err());
+}
