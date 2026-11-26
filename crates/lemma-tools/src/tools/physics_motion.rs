@@ -475,7 +475,7 @@ fn phys_pendulum(s: &mut Session, a: PendulumArgs) -> Result<Outcome> {
         let e0 = mass * g * l * (1.0 - th0.cos());
         if a.energy_bars.unwrap_or(false) {
             let rect = a.bars_rect;
-            let bars = build_energy_bars(d, &EnergySpec { id: format!("{id}_bars"), ke: ke.clone(), pe: pe.clone(), e_max: e0 * 1.15, rect, start })?;
+            let bars = build_energy_bars(d, &EnergySpec { id: format!("{id}_bars"), ke: ke.clone(), pe: pe.clone(), e_max: e0 * 1.15, rect, start, extra: vec![], total: true })?;
             created.extend(bars);
         }
         data = json!({"id": id, "mode": if rk { "rk4" } else { "small" }, "period": r6(period), "period_small_angle": r6(t_small), "omega_small": r6(omega0),

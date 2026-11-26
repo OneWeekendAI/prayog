@@ -29,6 +29,10 @@ pub struct EnergySpec {
     pub e_max: f64,
     pub rect: Option<[f64; 4]>,
     pub start: f64,
+    /// Extra bars between PE and the total: (label, energy expression, colour).
+    pub extra: Vec<(String, String, String)>,
+    /// Draw the total bar (KE + PE + extras).
+    pub total: bool,
 }
 
 /// Axes plus three bars. Returns the ids created.
@@ -40,12 +44,24 @@ pub fn build_energy_bars(d: &mut Doc, e: &EnergySpec) -> Result<Vec<String>> {
     check_expr(&e.ke, &vars)?;
     check_expr(&e.pe, &vars)?;
     let vw = d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0);
-    let rect = e.rect.unwrap_or([vw - 270.0, 130.0, 220.0, 300.0]);
-    put(d, json!({"id": id, "label": "Energy", "type": "axes", "x_range": [0, 3, 1], "y_range": [0, r6(e.e_max), r6(nice_step(e.e_max / 5.0))],
+    let nb = 2 + e.extra.len() + usize::from(e.total);
+    for (_, ex, _) in &e.extra {
+        check_expr(ex, &vars)?;
+    }
+    let wdt = 220.0 + 70.0 * (nb as f64 - 3.0).max(0.0);
+    let rect = e.rect.unwrap_or([vw - 50.0 - wdt, 130.0, wdt, 300.0]);
+    put(d, json!({"id": id, "label": "Energy", "type": "axes", "x_range": [0, nb, 1], "y_range": [0, r6(e.e_max), r6(nice_step(e.e_max / 5.0))],
         "rect": rect, "show": true, "show_x_axis": false, "tick_format": "decimal"}));
     reveal(d, id, e.start, 0.6, false);
     let mut created = vec![id.clone()];
-    let parts = [("ke", "KE", e.ke.clone(), C_VEL), ("pe", "PE", e.pe.clone(), C_FORCE), ("tot", "E total", format!("({})+({})", e.ke, e.pe), C_ACC)];
+    let mut parts: Vec<(String, String, String, String)> = vec![("ke".into(), "KE".into(), e.ke.clone(), C_VEL.into()), ("pe".into(), "PE".into(), e.pe.clone(), C_FORCE.into())];
+    for (k, (lab, ex, col)) in e.extra.iter().enumerate() {
+        parts.push((format!("x{}", k + 1), lab.clone(), ex.clone(), col.clone()));
+    }
+    if e.total {
+        let sum = e.extra.iter().fold(format!("({})+({})", e.ke, e.pe), |acc, (_, ex, _)| format!("{acc}+({ex})"));
+        parts.push(("tot".into(), "E total".into(), sum, C_ACC.into()));
+    }
     for (i, (suffix, lab, top, col)) in parts.iter().enumerate() {
         let (bid, lid) = (format!("{id}_{suffix}"), format!("{id}_{suffix}_lbl"));
         fresh_check(d, &bid)?;
@@ -67,6 +83,18 @@ pub fn build_energy_bars(d: &mut Doc, e: &EnergySpec) -> Result<Vec<String>> {
     Ok(created)
 }
 
+/// One additional energy bar.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ExtraBar {
+    /// Short label under the bar (keep it under 8 characters), e.g. `Heat`.
+    pub label: String,
+    /// Energy in joules: an expression of trackers.
+    pub value: String,
+    /// Palette role or hex (default orange).
+    pub color: Option<String>,
+}
+
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct EnergyBarsArgs {
@@ -84,6 +112,10 @@ pub struct EnergyBarsArgs {
     pub height: Option<Coord>,
     /// Gravity in m/s^2 (default: the world's `g`, else 9.81).
     pub g: Option<f64>,
+    /// Extra bars between PE and the total, e.g. heat made by friction: `[{"label":"Heat","value":"f*s","color":"#ffb74d"}]`. `value` is an energy in joules (expression of trackers). The total bar includes them.
+    pub extra: Option<Vec<ExtraBar>>,
+    /// Draw the total bar (default true).
+    pub total: Option<bool>,
     /// Full-scale energy in joules (default: 1.15 x the total at the starting values).
     pub e_max: Option<f64>,
     /// `[x, y, w, h]` of the axes (default: right side of the viewport).
@@ -110,15 +142,20 @@ fn phys_energy_bars(s: &mut Session, a: EnergyBarsArgs) -> Result<Outcome> {
             (None, Some(m), Some(h)) => format!("{}*({})", n(m * g), expr_of(d, h)?),
             _ => return Err(ToolError("give `pe`, or `mass` and `height`".into())),
         };
+        let mut extra = vec![];
+        for x in a.extra.iter().flatten() {
+            extra.push((x.label.clone(), x.value.clone(), color_of(&x.color, d, "#ffb74d")?));
+        }
+        let x0: f64 = extra.iter().map(|(_, ex, _)| eval0(d, ex).unwrap_or(0.0)).sum();
         let (k0, p0) = (eval0(d, &ke), eval0(d, &pe));
         let e_max = match (a.e_max, k0, p0) {
             (Some(e), _, _) => e,
-            (None, Some(k), Some(p)) if k + p > 0.0 => 1.15 * (k + p),
+            (None, Some(k), Some(p)) if k + p + x0 > 0.0 => 1.15 * (k + p + x0),
             _ => return Err(ToolError("e_max (full-scale energy in joules) is needed: the energy at the starting values could not be computed".into())),
         };
         let start = default_start(d, a.start);
-        let created = build_energy_bars(d, &EnergySpec { id: id.clone(), ke: ke.clone(), pe: pe.clone(), e_max, rect: a.rect, start })?;
-        data = json!({"ke_expr": ke, "pe_expr": pe, "e_max": r6(e_max), "ke0": k0.map(r6), "pe0": p0.map(r6), "total0": k0.zip(p0).map(|(k, p)| r6(k + p))});
+        let created = build_energy_bars(d, &EnergySpec { id: id.clone(), ke: ke.clone(), pe: pe.clone(), e_max, rect: a.rect, start, extra, total: a.total.unwrap_or(true) })?;
+        data = json!({"ke_expr": ke, "pe_expr": pe, "e_max": r6(e_max), "ke0": k0.map(r6), "pe0": p0.map(r6), "total0": k0.zip(p0).map(|(k, p)| r6(k + p + x0))});
         Ok(created)
     })?;
     Ok(Outcome::new(format!("energy bars `{id}`")).created(created).data(data))

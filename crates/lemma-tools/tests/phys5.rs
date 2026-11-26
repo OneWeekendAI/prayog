@@ -247,3 +247,46 @@ fn g3_kinematics_rejects_a_cart_that_leaves_the_world() {
     let e = call(&mut s, "phys_kinematics", json!({"u": 5, "a": 2, "time": 6})).unwrap_err();
     assert!(e.to_string().contains("leave the world"), "{e}");
 }
+
+// ---------------------------------------------------------------- G5
+
+#[test]
+fn g5_body_and_vector_take_a_colour() {
+    let mut s = all_on();
+    run(&mut s, "phys_world", json!({"x_max": 10, "y_max": 5, "start": 0.0}));
+    run(&mut s, "phys_body", json!({"id": "b", "kind": "block", "x": 3, "color": "#ff00ff", "start": 0.0}));
+    run(&mut s, "phys_vector", json!({"id": "v", "body": "b", "vx": 2, "vy": 0, "kind": "velocity", "color": "#00ff00", "start": 0.0, "fade_at_rest": false}));
+    let sc = s.scene().clone();
+    let find = |id: &str| sc["objects"].as_array().unwrap().iter().find(|o| o["id"] == id).unwrap().clone();
+    assert_eq!(find("b_shape")["color"], json!("#ff00ff"));
+    assert_eq!(find("v_arrow")["color"], json!("#00ff00"));
+    assert_eq!(find("v_label")["color"], json!("#00ff00"));
+    // default colour still follows the kind
+    run(&mut s, "phys_vector", json!({"id": "v2", "body": "b", "vx": 2, "vy": 0, "kind": "velocity", "start": 0.0, "fade_at_rest": false}));
+    let sc2 = s.scene().clone();
+    let v2 = sc2["objects"].as_array().unwrap().iter().find(|o| o["id"] == "v2_arrow").unwrap().clone();
+    assert_ne!(v2["color"], json!("#00ff00"));
+    valid(&s);
+}
+
+#[test]
+fn g5_energy_bars_support_extra_bars_and_a_total_that_includes_them() {
+    let mut s = all_on();
+    let o = run(&mut s, "phys_energy_bars", json!({"id": "eb", "ke": "10", "pe": "5", "e_max": 20, "start": 0.0,
+        "extra": [{"label": "Heat", "value": "3", "color": "#ffb74d"}, {"label": "Work", "value": "2"}]}));
+    valid(&s);
+    for id in ["eb_ke", "eb_pe", "eb_x1", "eb_x2", "eb_tot", "eb_x1_lbl", "eb_x2_lbl"] {
+        assert!(s.scene()["objects"].as_array().unwrap().iter().any(|x| x["id"] == id), "missing {id}");
+    }
+    close(num(&o, "total0"), 20.0, 1e-9, "total includes the extras");
+    // the total bar reaches 20 J: its top is level with the axes' 20 on screen, and the heat bar is 3/20 of that
+    let p = placed(&s, 2.0);
+    let h = |id: &str| rect_of(&p, id).map(|(r, _)| (r.y1 - r.y0) as f64).unwrap_or_else(|| panic!("{id} not placed"));
+    close(h("eb_tot") / h("eb_x1"), 20.0 / 3.0, 0.05, "bar heights");
+    let iss = issues(&mut s);
+    assert!(iss.is_empty(), "{iss:#?}");
+    // no total bar on request
+    let mut s2 = all_on();
+    run(&mut s2, "phys_energy_bars", json!({"id": "eb", "ke": "10", "pe": "5", "e_max": 20, "total": false, "start": 0.0}));
+    assert!(!s2.scene()["objects"].as_array().unwrap().iter().any(|x| x["id"] == "eb_tot"));
+}

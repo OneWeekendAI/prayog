@@ -204,7 +204,7 @@ pub fn check_pos(v: f64, what: &str) -> Result<()> {
     }
 }
 
-fn color_of(c: &Option<String>, d: &Doc, default: &str) -> Result<String> {
+pub fn color_of(c: &Option<String>, d: &Doc, default: &str) -> Result<String> {
     match c {
         None => Ok(default.to_string()),
         Some(s) => crate::types::Color(s.clone()).resolve(&d.palette),
@@ -448,8 +448,10 @@ pub struct VectorArgs {
     pub vx: Coord,
     /// y component.
     pub vy: Coord,
-    /// `force` (default), `velocity` or `acceleration`: sets the colour.
+    /// `force` (default), `velocity` or `acceleration`: sets the default colour.
     pub kind: Option<String>,
+    /// Palette role or hex colour overriding the colour of the kind (arrow and label).
+    pub color: Option<String>,
     /// Label text, e.g. `mg`, `v`, `F = 12 N`. Default: F, v or a by kind.
     pub label: Option<String>,
     /// Metres of arrow per unit of the vector (default 0.1).
@@ -609,7 +611,8 @@ fn phys_vector(s: &mut Session, a: VectorArgs) -> Result<Outcome> {
             }
         }
         let clear = a.body.as_deref().map_or([0.0, 0.0], |b| body_half_extent(d, b, &w));
-        build_vector(d, &VecSpec { id: id.clone(), world: wid.clone(), translate, vx, vy, color: col.to_string(), label: a.label.clone().unwrap_or_else(|| deflabel.to_string()), scale, components: a.components.unwrap_or(false), start, until, clear })
+        let col = color_of(&a.color, d, col)?;
+        build_vector(d, &VecSpec { id: id.clone(), world: wid.clone(), translate, vx, vy, color: col, label: a.label.clone().unwrap_or_else(|| deflabel.to_string()), scale, components: a.components.unwrap_or(false), start, until, clear })
     })?;
     Ok(Outcome::new(format!("{kind} vector `{id}`")).created(vec![id]).data(info))
 }
