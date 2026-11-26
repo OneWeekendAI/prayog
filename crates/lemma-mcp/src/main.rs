@@ -24,6 +24,7 @@ use std::sync::{Arc, Mutex};
 mod export;
 mod preview;
 mod prompts;
+mod prompts_physics;
 mod resources;
 
 const SCHEMA_TEXT: &str = include_str!("schema.txt");

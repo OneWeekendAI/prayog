@@ -32,6 +32,7 @@ pub fn list() -> Vec<Entry> {
         Entry { uri: "lemma://catalog".into(), name: "catalog".into(), description: "Every tool by toolset with a one-line description (generated from the registry).".into(), mime: MD },
         Entry { uri: "lemma://style-guide".into(), name: "style-guide".into(), description: "Colours, pacing, text sizes and margins that pass lint_scene.".into(), mime: MD },
     ];
+    v.push(Entry { uri: super::prompts_physics::STYLE_URI.into(), name: "physics-style-guide".into(), description: "Physics lessons: SI units, vector colours, pacing, the recipes and the physics lint.".into(), mime: MD });
     for (n, _) in SAMPLES {
         v.push(Entry { uri: format!("lemma://samples/{n}"), name: format!("sample-{n}"), description: format!("Sample scene `{n}` (valid scene JSON)."), mime: JSON });
     }
@@ -44,6 +45,7 @@ pub fn read(uri: &str) -> Option<(&'static str, String)> {
         "lemma://schema" => Some((MD, SCHEMA_TEXT.to_string())),
         "lemma://catalog" => Some((MD, catalog())),
         "lemma://style-guide" => Some((MD, style_guide())),
+        super::prompts_physics::STYLE_URI => Some((MD, super::prompts_physics::style_guide())),
         _ => {
             let name = uri.strip_prefix("lemma://samples/")?;
             SAMPLES.iter().find(|(n, _)| *n == name).map(|(_, j)| (JSON, j.to_string()))

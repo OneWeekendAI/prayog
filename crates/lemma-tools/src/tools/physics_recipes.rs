@@ -557,10 +557,6 @@ fn circular_motion(s: &mut Session, a: CircArgs) -> Result<Outcome> {
     r.s.edit(|d| ensure_tracker(d, &ph, 0.0))?;
     let t_obj = r.at(0.7);
     let (path, cen, rad_lbl) = (r.id("path"), r.id("centre"), r.id("r_lbl"));
-    let (sx, sy) = {
-        let w = get_world(r.s.doc(), &wid)?;
-        (w.sx, w.sy)
-    };
     r.s.edit(|d| {
         put(d, json!({"id": path, "label": "circular path", "type": "parametric", "on": wid, "x": format!("{}*cos(s)", fmt(rad, 6)), "y": format!("{}*sin(s)", fmt(rad, 6)), "s_range": [0, 6.283185], "color": C_MUTED, "width": 2, "dash": [8, 6]}));
         put(d, json!({"id": cen, "type": "point", "on": wid, "x": "0", "y": "0", "radius": 4, "color": C_MUTED}));
@@ -570,7 +566,6 @@ fn circular_motion(s: &mut Session, a: CircArgs) -> Result<Outcome> {
         reveal(d, &rad_lbl, t_obj + 0.3, 0.5, false);
         Ok(())
     })?;
-    let _ = sx;
     r.objs.extend([path, cen, rad_lbl]);
     let bid = r.id("ball");
     r.call("phys_body", json!({"id": bid, "world": wid, "kind": "ball", "x": format!("{}*cos({ph})", fmt(rad, 6)), "y": format!("{}*sin({ph})", fmt(rad, 6)), "size": r4(0.2 * rad), "start": r.at(1.0)}))?;
