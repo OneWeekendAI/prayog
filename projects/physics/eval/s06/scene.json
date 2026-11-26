@@ -1,16 +1,19 @@
 {
   "version": "0.1",
   "title": "The inclined plane",
-  "duration": 26.9,
+  "duration": 40.4,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
     "h": 720.0
   },
-  "trackers": {},
+  "trackers": {
+    "r1_fbd_t": 0.0,
+    "r2_fbd_t": 0.0
+  },
   "objects": [
     {
-      "id": "incl_title",
+      "id": "r1_title",
       "type": "text",
       "text": "The inclined plane",
       "pos": [
@@ -23,7 +26,7 @@
       "max_width": 1152.0
     },
     {
-      "id": "incl_fbd_ax",
+      "id": "r1_fbd_ax",
       "label": "free-body frame (1 unit = 1 px)",
       "type": "axes",
       "x_range": [
@@ -45,10 +48,10 @@
       "show": false
     },
     {
-      "id": "incl_fbd_plane",
+      "id": "r1_fbd_plane",
       "label": "incline",
       "type": "polygon",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "closed": true,
       "color": "#a1887f",
       "width": 4,
@@ -70,7 +73,7 @@
       ]
     },
     {
-      "id": "incl_fbd_angle",
+      "id": "r1_fbd_angle",
       "type": "text",
       "text": "30 deg",
       "pos": [
@@ -79,7 +82,7 @@
       ],
       "size": 22.0,
       "align": "left",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "at": [
         "-125.846097",
         "-135.712813"
@@ -87,10 +90,10 @@
       "color": "#c9ced6"
     },
     {
-      "id": "incl_fbd_block",
+      "id": "r1_fbd_block",
       "label": "block",
       "type": "polygon",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "closed": true,
       "color": "#ffd166",
       "width": 3,
@@ -98,25 +101,25 @@
       "fill_opacity": 0.35,
       "points": [
         [
-          "-11.712813",
-          "-43.712813"
+          "-11.712813+(-3.396152)*r1_fbd_t^2",
+          "-43.712813+(-1.96077)*r1_fbd_t^2"
         ],
         [
-          "43.712813",
-          "-11.712813"
+          "43.712813+(-3.396152)*r1_fbd_t^2",
+          "-11.712813+(-1.96077)*r1_fbd_t^2"
         ],
         [
-          "11.712813",
-          "43.712813"
+          "11.712813+(-3.396152)*r1_fbd_t^2",
+          "43.712813+(-1.96077)*r1_fbd_t^2"
         ],
         [
-          "-43.712813",
-          "11.712813"
+          "-43.712813+(-3.396152)*r1_fbd_t^2",
+          "11.712813+(-1.96077)*r1_fbd_t^2"
         ]
       ]
     },
     {
-      "id": "incl_fbd_mass",
+      "id": "r1_fbd_mass",
       "type": "text",
       "text": "5 kg",
       "pos": [
@@ -125,31 +128,31 @@
       ],
       "size": 20.0,
       "align": "center",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "at": [
-        "0",
-        "-7"
+        "0+(-3.396152)*r1_fbd_t^2",
+        "-7+(-1.96077)*r1_fbd_t^2"
       ],
       "color": "#e8eaed"
     },
     {
-      "id": "incl_fbd_w",
+      "id": "r1_fbd_w",
       "type": "segment",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "from": [
-        "0",
-        "0"
+        "0+(-3.396152)*r1_fbd_t^2",
+        "0+(-1.96077)*r1_fbd_t^2"
       ],
       "to": [
-        "0",
-        "-120"
+        "0+(-3.396152)*r1_fbd_t^2",
+        "-120+(-1.96077)*r1_fbd_t^2"
       ],
       "color": "#ff8a65",
       "width": 5.0,
       "arrow": "end"
     },
     {
-      "id": "incl_fbd_w_lbl",
+      "id": "r1_fbd_w_lbl",
       "type": "text",
       "text": "mg = 49.05 N",
       "pos": [
@@ -158,31 +161,31 @@
       ],
       "size": 22.0,
       "align": "left",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "at": [
-        "12",
-        "-142"
+        "12+(-3.396152)*r1_fbd_t^2",
+        "-142+(-1.96077)*r1_fbd_t^2"
       ],
       "color": "#ff8a65"
     },
     {
-      "id": "incl_fbd_n",
+      "id": "r1_fbd_n",
       "type": "segment",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "from": [
-        "0",
-        "0"
+        "0+(-3.396152)*r1_fbd_t^2",
+        "0+(-1.96077)*r1_fbd_t^2"
       ],
       "to": [
-        "-51.961524",
-        "90"
+        "-51.961524+(-3.396152)*r1_fbd_t^2",
+        "90+(-1.96077)*r1_fbd_t^2"
       ],
       "color": "#58c4dd",
       "width": 5.0,
       "arrow": "end"
     },
     {
-      "id": "incl_fbd_n_lbl",
+      "id": "r1_fbd_n_lbl",
       "type": "text",
       "text": "N = 42.48 N",
       "pos": [
@@ -191,31 +194,31 @@
       ],
       "size": 22.0,
       "align": "right",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "at": [
-        "-58.961524",
-        "109.052559"
+        "-58.961524+(-3.396152)*r1_fbd_t^2",
+        "109.052559+(-1.96077)*r1_fbd_t^2"
       ],
       "color": "#58c4dd"
     },
     {
-      "id": "incl_fbd_f",
+      "id": "r1_fbd_f",
       "type": "segment",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "from": [
-        "0",
-        "0"
+        "0+(-3.396152)*r1_fbd_t^2",
+        "0+(-1.96077)*r1_fbd_t^2"
       ],
       "to": [
-        "18",
-        "10.392305"
+        "18+(-3.396152)*r1_fbd_t^2",
+        "10.392305+(-1.96077)*r1_fbd_t^2"
       ],
       "color": "#ffb74d",
       "width": 5.0,
       "arrow": "end"
     },
     {
-      "id": "incl_fbd_f_lbl",
+      "id": "r1_fbd_f_lbl",
       "type": "text",
       "text": "f = 8.5 N",
       "pos": [
@@ -224,24 +227,24 @@
       ],
       "size": 22.0,
       "align": "left",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "at": [
-        "53.693575",
-        "35"
+        "53.693575+(-3.396152)*r1_fbd_t^2",
+        "35+(-1.96077)*r1_fbd_t^2"
       ],
       "color": "#ffb74d"
     },
     {
-      "id": "incl_fbd_wpar",
+      "id": "r1_fbd_wpar",
       "type": "segment",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "from": [
-        "0",
-        "0"
+        "0+(-3.396152)*r1_fbd_t^2",
+        "0+(-1.96077)*r1_fbd_t^2"
       ],
       "to": [
-        "-51.961524",
-        "-30"
+        "-51.961524+(-3.396152)*r1_fbd_t^2",
+        "-30+(-1.96077)*r1_fbd_t^2"
       ],
       "color": "#ff8a65",
       "width": 3.0,
@@ -252,7 +255,7 @@
       ]
     },
     {
-      "id": "incl_fbd_wpar_lbl",
+      "id": "r1_fbd_wpar_lbl",
       "type": "text",
       "text": "mg sin = 24.53 N",
       "pos": [
@@ -261,24 +264,24 @@
       ],
       "size": 20.0,
       "align": "right",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "at": [
-        "-51.961524",
-        "-52"
+        "-51.961524+(-3.396152)*r1_fbd_t^2",
+        "-52+(-1.96077)*r1_fbd_t^2"
       ],
       "color": "#ff8a65"
     },
     {
-      "id": "incl_fbd_wperp",
+      "id": "r1_fbd_wperp",
       "type": "segment",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "from": [
-        "0",
-        "0"
+        "0+(-3.396152)*r1_fbd_t^2",
+        "0+(-1.96077)*r1_fbd_t^2"
       ],
       "to": [
-        "51.961524",
-        "-90"
+        "51.961524+(-3.396152)*r1_fbd_t^2",
+        "-90+(-1.96077)*r1_fbd_t^2"
       ],
       "color": "#ff8a65",
       "width": 3.0,
@@ -289,7 +292,7 @@
       ]
     },
     {
-      "id": "incl_fbd_wperp_lbl",
+      "id": "r1_fbd_wperp_lbl",
       "type": "text",
       "text": "mg cos = 42.48 N",
       "pos": [
@@ -298,24 +301,24 @@
       ],
       "size": 20.0,
       "align": "left",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "at": [
-        "51.961524",
-        "-112"
+        "51.961524+(-3.396152)*r1_fbd_t^2",
+        "-112+(-1.96077)*r1_fbd_t^2"
       ],
       "color": "#ff8a65"
     },
     {
-      "id": "incl_fbd_net",
+      "id": "r1_fbd_net",
       "type": "segment",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "from": [
-        "0",
-        "0"
+        "0+(-3.396152)*r1_fbd_t^2",
+        "0+(-1.96077)*r1_fbd_t^2"
       ],
       "to": [
-        "-33.961524",
-        "-19.607695"
+        "-33.961524+(-3.396152)*r1_fbd_t^2",
+        "-19.607695+(-1.96077)*r1_fbd_t^2"
       ],
       "color": "#ba68c8",
       "width": 7.0,
@@ -323,7 +326,7 @@
       "opacity": "0.95"
     },
     {
-      "id": "incl_fbd_net_lbl",
+      "id": "r1_fbd_net_lbl",
       "type": "text",
       "text": "F_net = 16.03 N",
       "pos": [
@@ -332,15 +335,15 @@
       ],
       "size": 22.0,
       "align": "right",
-      "on": "incl_fbd_ax",
+      "on": "r1_fbd_ax",
       "at": [
-        "-63.569219",
-        "14.105118"
+        "-63.569219+(-3.396152)*r1_fbd_t^2",
+        "14.105118+(-1.96077)*r1_fbd_t^2"
       ],
       "color": "#ba68c8"
     },
     {
-      "id": "incl_c1",
+      "id": "r1_c1",
       "type": "text",
       "text": "A 5 kg block on a 30° slope, μ = 0.2.",
       "pos": [
@@ -353,7 +356,7 @@
       "max_width": 1152.0
     },
     {
-      "id": "incl_c2",
+      "id": "r1_c2",
       "type": "text",
       "text": "Weight splits: mg sin θ = 24.5 N down the slope, mg cos θ = 42.5 N into it.",
       "pos": [
@@ -366,9 +369,9 @@
       "max_width": 1152.0
     },
     {
-      "id": "incl_c3",
+      "id": "r1_c3",
       "type": "text",
-      "text": "Friction f = μN = 8.5 N, so F_net = 16 N and a = 3.21 m/s².",
+      "text": "Friction f = μN = 8.5 N, so F_net = 16 N and a = g(sin θ − μ cos θ) = 3.21 m/s².",
       "pos": [
         640.0,
         680.0
@@ -379,7 +382,44 @@
       "max_width": 1152.0
     },
     {
-      "id": "steep_ax",
+      "id": "r1_readout",
+      "type": "text",
+      "text": "t = {r1_fbd_t:.1f} s     v = {3.205858*r1_fbd_t:.1f} m/s     s = {1.602929*r1_fbd_t^2:.1f} m",
+      "pos": [
+        60.0,
+        150.0
+      ],
+      "size": 26.0,
+      "align": "left"
+    },
+    {
+      "id": "r1_c4",
+      "type": "text",
+      "text": "After 5 s it has slid 40.1 m and reached 16 m/s.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "r2_title",
+      "type": "text",
+      "text": "A steeper slope",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "r2_fbd_ax",
       "label": "free-body frame (1 unit = 1 px)",
       "type": "axes",
       "x_range": [
@@ -401,10 +441,10 @@
       "show": false
     },
     {
-      "id": "steep_plane",
+      "id": "r2_fbd_plane",
       "label": "incline",
       "type": "polygon",
-      "on": "steep_ax",
+      "on": "r2_fbd_ax",
       "closed": true,
       "color": "#a1887f",
       "width": 4,
@@ -426,7 +466,7 @@
       ]
     },
     {
-      "id": "steep_angle",
+      "id": "r2_fbd_angle",
       "type": "text",
       "text": "45 deg",
       "pos": [
@@ -435,7 +475,7 @@
       ],
       "size": 22.0,
       "align": "left",
-      "on": "steep_ax",
+      "on": "r2_fbd_ax",
       "at": [
         "-81.07821",
         "-180.333044"
@@ -443,10 +483,10 @@
       "color": "#c9ced6"
     },
     {
-      "id": "steep_block",
+      "id": "r2_fbd_block",
       "label": "block",
       "type": "polygon",
-      "on": "steep_ax",
+      "on": "r2_fbd_ax",
       "closed": true,
       "color": "#ffd166",
       "width": 3,
@@ -454,25 +494,25 @@
       "fill_opacity": 0.35,
       "points": [
         [
-          "0",
-          "-45.254834"
+          "0+(-3.394113)*r2_fbd_t^2",
+          "-45.254834+(-3.394113)*r2_fbd_t^2"
         ],
         [
-          "45.254834",
-          "0"
+          "45.254834+(-3.394113)*r2_fbd_t^2",
+          "0+(-3.394113)*r2_fbd_t^2"
         ],
         [
-          "0",
-          "45.254834"
+          "0+(-3.394113)*r2_fbd_t^2",
+          "45.254834+(-3.394113)*r2_fbd_t^2"
         ],
         [
-          "-45.254834",
-          "0"
+          "-45.254834+(-3.394113)*r2_fbd_t^2",
+          "0+(-3.394113)*r2_fbd_t^2"
         ]
       ]
     },
     {
-      "id": "steep_mass",
+      "id": "r2_fbd_mass",
       "type": "text",
       "text": "5 kg",
       "pos": [
@@ -481,31 +521,31 @@
       ],
       "size": 20.0,
       "align": "center",
-      "on": "steep_ax",
+      "on": "r2_fbd_ax",
       "at": [
-        "0",
-        "-7"
+        "0+(-3.394113)*r2_fbd_t^2",
+        "-7+(-3.394113)*r2_fbd_t^2"
       ],
       "color": "#e8eaed"
     },
     {
-      "id": "steep_w",
+      "id": "r2_fbd_w",
       "type": "segment",
-      "on": "steep_ax",
+      "on": "r2_fbd_ax",
       "from": [
-        "0",
-        "0"
+        "0+(-3.394113)*r2_fbd_t^2",
+        "0+(-3.394113)*r2_fbd_t^2"
       ],
       "to": [
-        "0",
-        "-120"
+        "0+(-3.394113)*r2_fbd_t^2",
+        "-120+(-3.394113)*r2_fbd_t^2"
       ],
       "color": "#ff8a65",
       "width": 5.0,
       "arrow": "end"
     },
     {
-      "id": "steep_w_lbl",
+      "id": "r2_fbd_w_lbl",
       "type": "text",
       "text": "mg = 49.05 N",
       "pos": [
@@ -514,31 +554,31 @@
       ],
       "size": 22.0,
       "align": "left",
-      "on": "steep_ax",
+      "on": "r2_fbd_ax",
       "at": [
-        "12",
-        "-142"
+        "12+(-3.394113)*r2_fbd_t^2",
+        "-142+(-3.394113)*r2_fbd_t^2"
       ],
       "color": "#ff8a65"
     },
     {
-      "id": "steep_n",
+      "id": "r2_fbd_n",
       "type": "segment",
-      "on": "steep_ax",
+      "on": "r2_fbd_ax",
       "from": [
-        "0",
-        "0"
+        "0+(-3.394113)*r2_fbd_t^2",
+        "0+(-3.394113)*r2_fbd_t^2"
       ],
       "to": [
-        "-60",
-        "60"
+        "-60+(-3.394113)*r2_fbd_t^2",
+        "60+(-3.394113)*r2_fbd_t^2"
       ],
       "color": "#58c4dd",
       "width": 5.0,
       "arrow": "end"
     },
     {
-      "id": "steep_n_lbl",
+      "id": "r2_fbd_n_lbl",
       "type": "text",
       "text": "N = 34.68 N",
       "pos": [
@@ -547,31 +587,31 @@
       ],
       "size": 22.0,
       "align": "right",
-      "on": "steep_ax",
+      "on": "r2_fbd_ax",
       "at": [
-        "-69.899495",
-        "75.556349"
+        "-69.899495+(-3.394113)*r2_fbd_t^2",
+        "75.556349+(-3.394113)*r2_fbd_t^2"
       ],
       "color": "#58c4dd"
     },
     {
-      "id": "steep_f",
+      "id": "r2_fbd_f",
       "type": "segment",
-      "on": "steep_ax",
+      "on": "r2_fbd_ax",
       "from": [
-        "0",
-        "0"
+        "0+(-3.394113)*r2_fbd_t^2",
+        "0+(-3.394113)*r2_fbd_t^2"
       ],
       "to": [
-        "12",
-        "12"
+        "12+(-3.394113)*r2_fbd_t^2",
+        "12+(-3.394113)*r2_fbd_t^2"
       ],
       "color": "#ffb74d",
       "width": 5.0,
       "arrow": "end"
     },
     {
-      "id": "steep_f_lbl",
+      "id": "r2_fbd_f_lbl",
       "type": "text",
       "text": "f = 6.94 N",
       "pos": [
@@ -580,24 +620,98 @@
       ],
       "size": 22.0,
       "align": "left",
-      "on": "steep_ax",
+      "on": "r2_fbd_ax",
       "at": [
-        "43.84062",
-        "49.497475"
+        "43.84062+(-3.394113)*r2_fbd_t^2",
+        "49.497475+(-3.394113)*r2_fbd_t^2"
       ],
       "color": "#ffb74d"
     },
     {
-      "id": "steep_net",
+      "id": "r2_fbd_wpar",
       "type": "segment",
-      "on": "steep_ax",
+      "on": "r2_fbd_ax",
       "from": [
-        "0",
-        "0"
+        "0+(-3.394113)*r2_fbd_t^2",
+        "0+(-3.394113)*r2_fbd_t^2"
       ],
       "to": [
-        "-48",
-        "-48"
+        "-60+(-3.394113)*r2_fbd_t^2",
+        "-60+(-3.394113)*r2_fbd_t^2"
+      ],
+      "color": "#ff8a65",
+      "width": 3.0,
+      "arrow": "end",
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "r2_fbd_wpar_lbl",
+      "type": "text",
+      "text": "mg sin = 34.68 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "right",
+      "on": "r2_fbd_ax",
+      "at": [
+        "-60+(-3.394113)*r2_fbd_t^2",
+        "-82+(-3.394113)*r2_fbd_t^2"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "r2_fbd_wperp",
+      "type": "segment",
+      "on": "r2_fbd_ax",
+      "from": [
+        "0+(-3.394113)*r2_fbd_t^2",
+        "0+(-3.394113)*r2_fbd_t^2"
+      ],
+      "to": [
+        "60+(-3.394113)*r2_fbd_t^2",
+        "-60+(-3.394113)*r2_fbd_t^2"
+      ],
+      "color": "#ff8a65",
+      "width": 3.0,
+      "arrow": "end",
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "r2_fbd_wperp_lbl",
+      "type": "text",
+      "text": "mg cos = 34.68 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "left",
+      "on": "r2_fbd_ax",
+      "at": [
+        "60+(-3.394113)*r2_fbd_t^2",
+        "-82+(-3.394113)*r2_fbd_t^2"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "r2_fbd_net",
+      "type": "segment",
+      "on": "r2_fbd_ax",
+      "from": [
+        "0+(-3.394113)*r2_fbd_t^2",
+        "0+(-3.394113)*r2_fbd_t^2"
+      ],
+      "to": [
+        "-48+(-3.394113)*r2_fbd_t^2",
+        "-48+(-3.394113)*r2_fbd_t^2"
       ],
       "color": "#ba68c8",
       "width": 7.0,
@@ -605,7 +719,7 @@
       "opacity": "0.95"
     },
     {
-      "id": "steep_net_lbl",
+      "id": "r2_fbd_net_lbl",
       "type": "text",
       "text": "F_net = 27.75 N",
       "pos": [
@@ -614,17 +728,17 @@
       ],
       "size": 22.0,
       "align": "right",
-      "on": "steep_ax",
+      "on": "r2_fbd_ax",
       "at": [
-        "-79.112698",
-        "-16.887302"
+        "-79.112698+(-3.394113)*r2_fbd_t^2",
+        "-16.887302+(-3.394113)*r2_fbd_t^2"
       ],
       "color": "#ba68c8"
     },
     {
-      "id": "s1",
+      "id": "r2_c1",
       "type": "text",
-      "text": "Steeper slope, 45°: a = g(sin θ − μ cos θ) = 5.55 m/s².",
+      "text": "A 5 kg block on a 45° slope, μ = 0.2.",
       "pos": [
         640.0,
         680.0
@@ -635,9 +749,46 @@
       "max_width": 1152.0
     },
     {
-      "id": "s2",
+      "id": "r2_c2",
       "type": "text",
-      "text": "Steeper means more of the weight points down the slope, so a grows.",
+      "text": "Weight splits: mg sin θ = 34.7 N down the slope, mg cos θ = 34.7 N into it.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "r2_c3",
+      "type": "text",
+      "text": "Friction f = μN = 6.9 N, so F_net = 27.7 N and a = g(sin θ − μ cos θ) = 5.55 m/s².",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "r2_readout",
+      "type": "text",
+      "text": "t = {r2_fbd_t:.1f} s     v = {5.549374*r2_fbd_t:.1f} m/s     s = {2.774687*r2_fbd_t^2:.1f} m",
+      "pos": [
+        60.0,
+        150.0
+      ],
+      "size": 26.0,
+      "align": "left"
+    },
+    {
+      "id": "r2_c4",
+      "type": "text",
+      "text": "After 5 s it has slid 69.4 m and reached 27.7 m/s.",
       "pos": [
         640.0,
         680.0
@@ -650,450 +801,590 @@
   ],
   "timeline": [
     {
-      "id": "fadein_incl_title",
+      "id": "fadein_r1_title",
       "action": "fade_in",
-      "target": "incl_title",
+      "target": "r1_title",
       "start": 0.0,
       "duration": 0.0,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_plane",
+      "id": "create_r1_fbd_plane",
       "action": "create",
-      "target": "incl_fbd_plane",
+      "target": "r1_fbd_plane",
       "start": 0.3,
       "duration": 0.6,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_angle",
+      "id": "create_r1_fbd_angle",
       "action": "create",
-      "target": "incl_fbd_angle",
+      "target": "r1_fbd_angle",
       "start": 0.5,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_incl_fbd_block",
+      "id": "fade_in_r1_fbd_block",
       "action": "fade_in",
-      "target": "incl_fbd_block",
+      "target": "r1_fbd_block",
       "start": 0.6,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_mass",
+      "id": "create_r1_fbd_mass",
       "action": "create",
-      "target": "incl_fbd_mass",
+      "target": "r1_fbd_mass",
       "start": 0.6,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_w",
+      "id": "create_r1_fbd_w",
       "action": "create",
-      "target": "incl_fbd_w",
+      "target": "r1_fbd_w",
       "start": 1.2,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_w_lbl",
+      "id": "create_r1_fbd_w_lbl",
       "action": "create",
-      "target": "incl_fbd_w_lbl",
+      "target": "r1_fbd_w_lbl",
       "start": 1.4,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_n",
+      "id": "create_r1_fbd_n",
       "action": "create",
-      "target": "incl_fbd_n",
+      "target": "r1_fbd_n",
       "start": 1.8,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_n_lbl",
+      "id": "create_r1_fbd_n_lbl",
       "action": "create",
-      "target": "incl_fbd_n_lbl",
+      "target": "r1_fbd_n_lbl",
       "start": 2.0,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_f",
+      "id": "create_r1_fbd_f",
       "action": "create",
-      "target": "incl_fbd_f",
+      "target": "r1_fbd_f",
       "start": 2.4,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_f_lbl",
+      "id": "create_r1_fbd_f_lbl",
       "action": "create",
-      "target": "incl_fbd_f_lbl",
+      "target": "r1_fbd_f_lbl",
       "start": 2.6,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_wpar",
+      "id": "create_r1_fbd_wpar",
       "action": "create",
-      "target": "incl_fbd_wpar",
+      "target": "r1_fbd_wpar",
       "start": 3.0,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_wpar_lbl",
+      "id": "create_r1_fbd_wpar_lbl",
       "action": "create",
-      "target": "incl_fbd_wpar_lbl",
+      "target": "r1_fbd_wpar_lbl",
       "start": 3.2,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_wperp",
+      "id": "create_r1_fbd_wperp",
       "action": "create",
-      "target": "incl_fbd_wperp",
+      "target": "r1_fbd_wperp",
       "start": 3.6,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_wperp_lbl",
+      "id": "create_r1_fbd_wperp_lbl",
       "action": "create",
-      "target": "incl_fbd_wperp_lbl",
+      "target": "r1_fbd_wperp_lbl",
       "start": 3.8,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_net",
+      "id": "create_r1_fbd_net",
       "action": "create",
-      "target": "incl_fbd_net",
+      "target": "r1_fbd_net",
       "start": 4.4,
       "duration": 0.6,
       "ease": "smooth"
     },
     {
-      "id": "create_incl_fbd_net_lbl",
+      "id": "create_r1_fbd_net_lbl",
       "action": "create",
-      "target": "incl_fbd_net_lbl",
+      "target": "r1_fbd_net_lbl",
       "start": 4.6,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fadein_incl_c1",
+      "id": "tween_r1_fbd_t",
+      "action": "tween",
+      "tracker": "r1_fbd_t",
+      "from": 0.0,
+      "to": 5.0,
+      "start": 5.2,
+      "duration": 12.85,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_out_r1_fbd_angle",
+      "action": "fade_out",
+      "target": "r1_fbd_angle",
+      "start": 5.1,
+      "duration": 0.3,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_r1_c1",
       "action": "fade_in",
-      "target": "incl_c1",
+      "target": "r1_c1",
       "start": 0.4,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "fadeout_incl_c1",
+      "id": "fadeout_r1_c1",
       "action": "fade_out",
-      "target": "incl_c1",
+      "target": "r1_c1",
       "start": 3.217,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "fadein_incl_c2",
+      "id": "fadein_r1_c2",
       "action": "fade_in",
-      "target": "incl_c2",
+      "target": "r1_c2",
       "start": 3.667,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "fadeout_incl_c2",
+      "id": "fadeout_r1_c2",
       "action": "fade_out",
-      "target": "incl_c2",
+      "target": "r1_c2",
       "start": 9.017,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "fadein_incl_c3",
+      "id": "fadein_r1_c3",
       "action": "fade_in",
-      "target": "incl_c3",
+      "target": "r1_c3",
       "start": 9.467,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "fadeout_incl_c3",
+      "id": "fadeout_r1_c3",
       "action": "fade_out",
-      "target": "incl_c3",
-      "start": 13.75,
+      "target": "r1_c3",
+      "start": 15.15,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "fadeout_incl_title",
-      "action": "fade_out",
-      "target": "incl_title",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_plane",
-      "action": "fade_out",
-      "target": "incl_fbd_plane",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_angle",
-      "action": "fade_out",
-      "target": "incl_fbd_angle",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_block",
-      "action": "fade_out",
-      "target": "incl_fbd_block",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_mass",
-      "action": "fade_out",
-      "target": "incl_fbd_mass",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_w",
-      "action": "fade_out",
-      "target": "incl_fbd_w",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_w_lbl",
-      "action": "fade_out",
-      "target": "incl_fbd_w_lbl",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_n",
-      "action": "fade_out",
-      "target": "incl_fbd_n",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_n_lbl",
-      "action": "fade_out",
-      "target": "incl_fbd_n_lbl",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_f",
-      "action": "fade_out",
-      "target": "incl_fbd_f",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_f_lbl",
-      "action": "fade_out",
-      "target": "incl_fbd_f_lbl",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_wpar",
-      "action": "fade_out",
-      "target": "incl_fbd_wpar",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_wpar_lbl",
-      "action": "fade_out",
-      "target": "incl_fbd_wpar_lbl",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_wperp",
-      "action": "fade_out",
-      "target": "incl_fbd_wperp",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_wperp_lbl",
-      "action": "fade_out",
-      "target": "incl_fbd_wperp_lbl",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_net",
-      "action": "fade_out",
-      "target": "incl_fbd_net",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_incl_fbd_net_lbl",
-      "action": "fade_out",
-      "target": "incl_fbd_net_lbl",
-      "start": 13.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_steep_plane",
-      "action": "create",
-      "target": "steep_plane",
-      "start": 14.55,
-      "duration": 0.6,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_steep_angle",
-      "action": "create",
-      "target": "steep_angle",
-      "start": 14.75,
-      "duration": 0.4,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_in_steep_block",
+      "id": "fadein_r1_readout",
       "action": "fade_in",
-      "target": "steep_block",
-      "start": 14.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_steep_mass",
-      "action": "create",
-      "target": "steep_mass",
-      "start": 14.85,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_steep_w",
-      "action": "create",
-      "target": "steep_w",
-      "start": 15.45,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_steep_w_lbl",
-      "action": "create",
-      "target": "steep_w_lbl",
-      "start": 15.65,
+      "target": "r1_readout",
+      "start": 4.8,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "create_steep_n",
-      "action": "create",
-      "target": "steep_n",
-      "start": 16.05,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_steep_n_lbl",
-      "action": "create",
-      "target": "steep_n_lbl",
-      "start": 16.25,
-      "duration": 0.4,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_steep_f",
-      "action": "create",
-      "target": "steep_f",
-      "start": 16.65,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_steep_f_lbl",
-      "action": "create",
-      "target": "steep_f_lbl",
-      "start": 16.85,
-      "duration": 0.4,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_steep_net",
-      "action": "create",
-      "target": "steep_net",
-      "start": 17.45,
-      "duration": 0.6,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_steep_net_lbl",
-      "action": "create",
-      "target": "steep_net_lbl",
-      "start": 17.65,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadein_s1",
+      "id": "fadein_r1_c4",
       "action": "fade_in",
-      "target": "s1",
-      "start": 14.85,
+      "target": "r1_c4",
+      "start": 15.6,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "fadeout_s1",
+      "id": "fadeout_r1_c4",
       "action": "fade_out",
-      "target": "s1",
-      "start": 19.45,
+      "target": "r1_c4",
+      "start": 19.15,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "fadein_s2",
+      "id": "fade_out_r1_title",
+      "action": "fade_out",
+      "target": "r1_title",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_plane",
+      "action": "fade_out",
+      "target": "r1_fbd_plane",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_block",
+      "action": "fade_out",
+      "target": "r1_fbd_block",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_mass",
+      "action": "fade_out",
+      "target": "r1_fbd_mass",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_w",
+      "action": "fade_out",
+      "target": "r1_fbd_w",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_w_lbl",
+      "action": "fade_out",
+      "target": "r1_fbd_w_lbl",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_n",
+      "action": "fade_out",
+      "target": "r1_fbd_n",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_n_lbl",
+      "action": "fade_out",
+      "target": "r1_fbd_n_lbl",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_f",
+      "action": "fade_out",
+      "target": "r1_fbd_f",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_f_lbl",
+      "action": "fade_out",
+      "target": "r1_fbd_f_lbl",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_wpar",
+      "action": "fade_out",
+      "target": "r1_fbd_wpar",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_wpar_lbl",
+      "action": "fade_out",
+      "target": "r1_fbd_wpar_lbl",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_wperp",
+      "action": "fade_out",
+      "target": "r1_fbd_wperp",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_wperp_lbl",
+      "action": "fade_out",
+      "target": "r1_fbd_wperp_lbl",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_net",
+      "action": "fade_out",
+      "target": "r1_fbd_net",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_fbd_net_lbl",
+      "action": "fade_out",
+      "target": "r1_fbd_net_lbl",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_r1_readout",
+      "action": "fade_out",
+      "target": "r1_readout",
+      "start": 19.05,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_r2_title",
       "action": "fade_in",
-      "target": "s2",
+      "target": "r2_title",
+      "start": 19.55,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_plane",
+      "action": "create",
+      "target": "r2_fbd_plane",
       "start": 19.85,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_angle",
+      "action": "create",
+      "target": "r2_fbd_angle",
+      "start": 20.05,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "fadeout_s2",
+      "id": "fade_in_r2_fbd_block",
+      "action": "fade_in",
+      "target": "r2_fbd_block",
+      "start": 20.15,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_mass",
+      "action": "create",
+      "target": "r2_fbd_mass",
+      "start": 20.15,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_w",
+      "action": "create",
+      "target": "r2_fbd_w",
+      "start": 20.75,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_w_lbl",
+      "action": "create",
+      "target": "r2_fbd_w_lbl",
+      "start": 20.95,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_n",
+      "action": "create",
+      "target": "r2_fbd_n",
+      "start": 21.35,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_n_lbl",
+      "action": "create",
+      "target": "r2_fbd_n_lbl",
+      "start": 21.55,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_f",
+      "action": "create",
+      "target": "r2_fbd_f",
+      "start": 21.95,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_f_lbl",
+      "action": "create",
+      "target": "r2_fbd_f_lbl",
+      "start": 22.15,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_wpar",
+      "action": "create",
+      "target": "r2_fbd_wpar",
+      "start": 22.55,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_wpar_lbl",
+      "action": "create",
+      "target": "r2_fbd_wpar_lbl",
+      "start": 22.75,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_wperp",
+      "action": "create",
+      "target": "r2_fbd_wperp",
+      "start": 23.15,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_wperp_lbl",
+      "action": "create",
+      "target": "r2_fbd_wperp_lbl",
+      "start": 23.35,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_net",
+      "action": "create",
+      "target": "r2_fbd_net",
+      "start": 23.95,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_r2_fbd_net_lbl",
+      "action": "create",
+      "target": "r2_fbd_net_lbl",
+      "start": 24.15,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_r2_fbd_t",
+      "action": "tween",
+      "tracker": "r2_fbd_t",
+      "from": 0.0,
+      "to": 5.0,
+      "start": 24.75,
+      "duration": 13.116667,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_out_r2_fbd_angle",
       "action": "fade_out",
-      "target": "s2",
-      "start": 25.45,
+      "target": "r2_fbd_angle",
+      "start": 24.65,
+      "duration": 0.3,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_r2_c1",
+      "action": "fade_in",
+      "target": "r2_c1",
+      "start": 19.95,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_r2_c1",
+      "action": "fade_out",
+      "target": "r2_c1",
+      "start": 22.767,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_r2_c2",
+      "action": "fade_in",
+      "target": "r2_c2",
+      "start": 23.217,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_r2_c2",
+      "action": "fade_out",
+      "target": "r2_c2",
+      "start": 28.567,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_r2_c3",
+      "action": "fade_in",
+      "target": "r2_c3",
+      "start": 29.017,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_r2_c3",
+      "action": "fade_out",
+      "target": "r2_c3",
+      "start": 34.833,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_r2_readout",
+      "action": "fade_in",
+      "target": "r2_readout",
+      "start": 24.35,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_r2_c4",
+      "action": "fade_in",
+      "target": "r2_c4",
+      "start": 35.283,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_r2_c4",
+      "action": "fade_out",
+      "target": "r2_c4",
+      "start": 38.967,
       "duration": 0.4,
       "ease": "smooth"
     }

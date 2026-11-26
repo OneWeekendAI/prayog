@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Speed, velocity and acceleration",
-  "duration": 25.9,
+  "duration": 21.7,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -9,7 +9,7 @@
   },
   "trackers": {
     "g": 9.81,
-    "tt": 0.0
+    "kin_t": 0.0
   },
   "objects": [
     {
@@ -31,19 +31,19 @@
       "type": "axes",
       "x_range": [
         0.0,
-        40.0,
+        50.0,
         5.0
       ],
       "y_range": [
         0.0,
-        6.0,
+        7.0,
         1.0
       ],
       "rect": [
         80.0,
-        256.0,
+        100.0,
         1120.0,
-        168.0
+        157.0
       ],
       "show": true,
       "clip": true,
@@ -58,7 +58,7 @@
         "0"
       ],
       "to": [
-        "40",
+        "50",
         "0"
       ],
       "color": "#a1887f",
@@ -70,11 +70,11 @@
       "on": "world",
       "from": [
         "0",
-        "-2.285714"
+        "-2.853503"
       ],
       "to": [
-        "5",
-        "-2.285714"
+        "10",
+        "-2.853503"
       ],
       "color": "#c9ced6",
       "width": 4.0
@@ -82,7 +82,7 @@
     {
       "id": "world_scale_lbl",
       "type": "text",
-      "text": "5 m",
+      "text": "10 m",
       "pos": [
         0,
         0
@@ -91,8 +91,8 @@
       "align": "left",
       "on": "world",
       "at": [
-        "5.5",
-        "-2.285714"
+        "10.625",
+        "-2.853503"
       ],
       "color": "#c9ced6"
     },
@@ -108,8 +108,8 @@
       "align": "right",
       "on": "world",
       "at": [
-        "40",
-        "-2.285714"
+        "50",
+        "-2.853503"
       ],
       "color": "#c9ced6"
     },
@@ -125,13 +125,13 @@
       "align": "left",
       "on": "world",
       "at": [
-        "0.6",
-        "6.24"
+        "0.75",
+        "7.28"
       ],
       "color": "#c9ced6"
     },
     {
-      "id": "cart_shape",
+      "id": "kin_shape",
       "type": "polygon",
       "on": "world",
       "closed": true,
@@ -141,43 +141,43 @@
       "fill_opacity": 0.35,
       "points": [
         [
-          "-1.12",
-          "-0.208"
+          "-2.8",
+          "-0.52"
         ],
         [
-          "1.12",
-          "-0.208"
+          "2.8",
+          "-0.52"
         ],
         [
-          "1.12",
-          "0.592"
+          "2.8",
+          "1.48"
         ],
         [
-          "-1.12",
-          "0.592"
+          "-2.8",
+          "1.48"
         ]
       ]
     },
     {
-      "id": "cart_wheel1",
+      "id": "kin_wheel1",
       "type": "point",
       "on": "world",
-      "x": "-0.616",
-      "y": "-0.4",
-      "radius": 5.376,
+      "x": "-1.54",
+      "y": "-1",
+      "radius": 10.751999999999999,
       "color": "#ffd166"
     },
     {
-      "id": "cart_wheel2",
+      "id": "kin_wheel2",
       "type": "point",
       "on": "world",
-      "x": "0.616",
-      "y": "-0.4",
-      "radius": 5.376,
+      "x": "1.54",
+      "y": "-1",
+      "radius": 10.751999999999999,
       "color": "#ffd166"
     },
     {
-      "id": "cart_label",
+      "id": "kin_label",
       "type": "text",
       "text": "cart",
       "pos": [
@@ -188,25 +188,25 @@
       "align": "center",
       "on": "world",
       "at": [
-        "max(0,1.13065-((2*tt+0.5*2*tt^2+1)-0))",
-        "1.234857"
+        "max(0,1.413313-(((3.2)+(2)*kin_t+(1)*kin_t^2)-0))",
+        "2.282548"
       ],
       "color": "#e8eaed"
     },
     {
-      "id": "cart",
-      "label": "cart cart",
+      "id": "kin",
+      "label": "cart kin",
       "type": "group",
       "children": [
-        "cart_shape",
-        "cart_wheel1",
-        "cart_wheel2",
-        "cart_label"
+        "kin_shape",
+        "kin_wheel1",
+        "kin_wheel2",
+        "kin_label"
       ],
       "transform": {
         "translate": [
-          "(28)*(2*tt+0.5*2*tt^2+1)",
-          "-16.576"
+          "(22.4)*((3.2)+(2)*kin_t+(1)*kin_t^2)",
+          "-33.194286"
         ],
         "origin": [
           "0",
@@ -215,7 +215,7 @@
       }
     },
     {
-      "id": "vel_arrow",
+      "id": "kin_v_arrow",
       "type": "segment",
       "on": "world",
       "from": [
@@ -223,7 +223,7 @@
         "0"
       ],
       "to": [
-        "(0.45)*(2+2*tt)",
+        "(0.5)*((2)+(2)*kin_t)",
         "0"
       ],
       "color": "#58c4dd",
@@ -231,7 +231,7 @@
       "arrow": "end"
     },
     {
-      "id": "vel_label",
+      "id": "kin_v_label",
       "type": "text",
       "text": "v",
       "pos": [
@@ -242,23 +242,23 @@
       "align": "center",
       "on": "world",
       "at": [
-        "sign((0.45)*(2+2*tt))*(max(abs((0.45)*(2+2*tt)),1.12)+0.446777)",
-        "sign(0)*max(abs(0),0.592)+(15*sign(0)-7)*0.035714"
+        "sign((0.5)*((2)+(2)*kin_t))*(max(abs((0.5)*((2)+(2)*kin_t)),2.8)+0.558472)",
+        "sign(0)*max(abs(0),1.48)+(15*sign(0)-7)*0.044586"
       ],
       "color": "#58c4dd"
     },
     {
-      "id": "vel",
+      "id": "kin_v",
       "label": "vector v",
       "type": "group",
       "children": [
-        "vel_arrow",
-        "vel_label"
+        "kin_v_arrow",
+        "kin_v_label"
       ],
       "transform": {
         "translate": [
-          "(28)*(2*tt+0.5*2*tt^2+1)",
-          "-16.576"
+          "(22.4)*((3.2)+(2)*kin_t+(1)*kin_t^2)",
+          "-33.194286"
         ],
         "origin": [
           "0",
@@ -267,7 +267,7 @@
       }
     },
     {
-      "id": "acc_arrow",
+      "id": "kin_a_arrow",
       "type": "segment",
       "on": "world",
       "from": [
@@ -275,7 +275,7 @@
         "0"
       ],
       "to": [
-        "2",
+        "5",
         "0"
       ],
       "color": "#81c784",
@@ -283,7 +283,7 @@
       "arrow": "end"
     },
     {
-      "id": "acc_label",
+      "id": "kin_a_label",
       "type": "text",
       "text": "a = 2 m/s²",
       "pos": [
@@ -294,23 +294,23 @@
       "align": "center",
       "on": "world",
       "at": [
-        "sign(2)*(max(abs(2),0)+2.285993)",
-        "sign(0)*max(abs(0),0)+(15*sign(0)-7)*0.035714"
+        "sign(5)*(max(abs(5),0)+2.857492)",
+        "sign(0)*max(abs(0),0)+(15*sign(0)-7)*0.044586"
       ],
       "color": "#81c784"
     },
     {
-      "id": "acc",
+      "id": "kin_a",
       "label": "vector a = 2 m/s²",
       "type": "group",
       "children": [
-        "acc_arrow",
-        "acc_label"
+        "kin_a_arrow",
+        "kin_a_label"
       ],
       "transform": {
         "translate": [
-          "(28)*(2*tt+0.5*2*tt^2+1)",
-          "-89.6"
+          "(22.4)*((3.2)+(2)*kin_t+(1)*kin_t^2)",
+          "-102.633143"
         ],
         "origin": [
           "0",
@@ -319,9 +319,167 @@
       }
     },
     {
+      "id": "kin_xt_axes",
+      "label": "xt graph",
+      "type": "axes",
+      "x_range": [
+        0,
+        5.0,
+        1.0
+      ],
+      "y_range": [
+        0.0,
+        40.0,
+        10.0
+      ],
+      "rect": [
+        80.0,
+        337.0,
+        510.0,
+        233.0
+      ],
+      "show": true,
+      "tick_format": "decimal"
+    },
+    {
+      "id": "kin_xt",
+      "label": "xt curve",
+      "type": "graph",
+      "on": "kin_xt_axes",
+      "expr": "(3.2)+(2)*x+(1)*x^2",
+      "x_range": [
+        0,
+        "kin_t"
+      ],
+      "color": "#ffd166",
+      "width": 3
+    },
+    {
+      "id": "kin_xt_dot",
+      "type": "point",
+      "on": "kin_xt_axes",
+      "x": "kin_t",
+      "y": "(3.2)+(2)*kin_t+(1)*kin_t^2",
+      "radius": 6,
+      "color": "#ffd166"
+    },
+    {
+      "id": "kin_xt_xlab",
+      "type": "text",
+      "text": "t (s)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "right",
+      "on": "kin_xt_axes",
+      "at": [
+        "5",
+        "0"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "kin_xt_ylab",
+      "type": "text",
+      "text": "x (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "left",
+      "on": "kin_xt_axes",
+      "at": [
+        "0.05",
+        "43.2"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "kin_vt_axes",
+      "label": "vt graph",
+      "type": "axes",
+      "x_range": [
+        0,
+        5.0,
+        1.0
+      ],
+      "y_range": [
+        0.0,
+        12.0,
+        2.0
+      ],
+      "rect": [
+        690.0,
+        337.0,
+        510.0,
+        233.0
+      ],
+      "show": true,
+      "tick_format": "decimal"
+    },
+    {
+      "id": "kin_vt",
+      "label": "vt curve",
+      "type": "graph",
+      "on": "kin_vt_axes",
+      "expr": "(2)+(2)*x",
+      "x_range": [
+        0,
+        "kin_t"
+      ],
+      "color": "#58c4dd",
+      "width": 3
+    },
+    {
+      "id": "kin_vt_dot",
+      "type": "point",
+      "on": "kin_vt_axes",
+      "x": "kin_t",
+      "y": "(2)+(2)*kin_t",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "kin_vt_xlab",
+      "type": "text",
+      "text": "t (s)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "right",
+      "on": "kin_vt_axes",
+      "at": [
+        "5",
+        "0"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "kin_vt_ylab",
+      "type": "text",
+      "text": "v (m/s)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "left",
+      "on": "kin_vt_axes",
+      "at": [
+        "0.05",
+        "12.96"
+      ],
+      "color": "#c9ced6"
+    },
+    {
       "id": "readout",
       "type": "text",
-      "text": "t = {tt:.1f} s     v = {2+2*tt:.1f} m/s     x = {2*tt+0.5*2*tt^2:.1f} m",
+      "text": "t = {kin_t:.1f} s     v = {2+2*kin_t:.1f} m/s     x = {2*kin_t+0.5*2*kin_t^2:.1f} m",
       "pos": [
         640.0,
         110.0
@@ -440,44 +598,118 @@
       "ease": "smooth"
     },
     {
-      "id": "fade_in_cart",
+      "id": "fade_in_kin",
       "action": "fade_in",
-      "target": "cart",
+      "target": "kin",
       "start": 0.6,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_vel",
+      "id": "fade_in_kin_v",
       "action": "fade_in",
-      "target": "vel",
+      "target": "kin_v",
       "start": 1.0,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_vel",
-      "action": "fade_out",
-      "target": "vel",
-      "start": 21.0,
-      "duration": 0.4,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_in_acc",
+      "id": "fade_in_kin_a",
       "action": "fade_in",
-      "target": "acc",
+      "target": "kin_a",
       "start": 1.4,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_acc",
-      "action": "fade_out",
-      "target": "acc",
-      "start": 21.0,
-      "duration": 0.4,
+      "id": "create_kin_xt_axes",
+      "action": "create",
+      "target": "kin_xt_axes",
+      "start": 0.6,
+      "duration": 0.6,
       "ease": "smooth"
+    },
+    {
+      "id": "fade_in_kin_xt",
+      "action": "fade_in",
+      "target": "kin_xt",
+      "start": 1.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_kin_xt_dot",
+      "action": "fade_in",
+      "target": "kin_xt_dot",
+      "start": 1.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_kin_xt_xlab",
+      "action": "create",
+      "target": "kin_xt_xlab",
+      "start": 0.6,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_kin_xt_ylab",
+      "action": "create",
+      "target": "kin_xt_ylab",
+      "start": 0.6,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_kin_vt_axes",
+      "action": "create",
+      "target": "kin_vt_axes",
+      "start": 0.6,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_kin_vt",
+      "action": "fade_in",
+      "target": "kin_vt",
+      "start": 1.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_kin_vt_dot",
+      "action": "fade_in",
+      "target": "kin_vt_dot",
+      "start": 1.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_kin_vt_xlab",
+      "action": "create",
+      "target": "kin_vt_xlab",
+      "start": 0.6,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_kin_vt_ylab",
+      "action": "create",
+      "target": "kin_vt_ylab",
+      "start": 0.6,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_kin_t",
+      "action": "tween",
+      "tracker": "kin_t",
+      "from": 0.0,
+      "to": 5.0,
+      "start": 1.4,
+      "duration": 15.0,
+      "ease": "linear"
     },
     {
       "id": "fadein_readout",
@@ -486,16 +718,6 @@
       "start": 1.0,
       "duration": 0.4,
       "ease": "smooth"
-    },
-    {
-      "id": "tween_tt",
-      "action": "tween",
-      "tracker": "tt",
-      "from": 0.0,
-      "to": 5.0,
-      "start": 2.5,
-      "duration": 18.0,
-      "ease": "linear"
     },
     {
       "id": "fadein_c1",
@@ -509,7 +731,7 @@
       "id": "fadeout_c1",
       "action": "fade_out",
       "target": "c1",
-      "start": 5.5,
+      "start": 4.5,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -541,7 +763,7 @@
       "id": "fadeout_c3",
       "action": "fade_out",
       "target": "c3",
-      "start": 19.0,
+      "start": 16.0,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -549,7 +771,7 @@
       "id": "fadein_c4",
       "action": "fade_in",
       "target": "c4",
-      "start": 19.1,
+      "start": 16.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -557,7 +779,7 @@
       "id": "fadeout_c4",
       "action": "fade_out",
       "target": "c4",
-      "start": 24.5,
+      "start": 20.3,
       "duration": 0.4,
       "ease": "smooth"
     }

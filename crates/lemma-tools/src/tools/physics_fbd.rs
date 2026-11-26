@@ -5,6 +5,7 @@ use super::physics::*;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
 use crate::scene::var_names;
+
 use crate::session::{Doc, Session};
 use crate::tool;
 use crate::types::{check_expr, Coord};
@@ -148,6 +149,8 @@ pub struct FreeBodyArgs {
     pub components: Option<bool>,
     /// Reveal time (default: end of the timeline); each force follows 0.5 s after the previous one.
     pub start: Option<f64>,
+    /// Seconds of sliding to animate once the forces are drawn (only if the block does slide). The block and its arrows move down (or up) the slope with s = a t^2 / 2, so friction visibly shortens the run; the tracker `<id>_t` counts physical seconds. Default: no sliding.
+    pub slide: Option<f64>,
 }
 
 fn fmt_n(v: f64) -> String {
@@ -170,6 +173,9 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
     if !fa.is_finite() {
         return Err(ToolError("applied must be a finite number of newtons".into()));
     }
+    if let Some(t) = a.slide {
+        check_pos(t, "slide")?;
+    }
     let mut data = json!({});
     let mut created = vec![];
     s.edit(|d| {
@@ -190,6 +196,21 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         let (u, nn) = ([al.cos(), al.sin()], [-al.sin(), al.cos()]);
         let at = a.at.unwrap_or([640.0, 380.0]);
         let (aw, ah) = (460.0, 300.0);
+        // sliding: every moving part is shifted along the plane by c * t^2 (px, signed along +u)
+        let trk = format!("{id}_t");
+        let slide_t = a.slide.filter(|_| sliding && ang >= 0.5);
+        let mut pxm = 0.0;
+        let slide_c = slide_t.map(|tt| {
+            let a_ref = g * al.sin();
+            pxm = (150.0 / (0.5 * a_ref * tt * tt)).min(190.0 / (0.5 * accel.abs() * tt * tt));
+            0.5 * accel * pxm
+        });
+        let mv = |p: [f64; 2]| -> [String; 2] {
+            match slide_c {
+                None => [n(p[0]), n(p[1])],
+                Some(c) => [format!("{}+({})*{trk}^2", n(p[0]), n(c * u[0])), format!("{}+({})*{trk}^2", n(p[1]), n(c * u[1]))],
+            }
+        };
         fresh_check(d, &id)?;
         let ax = format!("{id}_ax");
         fresh_check(d, &ax)?;
@@ -220,10 +241,10 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         let blk = format!("{id}_block");
         fresh_check(d, &blk)?;
         put(d, json!({"id": blk, "label": "block", "type": "polygon", "on": ax, "closed": true, "color": C_BODY, "width": 3, "fill": C_BODY, "fill_opacity": 0.35,
-            "points": corners.iter().map(|p| json!([n(p[0]), n(p[1])])).collect::<Vec<_>>()}));
+            "points": corners.iter().map(|p| json!(mv(*p))).collect::<Vec<_>>()}));
         let ml = format!("{id}_mass");
         fresh_check(d, &ml)?;
-        put(d, text_obj(&ml, &ax, &format!("{} kg", fmt_n(m)), [n(0.0), n(-7.0)], 20.0, C_TEXT, "center"));
+        put(d, text_obj(&ml, &ax, &format!("{} kg", fmt_n(m)), mv([0.0, -7.0]), 20.0, C_TEXT, "center"));
         reveal(d, &blk, start + 0.3, 0.5, true);
         reveal(d, &ml, start + 0.3, 0.5, false);
         created.extend([blk, ml]);
@@ -245,14 +266,14 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             fresh_check(d, &aid)?;
             fresh_check(d, &lid)?;
             let tip = [v[0] * k, v[1] * k];
-            put(d, seg_obj(&aid, &ax, ["0".into(), "0".into()], [n(tip[0]), n(tip[1])], col, 5.0, true));
+            put(d, seg_obj(&aid, &ax, mv([0.0, 0.0]), mv(tip), col, 5.0, true));
             let mag = (tip[0] * tip[0] + tip[1] * tip[1]).sqrt().max(1e-9);
             // short arrows: the label still starts outside the block (its corners reach 45 px from the centre)
             let reach = mag.max(48.0);
             let (lx, ly) = (tip[0] / mag * (reach + 14.0), tip[1] / mag * (reach + 22.0));
             // a (nearly) vertical downward arrow gets its label to the right: centred, it would run into the angle label
             let (lx, align) = if lx < -20.0 { (lx, "right") } else if lx > 20.0 { (lx, "left") } else if ly < 0.0 { (lx + 12.0, "left") } else { (lx, "center") };
-            put(d, text_obj(&lid, &ax, label, [n(lx), n(ly)], 22.0, col, align));
+            put(d, text_obj(&lid, &ax, label, mv([lx, ly]), 22.0, col, align));
             reveal(d, &aid, t, 0.5, false);
             reveal(d, &lid, t + 0.2, 0.4, false);
             created.extend([aid, lid]);
@@ -264,10 +285,10 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
                 fresh_check(d, &cid)?;
                 fresh_check(d, &lid)?;
                 let tip = [v[0] * k, v[1] * k];
-                let mut o = seg_obj(&cid, &ax, ["0".into(), "0".into()], [n(tip[0]), n(tip[1])], C_FORCE, 3.0, true);
+                let mut o = seg_obj(&cid, &ax, mv([0.0, 0.0]), mv(tip), C_FORCE, 3.0, true);
                 o["dash"] = json!([8, 6]);
                 put(d, o);
-                put(d, text_obj(&lid, &ax, &label, [n(tip[0] * 1.0), n(tip[1] - 22.0)], 20.0, C_FORCE, if tip[0] < 0.0 { "right" } else { "left" }));
+                put(d, text_obj(&lid, &ax, &label, mv([tip[0], tip[1] - 22.0]), 20.0, C_FORCE, if tip[0] < 0.0 { "right" } else { "left" }));
                 reveal(d, &cid, t, 0.5, false);
                 reveal(d, &lid, t + 0.2, 0.4, false);
                 created.extend([cid, lid]);
@@ -280,7 +301,7 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         fresh_check(d, &nl)?;
         if sliding {
             let tip = [net[0] * k, net[1] * k];
-            let mut o = seg_obj(&nid, &ax, ["0".into(), "0".into()], [n(tip[0]), n(tip[1])], C_NET, 7.0, true);
+            let mut o = seg_obj(&nid, &ax, mv([0.0, 0.0]), mv(tip), C_NET, 7.0, true);
             o["opacity"] = json!("0.95");
             put(d, o);
             // beside the arrow's tip, on the side away from the plane, and at least outside the block
@@ -288,7 +309,7 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             let reach = mag.max(48.0);
             let (lx, ly) = (tip[0] / mag * reach + nn[0] * 44.0, tip[1] / mag * reach + nn[1] * 44.0);
             let align = if lx < -20.0 { "right" } else if lx > 20.0 { "left" } else { "center" };
-            put(d, text_obj(&nl, &ax, &format!("F_net = {} N", fmt_n(net_u.abs())), [n(lx), n(ly)], 22.0, C_NET, align));
+            put(d, text_obj(&nl, &ax, &format!("F_net = {} N", fmt_n(net_u.abs())), mv([lx, ly]), 22.0, C_NET, align));
         } else {
             put(d, text_obj(&nl, &ax, "F_net = 0 (in equilibrium)", [n(0.0), n(ah - 40.0)], 24.0, C_NET, "center"));
         }
@@ -298,11 +319,27 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         }
         reveal(d, &nl, t + 0.4, 0.5, false);
         created.push(nl);
-        let end = t + 1.2;
+        let mut end = t + 1.2;
+        let mut slide_info = json!({});
+        if let (Some(tt), true) = (slide_t, slide_c.is_some()) {
+            let t_slide = t + 1.0;
+            tween(d, &trk, 0.0, tt, t_slide, tt)?;
+            // the angle label has done its job and the sliding block would run into it
+            if ang >= 0.5 {
+                fade_out(d, &format!("{id}_angle"), t_slide - 0.1, 0.3);
+            }
+            end = t_slide + tt + 0.4;
+            slide_info = json!({"slide_start": r3(t_slide), "slide_end": r3(t_slide + tt), "slide_time": tt, "slide_tracker": trk, "distance": r6(0.5 * accel.abs() * tt * tt), "final_speed": r6(accel.abs() * tt), "px_per_m": r6(pxm)});
+        }
         data = json!({"weight": r6(weight), "normal": r6(normal), "friction": r6(f_u.abs()), "friction_along_slope": r6(f_u), "applied": fa,
             "weight_along_slope": r6(weight * al.sin()), "weight_into_slope": r6(normal), "net_force": r6(net_u.abs()), "net_along_slope": r6(net_u),
             "acceleration": r6(accel), "sliding": sliding, "direction": if !sliding { "static" } else if net_u > 0.0 { "up the slope" } else { "down the slope" },
             "px_per_newton": r6(k), "start": start, "end": r3(end)});
+        if let Some(m) = slide_info.as_object() {
+            for (k2, v2) in m {
+                data[k2] = v2.clone();
+            }
+        }
         Ok(())
     })?;
     Ok(Outcome::new(format!("free-body diagram `{id}`: net {} N, a = {} m/s^2", data["net_force"], data["acceleration"])).created(created).data(data))

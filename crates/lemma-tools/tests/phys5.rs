@@ -107,7 +107,7 @@ fn recipe_cases() -> Vec<(&'static str, Value)> {
         ("recipe_projectile_range", json!({"speed": 12, "angle": 40})),
         ("recipe_shm_spring", json!({"mass": 1, "k": 4, "amplitude": 1})),
         ("recipe_pendulum_period", json!({"length": 1.5, "angle": 30})),
-        // recipe_inclined_plane joins this list with G3 (it is static until the slide is animated)
+        ("recipe_inclined_plane", json!({"mass": 5, "angle": 30, "mu": 0.2})),
         ("recipe_newton_second_law", json!({"mass": 2, "force": 10})),
         ("recipe_momentum_collision", json!({"m1": 2, "v1": 3, "m2": 1, "v2": 0})),
         ("recipe_circular_motion", json!({"radius": 2, "period": 4})),
@@ -166,3 +166,84 @@ fn g2_recipes_chain_with_fade_out_and_no_helper() {
     assert!(iss.is_empty(), "chained recipes are not lint clean: {iss:#?}");
 }
 
+
+// ---------------------------------------------------------------- G3
+
+/// Centre of an object's rectangle at time `t`, in px.
+fn centre(s: &Session, t: f64, id: &str) -> (f64, f64) {
+    let p = placed(s, t);
+    let (r, op) = rect_of(&p, id).unwrap_or_else(|| panic!("{id} missing at {t}"));
+    assert!(op > 0.5, "{id} not visible at {t}");
+    (((r.x0 + r.x1) / 2.0) as f64, ((r.y0 + r.y1) / 2.0) as f64)
+}
+/// Distance the incline block moved between the slide start and its end.
+fn slid_px(mu: f64) -> (f64, Outcome) {
+    let (s, o) = recipe("recipe_inclined_plane", json!({"mass": 5, "angle": 30, "mu": mu, "id": "inc"}));
+    let (t0, t1) = (num(&o, "slide_start"), num(&o, "motion_end"));
+    let (a, b) = (centre(&s, t0 + 0.05, "inc_fbd_block"), centre(&s, t1 - 0.05, "inc_fbd_block"));
+    ((((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)) as f64).sqrt(), o)
+}
+
+#[test]
+fn g3_incline_block_slides_down_the_slope_and_friction_shortens_the_run() {
+    let (free, o0) = slid_px(0.0);
+    let (rough, o1) = slid_px(0.2);
+    assert!(free > 100.0, "frictionless block barely moves: {free} px");
+    assert!(rough > 20.0 && rough < free, "friction should shorten the slide: {rough} vs {free}");
+    // distances follow a = g (sin t - mu cos t): ratio of distances equals the ratio of accelerations
+    let want = (30f64.to_radians().sin() - 0.2 * 30f64.to_radians().cos()) / 30f64.to_radians().sin();
+    assert!((rough / free / want - 1.0).abs() < 0.08, "ratio {} vs {want}", rough / free);
+    close(num(&o0, "distance"), 0.5 * 9.81 * 0.5 * 25.0, 0.01, "frictionless distance (m)");
+    close(num(&o1, "distance"), 0.5 * 9.81 * (0.5 - 0.2 * 30f64.to_radians().cos()) * 25.0, 0.01, "friction distance (m)");
+}
+
+#[test]
+fn g3_incline_block_moves_down_not_up() {
+    let (s, o) = recipe("recipe_inclined_plane", json!({"mass": 2, "angle": 40, "id": "inc"}));
+    let (t0, t1) = (num(&o, "slide_start"), num(&o, "motion_end"));
+    let (a, b) = (centre(&s, t0 + 0.05, "inc_fbd_block"), centre(&s, t1 - 0.05, "inc_fbd_block"));
+    assert!(b.0 < a.0 && b.1 > a.1, "block should go left and down on screen: {a:?} -> {b:?}");
+}
+
+#[test]
+fn g3_static_block_does_not_slide() {
+    let (s, o) = recipe("recipe_inclined_plane", json!({"mass": 2, "angle": 30, "mu": 1.0, "id": "inc"}));
+    assert_eq!(o.data["sliding"], json!(false));
+    let e = num(&o, "end") - 0.5;
+    let a = centre(&s, e - 3.0, "inc_fbd_block");
+    let b = centre(&s, e, "inc_fbd_block");
+    assert!(o.data["slide_start"].is_null());
+    assert!((a.0 - b.0).abs() < 0.5 && (a.1 - b.1).abs() < 0.5);
+}
+
+#[test]
+fn g3_kinematics_graphs_follow_the_motion() {
+    let (u, a, tt) = (2.0, 1.5, 4.0);
+    let mut s = all_on();
+    run(&mut s, "phys_world", json!({"x_max": 30, "y_max": 4, "rect": [80, 100, 1120, 149], "start": 0.0}));
+    let o = run(&mut s, "phys_kinematics", json!({"u": u, "a": a, "time": tt, "start": 0.5}));
+    valid(&s);
+    close(num(&o, "final_speed"), u + a * tt, 1e-6, "v = u + a t");
+    close(num(&o, "displacement"), u * tt + 0.5 * a * tt * tt, 1e-6, "s = u t + a t^2 / 2");
+    let (t0, t1) = (num(&o, "motion_starts"), num(&o, "end"));
+    // cart, s-t dot and v-t dot all move; the v-t dot rises linearly, the s-t dot curves
+    let (c0, c1) = (centre(&s, t0 + 0.2, "kin_shape"), centre(&s, t1 - 0.2, "kin_shape"));
+    assert!(c1.0 - c0.0 > 150.0, "cart did not travel: {c0:?} -> {c1:?}");
+    let v = |t: f64| centre(&s, t, "kin_vt_dot").1;
+    let x = |t: f64| centre(&s, t, "kin_xt_dot");
+    let (ta, tb, tc) = (t0 + 0.2, (t0 + t1) / 2.0, t1 - 0.2);
+    let dv1 = v(ta) - v(tb);
+    let dv2 = v(tb) - v(tc);
+    assert!(dv1 > 3.0 && dv2 > 3.0 && (dv1 / dv2 - 1.0).abs() < 0.3, "v-t not linear: {dv1} {dv2}");
+    assert!(x(tc).0 - x(tb).0 > 3.0 && x(tc).1 < x(ta).1, "x-t dot not moving");
+    let iss = issues(&mut s);
+    assert!(iss.is_empty(), "kinematics not lint clean: {iss:#?}");
+}
+
+#[test]
+fn g3_kinematics_rejects_a_cart_that_leaves_the_world() {
+    let mut s = all_on();
+    run(&mut s, "phys_world", json!({"x_max": 10, "y_max": 3, "start": 0.0}));
+    let e = call(&mut s, "phys_kinematics", json!({"u": 5, "a": 2, "time": 6})).unwrap_err();
+    assert!(e.to_string().contains("leave the world"), "{e}");
+}

@@ -281,7 +281,7 @@ impl<'a> Pr<'a> {
                 warnings.push(format!("the motion was sped up x{} to fit the duration", fmt(1.0 / f, 2)));
             }
             let tau = |t: f64| if t <= ms { t } else if t <= me { ms + (t - ms) * f } else { ms + (me - ms) * f + (t - me) };
-            for k in ["motion_end", "collision_time"] {
+            for k in ["motion_end", "collision_time", "slide_start"] {
                 if let Some(v) = data[k].as_f64() {
                     data[k] = json!(r3(tau(v)));
                 }
@@ -490,7 +490,8 @@ fn inclined_plane(s: &mut Session, a: InclArgs) -> Result<Outcome> {
     r.title(&a.title, "Block on an inclined plane")?;
     let fid = r.id("fbd");
     let t_start = r.at(0.3);
-    let p = r.call("phys_free_body", json!({"id": fid, "mass": a.mass, "angle": a.angle, "mu": mu, "g": g, "components": true, "start": t_start}))?;
+    let slide_for = 5.0;
+    let p = r.call("phys_free_body", json!({"id": fid, "mass": a.mass, "angle": a.angle, "mu": mu, "g": g, "components": true, "slide": slide_for, "start": t_start}))?;
     let d = p.data;
     let f = |k: &str| d[k].as_f64().unwrap_or(0.0);
     let end = f("end");
@@ -500,12 +501,24 @@ fn inclined_plane(s: &mut Session, a: InclArgs) -> Result<Outcome> {
     let c3 = if !slide {
         format!("Friction holds it: net force 0, it stays at rest.")
     } else if mu > 0.0 {
-        format!("Friction f = μN = {} N, so F_net = {} N and a = {} m/s².", fmt(f("friction"), 1), fmt(f("net_force"), 1), fmt(f("acceleration").abs(), 2))
+        format!("Friction f = μN = {} N, so F_net = {} N and a = g(sin θ − μ cos θ) = {} m/s².", fmt(f("friction"), 1), fmt(f("net_force"), 1), fmt(f("acceleration").abs(), 2))
     } else {
         format!("F_net = mg sin θ = {} N, so a = g sin θ = {} m/s².", fmt(f("net_force"), 1), fmt(f("acceleration").abs(), 2))
     };
-    r.caption(&c3, end - 2.0, end + 0.5)?;
-    let data = json!({"weight": d["weight"], "normal": d["normal"], "friction": d["friction"], "weight_along_slope": d["weight_along_slope"], "weight_into_slope": d["weight_into_slope"], "net_force": d["net_force"], "acceleration": d["acceleration"], "sliding": d["sliding"], "direction": d["direction"], "mass": a.mass, "angle": a.angle, "mu": mu, "g": g});
+    let mut motion_end = end;
+    if slide {
+        let (ss, se) = (f("slide_start"), f("slide_end"));
+        r.caption(&c3, ss - 1.0, ss + 1.5)?;
+        let rd = r.id("readout");
+        let (tr, acc) = (d["slide_tracker"].as_str().unwrap_or("").to_string(), f("acceleration").abs());
+        r.call("text_value", json!({"id": rd, "template": format!("t = {{{tr}:.1f}} s     v = {{{}*{tr}:.1f}} m/s     s = {{{}*{tr}^2:.1f}} m", n_(acc), n_(0.5 * acc)), "at": [60, 150], "size": 26, "align": "left", "reveal": false}))?;
+        r.call("anim_fade_in", json!({"target": rd, "start": r3(ss - 0.4), "duration": 0.4}))?;
+        r.caption(&format!("After {} s it has slid {} m and reached {} m/s.", fmt(f("slide_time"), 0), fmt(f("distance"), 1), fmt(f("final_speed"), 1)), se - 1.0, se + 0.8)?;
+        motion_end = se;
+    } else {
+        r.caption(&c3, end - 2.0, end + 0.5)?;
+    }
+    let data = json!({"weight": d["weight"], "normal": d["normal"], "friction": d["friction"], "weight_along_slope": d["weight_along_slope"], "weight_into_slope": d["weight_into_slope"], "net_force": d["net_force"], "acceleration": d["acceleration"], "sliding": d["sliding"], "direction": d["direction"], "mass": a.mass, "angle": a.angle, "mu": mu, "g": g, "distance": d["distance"], "final_speed": d["final_speed"], "slide_start": d["slide_start"], "slide_time": d["slide_time"], "motion_end": motion_end});
     r.finish(&format!("incline: a = {} m/s^2", fmt(f("acceleration"), 3)), data)
 }
 

@@ -17,6 +17,7 @@ use serde_json::{json, Value};
 pub fn defs() -> Vec<ToolDef> {
     vec![
         tool!("phys_projectile", "physics", 2, "A projectile with a closed-form path: launch speed, angle (degrees) and height. Draws the moving ball, a growing trail, optional velocity vector with components, and peak and range markers. Returns range, peak height, flight time.", ProjectileArgs, r#"{"speed":20,"angle":45,"height":0,"id":"proj","show_components":true}"#, phys_projectile),
+        tool!("phys_kinematics", "physics", 2, "1D constant-acceleration motion: a cart on the world's ground with its velocity and acceleration arrows, and synced x-t and v-t graphs (curve grows, a dot rides on it). x = x0 + u t + a t^2 / 2, v = u + a t. The tracker `<id>_t` counts physical seconds, so text_value can show t, v, x live. Returns displacement, final speed and the tracker.", KinematicsArgs, r#"{"u":2,"a":1.5,"time":4,"id":"kin"}"#, phys_kinematics),
         tool!("phys_shm", "physics", 2, "A spring-mass system on the ground: a zig-zag spring that stretches with the block, and a synced x(t) graph. T = 2*pi*sqrt(m/k). Returns period, omega, max speed and acceleration.", ShmArgs, r#"{"mass":1,"k":4,"amplitude":1,"id":"spring"}"#, phys_shm),
         tool!("phys_pendulum", "physics", 2, "A pendulum: small-angle closed form or RK4 keyframes for large angles (mode auto picks by angle). Optional energy bars. Returns the period (measured from the RK4 trace in rk4 mode), the small-angle period and the energy drift.", PendulumArgs, r#"{"length":1.5,"angle":30,"id":"pend","periods":2}"#, phys_pendulum),
     ]
@@ -490,3 +491,146 @@ fn nice_step(v: f64) -> f64 {
 }
 
 pub fn _unused(_: &Doc) {}
+
+// ---------------------------------------------------------------- phys_kinematics
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct KinematicsArgs {
+    /// Id of the cart (default `kin`); parts are `<id>_v`, `<id>_a`, `<id>_xt`, `<id>_vt` ...
+    pub id: Option<String>,
+    /// World id (default `world`).
+    pub world: Option<String>,
+    /// Initial velocity in m/s (default 0).
+    pub u: Option<f64>,
+    /// Constant acceleration in m/s^2 (default 0).
+    pub a: Option<f64>,
+    /// Physical seconds of motion.
+    pub time: f64,
+    /// Starting x of the cart centre in metres (default: placed so the whole motion fits at the left).
+    pub x0: Option<f64>,
+    /// Playback seconds per physical second (default 1).
+    pub time_scale: Option<f64>,
+    /// Cart size in metres (default 8% of the world width).
+    pub size: Option<f64>,
+    /// Draw the x-t and v-t graphs below the world (default true).
+    pub graphs: Option<bool>,
+    /// Draw the velocity and acceleration arrows (default true).
+    pub vectors: Option<bool>,
+    /// `[x, y, w, h]` of the area for the two graphs (default: below the world).
+    pub graph_rect: Option<[f64; 4]>,
+    /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
+    pub start: Option<f64>,
+}
+
+/// Axis range `[lo, hi, step]` that contains `[lo, hi]` with nice ends.
+fn nice_range(lo: f64, hi: f64) -> [f64; 3] {
+    let span = (hi - lo).max(1e-6);
+    let step = nice_step(span / 4.0);
+    let (l, h) = ((lo / step).floor() * step, (hi / step).ceil() * step);
+    let h = if h - l < 1e-9 { l + step } else { h };
+    [r6(l), r6(h), r6(step)]
+}
+
+fn phys_kinematics(s: &mut Session, a: KinematicsArgs) -> Result<Outcome> {
+    let id = a.id.clone().unwrap_or_else(|| "kin".into());
+    let wid = a.world.clone().unwrap_or_else(|| "world".into());
+    check_pos(a.time, "time")?;
+    let (u, acc) = (a.u.unwrap_or(0.0), a.a.unwrap_or(0.0));
+    finite(u, "u")?;
+    finite(acc, "a")?;
+    let slow = a.time_scale.unwrap_or(1.0);
+    check_pos(slow, "time_scale")?;
+    let tt = a.time;
+    // extremes of the displacement and velocity over the run
+    let disp = |t: f64| u * t + 0.5 * acc * t * t;
+    let mut ts = vec![0.0, tt];
+    if acc != 0.0 && (0.0..=tt).contains(&(-u / acc)) {
+        ts.push(-u / acc);
+    }
+    let (dmin, dmax) = ts.iter().fold((f64::MAX, f64::MIN), |(lo, hi), t| (lo.min(disp(*t)), hi.max(disp(*t))));
+    let (v_end, vmin, vmax) = (u + acc * tt, u.min(u + acc * tt), u.max(u + acc * tt));
+    let mut created = vec![];
+    let mut data = json!({});
+    s.edit(|d| {
+        let w = get_world(d, &wid)?;
+        let xr = w.x[1] - w.x[0];
+        let size = a.size.unwrap_or(0.08 * xr);
+        check_pos(size, "size")?;
+        let vectors = a.vectors.unwrap_or(true);
+        let half = size * 0.7;
+        let room = 0.16 * xr;
+        let (lo_pad, hi_pad) = (half + if vectors && vmin < 0.0 { room } else { 0.0 }, half + if vectors && vmax > 0.0 { room } else { 0.0 });
+        let x0 = a.x0.unwrap_or(w.x[0] + 0.4 + lo_pad - dmin);
+        if x0 + dmin - lo_pad < w.x[0] - 1e-9 || x0 + dmax + hi_pad > w.x[1] + 1e-9 {
+            return Err(ToolError(format!("the cart would leave the world: it travels from x = {} to {} m (plus arrows) but the world spans {} to {} m (enlarge x_max, lower the time or move x0)", r3_s(x0 + dmin), r3_s(x0 + dmax), r3_s(w.x[0]), r3_s(w.x[1]))));
+        }
+        fresh_check(d, &id)?;
+        let tr = format!("{id}_t");
+        ensure_tracker(d, &tr, 0.0)?;
+        let xe = format!("({})+({})*{tr}+({})*{tr}^2", n(x0), n(u), n(0.5 * acc));
+        let start = default_start(d, a.start);
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some("cart".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: None, size: Some(size), label: Some("cart".into()), color: None, start: Some(start), reveal: Some(true) })?;
+        created.push(id.clone());
+        let t0 = start + 0.8;
+        let h = body_height("cart", size);
+        if vectors {
+            let clear = body_half_extent(d, &id, &w);
+            if vmax.abs().max(vmin.abs()) > 1e-9 {
+                let vm = vmax.abs().max(vmin.abs());
+                let (vid, translate) = (format!("{id}_v"), body_translate(d, &id)?);
+                build_vector(d, &VecSpec { id: vid.clone(), world: wid.clone(), translate, vx: format!("({})+({})*{tr}", n(u), n(acc)), vy: "0".into(), color: C_VEL.into(), label: "v".into(), scale: 0.12 * xr / vm, components: false, start: start + 0.4, until: None, clear })?;
+                created.push(vid);
+            }
+            if acc.abs() > 1e-9 {
+                let aid = format!("{id}_a");
+                let ya = h + 0.4 * (w.y[1] - h).max(0.0);
+                build_vector(d, &VecSpec { id: aid.clone(), world: wid.clone(), translate: translate(&w, &xe, &n(ya)), vx: n(acc), vy: "0".into(), color: C_ACC.into(), label: format!("a = {} m/s²", r3_s(acc)), scale: 0.1 * xr / acc.abs(), components: false, start: start + 0.8, until: None, clear: [0.0, 0.0] })?;
+                created.push(aid);
+            }
+        }
+        if a.graphs.unwrap_or(true) {
+            let vh = d.scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0);
+            let area = match a.graph_rect {
+                Some(r) => r,
+                None => {
+                    let y = w.rect[1] + w.rect[3] + 80.0;
+                    // leave the bottom 150 px for the captions
+                    if vh - y - 150.0 < 130.0 {
+                        return Err(ToolError("no room for the graphs below the world: pass graph_rect [x, y, w, h] or make the world shorter".into()));
+                    }
+                    [w.rect[0], y, w.rect[2], vh - y - 150.0]
+                }
+            };
+            let gap = 100.0;
+            let gw = (area[2] - gap) / 2.0;
+            let xs = nice_range(x0 + dmin, x0 + dmax);
+            let vs = nice_range(vmin.min(0.0), vmax.max(0.0));
+            let tstep = nice_step(tt / 5.0);
+            for (k, (kind, lab, rng, expr)) in [("xt", "x (m)", xs, format!("({})+({})*x+({})*x^2", n(x0), n(u), n(0.5 * acc))), ("vt", "v (m/s)", vs, format!("({})+({})*x", n(u), n(acc)))].into_iter().enumerate() {
+                let (gid, cur, dot) = (format!("{id}_{kind}_axes"), format!("{id}_{kind}"), format!("{id}_{kind}_dot"));
+                let (xl_, yl_) = (format!("{id}_{kind}_xlab"), format!("{id}_{kind}_ylab"));
+                for i in [&gid, &cur, &dot, &xl_, &yl_] {
+                    fresh_check(d, i)?;
+                }
+                put(d, json!({"id": gid, "label": format!("{kind} graph"), "type": "axes", "x_range": [0, r6(tt), tstep], "y_range": rng, "rect": [area[0] + k as f64 * (gw + gap), area[1], gw, area[3]], "show": true, "tick_format": "decimal"}));
+                reveal(d, &gid, start, 0.6, false);
+                put(d, json!({"id": cur, "label": format!("{kind} curve"), "type": "graph", "on": gid, "expr": expr, "x_range": [0, tr], "color": if k == 0 { C_BODY } else { C_VEL }, "width": 3}));
+                put(d, json!({"id": dot, "type": "point", "on": gid, "x": tr, "y": expr.replace('x', &tr), "radius": 6, "color": if k == 0 { C_BODY } else { C_VEL }}));
+                put(d, text_obj(&xl_, &gid, "t (s)", [n(tt), n(rng[0] - 0.0)], 20.0, C_MUTED, "right"));
+                put(d, text_obj(&yl_, &gid, lab, [n(tt * 0.01), n(rng[1] + 0.08 * (rng[1] - rng[0]))], 20.0, C_MUTED, "left"));
+                reveal(d, &cur, t0, 0.2, true);
+                reveal(d, &dot, t0, 0.2, true);
+                reveal(d, &xl_, start, 0.5, false);
+                reveal(d, &yl_, start, 0.5, false);
+                created.extend([gid, cur, dot, xl_, yl_]);
+            }
+        }
+        let dur = tt * slow;
+        tween(d, &tr, 0.0, tt, t0, dur)?;
+        data = json!({"id": id, "time_tracker": tr, "u": u, "a": acc, "duration": tt, "x0": r6(x0), "displacement": r6(disp(tt)), "final_position": r6(x0 + disp(tt)), "final_speed": r6(v_end),
+            "x_expr": xe, "v_expr": format!("({})+({})*{tr}", n(u), n(acc)), "start": start, "motion_starts": r3(t0), "end": r3(t0 + dur), "time_scale": r6(slow)});
+        Ok(())
+    })?;
+    Ok(Outcome::new(format!("kinematics `{id}`: s = {} m, v = {} m/s after {} s", data["displacement"], data["final_speed"], r3_s(tt))).created(created).data(data))
+}

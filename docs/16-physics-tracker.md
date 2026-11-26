@@ -89,7 +89,7 @@ Tool changes allowed (physics files only; no lemma-core). Tests in `tests/phys5.
 
 - [x] G1 Orbit recipe/tool: visible planet marker, velocity arrow (length ∝ speed), live-ish speed/distance readout (static labels at perihelion/aphelion OK if no live text). Rebuild u04, u05.
 - [x] G2 Recipes take `duration` (or `hold`) and start drawing by 0.5 s; no tail > 1.5 s. Remove need for `_fade.mjs` / `time_scale` workarounds.
-- [ ] G3 `phys_kinematics` (1D motion with v-t / s-t graphs synced) and friction slide: inclined-plane recipe animates the block sliding (with/without friction, a = g(sinθ − μcosθ)). Rebuild s06, s01.
+- [x] G3 `phys_kinematics` (1D motion with v-t / s-t graphs synced) and friction slide: inclined-plane recipe animates the block sliding (with/without friction, a = g(sinθ − μcosθ)). Rebuild s06, s01.
 - [ ] G4 Layout: world auto-scales to fill the safe frame and centres; free-body arrows/labels never cover the body label; no ground line in top-view scenes (circular motion). Rebuild s04, h05.
 - [ ] G5 Per-object colour option on phys_body/phys_vector; `phys_energy_bars` supports extra bars (thermal/work by friction, total).
 - [ ] G6 Rebuild ALL 20 eval lessons with the same build scripts (adjusting only to drop workarounds), view EVERY contact sheet, rescore honestly, update SCORECARD.md with before→after.
