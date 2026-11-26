@@ -390,7 +390,7 @@ fn newton_second_law(s: &mut Session, a: NewtonArgs) -> Result<Outcome> {
     let x_max = ceil_to(x0 + dist + 3.0, 2.0).max(10.0);
     let y_max = (x_max / 4.0).max(3.0);
     let size = r4(0.05 * x_max);
-    let slow = 1.5;
+    let slow = 2.5;
     let mut r = Pr::new(s, "recipe_newton_second_law", &a.id, "n2", a.start, a.captions)?;
     r.title(&a.title, "Newton's second law")?;
     r.world(json!({"x_max": x_max, "y_max": y_max, "g": g}))?;
@@ -410,10 +410,10 @@ fn newton_second_law(s: &mut Session, a: NewtonArgs) -> Result<Outcome> {
     let aid = r.id("acc");
     r.call("phys_vector", json!({"id": aid, "world": wid, "at": [xe, r4(size * 0.3 + 0.9 * size + 0.4)], "vx": acc, "vy": 0, "kind": "acceleration", "label": format!("a = {} m/s²", fmt(acc, 2)), "scale": ka, "start": t_move - 0.4, "until": r3(t_move + time * slow)}))?;
     r.s.edit(|d| tween(d, &tr, 0.0, time, t_move, time * slow))?;
-    r.caption(&format!("A {} N force pushes a {} kg block.", fmt(a.force, 1), fmt(a.mass, 2)), r.t0 + 0.3, 0.0)?;
-    let c2 = if fr > 1e-9 { format!("F_net = F − f = {} N, so a = F_net/m = {} m/s².", fmt(net, 1), fmt(acc, 2)) } else { format!("F_net = ma, so a = F/m = {} m/s².", fmt(acc, 2)) };
+    r.caption(&format!("{} N pushes a {} kg block.", fmt(a.force, 1), fmt(a.mass, 2)), r.t0 + 0.3, 0.0)?;
+    let c2 = if fr > 1e-9 { format!("F_net = F − f = {} N, a = F_net/m = {} m/s².", fmt(net, 1), fmt(acc, 2)) } else { format!("F = ma, so a = F/m = {} m/s².", fmt(acc, 2)) };
     r.caption(&c2, t_move - 0.5, 0.0)?;
-    r.caption(&format!("After {} s: v = at = {} m/s, s = ½at² = {} m.", fmt(time, 1), fmt(v, 1), fmt(dist, 1)), t_move + time * slow - 1.5, t_move + time * slow + 1.5)?;
+    r.caption(&format!("After {} s: v = {} m/s, s = {} m.", fmt(time, 1), fmt(v, 1), fmt(dist, 1)), t_move + time * slow - 1.5, t_move + time * slow + 1.0)?;
     r.end = r.end.max(t_move + time * slow + 0.8);
     let data = json!({"net_force": r6(net), "acceleration": r6(acc), "friction": r6(fr), "velocity": r6(v), "distance": r6(dist), "time": time, "mass": a.mass, "force": a.force, "motion_end": r3(t_move + time * slow)});
     r.finish(&format!("F = ma: a = {} m/s^2", fmt(acc, 3)), data)

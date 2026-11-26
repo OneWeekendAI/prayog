@@ -29,8 +29,10 @@ export async function lesson(name, build) {
   const sheetOnly = process.argv.includes("--sheet-only");
   let failed = false;
   try {
-    await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "group", "anim", "timeline", "graph", "math", "lesson", "output", "physics"] });
+    await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "group", "anim", "timeline", "graph", "math", "lesson", "output", "physics", "physics_recipes"] });
     const ctx = { call, check, log, here };
+    /** The MCP prompt text a client would follow (the lesson is built by those steps). */
+    ctx.prompt = async (name, args) => (await c.request("prompts/get", { name, arguments: args })).messages[0].content.text;
     // captions: fade in/out with the shared helper
     ctx.caption = async (id, text, from, to) => {
       await call("text_caption", { id, text });

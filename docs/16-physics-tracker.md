@@ -36,6 +36,16 @@ Same isolation rules as Phase 1. Look at `tools/recipes*.rs`, the `make_lesson` 
 - [x] 2b 8 recipes in new file `tools/physics_recipes.rs`, each a tier-2 composite of phys_* tools returning its key numbers: `projectile_range`, `shm_spring`, `pendulum_period`, `inclined_plane`, `newton_second_law`, `momentum_collision` (1D, simple), `circular_motion` (simple), `energy_conservation`. Each recipe must lint clean in a test.
 - [x] 2c MCP prompt `make_physics_lesson(topic, length, audience)`: plan beats -> build with phys tools/recipes -> lint -> check formulas with `cas` -> contact sheet -> export. Plus a physics style-guide resource (units, vector colours: velocity cyan, force orange, etc.).
 - [x] 2d Physics lint in new file `tools/lint_physics.rs`: `missing_units` (physics axes/values without units), `unlabelled_vector`, `body_off_world` (body leaves world frame). Each lint has a passing and a failing test.
-- [ ] 2e End-to-end: one new lesson ("Newton's second law" or "Inclined plane") built only via `make_physics_lesson` flow + recipes, in `projects/physics/<name>/`, lint clean, exported.
+- [x] 2e End-to-end: one new lesson ("Newton's second law" or "Inclined plane") built only via `make_physics_lesson` flow + recipes, in `projects/physics/<name>/`, lint clean, exported.
 
 Check: `cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs` plus `cargo test -p lemma-tools --test phys2`.
+
+Phase 2 notes (deviations and gaps):
+- Recipes are tier 3 in their own toolset `physics_recipes` (names `recipe_<name>`), not tier 2 in `physics`: they call the tier-2 `phys_*` tools, which the tier rule requires, and the Phase 1 test pins `physics` to 8 tier-1/2 tools. They are not in the `recipes` toolset, so `lesson_storyboard` does not list them. Tool count 166 -> 174.
+- `phys_world` gained `axis_labels` (default true). Vector and force labels now keep clear of their body (body half extent + label width); FBD labels start outside the block; the projectile v arrow fades before its label would reach the tick labels.
+- New files: `tools/physics_recipes.rs`, `tools/lint_physics.rs` (hooked by one line in `lint.rs`), `lemma-mcp/src/prompts_physics.rs` (prompt `make_physics_lesson(topic, length, audience)` and resource `lemma://physics-style-guide`, hooked by small edits in `prompts.rs`, `resources.rs`, `main.rs`), tests `lemma-tools/tests/phys2.rs`, `lemma-mcp/tests/physm.rs`.
+- Physics lint runs only in scenes with a physics world, energy or x(t) axes. Units: a number in a caption/label needs a unit after it (0, `μ = 0.2`, fractions and `2π` are exempt).
+- `projects/physics/lib.mjs` loads the lesson helper; `target/release/lemma-mcp` must be rebuilt before running a build script (it uses that binary).
+- 2e: `projects/physics/newton/` (Newton's second law): one `recipe_newton_second_law` call after fetching the `make_physics_lesson` prompt (saved as prompt.txt), CAS checks, lint clean, MP4 in `exports/physics/newton.mp4`. Contact sheet reviewed: fixed a 6 s dead tail (captions shortened, motion slowed x2.5).
+- Sample lessons rebuilt with the new labels; projectile range caption now appears at landing (lesson is 13 s).
+
