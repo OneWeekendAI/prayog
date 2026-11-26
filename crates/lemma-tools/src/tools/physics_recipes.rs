@@ -567,7 +567,7 @@ fn circular_motion(s: &mut Session, a: CircArgs) -> Result<Outcome> {
         Ok(())
     })?;
     r.s.edit(|d| ensure_tracker(d, &ph, 0.0))?;
-    let t_obj = r.at(0.7);
+    let t_obj = r.at(0.2);
     let (path, cen, rad_lbl) = (r.id("path"), r.id("centre"), r.id("r_lbl"));
     r.s.edit(|d| {
         put(d, json!({"id": path, "label": "circular path", "type": "parametric", "on": wid, "x": format!("{}*cos(s)", fmt(rad, 6)), "y": format!("{}*sin(s)", fmt(rad, 6)), "s_range": [0, 6.283185], "color": C_MUTED, "width": 2, "dash": [8, 6]}));

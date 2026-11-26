@@ -398,7 +398,14 @@ pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
     if let Some(l) = &a.label {
         let lid = format!("{id}_label");
         fresh_check(d, &lid)?;
-        put(d, text_obj(&lid, &wid, l, ["0".into(), n(h / 2.0 + 18.0 / w.sy)], 20.0, C_TEXT, "center"));
+        // keep the label off the y axis: when the body is within half a label of the left edge, shift the label right
+        let need = (lemma_core::text::text_width(l, 20.0) as f64 / 2.0 + 12.0) / w.sx;
+        let near = match eval0(d, &x) {
+            Some(x0) if as_num(&x).is_some() => x0 - w.x[0] < need,
+            _ => true,
+        };
+        let lx = if near { format!("max(0,{}-(({x})-{}))", n(need), n(w.x[0])) } else { "0".to_string() };
+        put(d, text_obj(&lid, &wid, l, [lx, n(h / 2.0 + 18.0 / w.sy)], 20.0, C_TEXT, "center"));
         kids.push(lid);
     }
     let tr = translate(&w, &x, &y);

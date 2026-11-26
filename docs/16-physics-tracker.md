@@ -55,7 +55,7 @@ Phase 2 notes (deviations and gaps):
 
 Same isolation rules. Reuse phys_world/phys_body/phys_vector/phys_energy_bars and the RK4 helpers. New files: `tools/physics_waves.rs`, `tools/physics_dynamics.rs` (or similar); tests in `tests/phys3.rs`.
 
-- [ ] 3a Small leftovers: body labels never overlap the axes (e.g. "m = 2 kg" at x=0); no blank first 0.5 s in physics recipes.
+- [x] 3a Small leftovers: body labels never overlap the axes (e.g. "m = 2 kg" at x=0); no blank first 0.5 s in physics recipes.
 - [ ] 3b `phys_wave`: travelling wave (A, λ, f, direction) with a tracked particle, standing wave (nodes/antinodes marked), and superposition of two waves (both + sum). Returns v = fλ, period. Tests: v = fλ, node spacing λ/2.
 - [ ] 3c `phys_collision`: 1D elastic / perfectly inelastic / coefficient-of-restitution, two carts, before/after velocities, momentum (and KE) bars. Tests: momentum conserved; KE conserved iff elastic.
 - [ ] 3d `phys_circular`: body on a circle with velocity (tangent) and centripetal acceleration (inward) vectors rotating with it. Tests: a = v²/r, T = 2πr/v.
