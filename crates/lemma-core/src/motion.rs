@@ -174,33 +174,6 @@ fn sample(expr: &Expr, a: f64, b: f64, n: usize, fr: &Frame, vars: &[(&str, f64)
     clip_segs(segs, fr)
 }
 
-/// Sample a parametric curve over s in [s0,s1], broken at non-finite points and clipped to the frame.
-fn sample_param(ex: &Expr, ey: &Expr, s0: f64, s1: f64, fr: &Frame, vars: &[(&str, f64)]) -> Vec<Vec<[f32; 2]>> {
-    let mut vs = vars.to_vec();
-    vs.push(("s", 0.0));
-    let li = vs.len() - 1;
-    let n = PARAM_SAMPLES;
-    let mut segs: Vec<Vec<[f32; 2]>> = Vec::new();
-    let mut cur: Vec<[f32; 2]> = Vec::new();
-    for i in 0..=n {
-        vs[li].1 = s0 + (s1 - s0) * (i as f64 / n as f64);
-        match (ex.eval(&vs), ey.eval(&vs)) {
-            (Ok(px), Ok(py)) if px.is_finite() && py.is_finite() => cur.push(fr.map(px, py)),
-            _ => {
-                if cur.len() >= 2 {
-                    segs.push(std::mem::take(&mut cur));
-                } else {
-                    cur.clear();
-                }
-            }
-        }
-    }
-    if cur.len() >= 2 {
-        segs.push(cur);
-    }
-    clip_segs(segs, fr)
-}
-
 /// Evaluate an `[x_expr, y_expr]` pair and map it to scene px.
 fn pt(ev: &dyn Fn(&str) -> Option<f64>, fr: &Frame, p: &[String; 2]) -> Option<[f32; 2]> {
     Some(fr.map(ev(&p[0])?, ev(&p[1])?))
@@ -261,8 +234,6 @@ pub struct Compiled {
     derivs: HashMap<String, Expr>,
     exprs: HashMap<String, Expr>,
     parent: HashMap<String, String>,
-    /// Pre-reveal samples (scene px) of graphs, traces and parametrics that depend on no tracker.
-    cache: HashMap<String, Vec<Vec<[f32; 2]>>>,
 }
 
 impl Compiled {
@@ -331,81 +302,7 @@ impl Compiled {
             }
         }
         let parent = scene.group_parents();
-        let mut cp = Compiled { scene, graphs, derivs, exprs, parent, cache: HashMap::new() };
-        cp.cache = cp.static_samples();
-        cp
-    }
-
-    /// Same scene with the static-sample cache off: every frame resamples (reference path).
-    pub fn uncached(scene: Scene) -> Compiled {
-        let mut cp = Compiled::new(scene);
-        cp.cache.clear();
-        cp
-    }
-
-    /// Sample once every graph/trace/parametric whose expressions and bounds use no tracker.
-    /// Axes frames are constants in the IR, so the samples (already mapped to px) never change.
-    fn static_samples(&self) -> HashMap<String, Vec<Vec<[f32; 2]>>> {
-        let mut out = HashMap::new();
-        let scene = &self.scene;
-        let trackers: Vec<&str> = scene.trackers.keys().map(|k| k.as_str()).collect();
-        let uses = |e: &Expr, skip: &str| {
-            let mut v = Vec::new();
-            e.free_vars(&mut v);
-            v.iter().any(|n| n != skip && trackers.contains(&n.as_str()))
-        };
-        let bound_static = |b: &Bound| match b {
-            Bound::Num(_) => true,
-            Bound::Expr(s) => self.exprs.get(s).is_some_and(|e| !uses(e, "")),
-        };
-        let cx = Cx { cp: self, vars: Vec::new(), t: 0.0 };
-        for o in &scene.objects {
-            match &o.kind {
-                Kind::Graph { on, x_range, .. } | Kind::DerivativeGraph { on, x_range, .. } => {
-                    let (Some(fr), Some(e)) = (frame_of(scene, on), self.graph(&o.id)) else { continue };
-                    if uses(e, "x") || !x_range.iter().flatten().all(bound_static) {
-                        continue;
-                    }
-                    let (a, b) = match x_range {
-                        Some(r) => {
-                            let (Some(a), Some(b)) = (cx.bound(&r[0]), cx.bound(&r[1])) else { continue };
-                            (a, b)
-                        }
-                        None => (fr.xr[0], fr.xr[1]),
-                    };
-                    if a.partial_cmp(&b) == Some(std::cmp::Ordering::Less) {
-                        out.insert(o.id.clone(), sample(e, a, b, SAMPLES, &fr, &[]));
-                    }
-                }
-                Kind::Trace { on, graph, x_from, x_to } => {
-                    let (Some(fr), Some(g)) = (frame_of(scene, on), self.graph(graph)) else { continue };
-                    let (Some(ef), Some(et)) = (self.exprs.get(x_from), self.exprs.get(x_to)) else { continue };
-                    if uses(g, "x") || uses(ef, "") || uses(et, "") {
-                        continue;
-                    }
-                    let (Some(a), Some(b)) = (cx.ev(x_from), cx.ev(x_to)) else { continue };
-                    let (a, b) = (a.max(fr.xr[0]), b.min(fr.xr[1]));
-                    if b <= a {
-                        continue;
-                    }
-                    let n = ((SAMPLES as f64 * (b - a) / (fr.xr[1] - fr.xr[0])).ceil() as usize).max(2);
-                    out.insert(o.id.clone(), sample(g, a, b, n, &fr, &[]));
-                }
-                Kind::Parametric { on, x, y, s_range, .. } => {
-                    let Some(fr) = frame_of(scene, on) else { continue };
-                    let (Some(ex), Some(ey)) = (self.exprs.get(x), self.exprs.get(y)) else { continue };
-                    if uses(ex, "s") || uses(ey, "s") || !s_range.iter().all(bound_static) {
-                        continue;
-                    }
-                    let (Some(s0), Some(s1)) = (cx.bound(&s_range[0]), cx.bound(&s_range[1])) else { continue };
-                    if s0.partial_cmp(&s1) == Some(std::cmp::Ordering::Less) {
-                        out.insert(o.id.clone(), sample_param(ex, ey, s0, s1, &fr, &[]));
-                    }
-                }
-                _ => {}
-            }
-        }
-        out
+        Compiled { scene, graphs, derivs, exprs, parent }
     }
 
     pub fn graph(&self, id: &str) -> Option<&Expr> {
@@ -837,11 +734,6 @@ impl Cx<'_> {
             }
             Kind::Graph { on, x_range, .. } | Kind::DerivativeGraph { on, x_range, .. } => {
                 let (Some(fr), Some(e)) = (frame_of(scene, on), cp.graph(&obj.id)) else { return out };
-                if let Some(c) = cp.cache.get(&obj.id) {
-                    let d = if matches!(obj.kind, Kind::Graph { .. }) { "#58c4dd" } else { "#ff8a65" };
-                    push_paths(&mut out, reveal(c.clone(), rv), &col(d), wid(3.0), op);
-                    return out;
-                }
                 let (a, b) = match x_range {
                     Some(r) => {
                         let (Some(a), Some(b)) = (self.bound(&r[0]), self.bound(&r[1])) else { return out };
@@ -891,11 +783,7 @@ impl Cx<'_> {
                     return out;
                 }
                 let n = ((SAMPLES as f64 * (b - a) / (fr.xr[1] - fr.xr[0])).ceil() as usize).max(2);
-                let segs = match cp.cache.get(&obj.id) {
-                    Some(c) => c.clone(),
-                    None => sample(g, a, b, n, &fr, &self.vars),
-                };
-                push_paths(&mut out, reveal(segs, rv), &col("#ff8a65"), wid(3.0), op);
+                push_paths(&mut out, reveal(sample(g, a, b, n, &fr, &self.vars), rv), &col("#ff8a65"), wid(3.0), op);
             }
             Kind::Polygon { on, points, fill, fill_opacity, closed, clip } => {
                 let Some(fr) = frame_of(scene, on) else { return out };
@@ -941,11 +829,29 @@ impl Cx<'_> {
                 if s0.partial_cmp(&s1) != Some(std::cmp::Ordering::Less) {
                     return out;
                 }
-                let segs = match cp.cache.get(&obj.id) {
-                    Some(c) => c.clone(),
-                    None => sample_param(ex, ey, s0, s1, &fr, &self.vars),
-                };
-                push_arrowed(&mut out, reveal(segs, rv), &col("#58c4dd"), wid(3.0), op, *arrow);
+                let mut vs = self.vars.clone();
+                vs.push(("s", 0.0));
+                let li = vs.len() - 1;
+                let n = PARAM_SAMPLES;
+                let mut segs: Vec<Vec<[f32; 2]>> = Vec::new();
+                let mut cur: Vec<[f32; 2]> = Vec::new();
+                for i in 0..=n {
+                    vs[li].1 = s0 + (s1 - s0) * (i as f64 / n as f64);
+                    match (ex.eval(&vs), ey.eval(&vs)) {
+                        (Ok(px), Ok(py)) if px.is_finite() && py.is_finite() => cur.push(fr.map(px, py)),
+                        _ => {
+                            if cur.len() >= 2 {
+                                segs.push(std::mem::take(&mut cur));
+                            } else {
+                                cur.clear();
+                            }
+                        }
+                    }
+                }
+                if cur.len() >= 2 {
+                    segs.push(cur);
+                }
+                push_arrowed(&mut out, reveal(clip_segs(segs, &fr), rv), &col("#58c4dd"), wid(3.0), op, *arrow);
             }
             Kind::Polyline { on, points, closed, arrow } => {
                 let fr = match on {
@@ -1199,57 +1105,6 @@ mod tests {
                         let _ = frame(&s, t);
                     }
                 }
-            }
-        }
-    }
-
-    const CACHE_SCENE: &str = r##"{
-      "version":"0.1","title":"t","duration":4,"trackers":{"a":1.0},
-      "objects":[
-        {"id":"ax","type":"axes","x_range":[-3,3,1],"y_range":[-2,2,1],"rect":[100,100,600,400]},
-        {"id":"gs","type":"graph","on":"ax","expr":"sin(x)"},
-        {"id":"gd","type":"graph","on":"ax","expr":"a*cos(x)"},
-        {"id":"ps","type":"parametric","on":"ax","x":"cos(s)","y":"sin(s)","s_range":[0,6.2]},
-        {"id":"pd","type":"parametric","on":"ax","x":"a*cos(s)","y":"sin(s)","s_range":[0,6.2]},
-        {"id":"tr","type":"trace","on":"ax","graph":"gs","x_from":"-1","x_to":"2"}
-      ],
-      "timeline":[
-        {"action":"create","target":"gs","start":0,"duration":2},
-        {"action":"create","target":"gd","start":0,"duration":2},
-        {"action":"create","target":"ps","start":0.5,"duration":2},
-        {"action":"create","target":"pd","start":0.5,"duration":2},
-        {"action":"create","target":"tr","start":1,"duration":2},
-        {"action":"tween","tracker":"a","from":1,"to":2.5,"start":0,"duration":4}
-      ]}"##;
-
-    #[test]
-    fn static_graph_cache_matches_uncached_frames() {
-        let sc = scene(CACHE_SCENE);
-        let cached = Compiled::new(sc.clone());
-        let plain = Compiled::uncached(sc);
-        assert!(cached.cache.contains_key("gs") && cached.cache.contains_key("ps") && cached.cache.contains_key("tr"));
-        assert!(!cached.cache.contains_key("gd") && !cached.cache.contains_key("pd"));
-        assert!(plain.cache.is_empty());
-        for i in 0..=40 {
-            let t = i as f64 * 0.1; // covers mid-reveal frames of every create
-            assert_eq!(frame_compiled(&cached, t), frame_compiled(&plain, t), "t={t}");
-        }
-    }
-
-    /// Timing, not a test: `cargo test -p lemma-core --release bench_static_cache -- --ignored --nocapture`.
-    #[test]
-    #[ignore]
-    fn bench_static_cache() {
-        for name in ["ftc", "taylor"] {
-            let path = format!("{}/../../projects/{name}/scene.json", env!("CARGO_MANIFEST_DIR"));
-            let sc = scene(&std::fs::read_to_string(path).unwrap());
-            let n = (sc.duration * 30.0) as usize;
-            for (label, cp) in [("uncached", Compiled::uncached(sc.clone())), ("cached", Compiled::new(sc.clone()))] {
-                let t0 = std::time::Instant::now();
-                for i in 0..=n {
-                    std::hint::black_box(frame_compiled(&cp, i as f64 / 30.0));
-                }
-                eprintln!("{name} {label}: {} frames in {:?} (cached graphs: {})", n + 1, t0.elapsed(), cp.cache.len());
             }
         }
     }
