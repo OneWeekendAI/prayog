@@ -164,7 +164,7 @@ impl<'a> Pr<'a> {
     /// the motion is stretched just enough that no caption backlog leaves a tail longer than 1.5 s.
     fn retime(&mut self, duration: Option<f64>, me: f64) -> Result<(f64, f64)> {
         let (t0, old_end, n0) = (self.t0, self.end, self.n_act0);
-        let (p, ncap) = (self.p.clone(), self.ncap);
+        let ncap = self.ncap;
         let tl: Vec<Value> = self.s.doc().scene.get("timeline").and_then(Value::as_array).cloned().unwrap_or_default();
         let ms = tl.iter().skip(n0).filter(|a| a["action"] == "tween").filter_map(|a| a["start"].as_f64()).fold(None, |m: Option<f64>, v| Some(m.map_or(v, |x| x.min(v)))).unwrap_or(t0 + 1.0);
         let caps = self.cap_req.clone();
@@ -257,7 +257,7 @@ impl<'a> Pr<'a> {
                 }
             }
             for id in objs {
-                let is_caption = id.strip_prefix(&format!("{p}_c")).map_or(false, |r| r.chars().all(|c| c.is_ascii_digit()));
+                let is_caption = id.strip_prefix(&format!("{p}_c")).is_some_and(|r| r.chars().all(|c| c.is_ascii_digit()));
                 if is_caption || children.contains(&id) || faded.contains(&id) || find_object(&d.scene, &id).is_none() {
                     continue;
                 }
@@ -428,7 +428,8 @@ fn shm_spring(s: &mut Session, a: ShmRArgs) -> Result<Outcome> {
     let omega = (a.k / a.mass).sqrt();
     let period = 2.0 * PI / omega;
     let vmax = a.amplitude * omega;
-    let x_max = 12f64.max(ceil_to(4.0 + 2.0 * a.amplitude, 1.0));
+    // phys_shm needs 2.6 + 2A + bw/2 <= x_max with bw = 0.8 * x_max / 12
+    let x_max = 12f64.max(ceil_to(4.0 + 2.0 * a.amplitude, 1.0)).max(ceil_to((3.1 + 2.0 * a.amplitude) / (1.0 - 1.0 / 30.0), 1.0));
     let mut r = Pr::new(s, "recipe_shm_spring", &a.id, "shm", a.start, a.captions)?.opts(a.duration, a.fade_out);
     r.title(&a.title, "Mass on a spring")?;
     r.world(json!({"x_max": x_max, "y_max": x_max / 5.0, "rect": [80, 90, 1120, 224], "scale_bar": false}))?;
@@ -526,7 +527,7 @@ fn inclined_plane(s: &mut Session, a: InclArgs) -> Result<Outcome> {
     r.caption(&format!("A {} kg block on a {}° slope{}.", fmt(a.mass, 2), fmt(a.angle, 1), if mu > 0.0 { format!(", μ = {}", fmt(mu, 2)) } else { String::new() }), r.t0 + 0.4, 0.0)?;
     r.caption(&format!("Weight splits: mg sin θ = {} N down the slope, mg cos θ = {} N into it.", fmt(f("weight_along_slope"), 1), fmt(f("weight_into_slope"), 1)), r.t0 + 3.0, 0.0)?;
     let c3 = if !slide {
-        format!("Friction holds it: net force 0, it stays at rest.")
+        "Friction holds it: net force 0, it stays at rest.".to_string()
     } else if mu > 0.0 {
         format!("Friction f = μN = {} N, so F_net = {} N and a = g(sin θ − μ cos θ) = {} m/s².", fmt(f("friction"), 1), fmt(f("net_force"), 1), fmt(f("acceleration").abs(), 2))
     } else {
@@ -768,7 +769,7 @@ fn circular_motion(s: &mut Session, a: CircArgs) -> Result<Outcome> {
     let t_obj = r.at(0.2);
     let (path, cen, rad_lbl) = (r.id("path"), r.id("centre"), r.id("r_lbl"));
     r.s.edit(|d| {
-        put(d, json!({"id": path, "label": "circular path", "type": "parametric", "on": wid, "x": format!("{}*cos(s)", fmt(rad, 6)), "y": format!("{}*sin(s)", fmt(rad, 6)), "s_range": [0, 6.283185], "color": C_MUTED, "width": 2, "dash": [8, 6]}));
+        put(d, json!({"id": path, "label": "circular path", "type": "parametric", "on": wid, "x": format!("{}*cos(s)", fmt(rad, 6)), "y": format!("{}*sin(s)", fmt(rad, 6)), "s_range": [0, std::f64::consts::TAU], "color": C_MUTED, "width": 2, "dash": [8, 6]}));
         put(d, json!({"id": cen, "type": "point", "on": wid, "x": "0", "y": "0", "radius": 4, "color": C_MUTED}));
         put(d, text_obj(&rad_lbl, &wid, &format!("r = {} m, T = {} s", fmt(rad, 2), fmt(a.period, 2)), [n_(-2.1 * rad), n_(1.2 * rad)], 22.0, C_MUTED, "left"));
         reveal(d, &path, t_obj, 0.6, false);

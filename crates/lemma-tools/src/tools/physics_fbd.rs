@@ -27,6 +27,8 @@ pub struct EnergySpec {
     pub ke: String,
     pub pe: String,
     pub e_max: f64,
+    /// Lowest energy shown (0 = bars cannot go negative; below 0 the bars are signed).
+    pub e_min: f64,
     pub rect: Option<[f64; 4]>,
     pub start: f64,
     /// Extra bars between PE and the total: (label, energy expression, colour).
@@ -39,6 +41,10 @@ pub struct EnergySpec {
 pub fn build_energy_bars(d: &mut Doc, e: &EnergySpec) -> Result<Vec<String>> {
     let id = &e.id;
     check_pos(e.e_max, "e_max")?;
+    if e.e_min > 0.0 {
+        return Err(ToolError("e_min must be 0 or negative".into()));
+    }
+    let span = e.e_max - e.e_min;
     fresh_check(d, id)?;
     let vars = var_names(&d.scene);
     check_expr(&e.ke, &vars)?;
@@ -50,7 +56,7 @@ pub fn build_energy_bars(d: &mut Doc, e: &EnergySpec) -> Result<Vec<String>> {
     }
     let wdt = 220.0 + 70.0 * (nb as f64 - 3.0).max(0.0);
     let rect = e.rect.unwrap_or([vw - 50.0 - wdt, 130.0, wdt, 300.0]);
-    put(d, json!({"id": id, "label": "Energy", "type": "axes", "x_range": [0, nb, 1], "y_range": [0, r6(e.e_max), r6(nice_step(e.e_max / 5.0))],
+    put(d, json!({"id": id, "label": "Energy", "type": "axes", "x_range": [0, nb, 1], "y_range": [r6(e.e_min), r6(e.e_max), r6(nice_step(span / 5.0))],
         "rect": rect, "show": true, "show_x_axis": false, "tick_format": "decimal"}));
     reveal(d, id, e.start, 0.6, false);
     let mut created = vec![id.clone()];
@@ -67,17 +73,17 @@ pub fn build_energy_bars(d: &mut Doc, e: &EnergySpec) -> Result<Vec<String>> {
         fresh_check(d, &bid)?;
         fresh_check(d, &lid)?;
         let (x0, x1) = (i as f64 + 0.15, i as f64 + 0.85);
-        let top = format!("max(0,{top})");
+        let top = if e.e_min < 0.0 { format!("max({},{top})", n(e.e_min)) } else { format!("max(0,{top})") };
         put(d, json!({"id": bid, "label": format!("{lab} bar"), "type": "polygon", "on": id, "closed": true, "color": col, "width": 2, "fill": col, "fill_opacity": 0.55,
             "points": [[n(x0), "0"], [n(x1), "0"], [n(x1), top], [n(x0), top]]}));
-        put(d, text_obj(&lid, id, lab, [n(i as f64 + 0.5), n(-0.07 * e.e_max)], 20.0, col, "center"));
+        put(d, text_obj(&lid, id, lab, [n(i as f64 + 0.5), n(e.e_min - 0.07 * span)], 20.0, col, "center"));
         reveal(d, &bid, e.start + 0.3, 0.4, true);
         reveal(d, &lid, e.start + 0.3, 0.4, false);
         created.extend([bid, lid]);
     }
     let yl = format!("{id}_ylab");
     fresh_check(d, &yl)?;
-    put(d, text_obj(&yl, id, "E (J)", ["0.1".into(), n(e.e_max * 1.08)], 20.0, C_MUTED, "left"));
+    put(d, text_obj(&yl, id, "E (J)", ["0.1".into(), n(e.e_max + 0.08 * span)], 20.0, C_MUTED, "left"));
     reveal(d, &yl, e.start + 0.3, 0.4, false);
     created.push(yl);
     Ok(created)
@@ -118,6 +124,8 @@ pub struct EnergyBarsArgs {
     pub total: Option<bool>,
     /// Full-scale energy in joules (default: 1.15 x the total at the starting values).
     pub e_max: Option<f64>,
+    /// Lowest energy on the axis in joules, 0 or negative (default 0: bars are clamped at zero). Give a negative value to show negative potential energy such as -GMm/r.
+    pub e_min: Option<f64>,
     /// `[x, y, w, h]` of the axes (default: right side of the viewport).
     pub rect: Option<[f64; 4]>,
     /// Reveal time (default: end of the timeline).
@@ -139,7 +147,10 @@ fn phys_energy_bars(s: &mut Session, a: EnergyBarsArgs) -> Result<Outcome> {
         };
         let pe = match (&a.pe, a.mass, &a.height) {
             (Some(p), _, _) => p.clone(),
-            (None, Some(m), Some(h)) => format!("{}*({})", n(m * g), expr_of(d, h)?),
+            (None, Some(m), Some(h)) => {
+                check_pos(m, "mass")?;
+                format!("{}*({})", n(m * g), expr_of(d, h)?)
+            }
             _ => return Err(ToolError("give `pe`, or `mass` and `height`".into())),
         };
         let mut extra = vec![];
@@ -154,7 +165,7 @@ fn phys_energy_bars(s: &mut Session, a: EnergyBarsArgs) -> Result<Outcome> {
             _ => return Err(ToolError("e_max (full-scale energy in joules) is needed: the energy at the starting values could not be computed".into())),
         };
         let start = default_start(d, a.start);
-        let created = build_energy_bars(d, &EnergySpec { id: id.clone(), ke: ke.clone(), pe: pe.clone(), e_max, rect: a.rect, start, extra, total: a.total.unwrap_or(true) })?;
+        let created = build_energy_bars(d, &EnergySpec { id: id.clone(), ke: ke.clone(), pe: pe.clone(), e_max, e_min: a.e_min.unwrap_or(0.0), rect: a.rect, start, extra, total: a.total.unwrap_or(true) })?;
         data = json!({"ke_expr": ke, "pe_expr": pe, "e_max": r6(e_max), "ke0": k0.map(r6), "pe0": p0.map(r6), "total0": k0.zip(p0).map(|(k, p)| r6(k + p + x0))});
         Ok(created)
     })?;
@@ -234,7 +245,9 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         // weight arrow below its foot stay between the title and the caption.
         let ext = (380.0f64).min(208.0 / al.sin().max(1e-6)).min(500.0 / al.cos().max(1e-6));
         let half_h = ext * al.sin();
-        let k = a.scale.unwrap_or_else(|| 90.0 / weight);
+        // default: the weight arrow is 90 px, but the longest force arrow never exceeds 300 px
+        let fmax = weight.max(normal).max(fa.abs()).max(f_u.abs()).max(net_u.abs());
+        let k = a.scale.unwrap_or_else(|| (90.0 / weight).min(300.0 / fmax));
         let (u, nn) = ([al.cos(), al.sin()], [-al.sin(), al.cos()]);
         let at = a.at.unwrap_or([640.0, (300.0 + 0.5 * (208.0 - half_h)).round()]);
         let (aw, ah) = (460.0, 300.0);
@@ -242,7 +255,7 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         let trk = format!("{id}_t");
         let sz = 64.0;
         let slide_t = a.slide.filter(|_| sliding);
-        // world scale while sliding: the 64 px block is 1 m wide, so the 480 px slope is 7.5 m long. The block starts
+        // world scale while sliding: the 64 px block is 1 m wide, so the slope (up to 760 px) is up to about 11.9 m long. The block starts
         // 100 px up-run (so it has room) and the slide stops at the slope's foot (or top): the physical time is capped
         // by the room left, and the video is slowed down to `slide` seconds (max 4 s) if it is.
         let pxm = 64.0;
@@ -303,10 +316,10 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         // forces: (suffix, label, vector in newtons (x, y up), colour)
         let mut forces: Vec<(&str, String, [f64; 2], &str)> = vec![
             ("w", format!("mg = {} N", fmt_n(weight)), [0.0, -weight], C_FORCE),
-            ("n", format!("N = {} N", fmt_n(normal)), [nn[0] * normal, nn[1] * normal], C_VEL),
+            ("n", format!("N = {} N", fmt_n(normal)), [nn[0] * normal, nn[1] * normal], C_FORCE),
         ];
         if fa.abs() > 1e-9 {
-            forces.push(("fa", format!("F = {} N", fmt_n(fa)), [u[0] * fa, u[1] * fa], C_ACC));
+            forces.push(("fa", format!("F = {} N", fmt_n(fa)), [u[0] * fa, u[1] * fa], C_FORCE));
         }
         if f_u.abs() > 1e-9 {
             forces.push(("f", format!("f = {} N", fmt_n(f_u.abs())), [u[0] * f_u, u[1] * f_u], "#ffb74d"));
@@ -394,7 +407,7 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         }
         data = json!({"weight": r6(weight), "normal": r6(normal), "friction": r6(f_u.abs()), "friction_along_slope": r6(f_u), "applied": fa,
             "weight_along_slope": r6(weight * al.sin()), "weight_into_slope": r6(normal), "net_force": r6(net_u.abs()), "net_along_slope": r6(net_u),
-            "acceleration": r6(accel), "sliding": sliding, "direction": if !sliding { "static" } else if net_u > 0.0 { "up the slope" } else { "down the slope" },
+            "acceleration": r6(accel), "sliding": sliding, "direction": if !sliding { "static" } else if ang < 0.5 { if net_u > 0.0 { "right" } else { "left" } } else if net_u > 0.0 { "up the slope" } else { "down the slope" },
             "px_per_newton": r6(k), "start": start, "end": r3(end)});
         if let Some(m) = slide_info.as_object() {
             for (k2, v2) in m {

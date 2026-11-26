@@ -478,7 +478,7 @@ pub fn body_motion_end(d: &Doc, body: &str) -> Option<f64> {
     let tl = d.scene.get("timeline").and_then(Value::as_array)?;
     tl.iter()
         .filter(|a| a.get("action").and_then(Value::as_str) == Some("tween"))
-        .filter(|a| a.get("tracker").and_then(Value::as_str).map_or(false, |t| names.iter().any(|n| n == t)))
+        .filter(|a| a.get("tracker").and_then(Value::as_str).is_some_and(|t| names.iter().any(|n| n == t)))
         .filter_map(|a| Some(a.get("start")?.as_f64()? + a.get("duration")?.as_f64()?))
         .fold(None, |m: Option<f64>, e| Some(m.map_or(e, |x| x.max(e))))
 }
@@ -514,9 +514,9 @@ pub fn body_half_extent(d: &Doc, body: &str, w: &World) -> [f64; 2] {
     }
     let mut m = [0.0f64; 2];
     for p in shape.get("points").and_then(Value::as_array).into_iter().flatten() {
-        for i in 0..2 {
+        for (i, mi) in m.iter_mut().enumerate() {
             if let Some(v) = p.get(i).and_then(Value::as_str).and_then(as_num) {
-                m[i] = m[i].max(v.abs());
+                *mi = mi.max(v.abs());
             }
         }
     }

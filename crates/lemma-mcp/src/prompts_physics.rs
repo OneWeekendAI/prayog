@@ -8,17 +8,10 @@ pub const STYLE_URI: &str = "lemma://physics-style-guide";
 const DEFAULT_LENGTH: u32 = 40;
 const DEFAULT_AUDIENCE: &str = "high school";
 
-/// The recipes the prompt points at (a unit test checks each is a registered tool).
-pub const RECIPES: [&str; 8] = [
-    "recipe_projectile_range",
-    "recipe_shm_spring",
-    "recipe_pendulum_period",
-    "recipe_inclined_plane",
-    "recipe_newton_second_law",
-    "recipe_momentum_collision",
-    "recipe_circular_motion",
-    "recipe_energy_conservation",
-];
+/// The recipes the prompt points at: every tool in the `physics_recipes` toolset, read from the registry so the list cannot go stale.
+pub fn recipes() -> Vec<&'static str> {
+    lemma_tools::registry::registry().iter().filter(|d| d.toolset == "physics_recipes").map(|d| d.name).collect()
+}
 
 pub fn list() -> Vec<Prompt> {
     vec![Prompt::new(
@@ -40,14 +33,14 @@ pub fn make_physics_lesson_text(topic: &str, length: u32, audience: &str) -> Str
 \n\
 1. Orient. Call `help` and `toolsets_list`, then read the resource {STYLE_URI} (units, vector colours, pacing) and lemma://style-guide. Call `toolsets_enable` for physics, physics_recipes, text, anim, lesson and output, and `open_preview` so the user can watch.\n\
 2. Plan the beats. About {beats} beat(s): set-up (what moves, what is given), the motion with the key force or vector, the result with its formula. Write one short caption per beat with its numbers and units. If a recipe fits the topic, use it: {recipes}. A recipe is one call that builds the title, world, motion and captions and returns its key numbers; a lesson is one recipe or several played one after another (pass start times so the next one begins after the previous). Call `scene_new` first (16:9, audience matching {audience}).\n\
-3. Build. Without a fitting recipe, compose the lesson from the tier-2 tools: `phys_world` first (SI axes, ground, scale bar), then `phys_body`, `phys_vector`, `phys_projectile`, `phys_shm`, `phys_pendulum`, `phys_free_body`, `phys_energy_bars`. Follow the style guide: every number has its unit, every arrow a label, velocity arrows cyan and forces orange, every body stays inside the world. Show the setup within the first second and size each caption to its reading time up front: `lesson_autofix` shifts later actions when it stretches a caption, which desyncs physics motion.\n\
+3. Build. Without a fitting recipe, compose the lesson from the tier-2 tools: `phys_world` first (SI axes, ground, scale bar), then `phys_body`, `phys_vector`, `phys_projectile`, `phys_kinematics`, `phys_shm`, `phys_pendulum`, `phys_free_body`, `phys_collision`, `phys_circular`, `phys_wave`, `phys_orbit`, `phys_energy_bars`. Follow the style guide: every number has its unit, every arrow a label, velocity arrows cyan and forces orange, every body stays inside the world. Show the setup within the first second and size each caption to its reading time up front: `lesson_autofix` shifts later actions when it stretches a caption, which desyncs physics motion.\n\
 4. Check the formulas. Every tool returns its key numbers (range, period, acceleration, energy...). For each one call `cas` (evaluate, with the inputs as vars) on the textbook formula and compare it with the tool's number; fix the scene, not the check, when they differ. Quote only checked numbers in captions.\n\
 5. Lint. Call `lint_scene`, then `lesson_autofix`, then `lint_scene` again. Besides the usual rules the physics lint reports: missing_units (a physics value or axis without units), unlabelled_vector (an arrow without a label) and body_off_world (a body leaving the world frame). Resolve everything it reports before going on.\n\
 6. Look at it. Call `render_contact_sheet` and actually look at the image: an empty start, a dead tail after the motion ends, labels over bodies or over each other, clipped text. Fix and look again.\n\
 7. Save and export. Call `scene_save` with a short name, then `export_vtt` for the captions and `export_video`, and report the file paths.\n\
 \n\
 Do not skip the formula check or the contact sheet. Finish with a two-line summary: what the lesson shows (with its key numbers) and where the file is.",
-        recipes = RECIPES.iter().map(|r| format!("`{r}`")).collect::<Vec<_>>().join(", "),
+        recipes = recipes().iter().map(|r| format!("`{r}`")).collect::<Vec<_>>().join(", "),
     )
 }
 
@@ -93,7 +86,7 @@ Show the set-up within the first second and the motion by about 1.5 s. Real phys
 Each recipe is one call that returns its key numbers (range, period, acceleration, momentum, energy ...). Check each against the textbook formula with `cas` before quoting it.\n\n\
 ## Physics lint\n\
 `lint_scene` also reports: missing_units (a physics label or axis without units), unlabelled_vector (an arrow without a label) and body_off_world (a body that leaves its world frame at some time). Fix the cause, do not hide the object.\n",
-        recipes = RECIPES.iter().map(|r| format!("- `{r}`")).collect::<Vec<_>>().join("\n"),
+        recipes = recipes().iter().map(|r| format!("- `{r}`")).collect::<Vec<_>>().join("\n"),
     )
 }
 
@@ -110,13 +103,15 @@ mod tests {
                 assert!(registry().iter().any(|d| d.name == part), "prompt mentions unregistered tool `{part}`");
             }
         }
-        for must in ["help", "toolsets_list", "toolsets_enable", "open_preview", "scene_new", "phys_world", "phys_body", "phys_vector", "phys_projectile", "phys_shm", "phys_pendulum", "phys_free_body", "phys_energy_bars", "cas", "lint_scene", "lesson_autofix", "render_contact_sheet", "scene_save", "export_vtt", "export_video"] {
+        for must in ["help", "toolsets_list", "toolsets_enable", "open_preview", "scene_new", "phys_world", "phys_body", "phys_vector", "phys_projectile", "phys_kinematics", "phys_shm", "phys_pendulum", "phys_free_body", "phys_collision", "phys_circular", "phys_wave", "phys_orbit", "phys_energy_bars", "cas", "lint_scene", "lesson_autofix", "render_contact_sheet", "scene_save", "export_vtt", "export_video"] {
             assert!(text.contains(&format!("`{must}`")), "missing {must}");
         }
-        for r in RECIPES {
+        for r in recipes() {
             assert!(registry().iter().any(|d| d.name == r), "recipe {r} is not a tool");
             assert!(text.contains(&format!("`{r}`")), "recipe {r} missing from the prompt");
         }
+        // the prompt lists the whole recipe toolset (12 recipes), none left out
+        assert_eq!(recipes().len(), 12);
         assert!(text.contains(STYLE_URI));
         // the lint names the prompt promises exist as lint codes
         for code in ["missing_units", "unlabelled_vector", "body_off_world"] {
@@ -145,7 +140,7 @@ mod tests {
         for c in [C_VEL, C_FORCE, C_ACC, C_NET, C_BODY, C_GROUND, C_MUTED] {
             assert!(g.contains(c), "colour {c} missing");
         }
-        for r in RECIPES {
+        for r in recipes() {
             assert!(g.contains(r));
         }
         assert!(g.contains(&format!("{CHARS_PER_SEC}")) && g.contains("m/s^2"));

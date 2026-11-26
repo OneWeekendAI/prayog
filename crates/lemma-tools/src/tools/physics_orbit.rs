@@ -92,7 +92,9 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
     check_pos(slow, "time_scale")?;
     // ---- RK4 two-body from perihelion
     let (rp, vp) = (sa * (1.0 - se), (gm * (1.0 + se) / (sa * (1.0 - se))).sqrt());
-    let total = orbits * t_kepler * 1.002;
+    // always integrate at least one full orbit: the period is measured from it
+    let run_orbits = orbits.max(1.0);
+    let total = run_orbits * t_kepler * 1.002;
     let steps = ((total / t_kepler) * spo as f64).ceil() as usize;
     let tr = integrate(
         &|_, y| {
@@ -125,7 +127,7 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
         let (ex, ey) = (sa * (raw.cos() - se), sb * raw.sin());
         ellipse_err = ellipse_err.max((ex - y[0]).hypot(ey - y[1]) / sa);
     }
-    if ea.last().map_or(0.0, |l| l.1) < orbits * 2.0 * PI {
+    if ea.last().map_or(0.0, |l| l.1) < run_orbits * 2.0 * PI {
         return Err(ToolError("the RK4 run did not complete the requested orbits (raise steps_per_orbit)".into()));
     }
     let te: Vec<(f64, f64)> = ea.iter().map(|(t, e)| (*e, *t)).collect(); // time as a function of E
@@ -159,7 +161,7 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
         put(d, json!({"id": sid, "label": "sun", "type": "point", "on": wid, "x": fx, "y": fy, "radius": 14, "color": C_BODY}));
         put(d, text_obj(&sl, &wid, "Sun", [fx.clone(), n(sun[1] + 24.0 / w.sy)], 20.0, C_MUTED, "center"));
         put(d, json!({"id": pid, "label": "orbit", "type": "parametric", "on": wid, "x": format!("({fx})+({})*(cos(s)-({}))", n(sa), n(se)), "y": format!("({fy})+({})*sin(s)", n(sb)),
-            "s_range": [0, 6.283185], "color": C_MUTED, "width": 2, "dash": [8, 6]}));
+            "s_range": [0, std::f64::consts::TAU], "color": C_MUTED, "width": 2, "dash": [8, 6]}));
         reveal(d, &sid, start, 0.5, true);
         reveal(d, &sl, start, 0.5, false);
         reveal(d, &pid, start + 0.2, 0.8, false);
@@ -184,7 +186,7 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
             let (vxe, vye) = (format!("-({})*sin({et})/{den}", n(sa * nmean)), format!("({})*cos({et})/{den}", n(sb * nmean)));
             let translate = body_translate(d, &id)?;
             let clear = body_half_extent(d, &id, &w);
-            build_vector(d, &VecSpec { id: vid.clone(), world: wid.clone(), translate, vx: vxe, vy: vye, color: C_ACC.to_string(), label: "v".into(), scale: 0.6 * sa / v_peri, components: false, start: start + 0.6, until: None, clear })?;
+            build_vector(d, &VecSpec { id: vid.clone(), world: wid.clone(), translate, vx: vxe, vy: vye, color: C_VEL.to_string(), label: "v".into(), scale: 0.6 * sa / v_peri, components: false, start: start + 0.6, until: None, clear })?;
             created.push(vid);
         }
         if a.marks.unwrap_or(a.hide_axes.unwrap_or(false) && se > 0.0) {
@@ -200,7 +202,7 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
             created.extend([pl, al]);
         }
         // keyframes: uniform in E, times from the RK4 trace
-        let nk = (orbits * kpo as f64).round() as usize;
+        let nk = ((orbits * kpo as f64).round() as usize).max(1);
         let ek: Vec<f64> = (0..=nk).map(|k| 2.0 * PI * orbits * k as f64 / nk as f64).collect();
         let tk: Vec<f64> = ek.iter().map(|e| interp(&te, *e)).collect();
         for k in 0..nk {

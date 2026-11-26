@@ -111,7 +111,7 @@ fn p2a_projectile_vector_labels_clear_of_the_ball() {
     let cp = Compiled::new(sc);
     for id in ["ball_range", "ball_range_lbl"] {
         let before = placed_at(&cp, end - 0.2);
-        assert!(rect_of(&before, id).map_or(true, |(_, o)| o < 0.01), "{id} visible before landing");
+        assert!(rect_of(&before, id).is_none_or(|(_, o)| o < 0.01), "{id} visible before landing");
         let after = placed_at(&cp, end + 0.6);
         assert!(rect_of(&after, id).is_some_and(|(_, o)| o > 0.9), "{id} not visible after landing");
     }

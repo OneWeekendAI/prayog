@@ -106,6 +106,9 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
         let range = vx * flight;
         let t_peak = (vy0 / g).max(0.0);
         let peak = h + vy0 * t_peak - 0.5 * g * t_peak * t_peak;
+        if x0 + range > w.x[1] + 1e-9 || peak > w.y[1] + 1e-9 {
+            return Err(ToolError(format!("the projectile would leave the world: it reaches x = {} m and y = {} m but the world ends at x_max {} m, y_max {} m: enlarge the world (x_max >= {}, y_max >= {})", n(x0 + range), n(peak), n(w.x[1]), n(w.y[1]), n((x0 + range).ceil()), n(peak.ceil()))));
+        }
         let tr = format!("{id}_t");
         fresh_check(d, &id)?;
         ensure_tracker(d, &tr, 0.0)?;
@@ -381,11 +384,16 @@ fn phys_pendulum(s: &mut Session, a: PendulumArgs) -> Result<Outcome> {
         if mode == "small" && a.angle > 15.0 {
             warns.push(format!("small-angle closed form at {} degrees is only approximate: use mode rk4 or auto for the true motion", a.angle));
         }
-        let pivot = a.pivot.unwrap_or([(w.x[0] + w.x[1]) / 2.0, w.y[1] - 0.3]);
+        // above the horizontal the bob starts higher than the pivot: leave room at the top by default
+        let up = (-th0.cos()).max(0.0) * l;
+        let pivot = a.pivot.unwrap_or([(w.x[0] + w.x[1]) / 2.0, w.y[1] - 0.3 - up]);
+        if pivot[1] + up > w.y[1] + 1e-9 {
+            return Err(ToolError(format!("the pendulum bob would start above the world top (pivot y {} + {} m > {} m): enlarge y_max, lower the pivot, or use a smaller angle", n(pivot[1]), n(up), n(w.y[1]))));
+        }
         if pivot[1] - l < w.y[0] - 1e-9 {
             return Err(ToolError(format!("the pendulum would swing below the world (pivot y {} - length {l} < {} m): enlarge y_max or shorten it", n(pivot[1]), n(w.y[0]))));
         }
-        let reach = l * (th0.sin().abs());
+        let reach = if th0 >= std::f64::consts::FRAC_PI_2 { l } else { l * th0.sin().abs() };
         if pivot[0] - reach < w.x[0] || pivot[0] + reach > w.x[1] {
             return Err(ToolError("the pendulum would swing outside the world horizontally".into()));
         }
@@ -406,7 +414,8 @@ fn phys_pendulum(s: &mut Session, a: PendulumArgs) -> Result<Outcome> {
             let om_t = format!("{id}_om");
             ensure_tracker(d, &th_t, th0)?;
             // estimate the period to size the run, then integrate (measure needs > 2 downward crossings)
-            let t_est = t_small * (1.0 + th0 * th0 / 16.0 + 11.0 * th0.powi(4) / 3072.0);
+            // exact period T0 * 2K(k)/pi via the arithmetic-geometric mean, k = sin(th0/2)
+            let t_est = t_small / agm(1.0, (1.0 - (th0 / 2.0).sin().powi(2)).sqrt());
             let total = t_est * (periods.max(0.5) + 1.8);
             let steps = ((total / t_est) * 400.0).ceil() as usize;
             let tr = integrate(&|_, y| vec![y[1], -(g / l) * y[0].sin()], &[th0, 0.0], 0.0, total, steps);
@@ -424,18 +433,16 @@ fn phys_pendulum(s: &mut Session, a: PendulumArgs) -> Result<Outcome> {
             for k in th_k.windows(2) {
                 tween(d, &th_t, k[0].1, k[1].1, t0 + k[0].0 * slow, (k[1].0 - k[0].0) * slow)?;
             }
-            let want_om = a.energy_bars.unwrap_or(false);
-            if want_om {
-                ensure_tracker(d, &om_t, 0.0)?;
-                for k in om_k.windows(2) {
-                    tween(d, &om_t, k[0].1, k[1].1, t0 + k[0].0 * slow, (k[1].0 - k[0].0) * slow)?;
-                }
+            // the angular-velocity tracker always exists: ke_expr refers to it
+            ensure_tracker(d, &om_t, 0.0)?;
+            for k in om_k.windows(2) {
+                tween(d, &om_t, k[0].1, k[1].1, t0 + k[0].0 * slow, (k[1].0 - k[0].0) * slow)?;
             }
             nkeys = th_k.len();
             show_end = t0 + show * slow;
             th_expr = th_t.clone();
             om_expr = om_t.clone();
-            tracker_names = if want_om { vec![th_t, om_t] } else { vec![th_t] };
+            tracker_names = vec![th_t, om_t];
             period = sim_period;
             drift = energy_drift;
         } else {
@@ -475,15 +482,25 @@ fn phys_pendulum(s: &mut Session, a: PendulumArgs) -> Result<Outcome> {
         let e0 = mass * g * l * (1.0 - th0.cos());
         if a.energy_bars.unwrap_or(false) {
             let rect = a.bars_rect;
-            let bars = build_energy_bars(d, &EnergySpec { id: format!("{id}_bars"), ke: ke.clone(), pe: pe.clone(), e_max: e0 * 1.15, rect, start, extra: vec![], total: true })?;
+            let bars = build_energy_bars(d, &EnergySpec { id: format!("{id}_bars"), ke: ke.clone(), pe: pe.clone(), e_max: e0 * 1.15, e_min: 0.0, rect, start, extra: vec![], total: true })?;
             created.extend(bars);
         }
         data = json!({"id": id, "mode": if rk { "rk4" } else { "small" }, "period": r6(period), "period_small_angle": r6(t_small), "omega_small": r6(omega0),
-            "theta0_rad": r6(th0), "energy_drift": drift, "keyframes": nkeys, "trackers": tracker_names, "mass": mass, "total_energy": r6(e0),
+            "theta0_rad": r6(th0), "pivot_y": r6(pivot[1]), "energy_drift": drift, "keyframes": nkeys, "trackers": tracker_names, "mass": mass, "total_energy": r6(e0),
             "max_speed": r6((2.0 * e0 / mass).sqrt()), "ke_expr": ke, "pe_expr": pe, "start": start, "swing_starts": r3(t0), "end": r3(show_end), "time_scale": r6(slow)});
         Ok(())
     })?;
     Ok(Outcome::new(format!("pendulum `{id}` ({}): T = {} s, small-angle T = {} s", data["mode"], data["period"], data["period_small_angle"])).created(created).warnings(warns).data(data))
+}
+
+/// Arithmetic-geometric mean.
+fn agm(mut a: f64, mut b: f64) -> f64 {
+    for _ in 0..40 {
+        let (an, bn) = ((a + b) / 2.0, (a * b).sqrt());
+        a = an;
+        b = bn;
+    }
+    a
 }
 
 fn nice_step(v: f64) -> f64 {

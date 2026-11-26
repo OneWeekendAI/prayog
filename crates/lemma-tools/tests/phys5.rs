@@ -4,7 +4,6 @@ use lemma_tools::geometry::{placed_at, Placed, Rect};
 use lemma_tools::{call, Outcome, Session};
 use serde_json::{json, Value};
 
-const PI: f64 = std::f64::consts::PI;
 
 fn all_on() -> Session {
     let mut s = Session::default();
@@ -92,7 +91,7 @@ fn g1_arrow_length_is_proportional_to_speed() {
     let len = |t: f64| {
         let p = placed(&s, t);
         let (r, _) = rect_of(&p, "o_v_arrow").unwrap_or_else(|| panic!("arrow missing at {t}"));
-        (((r.x1 - r.x0).powi(2) + (r.y1 - r.y0).powi(2)) as f64).sqrt()
+        ((r.x1 - r.x0).powi(2) + (r.y1 - r.y0).powi(2)).sqrt()
     };
     let (l_peri, l_aph) = (len(t0 + 0.02), len(t0 + 0.5 * period * slow));
     let ratio = l_peri / l_aph;
@@ -134,7 +133,7 @@ fn g2_every_recipe_takes_a_duration_and_has_no_long_tail() {
         let len = num(&o, "end") - num(&o, "start");
         assert!((len - want).abs() < 0.06, "{tool}: duration {len} vs {want}");
         let tail = num(&o, "end") - num(&o, "motion_end");
-        assert!(tail <= 1.5 && tail >= 0.0, "{tool}: tail {tail}");
+        assert!((0.0..=1.5).contains(&tail), "{tool}: tail {tail}");
         assert!(visible_at(&s, num(&o, "start") + 0.5) >= 1, "{tool}: nothing drawn by 0.5 s");
         let iss = issues(&mut s);
         assert!(iss.is_empty(), "{tool} with duration is not lint clean: {iss:#?}");
@@ -174,14 +173,14 @@ fn centre(s: &Session, t: f64, id: &str) -> (f64, f64) {
     let p = placed(s, t);
     let (r, op) = rect_of(&p, id).unwrap_or_else(|| panic!("{id} missing at {t}"));
     assert!(op > 0.5, "{id} not visible at {t}");
-    (((r.x0 + r.x1) / 2.0) as f64, ((r.y0 + r.y1) / 2.0) as f64)
+    (((r.x0 + r.x1) / 2.0), ((r.y0 + r.y1) / 2.0))
 }
 /// Distance the incline block moved between the slide start and its end.
 fn slid_px(mu: f64) -> (f64, Outcome) {
     let (s, o) = recipe("recipe_inclined_plane", json!({"mass": 5, "angle": 30, "mu": mu, "id": "inc"}));
     let (t0, t1) = (num(&o, "slide_start"), num(&o, "motion_end"));
     let (a, b) = (centre(&s, t0 + 0.05, "inc_fbd_block"), centre(&s, t1 - 0.05, "inc_fbd_block"));
-    ((((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)) as f64).sqrt(), o)
+    (((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt(), o)
 }
 
 #[test]
@@ -280,7 +279,7 @@ fn g5_energy_bars_support_extra_bars_and_a_total_that_includes_them() {
     close(num(&o, "total0"), 20.0, 1e-9, "total includes the extras");
     // the total bar reaches 20 J: its top is level with the axes' 20 on screen, and the heat bar is 3/20 of that
     let p = placed(&s, 2.0);
-    let h = |id: &str| rect_of(&p, id).map(|(r, _)| (r.y1 - r.y0) as f64).unwrap_or_else(|| panic!("{id} not placed"));
+    let h = |id: &str| rect_of(&p, id).map(|(r, _)| r.y1 - r.y0).unwrap_or_else(|| panic!("{id} not placed"));
     close(h("eb_tot") / h("eb_x1"), 20.0 / 3.0, 0.05, "bar heights");
     let iss = issues(&mut s);
     assert!(iss.is_empty(), "{iss:#?}");
@@ -335,7 +334,7 @@ fn g4_circular_motion_top_view_has_no_ground_line() {
     valid(&s);
     assert!(!s.scene()["objects"].as_array().unwrap().iter().any(|x| x["id"] == "world_ground"), "ground line still drawn");
     let (s2, _) = recipe("recipe_circular_motion", json!({"radius": 2, "period": 4}));
-    assert!(!s2.scene()["objects"].as_array().unwrap().iter().any(|x| x["id"].as_str().map_or(false, |i| i.ends_with("_ground"))));
+    assert!(!s2.scene()["objects"].as_array().unwrap().iter().any(|x| x["id"].as_str().is_some_and(|i| i.ends_with("_ground"))));
 }
 
 #[test]

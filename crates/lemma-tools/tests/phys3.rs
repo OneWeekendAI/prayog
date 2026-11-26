@@ -286,7 +286,7 @@ fn p3c_collision_is_lint_clean_and_rejects_bad_input() {
     for (kind, bars) in [("elastic", false), ("inelastic", false), ("elastic", true), ("restitution", true)] {
         let mut s = all_on();
         let rect = if bars { json!([80.0, 150.0, 560.0, 210.0]) } else { json!([80.0, 150.0, 800.0, 200.0]) };
-        run(&mut s, "phys_world", json!({"x_max": if bars { 16.0 } else { 16.0 }, "y_max": if bars { 6.0 } else { 4.0 }, "rect": rect, "start": 0.0}));
+        run(&mut s, "phys_world", json!({"x_max": 16.0, "y_max": if bars { 6.0 } else { 4.0 }, "rect": rect, "start": 0.0}));
         run(&mut s, "phys_collision", json!({"m1": 2, "v1": 3, "m2": 1, "kind": kind, "e": 0.5, "bars": bars}));
         valid(&s);
         let iss = issues(&mut s);

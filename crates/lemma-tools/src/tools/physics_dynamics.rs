@@ -27,6 +27,8 @@ fn fmt(v: f64, dp: usize) -> String {
 }
 
 /// Signed bars on their own axes: heights are expressions of trackers. Returns the ids created.
+// reason: a flat list of drawing parameters, used by two call sites
+#[allow(clippy::too_many_arguments)]
 fn signed_bars(d: &mut Doc, id: &str, axes_label: &str, ylab: &str, bars: &[(&str, String, &str)], ymin: f64, ymax: f64, rect: [f64; 4], start: f64) -> Result<Vec<String>> {
     fresh_check(d, id)?;
     let span = ymax - ymin;
@@ -58,6 +60,8 @@ fn signed_bars(d: &mut Doc, id: &str, axes_label: &str, ylab: &str, bars: &[(&st
 
 /// Start positions of carts A and B and the x extent of the whole motion, for a world starting at `x0`:
 /// `(x_a, x_b, lowest_edge, highest_edge)`. A and B touch at `tc`; everything is shifted so the lowest edge is 0.4 m inside.
+// reason: the layout is a pure function of the collision parameters; a struct would only rename them
+#[allow(clippy::too_many_arguments)]
 pub fn collision_layout(m1: f64, v1: f64, m2: f64, v2: f64, e: f64, s1: f64, s2: f64, tc: f64, tpost: f64, x0: f64) -> (f64, f64, f64, f64) {
     let (u1, u2) = collide(m1, v1, m2, v2, e);
     let (hw1, hw2) = (0.7 * s1, 0.7 * s2);
@@ -289,20 +293,29 @@ fn phys_circular(s: &mut Session, a: CircularArgs) -> Result<Outcome> {
         if a.hide_axes.unwrap_or(false) {
             d.objects_mut().iter_mut().filter(|o| o["id"] == wid.as_str()).for_each(|o| o["show"] = json!(false));
         }
-        // a circle seen from above has no ground: drop the world's ground line (and its reveal)
+        let start = default_start(d, a.start);
+        // a circle seen from above has no ground. When nothing else is drawn in the world, drop the ground line (and its
+        // reveal); when an earlier beat already uses it, keep it and fade it out as this beat begins.
         let gid = format!("{wid}_ground");
-        d.objects_mut().retain(|o| o["id"] != gid.as_str());
-        d.timeline_mut().retain(|x| x["target"] != gid.as_str());
+        let wprefix = format!("{wid}_");
+        let shared = d.objects_mut().iter().any(|o| o["on"] == wid.as_str() && o["id"].as_str().is_some_and(|i| !i.starts_with(&wprefix) && !i.starts_with(id.as_str())));
+        if shared {
+            if d.objects_mut().iter().any(|o| o["id"] == gid.as_str()) {
+                fade_out(d, &gid, start, 0.4);
+            }
+        } else {
+            d.objects_mut().retain(|o| o["id"] != gid.as_str());
+            d.timeline_mut().retain(|x| x["target"] != gid.as_str());
+        }
         let ph = format!("{id}_phi");
         ensure_tracker(d, &ph, 0.0)?;
-        let start = default_start(d, a.start);
         let t0 = start + 0.8;
         let (cx, cy) = (n(c[0]), n(c[1]));
         let (xe, ye) = (format!("({cx})+({})*cos({ph})", n(r)), format!("({cy})+({})*sin({ph})", n(r)));
         let (pa, ce) = (format!("{id}_path"), format!("{id}_centre"));
         fresh_check(d, &pa)?;
         fresh_check(d, &ce)?;
-        put(d, json!({"id": pa, "label": "circular path", "type": "parametric", "on": wid, "x": format!("({cx})+({})*cos(s)", n(r)), "y": format!("({cy})+({})*sin(s)", n(r)), "s_range": [0, 6.283185], "color": C_MUTED, "width": 2, "dash": [8, 6]}));
+        put(d, json!({"id": pa, "label": "circular path", "type": "parametric", "on": wid, "x": format!("({cx})+({})*cos(s)", n(r)), "y": format!("({cy})+({})*sin(s)", n(r)), "s_range": [0, std::f64::consts::TAU], "color": C_MUTED, "width": 2, "dash": [8, 6]}));
         put(d, json!({"id": ce, "type": "point", "on": wid, "x": cx, "y": cy, "radius": 4, "color": C_MUTED}));
         reveal(d, &pa, start, 0.6, false);
         reveal(d, &ce, start, 0.4, true);

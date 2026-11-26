@@ -29,7 +29,7 @@ fn centre(s: &Session, t: f64, id: &str) -> (f64, f64) {
     let p = placed(s, t);
     let (r, op) = rect_of(&p, id).unwrap_or_else(|| panic!("{id} missing at {t}"));
     assert!(op > 0.5, "{id} not visible at {t}");
-    (((r.x0 + r.x1) / 2.0) as f64, ((r.y0 + r.y1) / 2.0) as f64)
+    (((r.x0 + r.x1) / 2.0), ((r.y0 + r.y1) / 2.0))
 }
 
 // ---------------------------------------------------------------- R1
@@ -49,7 +49,7 @@ fn r1_block_travel_on_screen_matches_the_slide_distance_in_the_world_scale() {
         // and it is a clearly visible move: more than 2 block lengths of 64 px
         assert!(drawn > 2.0 * ppm, "{angle} deg: block moves only {drawn} px");
         // the block is 1 m (64 px) wide; the slope is several block lengths long
-        assert!(len >= 7.5 && len <= 12.0, "slope is {len} m long");
+        assert!((7.5..=12.0).contains(&len), "slope is {len} m long");
     }
 }
 
@@ -90,7 +90,7 @@ fn r5_angle_zero_from_the_ground_is_a_clear_error() {
     for h in [json!(null), json!(0)] {
         let mut s = all_on();
         let args = if h.is_null() { json!({"speed": 12, "angle": 0}) } else { json!({"speed": 12, "angle": 0, "height": h}) };
-        let e = call(&mut s, "recipe_projectile_range", args).err().expect("must fail").to_string();
+        let e = call(&mut s, "recipe_projectile_range", args).expect_err("must fail").to_string();
         assert!(e.contains("height"), "unhelpful error: {e}");
     }
     let mut s = all_on();
@@ -140,7 +140,7 @@ fn r3_standing_wave_recipe_fills_a_fixed_length_with_motion_not_crawling() {
         let len = num(&o, "end") - num(&o, "start");
         assert!((len - d).abs() < 0.06, "length {len} vs {d}");
         let tail = num(&o, "end") - num(&o, "motion_end");
-        assert!(tail >= 0.0 && tail <= 1.5, "dead tail {tail}");
+        assert!((0.0..=1.5).contains(&tail), "dead tail {tail}");
         let f = o.data["time_scale_factor"].as_f64().unwrap_or(1.0);
         assert!(f <= 1.3, "motion is slowed x{f} to fill {d} s (crawling)");
     }
@@ -224,7 +224,7 @@ fn r4_incline_and_free_body_diagram_fill_the_frame_at_every_angle() {
         let mid = num(&o, "slide_start") + 0.5;
         let p = placed(&s, mid);
         let (r, _) = rect_of(&p, "inc_fbd_plane").unwrap_or_else(|| panic!("no plane at {mid}"));
-        let (w, h) = ((r.x1 - r.x0) as f64, (r.y1 - r.y0) as f64);
+        let (w, h) = ((r.x1 - r.x0), (r.y1 - r.y0));
         assert!(w >= 640.0 || h >= 360.0, "{angle} deg: slope is only {w} x {h} px");
         assert!(r.x0 >= 0.0 && r.x1 <= 1280.0 && r.y0 >= 60.0 && r.y1 <= 660.0, "{angle} deg: slope leaves the safe frame: {r:?}");
     }

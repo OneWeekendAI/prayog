@@ -134,8 +134,10 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
         if w.y[1] < need || w.y[0] > -need {
             return Err(ToolError(format!("the wave needs y from -{} to {} m but the world covers {}..{} m: make the world with y_min = -{} and y_max = {}", n(need), n(need), n(w.y[0]), n(w.y[1]), n(need.ceil()), n(need.ceil()))));
         }
-        if x1 - x0 < w1.lam {
-            return Err(ToolError("the world is narrower than one wavelength".into()));
+        // a standing wave may show just the fundamental (a string of length lambda/2); the others need a full wavelength
+        let min_w = if mode == "standing" { 0.5 * w1.lam } else { w1.lam };
+        if x1 - x0 < min_w - 1e-9 {
+            return Err(ToolError(if mode == "standing" { "the world is narrower than half a wavelength".into() } else { "the world is narrower than one wavelength".into() }));
         }
         let start = default_start(d, a.start);
         let t0 = start + 0.8;
@@ -148,7 +150,7 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
             }
             o
         };
-        let mut y_expr = String::new();
+        let y_expr: String;
         let mut extra = json!({});
         let mut info_lines: Vec<String> = vec![];
         match mode.as_str() {
@@ -159,7 +161,7 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                 put(d, curve(&cid, "travelling wave", y_expr.clone(), C_VEL, 4.0, false));
                 reveal(d, &cid, start, 0.8, false);
                 created.push(cid);
-                if a.particle.as_ref().map_or(true, |v| v != &json!(false)) {
+                if a.particle.as_ref().is_none_or(|v| v != &json!(false)) {
                     let xp = a.particle.as_ref().and_then(Value::as_f64).unwrap_or_else(|| (x0 + 1.25 * w1.lam).min(x1 - 0.5 * w1.lam));
                     if !(xp >= x0 && xp <= x1) {
                         return Err(ToolError("particle x is outside the world".into()));

@@ -55,10 +55,38 @@ pub fn unitless_numbers(text: &str) -> Vec<String> {
         while i < cs.len() && (cs[i].is_ascii_digit() || (cs[i] == '.' && i + 1 < cs.len() && cs[i + 1].is_ascii_digit())) {
             i += 1;
         }
+        // scientific notation (6.67e-11) is one number
+        if i + 1 < cs.len() && (cs[i] == 'e' || cs[i] == 'E') {
+            let mut q = i + 1;
+            if q < cs.len() && (cs[q] == '-' || cs[q] == '+') {
+                q += 1;
+            }
+            if q < cs.len() && cs[q].is_ascii_digit() {
+                while q < cs.len() && cs[q].is_ascii_digit() {
+                    q += 1;
+                }
+                i = q;
+            }
+        }
         let num: String = cs[start..i].iter().collect();
-        // a dimensionless symbol (friction coefficient μ, restitution e, efficiency η) before the number
-        let sym = cs[..start].iter().rev().find(|c| **c != ' ' && **c != '=').copied();
-        let dimensionless = matches!(sym, Some('μ') | Some('η') | Some('ε')) && cs[..start].iter().rev().take(4).any(|c| *c == '=');
+        // a dimensionless symbol before `=` (friction coefficient μ / μk / μ_s, restitution e / e_A, efficiency η, ε, n, k)
+        let mut b = start;
+        while b > 0 && cs[b - 1] == ' ' {
+            b -= 1;
+        }
+        let mut dimensionless = false;
+        if b > 0 && cs[b - 1] == '=' {
+            b -= 1;
+            while b > 0 && cs[b - 1] == ' ' {
+                b -= 1;
+            }
+            let end = b;
+            while b > 0 && (cs[b - 1].is_alphanumeric() || cs[b - 1] == '_') {
+                b -= 1;
+            }
+            let tok: String = cs[b..end].iter().collect();
+            dimensionless = tok.starts_with(['μ', 'η', 'ε']) || matches!(tok.as_str(), "e" | "n" | "k") || tok.starts_with("e_");
+        }
         if glued || dimensionless || num.parse::<f64>().is_ok_and(|v| v == 0.0) {
             continue;
         }
@@ -160,7 +188,7 @@ mod tests {
 
     #[test]
     fn number_scanner() {
-        for ok in ["T = 2π√(m/k) = 2.01 s", "Range R = 40.8 m.", "mg = 19.62 N", "30° above horizontal", "p = 6 kg·m/s", "v_y = 0", "v1 = 3 m/s", "a = 9.8 m/s²", "KE 9 J to 6 J", "½at² = 10 m", "ratio 1/2", "x (m)", "r = 2 m, T = 2 s", "friction μ = 0.2"] {
+        for ok in ["T = 2π√(m/k) = 2.01 s", "Range R = 40.8 m.", "mg = 19.62 N", "30° above horizontal", "p = 6 kg·m/s", "v_y = 0", "v1 = 3 m/s", "a = 9.8 m/s²", "KE 9 J to 6 J", "½at² = 10 m", "ratio 1/2", "x (m)", "r = 2 m, T = 2 s", "friction μ = 0.2", "e = 0.8", "μk = 0.3", "μ_s = 0.5", "e_A = 0.9", "G = 6.67e-11 N", "6.67e-11 N"] {
             assert!(unitless_numbers(ok).is_empty(), "{ok}: {:?}", unitless_numbers(ok));
         }
         assert_eq!(unitless_numbers("v1 = 1, v2 = 4 m/s"), ["1"]);
