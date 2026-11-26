@@ -4,11 +4,11 @@
    "what": "v1 = f1 lambda1",
    "expr": "f*lam",
    "vars": {
-    "f": 1,
+    "f": 0.75,
     "lam": 4
    },
-   "cas": 4,
-   "tool": 4,
+   "cas": 3,
+   "tool": 3,
    "ok": true
   },
   {
@@ -16,32 +16,43 @@
    "expr": "f*lam",
    "vars": {
     "f": 1.25,
-    "lam": 3.2
+    "lam": 2.4
    },
-   "cas": 4,
-   "tool": 4,
+   "cas": 3,
+   "tool": 3,
    "ok": true
   },
   {
    "what": "f_beat = |f1 - f2|",
    "expr": "abs(a-b)",
    "vars": {
-    "a": 1,
+    "a": 0.75,
     "b": 1.25
    },
-   "cas": 0.25,
-   "tool": 0.25,
+   "cas": 0.5,
+   "tool": 0.5,
    "ok": true
   },
   {
    "what": "T_beat = 1/f_beat",
    "expr": "1/abs(a-b)",
    "vars": {
-    "a": 1,
+    "a": 0.75,
     "b": 1.25
    },
-   "cas": 4,
-   "tool": 4,
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  },
+  {
+   "what": "spatial beat = 1/|1/l1 - 1/l2|",
+   "expr": "1/abs(1/a-1/b)",
+   "vars": {
+    "a": 4,
+    "b": 2.4
+   },
+   "cas": 5.999999999999999,
+   "tool": 6,
    "ok": true
   },
   {
@@ -94,30 +105,30 @@
    "args": {
     "amplitude": 1,
     "wavelength": 4,
-    "frequency": 1,
-    "wavelength2": 3.2,
+    "frequency": 0.75,
+    "wavelength2": 2.4,
     "frequency2": 1.25,
-    "duration": 30,
+    "duration": 28,
     "id": "bt",
     "title": "Superposition and beats",
     "captions": false
    },
-   "r": "{\"created\":[\"bt_title\",\"fadein_bt_title\",\"bt_world\",\"bt_world_xlab\",\"bt_world_ylab\",\"bt_w_w1\",\"bt_w_w2\",\"bt_w_sum\",\"bt_w_key3\",\"bt_w_key2\",\"bt_w_key1\",\"bt_w_info\"],\"changed\":[],\"summary\":\"superposition: v1 = 4 m/s, v2 = 4 m/s\",\"warnings\":[],\"data\":{\"speed1\":4,\"speed2\":4,\"period1\":1,\"period2\":0.8,\"max_sum_amplitude\":2,\"motion_end\":29.4,\"time_scale_factor\":2.248,\"prefix\":\"bt\",\"world\":\"bt_world\",\"start\":0,\"end\":30,\"objects\":[\"bt_title\",\"fadein_bt_title\",\"bt_world\",\"bt_world_xlab\",\"bt_world_ylab\",\"bt_w_w1\",\"bt_w_w2\",\"bt_w_sum\",\"bt_w_key3\",\"bt_w_key2\",\"bt_w_key1\",\"bt_w_info\"]}}"
+   "r": "{\"created\":[\"bt_title\",\"fadein_bt_title\",\"bt_world\",\"bt_world_xlab\",\"bt_world_ylab\",\"bt_w_w1\",\"bt_w_w2\",\"bt_w_sum\",\"bt_w_key3\",\"bt_w_key2\",\"bt_w_key1\",\"bt_w_info\"],\"changed\":[],\"summary\":\"superposition: v1 = 3 m/s, v2 = 3 m/s\",\"warnings\":[],\"data\":{\"speed1\":3,\"speed2\":3,\"period1\":1.333333,\"period2\":0.8,\"max_sum_amplitude\":2,\"motion_end\":27.4,\"time_scale_factor\":2.088,\"prefix\":\"bt\",\"world\":\"bt_world\",\"start\":0,\"end\":28,\"objects\":[\"bt_title\",\"fadein_bt_title\",\"bt_world\",\"bt_world_xlab\",\"bt_world_ylab\",\"bt_w_w1\",\"bt_w_w2\",\"bt_w_sum\",\"bt_w_key3\",\"bt_w_key2\",\"bt_w_key1\",\"bt_w_info\"]}}"
   },
-  "data: {\"speed1\":4,\"speed2\":4,\"period1\":1,\"period2\":0.8,\"max_sum_amplitude\":2,\"motion_end\":29.4,\"time_scale_factor\":2.248,\"prefix\":\"bt\",\"world\":\"bt_world\",\"start\":0,\"end\":30,\"objects\":[\"bt_title\",\"fadein_bt_title\",\"bt_world\",\"bt_world_xlab\",\"bt_world_ylab\",\"bt_w_w1\",\"bt_w_w2\",\"bt_w_sum\",\"bt_w_key3\",\"bt_w_key2\",\"bt_w_key1\",\"bt_w_info\"]}",
+  "data: {\"speed1\":3,\"speed2\":3,\"period1\":1.333333,\"period2\":0.8,\"max_sum_amplitude\":2,\"motion_end\":27.4,\"time_scale_factor\":2.088,\"prefix\":\"bt\",\"world\":\"bt_world\",\"start\":0,\"end\":28,\"objects\":[\"bt_title\",\"fadein_bt_title\",\"bt_world\",\"bt_world_xlab\",\"bt_world_ylab\",\"bt_w_w1\",\"bt_w_w2\",\"bt_w_sum\",\"bt_w_key3\",\"bt_w_key2\",\"bt_w_key1\",\"bt_w_info\"]}",
   {
    "tool": "cas",
    "args": {
     "op": "evaluate",
     "expr": "f*lam",
     "vars": {
-     "f": 1,
+     "f": 0.75,
      "lam": 4
     }
    },
-   "r": "4"
+   "r": "3"
   },
-  "check ok: v1 = f1 lambda1 = 4",
+  "check ok: v1 = f1 lambda1 = 3",
   {
    "tool": "cas",
    "args": {
@@ -125,38 +136,51 @@
     "expr": "f*lam",
     "vars": {
      "f": 1.25,
-     "lam": 3.2
+     "lam": 2.4
     }
    },
-   "r": "4"
+   "r": "3"
   },
-  "check ok: v2 = f2 lambda2 = 4",
+  "check ok: v2 = f2 lambda2 = 3",
   {
    "tool": "cas",
    "args": {
     "op": "evaluate",
     "expr": "abs(a-b)",
     "vars": {
-     "a": 1,
+     "a": 0.75,
      "b": 1.25
     }
    },
-   "r": "0.25"
+   "r": "0.5"
   },
-  "check ok: f_beat = |f1 - f2| = 0.25",
+  "check ok: f_beat = |f1 - f2| = 0.5",
   {
    "tool": "cas",
    "args": {
     "op": "evaluate",
     "expr": "1/abs(a-b)",
     "vars": {
-     "a": 1,
+     "a": 0.75,
      "b": 1.25
     }
    },
-   "r": "4"
+   "r": "2"
   },
-  "check ok: T_beat = 1/f_beat = 4",
+  "check ok: T_beat = 1/f_beat = 2",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/abs(1/a-1/b)",
+    "vars": {
+     "a": 4,
+     "b": 2.4
+    }
+   },
+   "r": "5.999999999999999"
+  },
+  "check ok: spatial beat = 1/|1/l1 - 1/l2| = 5.999999999999999",
   {
    "tool": "cas",
    "args": {
@@ -174,9 +198,9 @@
    "tool": "text_caption",
    "args": {
     "id": "c1",
-    "text": "Two waves: f1 = 1 Hz and f2 = 1.25 Hz, same speed 4 m/s."
+    "text": "Two waves: f1 = 0.75 Hz and f2 = 1.25 Hz, same speed 3 m/s."
    },
-   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Two waves: f1 = 1 Hz and f2 = \\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Two waves: f1 = 0.75 Hz and f2\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
@@ -226,7 +250,7 @@
    "tool": "text_caption",
    "args": {
     "id": "c3",
-    "text": "Beat frequency f_beat = |f1 - f2| = 0.25 Hz, one swell every 4 s."
+    "text": "Beat frequency f_beat = |f1 - f2| = 0.5 Hz, one swell every 2 s, every 6 m."
    },
    "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Beat frequency f_beat = |f1 - \\\"\",\"warnings\":[]}"
   },
@@ -269,10 +293,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c4",
-    "start": 29.8,
+    "start": 27.8,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 29.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":29.8,\"end\":30.2}}"
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 27.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":27.8,\"end\":28.2}}"
   },
   {
    "tool": "lint_scene",
@@ -283,9 +307,9 @@
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`bt_title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
   },
-  "autofix: fixed 1 issue(s); lint is clean",
+  "autofix: fixed 0 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -295,9 +319,9 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Superposition and beats\\\", 31.2s, 15 objects, 20 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Superposition and beats\",\"duration\":31.2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"bt_w_t\":0},\"objects\":[{\"id\":\"bt_title\",\"kind\":\"text\",\"name\":\"Superposition and beats\"},{\"id\":\"bt_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"bt_world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"bt_world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"bt_w_w1\",\"kind\":\"graph\",\"name\":\"wave 1\"},{\"id\":\"bt_w_w2\",\"kind\":\"graph\",\"name\":\"wave 2\"},{\"id\":\"bt_w_sum\",\"kind\":\"graph\","
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Superposition and beats\\\", 29.2s, 15 objects, 20 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Superposition and beats\",\"duration\":29.2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"bt_w_t\":0},\"objects\":[{\"id\":\"bt_title\",\"kind\":\"text\",\"name\":\"Superposition and beats\"},{\"id\":\"bt_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"bt_world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"bt_world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"bt_w_w1\",\"kind\":\"graph\",\"name\":\"wave 1\"},{\"id\":\"bt_w_w2\",\"kind\":\"graph\",\"name\":\"wave 2\"},{\"id\":\"bt_w_sum\",\"kind\":\"graph\","
   },
-  "duration: 31.2s",
+  "duration: 29.2s",
   {
    "tool": "scene_save",
    "args": {
@@ -313,9 +337,9 @@
     "fps": 30,
     "path": "exports/physics/eval/u02.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":936,\"encoded_frames\":936,\"duration\":31.2,\"scene_duration\":31.2,\"size_bytes\":19821169,\"elapsed_s\":5.93}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":876,\"encoded_frames\":876,\"duration\":29.2,\"scene_duration\":29.2,\"size_bytes\":20172891,\"elapsed_s\":17.76}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":936,\"encoded_frames\":936,\"duration\":31.2,\"scene_duration\":31.2,\"size_bytes\":19821169,\"elapsed_s\":5.93}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":876,\"encoded_frames\":876,\"duration\":29.2,\"scene_duration\":29.2,\"size_bytes\":20172891,\"elapsed_s\":17.76}",
   "done"
  ]
 }

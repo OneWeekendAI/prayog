@@ -107,3 +107,50 @@ Correctness gate still 100% (lint, cas, export). Quality gate (avg 3.5, all pass
 4. Slide animations not visible in s04 and s06 (possible phys_free_body `slide` / incline-slide bug, check); recipe minimum duration too long (s06 40.8 s).
 5. `recipe_projectile_range` still rejects angle 0 (physics_recipes.rs:345); phys_projectile has no colour or vertical mode (s02, s03).
 6. `recipe_standing_wave` has no fixed string length; no lambda/amplitude/period marks (h06, h07); no on-screen result readouts (h01 impact speed, u05 energy); no T^2-a^3 plot (u04).
+
+## R6 result (all 20 rebuilt on the R1-R5 tools, 2026-11-26)
+
+19 lessons rebuilt in four batches (s06 had been rebuilt earlier and only its notes were corrected), lint clean, cas-checked, MP4s re-exported, no Rust touched. Builders viewed their own sheets; the coordinator viewed 11 sheets (s02, s03, s04, s07, s08, h01, h04, h07, u01, u03, u05) and lowered s02, s03, s07, h01, h04, h07, u03 by 0.5 each and s06 by 0.5 (length). Scoring stays strict: small content, static holds and blank frames cost points. Previous round = "Phase 5d final result" above.
+
+| level | pass before -> after | avg visual before -> after | workarounds before -> after |
+|---|---|---|---|
+| school (8) | 5 -> 5 | 2.81 -> 2.88 | 9 -> 15 |
+| higher (7) | 5 -> 4 | 2.86 -> 2.79 | 9 -> 9 |
+| university (5) | 4 -> 5 | 3.00 -> 3.30 | 3 -> 9 |
+| **all (20)** | **14 -> 14 (70%)** | **2.88 -> 2.95** | **21 -> 33** |
+
+Workaround counts rose because builders now count things the first round ignored (blank t=0 fix-ups, hidden duplicate labels, hand-made rects, `time_scale` on tools without `duration`); `_fade.mjs` and hand fades are gone except where a tool has no fade_out. Correctness gate 100%; quality gate (avg 3.5, all pass) not met: no topic reaches 4 and six are below 3.
+
+### Per topic (previous round -> now, visual)
+
+| id | before -> after | wa | length (s) | main remaining issue |
+|---|---|---|---|---|
+| s01 | 3.5 -> 3 | 3 | 24.9 | phys_kinematics has no duration (time_scale), title-only first frame, small cart beside graphs |
+| s02 | 2.5 -> 2.5 | 2 | 23.1 | blank t=0, vertical drop via projectile -90, time_scale 4.2 crawl, 2 s static tail |
+| s03 | 3 -> 2.5 | 2 | 28.4 | three separate recipe runs, 3 s static holds after each landing, thin 30 degree strip |
+| s04 | 2 -> 2.5 | 1 | 28.2 | block now slides, but small, 4 s static rest part, blank t=0 |
+| s05 | 3 -> 3 | 2 | 25.2 | recipe dropped (small blocks, dead coast); 3.7 s static setup, idle lanes |
+| s06 | 2.5 -> 3 | 1 | 46.4 | slope and slide fixed; too long (two runs) |
+| s07 | 3 -> 3 | 1 | 27.1 | recipe world too narrow, so built from phys_* columns; small balls, two idle columns |
+| s08 | 3 -> 3 | 2 | 26.7 | blank t=0, 5 s uneventful approach, no fade_out on phys_collision |
+| h01 | 3 -> 2.5 | 1 | 25.0 | angle 0 works, impact speed via hand text; plot only 70% wide, blank frame between runs |
+| h02 | 2.5 -> 2.5 | 2 | 24.3 | slow approach (4.5 s motion in 23 s), small carts, KE lost only in caption |
+| h03 | 2.5 -> 2.5 | 3 | 24.2 | 9 s crawl (collision at 55% of duration), arrows vanish, 3 s static tail |
+| h04 | 3 -> 3 | 2 | 24.5 | tail fixed (10 s -> 1.3 s) but 5.5x slow crawl, small cart |
+| h05 | 3 -> 3 | 0 | 28.8 | circle 26% of width, no live readout |
+| h06 | 3 -> 3 | 0 | 28.8 | thin spring strip, no period marker, no energy bars |
+| h07 | 3 -> 3 | 1 | 28.2 | lambda/A rulers added by hand, blank t=0, empty lower third |
+| u01 | 3 -> 3 | 0 | 27.8 | pendulum fills upper 45% only, one caption for 15 s |
+| u02 | 3 -> 3.5 | 0 | 29.2 | two spatial beats now visible; 2x slow, no envelope |
+| u03 | 2.5 -> 3 | 2 | 29.7 | string exactly L = 3 m and fills frame; n=1 missing (phys_wave needs >= 1 wavelength), recipe still not fixed L |
+| u04 | 3.5 -> 3.5 | 3 | 29.1 | shared scale and live T^2-a^3 plot; small first ellipse, 0.3 s empty switch |
+| u05 | 3 -> 3.5 | 4 | 26.8 | live KE / -PE bars, 43 -> 27 s; -PE plotted because bars cannot go negative, blank t=0 |
+
+### Remaining ranked gaps
+
+1. Title-only or blank first frame remains whenever phys_world, phys_wave, phys_kinematics or phys_orbit are used directly (only recipes were fixed): about 14 of 20 lessons.
+2. Tools without `duration`/`fade_out` still force `time_scale` and manual fades: phys_kinematics, phys_projectile, phys_orbit, phys_free_body; recipe minimum duration set by caption length (s03 holds, s06 46 s, h03/h02 crawls because the physical motion is only a fraction of `duration`).
+3. Small content in wide frames: recipes have no size option (h05 circle 26% of width, h06 strip, u01, s07 recipe world, s08/h02 carts).
+4. Chaining several recipe runs yields blank gaps and static holds (s03, h01, s08); no overlay of several runs in one picture and no per-object colour on phys_projectile.
+5. Missing marks/readouts: period marker (h06), live result readouts (h01 impact speed by hand, h02 KE lost bar), negative values in phys_energy_bars (u05), recipe_standing_wave still 3 wavelengths wide, phys_wave needs world >= 1 wavelength (u03 n=1).
+6. No constant-acceleration / vertical-drop primitive (s02 uses projectile at -90).

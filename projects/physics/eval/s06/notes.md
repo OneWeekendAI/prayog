@@ -1,5 +1,5 @@
 # s06 The inclined plane
-- Result: FAIL (visual < 3; lint clean, CAS checks ok, MP4 exports/physics/eval/s06.mp4)
-- Visual score: 2.5/5 (was 2). Length: 40.8 s (two recipes, duration 20 + default ~20).
-- Remaining workarounds: 1 (abs() on the returned acceleration sign). Dropped: fadeAll, second-free-body hack.
-- Top issues: diagram small in a big frame; block hardly visibly moves along the slope (only the t/v/s readout counts up); labels (mg, mg cos) overlap the incline edge; blank frame at t=0; recipe duration minimum ~20 s (captions) makes two runs too long.
+- Result: PASS (lint clean, CAS checks ok, MP4 exports/physics/eval/s06.mp4), rebuilt in R1-R5 session, not rebuilt in R6.
+- Visual score: 3/5 (was 2.5; the earlier session said about 3.5, the coordinator lowered it because the MP4 is 46.4 s: two recipe runs, over the 23-37 s window).
+- Remaining workarounds: 1 (abs() on the returned acceleration sign).
+- Top issues: length 46.4 s (drop the second run or use duration for both); blank-ish t=0 title frame.
