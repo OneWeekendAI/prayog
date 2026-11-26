@@ -33,7 +33,7 @@ jobs:
           v=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')
           cargo install --locked wasm-bindgen-cli --version "$v"
       - run: scripts/build-wasm.sh
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: wasm
           path: web/src/wasm
@@ -47,7 +47,7 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v6
         with:
           name: wasm
           path: web/src/wasm # web/src/wasm is gitignored, so it comes from the wasm job
@@ -68,7 +68,7 @@ jobs:
   #   defaults: { run: { working-directory: web } }
   #   steps:
   #     - uses: actions/checkout@v5
-  #     - uses: actions/download-artifact@v5
+  #     - uses: actions/download-artifact@v6
   #       with: { name: wasm, path: web/src/wasm }
   #     - uses: actions/setup-node@v5
   #       with: { node-version: 20, cache: npm, cache-dependency-path: web/package-lock.json }
