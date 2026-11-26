@@ -100,6 +100,8 @@ pub struct CollisionArgs {
     pub after: Option<f64>,
     /// Playback seconds per physical second (default 1.5).
     pub time_scale: Option<f64>,
+    /// Seconds the motion (approach plus after) lasts on screen; sets the playback speed, so it replaces `time_scale` (give one of the two).
+    pub duration: Option<f64>,
     /// Draw momentum and KE bars (default true) at `bars_rect` (default the right side of the viewport).
     pub bars: Option<bool>,
     /// `[x, y, w, h]` of the area for the two bar panels (default `[vw - 300, 100, 260, 500]`).
@@ -143,7 +145,16 @@ fn phys_collision(s: &mut Session, a: CollisionArgs) -> Result<Outcome> {
     let (tc, tpost) = (a.approach.unwrap_or(1.5), a.after.unwrap_or(1.8));
     check_pos(tc, "approach")?;
     check_pos(tpost, "after")?;
-    let slow = a.time_scale.unwrap_or(1.5);
+    if a.duration.is_some() && a.time_scale.is_some() {
+        return Err(ToolError("give `duration` or `time_scale`, not both".into()));
+    }
+    let slow = match a.duration {
+        Some(dd) => {
+            check_pos(dd, "duration")?;
+            dd / (tc + tpost)
+        }
+        None => a.time_scale.unwrap_or(1.5),
+    };
     check_pos(slow, "time_scale")?;
     let (u1, u2) = collide(m1, v1, m2, v2, e);
     let (p0, p1) = (m1 * v1 + m2 * v2, m1 * u1 + m2 * u2);

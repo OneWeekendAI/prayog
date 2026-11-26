@@ -923,7 +923,11 @@ fn standing_wave(s: &mut Session, a: StandRArgs) -> Result<Outcome> {
         format!("Nodes are λ/2 = {} m apart. v = fλ = {} m/s.", fmt(a.wavelength / 2.0, 2), fmt(v, 2)),
     ];
     let read: f64 = caps.iter().map(|c| read_secs(c) + 0.45).sum();
-    let periods = a.periods.unwrap_or(2.0).max(((read - 0.5) / 2.5).ceil());
+    let mut periods = a.periods.unwrap_or(2.0).max(((read - 0.5) / 2.5).ceil());
+    // a fixed length is filled with more periods (the motion keeps its natural speed) instead of slow motion
+    if let Some(d) = a.duration {
+        periods = periods.max((d - 1.9) / 2.5);
+    }
     let mut r = Pr::new(s, "recipe_standing_wave", &a.id, "stand", a.start, a.captions)?.opts(a.duration, a.fade_out);
     r.title(&a.title, "Standing waves")?;
     r.world(json!({"x_max": x_max, "y_min": -ymax, "y_max": ymax, "ground": false, "scale_bar": false}))?;

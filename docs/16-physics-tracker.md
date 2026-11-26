@@ -113,7 +113,7 @@ Physics files only; no lemma-core. Tests in `tests/phys6.rs`; prove each can fai
 
 - [x] R1 Slide bug: on the inclined plane (and s04 flat slide) the block's on-screen travel must match the slide distance in the world scale. Either size the slope to the distance travelled, or stop the slide at the slope's foot (readout and captions consistent with what's shown). Test: block's drawn displacement / slope length matches s / L.
 - [ ] R2 No blank first frame: every phys tool/recipe has something drawn at t=0 (title or world appears instantly; fades start visible). Test over all 12+ recipes: display list at t=0 non-empty beyond the title.
-- [ ] R3 `duration` on phys_collision and phys_wave (and recipe_standing_wave fixed length); no dead tail > 1.5 s, no crawling (motion fills the time).
+- [x] R3 `duration` on phys_collision and phys_wave (and recipe_standing_wave fixed length); no dead tail > 1.5 s, no crawling (motion fills the time).
 - [ ] R4 Size: phys_world and recipes fill the safe frame by default (main visual ≥ 50% of frame width or height); `small_content` lint clean on all recipes.
 - [x] R5 `recipe_projectile_range` accepts angle 0 (horizontal launch, needs height > 0; clear error otherwise).
 - [ ] R6 Rebuild the affected eval lessons (at least s04, s06 + any using collisions/waves/standing waves) and every lesson whose score was capped by blank start/small content; view each sheet; update SCORECARD.md before→after.

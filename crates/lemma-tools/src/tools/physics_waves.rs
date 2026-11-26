@@ -46,6 +46,8 @@ pub struct WaveArgs {
     pub periods: Option<f64>,
     /// Playback seconds per physical second (default: one period lasts 2.5 s).
     pub time_scale: Option<f64>,
+    /// Seconds the motion lasts on screen (`periods` periods are played in exactly this time); replaces `time_scale` (give one of the two).
+    pub duration: Option<f64>,
     /// Travelling: x of the tracked particle in metres (default: about 1.25 wavelengths from the left edge). `particle:false` hides it.
     pub particle: Option<Value>,
     /// Standing: also draw the two travelling waves that make it, dashed (default true). Superposition always draws its two waves.
@@ -106,7 +108,16 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
         check_pos(v, w)?;
     }
     let period = 1.0 / w1.f;
-    let slow = a.time_scale.unwrap_or(2.5 / period);
+    if a.duration.is_some() && a.time_scale.is_some() {
+        return Err(ToolError("give `duration` or `time_scale`, not both".into()));
+    }
+    let slow = match a.duration {
+        Some(dd) => {
+            check_pos(dd, "duration")?;
+            dd / (periods * period)
+        }
+        None => a.time_scale.unwrap_or(2.5 / period),
+    };
     check_pos(slow, "time_scale")?;
     let mut created = vec![];
     let mut data = json!({});

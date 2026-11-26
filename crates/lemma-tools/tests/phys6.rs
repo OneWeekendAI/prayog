@@ -97,3 +97,51 @@ fn r5_angle_zero_from_the_ground_is_a_clear_error() {
     assert!(call(&mut s, "recipe_projectile_range", json!({"speed": 12, "angle": 90})).is_err());
     assert!(call(&mut s, "recipe_projectile_range", json!({"speed": 12, "angle": -5, "height": 3})).is_err());
 }
+
+// ---------------------------------------------------------------- R3
+
+fn world(s: &mut Session, args: Value) {
+    run(s, "phys_world", args);
+}
+
+#[test]
+fn r3_phys_wave_duration_sets_the_motion_length() {
+    for d in [4.0, 9.0, 20.0] {
+        let mut s = all_on();
+        world(&mut s, json!({"x_max": 12, "y_min": -3, "y_max": 3, "ground": false}));
+        let o = run(&mut s, "phys_wave", json!({"amplitude": 1, "wavelength": 4, "frequency": 0.5, "periods": 2, "duration": d}));
+        let len = num(&o, "end") - num(&o, "motion_starts");
+        assert!((len - d).abs() < 0.01, "motion lasts {len} s, wanted {d}");
+    }
+    let mut s = all_on();
+    world(&mut s, json!({"x_max": 12, "y_min": -3, "y_max": 3, "ground": false}));
+    assert!(call(&mut s, "phys_wave", json!({"amplitude": 1, "wavelength": 4, "frequency": 0.5, "duration": 5, "time_scale": 2})).is_err());
+}
+
+#[test]
+fn r3_phys_collision_duration_sets_the_motion_length() {
+    for d in [3.0, 6.0, 12.0] {
+        let mut s = all_on();
+        world(&mut s, json!({"x_max": 20}));
+        let o = run(&mut s, "phys_collision", json!({"m1": 2, "v1": 3, "m2": 1, "v2": 0, "kind": "elastic", "duration": d}));
+        let len = num(&o, "end") - num(&o, "motion_starts");
+        assert!((len - d).abs() < 0.01, "motion lasts {len} s, wanted {d}");
+    }
+    let mut s = all_on();
+    world(&mut s, json!({"x_max": 20}));
+    assert!(call(&mut s, "phys_collision", json!({"m1": 2, "v1": 3, "m2": 1, "duration": 5, "time_scale": 2})).is_err());
+}
+
+#[test]
+fn r3_standing_wave_recipe_fills_a_fixed_length_with_motion_not_crawling() {
+    for d in [20.0, 30.0, 45.0] {
+        let mut s = all_on();
+        let o = run(&mut s, "recipe_standing_wave", json!({"amplitude": 1, "wavelength": 4, "frequency": 0.5, "duration": d}));
+        let len = num(&o, "end") - num(&o, "start");
+        assert!((len - d).abs() < 0.06, "length {len} vs {d}");
+        let tail = num(&o, "end") - num(&o, "motion_end");
+        assert!(tail >= 0.0 && tail <= 1.5, "dead tail {tail}");
+        let f = o.data["time_scale_factor"].as_f64().unwrap_or(1.0);
+        assert!(f <= 1.3, "motion is slowed x{f} to fill {d} s (crawling)");
+    }
+}
