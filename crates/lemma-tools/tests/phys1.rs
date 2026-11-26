@@ -177,3 +177,81 @@ fn p1b_vector_length_from_expression_and_errors() {
     assert!(fail(&mut s, "phys_vector", json!({"id": "z", "body": "blk", "vx": "q", "vy": 1})).contains("unknown variable"));
     assert!(fail(&mut s, "phys_body", json!({"id": "w", "kind": "sphere"})).contains("unknown body kind"));
 }
+
+// ---------------------------------------------------------------- 1c projectile
+
+fn world(s: &mut Session, args: Value) {
+    run(s, "phys_world", args);
+}
+
+#[test]
+fn p1c_projectile_matches_closed_forms() {
+    let g = 9.81f64;
+    for (v, ang) in [(20.0f64, 45.0f64), (15.0, 30.0), (25.0, 60.0), (12.0, 80.0)] {
+        let mut s = all_on();
+        world(&mut s, json!({"x_max": 60, "y_max": 30}));
+        let o = run(&mut s, "phys_projectile", json!({"speed": v, "angle": ang, "id": "p"}));
+        valid(&s);
+        let th = ang.to_radians();
+        let (r, h, t) = (v * v * (2.0 * th).sin() / g, v * v * th.sin().powi(2) / (2.0 * g), 2.0 * v * th.sin() / g);
+        let rel = |a: f64, b: f64| (a - b).abs() / b;
+        assert!(rel(o.data["range"].as_f64().unwrap(), r) < 1e-4, "range {} vs {r}", o.data["range"]);
+        assert!(rel(o.data["peak_height"].as_f64().unwrap(), h) < 1e-4, "peak {} vs {h}", o.data["peak_height"]);
+        assert!(rel(o.data["flight_time"].as_f64().unwrap(), t) < 1e-4, "T {} vs {t}", o.data["flight_time"]);
+        // the drawn ball really lands at the range, on the ground
+        let px = px_of(&s, "world");
+        let end = o.data["end"].as_f64().unwrap();
+        let land = px.m(circle(&s, "p_shape", end + 0.5).expect("ball visible after landing (holds its last position)"));
+        assert!((land.0 - r).abs() < 0.02 && land.1.abs() < 0.02, "lands at {land:?}, range {r}");
+        // the highest point of the drawn flight is the peak
+        let t0 = o.data["flight_starts"].as_f64().unwrap();
+        let ymax = (0..=400).map(|i| px.m(circle(&s, "p_shape", t0 + (end - t0) * i as f64 / 400.0).unwrap()).1).fold(f64::MIN, f64::max);
+        assert!((ymax - h).abs() < 0.03 * h.max(1.0), "ymax {ymax} vs {h}");
+        // before launch the ball sits at the launch point; frames are pure
+        let p0 = px.m(circle(&s, "p_shape", t0).unwrap());
+        assert!(p0.0.abs() < 1e-3 && p0.1.abs() < 1e-3, "{p0:?}");
+        assert_eq!(frame(&scene(&s), t0 + 0.7), frame(&scene(&s), t0 + 0.7));
+    }
+}
+
+#[test]
+fn p1c_projectile_from_height_and_slow_motion() {
+    let g = 9.81f64;
+    let mut s = all_on();
+    world(&mut s, json!({"x_max": 40, "y_max": 25}));
+    let (v, ang, h) = (10.0f64, 30.0f64, 12.0f64);
+    let o = run(&mut s, "phys_projectile", json!({"speed": v, "angle": ang, "height": h, "x0": 2, "time_scale": 2.0, "id": "p", "markers": true, "show_components": true}));
+    valid(&s);
+    let th = ang.to_radians();
+    let (vy, vx) = (v * th.sin(), v * th.cos());
+    let t = (vy + (vy * vy + 2.0 * g * h).sqrt()) / g;
+    assert!((o.data["flight_time"].as_f64().unwrap() - t).abs() < 1e-4);
+    assert!((o.data["range"].as_f64().unwrap() - vx * t).abs() < 1e-4);
+    assert!((o.data["peak_height"].as_f64().unwrap() - (h + vy * vy / (2.0 * g))).abs() < 1e-4);
+    // slow motion doubles the playback time
+    let t0 = o.data["flight_starts"].as_f64().unwrap();
+    assert!((o.data["end"].as_f64().unwrap() - (t0 + 2.0 * t)).abs() < 1e-2);
+    let px = px_of(&s, "world");
+    let mid = px.m(circle(&s, "p_shape", t0 + t).unwrap()); // playback t after launch = physical t/2 at half speed
+    assert!((mid.0 - (2.0 + vx * t / 2.0)).abs() < 0.02, "{mid:?}");
+    // the velocity arrow at launch has the launch components; markers and labels exist
+    let arr = arrow_pts(&s, "p_v_arrow", t0);
+    let (ta, ti) = arrow_ends(&arr);
+    let k = 0.12 * 40.0 / v;
+    let (dx, dy) = ((ti[0] - ta[0]) as f64 / px.sx, -(ti[1] - ta[1]) as f64 / px.sy);
+    assert!((dx - vx * k).abs() < 0.02 && (dy - vy * k).abs() < 0.02, "{dx} {dy} vs {} {}", vx * k, vy * k);
+    assert!(text_of(&s, "p_peak_lbl", o.data["end"].as_f64().unwrap() + 1.0).unwrap().starts_with("H = "));
+    assert!(text_of(&s, "p_range_lbl", o.data["end"].as_f64().unwrap() + 1.0).unwrap().starts_with("R = "));
+}
+
+#[test]
+fn p1c_projectile_errors() {
+    let mut s = all_on();
+    assert!(fail(&mut s, "phys_projectile", json!({"speed": 10, "angle": 30})).contains("unknown world"));
+    world(&mut s, json!({}));
+    assert!(fail(&mut s, "phys_projectile", json!({"speed": -1, "angle": 30})).contains("speed"));
+    assert!(fail(&mut s, "phys_projectile", json!({"speed": 10, "angle": 120})).contains("angle"));
+    assert!(fail(&mut s, "phys_projectile", json!({"speed": 10, "angle": 0})).contains("no flight"));
+    // a failed call leaves the scene unchanged
+    assert!(lemma_tools::scene::find_object(s.scene(), "proj").is_none());
+}

@@ -336,7 +336,8 @@ pub fn body_height(kind: &str, size: f64) -> f64 {
     }
 }
 
-fn phys_body(s: &mut Session, a: BodyArgs) -> Result<Outcome> {
+/// Build a body group into `d` (shared with the motion tools).
+pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
     let kind = a.kind.clone().unwrap_or_else(|| "ball".into());
     if !["ball", "block", "cart"].contains(&kind.as_str()) {
         return Err(ToolError(format!("unknown body kind `{kind}` (ball, block or cart)")));
@@ -345,61 +346,66 @@ fn phys_body(s: &mut Session, a: BodyArgs) -> Result<Outcome> {
     check_pos(size, "size")?;
     let wid = a.world.clone().unwrap_or_else(|| "world".into());
     let id = a.id.clone();
-    s.edit(|d| {
-        fresh_check(d, &id)?;
-        let w = get_world(d, &wid)?;
-        let col = color_of(&a.color, d, C_BODY)?;
-        let h = body_height(&kind, size);
-        let x = opt_expr(d, &a.x, "0")?;
-        let y = match &a.y {
-            Some(c) => expr_of(d, c)?,
-            None => n(h / 2.0),
-        };
-        let mut kids = vec![];
-        let shape = format!("{id}_shape");
-        match kind.as_str() {
-            "ball" => {
-                let r = (size * w.sx / 2.0).clamp(5.0, 60.0);
-                put(d, json!({"id": shape, "type": "point", "on": wid, "x": "0", "y": "0", "radius": r, "color": col}));
-                kids.push(shape.clone());
-            }
-            "block" => {
-                let (hw, hh) = (size / 2.0, h / 2.0);
-                put(d, json!({"id": shape, "type": "polygon", "on": wid, "closed": true, "color": col, "width": 3, "fill": col, "fill_opacity": 0.35,
-                    "points": [[n(-hw), n(-hh)], [n(hw), n(-hh)], [n(hw), n(hh)], [n(-hw), n(hh)]]}));
-                kids.push(shape.clone());
-            }
-            _ => {
-                let (hw, bh) = (size * 0.7, size * 0.5);
-                let wr = size * 0.12;
-                let (b0, b1) = (-h / 2.0 + wr * 2.0, h / 2.0);
-                let _ = bh;
-                put(d, json!({"id": shape, "type": "polygon", "on": wid, "closed": true, "color": col, "width": 3, "fill": col, "fill_opacity": 0.35,
-                    "points": [[n(-hw), n(b0)], [n(hw), n(b0)], [n(hw), n(b1)], [n(-hw), n(b1)]]}));
-                kids.push(shape.clone());
-                for (i, wx) in [-hw * 0.55, hw * 0.55].iter().enumerate() {
-                    let wid_ = format!("{id}_wheel{}", i + 1);
-                    fresh_check(d, &wid_)?;
-                    let r = (wr * w.sx).clamp(3.0, 30.0);
-                    put(d, json!({"id": wid_, "type": "point", "on": wid, "x": n(*wx), "y": n(-h / 2.0 + wr), "radius": r, "color": col}));
-                    kids.push(wid_);
-                }
+    fresh_check(d, &id)?;
+    let w = get_world(d, &wid)?;
+    let col = color_of(&a.color, d, C_BODY)?;
+    let h = body_height(&kind, size);
+    let x = opt_expr(d, &a.x, "0")?;
+    let y = match &a.y {
+        Some(c) => expr_of(d, c)?,
+        None => n(h / 2.0),
+    };
+    let mut kids = vec![];
+    let shape = format!("{id}_shape");
+    match kind.as_str() {
+        "ball" => {
+            let r = (size * w.sx / 2.0).clamp(5.0, 60.0);
+            put(d, json!({"id": shape, "type": "point", "on": wid, "x": "0", "y": "0", "radius": r, "color": col}));
+            kids.push(shape.clone());
+        }
+        "block" => {
+            let (hw, hh) = (size / 2.0, h / 2.0);
+            put(d, json!({"id": shape, "type": "polygon", "on": wid, "closed": true, "color": col, "width": 3, "fill": col, "fill_opacity": 0.35,
+                "points": [[n(-hw), n(-hh)], [n(hw), n(-hh)], [n(hw), n(hh)], [n(-hw), n(hh)]]}));
+            kids.push(shape.clone());
+        }
+        _ => {
+            let hw = size * 0.7;
+            let wr = size * 0.12;
+            let (b0, b1) = (-h / 2.0 + wr * 2.0, h / 2.0);
+            put(d, json!({"id": shape, "type": "polygon", "on": wid, "closed": true, "color": col, "width": 3, "fill": col, "fill_opacity": 0.35,
+                "points": [[n(-hw), n(b0)], [n(hw), n(b0)], [n(hw), n(b1)], [n(-hw), n(b1)]]}));
+            kids.push(shape.clone());
+            for (i, wx) in [-hw * 0.55, hw * 0.55].iter().enumerate() {
+                let wheel = format!("{id}_wheel{}", i + 1);
+                fresh_check(d, &wheel)?;
+                let r = (wr * w.sx).clamp(3.0, 30.0);
+                put(d, json!({"id": wheel, "type": "point", "on": wid, "x": n(*wx), "y": n(-h / 2.0 + wr), "radius": r, "color": col}));
+                kids.push(wheel);
             }
         }
-        if let Some(l) = &a.label {
-            let lid = format!("{id}_label");
-            fresh_check(d, &lid)?;
-            put(d, text_obj(&lid, &wid, l, ["0".into(), n(h / 2.0 + 18.0 / w.sy)], 20.0, C_TEXT, "center"));
-            kids.push(lid);
-        }
-        let tr = translate(&w, &x, &y);
-        put(d, json!({"id": id, "label": format!("{kind} {id}"), "type": "group", "children": kids, "transform": {"translate": tr, "origin": ["0", "0"]}}));
-        if a.reveal.unwrap_or(true) {
-            let st = default_start(d, a.start);
-            reveal(d, &id, st, 0.5, true);
-        }
-        Ok(())
-    })?;
+    }
+    if let Some(l) = &a.label {
+        let lid = format!("{id}_label");
+        fresh_check(d, &lid)?;
+        put(d, text_obj(&lid, &wid, l, ["0".into(), n(h / 2.0 + 18.0 / w.sy)], 20.0, C_TEXT, "center"));
+        kids.push(lid);
+    }
+    let tr = translate(&w, &x, &y);
+    put(d, json!({"id": id, "label": format!("{kind} {id}"), "type": "group", "children": kids, "transform": {"translate": tr, "origin": ["0", "0"]}}));
+    if a.reveal.unwrap_or(true) {
+        let st = default_start(d, a.start);
+        reveal(d, &id, st, 0.5, true);
+    }
+    Ok(())
+}
+
+fn phys_body(s: &mut Session, a: BodyArgs) -> Result<Outcome> {
+    let kind = a.kind.clone().unwrap_or_else(|| "ball".into());
+    let wid = a.world.clone().unwrap_or_else(|| "world".into());
+    let size = a.size.unwrap_or(0.6);
+    let id = a.id.clone();
+    s.edit(|d| make_body(d, &a))?;
     let d = s.doc();
     let (x0, y0) = (eval0(d, &opt_expr(d, &a.x, "0")?), a.y.as_ref().and_then(|c| expr_of(d, c).ok()).and_then(|e| eval0(d, &e)));
     Ok(Outcome::new(format!("{kind} `{id}` on world `{wid}`")).created(vec![id]).data(json!({"x0": x0, "y0": y0, "height_m": r4(body_height(&kind, size))})))

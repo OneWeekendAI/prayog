@@ -1,5 +1,300 @@
-//! stub
+//! Physics toolset, part 3: `phys_free_body` (block on a flat or inclined plane with labelled forces and
+//! a net-force arrow) and `phys_energy_bars` (KE / PE / total bars driven by expressions of the motion).
+use super::build::n;
+use super::physics::*;
+use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
+use crate::scene::var_names;
+use crate::session::{Doc, Session};
+use crate::tool;
+use crate::types::{check_expr, Coord};
+use schemars::JsonSchema;
+use serde::Deserialize;
+use serde_json::{json, Value};
+
 pub fn defs() -> Vec<ToolDef> {
-    vec![]
+    vec![
+        tool!("phys_free_body", "physics", 2, "A free-body diagram: a block on a flat or inclined plane with labelled weight, normal, friction and applied forces, plus the net-force arrow. Returns every force and the acceleration.", FreeBodyArgs, r#"{"mass":2,"angle":30,"mu":0.2,"id":"fbd"}"#, phys_free_body),
+        tool!("phys_energy_bars", "physics", 2, "KE / PE / total energy bars whose heights are expressions of the motion's trackers (give ke and pe, or mass + speed + height). Axes in joules.", EnergyBarsArgs, r#"{"id":"eb","mass":1,"speed":"sqrt(2*9.81*(2-y))","height":"y","e_max":25}"#, phys_energy_bars),
+    ]
+}
+
+// ---------------------------------------------------------------- phys_energy_bars
+
+pub struct EnergySpec {
+    pub id: String,
+    pub ke: String,
+    pub pe: String,
+    pub e_max: f64,
+    pub rect: Option<[f64; 4]>,
+    pub start: f64,
+}
+
+/// Axes plus three bars. Returns the ids created.
+pub fn build_energy_bars(d: &mut Doc, e: &EnergySpec) -> Result<Vec<String>> {
+    let id = &e.id;
+    check_pos(e.e_max, "e_max")?;
+    fresh_check(d, id)?;
+    let vars = var_names(&d.scene);
+    check_expr(&e.ke, &vars)?;
+    check_expr(&e.pe, &vars)?;
+    let vw = d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0);
+    let rect = e.rect.unwrap_or([vw - 270.0, 130.0, 220.0, 300.0]);
+    put(d, json!({"id": id, "label": "Energy", "type": "axes", "x_range": [0, 3, 1], "y_range": [0, r6(e.e_max), r6(nice_step(e.e_max / 5.0))],
+        "rect": rect, "show": true, "show_x_axis": false, "tick_format": "decimal"}));
+    reveal(d, id, e.start, 0.6, false);
+    let mut created = vec![id.clone()];
+    let parts = [("ke", "KE", e.ke.clone(), C_VEL), ("pe", "PE", e.pe.clone(), C_FORCE), ("tot", "E total", format!("({})+({})", e.ke, e.pe), C_ACC)];
+    for (i, (suffix, lab, top, col)) in parts.iter().enumerate() {
+        let (bid, lid) = (format!("{id}_{suffix}"), format!("{id}_{suffix}_lbl"));
+        fresh_check(d, &bid)?;
+        fresh_check(d, &lid)?;
+        let (x0, x1) = (i as f64 + 0.15, i as f64 + 0.85);
+        let top = format!("max(0,{top})");
+        put(d, json!({"id": bid, "label": format!("{lab} bar"), "type": "polygon", "on": id, "closed": true, "color": col, "width": 2, "fill": col, "fill_opacity": 0.55,
+            "points": [[n(x0), "0"], [n(x1), "0"], [n(x1), top], [n(x0), top]]}));
+        put(d, text_obj(&lid, id, lab, [n(i as f64 + 0.5), n(-0.07 * e.e_max)], 18.0, col, "center"));
+        reveal(d, &bid, e.start + 0.3, 0.4, true);
+        reveal(d, &lid, e.start + 0.3, 0.4, false);
+        created.extend([bid, lid]);
+    }
+    let yl = format!("{id}_ylab");
+    fresh_check(d, &yl)?;
+    put(d, text_obj(&yl, id, "E (J)", ["0.1".into(), n(e.e_max * 1.08)], 18.0, C_MUTED, "left"));
+    reveal(d, &yl, e.start + 0.3, 0.4, false);
+    created.push(yl);
+    Ok(created)
+}
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct EnergyBarsArgs {
+    /// Id of the bars axes (default `ebars`).
+    pub id: Option<String>,
+    /// Kinetic energy in joules: an expression of trackers. Or give `mass` and `speed`.
+    pub ke: Option<String>,
+    /// Potential energy in joules: an expression of trackers. Or give `mass` and `height`.
+    pub pe: Option<String>,
+    /// Mass in kg (with `speed` / `height`).
+    pub mass: Option<f64>,
+    /// Speed in m/s: expression of trackers; KE = 1/2 m v^2.
+    pub speed: Option<Coord>,
+    /// Height in m: expression of trackers; PE = m g h.
+    pub height: Option<Coord>,
+    /// Gravity in m/s^2 (default: the world's `g`, else 9.81).
+    pub g: Option<f64>,
+    /// Full-scale energy in joules (default: 1.15 x the total at the starting values).
+    pub e_max: Option<f64>,
+    /// `[x, y, w, h]` of the axes (default: right side of the viewport).
+    pub rect: Option<[f64; 4]>,
+    /// Reveal time (default: end of the timeline).
+    pub start: Option<f64>,
+}
+
+fn phys_energy_bars(s: &mut Session, a: EnergyBarsArgs) -> Result<Outcome> {
+    let id = a.id.clone().unwrap_or_else(|| "ebars".into());
+    let mut data = json!({});
+    let created = s.edit(|d| {
+        let g = gval(d, a.g);
+        let ke = match (&a.ke, a.mass, &a.speed) {
+            (Some(k), _, _) => k.clone(),
+            (None, Some(m), Some(v)) => {
+                check_pos(m, "mass")?;
+                format!("{}*({})^2", n(0.5 * m), expr_of(d, v)?)
+            }
+            _ => return Err(ToolError("give `ke`, or `mass` and `speed`".into())),
+        };
+        let pe = match (&a.pe, a.mass, &a.height) {
+            (Some(p), _, _) => p.clone(),
+            (None, Some(m), Some(h)) => format!("{}*({})", n(m * g), expr_of(d, h)?),
+            _ => return Err(ToolError("give `pe`, or `mass` and `height`".into())),
+        };
+        let (k0, p0) = (eval0(d, &ke), eval0(d, &pe));
+        let e_max = match (a.e_max, k0, p0) {
+            (Some(e), _, _) => e,
+            (None, Some(k), Some(p)) if k + p > 0.0 => 1.15 * (k + p),
+            _ => return Err(ToolError("e_max (full-scale energy in joules) is needed: the energy at the starting values could not be computed".into())),
+        };
+        let start = default_start(d, a.start);
+        let created = build_energy_bars(d, &EnergySpec { id: id.clone(), ke: ke.clone(), pe: pe.clone(), e_max, rect: a.rect, start })?;
+        data = json!({"ke_expr": ke, "pe_expr": pe, "e_max": r6(e_max), "ke0": k0.map(r6), "pe0": p0.map(r6), "total0": k0.zip(p0).map(|(k, p)| r6(k + p))});
+        Ok(created)
+    })?;
+    Ok(Outcome::new(format!("energy bars `{id}`")).created(created).data(data))
+}
+
+// ---------------------------------------------------------------- phys_free_body
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct FreeBodyArgs {
+    /// Id prefix of the diagram (default `fbd`).
+    pub id: Option<String>,
+    /// Mass in kg.
+    pub mass: f64,
+    /// Incline angle in degrees (0 = flat; default 0; up to 80).
+    pub angle: Option<f64>,
+    /// Friction coefficient (static = kinetic; default 0 = frictionless).
+    pub mu: Option<f64>,
+    /// Applied force in newtons along the plane, up the slope (or to the right when flat). Default 0.
+    pub applied: Option<f64>,
+    /// Gravity in m/s^2 (default: the world's `g`, else 9.81).
+    pub g: Option<f64>,
+    /// Centre of the block in scene units `[x, y]` (y down; default the middle of the canvas).
+    pub at: Option<[f64; 2]>,
+    /// Arrow pixels per newton (default: the weight arrow is 120 px).
+    pub scale: Option<f64>,
+    /// Also draw the dashed components of the weight along and across the plane (default false).
+    pub components: Option<bool>,
+    /// Reveal time (default: end of the timeline); each force follows 0.5 s after the previous one.
+    pub start: Option<f64>,
+}
+
+fn fmt_n(v: f64) -> String {
+    let r = (v * 100.0).round() / 100.0;
+    format!("{}", if r == 0.0 { 0.0 } else { r })
+}
+
+fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
+    let id = a.id.clone().unwrap_or_else(|| "fbd".into());
+    check_pos(a.mass, "mass")?;
+    let ang = a.angle.unwrap_or(0.0);
+    if !(0.0..=80.0).contains(&ang) {
+        return Err(ToolError("angle is in degrees from 0 (flat) to 80".into()));
+    }
+    let mu = a.mu.unwrap_or(0.0);
+    let fa = a.applied.unwrap_or(0.0);
+    if !(mu >= 0.0 && mu.is_finite()) {
+        return Err(ToolError("mu must be >= 0".into()));
+    }
+    if !fa.is_finite() {
+        return Err(ToolError("applied must be a finite number of newtons".into()));
+    }
+    let mut data = json!({});
+    let mut created = vec![];
+    s.edit(|d| {
+        let g = gval(d, a.g);
+        check_pos(g, "g")?;
+        let al = ang.to_radians();
+        let m = a.mass;
+        let weight = m * g;
+        // normal force balances the weight component into the plane (the applied force is parallel to it)
+        let normal = weight * al.cos();
+        // tendency along +u (up the plane): applied minus the weight component down the plane
+        let tau = fa - weight * al.sin();
+        let f_u = -tau.signum() * tau.abs().min(mu * normal);
+        let net_u = tau + f_u;
+        let sliding = net_u.abs() > 1e-9;
+        let accel = net_u / m;
+        let k = a.scale.unwrap_or_else(|| 120.0 / weight);
+        let (u, nn) = ([al.cos(), al.sin()], [-al.sin(), al.cos()]);
+        let at = a.at.unwrap_or([640.0, 380.0]);
+        let (aw, ah) = (460.0, 300.0);
+        fresh_check(d, &id)?;
+        let ax = format!("{id}_ax");
+        fresh_check(d, &ax)?;
+        put(d, json!({"id": ax, "label": "free-body frame (1 unit = 1 px)", "type": "axes", "x_range": [-aw, aw, 100], "y_range": [-ah, ah, 100],
+            "rect": [at[0] - aw, at[1] - ah, 2.0 * aw, 2.0 * ah], "show": false}));
+        let start = default_start(d, a.start);
+        let sz = 64.0;
+        let o = [-nn[0] * sz / 2.0, -nn[1] * sz / 2.0];
+        let ext = 240.0;
+        let (p1, p2) = ([o[0] - u[0] * ext, o[1] - u[1] * ext], [o[0] + u[0] * ext, o[1] + u[1] * ext]);
+        let plane = format!("{id}_plane");
+        fresh_check(d, &plane)?;
+        let pts: Vec<[f64; 2]> = if ang < 0.5 { vec![p1, p2, [p2[0], p2[1] - 26.0], [p1[0], p1[1] - 26.0]] } else { vec![p1, p2, [p2[0], p1[1]]] };
+        put(d, json!({"id": plane, "label": if ang < 0.5 { "ground" } else { "incline" }, "type": "polygon", "on": ax, "closed": true, "color": C_GROUND, "width": 4,
+            "fill": C_GROUND, "fill_opacity": 0.25, "points": pts.iter().map(|p| json!([n(p[0]), n(p[1])])).collect::<Vec<_>>()}));
+        reveal(d, &plane, start, 0.6, false);
+        created.push(plane);
+        if ang >= 0.5 {
+            let al_id = format!("{id}_angle");
+            fresh_check(d, &al_id)?;
+            put(d, text_obj(&al_id, &ax, &format!("{} deg", fmt_n(ang)), [n(p1[0] + 78.0), n(p1[1] + 12.0)], 22.0, C_MUTED, "left"));
+            reveal(d, &al_id, start + 0.2, 0.4, false);
+            created.push(al_id);
+        }
+        // block, rotated to sit on the plane
+        let h = sz / 2.0;
+        let corners: Vec<[f64; 2]> = [[-h, -h], [h, -h], [h, h], [-h, h]].iter().map(|c| [c[0] * u[0] + c[1] * nn[0], c[0] * u[1] + c[1] * nn[1]]).collect();
+        let blk = format!("{id}_block");
+        fresh_check(d, &blk)?;
+        put(d, json!({"id": blk, "label": "block", "type": "polygon", "on": ax, "closed": true, "color": C_BODY, "width": 3, "fill": C_BODY, "fill_opacity": 0.35,
+            "points": corners.iter().map(|p| json!([n(p[0]), n(p[1])])).collect::<Vec<_>>()}));
+        let ml = format!("{id}_mass");
+        fresh_check(d, &ml)?;
+        put(d, text_obj(&ml, &ax, &format!("{} kg", fmt_n(m)), [n(0.0), n(-7.0)], 20.0, C_TEXT, "center"));
+        reveal(d, &blk, start + 0.3, 0.5, true);
+        reveal(d, &ml, start + 0.3, 0.5, false);
+        created.extend([blk, ml]);
+        // forces: (suffix, label, vector in newtons (x, y up), colour)
+        let mut forces: Vec<(&str, String, [f64; 2], &str)> = vec![
+            ("w", format!("mg = {} N", fmt_n(weight)), [0.0, -weight], C_FORCE),
+            ("n", format!("N = {} N", fmt_n(normal)), [nn[0] * normal, nn[1] * normal], C_VEL),
+        ];
+        if fa.abs() > 1e-9 {
+            forces.push(("fa", format!("F = {} N", fmt_n(fa)), [u[0] * fa, u[1] * fa], C_ACC));
+        }
+        if f_u.abs() > 1e-9 {
+            forces.push(("f", format!("f = {} N", fmt_n(f_u.abs())), [u[0] * f_u, u[1] * f_u], "#ffb74d"));
+        }
+        let net = [u[0] * net_u, u[1] * net_u];
+        let mut t = start + 0.9;
+        for (suffix, label, v, col) in &forces {
+            let (aid, lid) = (format!("{id}_{suffix}"), format!("{id}_{suffix}_lbl"));
+            fresh_check(d, &aid)?;
+            fresh_check(d, &lid)?;
+            let tip = [v[0] * k, v[1] * k];
+            put(d, seg_obj(&aid, &ax, ["0".into(), "0".into()], [n(tip[0]), n(tip[1])], col, 5.0, true));
+            let mag = (tip[0] * tip[0] + tip[1] * tip[1]).sqrt().max(1e-9);
+            let (lx, ly) = (tip[0] + tip[0] / mag * 14.0, tip[1] + tip[1] / mag * 22.0);
+            put(d, text_obj(&lid, &ax, label, [n(lx), n(ly)], 22.0, col, if tip[0] < -20.0 { "right" } else if tip[0] > 20.0 { "left" } else { "center" }));
+            reveal(d, &aid, t, 0.5, false);
+            reveal(d, &lid, t + 0.2, 0.4, false);
+            created.extend([aid, lid]);
+            t += 0.6;
+        }
+        if a.components.unwrap_or(false) && ang >= 0.5 {
+            for (suffix, label, v) in [("wpar", format!("mg sin = {} N", fmt_n(weight * al.sin())), [-u[0] * weight * al.sin(), -u[1] * weight * al.sin()]), ("wperp", format!("mg cos = {} N", fmt_n(weight * al.cos())), [-nn[0] * weight * al.cos(), -nn[1] * weight * al.cos()])] {
+                let (cid, lid) = (format!("{id}_{suffix}"), format!("{id}_{suffix}_lbl"));
+                fresh_check(d, &cid)?;
+                fresh_check(d, &lid)?;
+                let tip = [v[0] * k, v[1] * k];
+                let mut o = seg_obj(&cid, &ax, ["0".into(), "0".into()], [n(tip[0]), n(tip[1])], C_FORCE, 3.0, true);
+                o["dash"] = json!([8, 6]);
+                put(d, o);
+                put(d, text_obj(&lid, &ax, &label, [n(tip[0] * 1.0), n(tip[1] - 22.0)], 18.0, C_FORCE, if tip[0] < 0.0 { "right" } else { "left" }));
+                reveal(d, &cid, t, 0.5, false);
+                reveal(d, &lid, t + 0.2, 0.4, false);
+                created.extend([cid, lid]);
+                t += 0.6;
+            }
+        }
+        // net force
+        let (nid, nl) = (format!("{id}_net"), format!("{id}_net_lbl"));
+        fresh_check(d, &nid)?;
+        fresh_check(d, &nl)?;
+        if sliding {
+            let tip = [net[0] * k, net[1] * k];
+            let mut o = seg_obj(&nid, &ax, ["0".into(), "0".into()], [n(tip[0]), n(tip[1])], C_NET, 7.0, true);
+            o["opacity"] = json!("0.95");
+            put(d, o);
+            put(d, text_obj(&nl, &ax, &format!("F_net = {} N", fmt_n(net_u.abs())), [n(tip[0] * 1.0), n(tip[1] + 34.0)], 22.0, C_NET, "center"));
+        } else {
+            put(d, text_obj(&nl, &ax, "F_net = 0 (in equilibrium)", [n(0.0), n(ah - 40.0)], 24.0, C_NET, "center"));
+        }
+        if sliding {
+            reveal(d, &nid, t + 0.2, 0.6, false);
+            created.push(nid);
+        }
+        reveal(d, &nl, t + 0.4, 0.5, false);
+        created.push(nl);
+        let end = t + 1.2;
+        data = json!({"weight": r6(weight), "normal": r6(normal), "friction": r6(f_u.abs()), "friction_along_slope": r6(f_u), "applied": fa,
+            "weight_along_slope": r6(weight * al.sin()), "weight_into_slope": r6(normal), "net_force": r6(net_u.abs()), "net_along_slope": r6(net_u),
+            "acceleration": r6(accel), "sliding": sliding, "direction": if !sliding { "static" } else if net_u > 0.0 { "up the slope" } else { "down the slope" },
+            "px_per_newton": r6(k), "start": start, "end": r3(end)});
+        Ok(())
+    })?;
+    Ok(Outcome::new(format!("free-body diagram `{id}`: net {} N, a = {} m/s^2", data["net_force"], data["acceleration"])).created(created).data(data))
 }
