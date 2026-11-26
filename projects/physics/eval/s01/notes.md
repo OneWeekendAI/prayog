@@ -1,7 +1,6 @@
 # s01 Speed, velocity and acceleration
-- Result: PASS (lint clean after autofix, 3 CAS checks ok: v = u + a t, a = (v-u)/t, x = u t + a t^2/2; MP4 at exports/physics/eval/s01.mp4)
-- Visual score: 3/5. Clear: cart, growing cyan velocity arrow, constant green acceleration arrow, live t / v / x readout. Plain: tiny cart, empty frame below, no x(t)/v(t) graph, velocity arrow starts inside the cart and its tip nearly hits the right axis end at 5 s.
-- Duration: see build log (25.9 s)
-- Workarounds (5): (1) no constant-acceleration recipe: composed phys_world + phys_body + phys_vector driven by a time variable tt (var_add + anim_tween_var, linear); (2) cart position/velocity written as expressions of tt; (3) live readout built from text_value with scene-pixel position guessed (1280x720 from scene_summary); (4) acceleration arrow detached from the cart (fixed `at` with expression x, y = 3.2 m) because its label overlapped the velocity label (lint); (5) slow-motion factor 3.6 and caption times set by hand.
-- Tool gaps: (major) no kinematics recipe/tool (x(t), v(t) graph with moving point, constant-a motion); (minor) phys_vector cannot offset from the body, so two arrows on one body collide; (minor) phys_vector fades only at an explicit `until` for expression-driven bodies; (minor) blank first second; (minor) physics tools do not link to a time variable (had to invent `tt`).
-- Sheet: nothing clipped except the v arrow tip nearly touching the axis end; captions do not overlap the diagram.
+- Result: PASS (lint clean, 3 CAS checks ok, MP4 exports/physics/eval/s01.mp4). Rebuilt on phys_kinematics.
+- Visual score: 3.5/5. Cart with v and a arrows, synced x-t and v-t graphs with riding dots, live t/v/x readout. Weak: ~5 s static tail, small cart, blank first frame.
+- Length: 21.7 s
+- Remaining workarounds: 1 (caption times by hand; readout position guessed).
+- Top issues: static tail after motion ends; graphs small.

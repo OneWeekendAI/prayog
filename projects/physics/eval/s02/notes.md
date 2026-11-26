@@ -1,7 +1,6 @@
-# s02 Free fall and the equations of motion
-- Result: PASS (lint clean after autofix, 7 CAS checks ok: s = g t^2/2 at 1/2/3 s, v = g t, s = u t + a t^2/2, ratio 1:4:9; MP4 at exports/physics/eval/s02.mp4)
-- Visual score: 3/5. Clear and correct: dropped ball, growing cyan v arrow, live t / v / s readout, green markers at 4.9 / 19.6 / 44.1 m that appear as the ball passes. Plain and left-heavy: the world is a narrow strip on the left, the right 2/3 is only the readout; the v arrow is short and goes below the ground at the end; ball and markers are small.
-- Duration: 23.4 s (just under the 25 s target; tail after the fall is about 7 s of captions over a static scene)
-- Workarounds (6): (1) no free-fall/kinematics tool or recipe: composed phys_world + phys_body + phys_vector with a time variable tt (var_add + anim_tween_var linear); (2) world given an explicit tall `rect` and y_min -8 so the v arrow and scale bar fit (lint: past bottom edge); (3) distance markers built as small phys_bodys with labels, revealed at the times the ball passes (no marker tool); (4) readout via text_value at guessed pixel coordinates; (5) velocity arrow `until` set by hand; (6) slow-motion factor 4.5 and caption times by hand.
-- Tool gaps: (major) no kinematics recipe/tool (free fall, constant acceleration, x(t) / v(t) graph, ticks each second); (minor) phys_world is square-scaled so a tall world is a thin strip; (minor) `color: "accent"` on phys_body did not take (used a hex); (minor) phys_vector arrow can leave the world frame and lint blocks it; (minor) blank first second; (minor) 3 s marker sits on the ground line at the ground tick labels.
-- Sheet: nothing clipped; the "3 s: 44.1 m" label sits over the x tick labels at the end.
+# s02 Free fall
+- Result: PASS (lint clean after autofix, 7 CAS checks ok, MP4 exports/physics/eval/s02.mp4). Time-variable composition replaced by phys_projectile angle -90 (speed 0.01, height 44.1) with its tracker ball_t driving the readout.
+- Visual score: 2.5/5. Ball falls with live t/v/s readout and 1/2/3 s markers, but the world is a thin strip at left, no velocity arrow, ~6 s static tail, tiny markers.
+- Length: 21.6 s
+- Remaining workarounds: 3 (vertical drop via projectile hack, time_scale 4.5, markers as bodies).
+- Top issues: narrow tall world wastes frame; no free-fall/vertical tool; static tail.

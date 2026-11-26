@@ -121,53 +121,29 @@
    "args": {
     "x_max": 14,
     "y_max": 46,
-    "y_min": -8,
     "g": 9.81,
-    "rect": [
-     120,
-     75,
-     260,
-     500
-    ],
     "start": 0.2
    },
-   "r": "{\"created\":[\"world\",\"world_ground\",\"world_scale\",\"world_scale_lbl\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..14 m, y -8..46 m, g = 9.81 m/s^2, 18.6 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (18.6 px/m horizontally, 9.3 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,14],\"y_range\":[-8,46],\"rect\":[120,75,260,500],\"px_per_m\":[18.5714,9.2593],\"g\":9.81,\"start\":0.2,\"end\":1.4}}"
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_scale\",\"world_scale_lbl\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..14 m, y 0..46 m, g = 9.81 m/s^2, 10.6 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,14],\"y_range\":[0,46],\"rect\":[565,95,149,490],\"px_per_m\":[10.6429,10.6522],\"g\":9.81,\"start\":0.2,\"end\":1.4}}"
   },
   {
-   "tool": "var_add",
-   "args": {
-    "name": "tt",
-    "value": 0
-   },
-   "r": "{\"created\":[\"tt\"],\"changed\":[],\"summary\":\"added variable tt = 0\",\"warnings\":[]}"
-  },
-  {
-   "tool": "phys_body",
+   "tool": "phys_projectile",
    "args": {
     "id": "ball",
-    "kind": "ball",
-    "x": 3,
-    "y": "44.145-0.5*9.81*tt^2",
+    "speed": 0.01,
+    "angle": -90,
+    "height": 44.144999999999996,
+    "x0": 3,
+    "g": 9.81,
+    "time_scale": 4.5,
     "size": 2,
+    "markers": false,
+    "trail": false,
     "start": 0.6
    },
-   "r": "{\"created\":[\"ball\"],\"changed\":[],\"summary\":\"ball `ball` on world `world`\",\"warnings\":[],\"data\":{\"x0\":3,\"y0\":44.145,\"height_m\":2}}"
+   "r": "{\"created\":[\"ball\"],\"changed\":[],\"summary\":\"projectile `ball`: range 0.0 m, peak 44.145 m, flight 2.998981 s\",\"warnings\":[],\"data\":{\"id\":\"ball\",\"time\":\"ball_t\",\"range\":0,\"peak_height\":44.145,\"flight_time\":2.998981,\"time_to_peak\":0,\"vx\":0,\"vy0\":-0.01,\"impact_speed\":29.430002,\"g\":9.81,\"x0\":3,\"x_expr\":\"(3)+(0)*ball_t\",\"y_expr\":\"44.145+(-0.01)*ball_t-4.905*ball_t^2\",\"speed_expr\":\"sqrt((0)^2+((-0.01)-9.81*ball_t)^2)\",\"height_expr\":\"44.145+(-0.01)*ball_t-4.905*ball_t^2\",\"start\":0.6,\"flight_starts\":1.2,\"end\":14.695}}"
   },
-  {
-   "tool": "phys_vector",
-   "args": {
-    "id": "vel",
-    "body": "ball",
-    "vx": 0,
-    "vy": "-9.81*tt",
-    "kind": "velocity",
-    "label": "v",
-    "scale": 0.2,
-    "start": 1.2,
-    "until": 16.8
-   },
-   "r": "{\"created\":[\"vel\"],\"changed\":[],\"summary\":\"velocity vector `vel`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":0,\"length_m_at_start\":0}}"
-  },
+  "{\"id\":\"ball\",\"time\":\"ball_t\",\"range\":0,\"peak_height\":44.145,\"flight_time\":2.998981,\"time_to_peak\":0,\"vx\":0,\"vy0\":-0.01,\"impact_speed\":29.430002,\"g\":9.81,\"x0\":3,\"x_expr\":\"(3)+(0)*ball_t\",\"y_expr\":\"44.145+(-0.01)*ball_t-4.905*ball_t^2\",\"speed_expr\":\"sqrt((0)^2+((-0.01)-9.81*ball_t)^2)\",\"height_expr\":\"44.145+(-0.01)*ball_t-4.905*ball_t^2\",\"start\":0.6,\"flight_starts\":1.2,\"end\":14.695}",
   {
    "tool": "phys_body",
    "args": {
@@ -178,7 +154,7 @@
     "size": 1.2,
     "color": "#9be28a",
     "label": "1 s: 4.9 m",
-    "start": 7.3
+    "start": 5.5
    },
    "r": "{\"created\":[\"mk1\"],\"changed\":[],\"summary\":\"ball `mk1` on world `world`\",\"warnings\":[],\"data\":{\"x0\":8,\"y0\":39.239999999999995,\"height_m\":1.2}}"
   },
@@ -192,7 +168,7 @@
     "size": 1.2,
     "color": "#9be28a",
     "label": "2 s: 19.6 m",
-    "start": 11.8
+    "start": 10
    },
    "r": "{\"created\":[\"mk2\"],\"changed\":[],\"summary\":\"ball `mk2` on world `world`\",\"warnings\":[],\"data\":{\"x0\":8,\"y0\":24.524999999999995,\"height_m\":1.2}}"
   },
@@ -206,7 +182,7 @@
     "size": 1.2,
     "color": "#9be28a",
     "label": "3 s: 44.1 m",
-    "start": 16.3
+    "start": 14.5
    },
    "r": "{\"created\":[\"mk3\"],\"changed\":[],\"summary\":\"ball `mk3` on world `world`\",\"warnings\":[],\"data\":{\"x0\":8,\"y0\":0.5,\"height_m\":1.2}}"
   },
@@ -214,16 +190,16 @@
    "tool": "text_value",
    "args": {
     "id": "readout",
-    "template": "t = {tt:.1f} s\nv = {9.81*tt:.1f} m/s\ns = {0.5*9.81*tt^2:.1f} m",
+    "template": "t = {ball_t:.1f} s\nv = {9.81*ball_t:.1f} m/s\ns = {0.5*9.81*ball_t^2:.1f} m",
     "at": [
-     700,
+     900,
      250
     ],
     "size": 34,
     "align": "left",
     "reveal": false
    },
-   "r": "{\"created\":[\"readout\"],\"changed\":[],\"summary\":\"live text `readout`: \\\"t = {tt:.1f} s\\nv = {9.81*tt:.1\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"readout\"],\"changed\":[],\"summary\":\"live text `readout`: \\\"t = {ball_t:.1f} s\\nv = {9.81*b\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
@@ -233,18 +209,6 @@
     "duration": 0.4
    },
    "r": "{\"created\":[\"fadein_readout\"],\"changed\":[\"readout\"],\"summary\":\"fade in `readout` at 1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_readout\",\"start\":1,\"end\":1.4}}"
-  },
-  {
-   "tool": "anim_tween_var",
-   "args": {
-    "var": "tt",
-    "to": 3,
-    "from": 0,
-    "start": 3,
-    "duration": 13.5,
-    "ease": "linear"
-   },
-   "r": "{\"created\":[\"tween_tt\"],\"changed\":[\"tt\"],\"summary\":\"tween `tt` to 3 at 3s for 13.5s\",\"warnings\":[],\"data\":{\"action\":\"tween_tt\",\"start\":3,\"end\":16.5}}"
   },
   {
    "tool": "cas",
@@ -422,23 +386,23 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c4",
-    "start": 22,
+    "start": 20.195,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 22s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":22,\"end\":22.4}}"
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 20.195s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":20.195,\"end\":20.595}}"
   },
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"title\",\"world_ylab\"],\"message\":\"text of `title` and `world_ylab` overlap at t=1.0s\"}]}}"
   },
-  "lint before autofix: clean",
+  "lint before autofix: 1 issue(s): [?] text of `title` and `world_ylab` overlap at t=1.0s",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_overlap\",\"ids\":[\"title\",\"world_ylab\"],\"what\":\"moved `title` by (0, -12) so `title` and `world_ylab` no longer overlap\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":1}}"
   },
-  "autofix: fixed 1 issue(s); lint is clean",
+  "autofix: fixed 2 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -448,9 +412,9 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Free fall\\\", 23.4s, 26 objects, 23 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Free fall\",\"duration\":23.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"tt\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Free fall: s = u t + a t² /…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale_lbl\",\"kind\":\"text\",\"name\":\"2 m\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\",\"name\":\"y "
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Free fall\\\", 21.6s, 23 objects, 21 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Free fall\",\"duration\":21.6,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"ball_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Free fall: s = u t + a t² /…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale_lbl\",\"kind\":\"text\",\"name\":\"2 m\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\",\"name\""
   },
-  "duration: 23.4s",
+  "duration: 21.6s",
   {
    "tool": "scene_save",
    "args": {
@@ -466,9 +430,9 @@
     "fps": 30,
     "path": "exports/physics/eval/s02.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":702,\"encoded_frames\":702,\"duration\":23.4,\"scene_duration\":23.4,\"size_bytes\":1201975,\"elapsed_s\":3.71}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":648,\"encoded_frames\":648,\"duration\":21.6,\"scene_duration\":21.6,\"size_bytes\":968819,\"elapsed_s\":2.92}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":702,\"encoded_frames\":702,\"duration\":23.4,\"scene_duration\":23.4,\"size_bytes\":1201975,\"elapsed_s\":3.71}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":648,\"encoded_frames\":648,\"duration\":21.6,\"scene_duration\":21.6,\"size_bytes\":968819,\"elapsed_s\":2.92}",
   "done"
  ]
 }
