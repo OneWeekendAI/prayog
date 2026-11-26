@@ -266,6 +266,7 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
         let cp = Compiled::new(t);
         let times = sample_times(&cp.scene);
         issues.extend(super::lint_undefined::undefined_regions(&cp.scene, scene, &times));
+        issues.extend(super::lint_physics::physics_issues(&cp, scene, &times));
         let mut off: BTreeMap<String, (f64, f64, String)> = BTreeMap::new();
         let mut overlaps: BTreeMap<(String, String), f64> = BTreeMap::new();
         // (text id, axes id) -> first time a text overlaps that axes' tick labels

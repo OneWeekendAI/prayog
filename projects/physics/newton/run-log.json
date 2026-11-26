@@ -1,0 +1,169 @@
+{
+ "checks": [
+  {
+   "what": "a = F/m",
+   "expr": "F/m",
+   "vars": {
+    "F": 10,
+    "m": 2
+   },
+   "cas": 5,
+   "tool": 5,
+   "ok": true
+  },
+  {
+   "what": "v = a t",
+   "expr": "(F/m)*t",
+   "vars": {
+    "F": 10,
+    "m": 2,
+    "t": 2
+   },
+   "cas": 10,
+   "tool": 10,
+   "ok": true
+  },
+  {
+   "what": "s = 1/2 a t^2",
+   "expr": "0.5*(F/m)*t^2",
+   "vars": {
+    "F": 10,
+    "m": 2,
+    "t": 2
+   },
+   "cas": 10,
+   "tool": 10,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  "prompt: 2873 chars, mentions recipe_newton_second_law: true",
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Newton's second law",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Newton's second law\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "recipe_newton_second_law",
+   "args": {
+    "mass": 2,
+    "force": 10,
+    "time": 2,
+    "title": "Newton's second law"
+   },
+   "r": "{\"created\":[\"n2_title\",\"fadein_n2_title\",\"n2_world\",\"n2_world_ground\",\"n2_world_scale\",\"n2_world_scale_lbl\",\"n2_world_xlab\",\"n2_world_ylab\",\"n2_blk\",\"n2_force\",\"n2_acc\",\"n2_c1\",\"fadein_n2_c1\",\"fadeout_n2_c1\",\"n2_c2\",\"fadein_n2_c2\",\"fadeout_n2_c2\",\"n2_c3\",\"fadein_n2_c3\",\"fadeout_n2_c3\",\"n2_c4\",\"fadein_n2_c4\",\"fadeout_n2_c4\"],\"changed\":[],\"summary\":\"F = ma: a = 5 m/s^2\",\"warnings\":[],\"data\":{\"net_force\":10,\"acceleration\":5,\"friction\":0,\"velocity\":10,\"distance\":10,\"time\":2,\"mass\":2,\"force\":10,\"force_removed\":6.8,\"motion_end\":11.8,\"prefix\":\"n2\",\"world\":\"n2_world\",\"start\":0,\"end\":12.3,\"objects\":[\"n"
+  },
+  "a 5 m/s^2, v 10 m/s, s 10 m, ends 12.3",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "F/m",
+    "vars": {
+     "F": 10,
+     "m": 2
+    }
+   },
+   "r": "5"
+  },
+  "check ok: a = F/m = 5",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(F/m)*t",
+    "vars": {
+     "F": 10,
+     "m": 2,
+     "t": 2
+    }
+   },
+   "r": "10"
+  },
+  "check ok: v = a t = 10",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.5*(F/m)*t^2",
+    "vars": {
+     "F": 10,
+     "m": 2,
+     "t": 2
+    }
+   },
+   "r": "10"
+  },
+  "check ok: s = 1/2 a t^2 = 10",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`n2_title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Newton's second law\\\", 13.1s, 20 objects, 21 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Newton's second law\",\"duration\":13.1,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"n2_t\":0},\"objects\":[{\"id\":\"n2_title\",\"kind\":\"text\",\"name\":\"Newton's second law\"},{\"id\":\"n2_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"n2_world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"n2_world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"n2_world_scale_lbl\",\"kind\":\"text\",\"name\":\"5 m\"},{\"id\":\"n2_world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"n2_wo"
+  },
+  "duration: 13.1s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-newton"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-newton` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-newton.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/newton.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/newton.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":393,\"encoded_frames\":393,\"duration\":13.1,\"scene_duration\":13.1,\"size_bytes\":715115,\"elapsed_s\":3.78}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/newton.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":393,\"encoded_frames\":393,\"duration\":13.1,\"scene_duration\":13.1,\"size_bytes\":715115,\"elapsed_s\":3.78}",
+  "done"
+ ]
+}

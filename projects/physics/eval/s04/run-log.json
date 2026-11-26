@@ -1,0 +1,691 @@
+{
+ "checks": [
+  {
+   "what": "W = m g",
+   "expr": "m*g",
+   "vars": {
+    "m": 5,
+    "g": 9.81
+   },
+   "cas": 49.050000000000004,
+   "tool": 49.050000000000004,
+   "ok": true
+  },
+  {
+   "what": "N = W",
+   "expr": "m*g",
+   "vars": {
+    "m": 5,
+    "g": 9.81
+   },
+   "cas": 49.050000000000004,
+   "tool": 49.05,
+   "ok": true
+  },
+  {
+   "what": "static friction f = F (F < mu N)",
+   "expr": "F",
+   "vars": {
+    "F": 10
+   },
+   "cas": 10,
+   "tool": 10,
+   "ok": true
+  },
+  {
+   "what": "net = 0",
+   "expr": "F - F",
+   "vars": {
+    "F": 10
+   },
+   "cas": 0,
+   "tool": 0,
+   "ok": true
+  },
+  {
+   "what": "friction f = mu N",
+   "expr": "mu*m*g",
+   "vars": {
+    "mu": 0.3,
+    "m": 5,
+    "g": 9.81
+   },
+   "cas": 14.715,
+   "tool": 14.715,
+   "ok": true
+  },
+  {
+   "what": "net force = F - f",
+   "expr": "F - mu*m*g",
+   "vars": {
+    "F": 40,
+    "mu": 0.3,
+    "m": 5,
+    "g": 9.81
+   },
+   "cas": 25.285,
+   "tool": 25.285,
+   "ok": true
+  },
+  {
+   "what": "a = (F - f)/m",
+   "expr": "(F - mu*m*g)/m",
+   "vars": {
+    "F": 40,
+    "mu": 0.3,
+    "m": 5,
+    "g": 9.81
+   },
+   "cas": 5.057,
+   "tool": 5.057,
+   "ok": true
+  },
+  {
+   "what": "a = F/m without friction",
+   "expr": "F/m",
+   "vars": {
+    "F": 40,
+    "m": 5
+   },
+   "cas": 8,
+   "tool": 8,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Forces and free-body diagrams",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Forces and free-body diagrams\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Free-body diagram: forces on a block"
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Free-body diagram: forces on a\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0.05}}"
+  },
+  {
+   "tool": "phys_free_body",
+   "args": {
+    "id": "fa",
+    "mass": 5,
+    "g": 9.81,
+    "applied": 10,
+    "mu": 0.3,
+    "start": 0
+   },
+   "r": "{\"created\":[\"fa_plane\",\"fa_block\",\"fa_mass\",\"fa_w\",\"fa_w_lbl\",\"fa_n\",\"fa_n_lbl\",\"fa_fa\",\"fa_fa_lbl\",\"fa_f\",\"fa_f_lbl\",\"fa_net_lbl\"],\"changed\":[],\"summary\":\"free-body diagram `fa`: net 0.0 N, a = 0.0 m/s^2\",\"warnings\":[],\"data\":{\"weight\":49.05,\"normal\":49.05,\"friction\":10,\"friction_along_slope\":-10,\"applied\":10,\"weight_along_slope\":0,\"weight_into_slope\":49.05,\"net_force\":0,\"net_along_slope\":0,\"acceleration\":0,\"sliding\":false,\"direction\":\"static\",\"px_per_newton\":1.834862,\"start\":0,\"end\":4.5}}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*g",
+    "vars": {
+     "m": 5,
+     "g": 9.81
+    }
+   },
+   "r": "49.050000000000004"
+  },
+  "check ok: W = m g = 49.050000000000004",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*g",
+    "vars": {
+     "m": 5,
+     "g": 9.81
+    }
+   },
+   "r": "49.050000000000004"
+  },
+  "check ok: N = W = 49.050000000000004",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "F",
+    "vars": {
+     "F": 10
+    }
+   },
+   "r": "10"
+  },
+  "check ok: static friction f = F (F < mu N) = 10",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "F - F",
+    "vars": {
+     "F": 10
+    }
+   },
+   "r": "0"
+  },
+  "check ok: net = 0 = 0",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A 5 kg block: weight W = m g = 49.1 N down, N = 49.1 N up."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A 5 kg block: weight W = m g =\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.3,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.3,\"end\":0.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 4.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 4.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":4.2,\"end\":4.6}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "A 10 N push is below mu N = 14.7 N, so friction matches it: net force 0."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"A 10 N push is below mu N = 14\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 3.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 3.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":3.8,\"end\":4.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 8.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 8.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":8.6,\"end\":9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fa_plane",
+    "start": 8.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fa_plane\"],\"changed\":[\"fa_plane\"],\"summary\":\"fade out `fa_plane` at 8.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fa_plane\",\"start\":8.7,\"end\":9.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fa_block",
+    "start": 8.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fa_block\"],\"changed\":[\"fa_block\"],\"summary\":\"fade out `fa_block` at 8.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fa_block\",\"start\":8.7,\"end\":9.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fa_mass",
+    "start": 8.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fa_mass\"],\"changed\":[\"fa_mass\"],\"summary\":\"fade out `fa_mass` at 8.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fa_mass\",\"start\":8.7,\"end\":9.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fa_w",
+    "start": 8.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fa_w\"],\"changed\":[\"fa_w\"],\"summary\":\"fade out `fa_w` at 8.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fa_w\",\"start\":8.7,\"end\":9.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fa_w_lbl",
+    "start": 8.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fa_w_lbl\"],\"changed\":[\"fa_w_lbl\"],\"summary\":\"fade out `fa_w_lbl` at 8.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fa_w_lbl\",\"start\":8.7,\"end\":9.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fa_n",
+    "start": 8.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fa_n\"],\"changed\":[\"fa_n\"],\"summary\":\"fade out `fa_n` at 8.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fa_n\",\"start\":8.7,\"end\":9.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fa_n_lbl",
+    "start": 8.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fa_n_lbl\"],\"changed\":[\"fa_n_lbl\"],\"summary\":\"fade out `fa_n_lbl` at 8.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fa_n_lbl\",\"start\":8.7,\"end\":9.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fa_fa",
+    "start": 8.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fa_fa\"],\"changed\":[\"fa_fa\"],\"summary\":\"fade out `fa_fa` at 8.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fa_fa\",\"start\":8.7,\"end\":9.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fa_fa_lbl",
+    "start": 8.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fa_fa_lbl\"],\"changed\":[\"fa_fa_lbl\"],\"summary\":\"fade out `fa_fa_lbl` at 8.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fa_fa_lbl\",\"start\":8.7,\"end\":9.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fa_net_lbl",
+    "start": 8.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fa_net_lbl\"],\"changed\":[\"fa_net_lbl\"],\"summary\":\"fade out `fa_net_lbl` at 8.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fa_net_lbl\",\"start\":8.7,\"end\":9.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fa_f",
+    "start": 8.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fa_f\"],\"changed\":[\"fa_f\"],\"summary\":\"fade out `fa_f` at 8.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fa_f\",\"start\":8.7,\"end\":9.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fa_f_lbl",
+    "start": 8.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fa_f_lbl\"],\"changed\":[\"fa_f_lbl\"],\"summary\":\"fade out `fa_f_lbl` at 8.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fa_f_lbl\",\"start\":8.7,\"end\":9.1}}"
+  },
+  {
+   "tool": "phys_free_body",
+   "args": {
+    "id": "fb",
+    "mass": 5,
+    "g": 9.81,
+    "applied": 40,
+    "mu": 0.3,
+    "slide": 4,
+    "start": 9.2
+   },
+   "r": "{\"created\":[\"fb_plane\",\"fb_block\",\"fb_mass\",\"fb_w\",\"fb_w_lbl\",\"fb_n\",\"fb_n_lbl\",\"fb_fa\",\"fb_fa_lbl\",\"fb_f\",\"fb_f_lbl\",\"fb_net\",\"fb_net_lbl\"],\"changed\":[],\"summary\":\"free-body diagram `fb`: net 25.285 N, a = 5.057 m/s^2\",\"warnings\":[],\"data\":{\"weight\":49.05,\"normal\":49.05,\"friction\":14.715,\"friction_along_slope\":-14.715,\"applied\":40,\"weight_along_slope\":0,\"weight_into_slope\":49.05,\"net_force\":25.285,\"net_along_slope\":25.285,\"acceleration\":5.057,\"sliding\":true,\"direction\":\"up the slope\",\"px_per_newton\":1.834862,\"start\":9.2,\"end\":17.9,\"slide_start\":13.5,\"slide_end\":17.5,\"slide_time\":1.655198,\"sli"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "mu*m*g",
+    "vars": {
+     "mu": 0.3,
+     "m": 5,
+     "g": 9.81
+    }
+   },
+   "r": "14.715"
+  },
+  "check ok: friction f = mu N = 14.715",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "F - mu*m*g",
+    "vars": {
+     "F": 40,
+     "mu": 0.3,
+     "m": 5,
+     "g": 9.81
+    }
+   },
+   "r": "25.285"
+  },
+  "check ok: net force = F - f = 25.285",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(F - mu*m*g)/m",
+    "vars": {
+     "F": 40,
+     "mu": 0.3,
+     "m": 5,
+     "g": 9.81
+    }
+   },
+   "r": "5.057"
+  },
+  "check ok: a = (F - f)/m = 5.057",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Push 40 N beats friction f = mu N = 14.7 N: net = 25.3 N."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Push 40 N beats friction f = m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 9.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 9.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":9.5,\"end\":9.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 14,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 14s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":14,\"end\":14.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "a = net / m = 5.06 m/s²: the block speeds up."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"a = net / m = 5.06 m/s²: the b\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 14.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 14.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":14.1,\"end\":14.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 17.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 17.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":17.7,\"end\":18.1}}"
+  },
+  "endA 9.2 b {\"weight\":49.05,\"normal\":49.05,\"friction\":14.715,\"friction_along_slope\":-14.715,\"applied\":40,\"weight_along_slope\":0,\"weight_into_slope\":49.05,\"net_force\":25.285,\"net_along_slope\":25.285,\"acceleration\":5.057,\"sliding\":true,\"direction\":\"up the slope\",\"px_per_newton\":1.834862,\"start\":9.2,\"end\":17.9,\"slide_start\":13.5,\"slide_end\":17.5,\"slide_time\":1.655198,\"slide_tracker\":\"fb_t\",\"distance\":6.927281,\"final_speed\":8.370336,\"px_per_m\":64,\"slope_length_m\":11.875,\"stopped_at_foot\":true,\"slow_motion\":2.416629}",
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fb_plane",
+    "start": 18.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fb_plane\"],\"changed\":[\"fb_plane\"],\"summary\":\"fade out `fb_plane` at 18.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fb_plane\",\"start\":18.4,\"end\":18.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fb_block",
+    "start": 18.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fb_block\"],\"changed\":[\"fb_block\"],\"summary\":\"fade out `fb_block` at 18.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fb_block\",\"start\":18.4,\"end\":18.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fb_mass",
+    "start": 18.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fb_mass\"],\"changed\":[\"fb_mass\"],\"summary\":\"fade out `fb_mass` at 18.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fb_mass\",\"start\":18.4,\"end\":18.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fb_w",
+    "start": 18.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fb_w\"],\"changed\":[\"fb_w\"],\"summary\":\"fade out `fb_w` at 18.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fb_w\",\"start\":18.4,\"end\":18.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fb_w_lbl",
+    "start": 18.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fb_w_lbl\"],\"changed\":[\"fb_w_lbl\"],\"summary\":\"fade out `fb_w_lbl` at 18.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fb_w_lbl\",\"start\":18.4,\"end\":18.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fb_n",
+    "start": 18.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fb_n\"],\"changed\":[\"fb_n\"],\"summary\":\"fade out `fb_n` at 18.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fb_n\",\"start\":18.4,\"end\":18.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fb_n_lbl",
+    "start": 18.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fb_n_lbl\"],\"changed\":[\"fb_n_lbl\"],\"summary\":\"fade out `fb_n_lbl` at 18.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fb_n_lbl\",\"start\":18.4,\"end\":18.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fb_fa",
+    "start": 18.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fb_fa\"],\"changed\":[\"fb_fa\"],\"summary\":\"fade out `fb_fa` at 18.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fb_fa\",\"start\":18.4,\"end\":18.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fb_fa_lbl",
+    "start": 18.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fb_fa_lbl\"],\"changed\":[\"fb_fa_lbl\"],\"summary\":\"fade out `fb_fa_lbl` at 18.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fb_fa_lbl\",\"start\":18.4,\"end\":18.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fb_net",
+    "start": 18.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fb_net\"],\"changed\":[\"fb_net\"],\"summary\":\"fade out `fb_net` at 18.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fb_net\",\"start\":18.4,\"end\":18.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fb_net_lbl",
+    "start": 18.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fb_net_lbl\"],\"changed\":[\"fb_net_lbl\"],\"summary\":\"fade out `fb_net_lbl` at 18.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fb_net_lbl\",\"start\":18.4,\"end\":18.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fb_f",
+    "start": 18.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fb_f\"],\"changed\":[\"fb_f\"],\"summary\":\"fade out `fb_f` at 18.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fb_f\",\"start\":18.4,\"end\":18.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fb_f_lbl",
+    "start": 18.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fb_f_lbl\"],\"changed\":[\"fb_f_lbl\"],\"summary\":\"fade out `fb_f_lbl` at 18.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fb_f_lbl\",\"start\":18.4,\"end\":18.8}}"
+  },
+  {
+   "tool": "phys_free_body",
+   "args": {
+    "id": "fc",
+    "mass": 5,
+    "g": 9.81,
+    "applied": 40,
+    "mu": 0,
+    "slide": 4,
+    "start": 18.9
+   },
+   "r": "{\"created\":[\"fc_plane\",\"fc_block\",\"fc_mass\",\"fc_w\",\"fc_w_lbl\",\"fc_n\",\"fc_n_lbl\",\"fc_fa\",\"fc_fa_lbl\",\"fc_net\",\"fc_net_lbl\"],\"changed\":[],\"summary\":\"free-body diagram `fc`: net 40.0 N, a = 8.0 m/s^2\",\"warnings\":[],\"data\":{\"weight\":49.05,\"normal\":49.05,\"friction\":0,\"friction_along_slope\":0,\"applied\":40,\"weight_along_slope\":0,\"weight_into_slope\":49.05,\"net_force\":40,\"net_along_slope\":40,\"acceleration\":8,\"sliding\":true,\"direction\":\"up the slope\",\"px_per_newton\":1.834862,\"start\":18.9,\"end\":27,\"slide_start\":22.6,\"slide_end\":26.6,\"slide_time\":1.315986,\"slide_tracker\":\"fc_t\",\"distance\":6.927281,\"final_"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "F/m",
+    "vars": {
+     "F": 40,
+     "m": 5
+    }
+   },
+   "r": "8"
+  },
+  "check ok: a = F/m without friction = 8",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c5",
+    "text": "No friction: net = 40 N, a = F/m = 8.0 m/s², it speeds up faster."
+   },
+   "r": "{\"created\":[\"c5\"],\"changed\":[],\"summary\":\"caption `c5`: \\\"No friction: net = 40 N, a = F\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c5",
+    "start": 19.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade in `c5` at 19.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c5\",\"start\":19.2,\"end\":19.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c5",
+    "start": 26.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 26.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":26.8,\"end\":27.2}}"
+  },
+  "endB 18.9 c {\"weight\":49.05,\"normal\":49.05,\"friction\":0,\"friction_along_slope\":0,\"applied\":40,\"weight_along_slope\":0,\"weight_into_slope\":49.05,\"net_force\":40,\"net_along_slope\":40,\"acceleration\":8,\"sliding\":true,\"direction\":\"up the slope\",\"px_per_newton\":1.834862,\"start\":18.9,\"end\":27,\"slide_start\":22.6,\"slide_end\":26.6,\"slide_time\":1.315986,\"slide_tracker\":\"fc_t\",\"distance\":6.927281,\"final_speed\":10.527892,\"px_per_m\":64,\"slope_length_m\":11.875,\"stopped_at_foot\":true,\"slow_motion\":3.039545}",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"c1\",\"c2\"],\"message\":\"text of `c1` and `c2` overlap at t=4.2s\"}]}}"
+  },
+  "lint before autofix: 1 issue(s): [?] text of `c1` and `c2` overlap at t=4.2s",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_overlap\",\"ids\":[\"c1\",\"c2\"],\"what\":\"moved `c1` by (0, -34) so `c1` and `c2` no longer overlap\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 2 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Forces and free-body diagrams\\\", 28.2s, 45 objects, 74 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Forces and free-body diagrams\",\"duration\":28.2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"fb_t\":0,\"fc_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Free-body diagram: forces o…\"},{\"id\":\"fa_ax\",\"kind\":\"axes\",\"name\":\"free-body frame (1 unit = 1 px)\"},{\"id\":\"fa_plane\",\"kind\":\"polygon\",\"name\":\"ground\"},{\"id\":\"fa_block\",\"kind\":\"polygon\",\"name\":\"block\"},{\"id\":\"fa_mass\",\"kind\":\"text\",\"name\":\"5 kg\"},{\"id\":\"fa_w\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":"
+  },
+  "duration: 28.2s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-s04"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-s04` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-s04.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/s04.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":846,\"encoded_frames\":846,\"duration\":28.2,\"scene_duration\":28.2,\"size_bytes\":1715631,\"elapsed_s\":9.97}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":846,\"encoded_frames\":846,\"duration\":28.2,\"scene_duration\":28.2,\"size_bytes\":1715631,\"elapsed_s\":9.97}",
+  "done"
+ ]
+}

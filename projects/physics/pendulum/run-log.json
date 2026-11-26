@@ -1,0 +1,264 @@
+{
+ "checks": [
+  {
+   "what": "T0 = 2 pi sqrt(L/g)",
+   "expr": "2*pi*sqrt(L/g)",
+   "vars": {
+    "L": 2,
+    "g": 9.81
+   },
+   "cas": 2.837006706885775,
+   "tool": 2.837007,
+   "ok": true
+  },
+  {
+   "what": "E = m g L (1 - cos a)",
+   "expr": "m*g*L*(1-cos(a*pi/180))",
+   "vars": {
+    "m": 1,
+    "g": 9.81,
+    "L": 2,
+    "a": 30
+   },
+   "cas": 2.628581577749313,
+   "tool": 2.628582,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "The pendulum",
+    "aspect": "16:9"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"The pendulum\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "The pendulum"
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"The pendulum\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0.5}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": -4,
+    "x_max": 4,
+    "y_max": 3.2,
+    "g": 9.81,
+    "rect": [
+     60,
+     100,
+     760,
+     304
+    ],
+    "start": 0.3
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_scale\",\"world_scale_lbl\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x -4..4 m, y 0..3.2 m, g = 9.81 m/s^2, 95.0 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[-4,4],\"y_range\":[0,3.2],\"rect\":[60,100,760,304],\"px_per_m\":[95,95],\"g\":9.81,\"start\":0.3,\"end\":1.5}}"
+  },
+  {
+   "tool": "phys_pendulum",
+   "args": {
+    "id": "pd",
+    "length": 2,
+    "angle": 30,
+    "periods": 3,
+    "time_scale": 1.143,
+    "energy_bars": true,
+    "bars_rect": [
+     900,
+     110,
+     300,
+     300
+    ],
+    "start": 0.4
+   },
+   "r": "{\"created\":[\"pd_ceiling\",\"pd_rod\",\"pd_pivot\",\"pd\",\"pd_bars\",\"pd_bars_ke\",\"pd_bars_ke_lbl\",\"pd_bars_pe\",\"pd_bars_pe_lbl\",\"pd_bars_tot\",\"pd_bars_tot_lbl\",\"pd_bars_ylab\"],\"changed\":[],\"summary\":\"pendulum `pd` (\\\"rk4\\\"): T = 2.886396 s, small-angle T = 2.837007 s\",\"warnings\":[],\"data\":{\"id\":\"pd\",\"mode\":\"rk4\",\"period\":2.886396,\"period_small_angle\":2.837007,\"omega_small\":2.214723,\"theta0_rad\":0.523599,\"energy_drift\":4.2103706134062936e-10,\"keyframes\":400,\"trackers\":[\"pd_th\",\"pd_om\"],\"mass\":1,\"total_energy\":2.628582,\"max_speed\":2.29285,\"ke_expr\":\"2*(pd_om)^2\",\"pe_expr\":\"19.62*(1-cos(pd_th))\",\"start\":"
+  },
+  "mode rk4, T 2.886396 s, small-angle 2.837007 s, drift 4.2103706134062936e-10",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*pi*sqrt(L/g)",
+    "vars": {
+     "L": 2,
+     "g": 9.81
+    }
+   },
+   "r": "2.837006706885775"
+  },
+  "check ok: T0 = 2 pi sqrt(L/g) = 2.837006706885775",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*g*L*(1-cos(a*pi/180))",
+    "vars": {
+     "m": 1,
+     "g": 9.81,
+     "L": 2,
+     "a": 30
+    }
+   },
+   "r": "2.628581577749313"
+  },
+  "check ok: E = m g L (1 - cos a) = 2.628581577749313",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A 2 m pendulum is released from 30°."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A 2 m pendulum is released fro\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.4,\"end\":0.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 2.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 2.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":2.8,\"end\":3.2}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Small swings: T ≈ 2π√(L/g) = 2.84 s. At 30° it is 2.89 s."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Small swings: T ≈ 2π√(L/g) = 2\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 2.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 2.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":2.9,\"end\":3.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 6.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 6.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":6.7,\"end\":7.1}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Energy swaps between PE and KE; total is constant."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Energy swaps between PE and KE\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 6.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 6.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":6.8,\"end\":7.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 11.097,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 11.097s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":11.097,\"end\":11.497}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"The pendulum\\\", 12.5s, 23 objects, 823 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"The pendulum\",\"duration\":12.5,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"pd_th\":0.5235987755982988,\"pd_om\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"The pendulum\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale_lbl\",\"kind\":\"text\",\"name\":\"1 m\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"ki"
+  },
+  "duration: 12.5s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-pendulum"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-pendulum` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-pendulum.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/pendulum.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/pendulum.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":375,\"encoded_frames\":375,\"duration\":12.5,\"scene_duration\":12.5,\"size_bytes\":934694,\"elapsed_s\":4.89}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/pendulum.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":375,\"encoded_frames\":375,\"duration\":12.5,\"scene_duration\":12.5,\"size_bytes\":934694,\"elapsed_s\":4.89}",
+  "done"
+ ]
+}

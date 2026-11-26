@@ -1,0 +1,437 @@
+{
+  "version": "0.1",
+  "title": "Uniform circular motion",
+  "duration": 28.8,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.81,
+    "circ_phi": 0.0
+  },
+  "objects": [
+    {
+      "id": "circ_title",
+      "type": "text",
+      "text": "Uniform circular motion",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "circ_world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        -4.4,
+        4.4,
+        1.0
+      ],
+      "y_range": [
+        -2.9,
+        2.9,
+        1.0
+      ],
+      "rect": [
+        268.0,
+        95.0,
+        743.0,
+        490.0
+      ],
+      "show": false,
+      "clip": true,
+      "tick_format": "decimal"
+    },
+    {
+      "id": "circ_path",
+      "label": "circular path",
+      "type": "parametric",
+      "on": "circ_world",
+      "x": "2*cos(s)",
+      "y": "2*sin(s)",
+      "s_range": [
+        0,
+        6.283185
+      ],
+      "color": "#c9ced6",
+      "width": 2,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "circ_centre",
+      "type": "point",
+      "on": "circ_world",
+      "x": "0",
+      "y": "0",
+      "radius": 4,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "circ_r_lbl",
+      "type": "text",
+      "text": "r = 2 m, T = 4 s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "left",
+      "on": "circ_world",
+      "at": [
+        "-4.2",
+        "2.4"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "circ_ball_shape",
+      "type": "point",
+      "on": "circ_world",
+      "x": "0",
+      "y": "0",
+      "radius": 16.886363636363637,
+      "color": "#ffd166"
+    },
+    {
+      "id": "circ_ball",
+      "label": "ball circ_ball",
+      "type": "group",
+      "children": [
+        "circ_ball_shape"
+      ],
+      "transform": {
+        "translate": [
+          "(84.431818)*(2*cos(circ_phi))",
+          "(-84.482759)*(2*sin(circ_phi))"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "circ_vel_arrow",
+      "type": "segment",
+      "on": "circ_world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0.3183)*(-3.141593*sin(circ_phi))",
+        "(0.3183)*(3.141593*cos(circ_phi))"
+      ],
+      "color": "#58c4dd",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "circ_vel_label",
+      "type": "text",
+      "text": "v",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "center",
+      "on": "circ_world",
+      "at": [
+        "sign((0.3183)*(-3.141593*sin(circ_phi)))*(max(abs((0.3183)*(-3.141593*sin(circ_phi))),0.2)+0.148164)",
+        "sign((0.3183)*(3.141593*cos(circ_phi)))*max(abs((0.3183)*(3.141593*cos(circ_phi))),0.199879)+(15*sign((0.3183)*(3.141593*cos(circ_phi)))-7)*0.011837"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_vel",
+      "label": "vector v",
+      "type": "group",
+      "children": [
+        "circ_vel_arrow",
+        "circ_vel_label"
+      ],
+      "transform": {
+        "translate": [
+          "(84.431818)*(2*cos(circ_phi))",
+          "(-84.482759)*(2*sin(circ_phi))"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "circ_acc_arrow",
+      "type": "segment",
+      "on": "circ_world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0.2026)*(-4.934802*cos(circ_phi))",
+        "(0.2026)*(-4.934802*sin(circ_phi))"
+      ],
+      "color": "#81c784",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "circ_acc_label",
+      "type": "text",
+      "text": "a_c",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "center",
+      "on": "circ_world",
+      "at": [
+        "sign((0.2026)*(-4.934802*cos(circ_phi)))*(max(abs((0.2026)*(-4.934802*cos(circ_phi))),0.2)+0.287671)",
+        "sign((0.2026)*(-4.934802*sin(circ_phi)))*max(abs((0.2026)*(-4.934802*sin(circ_phi))),0.199879)+(15*sign((0.2026)*(-4.934802*sin(circ_phi)))-7)*0.011837"
+      ],
+      "color": "#81c784"
+    },
+    {
+      "id": "circ_acc",
+      "label": "vector a_c",
+      "type": "group",
+      "children": [
+        "circ_acc_arrow",
+        "circ_acc_label"
+      ],
+      "transform": {
+        "translate": [
+          "(84.431818)*(2*cos(circ_phi))",
+          "(-84.482759)*(2*sin(circ_phi))"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "circ_c1",
+      "type": "text",
+      "text": "A 1.5 kg ball circles at radius 2 m, period 4 s.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "circ_c2",
+      "type": "text",
+      "text": "Constant speed v = 2πr/T = 3.14 m/s, direction changing.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "circ_c3",
+      "type": "text",
+      "text": "So it accelerates inward: a = v²/r = 4.93 m/s².",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "circ_c4",
+      "type": "text",
+      "text": "Centripetal force F = ma = 7.4 N.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_circ_title",
+      "action": "fade_in",
+      "target": "circ_title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_world",
+      "action": "create",
+      "target": "circ_world",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_path",
+      "action": "create",
+      "target": "circ_path",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_centre",
+      "action": "fade_in",
+      "target": "circ_centre",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_r_lbl",
+      "action": "create",
+      "target": "circ_r_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_ball",
+      "action": "fade_in",
+      "target": "circ_ball",
+      "start": 1.0,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_vel",
+      "action": "fade_in",
+      "target": "circ_vel",
+      "start": 1.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_circ_vel",
+      "action": "fade_out",
+      "target": "circ_vel",
+      "start": 27.034,
+      "duration": 0.731,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_acc",
+      "action": "fade_in",
+      "target": "circ_acc",
+      "start": 1.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_circ_acc",
+      "action": "fade_out",
+      "target": "circ_acc",
+      "start": 27.034,
+      "duration": 0.731,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_circ_phi",
+      "action": "tween",
+      "tracker": "circ_phi",
+      "from": 0.0,
+      "to": 25.132741,
+      "start": 1.8,
+      "duration": 25.6,
+      "ease": "linear"
+    },
+    {
+      "id": "fadein_circ_c1",
+      "action": "fade_in",
+      "target": "circ_c1",
+      "start": 0.3,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_circ_c1",
+      "action": "fade_out",
+      "target": "circ_c1",
+      "start": 3.85,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_circ_c2",
+      "action": "fade_in",
+      "target": "circ_c2",
+      "start": 4.3,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_circ_c2",
+      "action": "fade_out",
+      "target": "circ_c2",
+      "start": 8.383,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_circ_c3",
+      "action": "fade_in",
+      "target": "circ_c3",
+      "start": 8.833,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_circ_c3",
+      "action": "fade_out",
+      "target": "circ_c3",
+      "start": 12.317,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_circ_c4",
+      "action": "fade_in",
+      "target": "circ_c4",
+      "start": 12.767,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_circ_c4",
+      "action": "fade_out",
+      "target": "circ_c4",
+      "start": 27.4,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "secondary"
+}

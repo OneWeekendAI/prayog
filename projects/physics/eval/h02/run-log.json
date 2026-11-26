@@ -1,0 +1,380 @@
+{
+ "checks": [
+  {
+   "what": "v = (m1 v1 + m2 v2)/(m1+m2)",
+   "expr": "(m1*v1+m2*v2)/(m1+m2)",
+   "vars": {
+    "m1": 2,
+    "v1": 3,
+    "m2": 1,
+    "v2": 0
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  },
+  {
+   "what": "p before",
+   "expr": "m1*v1+m2*v2",
+   "vars": {
+    "m1": 2,
+    "v1": 3,
+    "m2": 1,
+    "v2": 0
+   },
+   "cas": 6,
+   "tool": 6,
+   "ok": true
+  },
+  {
+   "what": "p after",
+   "expr": "(m1+m2)*v",
+   "vars": {
+    "m1": 2,
+    "m2": 1,
+    "v": 2
+   },
+   "cas": 6,
+   "tool": 6,
+   "ok": true
+  },
+  {
+   "what": "KE before",
+   "expr": "(m1*v1^2+m2*v2^2)/2",
+   "vars": {
+    "m1": 2,
+    "v1": 3,
+    "m2": 1,
+    "v2": 0
+   },
+   "cas": 9,
+   "tool": 9,
+   "ok": true
+  },
+  {
+   "what": "KE after",
+   "expr": "(m1+m2)*v^2/2",
+   "vars": {
+    "m1": 2,
+    "m2": 1,
+    "v": 2
+   },
+   "cas": 6,
+   "tool": 6,
+   "ok": true
+  },
+  {
+   "what": "KE lost",
+   "expr": "(m1*m2/(2*(m1+m2)))*(v1-v2)^2",
+   "vars": {
+    "m1": 2,
+    "v1": 3,
+    "m2": 1,
+    "v2": 0
+   },
+   "cas": 3,
+   "tool": 3,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Inelastic collision",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Inelastic collision\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Perfectly inelastic collision"
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Perfectly inelastic collision\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_max": 16,
+    "y_max": 4.5,
+    "rect": [
+     30,
+     160,
+     940,
+     440
+    ],
+    "scale_bar": false,
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..4.5 m, g = 9.81 m/s^2, 58.8 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (58.8 px/m horizontally, 97.8 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,4.5],\"rect\":[30,160,940,440],\"px_per_m\":[58.75,97.7778],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_collision",
+   "args": {
+    "m1": 2,
+    "v1": 3,
+    "m2": 1,
+    "v2": 0,
+    "kind": "inelastic",
+    "bars": true,
+    "approach": 1.1,
+    "after": 3.4,
+    "duration": 21,
+    "size": 1.8,
+    "bars_rect": [
+     1000,
+     110,
+     250,
+     540
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"coll_a\",\"coll_b\",\"coll_va\",\"coll_vb\",\"coll_p\",\"coll_p_b1\",\"coll_p_b1_lbl\",\"coll_p_b2\",\"coll_p_b2_lbl\",\"coll_p_b3\",\"coll_p_b3_lbl\",\"coll_p_ylab\",\"coll_ke\",\"coll_ke_b1\",\"coll_ke_b1_lbl\",\"coll_ke_b2\",\"coll_ke_b2_lbl\",\"coll_ke_b3\",\"coll_ke_b3_lbl\",\"coll_ke_ylab\"],\"changed\":[],\"summary\":\"inelastic collision `coll`: v_A' = 2.0 m/s, v_B' = 2.0 m/s, p = 6.0 kg m/s\",\"warnings\":[],\"data\":{\"id\":\"coll\",\"kind\":\"inelastic\",\"e\":0,\"time\":\"coll_t\",\"v1\":3,\"v2\":0,\"v1_after\":2,\"v2_after\":2,\"p_before\":6,\"p_after\":6,\"ke_before\":9,\"ke_after\":6,\"ke_lost\":3,\"e_measured\":0,\"collision_time\":6.033,\"x1_expr\":"
+  },
+  "{\"id\":\"coll\",\"kind\":\"inelastic\",\"e\":0,\"time\":\"coll_t\",\"v1\":3,\"v2\":0,\"v1_after\":2,\"v2_after\":2,\"p_before\":6,\"p_after\":6,\"ke_before\":9,\"ke_after\":6,\"ke_lost\":3,\"e_measured\":0,\"collision_time\":6.033,\"x1_expr\":\"(1.66)+(3)*coll_t+(-1)*max(0,coll_t-1.1)\",\"x2_expr\":\"(7.220063)+(0)*coll_t+(2)*max(0,coll_t-1.1)\",\"v1_expr\":\"(3)+(-1)*step(coll_t-1.1)\",\"v2_expr\":\"(0)+(2)*step(coll_t-1.1)\",\"size1\":1.8,\"size2\":1.4287,\"start\":0,\"motion_starts\":0.9,\"motion_end\":21.9,\"end\":21.9,\"time_scale\":4.666666666666667}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(m1*v1+m2*v2)/(m1+m2)",
+    "vars": {
+     "m1": 2,
+     "v1": 3,
+     "m2": 1,
+     "v2": 0
+    }
+   },
+   "r": "2"
+  },
+  "check ok: v = (m1 v1 + m2 v2)/(m1+m2) = 2",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m1*v1+m2*v2",
+    "vars": {
+     "m1": 2,
+     "v1": 3,
+     "m2": 1,
+     "v2": 0
+    }
+   },
+   "r": "6"
+  },
+  "check ok: p before = 6",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(m1+m2)*v",
+    "vars": {
+     "m1": 2,
+     "m2": 1,
+     "v": 2
+    }
+   },
+   "r": "6"
+  },
+  "check ok: p after = 6",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(m1*v1^2+m2*v2^2)/2",
+    "vars": {
+     "m1": 2,
+     "v1": 3,
+     "m2": 1,
+     "v2": 0
+    }
+   },
+   "r": "9"
+  },
+  "check ok: KE before = 9",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(m1+m2)*v^2/2",
+    "vars": {
+     "m1": 2,
+     "m2": 1,
+     "v": 2
+    }
+   },
+   "r": "6"
+  },
+  "check ok: KE after = 6",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(m1*m2/(2*(m1+m2)))*(v1-v2)^2",
+    "vars": {
+     "m1": 2,
+     "v1": 3,
+     "m2": 1,
+     "v2": 0
+    }
+   },
+   "r": "3"
+  },
+  "check ok: KE lost = 3",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "k1",
+    "text": "A 2 kg cart at 3 m/s hits a 1 kg cart at rest. They stick together."
+   },
+   "r": "{\"created\":[\"k1\"],\"changed\":[],\"summary\":\"caption `k1`: \\\"A 2 kg cart at 3 m/s hits a 1 \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "k1",
+    "start": 0.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_k1\"],\"changed\":[\"k1\"],\"summary\":\"fade in `k1` at 0.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_k1\",\"start\":0.8,\"end\":1.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "k1",
+    "start": 5.7330000000000005,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_k1\"],\"changed\":[\"k1\"],\"summary\":\"fade out `k1` at 5.733s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_k1\",\"start\":5.733,\"end\":6.133}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "k2",
+    "text": "Momentum is conserved: v = (m1 v1 + m2 v2)/(m1 + m2) = 2 m/s."
+   },
+   "r": "{\"created\":[\"k2\"],\"changed\":[],\"summary\":\"caption `k2`: \\\"Momentum is conserved: v = (m1\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "k2",
+    "start": 6.033,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_k2\"],\"changed\":[\"k2\"],\"summary\":\"fade in `k2` at 6.033s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_k2\",\"start\":6.033,\"end\":6.433}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "k2",
+    "start": 12.033000000000001,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_k2\"],\"changed\":[\"k2\"],\"summary\":\"fade out `k2` at 12.033s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_k2\",\"start\":12.033,\"end\":12.433}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "k3",
+    "text": "But KE falls from 9 J to 6 J: 3 J becomes heat and deformation."
+   },
+   "r": "{\"created\":[\"k3\"],\"changed\":[],\"summary\":\"caption `k3`: \\\"But KE falls from 9 J to 6 J: \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "k3",
+    "start": 12.533000000000001,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_k3\"],\"changed\":[\"k3\"],\"summary\":\"fade in `k3` at 12.533s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_k3\",\"start\":12.533,\"end\":12.933}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "k3",
+    "start": 22.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_k3\"],\"changed\":[\"k3\"],\"summary\":\"fade out `k3` at 22.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_k3\",\"start\":22.9,\"end\":23.3}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"k1\",\"world_xlab\"],\"message\":\"text of `k1` and `world_xlab` overlap at t=1.0s\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"k2\",\"world_xlab\"],\"message\":\"text of `k2` and `world_xlab` overlap at t=6.4s\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"k3\",\"world_xlab\"],\"message\":\"text of `k3` and `world_xlab` overlap at t=12.8s\"}]}}"
+  },
+  "lint before autofix: 3 issue(s): [?] text of `k1` and `world_xlab` overlap at t=1.0s | [?] text of `k2` and `world_xlab` overlap at t=6.4s | [?] text of `k3` and `world_xlab` overlap at t=12.8s",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_overlap\",\"ids\":[\"k1\",\"world_xlab\"],\"what\":\"moved `k1` by (0, 16) so `k1` and `world_xlab` no longer overlap\"},{\"code\":\"text_overlap\",\"ids\":[\"k2\",\"world_xlab\"],\"what\":\"moved `k2` by (0, 16) so `k2` and `world_xlab` no longer overlap\"},{\"code\":\"text_overlap\",\"ids\":[\"k3\",\"world_xlab\"],\"what\":\"moved `k3` by (0, 16) so `k3` and `world_xlab` no longer overlap\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 3 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Inelastic collision\\\", 24.3s, 40 objects, 34 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Inelastic collision\",\"duration\":24.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"coll_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Perfectly inelastic collisi…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"coll_a_shape\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"coll_a_w"
+  },
+  "duration: 24.3s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-h02"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-h02` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-h02.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/h02.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/h02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":729,\"encoded_frames\":729,\"duration\":24.3,\"scene_duration\":24.3,\"size_bytes\":1772649,\"elapsed_s\":7.29}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/h02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":729,\"encoded_frames\":729,\"duration\":24.3,\"scene_duration\":24.3,\"size_bytes\":1772649,\"elapsed_s\":7.29}",
+  "done"
+ ]
+}

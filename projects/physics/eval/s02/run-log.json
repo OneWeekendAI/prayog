@@ -1,0 +1,468 @@
+{
+ "checks": [
+  {
+   "what": "Earth fall time t = sqrt(2h/g)",
+   "expr": "sqrt(2*h/g)",
+   "vars": {
+    "h": 19.6,
+    "g": 9.81
+   },
+   "cas": 1.9989803720978903,
+   "tool": 1.997961,
+   "ok": true
+  },
+  {
+   "what": "Moon fall time t = sqrt(2h/g)",
+   "expr": "sqrt(2*h/g)",
+   "vars": {
+    "h": 19.6,
+    "g": 1.62
+   },
+   "cas": 4.919098582484145,
+   "tool": 4.91293,
+   "ok": true
+  },
+  {
+   "what": "Earth s = g t^2/2 at t = 2 s",
+   "expr": "0.5*g*t^2",
+   "vars": {
+    "g": 9.81,
+    "t": 2
+   },
+   "cas": 19.62,
+   "tool": 19.6,
+   "ok": true
+  },
+  {
+   "what": "Earth impact v = g t",
+   "expr": "g*t",
+   "vars": {
+    "g": 9.81,
+    "t": 1.997961
+   },
+   "cas": 19.59999741,
+   "tool": 19.59999741,
+   "ok": true
+  },
+  {
+   "what": "Moon impact v = g t",
+   "expr": "g*t",
+   "vars": {
+    "g": 1.62,
+    "t": 4.91293
+   },
+   "cas": 7.958946600000001,
+   "tool": 7.958946600000001,
+   "ok": true
+  },
+  {
+   "what": "same height: s = u t + a t^2/2, u = 0",
+   "expr": "0*t + g*t^2/2",
+   "vars": {
+    "g": 1.62,
+    "t": 4.91293
+   },
+   "cas": 19.550873759769004,
+   "tool": 19.6,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Free fall",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Free fall\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Free fall: s = u t + a t² / 2"
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Free fall: s = u t + a t² / 2\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_max": 36,
+    "y_min": -1.5,
+    "y_max": 22,
+    "g": 9.81,
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_scale\",\"world_scale_lbl\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..36 m, y -1.5..22 m, g = 9.81 m/s^2, 20.9 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,36],\"y_range\":[-1.5,22],\"rect\":[265,95,751,490],\"px_per_m\":[20.8611,20.8511],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  "{\"world\":\"world\",\"x_range\":[0,36],\"y_range\":[-1.5,22],\"rect\":[265,95,751,490],\"px_per_m\":[20.8611,20.8511],\"g\":9.81,\"start\":0,\"end\":1.2}",
+  {
+   "tool": "phys_projectile",
+   "args": {
+    "id": "earth",
+    "speed": 0.01,
+    "angle": -90,
+    "height": 19.6,
+    "x0": 9,
+    "g": 9.81,
+    "time_scale": 4.2,
+    "size": 2.2,
+    "markers": false,
+    "start": 0
+   },
+   "r": "{\"created\":[\"earth\",\"earth_path\"],\"changed\":[],\"summary\":\"projectile `earth`: range 0.0 m, peak 19.6 m, flight 1.997961 s\",\"warnings\":[],\"data\":{\"id\":\"earth\",\"time\":\"earth_t\",\"range\":0,\"peak_height\":19.6,\"flight_time\":1.997961,\"time_to_peak\":0,\"vx\":0,\"vy0\":-0.01,\"impact_speed\":19.61,\"g\":9.81,\"x0\":9,\"x_expr\":\"(9)+(0)*earth_t\",\"y_expr\":\"19.6+(-0.01)*earth_t-4.905*earth_t^2\",\"speed_expr\":\"sqrt((0)^2+((-0.01)-9.81*earth_t)^2)\",\"height_expr\":\"19.6+(-0.01)*earth_t-4.905*earth_t^2\",\"start\":0,\"flight_starts\":0.6,\"end\":8.991}}"
+  },
+  {
+   "tool": "phys_projectile",
+   "args": {
+    "id": "moon",
+    "speed": 0.01,
+    "angle": -90,
+    "height": 19.6,
+    "x0": 27,
+    "g": 1.62,
+    "time_scale": 4.2,
+    "size": 2.2,
+    "markers": false,
+    "start": 0
+   },
+   "r": "{\"created\":[\"moon\",\"moon_path\"],\"changed\":[],\"summary\":\"projectile `moon`: range 0.0 m, peak 19.6 m, flight 4.91293 s\",\"warnings\":[],\"data\":{\"id\":\"moon\",\"time\":\"moon_t\",\"range\":0,\"peak_height\":19.6,\"flight_time\":4.91293,\"time_to_peak\":0,\"vx\":0,\"vy0\":-0.01,\"impact_speed\":7.968946,\"g\":1.62,\"x0\":27,\"x_expr\":\"(27)+(0)*moon_t\",\"y_expr\":\"19.6+(-0.01)*moon_t-0.81*moon_t^2\",\"speed_expr\":\"sqrt((0)^2+((-0.01)-1.62*moon_t)^2)\",\"height_expr\":\"19.6+(-0.01)*moon_t-0.81*moon_t^2\",\"start\":0,\"flight_starts\":0.6,\"end\":21.234}}"
+  },
+  "{\"id\":\"earth\",\"time\":\"earth_t\",\"range\":0,\"peak_height\":19.6,\"flight_time\":1.997961,\"time_to_peak\":0,\"vx\":0,\"vy0\":-0.01,\"impact_speed\":19.61,\"g\":9.81,\"x0\":9,\"x_expr\":\"(9)+(0)*earth_t\",\"y_expr\":\"19.6+(-0.01)*earth_t-4.905*earth_t^2\",\"speed_expr\":\"sqrt((0)^2+((-0.01)-9.81*earth_t)^2)\",\"height_expr\":\"19",
+  {
+   "tool": "phys_vector",
+   "args": {
+    "id": "v_earth",
+    "body": "earth",
+    "vx": 0,
+    "vy": "-9.81*earth_t",
+    "kind": "velocity",
+    "label": "v",
+    "scale": 0.15,
+    "start": 0.3
+   },
+   "r": "{\"created\":[\"v_earth\"],\"changed\":[],\"summary\":\"velocity vector `v_earth`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":0,\"length_m_at_start\":0,\"fades_at\":8.991}}"
+  },
+  {
+   "tool": "phys_vector",
+   "args": {
+    "id": "v_moon",
+    "body": "moon",
+    "vx": 0,
+    "vy": "-1.62*moon_t",
+    "kind": "velocity",
+    "label": "v",
+    "scale": 0.15,
+    "start": 0.3
+   },
+   "r": "{\"created\":[\"v_moon\"],\"changed\":[],\"summary\":\"velocity vector `v_moon`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":0,\"length_m_at_start\":0,\"fades_at\":21.234}}"
+  },
+  {
+   "tool": "text_value",
+   "args": {
+    "id": "rd_earth",
+    "template": "Earth  g = 9.81 m/s²\nt = {earth_t:.1f} s\nv = {9.81*earth_t:.1f} m/s\ns = {0.5*9.81*earth_t^2:.1f} m",
+    "at": [
+     500,
+     200
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"rd_earth\"],\"changed\":[],\"summary\":\"live text `rd_earth`: \\\"Earth  g = 9.81 m/s²\\nt = {eart\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "rd_earth",
+    "start": 0.2,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_rd_earth\"],\"changed\":[\"rd_earth\"],\"summary\":\"fade in `rd_earth` at 0.2s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd_earth\",\"start\":0.2,\"end\":0.2}}"
+  },
+  {
+   "tool": "text_value",
+   "args": {
+    "id": "rd_moon",
+    "template": "Moon  g = 1.62 m/s²\nt = {moon_t:.1f} s\nv = {1.62*moon_t:.1f} m/s\ns = {0.5*1.62*moon_t^2:.1f} m",
+    "at": [
+     880,
+     200
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"rd_moon\"],\"changed\":[],\"summary\":\"live text `rd_moon`: \\\"Moon  g = 1.62 m/s²\\nt = {moon_\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "rd_moon",
+    "start": 0.2,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_rd_moon\"],\"changed\":[\"rd_moon\"],\"summary\":\"fade in `rd_moon` at 0.2s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd_moon\",\"start\":0.2,\"end\":0.2}}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(2*h/g)",
+    "vars": {
+     "h": 19.6,
+     "g": 9.81
+    }
+   },
+   "r": "1.9989803720978903"
+  },
+  "check ok: Earth fall time t = sqrt(2h/g) = 1.9989803720978903",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(2*h/g)",
+    "vars": {
+     "h": 19.6,
+     "g": 1.62
+    }
+   },
+   "r": "4.919098582484145"
+  },
+  "check ok: Moon fall time t = sqrt(2h/g) = 4.919098582484145",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.5*g*t^2",
+    "vars": {
+     "g": 9.81,
+     "t": 2
+    }
+   },
+   "r": "19.62"
+  },
+  "check ok: Earth s = g t^2/2 at t = 2 s = 19.62",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "g*t",
+    "vars": {
+     "g": 9.81,
+     "t": 1.997961
+    }
+   },
+   "r": "19.59999741"
+  },
+  "check ok: Earth impact v = g t = 19.59999741",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "g*t",
+    "vars": {
+     "g": 1.62,
+     "t": 4.91293
+    }
+   },
+   "r": "7.958946600000001"
+  },
+  "check ok: Moon impact v = g t = 7.958946600000001",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0*t + g*t^2/2",
+    "vars": {
+     "g": 1.62,
+     "t": 4.91293
+    }
+   },
+   "r": "19.550873759769004"
+  },
+  "check ok: same height: s = u t + a t^2/2, u = 0 = 19.550873759769004",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Drop two balls from 19.6 m, one on Earth, one on the Moon. Start at rest: u = 0."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Drop two balls from 19.6 m, on\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.3,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.3,\"end\":0.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 5.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 5.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":5.5,\"end\":5.9}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Only gravity acts: a = g, so v = g t grows every second."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Only gravity acts: a = g, so v\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 5.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 5.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":5.6,\"end\":6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 10.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 10.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":10.5,\"end\":10.9}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Distance fallen: s = u t + a t²/2 = g t²/2. Earth lands after 2.0 s at 19.6 m/s."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Distance fallen: s = u t + a t\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 10.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 10.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":10.6,\"end\":11}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 16.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 16.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":16.5,\"end\":16.9}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Moon gravity is 1.62 m/s², so the same drop takes 4.9 s: t = √(2h/g)."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Moon gravity is 1.62 m/s², so \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 16.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 16.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":16.6,\"end\":17}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 21.534000000000002,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 21.534s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":21.534,\"end\":21.934}}"
+  },
+  "t0 0.6 endAll 21.234",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 5.2s but needs 5.3s to read (80 chars)\"}]}}"
+  },
+  "lint before autofix: 1 issue(s): [?] caption `c1` is shown for 5.2s but needs 5.3s to read (80 chars)",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.2s longer (needs 5.3s to read)\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Free fall\\\", 23.1s, 25 objects, 27 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Free fall\",\"duration\":23.1,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"earth_t\":0,\"moon_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Free fall: s = u t + a t² /…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale_lbl\",\"kind\":\"text\",\"name\":\"5 m\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\""
+  },
+  "duration: 23.1s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-s02"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-s02` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-s02.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/s02.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":693,\"encoded_frames\":693,\"duration\":23.1,\"scene_duration\":23.1,\"size_bytes\":1712534,\"elapsed_s\":8.51}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":693,\"encoded_frames\":693,\"duration\":23.1,\"scene_duration\":23.1,\"size_bytes\":1712534,\"elapsed_s\":8.51}",
+  "done"
+ ]
+}

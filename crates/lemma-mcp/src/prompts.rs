@@ -6,7 +6,7 @@ const DEFAULT_LENGTH: u32 = 30;
 const DEFAULT_AUDIENCE: &str = "high school";
 
 pub fn list() -> Vec<Prompt> {
-    vec![Prompt::new(
+    let mut v = vec![Prompt::new(
         MAKE_LESSON,
         Some("Guided workflow: plan beats, build, verify the math, lint, look, fix and export a short math lesson video."),
         Some(vec![
@@ -14,7 +14,9 @@ pub fn list() -> Vec<Prompt> {
             PromptArgument::new("length_seconds").with_description("Target length in seconds (default 30)").with_required(false),
             PromptArgument::new("audience").with_description("Who it is for (default \"high school\")").with_required(false),
         ]),
-    )]
+    )];
+    v.extend(super::prompts_physics::list());
+    v
 }
 
 /// Build the `make_lesson` text. Every backticked word is a registered tool name (checked by a unit test).
@@ -39,8 +41,11 @@ Do not skip the math check or the contact sheet. Finish with a two-line summary:
 
 /// `prompts/get`. The error string is mapped to an invalid-params error by the caller.
 pub fn get(name: &str, args: Option<&serde_json::Map<String, serde_json::Value>>) -> Result<GetPromptResult, String> {
+    if name == super::prompts_physics::MAKE_PHYSICS_LESSON {
+        return super::prompts_physics::get(args);
+    }
     if name != MAKE_LESSON {
-        return Err(format!("unknown prompt `{name}` (available: {MAKE_LESSON})"));
+        return Err(format!("unknown prompt `{name}` (available: {MAKE_LESSON}, {})", super::prompts_physics::MAKE_PHYSICS_LESSON));
     }
     let str_arg = |k: &str| args.and_then(|a| a.get(k)).and_then(|v| v.as_str()).map(str::trim).filter(|s| !s.is_empty());
     let topic = str_arg("topic").ok_or("missing required argument `topic`")?;

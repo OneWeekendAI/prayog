@@ -1,0 +1,990 @@
+{
+ "checks": [
+  {
+   "what": "lambda_2 = 2L/n",
+   "expr": "2*L/n",
+   "vars": {
+    "L": 3,
+    "n": 2
+   },
+   "cas": 3,
+   "tool": 3,
+   "ok": true
+  },
+  {
+   "what": "f_2 = v/lambda_2",
+   "expr": "v/(2*L/n)",
+   "vars": {
+    "v": 6,
+    "L": 3,
+    "n": 2
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  },
+  {
+   "what": "nodes in 0..L: 3",
+   "expr": "n+1",
+   "vars": {
+    "n": 2
+   },
+   "cas": 3,
+   "tool": 3,
+   "ok": true
+  },
+  {
+   "what": "lambda_3 = 2L/n",
+   "expr": "2*L/n",
+   "vars": {
+    "L": 3,
+    "n": 3
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  },
+  {
+   "what": "f_3 = v/lambda_3",
+   "expr": "v/(2*L/n)",
+   "vars": {
+    "v": 6,
+    "L": 3,
+    "n": 3
+   },
+   "cas": 3,
+   "tool": 3,
+   "ok": true
+  },
+  {
+   "what": "nodes in 0..L: 4",
+   "expr": "n+1",
+   "vars": {
+    "n": 3
+   },
+   "cas": 4,
+   "tool": 4,
+   "ok": true
+  },
+  {
+   "what": "lambda_4 = 2L/n",
+   "expr": "2*L/n",
+   "vars": {
+    "L": 3,
+    "n": 4
+   },
+   "cas": 1.5,
+   "tool": 1.5,
+   "ok": true
+  },
+  {
+   "what": "f_4 = v/lambda_4",
+   "expr": "v/(2*L/n)",
+   "vars": {
+    "v": 6,
+    "L": 3,
+    "n": 4
+   },
+   "cas": 4,
+   "tool": 4,
+   "ok": true
+  },
+  {
+   "what": "nodes in 0..L: 5",
+   "expr": "n+1",
+   "vars": {
+    "n": 4
+   },
+   "cas": 5,
+   "tool": 5,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Standing waves on a string",
+    "aspect": "16:9",
+    "audience": "university"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Standing waves on a string\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*L/n",
+    "vars": {
+     "L": 3,
+     "n": 2
+    }
+   },
+   "r": "3"
+  },
+  "check ok: lambda_2 = 2L/n = 3",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v/(2*L/n)",
+    "vars": {
+     "v": 6,
+     "L": 3,
+     "n": 2
+    }
+   },
+   "r": "2"
+  },
+  "check ok: f_2 = v/lambda_2 = 2",
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "t2",
+    "text": "Harmonic n = 2 on a string of length L = 3 m"
+   },
+   "r": "{\"created\":[\"t2\"],\"changed\":[],\"summary\":\"title `t2`: \\\"Harmonic n = 2 on a string of \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t2",
+    "start": 0,
+    "duration": 0.01
+   },
+   "r": "{\"created\":[\"fadein_t2\"],\"changed\":[\"t2\"],\"summary\":\"fade in `t2` at 0s for 0.01s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t2\",\"start\":0,\"end\":0.01}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "id": "w2",
+    "x_max": 3,
+    "y_min": -4,
+    "y_max": 4,
+    "rect": [
+     90,
+     110,
+     1100,
+     440
+    ],
+    "ground": false,
+    "scale_bar": false,
+    "start": 0
+   },
+   "r": "{\"created\":[\"w2\",\"w2_xlab\",\"w2_ylab\"],\"changed\":[],\"summary\":\"world `w2`: x 0..3 m, y -4..4 m, g = 9.81 m/s^2, 366.7 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (366.7 px/m horizontally, 55.0 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"w2\",\"x_range\":[0,3],\"y_range\":[-4,4],\"rect\":[90,110,1100,440],\"px_per_m\":[366.6667,55],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_wave",
+   "args": {
+    "id": "s2",
+    "world": "w2",
+    "mode": "standing",
+    "amplitude": 1,
+    "wavelength": 3,
+    "frequency": 2,
+    "periods": 17,
+    "duration": 8.4,
+    "start": 0
+   },
+   "r": "{\"created\":[\"s2_w1\",\"s2_r\",\"s2_l\",\"s2_n1\",\"s2_n2\",\"s2_n3\",\"s2_a1\",\"s2_a2\",\"s2_gap\",\"s2_gap_lbl\",\"s2_info\"],\"changed\":[],\"summary\":\"standing wave `s2`: v = f*lambda = 6.0 m/s, T = 0.5 s\",\"warnings\":[],\"data\":{\"id\":\"s2\",\"mode\":\"standing\",\"time\":\"s2_t\",\"speed\":6,\"period\":0.5,\"frequency\":2,\"wavelength\":3,\"wave_number\":2.094395,\"omega\":12.566371,\"amplitude\":1,\"y_expr\":\"(2)*sin(2.094395*x)*cos(12.566371*s2_t)\",\"start\":0,\"motion_starts\":0.8,\"end\":9.2,\"time_scale\":0.988235,\"nodes\":[0,1.5,3],\"antinodes\":[0.75,2.25],\"node_spacing\":1.5}}"
+  },
+  "n=2: {\"id\":\"s2\",\"mode\":\"standing\",\"time\":\"s2_t\",\"speed\":6,\"period\":0.5,\"frequency\":2,\"wavelength\":3,\"wave_number\":2.094395,\"omega\":12.566371,\"amplitude\":1,\"y_expr\":\"(2)*sin(2.094395*x)*cos(12.566371*s2_t)\",\"start\":0,\"motion_starts\":0.8,\"end\":9.2,\"time_scale\":0.988235,\"nodes\":[0,1.5,3],\"antinodes\":[0.75,2.25],\"node_spacing\":1.5}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "n+1",
+    "vars": {
+     "n": 2
+    }
+   },
+   "r": "3"
+  },
+  "check ok: nodes in 0..L: 3 = 3",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "n = 2: L = 2 λ/2, so λ = 2L/2 = 3 m, f = v/λ = 2 Hz."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"n = 2: L = 2 λ/2, so λ = 2L/2 \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":1,\"end\":1.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 9.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 9.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":9.1,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "w2",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_w2\"],\"changed\":[\"w2\"],\"summary\":\"fade out `w2` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_w2\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "w2_xlab",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_w2_xlab\"],\"changed\":[\"w2_xlab\"],\"summary\":\"fade out `w2_xlab` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_w2_xlab\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "w2_ylab",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_w2_ylab\"],\"changed\":[\"w2_ylab\"],\"summary\":\"fade out `w2_ylab` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_w2_ylab\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s2_w1",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s2_w1\"],\"changed\":[\"s2_w1\"],\"summary\":\"fade out `s2_w1` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s2_w1\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s2_r",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s2_r\"],\"changed\":[\"s2_r\"],\"summary\":\"fade out `s2_r` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s2_r\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s2_l",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s2_l\"],\"changed\":[\"s2_l\"],\"summary\":\"fade out `s2_l` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s2_l\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s2_n1",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s2_n1\"],\"changed\":[\"s2_n1\"],\"summary\":\"fade out `s2_n1` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s2_n1\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s2_n2",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s2_n2\"],\"changed\":[\"s2_n2\"],\"summary\":\"fade out `s2_n2` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s2_n2\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s2_n3",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s2_n3\"],\"changed\":[\"s2_n3\"],\"summary\":\"fade out `s2_n3` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s2_n3\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s2_a1",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s2_a1\"],\"changed\":[\"s2_a1\"],\"summary\":\"fade out `s2_a1` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s2_a1\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s2_a2",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s2_a2\"],\"changed\":[\"s2_a2\"],\"summary\":\"fade out `s2_a2` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s2_a2\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s2_gap",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s2_gap\"],\"changed\":[\"s2_gap\"],\"summary\":\"fade out `s2_gap` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s2_gap\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s2_gap_lbl",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s2_gap_lbl\"],\"changed\":[\"s2_gap_lbl\"],\"summary\":\"fade out `s2_gap_lbl` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s2_gap_lbl\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s2_info",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s2_info\"],\"changed\":[\"s2_info\"],\"summary\":\"fade out `s2_info` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s2_info\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "t2",
+    "start": 9.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_t2\"],\"changed\":[\"t2\"],\"summary\":\"fade out `t2` at 9.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_t2\",\"start\":9.2,\"end\":9.5}}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*L/n",
+    "vars": {
+     "L": 3,
+     "n": 3
+    }
+   },
+   "r": "2"
+  },
+  "check ok: lambda_3 = 2L/n = 2",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v/(2*L/n)",
+    "vars": {
+     "v": 6,
+     "L": 3,
+     "n": 3
+    }
+   },
+   "r": "3"
+  },
+  "check ok: f_3 = v/lambda_3 = 3",
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "t3",
+    "text": "Harmonic n = 3 on a string of length L = 3 m"
+   },
+   "r": "{\"created\":[\"t3\"],\"changed\":[],\"summary\":\"title `t3`: \\\"Harmonic n = 3 on a string of \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t3",
+    "start": 9.6,
+    "duration": 0.01
+   },
+   "r": "{\"created\":[\"fadein_t3\"],\"changed\":[\"t3\"],\"summary\":\"fade in `t3` at 9.6s for 0.01s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t3\",\"start\":9.6,\"end\":9.61}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "id": "w3",
+    "x_max": 3,
+    "y_min": -4,
+    "y_max": 4,
+    "rect": [
+     90,
+     110,
+     1100,
+     440
+    ],
+    "ground": false,
+    "scale_bar": false,
+    "start": 9.6
+   },
+   "r": "{\"created\":[\"w3\",\"w3_xlab\",\"w3_ylab\"],\"changed\":[],\"summary\":\"world `w3`: x 0..3 m, y -4..4 m, g = 9.81 m/s^2, 366.7 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (366.7 px/m horizontally, 55.0 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"w3\",\"x_range\":[0,3],\"y_range\":[-4,4],\"rect\":[90,110,1100,440],\"px_per_m\":[366.6667,55],\"g\":9.81,\"start\":9.6,\"end\":10.8}}"
+  },
+  {
+   "tool": "phys_wave",
+   "args": {
+    "id": "s3",
+    "world": "w3",
+    "mode": "standing",
+    "amplitude": 1,
+    "wavelength": 2,
+    "frequency": 3,
+    "periods": 25,
+    "duration": 8.4,
+    "start": 9.6
+   },
+   "r": "{\"created\":[\"s3_w1\",\"s3_r\",\"s3_l\",\"s3_n1\",\"s3_n2\",\"s3_n3\",\"s3_n4\",\"s3_a1\",\"s3_a2\",\"s3_a3\",\"s3_gap\",\"s3_gap_lbl\",\"s3_info\"],\"changed\":[],\"summary\":\"standing wave `s3`: v = f*lambda = 6.0 m/s, T = 0.333333 s\",\"warnings\":[],\"data\":{\"id\":\"s3\",\"mode\":\"standing\",\"time\":\"s3_t\",\"speed\":6,\"period\":0.333333,\"frequency\":3,\"wavelength\":2,\"wave_number\":3.141593,\"omega\":18.849556,\"amplitude\":1,\"y_expr\":\"(2)*sin(3.141593*x)*cos(18.849556*s3_t)\",\"start\":9.6,\"motion_starts\":10.4,\"end\":18.8,\"time_scale\":1.008,\"nodes\":[0,1,2,3],\"antinodes\":[0.5,1.5,2.5],\"node_spacing\":1}}"
+  },
+  "n=3: {\"id\":\"s3\",\"mode\":\"standing\",\"time\":\"s3_t\",\"speed\":6,\"period\":0.333333,\"frequency\":3,\"wavelength\":2,\"wave_number\":3.141593,\"omega\":18.849556,\"amplitude\":1,\"y_expr\":\"(2)*sin(3.141593*x)*cos(18.849556*s3_t)\",\"start\":9.6,\"motion_starts\":10.4,\"end\":18.8,\"time_scale\":1.008,\"nodes\":[0,1,2,3],\"antinodes\":[0.5,1.5,2.5],\"node_spacing\":1}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "n+1",
+    "vars": {
+     "n": 3
+    }
+   },
+   "r": "4"
+  },
+  "check ok: nodes in 0..L: 4 = 4",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "n = 3: L = 3 λ/2, so λ = 2L/3 = 2 m, f = v/λ = 3 Hz."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"n = 3: L = 3 λ/2, so λ = 2L/3 \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 10.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 10.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":10.6,\"end\":11}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 18.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 18.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":18.7,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "w3",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_w3\"],\"changed\":[\"w3\"],\"summary\":\"fade out `w3` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_w3\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "w3_xlab",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_w3_xlab\"],\"changed\":[\"w3_xlab\"],\"summary\":\"fade out `w3_xlab` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_w3_xlab\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "w3_ylab",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_w3_ylab\"],\"changed\":[\"w3_ylab\"],\"summary\":\"fade out `w3_ylab` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_w3_ylab\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s3_w1",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s3_w1\"],\"changed\":[\"s3_w1\"],\"summary\":\"fade out `s3_w1` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s3_w1\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s3_r",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s3_r\"],\"changed\":[\"s3_r\"],\"summary\":\"fade out `s3_r` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s3_r\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s3_l",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s3_l\"],\"changed\":[\"s3_l\"],\"summary\":\"fade out `s3_l` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s3_l\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s3_n1",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s3_n1\"],\"changed\":[\"s3_n1\"],\"summary\":\"fade out `s3_n1` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s3_n1\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s3_n2",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s3_n2\"],\"changed\":[\"s3_n2\"],\"summary\":\"fade out `s3_n2` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s3_n2\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s3_n3",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s3_n3\"],\"changed\":[\"s3_n3\"],\"summary\":\"fade out `s3_n3` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s3_n3\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s3_n4",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s3_n4\"],\"changed\":[\"s3_n4\"],\"summary\":\"fade out `s3_n4` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s3_n4\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s3_a1",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s3_a1\"],\"changed\":[\"s3_a1\"],\"summary\":\"fade out `s3_a1` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s3_a1\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s3_a2",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s3_a2\"],\"changed\":[\"s3_a2\"],\"summary\":\"fade out `s3_a2` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s3_a2\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s3_a3",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s3_a3\"],\"changed\":[\"s3_a3\"],\"summary\":\"fade out `s3_a3` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s3_a3\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s3_gap",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s3_gap\"],\"changed\":[\"s3_gap\"],\"summary\":\"fade out `s3_gap` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s3_gap\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s3_gap_lbl",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s3_gap_lbl\"],\"changed\":[\"s3_gap_lbl\"],\"summary\":\"fade out `s3_gap_lbl` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s3_gap_lbl\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s3_info",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s3_info\"],\"changed\":[\"s3_info\"],\"summary\":\"fade out `s3_info` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s3_info\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "t3",
+    "start": 18.8,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_t3\"],\"changed\":[\"t3\"],\"summary\":\"fade out `t3` at 18.8s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_t3\",\"start\":18.8,\"end\":19.1}}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*L/n",
+    "vars": {
+     "L": 3,
+     "n": 4
+    }
+   },
+   "r": "1.5"
+  },
+  "check ok: lambda_4 = 2L/n = 1.5",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v/(2*L/n)",
+    "vars": {
+     "v": 6,
+     "L": 3,
+     "n": 4
+    }
+   },
+   "r": "4"
+  },
+  "check ok: f_4 = v/lambda_4 = 4",
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "t4",
+    "text": "Harmonic n = 4 on a string of length L = 3 m"
+   },
+   "r": "{\"created\":[\"t4\"],\"changed\":[],\"summary\":\"title `t4`: \\\"Harmonic n = 4 on a string of \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t4",
+    "start": 19.2,
+    "duration": 0.01
+   },
+   "r": "{\"created\":[\"fadein_t4\"],\"changed\":[\"t4\"],\"summary\":\"fade in `t4` at 19.2s for 0.01s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t4\",\"start\":19.2,\"end\":19.21}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "id": "w4",
+    "x_max": 3,
+    "y_min": -4,
+    "y_max": 4,
+    "rect": [
+     90,
+     110,
+     1100,
+     440
+    ],
+    "ground": false,
+    "scale_bar": false,
+    "start": 19.2
+   },
+   "r": "{\"created\":[\"w4\",\"w4_xlab\",\"w4_ylab\"],\"changed\":[],\"summary\":\"world `w4`: x 0..3 m, y -4..4 m, g = 9.81 m/s^2, 366.7 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (366.7 px/m horizontally, 55.0 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"w4\",\"x_range\":[0,3],\"y_range\":[-4,4],\"rect\":[90,110,1100,440],\"px_per_m\":[366.6667,55],\"g\":9.81,\"start\":19.2,\"end\":20.4}}"
+  },
+  {
+   "tool": "phys_wave",
+   "args": {
+    "id": "s4",
+    "world": "w4",
+    "mode": "standing",
+    "amplitude": 1,
+    "wavelength": 1.5,
+    "frequency": 4,
+    "periods": 34,
+    "duration": 8.4,
+    "start": 19.2
+   },
+   "r": "{\"created\":[\"s4_w1\",\"s4_r\",\"s4_l\",\"s4_n1\",\"s4_n2\",\"s4_n3\",\"s4_n4\",\"s4_n5\",\"s4_a1\",\"s4_a2\",\"s4_a3\",\"s4_a4\",\"s4_gap\",\"s4_gap_lbl\",\"s4_info\"],\"changed\":[],\"summary\":\"standing wave `s4`: v = f*lambda = 6.0 m/s, T = 0.25 s\",\"warnings\":[],\"data\":{\"id\":\"s4\",\"mode\":\"standing\",\"time\":\"s4_t\",\"speed\":6,\"period\":0.25,\"frequency\":4,\"wavelength\":1.5,\"wave_number\":4.18879,\"omega\":25.132741,\"amplitude\":1,\"y_expr\":\"(2)*sin(4.18879*x)*cos(25.132741*s4_t)\",\"start\":19.2,\"motion_starts\":20,\"end\":28.4,\"time_scale\":0.988235,\"nodes\":[0,0.75,1.5,2.25,3],\"antinodes\":[0.375,1.125,1.875,2.625],\"node_spacing\":0.75}}"
+  },
+  "n=4: {\"id\":\"s4\",\"mode\":\"standing\",\"time\":\"s4_t\",\"speed\":6,\"period\":0.25,\"frequency\":4,\"wavelength\":1.5,\"wave_number\":4.18879,\"omega\":25.132741,\"amplitude\":1,\"y_expr\":\"(2)*sin(4.18879*x)*cos(25.132741*s4_t)\",\"start\":19.2,\"motion_starts\":20,\"end\":28.4,\"time_scale\":0.988235,\"nodes\":[0,0.75,1.5,2.25,3],\"antinodes\":[0.375,1.125,1.875,2.625],\"node_spacing\":0.75}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "n+1",
+    "vars": {
+     "n": 4
+    }
+   },
+   "r": "5"
+  },
+  "check ok: nodes in 0..L: 5 = 5",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "n = 4: L = 4 λ/2, so λ = 2L/4 = 1.5 m, f = v/λ = 4 Hz."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"n = 4: L = 4 λ/2, so λ = 2L/4 \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 20.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 20.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":20.2,\"end\":20.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 28.299999999999997,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 28.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":28.3,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "w4",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_w4\"],\"changed\":[\"w4\"],\"summary\":\"fade out `w4` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_w4\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "w4_xlab",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_w4_xlab\"],\"changed\":[\"w4_xlab\"],\"summary\":\"fade out `w4_xlab` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_w4_xlab\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "w4_ylab",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_w4_ylab\"],\"changed\":[\"w4_ylab\"],\"summary\":\"fade out `w4_ylab` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_w4_ylab\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_w1",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_w1\"],\"changed\":[\"s4_w1\"],\"summary\":\"fade out `s4_w1` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_w1\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_r",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_r\"],\"changed\":[\"s4_r\"],\"summary\":\"fade out `s4_r` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_r\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_l",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_l\"],\"changed\":[\"s4_l\"],\"summary\":\"fade out `s4_l` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_l\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_n1",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_n1\"],\"changed\":[\"s4_n1\"],\"summary\":\"fade out `s4_n1` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_n1\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_n2",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_n2\"],\"changed\":[\"s4_n2\"],\"summary\":\"fade out `s4_n2` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_n2\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_n3",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_n3\"],\"changed\":[\"s4_n3\"],\"summary\":\"fade out `s4_n3` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_n3\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_n4",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_n4\"],\"changed\":[\"s4_n4\"],\"summary\":\"fade out `s4_n4` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_n4\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_n5",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_n5\"],\"changed\":[\"s4_n5\"],\"summary\":\"fade out `s4_n5` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_n5\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_a1",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_a1\"],\"changed\":[\"s4_a1\"],\"summary\":\"fade out `s4_a1` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_a1\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_a2",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_a2\"],\"changed\":[\"s4_a2\"],\"summary\":\"fade out `s4_a2` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_a2\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_a3",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_a3\"],\"changed\":[\"s4_a3\"],\"summary\":\"fade out `s4_a3` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_a3\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_a4",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_a4\"],\"changed\":[\"s4_a4\"],\"summary\":\"fade out `s4_a4` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_a4\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_gap",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_gap\"],\"changed\":[\"s4_gap\"],\"summary\":\"fade out `s4_gap` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_gap\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_gap_lbl",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_gap_lbl\"],\"changed\":[\"s4_gap_lbl\"],\"summary\":\"fade out `s4_gap_lbl` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_gap_lbl\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s4_info",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_s4_info\"],\"changed\":[\"s4_info\"],\"summary\":\"fade out `s4_info` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s4_info\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "t4",
+    "start": 28.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_t4\"],\"changed\":[\"t4\"],\"summary\":\"fade out `t4` at 28.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_t4\",\"start\":28.4,\"end\":28.7}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`t2` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Standing waves on a string\\\", 29.7s, 54 objects, 111 actions, 4 vars\",\"warnings\":[],\"data\":{\"title\":\"Standing waves on a string\",\"duration\":29.7,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"s2_t\":0,\"s3_t\":0,\"s4_t\":0},\"objects\":[{\"id\":\"t2\",\"kind\":\"text\",\"name\":\"Harmonic n = 2 on a string…\"},{\"id\":\"w2\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"w2_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"w2_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"s2_w1\",\"kind\":\"graph\",\"name\":\"standing wave\"},{\"id\":\"s2_r\",\"kind\":\"graph\",\"name\":\"wave to the right\"},{\"id\":\"s2_l\",\"ki"
+  },
+  "duration: 29.7s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-u03"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-u03` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-u03.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/u03.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":891,\"encoded_frames\":891,\"duration\":29.7,\"scene_duration\":29.7,\"size_bytes\":17122080,\"elapsed_s\":12.14}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":891,\"encoded_frames\":891,\"duration\":29.7,\"scene_duration\":29.7,\"size_bytes\":17122080,\"elapsed_s\":12.14}",
+  "done"
+ ]
+}

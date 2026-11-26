@@ -1,0 +1,482 @@
+{
+  "version": "0.1",
+  "title": "Wave speed",
+  "duration": 28.2,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.81,
+    "wv_t": 0.0
+  },
+  "objects": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "Wave speed: v = f λ",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        0.0,
+        12.0,
+        2.0
+      ],
+      "y_range": [
+        -1.6,
+        1.6,
+        0.5
+      ],
+      "rect": [
+        80.0,
+        90.0,
+        1120.0,
+        400.0
+      ],
+      "show": true,
+      "clip": true,
+      "tick_format": "decimal"
+    },
+    {
+      "id": "world_ground",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "12",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 5.0
+    },
+    {
+      "id": "world_xlab",
+      "type": "text",
+      "text": "x (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "12",
+        "-2.112"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "world_ylab",
+      "type": "text",
+      "text": "y (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.18",
+        "1.728"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "wv_w1",
+      "label": "travelling wave",
+      "type": "graph",
+      "on": "world",
+      "expr": "(0.8)*sin(1.570796*x-(3.141593)*wv_t)",
+      "x_range": [
+        "0",
+        "12"
+      ],
+      "color": "#58c4dd",
+      "width": 4.0
+    },
+    {
+      "id": "wv_guide",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "5",
+        "-0.896"
+      ],
+      "to": [
+        "5",
+        "0.896"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        6,
+        6
+      ]
+    },
+    {
+      "id": "wv_particle",
+      "label": "tracked particle",
+      "type": "point",
+      "on": "world",
+      "x": "5",
+      "y": "(0.8)*sin(1.570796*5-(3.141593)*wv_t)",
+      "radius": 9,
+      "color": "#ff8a65"
+    },
+    {
+      "id": "wv_info",
+      "type": "text",
+      "text": "λ = 4 m,  f = 0.5 Hz,  v = fλ = 2 m/s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "11.76",
+        "1.28"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "amp_arrow",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "0",
+        "0.8"
+      ],
+      "color": "#81c784",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "amp_label",
+      "type": "text",
+      "text": "A = 0.8 m",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "sign(0)*(max(abs(0),0)+0.65829)",
+        "sign(0.8)*max(abs(0.8),0)+(15*sign(0.8)-7)*0.008"
+      ],
+      "color": "#81c784"
+    },
+    {
+      "id": "amp",
+      "label": "vector A = 0.8 m",
+      "type": "group",
+      "children": [
+        "amp_arrow",
+        "amp_label"
+      ],
+      "transform": {
+        "translate": [
+          "970.666667",
+          "0"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "lm_arrow",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "4",
+        "0"
+      ],
+      "color": "#ff8a65",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "lm_label",
+      "type": "text",
+      "text": "λ = 4 m",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "sign(4)*(max(abs(4),0)+0.534966)",
+        "sign(0)*max(abs(0),0)+(15*sign(0)-7)*0.008"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "lm",
+      "label": "vector λ = 4 m",
+      "type": "group",
+      "children": [
+        "lm_arrow",
+        "lm_label"
+      ],
+      "transform": {
+        "translate": [
+          "93.333333",
+          "168.75"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "text": "A wave: wavelength λ = 4 m, frequency f = 0.5 Hz, amplitude A = 0.8 m.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "text": "Watch one particle: it only moves up and down, once every T = 1/f = 2 s.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "text": "In one period the pattern moves one wavelength: v = λ/T = f λ.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c4",
+      "type": "text",
+      "text": "v = 0.5 × 4 = 2 m/s. Doubling f halves λ at the same speed.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_title",
+      "action": "fade_in",
+      "target": "title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world",
+      "action": "create",
+      "target": "world",
+      "start": 0.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ground",
+      "action": "create",
+      "target": "world_ground",
+      "start": 0.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_xlab",
+      "action": "create",
+      "target": "world_xlab",
+      "start": 0.4,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ylab",
+      "action": "create",
+      "target": "world_ylab",
+      "start": 0.4,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_wv_w1",
+      "action": "create",
+      "target": "wv_w1",
+      "start": 0.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_wv_guide",
+      "action": "create",
+      "target": "wv_guide",
+      "start": 0.4,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_wv_particle",
+      "action": "fade_in",
+      "target": "wv_particle",
+      "start": 0.4,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_wv_info",
+      "action": "create",
+      "target": "wv_info",
+      "start": 0.6,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_wv_t",
+      "action": "tween",
+      "tracker": "wv_t",
+      "from": 0.0,
+      "to": 12.0,
+      "start": 0.8,
+      "duration": 26.0,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_amp",
+      "action": "fade_in",
+      "target": "amp",
+      "start": 0.0,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_lm",
+      "action": "fade_in",
+      "target": "lm",
+      "start": 0.0,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c1",
+      "action": "fade_in",
+      "target": "c1",
+      "start": 0.3,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c1",
+      "action": "fade_out",
+      "target": "c1",
+      "start": 7.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c2",
+      "action": "fade_in",
+      "target": "c2",
+      "start": 7.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c2",
+      "action": "fade_out",
+      "target": "c2",
+      "start": 14.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c3",
+      "action": "fade_in",
+      "target": "c3",
+      "start": 14.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c3",
+      "action": "fade_out",
+      "target": "c3",
+      "start": 21.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c4",
+      "action": "fade_in",
+      "target": "c4",
+      "start": 21.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c4",
+      "action": "fade_out",
+      "target": "c4",
+      "start": 26.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "secondary"
+}
