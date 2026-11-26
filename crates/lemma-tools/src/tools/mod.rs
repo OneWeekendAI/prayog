@@ -32,3 +32,4 @@ pub mod output;
 pub mod physics;
 pub mod physics_motion;
 pub mod physics_fbd;
+pub mod physics_recipes;

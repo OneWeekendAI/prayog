@@ -31,6 +31,7 @@ pub fn defs() -> Vec<ToolDef> {
     ];
     v.extend(super::physics_motion::defs());
     v.extend(super::physics_fbd::defs());
+    v.extend(super::physics_recipes::defs());
     v
 }
 
@@ -230,6 +231,8 @@ pub struct WorldArgs {
     pub ground: Option<bool>,
     /// Draw the scale bar (default true).
     pub scale_bar: Option<bool>,
+    /// Draw the `x (m)` and `y (m)` axis labels (default true).
+    pub axis_labels: Option<bool>,
     /// Start time of the reveal in seconds (default: end of the timeline).
     pub start: Option<f64>,
 }
@@ -290,14 +293,16 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
             reveal(d, &lid, start + 0.4, 0.6, false);
             created.extend([sid, lid]);
         }
-        let (xl, yl) = (format!("{id}_xlab"), format!("{id}_ylab"));
-        fresh_check(d, &xl)?;
-        fresh_check(d, &yl)?;
-        put(d, text_obj(&xl, &id, "x (m)", [n(x1), n(y0 - 64.0 / sxy[1])], 20.0, C_MUTED, "right"));
-        put(d, text_obj(&yl, &id, "y (m)", [n(x0 + 0.015 * dx), n(y1 + 0.04 * dy)], 20.0, C_MUTED, "left"));
-        reveal(d, &xl, start + 0.4, 0.6, false);
-        reveal(d, &yl, start + 0.4, 0.6, false);
-        created.extend([xl, yl]);
+        if a.axis_labels.unwrap_or(true) {
+            let (xl, yl) = (format!("{id}_xlab"), format!("{id}_ylab"));
+            fresh_check(d, &xl)?;
+            fresh_check(d, &yl)?;
+            put(d, text_obj(&xl, &id, "x (m)", [n(x1), n(y0 - 64.0 / sxy[1])], 20.0, C_MUTED, "right"));
+            put(d, text_obj(&yl, &id, "y (m)", [n(x0 + 0.015 * dx), n(y1 + 0.04 * dy)], 20.0, C_MUTED, "left"));
+            reveal(d, &xl, start + 0.4, 0.6, false);
+            reveal(d, &yl, start + 0.4, 0.6, false);
+            created.extend([xl, yl]);
+        }
         Ok((created, rect, sxy, start))
     })?;
     let (created, rect, sxy, start) = out;
@@ -482,6 +487,12 @@ pub struct VecSpec {
     pub clear: [f64; 2],
 }
 
+/// First time in `0..t_max` at which the label of a downward-pointing vector (tail at height `y(t)`, tip at `y + k * vy`)
+/// would reach the axis tick labels below the ground line; `None` if it never does.
+pub fn ground_clear_time(y: &dyn Fn(f64) -> f64, vy: &dyn Fn(f64) -> f64, k: f64, sy: f64, t_max: f64) -> Option<f64> {
+    (0..=400).map(|i| t_max * i as f64 / 400.0).find(|t| y(*t) + k * vy(*t) < 30.0 / sy)
+}
+
 /// Half extent in metres of a body group's shape (for label clearance); `[0, 0]` when unknown.
 pub fn body_half_extent(d: &Doc, body: &str, w: &World) -> [f64; 2] {
     let Some(o) = find_object(&d.scene, body) else { return [0.0, 0.0] };
@@ -516,7 +527,7 @@ pub fn build_vector(d: &mut Doc, v: &VecSpec) -> Result<()> {
     let w = get_world(d, &v.world)?;
     // The label sits just beyond the tip, and never closer to the tail than the body's edge plus the label itself.
     let half_w = lemma_core::text::text_width(&v.label, 22.0) as f64 / 2.0;
-    let lx = format!("sign({tx})*(max(abs({tx}),{})+{})", n(v.clear[0] + half_w / w.sx), n(8.0 / w.sx));
+    let lx = format!("sign({tx})*(max(abs({tx}),{})+{})", n(v.clear[0]), n((half_w + 6.0) / w.sx));
     // text is drawn above its baseline: 8 px above an up-pointing tip, 22 px below a down-pointing one, centred on a horizontal arrow
     let ly = format!("sign({ty})*max(abs({ty}),{})+(15*sign({ty})-7)*{}", n(v.clear[1]), n(1.0 / w.sy));
     put(d, text_obj(&lid, &v.world, &v.label, [lx, ly], 22.0, &v.color, "center"));

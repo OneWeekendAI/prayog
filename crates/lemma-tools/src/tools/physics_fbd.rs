@@ -210,7 +210,7 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         if ang >= 0.5 {
             let al_id = format!("{id}_angle");
             fresh_check(d, &al_id)?;
-            put(d, text_obj(&al_id, &ax, &format!("{} deg", fmt_n(ang)), [n(p1[0] + 78.0), n(p1[1] + 12.0)], 22.0, C_MUTED, "left"));
+            put(d, text_obj(&al_id, &ax, &format!("{} deg", fmt_n(ang)), [n(p1[0] + 66.0), n(p1[1] + 12.0)], 22.0, C_MUTED, "left"));
             reveal(d, &al_id, start + 0.2, 0.4, false);
             created.push(al_id);
         }
@@ -250,7 +250,9 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             // short arrows: the label still starts outside the block (its corners reach 45 px from the centre)
             let reach = mag.max(48.0);
             let (lx, ly) = (tip[0] / mag * (reach + 14.0), tip[1] / mag * (reach + 22.0));
-            put(d, text_obj(&lid, &ax, label, [n(lx), n(ly)], 22.0, col, if lx < -20.0 { "right" } else if lx > 20.0 { "left" } else { "center" }));
+            // a (nearly) vertical downward arrow gets its label to the right: centred, it would run into the angle label
+            let (lx, align) = if lx < -20.0 { (lx, "right") } else if lx > 20.0 { (lx, "left") } else if ly < 0.0 { (lx + 12.0, "left") } else { (lx, "center") };
+            put(d, text_obj(&lid, &ax, label, [n(lx), n(ly)], 22.0, col, align));
             reveal(d, &aid, t, 0.5, false);
             reveal(d, &lid, t + 0.2, 0.4, false);
             created.extend([aid, lid]);
@@ -281,7 +283,12 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             let mut o = seg_obj(&nid, &ax, ["0".into(), "0".into()], [n(tip[0]), n(tip[1])], C_NET, 7.0, true);
             o["opacity"] = json!("0.95");
             put(d, o);
-            put(d, text_obj(&nl, &ax, &format!("F_net = {} N", fmt_n(net_u.abs())), [n(tip[0] * 1.0), n(tip[1] + 34.0)], 22.0, C_NET, "center"));
+            // beside the arrow's tip, on the side away from the plane, and at least outside the block
+            let mag = (tip[0] * tip[0] + tip[1] * tip[1]).sqrt().max(1e-9);
+            let reach = mag.max(48.0);
+            let (lx, ly) = (tip[0] / mag * reach + nn[0] * 44.0, tip[1] / mag * reach + nn[1] * 44.0);
+            let align = if lx < -20.0 { "right" } else if lx > 20.0 { "left" } else { "center" };
+            put(d, text_obj(&nl, &ax, &format!("F_net = {} N", fmt_n(net_u.abs())), [n(lx), n(ly)], 22.0, C_NET, align));
         } else {
             put(d, text_obj(&nl, &ax, "F_net = 0 (in equilibrium)", [n(0.0), n(ah - 40.0)], 24.0, C_NET, "center"));
         }

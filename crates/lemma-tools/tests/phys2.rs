@@ -151,3 +151,106 @@ fn p2a_sample_lesson_range_caption_after_landing() {
     let c4 = tl.iter().find(|a| a["target"] == "c4" && a["action"] == "fade_in").expect("c4 fade in");
     assert!(c4["start"].as_f64().unwrap() >= land - 0.3, "range caption c4 starts at {} before landing {land}", c4["start"]);
 }
+
+// ---------------------------------------------------------------- 2b recipes
+
+fn num(o: &Outcome, k: &str) -> f64 {
+    o.data[k].as_f64().unwrap_or_else(|| panic!("no number `{k}` in {}", o.data))
+}
+fn close(a: f64, b: f64, tol: f64, what: &str) {
+    assert!((a - b).abs() <= tol * b.abs().max(1.0), "{what}: {a} vs {b}");
+}
+/// Fresh scene, one recipe, then the whole-scene lint must be clean (autofix is NOT applied).
+fn recipe(tool: &str, args: Value) -> (Session, Outcome) {
+    let mut s = all_on();
+    let o = run(&mut s, tool, args);
+    valid(&s);
+    let iss = issues(&mut s);
+    assert!(iss.is_empty(), "{tool} is not lint clean: {iss:#?}");
+    (s, o)
+}
+
+#[test]
+fn p2b_projectile_range() {
+    let (_, o) = recipe("recipe_projectile_range", json!({"speed": 20, "angle": 45}));
+    let (v, a, g) = (20.0f64, 45f64.to_radians(), 9.81);
+    close(num(&o, "range"), v * v * (2.0 * a).sin() / g, 1e-6, "range");
+    close(num(&o, "peak_height"), v * v * a.sin().powi(2) / (2.0 * g), 1e-6, "peak");
+    close(num(&o, "flight_time"), 2.0 * v * a.sin() / g, 1e-6, "flight");
+    recipe("recipe_projectile_range", json!({"speed": 12, "angle": 60, "height": 3, "g": 3.71, "captions": false}));
+}
+
+#[test]
+fn p2b_shm_spring() {
+    let (_, o) = recipe("recipe_shm_spring", json!({"mass": 1, "k": 4, "amplitude": 1}));
+    close(num(&o, "period"), 2.0 * PI * (1.0f64 / 4.0).sqrt(), 1e-6, "T");
+    close(num(&o, "max_speed"), 2.0, 1e-6, "vmax");
+    let (_, o) = recipe("recipe_shm_spring", json!({"mass": 0.5, "k": 20, "amplitude": 0.6, "periods": 4}));
+    close(num(&o, "period"), 2.0 * PI * (0.5f64 / 20.0).sqrt(), 1e-6, "T2");
+}
+const PI: f64 = std::f64::consts::PI;
+
+#[test]
+fn p2b_pendulum_period() {
+    let (_, o) = recipe("recipe_pendulum_period", json!({"length": 2, "angle": 30}));
+    close(num(&o, "period_small_angle"), 2.0 * PI * (2.0f64 / 9.81).sqrt(), 1e-6, "T0");
+    let (p, p0) = (num(&o, "period"), num(&o, "period_small_angle"));
+    // true period at 30 degrees is about 1.7% above the small-angle value
+    assert!(p > p0 * 1.01 && p < p0 * 1.03, "{p} vs {p0}");
+    let (_, o) = recipe("recipe_pendulum_period", json!({"length": 1, "angle": 5}));
+    close(num(&o, "period"), num(&o, "period_small_angle"), 0.005, "T 5 deg");
+}
+
+#[test]
+fn p2b_inclined_plane() {
+    let (_, o) = recipe("recipe_inclined_plane", json!({"mass": 2, "angle": 30, "mu": 0.2}));
+    let (th, g) = (30f64.to_radians(), 9.81);
+    close(num(&o, "acceleration").abs(), g * (th.sin() - 0.2 * th.cos()), 1e-6, "a");
+    close(num(&o, "normal"), 2.0 * g * th.cos(), 1e-6, "N");
+    recipe("recipe_inclined_plane", json!({"mass": 1, "angle": 40}));
+}
+
+#[test]
+fn p2b_newton_second_law() {
+    let (_, o) = recipe("recipe_newton_second_law", json!({"mass": 2, "force": 10}));
+    close(num(&o, "acceleration"), 5.0, 1e-9, "a");
+    close(num(&o, "velocity"), 10.0, 1e-9, "v");
+    close(num(&o, "distance"), 10.0, 1e-9, "s");
+    let (_, o) = recipe("recipe_newton_second_law", json!({"mass": 4, "force": 20, "mu": 0.25, "time": 2}));
+    close(num(&o, "net_force"), 20.0 - 0.25 * 4.0 * 9.81, 1e-9, "Fnet");
+    let mut s = all_on();
+    let e = call(&mut s, "recipe_newton_second_law", json!({"mass": 4, "force": 5, "mu": 0.5})).unwrap_err();
+    assert!(e.0.contains("friction"), "{}", e.0);
+}
+
+#[test]
+fn p2b_momentum_collision() {
+    let (_, o) = recipe("recipe_momentum_collision", json!({"m1": 2, "v1": 3, "m2": 1, "v2": 0, "kind": "elastic"}));
+    close(num(&o, "p_before"), num(&o, "p_after"), 1e-9, "p");
+    close(num(&o, "ke_before"), num(&o, "ke_after"), 1e-9, "KE elastic");
+    close(num(&o, "v1_after"), 1.0, 1e-9, "u1");
+    close(num(&o, "v2_after"), 4.0, 1e-9, "u2");
+    let (_, o) = recipe("recipe_momentum_collision", json!({"m1": 2, "v1": 3, "m2": 1, "v2": 0, "kind": "inelastic"}));
+    close(num(&o, "p_before"), num(&o, "p_after"), 1e-9, "p inel");
+    close(num(&o, "v1_after"), 2.0, 1e-9, "u");
+    assert!(num(&o, "ke_after") < num(&o, "ke_before"));
+}
+
+#[test]
+fn p2b_circular_motion() {
+    let (_, o) = recipe("recipe_circular_motion", json!({"radius": 2, "period": 2, "mass": 1.5}));
+    let v = 2.0 * PI * 2.0 / 2.0;
+    close(num(&o, "speed"), v, 1e-6, "v");
+    close(num(&o, "centripetal_acceleration"), v * v / 2.0, 1e-6, "ac");
+    close(num(&o, "centripetal_force"), 1.5 * v * v / 2.0, 1e-6, "Fc");
+}
+
+#[test]
+fn p2b_energy_conservation() {
+    let (_, o) = recipe("recipe_energy_conservation", json!({"mass": 1, "height": 5}));
+    close(num(&o, "total_energy"), 9.81 * 5.0, 1e-6, "E");
+    close(num(&o, "impact_speed"), (2.0f64 * 9.81 * 5.0).sqrt(), 1e-6, "v");
+    close(num(&o, "ke_impact"), num(&o, "total_energy"), 1e-6, "KE at ground = E");
+    let (_, o) = recipe("recipe_energy_conservation", json!({"mass": 0.5, "height": 2, "v0": 4}));
+    close(num(&o, "total_energy"), 0.5 * 9.81 * 2.0 + 0.25 * 16.0, 1e-6, "E thrown");
+}
