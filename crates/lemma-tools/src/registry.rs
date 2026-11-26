@@ -92,6 +92,7 @@ pub fn registry() -> &'static [ToolDef] {
         v.extend(crate::tools::timeline_plus::defs());
         v.extend(crate::tools::graph::defs());
         v.extend(crate::tools::graph_plus::defs());
+        v.extend(crate::tools::graph_field::defs());
         v.extend(crate::tools::math::defs());
         v.extend(crate::tools::math_plus::defs());
         v.extend(crate::tools::geo::defs());

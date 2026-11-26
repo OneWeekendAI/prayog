@@ -3,6 +3,7 @@ pub mod audience;
 pub mod axes;
 pub mod display;
 pub mod expr;
+pub mod field;
 pub mod ir;
 pub mod math;
 pub mod motion;

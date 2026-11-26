@@ -275,6 +275,30 @@ pub enum Kind {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         arrow: Option<Arrow>,
     },
+    /// A field of an expression in x and y on axes, drawn as one object: a slope field (short segments of slope
+    /// `expr` = dy/dx, optional solution curve) or contour lines of `expr` (marching squares, optional gradient arrows).
+    Field {
+        on: String,
+        /// `slope` | `contour`.
+        mode: String,
+        /// dy/dx (slope) or f (contour), an expression in x, y and trackers.
+        expr: String,
+        /// Contour levels (numbers); an implicit curve is one level.
+        #[serde(default)]
+        levels: Vec<f64>,
+        /// Slope field: segments per axis (default 15). Contour: grid cells per axis (default 120).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        density: Option<u32>,
+        /// Slope field: segment length in px (default from the grid spacing).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        length: Option<f64>,
+        /// Slope field: draw the solution curve through this point (RK4).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        solution: Option<[f64; 2]>,
+        /// Contour: draw arrows along the gradient of `expr` at these points.
+        #[serde(default)]
+        gradient_at: Vec<[f64; 2]>,
+    },
     /// Right-angle marker at `at`; `dir1`/`dir2` are the directions (math coords) of the two arms.
     RightAngle {
         on: String,
@@ -434,7 +458,7 @@ impl Scene {
                 let mut vs = Vec::new();
                 ex.free_vars(&mut vs);
                 for v in vs {
-                    if !trackers.contains(&v) && v != extra {
+                    if !trackers.contains(&v) && !extra.split(',').any(|e| e == v) {
                         errs.push(format!("{what}: unknown tracker `{v}` in `{src}`"));
                     }
                 }
@@ -638,6 +662,28 @@ impl Scene {
                     }
                     if *closed && matches!(arrow, Some(Arrow::End | Arrow::Both)) {
                         errs.push(format!("polyline `{id}`: a closed polyline cannot have arrowheads"));
+                    }
+                }
+                Kind::Field { on, mode, expr, levels, density, length, solution, gradient_at } => {
+                    check_on(id, on, &mut errs);
+                    expr_with(&format!("field `{id}`"), expr, "x,y", &mut errs);
+                    if !matches!(mode.as_str(), "slope" | "contour") {
+                        errs.push(format!("field `{id}`: mode must be slope or contour"));
+                    }
+                    if levels.iter().any(|l| !l.is_finite()) {
+                        errs.push(format!("field `{id}`: levels must be finite numbers"));
+                    }
+                    if mode == "contour" && levels.is_empty() {
+                        errs.push(format!("field `{id}`: a contour needs at least one level"));
+                    }
+                    if density.is_some_and(|d| !(2..=400).contains(&d)) {
+                        errs.push(format!("field `{id}`: density must be between 2 and 400"));
+                    }
+                    if length.is_some_and(|l| l.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater)) {
+                        errs.push(format!("field `{id}`: length must be > 0"));
+                    }
+                    if solution.iter().chain(gradient_at.iter()).any(|p| !p[0].is_finite() || !p[1].is_finite()) {
+                        errs.push(format!("field `{id}`: points must be finite numbers"));
                     }
                 }
                 Kind::RightAngle { on, at, dir1, dir2, size } => {

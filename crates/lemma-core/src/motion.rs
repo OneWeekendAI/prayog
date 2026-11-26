@@ -52,6 +52,7 @@ fn is_stroke(k: &Kind) -> bool {
             | Kind::Group { .. }
             | Kind::Parametric { .. }
             | Kind::Polyline { .. }
+            | Kind::Field { .. }
     )
 }
 
@@ -290,6 +291,7 @@ impl Compiled {
                     }
                 }
                 Kind::Polyline { points, .. } => points.iter().flatten().for_each(|e| add(e, &mut exprs)),
+                Kind::Field { expr, .. } => add(expr, &mut exprs),
                 Kind::RightAngle { at, dir1, dir2, .. } => at.iter().chain(dir1).chain(dir2).for_each(|e| add(e, &mut exprs)),
                 Kind::Trace { x_from, x_to, .. } => {
                     add(x_from, &mut exprs);
@@ -874,6 +876,61 @@ impl Cx<'_> {
                     }
                 } else {
                     push_arrowed(&mut out, reveal(vec![ring], rv), &stroke, wid(3.0), op, *arrow);
+                }
+            }
+            Kind::Field { on, mode, expr, levels, density, length, solution, gradient_at } => {
+                let Some(fr) = frame_of(scene, on) else { return out };
+                let Some(e) = cp.exprs.get(expr) else { return out };
+                let mut vs = self.vars.clone();
+                vs.push(("x", 0.0));
+                vs.push(("y", 0.0));
+                let (xi, yi) = (vs.len() - 2, vs.len() - 1);
+                let cell = std::cell::RefCell::new(vs);
+                let f = |x: f64, y: f64| -> Option<f64> {
+                    let mut v = cell.borrow_mut();
+                    v[xi].1 = x;
+                    v[yi].1 = y;
+                    e.eval(&v).ok().filter(|r| r.is_finite())
+                };
+                let to_px = |segs: Vec<Vec<[f64; 2]>>| -> Vec<Vec<[f32; 2]>> { segs.into_iter().map(|s| s.into_iter().map(|p| fr.map(p[0], p[1])).collect()).collect() };
+                let (xr, yr) = ([fr.xr[0], fr.xr[1]], [fr.yr[0], fr.yr[1]]);
+                if mode == "slope" {
+                    let segs = crate::field::slope_segments(&f, xr, yr, [fr.rect[2], fr.rect[3]], density.unwrap_or(15) as usize, *length);
+                    push_paths(&mut out, reveal(clip_segs(to_px(segs), &fr), rv), &col("#58c4dd"), wid(2.0), op);
+                    if let Some(p) = solution {
+                        let curve = crate::field::solution_curve(&f, xr, yr, p[0], p[1]);
+                        if curve.len() >= 2 {
+                            let segs = clip_segs(to_px(vec![curve]), &fr);
+                            let c = obj.color.clone().unwrap_or_else(|| "#ffd166".to_string());
+                            push_paths(&mut out, reveal(segs, rv), &c, wid(3.5), op);
+                        }
+                    }
+                } else {
+                    let n = density.unwrap_or(120) as usize;
+                    let vals = crate::field::grid(&f, xr, yr, n);
+                    let mut segs = vec![];
+                    for l in levels {
+                        segs.extend(crate::field::contour_lines(&vals, xr, yr, n, *l));
+                    }
+                    push_paths(&mut out, reveal(clip_segs(to_px(segs), &fr), rv), &col("#58c4dd"), wid(2.5), op);
+                    let mut arrows = vec![];
+                    for p in gradient_at {
+                        let Some(g) = crate::field::gradient(&f, p[0], p[1], xr, yr) else { continue };
+                        let (sx, sy) = (fr.rect[2] / (xr[1] - xr[0]), fr.rect[3] / (yr[1] - yr[0]));
+                        let (dx, dy) = (g[0] * sx, -g[1] * sy);
+                        let k = (dx * dx + dy * dy).sqrt();
+                        if k < 1e-12 {
+                            continue;
+                        }
+                        let a = fr.map(p[0], p[1]);
+                        let len = 46.0;
+                        arrows.push(vec![a, [a[0] + (dx / k * len) as f32, a[1] + (dy / k * len) as f32]]);
+                    }
+                    let c = obj.color.clone().unwrap_or_else(|| "#ffd166".to_string());
+                    // one call per arrow: each gets its own head
+                    for a in arrows {
+                        push_arrowed(&mut out, reveal(vec![a], rv), &c, wid(2.5), op, Some(Arrow::End));
+                    }
                 }
             }
             Kind::RightAngle { on, at, dir1, dir2, size } => {

@@ -13,7 +13,7 @@ pub struct Opt {
 pub struct Field {
     pub key: &'static str,
     pub label: &'static str,
-    /// number | range | rect | size | expr | color | text | enum | object_ref | tracker_ref | bool | point2 | expr2 (pair of expressions) | expr_range (two range ends, each a number or an expression) | expr_points (list of expression pairs) | transform (object of expressions) | object_refs (list of object ids) | pair (two numbers) | color_map (object of name to colour) | name_list (list of names)
+    /// number | range | rect | size | expr | color | text | enum | object_ref | tracker_ref | bool | point2 | expr2 (pair of expressions) | expr_range (two range ends, each a number or an expression) | expr_points (list of expression pairs) | transform (object of expressions) | object_refs (list of object ids) | pair (two numbers) | color_map (object of name to colour) | name_list (list of names) | number_list (list of numbers) | point_list (list of [x, y] number pairs)
     pub kind: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hint: Option<&'static str>,
@@ -58,7 +58,7 @@ impl Field {
     }
 }
 
-pub const OBJECT_KINDS: &[&str] = &["axes", "graph", "derivative_graph", "point", "tangent", "trace", "text", "math", "polygon", "segment", "right_angle", "group", "parametric", "polyline"];
+pub const OBJECT_KINDS: &[&str] = &["axes", "graph", "derivative_graph", "point", "tangent", "trace", "text", "math", "polygon", "segment", "right_angle", "group", "parametric", "polyline", "field"];
 pub const ACTION_KINDS: &[&str] = &["create", "fade_in", "fade_out", "tween", "recolor"];
 
 fn obj_common(extra: Vec<Field>) -> Vec<Field> {
@@ -111,6 +111,7 @@ pub fn object_label(kind: &str) -> &'static str {
         "group" => "Group",
         "parametric" => "Parametric curve",
         "polyline" => "Polyline",
+        "field" => "Slope field / contour",
         _ => "Object",
     }
 }
@@ -213,6 +214,16 @@ fn object_fields_base(kind: &str) -> Option<Vec<Field>> {
             f("points", "Points", "expr_points").def(json!([["0", "0"], ["1", "1"]])).hint("Each point is an x and a y; use value names to move them"),
             f("closed", "Close the path", "bool").def(json!(false)),
             arrow(),
+        ]),
+        "field" => obj_common(vec![
+            on(),
+            f("mode", "Kind", "enum").def(json!("slope")).options(&[("slope", "Slope field"), ("contour", "Contour lines")]),
+            f("expr", "Formula in x and y", "expr").def(json!("x - y")).hint("Slope field: dy/dx. Contour: the function f(x, y). Value names are allowed"),
+            f("levels", "Contour levels", "number_list").def(json!([])).opt().hint("Contour only: the values of f to draw. One level makes an implicit curve"),
+            f("density", "Density", "number").lim(2.0, 400.0, 1.0).opt().hint("Slope field: segments per axis (default 15). Contour: grid cells per axis (default 120)"),
+            f("length", "Segment length (px)", "number").lim(2.0, 200.0, 1.0).opt().scales().hint("Slope field only"),
+            f("solution", "Solution through (x0, y0)", "pair").def(json!([0, 1])).opt().hint("Slope field only: draws the solution curve through this point"),
+            f("gradient_at", "Gradient arrows at", "point_list").def(json!([])).hint("Contour only: arrows along the gradient at these points"),
         ]),
         "right_angle" => obj_common(vec![
             on(),
@@ -325,6 +336,7 @@ mod tests {
             Kind::Group { .. } => "group",
             Kind::Parametric { .. } => "parametric",
             Kind::Polyline { .. } => "polyline",
+            Kind::Field { .. } => "field",
         }
     }
     fn act_tag(k: &ActionKind) -> &'static str {

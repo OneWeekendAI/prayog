@@ -18,6 +18,7 @@ pub mod anim;
 pub mod anim_plus;
 pub mod graph;
 pub mod graph_plus;
+pub mod graph_field;
 pub mod math;
 pub mod math_plus;
 pub mod timeline;

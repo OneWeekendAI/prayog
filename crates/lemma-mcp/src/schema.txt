@@ -24,6 +24,7 @@ Object types:
 - parametric: on, x, y (expressions in s and trackers), s_range [a,b] (each end a number or an expression over trackers: ["0","t"] grows as t grows), arrow?.
 - polyline: on? (axes id; absent = canvas px), points [[x_expr,y_expr],...], closed (default false), arrow?.
 - group: children [ids]. Draws nothing; shares transform, opacity and fade with its children.
+- field: on, mode slope|contour, expr (dy/dx or f, in x, y and trackers), levels? [numbers] (contour), density?, length? (px, slope), solution? [x0,y0] (slope: RK4 solution curve), gradient_at? [[x,y],..] (contour: gradient arrows). One object: a slope field or contour lines/implicit curve. Make with graph_slope_field, graph_contour, graph_implicit.
 - right_angle: on, at [x_expr,y_expr] (corner), dir1, dir2 [x_expr,y_expr] (arm directions in maths coords), size (px). Square marker.
 
 Expressions: numbers, x (graphs) or s (parametric), tracker names, constants pi and e, + - * / ^, parentheses and functions:
@@ -31,7 +32,7 @@ sin cos tan exp ln sqrt abs sign(x) (-1, 0, 1) step(x) (0 below zero, 1 from zer
 min(a,b) max(a,b) clamp(x,lo,hi) mod(a,b) (a - b*floor(a/b), in [0,b) for b>0).
 
 Timeline actions: {action, target, start (s), duration (s), ease?: "smooth" (default) | "linear"}
-- create: strokes (axes, graph, trace, tangent, polygon, segment, right_angle) draw progressively; others fade in. For a polygon the fill fades in alongside the outline.
+- create: strokes (axes, graph, trace, tangent, polygon, segment, right_angle, field) draw progressively; others fade in. For a polygon the fill fades in alongside the outline.
 - fade_in / fade_out: opacity. The latest-started action on an object wins.
 - tween: {action:"tween", tracker, from, to, start, duration, ease?} animates a tracker; points, tangents, traces, graphs, parametrics and every expression follow it. The value is held after the tween ends.
 - recolor: {action:"recolor", target, from, to (#hex), start, duration}: the colour blends over time, then holds.

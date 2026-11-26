@@ -61,6 +61,8 @@ fn name_depth(scene: &Scene, id: &str, depth: u32) -> String {
         Kind::Parametric { .. } => "Parametric curve".into(),
         Kind::Polyline { points, .. } => format!("Polyline ({} points)", points.len()),
         Kind::RightAngle { .. } => "Right-angle marker".into(),
+        Kind::Field { mode, expr, .. } if mode == "slope" => format!("Slope field y' = {}", expr.trim()),
+        Kind::Field { expr, .. } => format!("Contours of {}", expr.trim()),
         Kind::Math { tex, .. } => {
             let t = truncate(tex);
             if t.is_empty() { "Math".into() } else { format!("Math: {t}") }
