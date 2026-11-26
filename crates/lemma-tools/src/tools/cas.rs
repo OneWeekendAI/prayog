@@ -39,6 +39,7 @@ fn evaluate(e: &Expr, vars: &Option<std::collections::BTreeMap<String, f64>>) ->
     let bound = e.subst(&b);
     if bound.uses_complex() {
         let z = bound.eval_complex(&[])?;
+        let z = C { re: z.re + 0.0, im: z.im + 0.0 }; // -0 becomes 0
         let t = z.to_string();
         return Ok(CasOut { data: json!({"result": t, "re": z.re, "im": z.im}), text: t });
     }
@@ -49,6 +50,7 @@ fn evaluate(e: &Expr, vars: &Option<std::collections::BTreeMap<String, f64>>) ->
             m
         }
     })?;
+    let v = v + 0.0; // -0 becomes 0
     Ok(CasOut { data: json!({"result": v.to_string(), "value": v}), text: v.to_string() })
 }
 

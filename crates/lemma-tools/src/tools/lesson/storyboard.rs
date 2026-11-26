@@ -122,6 +122,12 @@ pub(super) fn validate_storyboard(a: &StoryboardArgs) -> Result<Vec<String>> {
         if b.caption.trim().is_empty() {
             return Err(at("the caption is empty".into()));
         }
+        if let Some(id) = &b.id {
+            crate::types::check_id(id).map_err(|e| at(e.0))?;
+            if a.beats[..i].iter().any(|p| p.id.as_deref() == Some(id)) {
+                return Err(at(format!("beat id `{id}` is used by an earlier beat")));
+            }
+        }
         if matches!(&b.title, Some(BeatTitle::Text(t)) if t.trim().is_empty()) {
             return Err(at("the title is empty (leave it out to use the caption)".into()));
         }
@@ -237,7 +243,7 @@ pub(super) fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Ve
         };
         let end = end_of(s.scene());
         prev_cap = out.kept_cap.or_else(|| out.mine.iter().rev().find(|id| is_caption(s.scene(), id)).map(|id| (b.caption.trim().to_string(), id.clone())));
-        spans.push(json!({"beat": n, "caption": b.caption.trim(), "title": heading_opt, "kind": out.kind, "start": r3(start), "end": r3(end)}));
+        spans.push(json!({"beat": n, "id": b.id, "caption": b.caption.trim(), "title": heading_opt, "kind": out.kind, "start": r3(start), "end": r3(end)}));
         clear_stage(s, &mut created, &c, &out.mine, n, start, end).map_err(fail)?;
         next_start = end;
     }
@@ -313,7 +319,7 @@ fn recipe_beat(s: &mut Session, created: &mut Vec<String>, c: &Ctx, b: &BeatSpec
     };
     // physics recipes size their own world: they take no region (`at`, `size`) and no `speed`
     let physics = find_tool(&recipe_tool(&r.name)).is_some_and(|d| d.toolset == "physics_recipes");
-    for (k, v) in [("id", json!(format!("{pfx}{n}"))), ("at", json!(region_at)), ("size", json!(region_size)), ("title", json!(heading)), ("start", json!(r3(start)))] {
+    for (k, v) in [("id", json!(b.id.clone().unwrap_or_else(|| format!("{pfx}{n}")))), ("at", json!(region_at)), ("size", json!(region_size)), ("title", json!(heading)), ("start", json!(r3(start)))] {
         if physics && (k == "at" || k == "size") {
             continue;
         }
@@ -333,7 +339,7 @@ fn recipe_beat(s: &mut Session, created: &mut Vec<String>, c: &Ctx, b: &BeatSpec
         note(created, &o);
     }
     // the beat's own caption closes the beat, shown while the recipe's picture is still on screen
-    let o = call_nested(s, ME, "timeline_beat", json!({"caption": b.caption.trim(), "steps": [], "start": r3(end_of(s.scene())), "id": format!("{pfx}{n}_caption")}))?;
+    let o = call_nested(s, ME, "timeline_beat", json!({"caption": b.caption.trim(), "steps": [], "start": r3(end_of(s.scene())), "id": format!("{}_caption", b.id.clone().unwrap_or_else(|| format!("{pfx}{n}")))}))?;
     mine.extend(o.created.iter().cloned());
     note(created, &o);
     Ok(BeatOut { kind, mine, kept_cap: None })
@@ -347,7 +353,7 @@ fn plain_beat(s: &mut Session, created: &mut Vec<String>, c: &Ctx, b: &BeatSpec,
     let mut kept_cap: Option<(String, String)> = None;
     let kind = if steps.is_empty() { "caption".to_string() } else { "steps".to_string() };
     // a beat has a section title that fades in with it (unless hidden)
-    let tid = format!("{pfx}{n}_title");
+    let tid = format!("{}_title", b.id.clone().unwrap_or_else(|| format!("{pfx}{n}")));
     let mut all: Vec<Value> = vec![];
     if let Some(heading) = heading_opt {
         // a beat that is only words has nothing else to look at: its heading becomes a large centred title
@@ -369,7 +375,13 @@ fn plain_beat(s: &mut Session, created: &mut Vec<String>, c: &Ctx, b: &BeatSpec,
         all.push(json!({"tool": "anim_fade_in", "args": {"target": tid, "duration": if first_frame { 0.0 } else { 0.6 }}, "at": 0.0}));
     }
     all.extend(steps);
-    let o = call_nested(s, ME, "timeline_beat", json!({"caption": b.caption.trim(), "steps": all, "start": r3(start)}))?;
+    let o = call_nested(s, ME, "timeline_beat", {
+        let mut ta = json!({"caption": b.caption.trim(), "steps": all, "start": r3(start)});
+        if let Some(id) = &b.id {
+            ta["id"] = json!(id);
+        }
+        ta
+    })?;
     mine.extend(o.created.iter().cloned());
     note(created, &o);
     // the same caption as the beat before: keep that one on screen through this beat, no fade out and in
