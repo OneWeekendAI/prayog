@@ -35,7 +35,7 @@ Same isolation rules as Phase 1. Look at `tools/recipes*.rs`, the `make_lesson` 
 - [x] 2a Polish leftovers: phys labels (e.g. `mg`) never overlap their body; projectile range caption/marker not shown before landing in the sample lesson.
 - [x] 2b 8 recipes in new file `tools/physics_recipes.rs`, each a tier-2 composite of phys_* tools returning its key numbers: `projectile_range`, `shm_spring`, `pendulum_period`, `inclined_plane`, `newton_second_law`, `momentum_collision` (1D, simple), `circular_motion` (simple), `energy_conservation`. Each recipe must lint clean in a test.
 - [x] 2c MCP prompt `make_physics_lesson(topic, length, audience)`: plan beats -> build with phys tools/recipes -> lint -> check formulas with `cas` -> contact sheet -> export. Plus a physics style-guide resource (units, vector colours: velocity cyan, force orange, etc.).
-- [ ] 2d Physics lint in new file `tools/lint_physics.rs`: `missing_units` (physics axes/values without units), `unlabelled_vector`, `body_off_world` (body leaves world frame). Each lint has a passing and a failing test.
+- [x] 2d Physics lint in new file `tools/lint_physics.rs`: `missing_units` (physics axes/values without units), `unlabelled_vector`, `body_off_world` (body leaves world frame). Each lint has a passing and a failing test.
 - [ ] 2e End-to-end: one new lesson ("Newton's second law" or "Inclined plane") built only via `make_physics_lesson` flow + recipes, in `projects/physics/<name>/`, lint clean, exported.
 
 Check: `cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs` plus `cargo test -p lemma-tools --test phys2`.

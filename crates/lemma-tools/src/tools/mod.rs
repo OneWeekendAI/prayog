@@ -6,6 +6,7 @@ pub mod layout_plus;
 pub mod legacy;
 pub mod lint;
 pub mod lint_layout;
+pub mod lint_physics;
 pub mod lint_undefined;
 pub mod number;
 pub mod object;

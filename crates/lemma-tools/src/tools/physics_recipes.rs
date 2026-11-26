@@ -497,7 +497,7 @@ fn momentum_collision(s: &mut Session, a: CollArgs) -> Result<Outcome> {
     r.caption(&format!("{} kg at {} m/s hits {} kg{}.", fmt(m1, 2), fmt(v1, 1), fmt(m2, 2), if v2 == 0.0 { " at rest".to_string() } else { format!(" moving at {} m/s", fmt(v2, 1)) }), r.t0 + 0.3, 0.0)?;
     r.caption(&format!("Momentum is conserved: p = {} kg·m/s.", fmt(p0, 2)), tcoll - 0.5, 0.0)?;
     let c3 = if kind == "elastic" {
-        format!("Elastic: KE kept ({} J). v1 = {}, v2 = {} m/s.", fmt(k0, 1), fmt(u1, 2), fmt(u2, 2))
+        format!("Elastic: KE kept ({} J). v1 = {} m/s, v2 = {} m/s.", fmt(k0, 1), fmt(u1, 2), fmt(u2, 2))
     } else {
         format!("They stick: v = p/(m1+m2) = {} m/s. KE {} J to {} J.", fmt(u1, 2), fmt(k0, 1), fmt(k1, 1))
     };

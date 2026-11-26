@@ -254,3 +254,98 @@ fn p2b_energy_conservation() {
     let (_, o) = recipe("recipe_energy_conservation", json!({"mass": 0.5, "height": 2, "v0": 4}));
     close(num(&o, "total_energy"), 0.5 * 9.81 * 2.0 + 0.25 * 16.0, 1e-6, "E thrown");
 }
+
+// ---------------------------------------------------------------- 2d physics lint
+
+fn codes(s: &mut Session) -> Vec<String> {
+    issues(s).iter().map(|i| i["code"].as_str().unwrap().to_string()).collect()
+}
+fn has(s: &mut Session, code: &str) -> bool {
+    codes(s).iter().any(|c| c == code)
+}
+fn caption(s: &mut Session, id: &str, text: &str) {
+    run(s, "text_caption", json!({"id": id, "text": text}));
+    run(s, "anim_fade_in", json!({"target": id, "start": 0.2, "duration": 0.4}));
+}
+fn world_scene(extra: Value) -> Session {
+    let mut s = all_on();
+    let mut a = json!({"x_max": 10, "y_max": 5, "start": 0.0});
+    for (k, v) in extra.as_object().unwrap() {
+        a[k] = v.clone();
+    }
+    run(&mut s, "phys_world", a);
+    s
+}
+
+#[test]
+fn p2d_missing_units_axes() {
+    let mut ok = world_scene(json!({}));
+    assert!(!has(&mut ok, "missing_units"), "{:?}", issues(&mut ok));
+    let mut bad = world_scene(json!({"axis_labels": false}));
+    let iss = issues(&mut bad);
+    let m = iss.iter().find(|i| i["code"] == "missing_units").unwrap_or_else(|| panic!("no missing_units in {iss:?}"));
+    assert!(m["message"].as_str().unwrap().contains("unit label"), "{m}");
+}
+
+#[test]
+fn p2d_missing_units_values() {
+    let mut ok = world_scene(json!({}));
+    caption(&mut ok, "c", "The ball moves 12 m at 9.8 m/s, so T = 2π√(L/g) = 2 s.");
+    assert!(!has(&mut ok, "missing_units"), "{:?}", issues(&mut ok));
+    let mut bad = world_scene(json!({}));
+    caption(&mut bad, "c", "The ball moves 12 far, 9.8 each second.");
+    let iss = issues(&mut bad);
+    let m = iss.iter().find(|i| i["code"] == "missing_units").unwrap_or_else(|| panic!("no missing_units in {iss:?}"));
+    assert_eq!(m["ids"], json!(["c"]));
+    assert!(m["message"].as_str().unwrap().contains("`12`") && m["message"].as_str().unwrap().contains("`9.8`"), "{m}");
+    // a scene with no physics objects is left alone
+    let mut plain = all_on();
+    caption(&mut plain, "c", "There are 12 apples.");
+    assert!(!has(&mut plain, "missing_units"));
+}
+
+#[test]
+fn p2d_unlabelled_vector() {
+    let mut ok = world_scene(json!({}));
+    run(&mut ok, "phys_body", json!({"id": "b", "kind": "block", "x": 5, "y": 1, "start": 0.0}));
+    run(&mut ok, "phys_vector", json!({"id": "f", "body": "b", "vx": 4, "vy": 0, "label": "F = 4 N", "scale": 0.3, "start": 0.2}));
+    assert!(!has(&mut ok, "unlabelled_vector"), "{:?}", issues(&mut ok));
+    // a bare arrow on the world
+    let mut bad = world_scene(json!({}));
+    bad.edit(|d| {
+        d.objects_mut().push(json!({"id": "raw", "type": "segment", "on": "world", "from": ["1", "1"], "to": ["3", "2"], "color": "#ff8a65", "width": 4, "arrow": "end"}));
+        Ok(())
+    })
+    .unwrap();
+    run(&mut bad, "anim_fade_in", json!({"target": "raw", "start": 0.2, "duration": 0.4}));
+    let iss = issues(&mut bad);
+    let m = iss.iter().find(|i| i["code"] == "unlabelled_vector").unwrap_or_else(|| panic!("no unlabelled_vector in {iss:?}"));
+    assert_eq!(m["ids"], json!(["raw"]));
+    // the same arrow with a label next to it is fine
+    bad.edit(|d| {
+        d.objects_mut().push(json!({"id": "raw_lbl", "type": "text", "text": "F = 3 N", "pos": [0, 0], "size": 22, "align": "left", "on": "world", "at": ["3.2", "2"], "color": "#ff8a65"}));
+        Ok(())
+    })
+    .unwrap();
+    run(&mut bad, "anim_fade_in", json!({"target": "raw_lbl", "start": 0.2, "duration": 0.4}));
+    assert!(!has(&mut bad, "unlabelled_vector"), "{:?}", issues(&mut bad));
+}
+
+#[test]
+fn p2d_body_off_world() {
+    // stays inside the whole time
+    let mut ok = world_scene(json!({}));
+    run(&mut ok, "var_add", json!({"name": "t", "value": 0}));
+    run(&mut ok, "phys_body", json!({"id": "b", "x": "1+0.8*t", "y": 1, "start": 0.0}));
+    run(&mut ok, "anim_tween_var", json!({"var": "t", "from": 0, "to": 10, "duration": 4, "start": 0.5}));
+    assert!(!has(&mut ok, "body_off_world"), "{:?}", issues(&mut ok));
+    // runs off the right edge (x reaches 13 m in a 10 m world)
+    let mut bad = world_scene(json!({}));
+    run(&mut bad, "var_add", json!({"name": "t", "value": 0}));
+    run(&mut bad, "phys_body", json!({"id": "b", "x": "1+1.2*t", "y": 1, "start": 0.0}));
+    run(&mut bad, "anim_tween_var", json!({"var": "t", "from": 0, "to": 10, "duration": 4, "start": 0.5}));
+    let iss = issues(&mut bad);
+    let m = iss.iter().find(|i| i["code"] == "body_off_world").unwrap_or_else(|| panic!("no body_off_world in {iss:?}"));
+    assert_eq!(m["ids"], json!(["b", "world"]));
+    assert!(m["message"].as_str().unwrap().contains("right edge"), "{m}");
+}
