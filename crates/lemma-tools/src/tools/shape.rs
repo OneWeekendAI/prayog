@@ -702,7 +702,7 @@ fn shape_tick_marks(s: &mut Session, a: TickMarksArgs) -> Result<Outcome> {
         let gid = want_id(d, &c, "ticks")?;
         let mut kids = vec![];
         for t in &a.targets {
-            let o = require_object(&d.scene, t)?.clone();
+            let o = require_object(&d.scene, t).map_err(|e| ToolError(format!("{} (give ids of segments)", e.0)))?.clone();
             if kind_of(&o) != "segment" {
                 return Err(ToolError(format!("`{t}` is a {}, not a segment", kind_of(&o))));
             }
