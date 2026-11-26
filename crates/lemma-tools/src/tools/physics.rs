@@ -292,7 +292,7 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
         let (xl, yl) = (format!("{id}_xlab"), format!("{id}_ylab"));
         fresh_check(d, &xl)?;
         fresh_check(d, &yl)?;
-        put(d, text_obj(&xl, &id, "x (m)", [n(x1), n(y0 - 0.1 * dy.min(dx))], 20.0, C_MUTED, "right"));
+        put(d, text_obj(&xl, &id, "x (m)", [n(x1), n(y0 - 64.0 / sxy[1])], 20.0, C_MUTED, "right"));
         put(d, text_obj(&yl, &id, "y (m)", [n(x0 + 0.015 * dx), n(y1 + 0.04 * dy)], 20.0, C_MUTED, "left"));
         reveal(d, &xl, start + 0.4, 0.6, false);
         reveal(d, &yl, start + 0.4, 0.6, false);
@@ -442,6 +442,8 @@ pub struct VectorArgs {
     pub components: Option<bool>,
     /// Reveal time in seconds (default: end of the timeline).
     pub start: Option<f64>,
+    /// Time in seconds at which the arrow fades out again (default: it stays).
+    pub until: Option<f64>,
 }
 
 pub struct VecSpec {
@@ -455,6 +457,7 @@ pub struct VecSpec {
     pub scale: f64,
     pub components: bool,
     pub start: f64,
+    pub until: Option<f64>,
 }
 
 /// Build a vector group (arrow, label, optional components). `translate` is the tail position in px.
@@ -487,6 +490,12 @@ pub fn build_vector(d: &mut Doc, v: &VecSpec) -> Result<()> {
     }
     put(d, json!({"id": id, "label": format!("vector {}", v.label), "type": "group", "children": kids, "transform": {"translate": v.translate, "origin": ["0", "0"]}}));
     reveal(d, id, v.start, 0.5, true);
+    if let Some(u) = v.until {
+        if u <= v.start + 0.5 {
+            return Err(ToolError(format!("`until` ({u} s) must be after the reveal ({} s + 0.5 s)", r3(v.start))));
+        }
+        fade_out(d, id, u, 0.4);
+    }
     Ok(())
 }
 
@@ -525,7 +534,7 @@ fn phys_vector(s: &mut Session, a: VectorArgs) -> Result<Outcome> {
             info = json!({"magnitude_at_start": r4((x * x + y * y).sqrt()), "length_m_at_start": r4(scale * (x * x + y * y).sqrt())});
         }
         let start = default_start(d, a.start);
-        build_vector(d, &VecSpec { id: id.clone(), world: wid.clone(), translate, vx, vy, color: col.to_string(), label: a.label.clone().unwrap_or_else(|| deflabel.to_string()), scale, components: a.components.unwrap_or(false), start })
+        build_vector(d, &VecSpec { id: id.clone(), world: wid.clone(), translate, vx, vy, color: col.to_string(), label: a.label.clone().unwrap_or_else(|| deflabel.to_string()), scale, components: a.components.unwrap_or(false), start, until: a.until })
     })?;
     Ok(Outcome::new(format!("{kind} vector `{id}`")).created(vec![id]).data(info))
 }

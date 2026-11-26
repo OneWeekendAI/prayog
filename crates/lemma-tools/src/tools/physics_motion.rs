@@ -125,7 +125,7 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
             let vid = format!("{id}_v");
             let k = (0.12 * (w.x[1] - w.x[0]) / a.speed).max(1e-6);
             let translate = body_translate(d, &id)?;
-            build_vector(d, &VecSpec { id: vid.clone(), world: wid.clone(), translate, vx: n(vx), vy: format!("({})-{}*{tr}", n(vy0), n(g)), color: C_VEL.into(), label: "v".into(), scale: k, components: true, start: start + 0.3 })?;
+            build_vector(d, &VecSpec { id: vid.clone(), world: wid.clone(), translate, vx: n(vx), vy: format!("({})-{}*{tr}", n(vy0), n(g)), color: C_VEL.into(), label: "v".into(), scale: k, components: true, start: start + 0.3, until: Some((t0 + flight * slow - 0.6).max(start + 1.2)) })?;
             created.push(vid);
         }
         if a.markers.unwrap_or(true) {
@@ -259,7 +259,7 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         put(d, eqo);
         let eql = format!("{id}_eq_lbl");
         fresh_check(d, &eql)?;
-        put(d, text_obj(&eql, &wid, "equilibrium", [n(xeq), n(bh + 0.5 + 20.0 / w.sy)], 18.0, C_MUTED, "center"));
+        put(d, text_obj(&eql, &wid, "equilibrium", [n(xeq), n(bh + 0.5 + 20.0 / w.sy)], 20.0, C_MUTED, "center"));
         reveal(d, &eq, start, 0.5, false);
         reveal(d, &eql, start, 0.5, false);
         created.extend([eq, eql]);
@@ -295,8 +295,8 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
             }
             put(d, json!({"id": cur, "label": "x(t)", "type": "graph", "on": gid, "expr": format!("({})*cos({}*x)", n(a.amplitude), n(omega)), "x_range": [0, tr], "color": C_BODY, "width": 3}));
             put(d, json!({"id": dot, "type": "point", "on": gid, "x": tr, "y": format!("({})*cos({}*{tr})", n(a.amplitude), n(omega)), "radius": 6, "color": C_BODY}));
-            put(d, text_obj(&xl_, &gid, "t (s)", [n(tmax), n(-ya * 1.0 - (a.amplitude * 0.0))], 18.0, C_MUTED, "right"));
-            put(d, text_obj(&yl_, &gid, "x - x_eq (m)", [n(tmax * 0.01), n(ya * 1.08)], 18.0, C_MUTED, "left"));
+            put(d, text_obj(&xl_, &gid, "t (s)", [n(tmax), n(-ya * 1.0 - (a.amplitude * 0.0))], 20.0, C_MUTED, "right"));
+            put(d, text_obj(&yl_, &gid, "x - x_eq (m)", [n(tmax * 0.01), n(ya * 1.08)], 20.0, C_MUTED, "left"));
             reveal(d, &cur, t0, 0.2, true);
             reveal(d, &dot, t0, 0.2, true);
             reveal(d, &xl_, start, 0.5, false);

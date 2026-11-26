@@ -11,7 +11,7 @@ Rules: worktree `/Users/ritwiksingh/Desktop/extra/maths-physics`, branch `physic
 - [x] 1c `phys_projectile` (closed form path, moving ball, optional v components, peak + range markers; returns range, peak height, flight time).
 - [x] 1d `phys_shm` (stretching zig-zag spring + block + synced x(t) graph; returns period) and `phys_pendulum` (small-angle closed form or large-angle RK4; returns period).
 - [x] 1e `phys_free_body` (block on flat or inclined plane, labelled forces, net force arrow) and `phys_energy_bars` (KE/PE/total bars driven by the same motion).
-- [ ] 1f Three sample lessons built through the tools only, in `projects/physics/{projectile,spring,pendulum}/` (build script + scene.json + contact-sheet.png), each lint clean, MP4 exported to `exports/physics/`.
+- [x] 1f Three sample lessons built through the tools only, in `projects/physics/{projectile,spring,pendulum}/` (build script + scene.json + contact-sheet.png), each lint clean, MP4 exported to `exports/physics/`.
 
 Phase check:
 ```
@@ -20,3 +20,9 @@ cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs
 plus `cargo test -p lemma-tools --test phys1`, which must compare tool output with closed forms within tolerance: range = v² sin2θ / g, peak = v² sin²θ / 2g, T_spring = 2π√(m/k), T_pendulum(small) = 2π√(L/g), RK4 pendulum period at 5° within 0.5% of small-angle, energy drift < 0.1% over 10 periods.
 
 ## Notes / handovers
+
+Phase 1 notes (engine gaps and deviations):
+- Added one line `pub mod physics;` to `crates/lemma-tools/src/lib.rs` (needed for `src/physics/`), and bumped the tool count 158 -> 166 in `tests/tools.rs` (8 new tools).
+- No lemma-core change. Gaps worked around: no live numeric text (labels are static strings); arrows are drawn as shaft + head paths; keyframed motion uses chains of linear tweens on a tracker (RK4 pendulum).
+- `lesson_autofix` shifts later actions when it stretches a caption, which desyncs physics tweens: sample lessons size captions up front so nothing is stretched.
+- MP4s are in `exports/physics/` (gitignored by the repo); `projects/physics/lib.mjs` removes the temporary `web/src/scenes/physics-*.json` (that dir is test-checked).

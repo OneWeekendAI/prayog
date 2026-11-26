@@ -53,14 +53,14 @@ pub fn build_energy_bars(d: &mut Doc, e: &EnergySpec) -> Result<Vec<String>> {
         let top = format!("max(0,{top})");
         put(d, json!({"id": bid, "label": format!("{lab} bar"), "type": "polygon", "on": id, "closed": true, "color": col, "width": 2, "fill": col, "fill_opacity": 0.55,
             "points": [[n(x0), "0"], [n(x1), "0"], [n(x1), top], [n(x0), top]]}));
-        put(d, text_obj(&lid, id, lab, [n(i as f64 + 0.5), n(-0.07 * e.e_max)], 18.0, col, "center"));
+        put(d, text_obj(&lid, id, lab, [n(i as f64 + 0.5), n(-0.07 * e.e_max)], 20.0, col, "center"));
         reveal(d, &bid, e.start + 0.3, 0.4, true);
         reveal(d, &lid, e.start + 0.3, 0.4, false);
         created.extend([bid, lid]);
     }
     let yl = format!("{id}_ylab");
     fresh_check(d, &yl)?;
-    put(d, text_obj(&yl, id, "E (J)", ["0.1".into(), n(e.e_max * 1.08)], 18.0, C_MUTED, "left"));
+    put(d, text_obj(&yl, id, "E (J)", ["0.1".into(), n(e.e_max * 1.08)], 20.0, C_MUTED, "left"));
     reveal(d, &yl, e.start + 0.3, 0.4, false);
     created.push(yl);
     Ok(created)
@@ -263,7 +263,7 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
                 let mut o = seg_obj(&cid, &ax, ["0".into(), "0".into()], [n(tip[0]), n(tip[1])], C_FORCE, 3.0, true);
                 o["dash"] = json!([8, 6]);
                 put(d, o);
-                put(d, text_obj(&lid, &ax, &label, [n(tip[0] * 1.0), n(tip[1] - 22.0)], 18.0, C_FORCE, if tip[0] < 0.0 { "right" } else { "left" }));
+                put(d, text_obj(&lid, &ax, &label, [n(tip[0] * 1.0), n(tip[1] - 22.0)], 20.0, C_FORCE, if tip[0] < 0.0 { "right" } else { "left" }));
                 reveal(d, &cid, t, 0.5, false);
                 reveal(d, &lid, t + 0.2, 0.4, false);
                 created.extend([cid, lid]);

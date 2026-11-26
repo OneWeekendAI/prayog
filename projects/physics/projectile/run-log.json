@@ -1,0 +1,316 @@
+{
+ "checks": [
+  {
+   "what": "range = v^2 sin(2a) / g",
+   "expr": "v^2*sin(2*a*pi/180)/g",
+   "vars": {
+    "v": 20,
+    "a": 45,
+    "g": 9.81
+   },
+   "cas": 40.77471967380224,
+   "tool": 40.77472,
+   "ok": true
+  },
+  {
+   "what": "peak = v^2 sin^2(a) / 2g",
+   "expr": "v^2*sin(a*pi/180)^2/(2*g)",
+   "vars": {
+    "v": 20,
+    "a": 45,
+    "g": 9.81
+   },
+   "cas": 10.193679918450558,
+   "tool": 10.19368,
+   "ok": true
+  },
+  {
+   "what": "time of flight = 2 v sin(a) / g",
+   "expr": "2*v*sin(a*pi/180)/g",
+   "vars": {
+    "v": 20,
+    "a": 45,
+    "g": 9.81
+   },
+   "cas": 2.8832080782326095,
+   "tool": 2.883208,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Projectile motion",
+    "aspect": "16:9"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Projectile motion\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Projectile motion"
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Projectile motion\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0.5}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_max": 46,
+    "y_max": 12,
+    "g": 9.81,
+    "start": 0.3
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_scale\",\"world_scale_lbl\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..46 m, y 0..12 m, g = 9.81 m/s^2, 24.3 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,46],\"y_range\":[0,12],\"rect\":[80,194,1120,292],\"px_per_m\":[24.3478,24.3333],\"g\":9.81,\"start\":0.3,\"end\":1.5}}"
+  },
+  {
+   "tool": "phys_projectile",
+   "args": {
+    "id": "ball",
+    "speed": 20,
+    "angle": 45,
+    "time_scale": 2.2,
+    "show_components": true,
+    "start": 3
+   },
+   "r": "{\"created\":[\"ball\",\"ball_path\",\"ball_v\",\"ball_peak\",\"ball_peak_lbl\",\"ball_range\",\"ball_range_lbl\"],\"changed\":[],\"summary\":\"projectile `ball`: range 40.77472 m, peak 10.19368 m, flight 2.883208 s\",\"warnings\":[],\"data\":{\"id\":\"ball\",\"time\":\"ball_t\",\"range\":40.77472,\"peak_height\":10.19368,\"flight_time\":2.883208,\"time_to_peak\":1.441604,\"vx\":14.142136,\"vy0\":14.142136,\"impact_speed\":20,\"g\":9.81,\"x0\":0,\"x_expr\":\"(14.142136)*ball_t\",\"y_expr\":\"0+(14.142136)*ball_t-4.905*ball_t^2\",\"speed_expr\":\"sqrt((14.142136)^2+((14.142136)-9.81*ball_t)^2)\",\"height_expr\":\"0+(14.142136)*ball_t-4.905*ball_t^2\",\"start\":3,"
+  },
+  "range 40.77472 m, peak 10.19368 m, flight 2.883208 s",
+  {
+   "tool": "phys_vector",
+   "args": {
+    "id": "gravity",
+    "body": "ball",
+    "vx": 0,
+    "vy": -9.81,
+    "kind": "force",
+    "label": "mg",
+    "scale": 0.1,
+    "start": 3.6,
+    "until": 8.943
+   },
+   "r": "{\"created\":[\"gravity\"],\"changed\":[],\"summary\":\"force vector `gravity`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":9.81,\"length_m_at_start\":0.981}}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v^2*sin(2*a*pi/180)/g",
+    "vars": {
+     "v": 20,
+     "a": 45,
+     "g": 9.81
+    }
+   },
+   "r": "40.77471967380224"
+  },
+  "check ok: range = v^2 sin(2a) / g = 40.77471967380224",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v^2*sin(a*pi/180)^2/(2*g)",
+    "vars": {
+     "v": 20,
+     "a": 45,
+     "g": 9.81
+    }
+   },
+   "r": "10.193679918450558"
+  },
+  "check ok: peak = v^2 sin^2(a) / 2g = 10.193679918450558",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*v*sin(a*pi/180)/g",
+    "vars": {
+     "v": 20,
+     "a": 45,
+     "g": 9.81
+    }
+   },
+   "r": "2.8832080782326095"
+  },
+  "check ok: time of flight = 2 v sin(a) / g = 2.8832080782326095",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A ball is launched at 20 m/s, 45° above horizontal."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A ball is launched at 20 m/s, \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.4,\"end\":0.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":4,\"end\":4.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Gravity pulls down: v_y falls 9.8 m/s every second."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Gravity pulls down: v_y falls \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 3,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":3,\"end\":3.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 6.7715288000000005,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 6.772s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":6.772,\"end\":7.172}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "At the peak v_y = 0: H = v² sin²θ / 2g = 10.2 m."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"At the peak v_y = 0: H = v² si\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 6.8715288,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 6.872s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":6.872,\"end\":7.272}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 10.6715288,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 10.672s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":10.672,\"end\":11.072}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Range R = v² sin 2θ / g = 40.8 m, after 2.88 s."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Range R = v² sin 2θ / g = 40.8\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 10.7715288,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 10.772s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":10.772,\"end\":11.172}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 14.3715288,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 14.372s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":14.372,\"end\":14.772}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"c1\",\"c2\"],\"message\":\"text of `c1` and `c2` overlap at t=3.3s\"}]}}"
+  },
+  "lint before autofix: 1 issue(s): [?] text of `c1` and `c2` overlap at t=3.3s",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_overlap\",\"ids\":[\"c1\",\"c2\"],\"what\":\"moved `c1` by (0, -34) so `c1` and `c2` no longer overlap\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 2 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Projectile motion\\\", 15.8s, 26 objects, 26 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Projectile motion\",\"duration\":15.8,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"ball_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Projectile motion\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale_lbl\",\"kind\":\"text\",\"name\":\"10 m\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\","
+  },
+  "duration: 15.8s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-projectile"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-projectile` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-projectile.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/projectile.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/projectile.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":474,\"encoded_frames\":474,\"duration\":15.8,\"scene_duration\":15.8,\"size_bytes\":1034862,\"elapsed_s\":4}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/projectile.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":474,\"encoded_frames\":474,\"duration\":15.8,\"scene_duration\":15.8,\"size_bytes\":1034862,\"elapsed_s\":4}",
+  "done"
+ ]
+}
