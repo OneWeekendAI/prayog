@@ -1,0 +1,19 @@
+{
+  "id": "s02",
+  "topic": "Function transformations",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 38.6,
+  "workarounds": 2,
+  "visual_score": 4,
+  "vs_first_run": "same: clearer with live sliders and inline $math$ captions, but right column still sparse and captions small",
+  "gaps": [
+    {"severity": "medium", "tool": "ui_slider", "summary": "No group handle: each slider is three objects (_track/_knob/_label) that must be faded in and out separately."},
+    {"severity": "medium", "tool": "recipe_function_transform", "summary": "Fixed sin-style a,b,c,d recipe does not do one transformation per beat with reflections; built manually with vars instead (not used)."},
+    {"severity": "low", "tool": "anim_write", "summary": "Mid-write frames show a partial glyph (e.g. lone 'f', 'g(x') on a mostly empty panel; looks glitchy in contact sheet."},
+    {"severity": "low", "tool": "lesson_storyboard", "summary": "Captions render small (about 28) at bottom of a 720p frame; layout leaves lower right empty."}
+  ],
+  "notes": "Built from scratch via MCP calls only. Scene audience set first. Lint clean after one autofix (dead_time) and retime. 20 cas checks (equivalent, evaluate, solve). No contact-sheet revision rounds needed. Workarounds: cas result parsing in harness; separate fades for slider parts."
+}
