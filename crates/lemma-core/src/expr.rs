@@ -299,8 +299,11 @@ fn pow(a: Expr, c: Expr) -> Expr {
 
 impl Expr {
     pub fn parse(src: &str) -> Result<Expr, String> {
+        if src.chars().count() > MAX_LEN {
+            return Err(format!("expression too long (limit {MAX_LEN} characters)"));
+        }
         let toks = lex(src)?;
-        let mut p = Parser { toks, i: 0 };
+        let mut p = Parser { toks, i: 0, depth: 0 };
         let e = p.expr()?;
         if p.i != p.toks.len() {
             return Err(format!("unexpected `{}` in `{}`", p.toks[p.i], src));
@@ -611,17 +614,38 @@ fn lex(src: &str) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
+/// Maximum nesting depth (parens, unary minus, power chains, calls).
+const MAX_DEPTH: usize = 100;
+/// Maximum input length in characters. Also bounds the depth of left-assoc
+/// chains like `1+1+1+...`, so eval/derivative recursion stays shallow.
+const MAX_LEN: usize = 1024;
+
 struct Parser {
     toks: Vec<String>,
     i: usize,
+    depth: usize,
 }
 
 impl Parser {
     fn peek(&self) -> Option<&str> {
         self.toks.get(self.i).map(|s| s.as_str())
     }
+    fn enter(&mut self) -> Result<(), String> {
+        self.depth += 1;
+        if self.depth > MAX_DEPTH {
+            return Err(format!("expression nested too deeply (limit {MAX_DEPTH})"));
+        }
+        Ok(())
+    }
     fn expr(&mut self) -> Result<Expr, String> {
+        self.enter()?;
+        let r = self.expr_inner();
+        self.depth -= 1;
+        r
+    }
+    fn expr_inner(&mut self) -> Result<Expr, String> {
         let mut l = self.term()?;
+        let mut added = 0;
         while let Some(op) = self.peek() {
             let plus = match op {
                 "+" => true,
@@ -629,13 +653,17 @@ impl Parser {
                 _ => break,
             };
             self.i += 1;
+            self.enter()?; // left-assoc chains grow the tree depth too
+            added += 1;
             let r = self.term()?;
             l = if plus { Add(b(l), b(r)) } else { Sub(b(l), b(r)) };
         }
+        self.depth -= added;
         Ok(l)
     }
     fn term(&mut self) -> Result<Expr, String> {
         let mut l = self.unary()?;
+        let mut added = 0;
         while let Some(op) = self.peek() {
             let m = match op {
                 "*" => true,
@@ -643,12 +671,21 @@ impl Parser {
                 _ => break,
             };
             self.i += 1;
+            self.enter()?;
+            added += 1;
             let r = self.unary()?;
             l = if m { Mul(b(l), b(r)) } else { Div(b(l), b(r)) };
         }
+        self.depth -= added;
         Ok(l)
     }
     fn unary(&mut self) -> Result<Expr, String> {
+        self.enter()?;
+        let r = self.unary_inner();
+        self.depth -= 1;
+        r
+    }
+    fn unary_inner(&mut self) -> Result<Expr, String> {
         if self.peek() == Some("-") {
             self.i += 1;
             return Ok(Neg(b(self.unary()?)));
@@ -729,6 +766,49 @@ impl Parser {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn on_small_stack<F: FnOnce() + Send + 'static>(f: F) {
+        std::thread::Builder::new().stack_size(1024 * 1024).spawn(f).unwrap().join().unwrap();
+    }
+
+    #[test]
+    fn deep_nesting_is_an_error_not_a_crash() {
+        on_small_stack(|| {
+            let n = 100_000;
+            let forms = [
+                format!("{}x{}", "(".repeat(n), ")".repeat(n)),
+                format!("{}x", "-".repeat(n)),
+                format!("x{}", "^x".repeat(n)),
+                format!("{}x{}", "sin(".repeat(n), ")".repeat(n)),
+                format!("{}x{}", "(".repeat(200), ")".repeat(200)),
+                format!("{}x", "-".repeat(200)),
+            ];
+            for f in forms {
+                assert!(Expr::parse(&f).is_err(), "should reject {}", &f[..20]);
+            }
+        });
+    }
+
+    #[test]
+    fn long_input_is_rejected_and_moderate_depth_parses() {
+        let long = vec!["1"; 800].join("+");
+        assert!(Expr::parse(&long).unwrap_err().contains("too long"));
+        let chain = vec!["x"; 150].join("+");
+        assert!(Expr::parse(&chain).unwrap_err().contains("too deeply"));
+        let n = 20;
+        let e = Expr::parse(&format!("{}x{}", "(".repeat(n), ")".repeat(n))).unwrap();
+        assert_eq!(e.eval(&[("x", 2.0)]).unwrap(), 2.0);
+        assert!(Expr::parse(&format!("{}x", "-".repeat(n))).is_ok());
+        assert!(Expr::parse(&format!("x{}", "^x".repeat(n))).is_ok());
+        assert!(Expr::parse(&format!("{}x{}", "sin(".repeat(n), ")".repeat(n))).is_ok());
+        // longest allowed chain still evaluates and differentiates
+        std::thread::Builder::new().stack_size(2 * 1024 * 1024).spawn(|| {
+            let chain = vec!["x"; 90].join("+");
+            let e = Expr::parse(&chain).unwrap();
+            assert_eq!(e.eval(&[("x", 1.0)]).unwrap(), 90.0);
+            let _ = e.derivative("x");
+        }).unwrap().join().unwrap();
+    }
 
     #[test]
     fn parse_eval() {
