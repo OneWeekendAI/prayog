@@ -1,0 +1,19 @@
+# Lemma style guide
+
+Numbers below come from the code (lint rules in lemma-tools `lint.rs`, lesson tools in `lesson.rs`), so a scene that follows them passes `lint_scene`.
+
+## Colours
+Use palette roles, not hex, so `palette_set` can retheme. Default palette: `a` #58c4dd, `accent` #ffd166, `b` #81c784, `bad` #ef5350, `c` #ffb74d, `d` #ba68c8, `e` #4fc3f7, `f` #f06292, `good` #81c784, `muted` #c9ced6, `primary` #e8eaed, `warn` #ff8a65.
+Keep `primary` for main text, `accent` for the one thing to look at, `a` to `f` to tell objects apart, `good`/`bad`/`warn` only for meaning.
+
+## Text sizes
+Sizes are scene units on a 720-unit short side (they scale with the viewport). Minimum readable text is 18; set the scene `audience` (primary, middle, secondary default, higher, university) before adding objects and the defaults scale with it: caption 38 / 32 / 28 / 26 / 24, axis tick labels 32 / 28 / 24 / 22 / 22, value text 40 / 34 / 30 / 28 / 26, and `text_too_small_for_audience` flags text under 26 / 22 / 20 / 18 / 18. Titles of 48 or more count as title cards. Prefer 28 to 36 for captions and labels.
+
+## Pacing
+Captions are read at 15 characters per second (150 words per minute, since wpm = chars/s x 10). A caption needs at least 1.5 s on screen. `lesson_retime` stretches each captioned beat to its reading time plus 0.6 s. One idea per beat; about 6 s per beat is typical, so a 30 s lesson is about 5 beats plus a title card and recap.
+
+## Formulas
+Write every formula as TeX: `text_math` for one expression, `text_equation` with `tex: true` for a stack of lines (`align_on: "="` lines up the equals signs in a derivation). Do not build formulas from Unicode characters (x², ∫, √) in plain text. Inside captions, titles and other text write math between dollars, e.g. `the sum is $\frac{n(n+1)}{2}$`: it is typeset inline on the text baseline, and `export_vtt` writes it as readable text. `anim_write` on a formula reveals whole terms (`mode`: term, glyph, fade). Mark parts with `\id{name}{...}` and highlight or recolor them with `parts`. Size is the em size: 40 to 64 reads well, and lint measures the real typeset box (off-canvas and overlap checks apply).
+
+## Layout
+Keep everything at least 6 units inside the canvas edges. `lesson_storyboard` places each recipe in a centred region of 94% x 69% of the canvas with the caption below. Do not let two texts overlap; avoid frames that are nearly empty for more than 1.5 s. Fill the frame: a plot whose picture covers under 30% of the safe frame for over 3 s with nothing else around (`small_content`) or that sits over 20% of the width off centre with the other side empty (`off_centre`) is flagged; `lesson_autofix` enlarges and recentres the axes (everything drawn on them follows) or moves a free group. Texts that label an object (`text_label`, or text placed on axes) stay attached: autofix moves the free text they collide with instead, or reports it. Axes write multiples of pi as tick labels (`tick_format` auto) when the range is a multiple of π/2; use `show_x_axis` / `show_y_axis` to hide one axis; graphs, areas and parametric curves are clipped to the axes box.
