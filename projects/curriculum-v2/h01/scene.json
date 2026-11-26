@@ -1,0 +1,1563 @@
+{
+  "version": "0.1",
+  "title": "Limits from both sides",
+  "duration": 44.7,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "l2_d": 1.5
+  },
+  "objects": [
+    {
+      "id": "canvas",
+      "label": "Canvas frame (invisible)",
+      "type": "axes",
+      "x_range": [
+        -1280.0,
+        2560.0,
+        100
+      ],
+      "y_range": [
+        -1440.0,
+        720.0,
+        100
+      ],
+      "rect": [
+        -1280.0,
+        -720.0,
+        3840.0,
+        2160.0
+      ],
+      "show": false
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "What does $\\frac{\\sin x}{x}$ approach as $x$ nears $0$? At $x=0$ it reads $\\frac{0}{0}$.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "q",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        300.0
+      ],
+      "size": 96.0,
+      "tex": "\\lim_{x\\to 0}\\ \\frac{\\sin x}{x}",
+      "display": true
+    },
+    {
+      "id": "l2_ax",
+      "label": "Axes",
+      "type": "axes",
+      "x_range": [
+        -6.283185307179586,
+        6.283185307179586,
+        2.5
+      ],
+      "y_range": [
+        -0.5,
+        1.5,
+        0.5
+      ],
+      "rect": [
+        93.39999999999998,
+        131.99999999999997,
+        661.92,
+        456.8
+      ],
+      "show": true
+    },
+    {
+      "id": "l2",
+      "label": "limit approach",
+      "type": "group",
+      "children": [
+        "l2_f",
+        "l2_va",
+        "l2_hl",
+        "l2_pl",
+        "l2_pr",
+        "l2_vl",
+        "l2_vr",
+        "l2_dtext",
+        "l2_hole",
+        "l2_ltext",
+        "l2_tbl",
+        "hl1"
+      ]
+    },
+    {
+      "id": "l2_f",
+      "type": "graph",
+      "on": "l2_ax",
+      "expr": "sin(x)/x",
+      "color": "#58c4dd",
+      "width": 4.0
+    },
+    {
+      "id": "l2_va",
+      "type": "segment",
+      "on": "l2_ax",
+      "from": [
+        "0",
+        "-0.5"
+      ],
+      "to": [
+        "0",
+        "1.5"
+      ],
+      "color": "#c9ced6",
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "l2_hl",
+      "type": "segment",
+      "on": "l2_ax",
+      "from": [
+        "-6.283185307179586",
+        "1"
+      ],
+      "to": [
+        "6.283185307179586",
+        "1"
+      ],
+      "color": "#ffd166",
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "l2_pl",
+      "type": "point",
+      "on": "l2_ax",
+      "graph": "l2_f",
+      "x": "0-l2_d",
+      "color": "#81c784"
+    },
+    {
+      "id": "l2_pr",
+      "type": "point",
+      "on": "l2_ax",
+      "graph": "l2_f",
+      "x": "0+l2_d",
+      "color": "#ffb74d"
+    },
+    {
+      "id": "l2_vl",
+      "type": "segment",
+      "on": "l2_ax",
+      "from": [
+        "0-l2_d",
+        "-0.5"
+      ],
+      "to": [
+        "0-l2_d",
+        "1.5"
+      ],
+      "color": "#81c784",
+      "opacity": "0.6",
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "l2_vr",
+      "type": "segment",
+      "on": "l2_ax",
+      "from": [
+        "0+l2_d",
+        "-0.5"
+      ],
+      "to": [
+        "0+l2_d",
+        "1.5"
+      ],
+      "color": "#ffb74d",
+      "opacity": "0.6",
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "l2_dtext",
+      "type": "text",
+      "text": "distance from 0 = {l2_d:.2f}",
+      "pos": [
+        745.3199999999999,
+        157.99999999999997
+      ],
+      "size": 26.0,
+      "align": "right",
+      "color": "#c9ced6"
+    },
+    {
+      "id": "l2_hole",
+      "type": "group",
+      "children": [
+        "l2_hole_fill",
+        "l2_hole_edge"
+      ]
+    },
+    {
+      "id": "l2_hole_fill",
+      "type": "polygon",
+      "on": "l2_ax",
+      "points": [
+        [
+          "0.151",
+          "1"
+        ],
+        [
+          "0.150425",
+          "1.003035"
+        ],
+        [
+          "0.148706",
+          "1.006047"
+        ],
+        [
+          "0.145855",
+          "1.009013"
+        ],
+        [
+          "0.141894",
+          "1.01191"
+        ],
+        [
+          "0.136852",
+          "1.014717"
+        ],
+        [
+          "0.13077",
+          "1.017412"
+        ],
+        [
+          "0.123692",
+          "1.019974"
+        ],
+        [
+          "0.115673",
+          "1.022384"
+        ],
+        [
+          "0.106773",
+          "1.024624"
+        ],
+        [
+          "0.097061",
+          "1.026677"
+        ],
+        [
+          "0.08661",
+          "1.028526"
+        ],
+        [
+          "0.0755",
+          "1.030158"
+        ],
+        [
+          "0.063815",
+          "1.031561"
+        ],
+        [
+          "0.051645",
+          "1.032724"
+        ],
+        [
+          "0.039082",
+          "1.033637"
+        ],
+        [
+          "0.026221",
+          "1.034295"
+        ],
+        [
+          "0.013161",
+          "1.034691"
+        ],
+        [
+          "0",
+          "1.034824"
+        ],
+        [
+          "-0.013161",
+          "1.034691"
+        ],
+        [
+          "-0.026221",
+          "1.034295"
+        ],
+        [
+          "-0.039082",
+          "1.033637"
+        ],
+        [
+          "-0.051645",
+          "1.032724"
+        ],
+        [
+          "-0.063815",
+          "1.031561"
+        ],
+        [
+          "-0.0755",
+          "1.030158"
+        ],
+        [
+          "-0.08661",
+          "1.028526"
+        ],
+        [
+          "-0.097061",
+          "1.026677"
+        ],
+        [
+          "-0.106773",
+          "1.024624"
+        ],
+        [
+          "-0.115673",
+          "1.022384"
+        ],
+        [
+          "-0.123692",
+          "1.019974"
+        ],
+        [
+          "-0.13077",
+          "1.017412"
+        ],
+        [
+          "-0.136852",
+          "1.014717"
+        ],
+        [
+          "-0.141894",
+          "1.01191"
+        ],
+        [
+          "-0.145855",
+          "1.009013"
+        ],
+        [
+          "-0.148706",
+          "1.006047"
+        ],
+        [
+          "-0.150425",
+          "1.003035"
+        ],
+        [
+          "-0.151",
+          "1"
+        ],
+        [
+          "-0.150425",
+          "0.996965"
+        ],
+        [
+          "-0.148706",
+          "0.993953"
+        ],
+        [
+          "-0.145855",
+          "0.990987"
+        ],
+        [
+          "-0.141894",
+          "0.98809"
+        ],
+        [
+          "-0.136852",
+          "0.985283"
+        ],
+        [
+          "-0.13077",
+          "0.982588"
+        ],
+        [
+          "-0.123692",
+          "0.980026"
+        ],
+        [
+          "-0.115673",
+          "0.977616"
+        ],
+        [
+          "-0.106773",
+          "0.975376"
+        ],
+        [
+          "-0.097061",
+          "0.973323"
+        ],
+        [
+          "-0.08661",
+          "0.971474"
+        ],
+        [
+          "-0.0755",
+          "0.969842"
+        ],
+        [
+          "-0.063815",
+          "0.968439"
+        ],
+        [
+          "-0.051645",
+          "0.967276"
+        ],
+        [
+          "-0.039082",
+          "0.966363"
+        ],
+        [
+          "-0.026221",
+          "0.965705"
+        ],
+        [
+          "-0.013161",
+          "0.965309"
+        ],
+        [
+          "0",
+          "0.965176"
+        ],
+        [
+          "0.013161",
+          "0.965309"
+        ],
+        [
+          "0.026221",
+          "0.965705"
+        ],
+        [
+          "0.039082",
+          "0.966363"
+        ],
+        [
+          "0.051645",
+          "0.967276"
+        ],
+        [
+          "0.063815",
+          "0.968439"
+        ],
+        [
+          "0.0755",
+          "0.969842"
+        ],
+        [
+          "0.08661",
+          "0.971474"
+        ],
+        [
+          "0.097061",
+          "0.973323"
+        ],
+        [
+          "0.106773",
+          "0.975376"
+        ],
+        [
+          "0.115673",
+          "0.977616"
+        ],
+        [
+          "0.123692",
+          "0.980026"
+        ],
+        [
+          "0.13077",
+          "0.982588"
+        ],
+        [
+          "0.136852",
+          "0.985283"
+        ],
+        [
+          "0.141894",
+          "0.98809"
+        ],
+        [
+          "0.145855",
+          "0.990987"
+        ],
+        [
+          "0.148706",
+          "0.993953"
+        ],
+        [
+          "0.150425",
+          "0.996965"
+        ],
+        [
+          "0.151",
+          "1"
+        ]
+      ],
+      "closed": true,
+      "width": 0.0,
+      "fill": "#0f1117",
+      "fill_opacity": 1.0
+    },
+    {
+      "id": "l2_hole_edge",
+      "type": "parametric",
+      "on": "l2_ax",
+      "x": "0+0.151*cos(s)",
+      "y": "1+0.034824*sin(s)",
+      "s_range": [
+        0.0,
+        6.283185307
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "l2_ltext",
+      "type": "text",
+      "text": "limit L = 1",
+      "pos": [
+        745.32,
+        570.8
+      ],
+      "size": 28.0,
+      "align": "right",
+      "max_width": 1152.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "l2_tbl",
+      "type": "group",
+      "children": [
+        "l2_tbl_h0",
+        "l2_tbl_h1",
+        "l2_tbl_h2",
+        "l2_tbl_h3",
+        "l2_tbl_h4",
+        "l2_tbl_h5",
+        "l2_tbl_h6",
+        "l2_tbl_h7",
+        "l2_tbl_h8",
+        "l2_tbl_v0",
+        "l2_tbl_v1",
+        "l2_tbl_v2",
+        "l2_tbl_r0c0",
+        "l2_tbl_r0c1",
+        "l2_tbl_r1c0",
+        "l2_tbl_r1c1",
+        "l2_tbl_r2c0",
+        "l2_tbl_r2c1",
+        "l2_tbl_r3c0",
+        "l2_tbl_r3c1",
+        "l2_tbl_r4c0",
+        "l2_tbl_r4c1",
+        "l2_tbl_r5c0",
+        "l2_tbl_r5c1",
+        "l2_tbl_r6c0",
+        "l2_tbl_r6c1",
+        "l2_tbl_r7c0",
+        "l2_tbl_r7c1"
+      ]
+    },
+    {
+      "id": "l2_tbl_h0",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "900.024",
+        "-208.4"
+      ],
+      "to": [
+        "1150.024",
+        "-208.4"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "l2_tbl_h1",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "900.024",
+        "-252.4"
+      ],
+      "to": [
+        "1150.024",
+        "-252.4"
+      ],
+      "color": "#c9ced6",
+      "width": 3.0
+    },
+    {
+      "id": "l2_tbl_h2",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "900.024",
+        "-296.4"
+      ],
+      "to": [
+        "1150.024",
+        "-296.4"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "l2_tbl_h3",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "900.024",
+        "-340.4"
+      ],
+      "to": [
+        "1150.024",
+        "-340.4"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "l2_tbl_h4",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "900.024",
+        "-384.4"
+      ],
+      "to": [
+        "1150.024",
+        "-384.4"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "l2_tbl_h5",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "900.024",
+        "-428.4"
+      ],
+      "to": [
+        "1150.024",
+        "-428.4"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "l2_tbl_h6",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "900.024",
+        "-472.4"
+      ],
+      "to": [
+        "1150.024",
+        "-472.4"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "l2_tbl_h7",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "900.024",
+        "-516.4"
+      ],
+      "to": [
+        "1150.024",
+        "-516.4"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "l2_tbl_h8",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "900.024",
+        "-560.4"
+      ],
+      "to": [
+        "1150.024",
+        "-560.4"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "l2_tbl_v0",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "900.024",
+        "-208.4"
+      ],
+      "to": [
+        "900.024",
+        "-560.4"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "l2_tbl_v1",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "1025.024",
+        "-208.4"
+      ],
+      "to": [
+        "1025.024",
+        "-560.4"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "l2_tbl_v2",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "1150.024",
+        "-208.4"
+      ],
+      "to": [
+        "1150.024",
+        "-560.4"
+      ],
+      "color": "#c9ced6",
+      "width": 1.5
+    },
+    {
+      "id": "l2_tbl_r0c0",
+      "label": "Cell x",
+      "type": "text",
+      "text": "x",
+      "pos": [
+        962.524,
+        237.6
+      ],
+      "size": 24.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "l2_tbl_r0c1",
+      "label": "Cell f(x)",
+      "type": "text",
+      "text": "f(x)",
+      "pos": [
+        1087.524,
+        237.6
+      ],
+      "size": 24.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "l2_tbl_r1c0",
+      "label": "Cell -0.5",
+      "type": "text",
+      "text": "-0.5",
+      "pos": [
+        962.524,
+        281.6
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "l2_tbl_r1c1",
+      "label": "Cell 0.9589",
+      "type": "text",
+      "text": "0.9589",
+      "pos": [
+        1087.524,
+        281.6
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "l2_tbl_r2c0",
+      "label": "Cell -0.1",
+      "type": "text",
+      "text": "-0.1",
+      "pos": [
+        962.524,
+        325.6
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "l2_tbl_r2c1",
+      "label": "Cell 0.9983",
+      "type": "text",
+      "text": "0.9983",
+      "pos": [
+        1087.524,
+        325.6
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "l2_tbl_r3c0",
+      "label": "Cell -0.01",
+      "type": "text",
+      "text": "-0.01",
+      "pos": [
+        962.524,
+        369.6
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "l2_tbl_r3c1",
+      "label": "Cell 1",
+      "type": "text",
+      "text": "1",
+      "pos": [
+        1087.524,
+        369.6
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "l2_tbl_r4c0",
+      "label": "Cell 0",
+      "type": "text",
+      "text": "0",
+      "pos": [
+        962.524,
+        413.6
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "l2_tbl_r4c1",
+      "label": "Cell undefined",
+      "type": "text",
+      "text": "undefined",
+      "pos": [
+        1087.524,
+        413.6
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "l2_tbl_r5c0",
+      "label": "Cell 0.01",
+      "type": "text",
+      "text": "0.01",
+      "pos": [
+        962.524,
+        457.6
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "l2_tbl_r5c1",
+      "label": "Cell 1",
+      "type": "text",
+      "text": "1",
+      "pos": [
+        1087.524,
+        457.6
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "l2_tbl_r6c0",
+      "label": "Cell 0.1",
+      "type": "text",
+      "text": "0.1",
+      "pos": [
+        962.524,
+        501.6
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "l2_tbl_r6c1",
+      "label": "Cell 0.9983",
+      "type": "text",
+      "text": "0.9983",
+      "pos": [
+        1087.524,
+        501.6
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "l2_tbl_r7c0",
+      "label": "Cell 0.5",
+      "type": "text",
+      "text": "0.5",
+      "pos": [
+        962.524,
+        545.6
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "l2_tbl_r7c1",
+      "label": "Cell 0.9589",
+      "type": "text",
+      "text": "0.9589",
+      "pos": [
+        1087.524,
+        545.6
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "beat2_caption",
+      "type": "text",
+      "text": "What does f(x) do as x gets close to 0?",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat3_caption",
+      "type": "text",
+      "text": "Come in from the left and from the right: the heights close in on one value.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat4_caption",
+      "type": "text",
+      "text": "Both sides agree: f(x) approaches 1, even though f(0) is undefined.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "hl1",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "590.152039",
+          "-538.399988"
+        ],
+        [
+          "755.320007",
+          "-538.399988"
+        ],
+        [
+          "755.320007",
+          "-586.399988"
+        ],
+        [
+          "590.152039",
+          "-586.399988"
+        ]
+      ],
+      "closed": true,
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "l2_caption_caption",
+      "type": "text",
+      "text": "Close in from the left and from the right: both sides head for the same height.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "lim",
+      "type": "group",
+      "children": [
+        "lim.l0",
+        "lim.l1"
+      ]
+    },
+    {
+      "id": "lim.l0",
+      "label": "Equation line 1",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        488.741823,
+        115.0
+      ],
+      "size": 52.0,
+      "tex": "\\color{#58c4dd}{\\lim_{x\\to 0^-}}\\frac{\\sin x}{x}=1",
+      "display": true
+    },
+    {
+      "id": "lim.l1",
+      "label": "Equation line 2",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        488.741823,
+        265.0
+      ],
+      "size": 52.0,
+      "tex": "\\color{#ffb74d}{\\lim_{x\\to 0^+}}\\frac{\\sin x}{x}=1",
+      "display": true
+    },
+    {
+      "id": "fin",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        500.0
+      ],
+      "size": 72.0,
+      "tex": "\\color{#81c784}{\\lim_{x\\to 0}\\frac{\\sin x}{x}=1}",
+      "display": true
+    },
+    {
+      "id": "deg",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        300.0
+      ],
+      "size": 52.0,
+      "tex": "\\text{in degrees: }\\ \\lim_{x\\to 0}\\frac{\\sin(x^\\circ)}{x}=\\frac{\\pi}{180}\\approx 0.01745",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "E1_caption",
+      "type": "text",
+      "text": "Left limit and right limit agree, so $\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$ even though $f(0)$ is undefined.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "E2_caption",
+      "type": "text",
+      "text": "This needs radians. In degrees the limit is $\\frac{\\pi}{180}$, so the radian is the natural unit.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 0.0,
+      "duration": 0.438418,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_q",
+      "action": "fade_in",
+      "target": "q",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 6.466667,
+      "duration": 0.438418,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_q",
+      "action": "fade_out",
+      "target": "q",
+      "start": 6.466667,
+      "duration": 0.657627,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_beat2_caption",
+      "action": "fade_in",
+      "target": "beat2_caption",
+      "start": 6.905085,
+      "duration": 0.284444,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_l2_ax",
+      "action": "create",
+      "target": "l2_ax",
+      "start": 7.118418,
+      "duration": 0.711111,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_l2_f",
+      "action": "create",
+      "target": "l2_f",
+      "start": 7.402863,
+      "duration": 1.422222,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_l2_va",
+      "action": "create",
+      "target": "l2_va",
+      "start": 8.825085,
+      "duration": 0.568889,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadeout_beat2_caption",
+      "action": "fade_out",
+      "target": "beat2_caption",
+      "start": 10.105085,
+      "duration": 0.284444,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_beat3_caption",
+      "action": "fade_in",
+      "target": "beat3_caption",
+      "start": 10.389529,
+      "duration": 0.298246,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_l2_pl",
+      "action": "fade_in",
+      "target": "l2_pl",
+      "start": 10.389529,
+      "duration": 0.372807,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_l2_pr",
+      "action": "fade_in",
+      "target": "l2_pr",
+      "start": 10.389529,
+      "duration": 0.372807,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_l2_vl",
+      "action": "fade_in",
+      "target": "l2_vl",
+      "start": 10.389529,
+      "duration": 0.372807,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_l2_vr",
+      "action": "fade_in",
+      "target": "l2_vr",
+      "start": 10.389529,
+      "duration": 0.372807,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_l2_dtext",
+      "action": "fade_in",
+      "target": "l2_dtext",
+      "start": 10.389529,
+      "duration": 0.372807,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "tween_l2_d",
+      "action": "tween",
+      "tracker": "l2_d",
+      "from": 1.5,
+      "to": 0.02,
+      "start": 10.98602,
+      "duration": 3.72807,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "draw_l2_hl",
+      "action": "create",
+      "target": "l2_hl",
+      "start": 14.714091,
+      "duration": 0.596491,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadeout_beat3_caption",
+      "action": "fade_out",
+      "target": "beat3_caption",
+      "start": 16.056196,
+      "duration": 0.298246,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_beat4_caption",
+      "action": "fade_in",
+      "target": "beat4_caption",
+      "start": 16.354441,
+      "duration": 0.384786,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_l2_hole",
+      "action": "fade_in",
+      "target": "l2_hole",
+      "start": 16.546834,
+      "duration": 0.577179,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_l2_ltext",
+      "action": "fade_in",
+      "target": "l2_ltext",
+      "start": 16.835424,
+      "duration": 0.577179,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_l2_tbl",
+      "action": "fade_in",
+      "target": "l2_tbl",
+      "start": 17.508799,
+      "duration": 0.961964,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_beat4_caption",
+      "action": "fade_out",
+      "target": "beat4_caption",
+      "start": 21.421108,
+      "duration": 0.384786,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "draw_hl1",
+      "action": "create",
+      "target": "hl1",
+      "start": 17.701192,
+      "duration": 0.288589,
+      "ease": "smooth",
+      "tags": [
+        "highlight_l2_ltext"
+      ]
+    },
+    {
+      "id": "fadeout_hl1",
+      "action": "fade_out",
+      "target": "hl1",
+      "start": 18.56696,
+      "duration": 0.288589,
+      "ease": "smooth",
+      "tags": [
+        "highlight_l2_ltext"
+      ]
+    },
+    {
+      "id": "fadein_l2_caption_caption",
+      "action": "fade_in",
+      "target": "l2_caption_caption",
+      "start": 21.805894,
+      "duration": 0.440028,
+      "ease": "smooth",
+      "tags": [
+        "l2_caption"
+      ]
+    },
+    {
+      "id": "fadeout_l2_caption_caption",
+      "action": "fade_out",
+      "target": "l2_caption_caption",
+      "start": 27.672561,
+      "duration": 0.440028,
+      "ease": "smooth",
+      "tags": [
+        "l2_caption"
+      ]
+    },
+    {
+      "id": "fadein_l2",
+      "action": "fade_in",
+      "target": "l2",
+      "start": 6.905085,
+      "duration": 0.007111,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_l2_ax",
+      "action": "fade_out",
+      "target": "l2_ax",
+      "start": 27.672561,
+      "duration": 0.660041,
+      "ease": "smooth",
+      "tags": [
+        "out2"
+      ]
+    },
+    {
+      "id": "fadeout_l2",
+      "action": "fade_out",
+      "target": "l2",
+      "start": 27.672561,
+      "duration": 0.660041,
+      "ease": "smooth",
+      "tags": [
+        "out2"
+      ]
+    },
+    {
+      "id": "fadein_E1_caption",
+      "action": "fade_in",
+      "target": "E1_caption",
+      "start": 28.332602,
+      "duration": 0.43285,
+      "ease": "smooth",
+      "tags": [
+        "E1"
+      ]
+    },
+    {
+      "id": "fadeout_q_2",
+      "action": "fade_out",
+      "target": "q",
+      "start": 28.332602,
+      "duration": 0.541063,
+      "ease": "smooth",
+      "tags": [
+        "E1"
+      ]
+    },
+    {
+      "id": "fadein_lim",
+      "action": "fade_in",
+      "target": "lim",
+      "start": 28.981877,
+      "duration": 0.973913,
+      "ease": "smooth",
+      "tags": [
+        "E1"
+      ]
+    },
+    {
+      "id": "fadein_fin",
+      "action": "fade_in",
+      "target": "fin",
+      "start": 30.280428,
+      "duration": 0.973913,
+      "ease": "smooth",
+      "tags": [
+        "E1"
+      ]
+    },
+    {
+      "id": "fadeout_E1_caption",
+      "action": "fade_out",
+      "target": "E1_caption",
+      "start": 35.799268,
+      "duration": 0.43285,
+      "ease": "smooth",
+      "tags": [
+        "E1"
+      ]
+    },
+    {
+      "id": "fadein_E2_caption",
+      "action": "fade_in",
+      "target": "E2_caption",
+      "start": 36.232119,
+      "duration": 0.434872,
+      "ease": "smooth",
+      "tags": [
+        "E2"
+      ]
+    },
+    {
+      "id": "fadeout_lim",
+      "action": "fade_out",
+      "target": "lim",
+      "start": 36.232119,
+      "duration": 0.54359,
+      "ease": "smooth",
+      "tags": [
+        "E2"
+      ]
+    },
+    {
+      "id": "fadeout_fin",
+      "action": "fade_out",
+      "target": "fin",
+      "start": 36.232119,
+      "duration": 0.54359,
+      "ease": "smooth",
+      "tags": [
+        "E2"
+      ]
+    },
+    {
+      "id": "fadein_deg",
+      "action": "fade_in",
+      "target": "deg",
+      "start": 36.993144,
+      "duration": 0.978462,
+      "ease": "smooth",
+      "tags": [
+        "E2"
+      ]
+    },
+    {
+      "id": "fadeout_E2_caption",
+      "action": "fade_out",
+      "target": "E2_caption",
+      "start": 43.298785,
+      "duration": 0.434872,
+      "ease": "smooth",
+      "tags": [
+        "E2"
+      ]
+    }
+  ],
+  "audience": "higher"
+}
