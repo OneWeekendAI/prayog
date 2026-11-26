@@ -1,0 +1,10 @@
+{"id":"m02","topic":"Ratio and percentages: bar model, 30% of 80","pass":true,"lint_clean":true,"cas_checked":true,"exported":true,"duration_s":36.8,
+"workarounds":2,
+"visual_score":4,
+"vs_first_run":"better: percent scale (0-100) under the bar linked to the 10-part bar, larger bar, no blank start frame, $..$ captions, cleaner check line",
+"gaps":[
+{"severity":"medium","tool":"lesson_storyboard","summary":"Without append:true the storyboard wipes objects created earlier; error 'no object with id' is misleading. Also anim_highlight is not allowed in steps, so it was added after."},
+{"severity":"medium","tool":"lesson_retime/lesson_autofix","summary":"Retime introduces dead_time gaps (3 found) that need a second autofix; layout stacking of fin/chk over PL needed manual y placement."},
+{"severity":"low","tool":"captions","summary":"Inline $...$ digits in captions render in a small serif font, visibly smaller than the sans text around them."},
+{"severity":"low","tool":"bar model","summary":"No bar-model/fraction-bar recipe; built from 10 rects + 10 texts + braces by hand."}],
+"notes":"cas: 9 checks (equivalent, evaluate, solve both directions). Used scene audience, $..$ captions/titles, layout_number_line as percent scale, shape_point in number-line space, lesson_storyboard append. Workarounds: (1) anim_highlight added after storyboard; (2) append:true plus manual y-positions after lint overlaps. Top of frame is somewhat empty during bar beats."}
