@@ -14,7 +14,7 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
 - [x] F6 CI: GitHub Actions for test, clippy, wasm build (Playwright if cheap)
 
 ## Performance / code health
-- [ ] F7 Cache static graph samples in Compiled (motion.rs:745/783)
+- [x] F7 Cache static graph samples in Compiled (motion.rs:745/783)
 - [ ] F8 Editor: avoid per-paint JSON.parse / per-edit stringify when Advanced closed (Editor.tsx)
 - [ ] F9 One `require_object` helper for "no object" errors
 - [ ] F10 Split giant functions (Compiled::gen, lesson.rs)
