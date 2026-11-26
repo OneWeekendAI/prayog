@@ -255,3 +255,160 @@ fn p1c_projectile_errors() {
     // a failed call leaves the scene unchanged
     assert!(lemma_tools::scene::find_object(s.scene(), "proj").is_none());
 }
+
+// ---------------------------------------------------------------- 1d spring and pendulum
+
+#[test]
+fn p1d_spring_period_and_motion_match_closed_form() {
+    for (m, k, amp) in [(1.0f64, 4.0f64, 1.0f64), (0.5, 20.0, 0.6), (2.0, 3.0, 1.2)] {
+        let mut s = all_on();
+        world(&mut s, json!({"x_max": 12, "y_max": 4, "rect": [80.0, 80.0, 1100.0, 366.0]}));
+        let o = run(&mut s, "phys_shm", json!({"mass": m, "k": k, "amplitude": amp, "id": "sp", "graph_rect": [80.0, 480.0, 1100.0, 200.0]}));
+        valid(&s);
+        let tp = 2.0 * std::f64::consts::PI * (m / k).sqrt();
+        assert!((o.data["period"].as_f64().unwrap() - tp).abs() < 1e-5, "{} vs {tp}", o.data["period"]);
+        assert!((o.data["max_speed"].as_f64().unwrap() - amp * (k / m).sqrt()).abs() < 1e-5);
+        assert!((o.data["max_acceleration"].as_f64().unwrap() - amp * k / m).abs() < 1e-5);
+        let (t0, slow) = (o.data["motion_starts"].as_f64().unwrap(), o.data["time_scale"].as_f64().unwrap());
+        let xeq = o.data["x_eq"].as_f64().unwrap();
+        let px = px_of(&s, "world");
+        let bx = |phys: f64| -> f64 {
+            let pts = path(&s, "sp_shape", t0 + phys * slow).expect("block drawn");
+            let cx = pts.iter().map(|p| px.m(*p).0).sum::<f64>() / pts.len() as f64;
+            cx - xeq
+        };
+        assert!((bx(0.0) - amp).abs() < 1e-3, "released at +A: {}", bx(0.0));
+        assert!((bx(tp / 4.0)).abs() < 1e-3, "through equilibrium at T/4");
+        assert!((bx(tp / 2.0) + amp).abs() < 1e-3, "-A at T/2");
+        assert!((bx(tp) - amp).abs() < 1e-3, "back at +A after one period");
+        // sample the whole run: the block never leaves [-A, A]
+        let extreme = (0..=200).map(|i| bx(2.0 * tp * i as f64 / 200.0).abs()).fold(0.0, f64::max);
+        assert!((extreme - amp).abs() < 1e-2, "{extreme}");
+        // the spring spans wall to block face at every instant
+        for phys in [0.0, tp / 3.0, tp / 2.0] {
+            let sp = path(&s, "sp_spring", t0 + phys * slow).expect("spring drawn");
+            let (first, last) = (px.m(sp[0]), px.m(*sp.last().unwrap()));
+            assert!((first.0 - 0.4).abs() < 1e-3, "wall end {first:?}");
+            assert!((last.0 - (xeq + bx(phys) - 0.4)).abs() < 1e-3, "block end {last:?}");
+        }
+        // the graph dot follows x(t): at T/2 it sits at -A on the graph axes
+        let gpx = px_of(&s, "sp_graph");
+        let dot = circle(&s, "sp_xt_dot", t0 + (tp / 2.0) * slow).expect("graph dot");
+        let (gx, gy) = gpx.m(dot);
+        assert!((gx - tp / 2.0).abs() < 1e-3 && (gy + amp).abs() < 1e-3, "{gx} {gy}");
+    }
+}
+
+#[test]
+fn p1d_spring_errors() {
+    let mut s = all_on();
+    world(&mut s, json!({"x_max": 12, "y_max": 4, "rect": [80.0, 80.0, 1100.0, 366.0]}));
+    assert!(fail(&mut s, "phys_shm", json!({"mass": 1, "k": 4, "amplitude": 1, "x_eq": 1.0})).contains("hit the wall"));
+    assert!(fail(&mut s, "phys_shm", json!({"mass": 0, "k": 4, "amplitude": 1})).contains("mass"));
+    let mut tall = all_on();
+    world(&mut tall, json!({"x_max": 12, "y_max": 8, "rect": [80.0, 80.0, 800.0, 530.0]}));
+    assert!(fail(&mut tall, "phys_shm", json!({"mass": 1, "k": 4, "amplitude": 1})).contains("graph"), "no room below a full-height world");
+}
+
+fn pendulum_theta(s: &Session, id: &str, pivot: [f64; 2], t: f64) -> f64 {
+    let px = px_of(s, "world");
+    let c = circle(s, &format!("{id}_shape"), t).expect("bob drawn");
+    let (x, y) = px.m(c);
+    (x - pivot[0]).atan2(pivot[1] - y)
+}
+
+#[test]
+fn p1d_pendulum_small_angle_closed_form() {
+    let g = 9.81f64;
+    let mut s = all_on();
+    world(&mut s, json!({"x_max": 8, "y_max": 4, "x_min": -8}));
+    let l = 1.5f64;
+    let o = run(&mut s, "phys_pendulum", json!({"length": l, "angle": 5, "id": "pd", "periods": 2}));
+    valid(&s);
+    let t_small = 2.0 * std::f64::consts::PI * (l / g).sqrt();
+    assert_eq!(o.data["mode"], json!("small"));
+    assert!((o.data["period"].as_f64().unwrap() - t_small).abs() < 1e-5);
+    assert!((o.data["period_small_angle"].as_f64().unwrap() - t_small).abs() < 1e-5);
+    let (t0, slow) = (o.data["swing_starts"].as_f64().unwrap(), o.data["time_scale"].as_f64().unwrap());
+    let pivot = [0.0, 3.7];
+    let th0 = 5.0f64.to_radians();
+    for (phys, want) in [(0.0, th0), (t_small / 4.0, 0.0), (t_small / 2.0, -th0), (t_small, th0)] {
+        let th = pendulum_theta(&s, "pd", pivot, t0 + phys * slow);
+        assert!((th - want).abs() < 2e-3, "theta at {phys}: {th} vs {want}");
+    }
+    // the rod always has length L
+    let px = px_of(&s, "world");
+    let rod = arrow_pts(&s, "pd_rod", t0 + 0.37);
+    let (a, b) = (px.m(rod[0]), px.m(*rod.last().unwrap()));
+    assert!(((a.0 - b.0).hypot(a.1 - b.1) - l).abs() < 1e-3);
+    // too long for the world is refused
+    assert!(fail(&mut s, "phys_pendulum", json!({"length": 9, "angle": 10, "id": "p2"})).contains("below the world"));
+    assert!(fail(&mut s, "phys_pendulum", json!({"length": 1, "angle": 0, "id": "p3"})).contains("angle"));
+}
+
+#[test]
+fn p1d_pendulum_rk4_period_energy_and_large_angle() {
+    let g = 9.81f64;
+    let l = 1.5f64;
+    let t_small = 2.0 * std::f64::consts::PI * (l / g).sqrt();
+    let mut s = all_on();
+    world(&mut s, json!({"x_max": 8, "y_max": 4, "x_min": -8}));
+    // 5 degrees: RK4 period within 0.5% of the small-angle formula; energy drift < 0.1% over 10 periods
+    let o = run(&mut s, "phys_pendulum", json!({"length": l, "angle": 5, "mode": "rk4", "id": "p5", "periods": 10}));
+    valid(&s);
+    assert_eq!(o.data["mode"], json!("rk4"));
+    let t5 = o.data["period"].as_f64().unwrap();
+    assert!(((t5 - t_small) / t_small).abs() < 0.005, "rk4 period {t5} vs {t_small}");
+    assert!(o.data["energy_drift"].as_f64().unwrap() < 1e-3, "drift {}", o.data["energy_drift"]);
+    assert!(o.data["keyframes"].as_u64().unwrap() <= 400, "within the keyframe budget");
+    // the drawn bob follows the RK4 motion: back at the release angle after one period, at the bottom a quarter in
+    let (t0, slow) = (o.data["swing_starts"].as_f64().unwrap(), o.data["time_scale"].as_f64().unwrap());
+    let pivot = [0.0, 3.7];
+    let th0 = 5.0f64.to_radians();
+    assert!((pendulum_theta(&s, "p5", pivot, t0 + t5 * slow) - th0).abs() < 4e-3);
+    assert!(pendulum_theta(&s, "p5", pivot, t0 + t5 / 4.0 * slow).abs() < 5e-3);
+    // 60 degrees: the true period is longer than small-angle by ~7.3% (K(k) series: 1.0732)
+    let mut s2 = all_on();
+    world(&mut s2, json!({"x_max": 8, "y_max": 4, "x_min": -8}));
+    let o2 = run(&mut s2, "phys_pendulum", json!({"length": l, "angle": 60, "id": "p60", "periods": 2}));
+    assert_eq!(o2.data["mode"], json!("rk4"), "auto picks rk4 for large angles");
+    let ratio = o2.data["period"].as_f64().unwrap() / t_small;
+    assert!((ratio - 1.0732).abs() < 0.003, "ratio {ratio}");
+    assert!(o2.data["energy_drift"].as_f64().unwrap() < 1e-3);
+    // a small release angle in auto mode uses the closed form
+    let mut s3 = all_on();
+    world(&mut s3, json!({"x_max": 8, "y_max": 4, "x_min": -8}));
+    assert_eq!(run(&mut s3, "phys_pendulum", json!({"length": l, "angle": 8})).data["mode"], json!("small"));
+}
+
+#[test]
+fn p1d_pendulum_energy_bars_total_is_constant() {
+    let mut s = all_on();
+    world(&mut s, json!({"x_max": 8, "y_max": 4, "x_min": -8, "rect": [60.0, 80.0, 800.0, 400.0]}));
+    let o = run(&mut s, "phys_pendulum", json!({"length": 1.5, "angle": 40, "id": "pe", "periods": 2, "energy_bars": true, "bars_rect": [900.0, 120.0, 300.0, 340.0], "mass": 2.0}));
+    valid(&s);
+    let (t0, slow) = (o.data["swing_starts"].as_f64().unwrap(), o.data["time_scale"].as_f64().unwrap());
+    let top = |id: &str, t: f64| -> f64 {
+        let p = path(&s, id, t).unwrap_or_else(|| panic!("{id} drawn at {t}"));
+        p.iter().map(|q| -(q[1] as f64)).fold(f64::MIN, f64::max)
+    };
+    let base = |t: f64| -> f64 { path(&s, "pe_bars_ke", t).unwrap().iter().map(|q| -(q[1] as f64)).fold(f64::MAX, f64::min) };
+    let t_end = o.data["period"].as_f64().unwrap();
+    let mut totals = vec![];
+    for i in 0..=24 {
+        let t = t0 + t_end * 1.5 * i as f64 / 24.0 * slow;
+        let (ke, pe, tot) = (top("pe_bars_ke", t) - base(t), top("pe_bars_pe", t) - base(t), top("pe_bars_tot", t) - base(t));
+        assert!((ke + pe - tot).abs() < 1.5, "ke {ke} + pe {pe} = total {tot}");
+        totals.push(tot);
+    }
+    let (lo, hi) = (totals.iter().cloned().fold(f64::MAX, f64::min), totals.iter().cloned().fold(f64::MIN, f64::max));
+    assert!((hi - lo) / hi < 0.03, "total energy bar stays put: {lo}..{hi}");
+    // at release all the energy is potential; a quarter period later it is all kinetic
+    let (pe0, ke0) = (top("pe_bars_pe", t0) - base(t0), top("pe_bars_ke", t0) - base(t0));
+    assert!(ke0 < 2.0 && pe0 > 0.8 * hi, "{ke0} {pe0}");
+    let tq = t0 + o.data["period"].as_f64().unwrap() / 4.0 * slow;
+    assert!(top("pe_bars_pe", tq) - base(tq) < 0.03 * hi && top("pe_bars_ke", tq) - base(tq) > 0.95 * hi);
+    // E0 = m g L (1 - cos th0)
+    let e0 = 2.0 * 9.81 * 1.5 * (1.0 - 40.0f64.to_radians().cos());
+    assert!((o.data["total_energy"].as_f64().unwrap() - e0).abs() < 1e-4);
+}

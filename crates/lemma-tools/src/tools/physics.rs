@@ -144,7 +144,11 @@ pub fn fade_out(d: &mut Doc, id: &str, start: f64, dur: f64) {
 /// Linear tween of a tracker; creates the tracker (at `from`) when missing.
 pub fn tween(d: &mut Doc, tracker: &str, from: f64, to: f64, start: f64, dur: f64) -> Result<()> {
     ensure_tracker(d, tracker, from)?;
-    let aid = action_id(d, &format!("tween_{tracker}"));
+    // numbered ids without the quadratic search of fresh_action_id (keyframe chains have hundreds of tweens)
+    let k = d.timeline_mut().iter().filter(|a| a.get("tracker").and_then(Value::as_str) == Some(tracker)).count();
+    let cand = if k == 0 { format!("tween_{tracker}") } else { format!("tween_{tracker}_{}", k + 1) };
+    let used = d.timeline_mut().iter().any(|a| a.get("id").and_then(Value::as_str) == Some(cand.as_str()));
+    let aid = if used { action_id(d, &cand) } else { cand };
     d.timeline_mut().push(json!({"id": aid, "action": "tween", "tracker": tracker, "from": r6(from), "to": r6(to), "start": r3(start), "duration": r6(dur.max(1e-6)), "ease": "linear"}));
     Ok(())
 }
