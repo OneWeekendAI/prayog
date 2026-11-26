@@ -27,3 +27,15 @@ Phase 1 notes (engine gaps and deviations):
 - `lesson_autofix` shifts later actions when it stretches a caption, which desyncs physics tweens: sample lessons size captions up front so nothing is stretched.
 - MP4s are in `exports/physics/` (gitignored by the repo); `projects/physics/lib.mjs` removes the temporary `web/src/scenes/physics-*.json` (that dir is test-checked).
 - Sample-lesson polish (tools + scripts): `phys_vector` now fades out when its body's motion ends (last tween of any tracker in the body's position; `until` wins, `fade_at_rest:false` opts out; reply data has `fades_at`). `phys_world` scale bar moved below the x axis (left, outside the plot); `phys_projectile` v-arrow fades just before landing, range marker shrunk so the landed ball stays visible. Scripts: setup visible by ~0.5 s, launch/motion by ~1.2-1.5 s, tail after motion <= 1.5 s (captions sized to reading time, which bounds how short a lesson can be). Durations before -> after: projectile 15.8 -> 11.6 s, spring 14.0 -> 12.8 s, pendulum 13.8 -> 12.5 s (spring has `scale_bar:false`: the graph sits right under the world). Slow motion: projectile x3, pendulum x1.14, spring period 2.6 s.
+
+## Phase 2 - Recipes + lesson flow
+
+Same isolation rules as Phase 1. Look at `tools/recipes*.rs`, the `make_lesson` MCP prompt and `tools/lint*.rs` for the existing patterns.
+
+- [ ] 2a Polish leftovers: phys labels (e.g. `mg`) never overlap their body; projectile range caption/marker not shown before landing in the sample lesson.
+- [ ] 2b 8 recipes in new file `tools/physics_recipes.rs`, each a tier-2 composite of phys_* tools returning its key numbers: `projectile_range`, `shm_spring`, `pendulum_period`, `inclined_plane`, `newton_second_law`, `momentum_collision` (1D, simple), `circular_motion` (simple), `energy_conservation`. Each recipe must lint clean in a test.
+- [ ] 2c MCP prompt `make_physics_lesson(topic, length, audience)`: plan beats -> build with phys tools/recipes -> lint -> check formulas with `cas` -> contact sheet -> export. Plus a physics style-guide resource (units, vector colours: velocity cyan, force orange, etc.).
+- [ ] 2d Physics lint in new file `tools/lint_physics.rs`: `missing_units` (physics axes/values without units), `unlabelled_vector`, `body_off_world` (body leaves world frame). Each lint has a passing and a failing test.
+- [ ] 2e End-to-end: one new lesson ("Newton's second law" or "Inclined plane") built only via `make_physics_lesson` flow + recipes, in `projects/physics/<name>/`, lint clean, exported.
+
+Check: `cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs` plus `cargo test -p lemma-tools --test phys2`.
