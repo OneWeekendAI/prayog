@@ -36,3 +36,4 @@ pub mod physics_fbd;
 pub mod physics_recipes;
 pub mod physics_waves;
 pub mod physics_dynamics;
+pub mod physics_orbit;

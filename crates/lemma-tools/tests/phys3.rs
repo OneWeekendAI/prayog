@@ -346,3 +346,82 @@ fn p3d_circular_rejects_a_circle_outside_the_world() {
     run(&mut s, "phys_world", json!({"x_max": 4, "y_max": 4}));
     assert!(call(&mut s, "phys_circular", json!({"radius": 3, "period": 2})).is_err());
 }
+
+// ---------------------------------------------------------------- 3e orbits
+
+fn orbit_scene(args: Value) -> (Session, Outcome) {
+    let mut s = all_on();
+    run(&mut s, "phys_world", json!({"x_min": -8, "x_max": 8, "y_min": -5, "y_max": 5, "ground": false, "scale_bar": false, "start": 0.0}));
+    let o = run(&mut s, "phys_orbit", args);
+    valid(&s);
+    (s, o)
+}
+
+#[test]
+fn p3e_energy_drift_below_a_tenth_of_a_percent_over_three_orbits() {
+    for (a, e) in [(3.0, 0.0), (3.0, 0.3), (3.5, 0.6), (2.5, 0.8)] {
+        let (_, o) = orbit_scene(json!({"a": a, "e": e, "orbits": 3}));
+        let drift = num(&o, "energy_drift");
+        assert!(drift < 1e-3, "a={a} e={e}: energy drift {drift}");
+        assert!(num(&o, "angular_momentum_drift") < 1e-3);
+        assert!(num(&o, "max_ellipse_error") < 1e-3, "the RK4 path is the ellipse");
+        // vis-viva at perihelion and aphelion
+        let gm = num(&o, "gm");
+        close(0.5 * num(&o, "speed_perihelion").powi(2) - gm / num(&o, "perihelion"), -gm / (2.0 * a), 1e-6, "vis-viva peri");
+        close(0.5 * num(&o, "speed_aphelion").powi(2) - gm / num(&o, "aphelion"), -gm / (2.0 * a), 1e-6, "vis-viva aph");
+    }
+}
+
+#[test]
+fn p3e_kepler_third_law_t_squared_over_a_cubed() {
+    let mut ratios = vec![];
+    for (a, e) in [(1.0, 0.1), (2.0, 0.4), (3.0, 0.2), (3.9, 0.3)] {
+        let (_, o) = orbit_scene(json!({"a": a, "e": e, "orbits": 1}));
+        let r = num(&o, "t2_over_a3");
+        close(r, 4.0 * PI * PI / num(&o, "gm"), 0.01, &format!("T^2/a^3 at a={a}"));
+        close(num(&o, "period"), num(&o, "period_kepler"), 0.01, "T vs 2 pi sqrt(a^3/GM)");
+        ratios.push(r);
+    }
+    let (lo, hi) = (ratios.iter().cloned().fold(f64::MAX, f64::min), ratios.iter().cloned().fold(f64::MIN, f64::max));
+    assert!(hi / lo < 1.01, "T^2/a^3 not constant: {ratios:?}");
+    // a different central mass changes the constant, not the law
+    let (_, o) = orbit_scene(json!({"a": 3, "e": 0.2, "orbits": 1, "gm": 100}));
+    close(num(&o, "t2_over_a3"), 4.0 * PI * PI / 100.0, 0.01, "GM = 100");
+}
+
+#[test]
+fn p3e_equal_areas_in_equal_times_and_fast_at_perihelion() {
+    let (s, o) = orbit_scene(json!({"a": 3.5, "e": 0.6, "orbits": 1, "wedges": 3}));
+    let areas: Vec<f64> = o.data["wedge_areas"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+    assert_eq!(areas.len(), 3);
+    for w in &areas {
+        close(*w, areas[0], 0.01, "equal areas");
+    }
+    // the analytic sector area (polyline wedge slightly under-counts the arc): total area / period * dt
+    let (a, e) = (3.5f64, 0.6f64);
+    let (b, t, dt) = (a * (1.0 - e * e).sqrt(), num(&o, "period"), num(&o, "wedge_duration"));
+    close(areas[0], PI * a * b * dt / t, 0.01, "areal velocity = pi a b / T");
+    // equal steps of E take longer at aphelion: the keyframe durations follow (1 - e cos E)
+    let tl = s.scene()["timeline"].as_array().unwrap().clone();
+    let tw: Vec<f64> = tl.iter().filter(|x| x["tracker"] == "orbit_E").map(|x| x["duration"].as_f64().unwrap()).collect();
+    let (first, mid) = (tw[0], tw[tw.len() / 2]);
+    close(mid / first, (1.0 + e) / (1.0 - e), 0.05, "slow at aphelion, fast at perihelion");
+}
+
+#[test]
+fn p3e_orbit_lint_clean_and_input_checks() {
+    let mut s = all_on();
+    run(&mut s, "phys_world", json!({"x_min": -8, "x_max": 8, "y_min": -5, "y_max": 5, "ground": false, "scale_bar": false, "start": 0.0}));
+    run(&mut s, "phys_orbit", json!({"a": 3.5, "e": 0.5, "orbits": 2, "wedges": 2}));
+    let iss = issues(&mut s);
+    assert!(iss.is_empty(), "{iss:#?}");
+    assert!(call(&mut s, "phys_orbit", json!({"id": "o2", "a": 9, "e": 0.1})).is_err(), "does not fit");
+    assert!(call(&mut s, "phys_orbit", json!({"id": "o3", "a": 3, "e": 1.0})).is_err(), "unbound");
+    assert!(call(&mut s, "phys_orbit", json!({"id": "o4", "a": 3, "e": 0.2, "wedges": 9})).is_err());
+    // phase 3 added exactly four tools to the physics toolset
+    let names: Vec<&str> = lemma_tools::registry().iter().filter(|t| t.toolset == "physics").map(|t| t.name).collect();
+    for want in ["phys_wave", "phys_collision", "phys_circular", "phys_orbit"] {
+        assert!(names.contains(&want), "{want}");
+    }
+    assert_eq!(names.len(), 12);
+}

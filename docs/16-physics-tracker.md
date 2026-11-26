@@ -59,7 +59,7 @@ Same isolation rules. Reuse phys_world/phys_body/phys_vector/phys_energy_bars an
 - [x] 3b `phys_wave`: travelling wave (A, λ, f, direction) with a tracked particle, standing wave (nodes/antinodes marked), and superposition of two waves (both + sum). Returns v = fλ, period. Tests: v = fλ, node spacing λ/2.
 - [x] 3c `phys_collision`: 1D elastic / perfectly inelastic / coefficient-of-restitution, two carts, before/after velocities, momentum (and KE) bars. Tests: momentum conserved; KE conserved iff elastic.
 - [x] 3d `phys_circular`: body on a circle with velocity (tangent) and centripetal acceleration (inward) vectors rotating with it. Tests: a = v²/r, T = 2πr/v.
-- [ ] 3e `phys_orbit`: RK4 two-body (fixed sun), ellipse traced, optional equal-area sweep wedges. Tests: energy drift < 0.1% over 3 orbits; T² ∝ a³ within 1%.
+- [x] 3e `phys_orbit`: RK4 two-body (fixed sun), ellipse traced, optional equal-area sweep wedges. Tests: energy drift < 0.1% over 3 orbits; T² ∝ a³ within 1%.
 - [ ] 3f Recipes `wave_superposition`, `standing_wave`, `elastic_collision`, `kepler_orbit` in physics_recipes (storyboard-usable); 2 sample lessons (`waves`, `orbit`) in `projects/physics/`, lint clean, contact sheet viewed, MP4 exported.
 
 Check: `cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs` plus `cargo test -p lemma-tools --test phys3`.
