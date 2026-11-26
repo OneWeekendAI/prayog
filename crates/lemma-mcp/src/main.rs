@@ -152,7 +152,9 @@ fn run_host_inner(session: &mut lemma_tools::Session, name: &str, args: Value) -
         "cas" => {
             let a: CasArgs = parse_args(args).map_err(e)?;
             let o = lemma_tools::tools::cas::run_cas(&a)?;
-            ok_text(format!("{}\n{}", o.text, o.data))
+            let mut r = ok_text(o.text);
+            r.structured_content = Some(o.data);
+            r
         }
         "save_scene" => {
             let a: SaveArgs = parse_args(args).map_err(e)?;
