@@ -30,7 +30,7 @@ pub fn make_lesson_text(topic: &str, length_seconds: u32, audience: &str) -> Str
 6. Check quality. Call `lint_scene`, then `lesson_autofix`, then `lint_scene` again. `lesson_autofix` also enlarges a small picture and recentres an off-centre one (small_content, off_centre) by resizing the axes. Resolve whatever it returns as remaining by hand (it never moves objects that follow axes or variables, nor labels attached to an object such as `text_label` texts; resize the figure instead).\n\
 7. Fit the pacing. Call `lesson_retime` so each caption lasts its reading time (it also closes dead time, stretches over 1.5 s where nothing moves and no text is being read; `lint_scene` reports them as dead_time, and a blank first frame as blank_start, both fixed by `lesson_autofix`), then call `lint_scene` again (retiming moves things) and check the total is near {length_seconds} seconds. If it is far off, cut or merge beats and rebuild.\n\
 8. Look at it. Call `render_contact_sheet` and actually look at the image: overlaps, clipping, empty frames, unreadable text. If something is wrong, fix it and look again.\n\
-9. Save and export. Call `scene_save` with a short name, then `export_vtt` for the captions and `export_video`, and report the file paths.\n\
+9. Save and export. Call `scene_save` with the path projects/<slug>/scene.json (slug from the topic; this is also the default, so keep the lesson with its exports; never save into web/src/scenes unless it is a built-in sample), then `export_vtt` for the captions and `export_video`, and report the file paths.\n\
 \n\
 Do not skip the math check or the contact sheet. Finish with a two-line summary: what the lesson covers and where the file is.",
         beats = (length_seconds / 6).clamp(2, 12),

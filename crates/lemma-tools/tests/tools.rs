@@ -87,12 +87,12 @@ fn scene_open_ok_and_missing() {
 }
 
 #[test]
-fn scene_save_ok_and_needs_name() {
+fn scene_save_sample_ok() {
     let mut s = with_demo();
-    run(&mut s, "scene_save", json!({"name": "copy1"}));
+    run(&mut s, "scene_save", json!({"name": "copy1", "as_sample": true}));
     assert!(run(&mut s, "scene_list", json!({})).data["scenes"].as_array().unwrap().contains(&json!("copy1")));
     let mut s2 = session();
-    assert!(fail(&mut s2, "scene_save", json!({})).contains("give a name"));
+    assert!(fail(&mut s2, "scene_save", json!({"as_sample": true, "path": "a.json"})).contains("drop `path`"));
 }
 
 #[test]

@@ -49,8 +49,10 @@ fn check_audience(a: &str) -> Result<()> {
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct SceneOpenArgs {
-    /// Saved scene name (see scene_list).
-    pub name: String,
+    /// Saved sample name (see scene_list). Give this or `path`.
+    pub name: Option<String>,
+    /// Repo-relative .json path, e.g. projects/my-lesson/scene.json (no `..`, not absolute).
+    pub path: Option<String>,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -58,6 +60,10 @@ pub struct SceneOpenArgs {
 pub struct SceneSaveArgs {
     /// Name to save under; defaults to the name the scene was opened or last saved with.
     pub name: Option<String>,
+    /// Repo-relative .json path to write (parent dirs are created; no `..`, not absolute). Default: projects/<title-slug>/scene.json.
+    pub path: Option<String>,
+    /// true: write web/src/scenes/<name>.json as a built-in sample instead (must then be registered in lemma-mcp resources SAMPLES). Default false.
+    pub as_sample: Option<bool>,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -96,8 +102,8 @@ pub struct HelpArgs {
 pub fn defs() -> Vec<ToolDef> {
     vec![
         tool!("scene_new", "core", 0, "Start a new empty scene (replaces the session scene; undoable). Duration follows the timeline unless you set it. audience (primary|middle|secondary default|higher|university) scales default text sizes.", SceneNewArgs, r#"{"title":"Pythagoras","aspect":"16:9"}"#, scene_new),
-        tool!("scene_open", "core", 0, "Load a saved scene (a sample or your own) into the session.", SceneOpenArgs, r#"{"name":"derivative-of-sin"}"#, scene_open),
-        tool!("scene_save", "core", 0, "Validate and save the session scene under a name (web/src/scenes).", SceneSaveArgs, r#"{"name":"my-lesson"}"#, scene_save),
+        tool!("scene_open", "core", 0, "Load a scene into the session: `path` (repo-relative .json, e.g. projects/<slug>/scene.json) or `name` (a built-in sample).", SceneOpenArgs, r#"{"path":"projects/my-lesson/scene.json"}"#, scene_open),
+        tool!("scene_save", "core", 0, "Validate and save the session scene to `path` (repo-relative .json, parent dirs created; default projects/<title-slug>/scene.json). Only as_sample:true writes web/src/scenes. Returns the absolute path.", SceneSaveArgs, r#"{"path":"projects/my-lesson/scene.json"}"#, scene_save),
         tool!("scene_list", "core", 0, "List saved scene names.", Empty, "{}", scene_list),
         tool!("scene_summary", "core", 0, "Compact outline of the session scene: objects, labels, beats, timeline. Cheap to read.", Empty, "{}", scene_summary),
         tool!("scene_settings", "core", 0, "Read or change title, aspect, background, duration and audience (primary|middle|secondary|higher|university: scales default caption, tick-label and value-text sizes and the lint minimum; set it before adding objects). With no arguments it just reports them.", SceneSettingsArgs, r##"{"background":"#101820","duration":"auto"}"##, scene_settings),
@@ -140,23 +146,57 @@ fn scene_new(s: &mut Session, a: SceneNewArgs) -> Result<Outcome> {
 }
 
 fn scene_open(s: &mut Session, a: SceneOpenArgs) -> Result<Outcome> {
-    let name = safe_name(&a.name)?;
-    let text = s.io.read(name)?;
-    let scene: Value = serde_json::from_str(&text).map_err(|e| ToolError(format!("`{name}` is not valid JSON: {e}")))?;
+    let (label, text) = match (&a.path, &a.name) {
+        (Some(p), _) => (p.clone(), s.io.read_path(p)?),
+        (None, Some(n)) => {
+            let n = safe_name(n)?;
+            (n.to_string(), s.io.read(n)?)
+        }
+        (None, None) => return Err(ToolError("give `path` (projects/<slug>/scene.json) or `name` (a sample)".into())),
+    };
+    let scene: Value = serde_json::from_str(&text).map_err(|e| ToolError(format!("`{label}` is not valid JSON: {e}")))?;
     s.replace(Doc { scene, palette: default_palette(), auto_duration: false })?;
-    s.name = Some(name.to_string());
+    s.name = Some(label.clone());
     let ids: Vec<String> = arr(s.scene(), "objects").iter().map(|o| obj_id(o).to_string()).collect();
-    Ok(Outcome::new(format!("opened `{name}`: {}", one_line(s.scene()))).created(ids))
+    Ok(Outcome::new(format!("opened `{label}`: {}", one_line(s.scene()))).created(ids))
+}
+
+fn title_slug(scene: &Value) -> String {
+    let t = scene.get("title").and_then(Value::as_str).unwrap_or("");
+    let mut out = String::new();
+    for c in t.chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c.to_ascii_lowercase());
+        } else if !out.is_empty() && !out.ends_with('-') {
+            out.push('-');
+        }
+    }
+    let out = out.trim_end_matches('-').to_string();
+    if out.is_empty() { "untitled".into() } else { out }
 }
 
 fn scene_save(s: &mut Session, a: SceneSaveArgs) -> Result<Outcome> {
-    let name = a.name.or_else(|| s.name.clone()).ok_or_else(|| ToolError("give a name: scene_save {\"name\": \"my-lesson\"}".into()))?;
-    let name = safe_name(&name)?.to_string();
     s.typed().map_err(|e| ToolError(format!("not saved: {e}")))?;
     let text = serde_json::to_string_pretty(s.scene()).map_err(|e| ToolError(e.to_string()))? + "\n";
-    let at = s.io.write(&name, &text)?;
-    s.name = Some(name.clone());
-    Ok(Outcome::new(format!("saved `{name}` ({at})")))
+    if a.as_sample.unwrap_or(false) {
+        if a.path.is_some() {
+            return Err(ToolError("as_sample writes web/src/scenes/<name>.json; drop `path`".into()));
+        }
+        let name = a.name.or_else(|| s.name.clone()).unwrap_or_else(|| title_slug(s.scene()));
+        let name = safe_name(&name)?.to_string();
+        let at = s.io.write(&name, &text)?;
+        s.name = Some(name.clone());
+        return Ok(Outcome::new(format!("saved sample `{name}` ({at}). Register it in crates/lemma-mcp/src/resources.rs SAMPLES (a test fails until you do)."))
+            .data(json!({ "path": at })));
+    }
+    let path = match (a.path, a.name) {
+        (Some(p), _) => p,
+        (None, Some(n)) => format!("projects/{}/scene.json", safe_name(&n)?),
+        (None, None) => format!("projects/{}/scene.json", title_slug(s.scene())),
+    };
+    let at = s.io.write_path(&path, &text)?;
+    s.name = Some(path.clone());
+    Ok(Outcome::new(format!("saved `{path}` ({at})")).data(json!({ "path": at })))
 }
 
 fn scene_list(s: &mut Session, _: Empty) -> Result<Outcome> {
