@@ -8,6 +8,7 @@ pub mod diagram;
 pub mod legacy;
 pub mod lint;
 pub mod lint_layout;
+pub mod lint_quality;
 pub mod lint_physics;
 pub mod lint_undefined;
 pub mod number;

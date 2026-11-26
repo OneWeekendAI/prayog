@@ -20,7 +20,7 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
 - [x] F10 Split giant functions (Compiled::gen, lesson.rs)
 
 ## Lesson quality
-- [ ] Q1 lesson_retime dead-time fix; lint: mid-fade empty frames, lone glyphs, text over curves
+- [x] Q1 lesson_retime dead-time fix; lint: mid-fade empty frames, lone glyphs, text over curves
 - [ ] Q2 Curriculum quality pass (target avg visual 4; primary topics first)
 
 ## Missing features

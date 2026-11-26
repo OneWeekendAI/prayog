@@ -131,6 +131,28 @@ fn retime_closes_the_gaps_it_leaves_between_beats() {
 }
 
 #[test]
+fn slow_retime_pace_does_not_leave_dead_time_the_lint_still_sees() {
+    // a slow pace used to stretch the hold after each caption's reading time; the lint reads at 15 chars/s, so it saw dead time
+    let mut s = all_on();
+    run(&mut s, "scene_new", json!({}));
+    for (i, t) in [0.0, 6.0, 12.0, 18.0].iter().enumerate() {
+        run(&mut s, "timeline_beat", json!({"caption": format!("Beat number {i} says a fairly long sentence here."), "start": t}));
+    }
+    run(&mut s, "lesson_retime", json!({"wpm": 60}));
+    assert!(lemma_tools::tools::lint::dead_gaps(s.scene()).is_empty(), "{:?}", lemma_tools::tools::lint::dead_gaps(s.scene()));
+    // captions still stay up for at least their reading time
+    let sc = s.scene().clone();
+    let tl = arr(&sc, "timeline");
+    for o in arr(&sc, "objects").iter().filter(|o| o.get("role").and_then(Value::as_str) == Some("caption")) {
+        let id = obj_id(o);
+        let st = tl.iter().filter(|a| action_target(a) == Some(id) && action_kind(a) == "fade_in").map(|a| action_span(a).0).fold(f64::MAX, f64::min);
+        let en = tl.iter().filter(|a| action_target(a) == Some(id) && action_kind(a) == "fade_out").map(|a| action_span(a).0).fold(0.0, f64::max);
+        let need = o["text"].as_str().unwrap().chars().count() as f64 / 15.0;
+        assert!(en - st >= need, "caption {id} shown {} s, needs {need}", en - st);
+    }
+}
+
+#[test]
 fn storyboard_beats_hand_over_within_a_third_of_a_second() {
     let mut s = all_on();
     run(&mut s, "lesson_storyboard", json!({"title": "T", "recap": false, "beats": [
