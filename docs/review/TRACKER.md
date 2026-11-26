@@ -11,7 +11,7 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
 - [x] F5 Docs refresh: README (tool count, crates, save command), docs/README index, roadmap 08 + 11 status, taylor GAPS fixed marks
 
 ## Infrastructure
-- [ ] F6 CI: GitHub Actions for test, clippy, wasm build (Playwright if cheap)
+- [x] F6 CI: GitHub Actions for test, clippy, wasm build (Playwright if cheap)
 
 ## Performance / code health
 - [ ] F7 Cache static graph samples in Compiled (motion.rs:745/783)

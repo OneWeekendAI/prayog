@@ -1,5 +1,7 @@
 # Lemma
 
+[![CI](https://github.com/OneWeekendAI/maths/actions/workflows/ci.yml/badge.svg)](https://github.com/OneWeekendAI/maths/actions/workflows/ci.yml)
+
 Prototype (v0.2) of a math animation platform. A scene (JSON IR) is turned into frames by a Rust engine (`frame(scene, t)` is a pure function). The same engine runs as WASM in a SolidJS editor and natively in a local MCP server that an LLM can drive. Built-in samples live in `web/src/scenes` (derivative of sin, Pythagoras, engine features, Fourier, FTC, Taylor); `scene_list` shows them.
 
 ## How it works today
