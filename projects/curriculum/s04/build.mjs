@@ -43,6 +43,7 @@ try {
   // ---------------- title + question
   await call("lesson_storyboard", {
     title: "The unit circle and the sine wave",
+    audience: "secondary",
     recap: false,
     beats: [{
       title: "The question",
@@ -57,11 +58,11 @@ try {
   // ---------------- objects
   // circle axes: rect [50,150,400,400], range +-1.5  -> origin px (250,350), 133.33 px/unit
   // sine axes:   rect [520,150,720,400], x in [-0.5,6.5] -> 102.857 px/unit; origin px (571.4,350)
-  const U = 400 / 3, SX = 720 / 7;
-  const sinPx = (u) => `${520 + 0.5 * SX} + ${SX}*(${u})`;
+  const U = 400 / 3, SX = 720 / (3 * Math.PI); // sine axes span -pi/2 .. 5pi/2, so the axes write their own pi ticks
+  const sinPx = (u) => `${520 + (Math.PI / 2) * SX} + ${SX}*(${u})`;
   await call("var_add", { name: "T", value: 0 });
   await call("layout_axes", { id: "ax", x_range: [-1.5, 1.5, 0.5], y_range: [-1.5, 1.5, 0.5], rect: [50, 150, 400, 400] });
-  await call("layout_axes", { id: "ax2", x_range: [-0.5, 6.5, 10], y_range: [-1.5, 1.5, 0.5], rect: [520, 150, 720, 400] });
+  await call("layout_axes", { id: "ax2", x_range: [-Math.PI / 2, 5 * Math.PI / 2, 1], y_range: [-1.5, 1.5, 0.5], rect: [520, 150, 720, 400], tick_format: "pi" });
   await call("shape_circle", { id: "circ", space: "ax", center: [0, 0], radius: 1, style: { color: HEX.muted, width: 3 } });
   await call("graph_parametric", { id: "arc", on: "ax", x: "cos(s)", y: "sin(s)", s_range: [0, "T"], style: { color: HEX.a, width: 7 } });
   await call("shape_segment", { id: "rad", space: "ax", from: [0, 0], to: ["cos(T)", "sin(T)"], style: { color: HEX.muted, width: 3 } });
@@ -79,7 +80,6 @@ try {
   // guide lines + pi labels
   const marks = [[Math.PI / 2, "\\frac{\\pi}{2}"], [Math.PI, "\\pi"], [3 * Math.PI / 2, "\\frac{3\\pi}{2}"], [TAU, "2\\pi"]];
   for (const [i, [x]] of marks.entries()) await call("graph_vline", { id: `g${i}`, on: "ax2", x, style: { color: "#5b6572", width: 1.5, dash: [4, 6] } });
-  for (const [i, [x, tex]] of marks.entries()) await call("text_math", { id: `pl${i}`, tex, at: [520 + (x + 0.5) * SX, 572], size: 30, color: HEX.muted });
   await call("text_math", { id: "thx", tex: "\\theta", at: [1262, 350], size: 34, color: HEX.muted });
   await call("text_math", { id: "yy", tex: `\\color{${HEX.s}}{y=\\sin\\theta}`, at: [1050, 95], size: 44 });
   await call("text_math", { id: "yc", tex: `\\color{${HEX.c}}{y=\\cos\\theta}`, at: [1050, 95], size: 44 });
@@ -108,7 +108,7 @@ try {
   ], { min_duration: 6 });
   await beat("B3", "Height is sine. Unwrap one lap: arc length in radians becomes distance along the axis.", [
     fo("wid", 0), fo("cv", 0), fo("pcoord", 0), fi("sv", 0.2), dr("ax2", 0.2, 0.8), fi("thx", 0.8), fi("yy", 1.0),
-    ...[0, 1, 2, 3].map((i) => fi(`g${i}`, 1.0)), ...[0, 1, 2, 3].map((i) => fi(`pl${i}`, 1.0)),
+    ...[0, 1, 2, 3].map((i) => fi(`g${i}`, 1.0)),
     fi("link", 1.6, 0.4), fi("Q", 1.6, 0.4), fi("sinG", 1.6, 0.1), fi("len", 1.6, 0.4),
     tw(TAU, 2.0, 8.0, "linear"),
   ], { min_duration: 10.5 });
@@ -120,7 +120,7 @@ try {
   ], { min_duration: 10 });
   await beat("B6", "Both waves repeat every 2π, and always cos² plus sin² equals 1.", [
     ...["ax", "ax2", "circ", "arc", "rad", "hgt", "wid", "P", "cosG", "sinG", "Qc", "th", "cv", "yc", "thx"].map((id) => fo(id, 0)),
-    ...[0, 1, 2, 3].map((i) => fo(`g${i}`, 0)), ...[0, 1, 2, 3].map((i) => fo(`pl${i}`, 0)),
+    ...[0, 1, 2, 3].map((i) => fo(`g${i}`, 0)),
     wr("sum", 0.6, 3.0), fi("vals", 4.0),
   ], { min_duration: 8 });
 

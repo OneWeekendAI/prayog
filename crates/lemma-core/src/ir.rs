@@ -35,6 +35,10 @@ pub struct Scene {
     pub timeline: Vec<Action>,
     #[serde(default)]
     pub trackers: BTreeMap<String, f64>,
+    /// Who the lesson is for: primary | middle | secondary | higher | university (default secondary).
+    /// Scales the default caption, tick-label and value-text sizes and the readable minimum.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub audience: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -60,6 +64,10 @@ pub struct Object {
     /// lint does not report it as never revealed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub helper: Option<bool>,
+    /// The object this one is positioned from (a label on a bar, a point or a vector): lesson_autofix
+    /// never moves it away from that object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub anchored_to: Option<String>,
     #[serde(flatten)]
     pub kind: Kind,
 }
@@ -129,6 +137,22 @@ pub enum Kind {
         /// `false` makes the axes an invisible coordinate frame (nothing is drawn).
         #[serde(default = "d_true")]
         show: bool,
+        /// Font size of the tick labels (default from the scene audience).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        tick_label_size: Option<f32>,
+        /// `auto` (default) | `int` | `decimal` | `pi`: how tick labels are written. `auto` uses multiples of pi
+        /// when the range is a multiple of pi/2.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        tick_format: Option<String>,
+        /// Draw the x axis line, its ticks and labels (default true).
+        #[serde(default = "d_true")]
+        show_x_axis: bool,
+        /// Draw the y axis line, its ticks and labels (default true).
+        #[serde(default = "d_true")]
+        show_y_axis: bool,
+        /// Clip graphs, parametric curves and graph areas drawn on these axes to the axes box (default true).
+        #[serde(default = "d_true")]
+        clip: bool,
     },
     Graph {
         on: String,
@@ -217,6 +241,9 @@ pub enum Kind {
         fill_opacity: Option<f32>,
         #[serde(default = "d_true")]
         closed: bool,
+        /// Clip to the axes box (graph_area sets this; default false for plain polygons).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        clip: bool,
     },
     Segment {
         on: String,
@@ -376,6 +403,11 @@ impl Scene {
         if !(self.viewport.w > 0.0 && self.viewport.h > 0.0) {
             errs.push("viewport w and h must be > 0".into());
         }
+        if let Some(a) = &self.audience {
+            if !crate::audience::AUDIENCES.contains(&a.as_str()) {
+                errs.push(format!("audience must be one of {}, got `{a}`", crate::audience::AUDIENCES.join(", ")));
+            }
+        }
         let mut seen = HashSet::new();
         for o in &self.objects {
             if !seen.insert(o.id.as_str()) {
@@ -460,7 +492,15 @@ impl Scene {
                 }
             }
             match &o.kind {
-                Kind::Axes { x_range, y_range, rect, .. } => {
+                Kind::Axes { x_range, y_range, rect, tick_format, tick_label_size, .. } => {
+                    if let Some(f) = tick_format {
+                        if !["auto", "int", "decimal", "pi"].contains(&f.as_str()) {
+                            errs.push(format!("axes `{id}`: tick_format must be auto, int, decimal or pi, got `{f}`"));
+                        }
+                    }
+                    if tick_label_size.is_some_and(|z| !(z.is_finite() && z > 0.0)) {
+                        errs.push(format!("axes `{id}`: tick_label_size must be > 0"));
+                    }
                     for (n, r) in [("x_range", x_range), ("y_range", y_range)] {
                         if !(r[0] < r[1] && r[2] > 0.0) {
                             errs.push(format!("axes `{id}`: {n} must have min < max and step > 0"));

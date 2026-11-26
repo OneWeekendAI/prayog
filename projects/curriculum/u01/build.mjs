@@ -59,6 +59,7 @@ try {
   // ============================================================ 2. title + question
   await call("lesson_storyboard", {
     title: "Matrices as linear transformations and the determinant",
+    audience: "university",
     recap: false,
     beats: [{
       title: "The question",

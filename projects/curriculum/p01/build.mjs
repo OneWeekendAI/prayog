@@ -53,6 +53,7 @@ try {
   // 2. title + question
   await call("lesson_storyboard", {
     title: "Adding with carrying",
+    audience: "primary",
     recap: false,
     beats: [{
       title: "The question",

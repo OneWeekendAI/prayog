@@ -18,6 +18,16 @@ shape_args!(
         rect: Option<[f64; 4]>,
         /// false makes an invisible coordinate frame (default true).
         show: Option<bool>,
+        /// Tick label font size in scene units. Default: from the scene `audience` (secondary 24, primary 32, university 22).
+        tick_label_size: Option<f32>,
+        /// auto (default) | int | decimal | pi. `auto` writes multiples of pi ("-2π", "π/2") when both ends of the range are multiples of π/2; `int` labels only whole numbers.
+        tick_format: Option<String>,
+        /// false hides the x axis line with its ticks and labels (default true).
+        show_x_axis: Option<bool>,
+        /// false hides the y axis line with its ticks and labels (default true).
+        show_y_axis: Option<bool>,
+        /// Clip graphs, graph areas and parametric curves to the axes box (default true).
+        clip: Option<bool>,
     }
 );
 shape_args!(
@@ -48,7 +58,7 @@ shape_args!(
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        tool!("layout_axes", "layout", 1, "A coordinate frame: visible axes with ticks, or an invisible frame (show:false) to place shapes in maths coordinates.", AxesArgs, r#"{"x_range":[-3,7,1],"y_range":[-4,7,1],"rect":[140,90,460,506],"show":false,"id":"frame"}"#, layout_axes),
+        tool!("layout_axes", "layout", 1, "A coordinate frame: visible axes with ticks, or an invisible frame (show:false) to place shapes in maths coordinates. Tick labels scale with the scene audience (tick_label_size overrides), are written as multiples of pi when the range is a multiple of π/2 (tick_format auto|int|decimal|pi), one axis can be hidden (show_x_axis / show_y_axis), and graphs, graph areas and parametric curves are clipped to the box (clip, default true).", AxesArgs, r#"{"x_range":[-3,7,1],"y_range":[-4,7,1],"rect":[140,90,460,506],"show":false,"id":"frame"}"#, layout_axes),
         tool!("layout_number_line", "layout", 1, "A horizontal number line with ticks; place points on it with space = its id and y = 0.", NumberLineArgs, r#"{"range":[0,10,1],"at":[640,360],"length":800}"#, layout_number_line),
         tool!("layout_grid", "layout", 1, "A plane with grid lines: new axes plus lines, or lines over a region of existing axes (e.g. unit grids inside squares).", GridArgs, r#"{"on":"frame","region":[0,-4,4,0],"step":1}"#, layout_grid),
     ]
@@ -81,6 +91,22 @@ fn add_axes(d: &mut Doc, pal: &crate::types::Palette, c: &Common, xr: [f64; 3], 
     add_object(d, pal, c, "ax", json!({"type": "axes", "x_range": xr, "y_range": yr, "rect": rect, "show": show}), w, inner)
 }
 
+fn add_axes_with(d: &mut Doc, pal: &crate::types::Palette, c: &Common, a: &AxesArgs, rect: [f64; 4], show: bool, w: &mut Vec<String>) -> Result<String> {
+    let mut f = json!({"type": "axes", "x_range": a.x_range, "y_range": a.y_range, "rect": rect, "show": show});
+    if let Some(z) = a.tick_label_size {
+        f["tick_label_size"] = json!(z);
+    }
+    if let Some(t) = &a.tick_format {
+        f["tick_format"] = json!(t);
+    }
+    for (k, v) in [("show_x_axis", a.show_x_axis), ("show_y_axis", a.show_y_axis), ("clip", a.clip)] {
+        if let Some(v) = v {
+            f[k] = json!(v);
+        }
+    }
+    add_object(d, pal, c, "ax", f, w, false)
+}
+
 fn layout_axes(s: &mut Session, a: AxesArgs) -> Result<Outcome> {
     check_range("x_range", &a.x_range)?;
     check_range("y_range", &a.y_range)?;
@@ -89,9 +115,19 @@ fn layout_axes(s: &mut Session, a: AxesArgs) -> Result<Outcome> {
     }
     let (c, pal, mut w) = (a.common(), s.palette().clone(), vec![]);
     let show = a.show.unwrap_or(true);
+    if let Some(z) = a.tick_label_size {
+        if !(z.is_finite() && (6.0..=200.0).contains(&z)) {
+            return Err(ToolError(format!("tick_label_size {z} must be between 6 and 200")));
+        }
+    }
+    if let Some(t) = &a.tick_format {
+        if !["auto", "int", "decimal", "pi"].contains(&t.as_str()) {
+            return Err(ToolError(format!("tick_format must be auto, int, decimal or pi, got `{t}`")));
+        }
+    }
     let id = s.edit(|d| {
         let rect = a.rect.unwrap_or_else(|| default_rect(d));
-        add_axes(d, &pal, &c, a.x_range, a.y_range, rect, show, &mut w, false)
+        add_axes_with(d, &pal, &c, &a, rect, show, &mut w)
     })?;
     Ok(done(format!("{} axes `{id}`", if show { "visible" } else { "invisible" }), vec![id], w))
 }

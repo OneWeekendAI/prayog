@@ -82,7 +82,7 @@ shape_args!(
 shape_args!(
     TextCaptionArgs {
         text: String,
-        /// Font size (default 26).
+        /// Font size (default from the scene audience: secondary 28, primary 38, university 24).
         size: Option<f32>,
         /// Position of the first baseline (default: placed so the LAST line sits at the bottom centre of the canvas).
         at: Option<[f64; 2]>,
@@ -96,6 +96,7 @@ shape_args!(
         template: String,
         at: Point,
         space: Option<String>,
+        /// Font size (default from the scene audience: secondary 30, primary 40, university 26).
         size: Option<f32>,
         align: Option<AlignArg>,
         /// Wrap width in scene units: longer text breaks into lines (line height 1.25 x size, aligned per `align`). Omit for one line.
@@ -124,9 +125,9 @@ pub fn defs() -> Vec<ToolDef> {
         tool!("text_add", "text", 1, "Add text at a point (canvas or axes space). Hidden until animated; reveal:true adds a typewriter reveal.", TextAddArgs, r#"{"text":"Hello","at":[640,360],"size":32}"#, text_add),
         tool!("text_math", "text", 1, "Typeset TeX math (fractions, scripts, roots, sums, matrices ...) as a `math` object: one filled shape per glyph. anim_write / anim_draw reveal it glyph by glyph; label parts with \\id{name}{...} and target them with anim_highlight / anim_recolor `parts`. Bad TeX is an error with the position.", TextMathArgs, r#"{"tex":"\\frac{\\id{num}{a}}{b}=x^2","at":[640,360],"size":56}"#, text_math),
         tool!("text_title", "text", 1, "The scene title: large text at the top centre.", TextTitleArgs, r#"{"text":"Pythagoras' theorem"}"#, text_title),
-        tool!("text_caption", "text", 1, "A caption (role caption, exported as a subtitle): bottom centre.", TextCaptionArgs, r#"{"text":"The squares on the legs add up to the square on the hypotenuse."}"#, text_caption),
+        tool!("text_caption", "text", 1, "A caption (role caption, exported as a subtitle): bottom centre. Default size follows the scene audience (primary 38, secondary 28, university 24).", TextCaptionArgs, r#"{"text":"The squares on the legs add up to the square on the hypotenuse."}"#, text_caption),
         tool!("text_value", "text", 1, "Text with live numbers from variables, e.g. \"a = {a:.2f}\". Any expression works inside the braces, e.g. \"{x^3/6 - x^2 + x:.2f}\".", TextValueArgs, r#"{"template":"x = {x:.1f}","at":[640,100]}"#, text_value),
-        tool!("text_label", "text", 1, "A label attached to an object's anchor point, on a side with an offset (placed once: it does not follow later moves).", TextLabelArgs, r#"{"target":"tri1","text":"A","anchor":"vertex:0","side":"left"}"#, text_label),
+        tool!("text_label", "text", 1, "A label attached to an object's anchor point, on a side with an offset (placed once: it does not follow later moves). It is marked anchored_to the object, so lesson_autofix never moves it.", TextLabelArgs, r#"{"target":"tri1","text":"A","anchor":"vertex:0","side":"left"}"#, text_label),
     ]
 }
 
@@ -173,6 +174,11 @@ fn check_width(w: Option<f32>) -> Result<Option<f32>> {
         Some(w) => Ok(Some((w * 10.0).round() / 10.0)),
         None => Ok(None),
     }
+}
+
+/// Default text sizes for the scene's `audience` setting.
+pub fn audience_sizes(scene: &Value) -> lemma_core::audience::Sizes {
+    lemma_core::audience::sizes(scene.get("audience").and_then(Value::as_str))
 }
 
 /// The text safe area: 90% of the canvas width.
@@ -277,7 +283,7 @@ fn text_title(s: &mut Session, a: TextTitleArgs) -> Result<Outcome> {
 
 fn text_caption(s: &mut Session, a: TextCaptionArgs) -> Result<Outcome> {
     nonempty(&a.text)?;
-    let size = check_size(a.size.unwrap_or(26.0))?;
+    let size = check_size(a.size.unwrap_or_else(|| audience_sizes(s.scene()).caption))?;
     create_text(s, a.common(), "cap", |d| {
         check_template(d, &a.text)?;
         let (w, h) = canvas_size(d);
@@ -293,7 +299,7 @@ fn text_value(s: &mut Session, a: TextValueArgs) -> Result<Outcome> {
     if !a.template.contains('{') {
         return Err("a value template needs at least one {variable}, e.g. \"a = {a:.2f}\" (use text_add for fixed text)".into());
     }
-    let size = check_size(a.size.unwrap_or(28.0))?;
+    let size = check_size(a.size.unwrap_or_else(|| audience_sizes(s.scene()).value))?;
     let align = a.align.unwrap_or(AlignArg::Center).name();
     create_text(s, a.common(), "val", |d| {
         check_template(d, &a.template)?;
@@ -367,7 +373,7 @@ fn text_label(s: &mut Session, a: TextLabelArgs) -> Result<Outcome> {
     }
     create_text(s, c, "lab", |d| {
         check_template(d, &a.text)?;
-        let mut f = json!({"type": "text", "text": a.text, "pos": pos, "size": size, "align": align});
+        let mut f = json!({"type": "text", "text": a.text, "pos": pos, "size": size, "align": align, "anchored_to": a.target});
         if let Some(w) = check_width(a.max_width)? {
             f["max_width"] = json!(w);
         }

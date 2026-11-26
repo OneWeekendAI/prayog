@@ -34,6 +34,16 @@ pub struct SceneNewArgs {
     pub background: Option<String>,
     /// Seconds, or "auto" (default) to follow the timeline.
     pub duration: Option<DurationArg>,
+    /// primary | middle | secondary (default) | higher | university: scales the default caption, tick-label and value-text sizes and the lint minimum.
+    pub audience: Option<String>,
+}
+
+fn check_audience(a: &str) -> Result<()> {
+    if lemma_core::audience::AUDIENCES.contains(&a) {
+        Ok(())
+    } else {
+        Err(ToolError(format!("audience must be one of {}, got `{a}`", lemma_core::audience::AUDIENCES.join(", "))))
+    }
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -58,6 +68,8 @@ pub struct SceneSettingsArgs {
     pub background: Option<String>,
     /// Seconds, or "auto".
     pub duration: Option<DurationArg>,
+    /// primary | middle | secondary (default) | higher | university: scales the default caption, tick-label and value-text sizes and the lint minimum. Set it before adding objects.
+    pub audience: Option<String>,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -83,12 +95,12 @@ pub struct HelpArgs {
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        tool!("scene_new", "core", 0, "Start a new empty scene (replaces the session scene; undoable). Duration follows the timeline unless you set it.", SceneNewArgs, r#"{"title":"Pythagoras","aspect":"16:9"}"#, scene_new),
+        tool!("scene_new", "core", 0, "Start a new empty scene (replaces the session scene; undoable). Duration follows the timeline unless you set it. audience (primary|middle|secondary default|higher|university) scales default text sizes.", SceneNewArgs, r#"{"title":"Pythagoras","aspect":"16:9"}"#, scene_new),
         tool!("scene_open", "core", 0, "Load a saved scene (a sample or your own) into the session.", SceneOpenArgs, r#"{"name":"derivative-of-sin"}"#, scene_open),
         tool!("scene_save", "core", 0, "Validate and save the session scene under a name (web/src/scenes).", SceneSaveArgs, r#"{"name":"my-lesson"}"#, scene_save),
         tool!("scene_list", "core", 0, "List saved scene names.", Empty, "{}", scene_list),
         tool!("scene_summary", "core", 0, "Compact outline of the session scene: objects, labels, beats, timeline. Cheap to read.", Empty, "{}", scene_summary),
-        tool!("scene_settings", "core", 0, "Read or change title, aspect, background and duration. With no arguments it just reports them.", SceneSettingsArgs, r##"{"background":"#101820","duration":"auto"}"##, scene_settings),
+        tool!("scene_settings", "core", 0, "Read or change title, aspect, background, duration and audience (primary|middle|secondary|higher|university: scales default caption, tick-label and value-text sizes and the lint minimum; set it before adding objects). With no arguments it just reports them.", SceneSettingsArgs, r##"{"background":"#101820","duration":"auto"}"##, scene_settings),
         tool!("undo", "core", 0, "Undo the last edit(s) of the session scene.", StepsArgs, r#"{"steps":1}"#, undo),
         tool!("redo", "core", 0, "Redo undone edit(s).", StepsArgs, r#"{"steps":1}"#, redo),
         tool!("toolsets_list", "core", 0, "List toolsets (compartments) with their tools and whether each is on.", Empty, "{}", toolsets_list),
@@ -117,7 +129,11 @@ fn scene_new(s: &mut Session, a: SceneNewArgs) -> Result<Outcome> {
     let bg = check_bg(a.background.as_deref().unwrap_or("#0f1117"))?;
     let dur = parse_duration(&a.duration)?.unwrap_or(None);
     let title = a.title.unwrap_or_else(|| "Untitled".into());
-    let scene = new_scene_value(&title, vp, &bg, dur.unwrap_or(2.0));
+    let mut scene = new_scene_value(&title, vp, &bg, dur.unwrap_or(2.0));
+    if let Some(au) = &a.audience {
+        check_audience(au)?;
+        scene["audience"] = json!(au);
+    }
     s.replace(Doc { scene, palette: default_palette(), auto_duration: dur.is_none() })?;
     s.name = None;
     Ok(Outcome::new(format!("new scene \"{title}\" {}x{}", vp.0, vp.1)))
@@ -207,11 +223,15 @@ fn scene_settings(s: &mut Session, a: SceneSettingsArgs) -> Result<Outcome> {
     let dur = parse_duration(&a.duration)?;
     let bg = a.background.as_deref().map(check_bg).transpose()?;
     let vp = a.aspect.as_deref().map(viewport_for).transpose()?;
-    if a.title.is_none() && dur.is_none() && bg.is_none() && vp.is_none() {
+    if let Some(au) = &a.audience {
+        check_audience(au)?;
+    }
+    if a.title.is_none() && dur.is_none() && bg.is_none() && vp.is_none() && a.audience.is_none() {
         let sc = s.scene();
         return Ok(Outcome::new(one_line(sc)).data(json!({
             "title": sc.get("title"), "duration": sc.get("duration"), "auto_duration": s.doc().auto_duration,
             "background": sc.get("background"), "viewport": sc.get("viewport"),
+            "audience": sc.get("audience").cloned().unwrap_or(json!("secondary")),
         })));
     }
     let mut warnings = vec![];
@@ -224,6 +244,10 @@ fn scene_settings(s: &mut Session, a: SceneSettingsArgs) -> Result<Outcome> {
         if let Some(b) = &bg {
             d.scene["background"] = json!(b);
             did.push("background");
+        }
+        if let Some(au) = &a.audience {
+            d.scene["audience"] = json!(au);
+            did.push("audience");
         }
         if let Some(v) = vp {
             d.scene["viewport"] = json!({"w": v.0, "h": v.1});

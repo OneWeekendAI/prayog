@@ -1,4 +1,6 @@
 //! Lemma core: scene IR, tiny CAS, motion engine, display list. No wasm deps.
+pub mod audience;
+pub mod axes;
 pub mod display;
 pub mod expr;
 pub mod ir;

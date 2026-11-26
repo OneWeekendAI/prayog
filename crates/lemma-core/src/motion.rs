@@ -93,9 +93,16 @@ struct Frame {
     rect: [f64; 4],
     xr: [f64; 3],
     yr: [f64; 3],
+    /// Clip curves and areas to the rect (visible axes with `clip: true`).
+    clip: bool,
 }
 
 impl Frame {
+    /// The axes box in scene px: [x0, y0, x1, y1].
+    fn box4(&self) -> [f32; 4] {
+        [self.rect[0] as f32, self.rect[1] as f32, (self.rect[0] + self.rect[2]) as f32, (self.rect[1] + self.rect[3]) as f32]
+    }
+
     fn map(&self, x: f64, y: f64) -> [f32; 2] {
         let px = self.rect[0] + (x - self.xr[0]) / (self.xr[1] - self.xr[0]) * self.rect[2];
         let py = self.rect[1] + self.rect[3] - (y - self.yr[0]) / (self.yr[1] - self.yr[0]) * self.rect[3];
@@ -105,12 +112,22 @@ impl Frame {
 
 fn frame_of(scene: &Scene, on: &str) -> Option<Frame> {
     match scene.object(on).map(|o| &o.kind) {
-        Some(Kind::Axes { x_range, y_range, rect, .. }) => Some(Frame { rect: *rect, xr: *x_range, yr: *y_range }),
+        Some(Kind::Axes { x_range, y_range, rect, show, clip, .. }) => Some(Frame { rect: *rect, xr: *x_range, yr: *y_range, clip: *clip && *show }),
         _ => None,
     }
 }
 
-/// Sample `expr` over [a,b]; break into segments where y is non-finite or outside the y range.
+/// Clip stroked segments to the axes box when the frame clips.
+fn clip_segs(segs: Vec<Vec<[f32; 2]>>, fr: &Frame) -> Vec<Vec<[f32; 2]>> {
+    if !fr.clip {
+        return segs;
+    }
+    let bx = fr.box4();
+    segs.into_iter().flat_map(|s| if crate::axes::all_inside(&s, bx) { vec![s] } else { crate::axes::clip_polyline(&s, bx) }).collect()
+}
+
+/// Sample `expr` over [a,b]; break into segments where y is non-finite. With a clipping frame the curve runs to the
+/// edge of the axes box (and breaks across poles); without one, points outside the y range are dropped.
 fn sample(expr: &Expr, a: f64, b: f64, n: usize, fr: &Frame, vars: &[(&str, f64)]) -> Vec<Vec<[f32; 2]>> {
     // trackers first, `x` last so it wins over a tracker of the same name
     let mut vs = vars.to_vec();
@@ -123,7 +140,7 @@ fn sample(expr: &Expr, a: f64, b: f64, n: usize, fr: &Frame, vars: &[(&str, f64)
         let x = a + (b - a) * (i as f64 / n as f64);
         vs[xi].1 = x;
         match expr.eval(&vs) {
-            Ok(y) if y.is_finite() && y >= lo && y <= hi => cur.push(fr.map(x, y)),
+            Ok(y) if y.is_finite() && ((fr.clip && y.abs() < 1e7) || (y >= lo && y <= hi)) => cur.push(fr.map(x, y)),
             _ => {
                 if cur.len() >= 2 {
                     segs.push(std::mem::take(&mut cur));
@@ -136,7 +153,7 @@ fn sample(expr: &Expr, a: f64, b: f64, n: usize, fr: &Frame, vars: &[(&str, f64)
     if cur.len() >= 2 {
         segs.push(cur);
     }
-    segs
+    clip_segs(segs, fr)
 }
 
 /// Evaluate an `[x_expr, y_expr]` pair and map it to scene px.
@@ -187,16 +204,6 @@ fn push_paths(out: &mut DisplayList, segs: Vec<Vec<[f32; 2]>>, color: &str, widt
     for points in segs {
         out.push(Item::Path { id: String::new(), points, stroke: color.into(), width, opacity, closed: false, fill: None, fill_opacity: None, dash: None });
     }
-}
-
-fn fmt_num(v: f64) -> String {
-    template::fmt_default(v)
-}
-
-fn ticks(r: [f64; 3]) -> Vec<f64> {
-    let k0 = (r[0] / r[2] - 1e-9).ceil() as i64;
-    let k1 = (r[1] / r[2] + 1e-9).floor() as i64;
-    (k0..=k1).map(|k| k as f64 * r[2]).collect()
 }
 
 /// A scene with every expression parsed (and derivatives built) once, at load.
@@ -654,40 +661,51 @@ impl Cx<'_> {
         let wid = |d: f32| obj.width.unwrap_or(d);
         match &obj.kind {
             Kind::Axes { show: false, .. } => {}
-            Kind::Axes { x_range, y_range, rect, .. } => {
-                let fr = Frame { rect: *rect, xr: *x_range, yr: *y_range };
+            Kind::Axes { x_range, y_range, rect, tick_label_size, tick_format, show_x_axis, show_y_axis, .. } => {
+                let fr = Frame { rect: *rect, xr: *x_range, yr: *y_range, clip: false };
                 let c = col("#8b93a1");
                 let ay = 0.0f64.clamp(y_range[0], y_range[1]);
                 let ax = 0.0f64.clamp(x_range[0], x_range[1]);
-                let lines = vec![
-                    vec![fr.map(x_range[0], ay), fr.map(x_range[1], ay)],
-                    vec![fr.map(ax, y_range[0]), fr.map(ax, y_range[1])],
-                ];
+                let mut lines = vec![];
+                if *show_x_axis {
+                    lines.push(vec![fr.map(x_range[0], ay), fr.map(x_range[1], ay)]);
+                }
+                if *show_y_axis {
+                    lines.push(vec![fr.map(ax, y_range[0]), fr.map(ax, y_range[1])]);
+                }
                 push_paths(&mut out, reveal(lines, rv), &c, wid(2.0), op);
                 if rv > 0.0 {
                     let o2 = op * rv as f32;
-                    for x in ticks(*x_range) {
-                        let p = fr.map(x, ay);
-                        out.push(Item::Path { id: String::new(),
-                            points: vec![[p[0], p[1] - 5.0], [p[0], p[1] + 5.0]],
-                            stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None, dash: None,
-                        });
-                        out.push(Item::Text { id: String::new(),
-                            pos: [p[0], p[1] + 28.0], text: fmt_num(x), size: 20.0,
-                            color: c.clone(), align: "center".into(), opacity: o2, rotate: 0.0, shown: None,
-                        });
-                    }
-                    for y in ticks(*y_range) {
-                        let p = fr.map(ax, y);
-                        out.push(Item::Path { id: String::new(),
-                            points: vec![[p[0] - 5.0, p[1]], [p[0] + 5.0, p[1]]],
-                            stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None, dash: None,
-                        });
-                        if y.abs() > 1e-9 {
-                            out.push(Item::Text { id: String::new(),
-                                pos: [p[0] - 12.0, p[1] + 7.0], text: fmt_num(y), size: 20.0,
-                                color: c.clone(), align: "right".into(), opacity: o2, rotate: 0.0, shown: None,
+                    let ts = tick_label_size.unwrap_or_else(|| crate::audience::sizes(scene.audience.as_deref()).tick);
+                    let fmt = tick_format.as_deref();
+                    if *show_x_axis {
+                        let m = crate::axes::mode(fmt, *x_range);
+                        for x in crate::axes::ticks(*x_range, m) {
+                            let p = fr.map(x, ay);
+                            out.push(Item::Path { id: String::new(),
+                                points: vec![[p[0], p[1] - 5.0], [p[0], p[1] + 5.0]],
+                                stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None, dash: None,
                             });
+                            out.push(Item::Text { id: String::new(),
+                                pos: [p[0], p[1] + 10.0 + ts * 0.9], text: crate::axes::label(x, m), size: ts,
+                                color: c.clone(), align: "center".into(), opacity: o2, rotate: 0.0, shown: None,
+                            });
+                        }
+                    }
+                    if *show_y_axis {
+                        let m = crate::axes::mode(fmt, *y_range);
+                        for y in crate::axes::ticks(*y_range, m) {
+                            let p = fr.map(ax, y);
+                            out.push(Item::Path { id: String::new(),
+                                points: vec![[p[0] - 5.0, p[1]], [p[0] + 5.0, p[1]]],
+                                stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None, dash: None,
+                            });
+                            if y.abs() > 1e-9 {
+                                out.push(Item::Text { id: String::new(),
+                                    pos: [p[0] - 12.0, p[1] + ts * 0.35], text: crate::axes::label(y, m), size: ts,
+                                    color: c.clone(), align: "right".into(), opacity: o2, rotate: 0.0, shown: None,
+                                });
+                            }
                         }
                     }
                 }
@@ -745,24 +763,31 @@ impl Cx<'_> {
                 let n = ((SAMPLES as f64 * (b - a) / (fr.xr[1] - fr.xr[0])).ceil() as usize).max(2);
                 push_paths(&mut out, reveal(sample(g, a, b, n, &fr, &self.vars), rv), &col("#ff8a65"), wid(3.0), op);
             }
-            Kind::Polygon { on, points, fill, fill_opacity, closed } => {
+            Kind::Polygon { on, points, fill, fill_opacity, closed, clip } => {
                 let Some(fr) = frame_of(scene, on) else { return out };
                 let Some(pts) = points.iter().map(|p| pt(&ev, &fr, p)).collect::<Option<Vec<_>>>() else { return out };
                 if pts.len() < 2 {
                     return out;
                 }
                 let stroke = col("#e8eaed");
+                let bx = fr.box4();
+                let clipped = *clip && fr.clip && !crate::axes::all_inside(&pts, bx);
                 if let (Some(f), true) = (fill, rv > 0.0) {
                     // Fill fades in alongside the outline; it is a fill-only path (width 0).
                     let fo = fill_opacity.unwrap_or(1.0).clamp(0.0, 1.0) * op * rv as f32;
-                    out.push(Item::Path { id: String::new(), points: pts.clone(), stroke: stroke.clone(), width: 0.0,
-                        opacity: op, closed: true, fill: Some(f.clone()), fill_opacity: Some(fo), dash: None });
+                    let fp = if clipped { crate::axes::clip_polygon(&pts, bx) } else { pts.clone() };
+                    if fp.len() >= 3 {
+                        out.push(Item::Path { id: String::new(), points: fp, stroke: stroke.clone(), width: 0.0,
+                            opacity: op, closed: true, fill: Some(f.clone()), fill_opacity: Some(fo), dash: None });
+                    }
                 }
                 let mut ring = pts;
                 if *closed {
                     ring.push(ring[0]);
                 }
-                if rv >= 1.0 && *closed {
+                if clipped {
+                    push_paths(&mut out, reveal(crate::axes::clip_polyline(&ring, bx), rv), &stroke, wid(3.0), op);
+                } else if rv >= 1.0 && *closed {
                     ring.pop();
                     out.push(Item::Path { id: String::new(), points: ring, stroke, width: wid(3.0), opacity: op, closed: true, fill: None, fill_opacity: None, dash: None });
                 } else {
@@ -804,7 +829,7 @@ impl Cx<'_> {
                 if cur.len() >= 2 {
                     segs.push(cur);
                 }
-                push_arrowed(&mut out, reveal(segs, rv), &col("#58c4dd"), wid(3.0), op, *arrow);
+                push_arrowed(&mut out, reveal(clip_segs(segs, &fr), rv), &col("#58c4dd"), wid(3.0), op, *arrow);
             }
             Kind::Polyline { on, points, closed, arrow } => {
                 let fr = match on {
@@ -1290,7 +1315,7 @@ mod tests {
     fn group_validation() {
         let mut s = scene(ENG);
         s.objects.push(crate::ir::Object {
-            id: "g2".into(), label: None, color: None, width: None, dash: None, opacity: None, transform: None, helper: None,
+            id: "g2".into(), label: None, color: None, width: None, dash: None, opacity: None, transform: None, helper: None, anchored_to: None,
             kind: Kind::Group { children: vec!["dot".into()] },
         });
         assert!(s.validate().iter().any(|e| e.contains("more than one group")), "{:?}", s.validate());

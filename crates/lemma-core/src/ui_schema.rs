@@ -132,6 +132,11 @@ fn object_fields_base(kind: &str) -> Option<Vec<Field>> {
             f("y_range", "Y range", "range").def(json!([-1.5, 1.5, 0.5])).hint("Smallest, largest, tick spacing"),
             f("rect", "Position and size", "rect").def(json!([90, 100, 1100, 240])).hint("Left, top, width, height on the canvas"),
             f("show", "Show axes", "bool").def(json!(true)).hint("Turn off to use the axes as an invisible coordinate frame for shapes and labels"),
+            f("show_x_axis", "Show x axis", "bool").def(json!(true)).adv(),
+            f("show_y_axis", "Show y axis", "bool").def(json!(true)).adv(),
+            f("clip", "Clip curves to the axes", "bool").def(json!(true)).adv().hint("Graphs, parametric curves and graph areas stop at the edge of the axes box"),
+            f("tick_label_size", "Tick label size", "number").lim(8.0, 80.0, 1.0).opt().adv().hint("Leave empty to use the size for the scene's audience"),
+            f("tick_format", "Tick labels", "enum").opt().adv().def(json!("auto")).options(&[("auto", "Automatic (multiples of π when the range is)"), ("int", "Whole numbers"), ("decimal", "Decimals"), ("pi", "Multiples of π")]),
         ]),
         "graph" => obj_common(vec![
             on(),

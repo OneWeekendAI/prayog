@@ -110,7 +110,7 @@ pub fn defs() -> Vec<ToolDef> {
         "lint_scene",
         "core",
         0,
-        "Quality report on the session scene: off-canvas items, overlapping text, text under ~18 units, objects never revealed, references to missing ids, captions shown shorter than their reading time (~15 chars/s, min 1.5 s), near-empty frames (more than 1.5 s, after the first second, with only axes, ticks, captions or small titles visible; a large title card counts as content), nothing visible at t=0 (`blank_start`), dead time over 1.5 s outside the last 2 s where no action runs and no caption is being read (`dead_time`), text overlapping axis tick labels, graphs and parametric curves whose formula is undefined (NaN, infinite or a pole) inside the drawn range (`undefined_region`, sampled densely at several scene times). Objects marked `helper: true`, and graphs that a trace, point, tangent or derivative uses, are not reported as never shown.",
+        "Quality report on the session scene: off-canvas items, overlapping text, text under ~18 units, objects never revealed, references to missing ids, captions shown shorter than their reading time (~15 chars/s, min 1.5 s), near-empty frames (more than 1.5 s, after the first second, with only axes, ticks, captions or small titles visible; a large title card counts as content), nothing visible at t=0 (`blank_start`), dead time over 1.5 s outside the last 2 s where no action runs and no caption is being read (`dead_time`), text overlapping axis tick labels, text below the minimum for the scene's `audience` (`text_too_small_for_audience`: primary 26, middle 22, secondary 20, higher and university 18; also explicit tick_label_size), a small picture (`small_content`: main visual under 30% of the safe frame for over 3 s with the rest empty) or one pushed to a side (`off_centre`: centre over 20% of the width from the middle, other side empty), graphs and parametric curves whose formula is undefined (NaN, infinite or a pole) inside the drawn range (`undefined_region`, sampled densely at several scene times). Objects marked `helper: true`, and graphs that a trace, point, tangent or derivative uses, are not reported as never shown.",
         Empty,
         "{}",
         lint_scene
@@ -162,12 +162,22 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
     let duration = scene.get("duration").and_then(Value::as_f64).unwrap_or(0.0);
     let min_text = MIN_TEXT * vw.min(vh) / 720.0;
 
-    // tiny text
+    // tiny text, and text that is readable but too small for the audience
+    let audience = scene.get("audience").and_then(Value::as_str).unwrap_or(lemma_core::audience::DEFAULT_AUDIENCE);
+    let aud_min = lemma_core::audience::sizes(Some(audience)).min_text as f64 * vw.min(vh) / 720.0;
     for o in arr(scene, "objects") {
         if kind_of(o) == "text" {
             let size = o.get("size").and_then(Value::as_f64).unwrap_or(0.0);
             if size < min_text {
                 issues.push(Issue { severity: "warning", code: "tiny_text", ids: vec![obj_id(o).into()], message: format!("text `{}` has size {size}, below the readable minimum of {min_text:.0}", obj_id(o)) });
+            } else if size < aud_min - 1e-6 {
+                issues.push(Issue { severity: "warning", code: "text_too_small_for_audience", ids: vec![obj_id(o).into()], message: format!("text `{}` has size {size}, below the minimum of {aud_min:.0} for a {audience} audience", obj_id(o)) });
+            }
+        } else if kind_of(o) == "axes" && o.get("show") != Some(&json!(false)) {
+            if let Some(size) = o.get("tick_label_size").and_then(Value::as_f64) {
+                if size < aud_min - 1e-6 {
+                    issues.push(Issue { severity: "warning", code: "text_too_small_for_audience", ids: vec![obj_id(o).into()], message: format!("tick labels of `{}` have size {size}, below the minimum of {aud_min:.0} for a {audience} audience", obj_id(o)) });
+                }
             }
         }
     }
@@ -328,6 +338,7 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
             let first = first_reveal(scene).unwrap_or(0.0);
             issues.push(Issue { severity: "warning", code: "blank_start", ids: vec![], message: format!("nothing is visible at t=0: the first reveal only starts at {first:.1}s; start it at 0 s (lesson_autofix shifts everything up)") });
         }
+        issues.extend(super::lint_layout::composition(&cp, scene, vw, vh, duration));
         for (a, b) in spans {
             issues.push(Issue { severity: "warning", code: "near_empty_frame", ids: vec![], message: format!("from {a:.1}s to {:.1}s only axes, ticks, captions or titles (or nothing) are visible: add content, show a large title, or overlap the previous and next beat", b.min(duration)) });
         }

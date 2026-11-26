@@ -1,16 +1,18 @@
 Lemma scene IR v0.1 (JSON). Coordinates are viewport pixels, origin top-left, y down. Default viewport 1280x720.
 
 Scene: {version:"0.1", title, duration (s), background (#hex, default #0f1117), viewport:{w,h},
+        audience? (primary|middle|secondary|higher|university, default secondary: scales default caption, tick-label and value-text sizes and the lint minimum),
         objects:[...], timeline:[...], trackers:{name: initial_number}}
 Every object: {id (unique), label? (friendly name shown in the UI), type, color?: "#hex", width?: stroke px,
   dash?: [on, off] px (stroked kinds), opacity? (expression over trackers, 0..1), transform?: {translate?: [x_expr,y_expr] px, rotate? (radians, counter-clockwise),
   scale?, origin?: [x_expr,y_expr] (default: the middle of the object)} (all expressions over trackers),
-  helper? (true: an intentional never-shown source object, e.g. the graph behind a trace; lint does not report it), ...fields}.
+  helper? (true: an intentional never-shown source object, e.g. the graph behind a trace; lint does not report it),
+  anchored_to? (id of the object this one is positioned from, e.g. a label on a bar; lesson_autofix never moves it), ...fields}.
 Nothing is visible until a timeline action reveals it.
 
 Object types:
-- axes: x_range [min,max,step], y_range [min,max,step], rect [x,y,w,h] (px), show? (default true; false = invisible coordinate frame, nothing drawn). Draws axes through 0 with ticks and labels.
-- graph: on (axes id), expr (string in x AND tracker names, re-evaluated every frame, so tweening a tracker animates the curve), x_range? [a,b] (each end a number or an expression over trackers). Curve is clipped where y leaves the axes y_range.
+- axes: x_range [min,max,step], y_range [min,max,step], rect [x,y,w,h] (px), show? (default true; false = invisible coordinate frame, nothing drawn), tick_label_size? (default from audience: 24 secondary), tick_format? (auto|int|decimal|pi; auto writes multiples of pi such as -2π, π/2 when both range ends are multiples of π/2), show_x_axis? / show_y_axis? (default true; false hides that axis line with its ticks and labels), clip? (default true: graphs, parametric curves and graph areas stop at the edge of the rect; frames with show false never clip). Draws axes through 0 with ticks and labels.
+- graph: on (axes id), expr (string in x AND tracker names, re-evaluated every frame, so tweening a tracker animates the curve), x_range? [a,b] (each end a number or an expression over trackers). Curve is clipped to the axes rect (to the edge, with clip true) or, with clip false, drops points where y leaves the axes y_range.
 - derivative_graph: on, of (graph id), x_range?. Symbolic derivative (in x) of another graph; trackers are constants.
 - point: on, x (expr over trackers), graph? (graph id: y = graph(x)) or y? (expr over trackers), radius?.
 - tangent: on, graph, x (expr over trackers), length (px).

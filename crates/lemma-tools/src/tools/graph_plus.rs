@@ -278,6 +278,10 @@ fn graph_area(s: &mut Session, a: GraphAreaArgs) -> Result<Outcome> {
     let mut args = json!({"points": pts, "space": on, "style": st});
     pass(&c, &mut args);
     let o = call_nested(s, "graph_area", "shape_polygon", args)?;
+    // the area stops at the edge of the axes box (the axes' `clip` switches this off for the whole axes)
+    if let Some(id) = o.created.first() {
+        nested_set(s, "graph_area", id, json!({"clip": true}))?;
+    }
     Ok(wrap("graph_area", format!("area under `{}` from {lo} to {hi}", a.graph), o))
 }
 
