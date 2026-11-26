@@ -3,7 +3,7 @@
 Decided 2026-11-25. The first public version of Lemma is **driven by the user's own AI assistant through MCP** (Claude Desktop, Claude Code, Cursor, any MCP client). The in-app editor is for reviewing and tweaking. A drag-and-drop builder and an in-app AI come later.
 
 > **Status (2026-11-27).** This plan replaced the original Phases 0-2 of [08-roadmap](08-roadmap.md).
-> - M1 authoring tools: done (`lemma-tools`; see [12-tool-tracker](12-tool-tracker.md) P2-P6).
+> - M1 authoring tools: done (`lemma-tools`; see [12b-tool-tracker](12b-tool-tracker.md) P2-P6).
 > - M2 quality tools, prompts, resources: done (`lint_scene`, `lesson_autofix`, `make_lesson`; tracker "M2 (done)").
 > - M3 live preview: done (`open_preview`, `preview_status`; tracker "M3 (done)").
 > - M4 native export: done (`export_video` MP4, `export_png`, `export_vtt`, contact sheet; GIF not checked).

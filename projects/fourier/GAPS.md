@@ -1,6 +1,6 @@
 # Tool gaps and bugs hit while building the Fourier video
 
-Status after the gap-fix pass (see `docs/12-tool-tracker.md`, "Gap-fix pass"). `build.mjs` now uses the new capabilities; the old workarounds are gone except where noted.
+Status after the gap-fix pass (see `docs/12b-tool-tracker.md`, "Gap-fix pass"). `build.mjs` now uses the new capabilities; the old workarounds are gone except where noted.
 
 1. **`timeline_beat` rejected tier-2 steps** (`anim_highlight`, `anim_pulse`). **FIXED.** Beat, sequence, parallel and stagger accept every tier-1 tool and every `anim_*` tool (pulse, highlight, morph, trace_path, count). The beat length accounts for them. `build.mjs` passes highlight/pulse as ordinary steps.
 

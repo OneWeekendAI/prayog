@@ -26,6 +26,46 @@ flowchart TB
   EV -->|draw list| RN
 ```
 
+## Current implementation (2026-11-27)
+
+> The layer design below is the original plan. The launch path is MCP-first ([11-mcp-first-launch](11-mcp-first-launch.md)): an assistant authors the Scene IR through tools, so there is no DSL, planner or in-app LLM. The in-app AI pipeline is deferred to "Phase B" ([06-ai-pipeline](06-ai-pipeline.md), [08-roadmap](08-roadmap.md)).
+
+Crates (`crates/`):
+
+| Crate | Role |
+|---|---|
+| `lemma-core` | Scene IR (`ir.rs`), expression engine and small CAS (`expr.rs`, `expr/poly.rs`, `expr/complex.rs`, `math.rs`), motion engine `frame(scene, t)` (`motion.rs`), display list, axes, fields, text templates, inline `$math$` (`rich.rs`), audience sizes, `ui_schema.rs`. No wasm deps. |
+| `lemma-typeset` | Own TeX-subset parser and OpenType MATH layout (`ttf-parser`) to glyph paths ([13-typeset-tracker](13-typeset-tracker.md)). |
+| `lemma-tools` | The tool layer: `(Session, args) -> Outcome`, registry with tiers and toolsets, undo/redo session, lint, autofix, retime, recipes, physics. Pure Rust, wasm-safe. See [12-tool-catalog](12-tool-catalog.md). |
+| `lemma-mcp` | MCP server binary: hosts `lemma-tools`, scene file IO, live preview, native export (MP4 via `openh264`, PNG, contact sheet, VTT), prompts and resources. |
+| `lemma-raster` | Native display list to RGBA PNG (`tiny-skia`). |
+| `lemma-wasm` | `wasm-bindgen` wrapper over `lemma-core` for the web app. |
+
+The web app (`web/src/`: `ui`, `editor` with Outline, Inspector and Timeline, `live` preview, `export` with WebCodecs, Canvas2D `render.ts`, `scenes`) is TypeScript with SolidJS.
+
+Planned module to actual:
+
+| Planned | Actual |
+|---|---|
+| `planner`, `generator`, `repair`, `api-client`, backend | Not built (Phase B). The assistant plays this role through MCP. |
+| `dsl`, `compiler` | Not built; deferred ([03-scene-dsl-and-ir](03-scene-dsl-and-ir.md)). Tools write IR directly. |
+| `cas` | `lemma-core` `expr`/`math`; tools in `lemma-tools` `tools/cas.rs`, `tools/math*.rs` (step checks). |
+| `verify` | Tool-level checks (`math_check_steps`), not a separate module. |
+| `layout` (Cassowary) | Not built. Heuristic lint (`lint*.rs`) plus `lesson_autofix` replace it. |
+| `templates` (lesson retrieval) | Not built. `lemma-core` `template.rs` is only `{expr}` text templates. |
+| `timeline`, `keyframes`, `eval`, `params` | `lemma-core` `motion.rs` (`Compiled`, `frame`), `ir.rs` actions and trackers. |
+| `morph` (AST diff) | Not built. `anim_morph` is a polygon morph only. |
+| `geom` (`kurbo`) | Not used; geometry is in `motion.rs` and `axes.rs`. |
+| `render` | Canvas2D (web) and `tiny-skia` (native). No WebGPU/WebGL2. |
+| `typeset` | `lemma-typeset`. |
+| `player`, `editor` | `web/src/live`, `web/src/editor` (no CodeMirror/DSL). |
+| `export` | Native MP4/PNG/VTT in `lemma-mcp`; WebCodecs MP4/WebM in `web/src/export`. No GIF. |
+| `tts` | Not built. |
+
+Module layout notes (F10): `Compiled::gen` in `motion.rs` is split per object kind; the `lesson_*` tools live in `lemma-tools/src/tools/lesson/` (`storyboard`, `autofix`, `fixes`, `fixes_quality`, `compose`, `retime`).
+
+Bounds enforced by `Scene::validate` and the exporters (F4): duration at most 600 s, viewport aspect w/h between 0.1 and 10, raster and export size at most 7680 px per side, export fps 24, 30 or 60.
+
 ## Layer 1: Core
 
 **Responsibility:** turn a topic into a correct Scene Script, then into a validated IR. Core owns math correctness.

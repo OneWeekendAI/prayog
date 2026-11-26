@@ -106,4 +106,4 @@ Each one gets ui_schema descriptors, so the editor gains its UI automatically.
 | P6 | lesson, output (native MP4) | a 3-beat lesson from one `lesson_storyboard` call, exported to MP4 |
 
 P1 and P2 run in parallel (different crates). P3 to P6 run in order.
-Progress is tracked in `docs/12-tool-tracker.md`.
+Progress is tracked in `docs/12b-tool-tracker.md`.

@@ -1,5 +1,7 @@
 # 13 - Typesetting tracker (M5)
 
+Status (2026-11-27): T1-T4 are done and verified against the repo (crates, tests and the golden sheet exist); only the equation step morph below is open. Tool counts quoted below are historical.
+
 Decisions: D1 and D1a in [10-decisions](10-decisions.md). Branch `m5-typesetting`.
 
 ## T1 - `lemma-typeset` crate
@@ -26,8 +28,8 @@ Notes (T1): crate `crates/lemma-typeset` (parser.rs, ast.rs, layout.rs, font.rs)
 - [x] Lint uses math bboxes (`placed_at` merges a math object's glyph shapes into one box, so off_canvas, text_overlap, tick_overlap and autofix see it); scene_schema, catalog, style guide and make_lesson prompt tell authors to use TeX. Tests: `crates/lemma-tools/tests/p12.rs`
 - [x] FTC project uses real math (`projects/ftc/build.mjs`); contact sheet reviewed; GAPS #7 marked fixed
 
-## Next M5 item (out of scope here)
-- Equation step morph (AST-diff transform).
+## Backlog (M5, not done)
+- [ ] Equation step morph (AST-diff transform) on the node ids from `lemma-typeset`. Not built: `anim_morph` is a polygon morph only. Tracked here, in [08-roadmap](08-roadmap.md) Phase 1 and in [11-mcp-first-launch](11-mcp-first-launch.md) M5.
 
 ## T4 - TeX pass (curriculum scorecard gap #6)
 - [x] Inline math in text: `$...$` in captions, titles and any text object is typeset with lemma-typeset at the text size on the text baseline (`lemma-core/src/rich.rs`); a math segment is one unbreakable word when wrapping, `\$` is a literal dollar, `{...}` inside `$...$` is never a text template, bad TeX is a validate error, `export_vtt` reads math as plain text (`n(n+1)/2`, `P(A|B)`). Emitted as `Item::Text` runs plus `Item::Shape`s, so lemma-raster and the web renderer need no change.

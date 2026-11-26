@@ -2,6 +2,8 @@
 
 > Working name: Lemma (codename). Syntax decisions are settled in D4 ([10-decisions](10-decisions.md)): braces, `//` comments, a `lemma 0.1` version header, and `at "word"` timing anchors. The language stays small and declarative.
 
+> **Status (2026-11-27).** The DSL below is a design that was never built: there is no lexer, parser or compiler, and no `lemma 0.1` text format. The MCP tools ([12-tool-catalog](12-tool-catalog.md)) write the IR directly, so the DSL is deferred (Phase B or dropped; see [10-decisions](10-decisions.md) D4). The "Scene IR" section is a design sketch too; the implemented IR is in "Current IR (as built)" at the end.
+
 ## DSL design goals
 
 | Goal | Meaning |
@@ -188,3 +190,19 @@ Also: easing curves (linear, in, out, inout, cubic, spring) and group modes: seq
 | Reserved | A `3d` object family is reserved so surfaces and solids can be added as a minor release. |
 | Schema | A JSON Schema per version is published and used both for validation and for constraining LLM output. |
 | DSL | The DSL's first line, `lemma 0.1`, is its own version header; the compiler migrates older DSL versions and targets a specific IR version. |
+
+## Current IR (as built)
+
+Source of truth: `crates/lemma-core/src/ir.rs` (serde types, `Scene::validate`). It differs from the sketch above: there are no `ir_version`, `meta` or `beat` records; the timeline is a flat list of timed actions.
+
+`Scene` fields: `version` (must be `"0.1"`), `title`, `duration` (seconds), `background` (default `#0f1117`), `viewport {w, h}` (default 1280x720), `objects`, `timeline`, `trackers` (name to initial value), optional `audience` (primary, middle, secondary, higher, university; scales default text sizes).
+
+`Object` fields: `id`, optional `label`, `color`, `width`, `dash`, `opacity` (expression over trackers), `transform` (translate, rotate, scale, origin; expressions), `helper`, `anchored_to`, plus a `type`-tagged kind. Range ends are a number or an expression string (`Bound`).
+
+Object kinds (`type`): `axes`, `graph`, `derivative_graph`, `point`, `tangent`, `trace`, `text`, `math`, `polygon`, `segment`, `group`, `parametric`, `polyline`, `field`, `right_angle`.
+
+Actions (`action`, each with `start`, `duration`, `ease`): `create` (optional `mode`: glyph, term, fade), `fade_in`, `fade_out`, `tween` (tracker, from, to), `recolor` (from, to, optional `parts`). Easing: `linear` or `smooth` (default). Higher-level `anim_*`, `lesson_*` and recipe tools compile down to these.
+
+Validation bounds (F4, `ir.rs`): duration at most 600 s; viewport aspect w/h within 0.1 to 10; raster and export at most 7680 px per side (`lemma-raster`); expression length and depth capped (F2).
+
+Not in the current IR: narration word timestamps, `at "word"` anchors, theme tokens, i18n keys, equation-step morph and 3D. The IR version is a plain `"0.1"` string, not semver, and there is no migrator.
