@@ -2,7 +2,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { lesson } from "../../lib.mjs";
-const m = 0.5, k = 8, A = 1;
+const m = 0.5, k = 8, A = 3;
 await lesson("eval/h06", async ({ call, check, log, prompt, here }) => {
   writeFileSync(join(here, "prompt.txt"), await prompt("make_physics_lesson", { topic: "Mass on a spring, simple harmonic motion", length: "35", audience: "higher" }));
   await call("scene_new", { title: "Mass on a spring", aspect: "16:9", audience: "secondary" });
