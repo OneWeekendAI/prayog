@@ -29,3 +29,6 @@ pub mod recipes_a;
 pub mod recipes_b;
 pub mod lesson;
 pub mod output;
+pub mod physics;
+pub mod physics_motion;
+pub mod physics_fbd;

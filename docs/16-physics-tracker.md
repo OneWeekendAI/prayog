@@ -1,0 +1,22 @@
+# 16 - Physics tracker
+
+Plan: [15-physics-plan](15-physics-plan.md). Tick a box only when its check passes.
+
+## Phase 1 - Foundation + mechanics (school level)
+
+Rules: worktree `/Users/ritwiksingh/Desktop/extra/maths-physics`, branch `physics` only. New files only, plus one-line appends to `tools/mod.rs`, the registry list and `docs/README.md`. No edits to `crates/lemma-core` or the renderers. Follow the existing tool style (`tool!` macro, toolset name, tier, args struct, example JSON, handler) seen in e.g. `tools/geo.rs`, `tools/recipes*.rs`.
+
+- [x] 1a `physics` toolset scaffold + `crates/lemma-tools/src/physics/` helpers: RK4 integrator, trace-to-keyframe/polyline sampler with a point budget. Unit tests.
+- [x] 1b `phys_world` (SI axes, ground line, scale bar, g in settings), `phys_body` (labelled ball/block/cart group), `phys_vector` (labelled arrow attached to a body, length from an expression, optional components).
+- [ ] 1c `phys_projectile` (closed form path, moving ball, optional v components, peak + range markers; returns range, peak height, flight time).
+- [ ] 1d `phys_shm` (stretching zig-zag spring + block + synced x(t) graph; returns period) and `phys_pendulum` (small-angle closed form or large-angle RK4; returns period).
+- [ ] 1e `phys_free_body` (block on flat or inclined plane, labelled forces, net force arrow) and `phys_energy_bars` (KE/PE/total bars driven by the same motion).
+- [ ] 1f Three sample lessons built through the tools only, in `projects/physics/{projectile,spring,pendulum}/` (build script + scene.json + contact-sheet.png), each lint clean, MP4 exported to `exports/physics/`.
+
+Phase check:
+```
+cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs
+```
+plus `cargo test -p lemma-tools --test phys1`, which must compare tool output with closed forms within tolerance: range = v² sin2θ / g, peak = v² sin²θ / 2g, T_spring = 2π√(m/k), T_pendulum(small) = 2π√(L/g), RK4 pendulum period at 5° within 0.5% of small-angle, energy drift < 0.1% over 10 periods.
+
+## Notes / handovers

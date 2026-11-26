@@ -98,6 +98,7 @@ pub fn registry() -> &'static [ToolDef] {
         v.extend(crate::tools::geo::defs());
         v.extend(crate::tools::recipes::defs());
         v.extend(crate::tools::lesson::defs());
+        v.extend(crate::tools::physics::defs());
         v.extend(crate::tools::output::defs());
         v
     })

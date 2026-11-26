@@ -58,3 +58,4 @@ Core covers Prompt through IR. Motion is the pure function. Stage is the rendere
 | [09-risks-and-open-questions.md](09-risks-and-open-questions.md) | Risks, mitigations, spikes; open questions now settled |
 | [10-decisions.md](10-decisions.md) | Decision log D1-D12 that settles the open questions |
 | [11-mcp-first-launch.md](11-mcp-first-launch.md) | MCP-first launch plan: milestones M1-M6, then drag-and-drop | 
+| [15-physics-plan.md](15-physics-plan.md) | Physics toolset plan (branch `physics`); progress in [16-physics-tracker.md](16-physics-tracker.md) |
