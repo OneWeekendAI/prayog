@@ -56,10 +56,21 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
   const errors = createMemo(() => mapErrors(rawErrors(), scene()));
   let skipText = false;
 
+  // Memoised wasm frame: re-parse only when the engine (rev) or time changed, not on hide/resize repaints.
+  let cache: { rev: number; t: number; items: Item[] } | undefined;
+  const frameItems = (): Item[] => {
+    const t = time();
+    const rv = rev();
+    if (cache && cache.rev === rv && cache.t === t) return cache.items;
+    const items: Item[] = JSON.parse(engine!.frame_json(t));
+    cache = { rev: rv, t, items };
+    return items;
+  };
+
   const paint = () => {
     rev();
     if (!engine || !stage) return;
-    const items: Item[] = JSON.parse(engine.frame_json(time()));
+    const items = frameItems();
     const hidden = store.state.hidden;
     const r = stage.getBoundingClientRect();
     // The canvas element itself takes the scene's aspect ratio and is centred (letterboxed) in the stage.
@@ -101,9 +112,10 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
 
   // Keep the JSON text in sync with UI edits (but not while the text itself is being edited).
   createEffect(() => {
-    const pretty = JSON.stringify(scene(), null, 2);
-    if (skipText) return;
-    setJsonText(pretty);
+    const jsonOpen = advanced() && rightTab() === "json";
+    const sc = scene(); // always track, so the text refreshes when the tab opens
+    if (!jsonOpen || skipText) return;
+    setJsonText(JSON.stringify(sc, null, 2));
     setJsonError("");
   });
   const onJsonInput = (text: string) => {
@@ -175,7 +187,7 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
     if (!engine) return;
     const r = canvas.getBoundingClientRect();
     const p = toScene(meta, r.width, r.height, e.clientX - r.left, e.clientY - r.top);
-    const items: Item[] = JSON.parse(engine.frame_json(time())).filter((i: Item) => !i.id || !store.state.hidden.includes(i.id));
+    const items: Item[] = frameItems().filter((i: Item) => !i.id || !store.state.hidden.includes(i.id));
     const id = hitTest(items, p.x, p.y, 8 / p.scale, measureText);
     store.select(id ? { type: "object", id } : { type: "scene" });
   };
