@@ -8,6 +8,7 @@ export { root };
 /** Run one lesson: `build(ctx)` makes the scene through tool calls; then lint, sheet, scene.json and MP4. */
 export async function lesson(name, build) {
   const here = join(root, "projects/physics", name);
+  const flat = name.replace(/\//g, "-"); // "eval/s01" -> "eval-s01" for scene names
   const c = await connect();
   const runLog = [];
   const log = (...a) => { console.log(...a); runLog.push(a.join(" ")); };
@@ -58,9 +59,9 @@ export async function lesson(name, build) {
     if (img) writeFileSync(join(here, "contact-sheet.png"), Buffer.from(img.data, "base64"));
     else log(`contact sheet: ${c.text(sheet).slice(0, 300)}`);
     if (!sheetOnly) {
-      await call("scene_save", { name: `physics-${name}` });
+      await call("scene_save", { name: `physics-${flat}` });
       const { copyFileSync, unlinkSync } = await import("node:fs");
-      const src = join(root, `web/src/scenes/physics-${name}.json`);
+      const src = join(root, `web/src/scenes/physics-${flat}.json`);
       copyFileSync(src, join(here, "scene.json"));
       unlinkSync(src); // web/src/scenes is shared and test-checked: keep only the copy under projects/physics
       const vid = await call("export_video", { format: "mp4", preset: "720p", fps: 30, path: `exports/physics/${name}.mp4` });
