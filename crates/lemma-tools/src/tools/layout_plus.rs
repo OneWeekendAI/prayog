@@ -4,7 +4,7 @@ use super::build::*;
 use crate::geometry::{object_boxes, Rect};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::{call_nested, ToolDef};
-use crate::scene::{arr, find_object, kind_of, obj_id};
+use crate::scene::{require_object, arr, find_object, kind_of, obj_id};
 use crate::session::Session;
 use crate::tool;
 use crate::tools::group::owner_of;
@@ -105,9 +105,7 @@ fn boxes(s: &Session) -> Result<Boxes> {
 }
 
 fn need<'a>(b: &'a Boxes, s: &Session, id: &str) -> Result<&'a Rect> {
-    if find_object(s.scene(), id).is_none() {
-        return Err(ToolError(format!("no object `{id}` (see object_find)")));
-    }
+    require_object(s.scene(), id)?;
     if let Some(g) = owner_of(s.scene(), id) {
         return Err(ToolError(format!("`{id}` is inside group `{g}`; move the group `{g}` (or group_ungroup it)")));
     }
@@ -118,7 +116,7 @@ fn move_by(s: &mut Session, caller: &str, id: &str, dx: f64, dy: f64) -> Result<
     if dx.abs() < 1e-9 && dy.abs() < 1e-9 {
         return Ok(());
     }
-    let cur = find_object(s.scene(), id).cloned().ok_or_else(|| ToolError(format!("no object `{id}`")))?;
+    let cur = require_object(s.scene(), id)?.clone();
     let t = transform_moved(&cur, dx, dy)?;
     nested_set(s, caller, id, json!({"transform": t}))?;
     Ok(())

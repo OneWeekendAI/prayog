@@ -1,7 +1,7 @@
 //! Style tools: style_set, style_copy, palette_set.
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
-use crate::scene::{find_object, find_object_mut, obj_id};
+use crate::scene::{require_object, find_object, find_object_mut, obj_id};
 use crate::session::Session;
 use crate::tool;
 use crate::types::{default_palette, parse_hex, StyleArgs, STYLE_KEYS};
@@ -52,9 +52,7 @@ fn check_ids(s: &Session, ids: &[String]) -> Result<()> {
         return Err("ids is empty".into());
     }
     for id in ids {
-        if find_object(s.scene(), id).is_none() {
-            return Err(ToolError(format!("no object with id `{id}` (see object_find)")));
-        }
+        require_object(s.scene(), id)?;
     }
     Ok(())
 }

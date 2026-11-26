@@ -9,7 +9,7 @@ use super::timeline_plus::{is_step_tool, Step};
 use crate::geometry::{placed_at, sample_times, Rect};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::{call_nested, find_tool, ToolDef};
-use crate::scene::{action_kind, action_span, action_target, arr, find_object, is_reveal, kind_of, obj_id};
+use crate::scene::{require_object, action_kind, action_span, action_target, arr, find_object, is_reveal, kind_of, obj_id};
 use crate::session::{check_scene, Session};
 use crate::tool;
 use crate::tools::core::Empty;
@@ -622,7 +622,7 @@ fn rect_at(cp: &Compiled, t: f64, ids: &[String], min_opacity: f32) -> Option<Re
 }
 
 fn move_obj(s: &mut Session, id: &str, dx: f64, dy: f64) -> Result<()> {
-    let cur = find_object(s.scene(), id).cloned().ok_or_else(|| ToolError(format!("no object `{id}`")))?;
+    let cur = require_object(s.scene(), id)?.clone();
     let t = transform_moved(&cur, dx, dy)?;
     nested_set(s, "lesson_autofix", id, json!({"transform": t}))?;
     Ok(())

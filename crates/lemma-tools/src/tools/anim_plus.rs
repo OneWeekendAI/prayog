@@ -5,7 +5,7 @@ use super::build::{as_num, n};
 use crate::geometry::object_boxes;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::{call_nested, ToolDef};
-use crate::scene::{find_object, fresh_id, kind_of, subst_ident};
+use crate::scene::{require_object, find_object, fresh_id, kind_of, subst_ident};
 use crate::session::Session;
 use crate::tool;
 use crate::types::{Color, Point, Time};
@@ -128,9 +128,7 @@ fn anim_highlight(s: &mut Session, a: HighlightArgs) -> Result<Outcome> {
     if !(dur.is_finite() && dur >= 0.6) {
         return Err(ToolError(format!("duration {dur} must be at least 0.6 s")));
     }
-    if find_object(s.scene(), &a.target).is_none() {
-        return Err(ToolError(format!("no object with id `{}` (see object_find)", a.target)));
-    }
+    require_object(s.scene(), &a.target)?;
     if let Some(parts) = &a.parts {
         if style != "color" {
             return Err(ToolError("`parts` highlights by colour: use style \"color\" (or leave style out)".into()));
@@ -203,7 +201,7 @@ fn anim_highlight(s: &mut Session, a: HighlightArgs) -> Result<Outcome> {
 type Pt = [String; 2];
 
 fn polygon_points(scene: &Value, id: &str) -> Result<(String, Vec<Pt>, Value)> {
-    let o = find_object(scene, id).ok_or_else(|| ToolError(format!("no object `{id}`")))?;
+    let o = require_object(scene, id)?;
     if kind_of(o) != "polygon" {
         return Err(ToolError(format!("`{id}` is a {}; morph needs polygons (shape_polygon, shape_triangle ... make them)", kind_of(o))));
     }
@@ -307,7 +305,7 @@ fn anim_morph(s: &mut Session, a: MorphArgs) -> Result<Outcome> {
 
 fn anim_trace_path(s: &mut Session, a: TracePathArgs) -> Result<Outcome> {
     let typed = s.typed()?;
-    let o = find_object(s.scene(), &a.path).ok_or_else(|| ToolError(format!("no object `{}`", a.path)))?.clone();
+    let o = require_object(s.scene(), &a.path)?.clone();
     let on = o.get("on").and_then(Value::as_str).unwrap_or("").to_string();
     let dur = a.duration.unwrap_or(3.0);
     if !(dur.is_finite() && dur > 0.0) {

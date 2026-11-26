@@ -5,7 +5,7 @@ use super::build::*;
 use crate::geometry::object_boxes;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::{call_nested, ToolDef};
-use crate::scene::{arr, find_object, find_object_mut, kind_of, obj_id};
+use crate::scene::{require_object, arr, find_object, find_object_mut, kind_of, obj_id};
 use crate::session::{Doc, Session};
 use crate::tool;
 use crate::types::Point;
@@ -104,7 +104,7 @@ pub fn descendants(scene: &Value, id: &str) -> Vec<String> {
 }
 
 fn must_exist(d: &Doc, id: &str) -> Result<()> {
-    if exists(d, id) { Ok(()) } else { Err(ToolError(format!("no object `{id}` (see object_find)"))) }
+    require_object(&d.scene, id).map(|_| ())
 }
 
 fn group_create(s: &mut Session, a: GroupCreateArgs) -> Result<Outcome> {
@@ -148,7 +148,7 @@ fn call_nested_style(s: &mut Session, caller: &str, ids: &[String], st: &crate::
 }
 
 fn group_ungroup(s: &mut Session, a: GroupUngroupArgs) -> Result<Outcome> {
-    let g = find_object(s.scene(), &a.id).cloned().ok_or_else(|| ToolError(format!("no object `{}`", a.id)))?;
+    let g = require_object(s.scene(), &a.id)?.clone();
     if kind_of(&g) != "group" {
         return Err(ToolError(format!("`{}` is a {}, not a group", a.id, kind_of(&g))));
     }
@@ -221,7 +221,7 @@ fn group_array(s: &mut Session, a: GroupArrayArgs) -> Result<Outcome> {
     if !["line", "circle"].contains(&mode) {
         return Err(ToolError(format!("unknown mode `{mode}` (line or circle)")));
     }
-    let src = find_object(s.scene(), &a.source).cloned().ok_or_else(|| ToolError(format!("no object `{}` (see object_find)", a.source)))?;
+    let src = require_object(s.scene(), &a.source)?.clone();
     if kind_of(&src) == "axes" {
         return Err("an axes frame cannot be repeated".into());
     }
@@ -280,9 +280,7 @@ fn group_rotate_copy(s: &mut Session, a: GroupRotateCopyArgs) -> Result<Outcome>
     if !a.angle.is_finite() || a.angle % 360.0 == 0.0 {
         return Err(ToolError(format!("angle {} would put every copy on the original; use e.g. 90", a.angle)));
     }
-    if !exists_in(s, &a.source) {
-        return Err(ToolError(format!("no object `{}` (see object_find)", a.source)));
-    }
+    require_object(s.scene(), &a.source)?;
     let c = a.common();
     if let Some(i) = &c.id {
         crate::types::check_id(i)?;
@@ -429,9 +427,7 @@ fn group_reflect(s: &mut Session, a: GroupReflectArgs) -> Result<Outcome> {
     };
     let mir = Mirror::through(p, u);
     for id in &a.ids {
-        if !exists_in(s, id) {
-            return Err(ToolError(format!("no object `{id}` (see object_find)")));
-        }
+        require_object(s.scene(), id)?;
         for k in super::group::descendants(s.scene(), id) {
             let o = find_object(s.scene(), &k).cloned().ok_or("vanished")?;
             mirrored_fields(&o, &mir, &fr.on)?; // fail early, before anything is copied

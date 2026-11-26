@@ -2,7 +2,7 @@
 use crate::geometry::{placed_at, Rect};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
-use crate::scene::{action_kind, action_span, action_target, arr, base_of, find_object, find_object_mut, kind_of, obj_id, refs_of, REF_FIELDS};
+use crate::scene::{require_object, action_kind, action_span, action_target, arr, base_of, find_object, find_object_mut, kind_of, obj_id, refs_of, REF_FIELDS};
 use crate::session::Session;
 use crate::tool;
 use crate::types::check_id;
@@ -90,12 +90,7 @@ pub fn defs() -> Vec<ToolDef> {
 }
 
 fn must_exist(s: &Session, id: &str) -> Result<()> {
-    if find_object(s.scene(), id).is_some() {
-        return Ok(());
-    }
-    let near: Vec<&str> = arr(s.scene(), "objects").iter().map(obj_id).filter(|o| o.starts_with(base_of(id)) || id.starts_with(base_of(o))).take(5).collect();
-    let hint = if near.is_empty() { "see object_find".to_string() } else { format!("similar: {}", near.join(", ")) };
-    Err(ToolError(format!("no object with id `{id}` ({hint})")))
+    require_object(s.scene(), id).map(|_| ())
 }
 
 fn dependents(scene: &Value, id: &str) -> Vec<String> {
@@ -166,7 +161,7 @@ fn shift(o: &mut Value, off: [f64; 2]) -> bool {
 
 /// Copy `id` under a fresh id. A group is copied deeply: its children are copied too and the copy owns them.
 fn clone_tree(d: &mut crate::session::Doc, id: &str, new_id: Option<String>, with_actions: bool, top: bool) -> Result<String> {
-    let src = find_object(&d.scene, id).cloned().ok_or_else(|| ToolError(format!("no object `{id}`")))?;
+    let src = require_object(&d.scene, id)?.clone();
     let nid = new_id.unwrap_or_else(|| d.fresh_id(base_of(id)));
     let mut o = src.clone();
     o["id"] = json!(nid);

@@ -3,7 +3,7 @@ use super::build::*;
 use crate::geometry::{full_display, object_boxes};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
-use crate::scene::{find_object, kind_of};
+use crate::scene::{require_object, kind_of};
 use crate::session::{Doc, Session};
 use crate::tool;
 use crate::types::{resolve_space, Anchor, AnchorArg, Coord, Point, Space};
@@ -309,7 +309,7 @@ fn text_value(s: &mut Session, a: TextValueArgs) -> Result<Outcome> {
 
 /// A point of an object, in canvas units, from what it really draws.
 pub fn anchor_point(scene: &Value, id: &str, anchor: &Anchor) -> Result<[f64; 2]> {
-    let o = find_object(scene, id).ok_or_else(|| ToolError(format!("no object `{id}` (see object_find)")))?;
+    let o = require_object(scene, id)?;
     let boxes = object_boxes(scene)?;
     let b = boxes.get(id).ok_or_else(|| ToolError(format!("`{id}` draws nothing, so it has no anchor points (a point outside its axes, or an invisible frame)")))?;
     let c = b.center();

@@ -2,7 +2,7 @@
 use super::build::*;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
-use crate::scene::{find_object, kind_of};
+use crate::scene::{require_object, kind_of};
 use crate::session::{Doc, Session};
 use crate::tool;
 use crate::types::{AnchorArg, Anchor, Palette, Point, StyleArgs};
@@ -702,7 +702,7 @@ fn shape_tick_marks(s: &mut Session, a: TickMarksArgs) -> Result<Outcome> {
         let gid = want_id(d, &c, "ticks")?;
         let mut kids = vec![];
         for t in &a.targets {
-            let o = find_object(&d.scene, t).cloned().ok_or_else(|| ToolError(format!("no object `{t}` (give ids of segments)")))?;
+            let o = require_object(&d.scene, t)?.clone();
             if kind_of(&o) != "segment" {
                 return Err(ToolError(format!("`{t}` is a {}, not a segment", kind_of(&o))));
             }

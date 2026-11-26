@@ -201,3 +201,94 @@ pub fn subst_ident(src: &str, name: &str, repl: &str) -> String {
     flush(&mut cur, &mut out);
     out
 }
+
+/// Up to 3 existing ids close to `id` (shared prefix/containment or small edit distance), best first.
+pub fn near_ids(scene: &Value, id: &str) -> Vec<String> {
+    let lid = id.to_lowercase();
+    let mut c: Vec<(usize, String)> = arr(scene, "objects")
+        .iter()
+        .map(obj_id)
+        .filter(|o| !o.is_empty())
+        .filter_map(|o| {
+            let lo = o.to_lowercase();
+            let d = edit_distance(&lid, &lo);
+            let close = d <= 2.max(lid.len() / 3) || lo.starts_with(&lid) || lid.starts_with(&lo) || (lid.len() >= 3 && lo.contains(&lid));
+            close.then(|| (d, o.to_string()))
+        })
+        .collect();
+    c.sort();
+    c.into_iter().take(3).map(|(_, o)| o).collect()
+}
+
+fn edit_distance(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
+    let mut prev: Vec<usize> = (0..=b.len()).collect();
+    for (i, ca) in a.chars().enumerate() {
+        let mut cur = vec![i + 1];
+        for (j, cb) in b.iter().enumerate() {
+            cur.push((prev[j] + usize::from(ca != *cb)).min(prev[j + 1] + 1).min(cur[j] + 1));
+        }
+        prev = cur;
+    }
+    prev[b.len()]
+}
+
+/// The one "object not found" error: names the id and suggests near matches.
+pub fn missing_object(scene: &Value, id: &str) -> crate::outcome::ToolError {
+    let near = near_ids(scene, id);
+    let hint = if near.is_empty() { "see object_find".to_string() } else { format!("did you mean: {}?", near.join(", ")) };
+    crate::outcome::ToolError(format!("no object `{id}` ({hint})"))
+}
+
+/// Look up an object or fail with [`missing_object`].
+pub fn require_object<'a>(scene: &'a Value, id: &str) -> crate::outcome::Result<&'a Value> {
+    find_object(scene, id).ok_or_else(|| missing_object(scene, id))
+}
+
+pub fn require_object_mut<'a>(scene: &'a mut Value, id: &str) -> crate::outcome::Result<&'a mut Value> {
+    if find_object(scene, id).is_none() {
+        return Err(missing_object(scene, id));
+    }
+    Ok(find_object_mut(scene, id).expect("checked above"))
+}
+
+/// Like [`require_object`], and the object must have type `kind` (e.g. "graph").
+pub fn require_kind<'a>(scene: &'a Value, id: &str, kind: &str) -> crate::outcome::Result<&'a Value> {
+    let o = require_object(scene, id)?;
+    if kind_of(o) != kind {
+        return Err(crate::outcome::ToolError(format!("object `{id}` is a {}, not a {kind}", kind_of(o))));
+    }
+    Ok(o)
+}
+
+#[cfg(test)]
+mod require_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn sc() -> Value {
+        json!({"objects": [{"id": "graph1", "type": "graph"}, {"id": "pt1", "type": "point"}]})
+    }
+
+    #[test]
+    fn missing_id_suggests_near_match() {
+        let e = require_object(&sc(), "grph1").unwrap_err().0;
+        assert!(e.contains("no object `grph1`") && e.contains("graph1"), "{e}");
+        let e = require_object(&sc(), "zzzzzzzz").unwrap_err().0;
+        assert!(e.contains("see object_find"), "{e}");
+    }
+
+    #[test]
+    fn wrong_kind_is_clear() {
+        let e = require_kind(&sc(), "pt1", "graph").unwrap_err().0;
+        assert!(e.contains("`pt1` is a point, not a graph"), "{e}");
+        assert!(require_kind(&sc(), "graph1", "graph").is_ok());
+    }
+
+    #[test]
+    fn mut_variant_works() {
+        let mut s = sc();
+        assert!(require_object_mut(&mut s, "pt1").is_ok());
+        assert!(require_object_mut(&mut s, "p1").unwrap_err().0.contains("pt1"));
+    }
+}

@@ -5,7 +5,7 @@ use super::build::{as_num, n};
 use crate::geometry::object_boxes;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
-use crate::scene::{action_kind, action_span, action_target, arr, find_object, find_object_mut, fresh_action_id, kind_of};
+use crate::scene::{require_object, action_kind, action_span, action_target, arr, find_object, find_object_mut, fresh_action_id, kind_of};
 use crate::session::{check_scene, Doc, Session};
 use crate::tool;
 use crate::types::{check_id, resolve_space, Color, Coord, Point, Space, Time};
@@ -118,11 +118,7 @@ fn safe(id: &str) -> String {
 }
 
 pub fn must_obj(d: &Doc, id: &str) -> Result<()> {
-    if find_object(&d.scene, id).is_some() {
-        return Ok(());
-    }
-    let near: Vec<&str> = arr(&d.scene, "objects").iter().filter_map(|o| o.get("id").and_then(Value::as_str)).filter(|o| o.starts_with(crate::scene::base_of(id))).take(5).collect();
-    Err(ToolError(format!("no object with id `{id}` ({})", if near.is_empty() { "see object_find".to_string() } else { format!("similar: {}", near.join(", ")) })))
+    require_object(&d.scene, id).map(|_| ())
 }
 
 fn finish(summary: String, aid: String, target: Option<&str>, tm: &Tm, created: Vec<String>, warns: Vec<String>) -> Outcome {
@@ -178,7 +174,7 @@ fn fresh_var(d: &Doc, base: &str) -> String {
 /// The variables behind `transform.<what>` of `id` (translate: 2, rotate and scale: 1). Existing
 /// variables are reused; plain numbers become the starting value of fresh ones. Returns (names, created).
 fn transform_vars(d: &mut Doc, id: &str, what: &str) -> Result<(Vec<String>, Vec<String>)> {
-    let o = find_object(&d.scene, id).ok_or_else(|| ToolError(format!("no object `{id}`")))?;
+    let o = require_object(&d.scene, id)?;
     let cur = o.get("transform").and_then(|t| t.get(what)).cloned();
     let (prefixes, default): (Vec<&str>, f64) = match what {
         "translate" => (vec!["mx", "my"], 0.0),
@@ -689,7 +685,7 @@ fn has_parts(a: &Value) -> bool {
 
 /// `parts` of a math `target` must all exist; the error lists the available labels.
 pub fn check_parts(scene: &Value, target: &str, parts: &[String]) -> Result<()> {
-    let o = find_object(scene, target).ok_or_else(|| ToolError(format!("no object `{target}`")))?;
+    let o = require_object(scene, target)?;
     if kind_of(o) != "math" {
         let hint = if kind_of(o) == "group" { " (for a text_equation of tex lines target one line, e.g. `<id>.l0`)" } else { "" };
         return Err(ToolError(format!("`parts` needs a math object, but `{target}` is a {}{hint}", kind_of(o))));
