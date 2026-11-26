@@ -1,8 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { lesson } from "../../lib.mjs";
-import { fadeAll } from "../_fade.mjs";
-const v0 = 15, ang = 20, g = 9.81;
+const v0 = 15, ang = 0.01, g = 9.81;
 const run = async (call, check, tag, H, extra) => {
   const d = (await call("recipe_projectile_range", { speed: v0, angle: ang, height: H, g, ...extra })).data;
   const vy = `v0*sin(${ang}*pi/180)`;
@@ -16,9 +15,8 @@ const run = async (call, check, tag, H, extra) => {
 await lesson("eval/h01", async ({ call, check, log, prompt, here }) => {
   writeFileSync(join(here, "prompt.txt"), await prompt("make_physics_lesson", { topic: "Projectile from a height", length: "30", audience: "undergraduate" }));
   await call("scene_new", { title: "Projectile from a height", aspect: "16:9", audience: "secondary" });
-  const d = await run(call, check, "30 m", 30, { title: "Launch from a 30 m cliff" });
-  const t0 = d.end + 0.3;
-  await fadeAll(call, d.objects, t0 - 0.5, "proj", ["proj_gravity_label"], d.motion_end);
-  const e = await run(call, check, "10 m", 10, { id: "low", title: "Same launch from a 10 m cliff", start: t0 });
+  const d = await run(call, check, "30 m", 30, { title: "Horizontal launch from a 30 m cliff", duration: 14, fade_out: true });
+  const t0 = d.end;
+  const e = await run(call, check, "10 m", 10, { id: "low", title: "Same horizontal launch from a 10 m cliff", start: t0, duration: 14 });
   log(`impact ${d.impact_speed} vs ${e.impact_speed}`);
 });

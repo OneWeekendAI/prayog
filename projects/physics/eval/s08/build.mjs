@@ -1,7 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { lesson } from "../../lib.mjs";
-import { fadeAll } from "../_fade.mjs";
 const run = async (call, check, tag, m1, v1, m2, v2, extra) => {
   const d = (await call("recipe_elastic_collision", { m1, v1, m2, v2, ...extra })).data;
   const vars = { m1, v1, m2, v2 };
@@ -16,8 +15,7 @@ const run = async (call, check, tag, m1, v1, m2, v2, extra) => {
 await lesson("eval/s08", async ({ call, check, log, prompt, here }) => {
   writeFileSync(join(here, "prompt.txt"), await prompt("make_physics_lesson", { topic: "Momentum and an elastic collision", length: "30", audience: "high school" }));
   await call("scene_new", { title: "Momentum and an elastic collision", aspect: "16:9", audience: "secondary" });
-  const d = await run(call, check, "A", 2, 3, 1, 0, { title: "Elastic collision: 2 kg hits 1 kg" });
-  const t0 = d.end + 0.3;
-  await fadeAll(call, d.objects, t0 - 0.5, "elas");
-  await run(call, check, "B", 1, 4, 1, 0, { id: "eq", title: "Equal masses swap velocities", start: t0 });
+  const d = await run(call, check, "A", 2, 3, 1, 0, { title: "Elastic collision: 2 kg hits 1 kg", duration: 14, fade_out: true });
+  const t0 = d.end;
+  await run(call, check, "B", 1, 4, 1, 0, { id: "eq", title: "Equal masses swap velocities", start: t0, duration: 14 });
 });
