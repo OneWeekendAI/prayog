@@ -1,0 +1,1914 @@
+{
+  "version": "0.1",
+  "title": "Two trig identities",
+  "duration": 48.3,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "wait_clock": 0,
+    "T": 0.0
+  },
+  "objects": [
+    {
+      "id": "card_title",
+      "type": "text",
+      "text": "Two trig identities",
+      "pos": [
+        640.0,
+        345.6
+      ],
+      "size": 60.0,
+      "align": "center",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "Put a right triangle inside a circle of radius 1. What can we learn about $\\sin$ and $\\cos$?",
+      "pos": [
+        640.0,
+        645.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "q",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        330.0
+      ],
+      "size": 92.0,
+      "tex": "\\color{#ff8a65}{\\cos^2\\theta} + \\color{#58c4dd}{\\sin^2\\theta} = \\;?",
+      "display": true
+    },
+    {
+      "id": "ax",
+      "type": "axes",
+      "x_range": [
+        -1.25,
+        1.25,
+        0.5
+      ],
+      "y_range": [
+        -1.25,
+        1.25,
+        0.5
+      ],
+      "rect": [
+        15.0,
+        70.0,
+        490.0,
+        490.0
+      ],
+      "show": true,
+      "tick_label_size": 22.0,
+      "tick_format": "decimal"
+    },
+    {
+      "id": "circ",
+      "type": "parametric",
+      "on": "ax",
+      "x": "0+1*cos(s)",
+      "y": "0+1*sin(s)",
+      "s_range": [
+        0.0,
+        6.283185307
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "arc",
+      "type": "parametric",
+      "on": "ax",
+      "x": "0.3*cos(s)",
+      "y": "0.3*sin(s)",
+      "s_range": [
+        0.0,
+        "T"
+      ],
+      "color": "#ffd166",
+      "width": 6.0
+    },
+    {
+      "id": "rad",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "cos(T)",
+        "sin(T)"
+      ],
+      "color": "#e8eaed",
+      "width": 6.0
+    },
+    {
+      "id": "hgt",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "cos(T)",
+        "0"
+      ],
+      "to": [
+        "cos(T)",
+        "sin(T)"
+      ],
+      "color": "#58c4dd",
+      "width": 8.0
+    },
+    {
+      "id": "wid",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "cos(T)",
+        "0"
+      ],
+      "color": "#ff8a65",
+      "width": 8.0
+    },
+    {
+      "id": "m1",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "cos(T)-0.09",
+        "0"
+      ],
+      "to": [
+        "cos(T)-0.09",
+        "0.09"
+      ],
+      "color": "#c9ced6",
+      "width": 3.0
+    },
+    {
+      "id": "m2",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "cos(T)-0.09",
+        "0.09"
+      ],
+      "to": [
+        "cos(T)",
+        "0.09"
+      ],
+      "color": "#c9ced6",
+      "width": 3.0
+    },
+    {
+      "id": "P",
+      "type": "point",
+      "on": "ax",
+      "x": "cos(T)",
+      "y": "sin(T)",
+      "radius": 12.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "lh",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        313.0,
+        217.0
+      ],
+      "size": 44.0,
+      "tex": "\\color{#e8eaed}{1}",
+      "display": true
+    },
+    {
+      "id": "ls",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        464.0,
+        238.0
+      ],
+      "size": 44.0,
+      "tex": "\\color{#58c4dd}{\\sin\\theta}",
+      "display": true
+    },
+    {
+      "id": "lc",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        321.0,
+        368.0
+      ],
+      "size": 44.0,
+      "tex": "\\color{#ff8a65}{\\cos\\theta}",
+      "display": true,
+      "transform": {
+        "translate": [
+          "0",
+          "21"
+        ]
+      }
+    },
+    {
+      "id": "lt",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        348.0,
+        276.0
+      ],
+      "size": 40.0,
+      "tex": "\\color{#ffd166}{\\theta}",
+      "display": true
+    },
+    {
+      "id": "cv",
+      "type": "text",
+      "text": "cos θ = {cos(T):.2f}",
+      "pos": [
+        900.0,
+        130.0
+      ],
+      "size": 40.0,
+      "align": "center",
+      "color": "#ff8a65"
+    },
+    {
+      "id": "sv",
+      "type": "text",
+      "text": "sin θ = {sin(T):.2f}",
+      "pos": [
+        900.0,
+        205.0
+      ],
+      "size": 40.0,
+      "align": "center",
+      "color": "#58c4dd"
+    },
+    {
+      "id": "sq",
+      "type": "text",
+      "text": "cos²θ + sin²θ = {cos(T)^2+sin(T)^2:.2f}",
+      "pos": [
+        900.0,
+        280.0
+      ],
+      "size": 40.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "pa",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        900.0,
+        420.0
+      ],
+      "size": 56.0,
+      "tex": "\\color{#ff8a65}{a}^2 + \\color{#58c4dd}{b}^2 = \\color{#e8eaed}{c}^2",
+      "display": true
+    },
+    {
+      "id": "pb",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        900.0,
+        520.0
+      ],
+      "size": 56.0,
+      "tex": "\\color{#ff8a65}{\\cos^2\\theta} + \\color{#58c4dd}{\\sin^2\\theta} = 1^2",
+      "display": true
+    },
+    {
+      "id": "pc",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        900.0,
+        620.0
+      ],
+      "size": 60.0,
+      "tex": "\\cos^2\\theta + \\sin^2\\theta = 1",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "aA",
+      "type": "parametric",
+      "on": "ax",
+      "x": "0.32*cos(s)",
+      "y": "0.32*sin(s)",
+      "s_range": [
+        0.0,
+        0.6
+      ],
+      "color": "#ffd166",
+      "width": 6.0
+    },
+    {
+      "id": "aB",
+      "type": "parametric",
+      "on": "ax",
+      "x": "0.5*cos(s)",
+      "y": "0.5*sin(s)",
+      "s_range": [
+        0.6,
+        1.5
+      ],
+      "color": "#ba68c8",
+      "width": 6.0
+    },
+    {
+      "id": "rA",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "0.8253356149096783",
+        "0.5646424733950354"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0,
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "rQ",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "0.07073720166770281",
+        "0.9974949866040546"
+      ],
+      "color": "#e8eaed",
+      "width": 6.0
+    },
+    {
+      "id": "sF",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "0.5130368453966544",
+        "0.3509873899713574"
+      ],
+      "color": "#ff8a65",
+      "width": 8.0
+    },
+    {
+      "id": "sQ",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0.5130368453966544",
+        "0.3509873899713574"
+      ],
+      "to": [
+        "0.07073720166770281",
+        "0.9974949866040546"
+      ],
+      "color": "#58c4dd",
+      "width": 8.0
+    },
+    {
+      "id": "QP",
+      "type": "point",
+      "on": "ax",
+      "x": "0.07073720166770281",
+      "y": "0.9974949866040546",
+      "radius": 12.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "hF",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0.5130368453966544",
+        "0.3509873899713574"
+      ],
+      "to": [
+        "1.12",
+        "0.3509873899713574"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        5.0,
+        5.0
+      ]
+    },
+    {
+      "id": "hQ",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0.07073720166770281",
+        "0.9974949866040546"
+      ],
+      "to": [
+        "1.12",
+        "0.9974949866040546"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        5.0,
+        5.0
+      ]
+    },
+    {
+      "id": "h0",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "1.12",
+        "0"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        5.0,
+        5.0
+      ]
+    },
+    {
+      "id": "bw",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "1.12",
+        "0"
+      ],
+      "to": [
+        "1.12",
+        "0.3509873899713574"
+      ],
+      "color": "#ff8a65",
+      "width": 8.0
+    },
+    {
+      "id": "ba",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "1.12",
+        "0.3509873899713574"
+      ],
+      "to": [
+        "1.12",
+        "0.9974949866040546"
+      ],
+      "color": "#58c4dd",
+      "width": 8.0
+    },
+    {
+      "id": "tA",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        350.0,
+        295.0
+      ],
+      "size": 40.0,
+      "tex": "\\color{#ffd166}{\\alpha}",
+      "display": true
+    },
+    {
+      "id": "tB",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        327.0,
+        199.0
+      ],
+      "size": 40.0,
+      "tex": "\\color{#ba68c8}{\\beta}",
+      "display": true
+    },
+    {
+      "id": "tF",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        443.0,
+        278.0
+      ],
+      "size": 34.0,
+      "tex": "\\color{#ff8a65}{\\cos\\beta}",
+      "display": true
+    },
+    {
+      "id": "tQ",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        385.0,
+        136.0
+      ],
+      "size": 34.0,
+      "tex": "\\color{#58c4dd}{\\sin\\beta}",
+      "display": true
+    },
+    {
+      "id": "r1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        900.0,
+        140.0
+      ],
+      "size": 48.0,
+      "tex": "\\color{#ffd166}{\\alpha}\\text{ then }\\color{#ba68c8}{\\beta}\\text{: turn by }\\alpha+\\beta",
+      "display": true
+    },
+    {
+      "id": "r2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        900.0,
+        250.0
+      ],
+      "size": 46.0,
+      "tex": "\\color{#ff8a65}{\\cos\\beta}\\text{ along the }\\alpha\\text{ ray}",
+      "display": true
+    },
+    {
+      "id": "r3",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        900.0,
+        340.0
+      ],
+      "size": 46.0,
+      "tex": "\\color{#58c4dd}{\\sin\\beta}\\text{ at a right angle}",
+      "display": true
+    },
+    {
+      "id": "add",
+      "type": "group",
+      "children": [
+        "add.l0",
+        "add.l1"
+      ]
+    },
+    {
+      "id": "add.l0",
+      "label": "Equation line 1",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        565.568197,
+        420.0
+      ],
+      "size": 44.0,
+      "tex": "\\sin(\\alpha+\\beta) = \\color{#ff8a65}{\\sin\\alpha\\cos\\beta} + \\color{#58c4dd}{\\cos\\alpha\\sin\\beta}",
+      "display": true
+    },
+    {
+      "id": "add.l1",
+      "label": "Equation line 2",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        563.390198,
+        520.0
+      ],
+      "size": 44.0,
+      "tex": "\\cos(\\alpha+\\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta",
+      "display": true
+    },
+    {
+      "id": "fin",
+      "type": "group",
+      "children": [
+        "fin.l0",
+        "fin.l1",
+        "fin.l2"
+      ]
+    },
+    {
+      "id": "fin.l0",
+      "label": "Equation line 1",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        424.950672,
+        180.0
+      ],
+      "size": 56.0,
+      "tex": "\\color{#ff8a65}{\\cos^2\\theta} + \\color{#58c4dd}{\\sin^2\\theta} = 1",
+      "display": true
+    },
+    {
+      "id": "fin.l1",
+      "label": "Equation line 2",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        214.359497,
+        300.0
+      ],
+      "size": 56.0,
+      "tex": "\\sin(\\alpha+\\beta) = \\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta",
+      "display": true
+    },
+    {
+      "id": "fin.l2",
+      "label": "Equation line 3",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        211.587524,
+        420.0
+      ],
+      "size": 56.0,
+      "tex": "\\cos(\\alpha+\\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta",
+      "display": true
+    },
+    {
+      "id": "chk",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        900.0,
+        620.0
+      ],
+      "size": 34.0,
+      "tex": "\\sin 1.5 = 0.9975 = \\sin 0.6\\cos 0.9 + \\cos 0.6\\sin 0.9",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "B2_caption",
+      "type": "text",
+      "text": "Pick a point $P$ on the unit circle. Drop a vertical line: a right triangle with hypotenuse $1$.",
+      "pos": [
+        640.0,
+        645.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "Pythagoras: the legs squared add up to the hypotenuse squared. So $\\cos^2\\theta+\\sin^2\\theta=1$.",
+      "pos": [
+        640.0,
+        645.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "Now turn by $\\alpha$, then by $\\beta$. Walk $\\cos\\beta$ along the $\\alpha$ ray, then $\\sin\\beta$ at a right angle.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B5_caption",
+      "type": "text",
+      "text": "Now read off the height of $Q$: the two pieces stack up, and that is the addition formula.",
+      "pos": [
+        640.0,
+        645.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B6_caption",
+      "type": "text",
+      "text": "Two identities from one picture: $\\cos^2\\theta+\\sin^2\\theta=1$, and the formula for $\\sin(\\alpha+\\beta)$.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_card_title",
+      "action": "fade_in",
+      "target": "card_title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "wait",
+      "action": "tween",
+      "tracker": "wait_clock",
+      "from": 0,
+      "to": 0,
+      "start": 0.0,
+      "duration": 1.4,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadeout_card_title",
+      "action": "fade_out",
+      "target": "card_title",
+      "start": 1.4,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 1.6,
+      "duration": 0.434409,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_q",
+      "action": "create",
+      "target": "q",
+      "mode": "term",
+      "start": 1.925806,
+      "duration": 1.52043,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 8.333333,
+      "duration": 0.434409,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_q",
+      "action": "fade_out",
+      "target": "q",
+      "start": 8.333333,
+      "duration": 0.651613,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_B2_caption",
+      "action": "fade_in",
+      "target": "B2_caption",
+      "start": 8.984946,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_q_2",
+      "action": "fade_out",
+      "target": "q",
+      "start": 8.984946,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_ax",
+      "action": "create",
+      "target": "ax",
+      "start": 9.384946,
+      "duration": 0.9,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_circ",
+      "action": "create",
+      "target": "circ",
+      "start": 9.784946,
+      "duration": 1.2,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_rad",
+      "action": "fade_in",
+      "target": "rad",
+      "start": 10.784946,
+      "duration": 0.6,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_P",
+      "action": "fade_in",
+      "target": "P",
+      "start": 10.784946,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_wid",
+      "action": "fade_in",
+      "target": "wid",
+      "start": 11.384946,
+      "duration": 0.6,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_hgt",
+      "action": "fade_in",
+      "target": "hgt",
+      "start": 11.384946,
+      "duration": 0.6,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_arc",
+      "action": "fade_in",
+      "target": "arc",
+      "start": 11.384946,
+      "duration": 0.6,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_m1",
+      "action": "fade_in",
+      "target": "m1",
+      "start": 11.984946,
+      "duration": 0.6,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_m2",
+      "action": "fade_in",
+      "target": "m2",
+      "start": 11.984946,
+      "duration": 0.6,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "tween_T",
+      "action": "tween",
+      "tracker": "T",
+      "from": 0.0,
+      "to": 0.9,
+      "start": 11.384946,
+      "duration": 1.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_lh",
+      "action": "fade_in",
+      "target": "lh",
+      "start": 12.384946,
+      "duration": 0.6,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_ls",
+      "action": "fade_in",
+      "target": "ls",
+      "start": 12.584946,
+      "duration": 0.6,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_lc",
+      "action": "fade_in",
+      "target": "lc",
+      "start": 12.784946,
+      "duration": 0.6,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_lt",
+      "action": "fade_in",
+      "target": "lt",
+      "start": 12.984946,
+      "duration": 0.6,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_cv",
+      "action": "fade_in",
+      "target": "cv",
+      "start": 10.784946,
+      "duration": 0.6,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_sv",
+      "action": "fade_in",
+      "target": "sv",
+      "start": 11.184946,
+      "duration": 0.6,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_sq",
+      "action": "fade_in",
+      "target": "sq",
+      "start": 11.584946,
+      "duration": 0.6,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_B2_caption",
+      "action": "fade_out",
+      "target": "B2_caption",
+      "start": 15.984946,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 16.384946,
+      "duration": 0.388889,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_pa",
+      "action": "create",
+      "target": "pa",
+      "mode": "term",
+      "start": 16.773835,
+      "duration": 0.972222,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_pb",
+      "action": "create",
+      "target": "pb",
+      "mode": "term",
+      "start": 18.71828,
+      "duration": 1.361111,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_pc",
+      "action": "create",
+      "target": "pc",
+      "mode": "term",
+      "start": 21.246057,
+      "duration": 1.361111,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 23.384946,
+      "duration": 0.388889,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 23.773835,
+      "duration": 0.364444,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_rad",
+      "action": "fade_out",
+      "target": "rad",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_hgt",
+      "action": "fade_out",
+      "target": "hgt",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_wid",
+      "action": "fade_out",
+      "target": "wid",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_m1",
+      "action": "fade_out",
+      "target": "m1",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_m2",
+      "action": "fade_out",
+      "target": "m2",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_P",
+      "action": "fade_out",
+      "target": "P",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_arc",
+      "action": "fade_out",
+      "target": "arc",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_lh",
+      "action": "fade_out",
+      "target": "lh",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_ls",
+      "action": "fade_out",
+      "target": "ls",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_lc",
+      "action": "fade_out",
+      "target": "lc",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_lt",
+      "action": "fade_out",
+      "target": "lt",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_cv",
+      "action": "fade_out",
+      "target": "cv",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_sv",
+      "action": "fade_out",
+      "target": "sv",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_sq",
+      "action": "fade_out",
+      "target": "sq",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_pa",
+      "action": "fade_out",
+      "target": "pa",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_pb",
+      "action": "fade_out",
+      "target": "pb",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_pc",
+      "action": "fade_out",
+      "target": "pc",
+      "start": 23.773835,
+      "duration": 0.455556,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_aA",
+      "action": "fade_in",
+      "target": "aA",
+      "start": 24.320502,
+      "duration": 0.728889,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_tA",
+      "action": "fade_in",
+      "target": "tA",
+      "start": 24.502724,
+      "duration": 0.546667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_rA",
+      "action": "fade_in",
+      "target": "rA",
+      "start": 24.502724,
+      "duration": 0.546667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_aB",
+      "action": "fade_in",
+      "target": "aB",
+      "start": 25.231613,
+      "duration": 0.728889,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_tB",
+      "action": "fade_in",
+      "target": "tB",
+      "start": 25.413835,
+      "duration": 0.546667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_rQ",
+      "action": "fade_in",
+      "target": "rQ",
+      "start": 25.413835,
+      "duration": 0.546667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_QP",
+      "action": "fade_in",
+      "target": "QP",
+      "start": 25.596057,
+      "duration": 0.364444,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_r1",
+      "action": "fade_in",
+      "target": "r1",
+      "start": 24.684946,
+      "duration": 0.546667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_sF",
+      "action": "fade_in",
+      "target": "sF",
+      "start": 26.507168,
+      "duration": 0.546667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_tF",
+      "action": "fade_in",
+      "target": "tF",
+      "start": 26.689391,
+      "duration": 0.546667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_r2",
+      "action": "fade_in",
+      "target": "r2",
+      "start": 26.689391,
+      "duration": 0.546667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_sQ",
+      "action": "fade_in",
+      "target": "sQ",
+      "start": 27.782724,
+      "duration": 0.546667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_tQ",
+      "action": "fade_in",
+      "target": "tQ",
+      "start": 27.964946,
+      "duration": 0.546667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_r3",
+      "action": "fade_in",
+      "target": "r3",
+      "start": 27.964946,
+      "duration": 0.546667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 31.973835,
+      "duration": 0.364444,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_B5_caption",
+      "action": "fade_in",
+      "target": "B5_caption",
+      "start": 32.33828,
+      "duration": 0.338462,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_r1",
+      "action": "fade_out",
+      "target": "r1",
+      "start": 32.33828,
+      "duration": 0.423077,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_r2",
+      "action": "fade_out",
+      "target": "r2",
+      "start": 32.33828,
+      "duration": 0.423077,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_r3",
+      "action": "fade_out",
+      "target": "r3",
+      "start": 32.33828,
+      "duration": 0.423077,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_h0",
+      "action": "fade_in",
+      "target": "h0",
+      "start": 32.676741,
+      "duration": 0.507692,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_hF",
+      "action": "fade_in",
+      "target": "hF",
+      "start": 32.676741,
+      "duration": 0.507692,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_hQ",
+      "action": "fade_in",
+      "target": "hQ",
+      "start": 32.676741,
+      "duration": 0.507692,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_bw",
+      "action": "fade_in",
+      "target": "bw",
+      "start": 33.015203,
+      "duration": 0.507692,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_ba",
+      "action": "fade_in",
+      "target": "ba",
+      "start": 33.861356,
+      "duration": 0.507692,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_add",
+      "action": "fade_in",
+      "target": "add",
+      "start": 34.53828,
+      "duration": 0.008462,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_add_l0",
+      "action": "create",
+      "target": "add.l0",
+      "mode": "term",
+      "start": 34.53828,
+      "duration": 1.438462,
+      "ease": "linear",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_add_l1",
+      "action": "create",
+      "target": "add.l1",
+      "mode": "term",
+      "start": 35.976741,
+      "duration": 1.438462,
+      "ease": "linear",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_chk",
+      "action": "fade_in",
+      "target": "chk",
+      "start": 37.753664,
+      "duration": 0.507692,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_B5_caption",
+      "action": "fade_out",
+      "target": "B5_caption",
+      "start": 38.93828,
+      "duration": 0.338462,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_B6_caption",
+      "action": "fade_in",
+      "target": "B6_caption",
+      "start": 39.276741,
+      "duration": 0.434286,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_ax",
+      "action": "fade_out",
+      "target": "ax",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_circ",
+      "action": "fade_out",
+      "target": "circ",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_aA",
+      "action": "fade_out",
+      "target": "aA",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_aB",
+      "action": "fade_out",
+      "target": "aB",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_rA",
+      "action": "fade_out",
+      "target": "rA",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_rQ",
+      "action": "fade_out",
+      "target": "rQ",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_sF",
+      "action": "fade_out",
+      "target": "sF",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_sQ",
+      "action": "fade_out",
+      "target": "sQ",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_QP",
+      "action": "fade_out",
+      "target": "QP",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_hF",
+      "action": "fade_out",
+      "target": "hF",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_hQ",
+      "action": "fade_out",
+      "target": "hQ",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_h0",
+      "action": "fade_out",
+      "target": "h0",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_bw",
+      "action": "fade_out",
+      "target": "bw",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_ba",
+      "action": "fade_out",
+      "target": "ba",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_tA",
+      "action": "fade_out",
+      "target": "tA",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_tB",
+      "action": "fade_out",
+      "target": "tB",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_tF",
+      "action": "fade_out",
+      "target": "tF",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_tQ",
+      "action": "fade_out",
+      "target": "tQ",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_chk",
+      "action": "fade_out",
+      "target": "chk",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_add",
+      "action": "fade_out",
+      "target": "add",
+      "start": 39.276741,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_fin",
+      "action": "fade_in",
+      "target": "fin",
+      "start": 39.493884,
+      "duration": 0.010857,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_fin_l0",
+      "action": "create",
+      "target": "fin.l0",
+      "mode": "term",
+      "start": 39.493884,
+      "duration": 0.651429,
+      "ease": "linear",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_fin_l1",
+      "action": "create",
+      "target": "fin.l1",
+      "mode": "term",
+      "start": 40.145313,
+      "duration": 1.302857,
+      "ease": "linear",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_fin_l2",
+      "action": "create",
+      "target": "fin.l2",
+      "mode": "term",
+      "start": 41.44817,
+      "duration": 1.302857,
+      "ease": "linear",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_B6_caption",
+      "action": "fade_out",
+      "target": "B6_caption",
+      "start": 46.876741,
+      "duration": 0.434286,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    }
+  ],
+  "audience": "secondary"
+}
