@@ -3,6 +3,7 @@ pub mod core;
 pub mod group;
 pub mod layout;
 pub mod layout_plus;
+pub mod diagram;
 pub mod legacy;
 pub mod lint;
 pub mod lint_layout;

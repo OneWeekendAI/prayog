@@ -57,7 +57,7 @@ Each one gets ui_schema descriptors, so the editor gains its UI automatically.
 
 **text**: `text_math` (typeset TeX as a `math` object; use for every formula), `text_add` (canvas or math coords), `text_title`, `text_caption` (caption role), `text_value` (live template), `text_label` (attached to an object's anchor, side and offset).
 
-**layout** (frames): `layout_axes` (visible or invisible frame), `layout_number_line`, `layout_grid` (plane with grid lines).
+**layout** (frames): `layout_axes` (visible or invisible frame), `layout_number_line`, `layout_grid` (plane with grid lines), `diagram_tree` (probability/decision tree from nested branches; ids `<id>_n/t/e/p/x<path>`, reply `data.levels` and `data.paths`), `number_line_jump` (tangent-aligned hop arc, ids `<id>` and `<id>_label`), `layout_columns_addition` (column + or - with carry/borrow marks; ids `<id>_a/b/r/c/l<k>`, `_op`, `_rule`, reply `data.columns`).
 
 **anim** (one action each): `anim_draw`, `anim_fade_in`, `anim_fade_out`, `anim_write`, `anim_tween_var`, `anim_move` (to or by), `anim_rotate`, `anim_scale`, `anim_recolor`, `anim_wait`.
 

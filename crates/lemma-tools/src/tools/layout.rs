@@ -38,6 +38,8 @@ shape_args!(
         at: Option<[f64; 2]>,
         /// Length in canvas units (default 70% of the width).
         length: Option<f64>,
+        /// Tick label font size in scene units. Default: from the scene `audience`.
+        tick_label_size: Option<f32>,
     }
 );
 shape_args!(
@@ -59,7 +61,7 @@ shape_args!(
 pub fn defs() -> Vec<ToolDef> {
     vec![
         tool!("layout_axes", "layout", 1, "A coordinate frame: visible axes with ticks, or an invisible frame (show:false) to place shapes in maths coordinates. Tick labels scale with the scene audience (tick_label_size overrides), are written as multiples of pi when the range is a multiple of π/2 (tick_format auto|int|decimal|pi), one axis can be hidden (show_x_axis / show_y_axis), and graphs, graph areas and parametric curves are clipped to the box (clip, default true).", AxesArgs, r#"{"x_range":[-3,7,1],"y_range":[-4,7,1],"rect":[140,90,460,506],"show":false,"id":"frame"}"#, layout_axes),
-        tool!("layout_number_line", "layout", 1, "A horizontal number line with ticks; place points on it with space = its id and y = 0.", NumberLineArgs, r#"{"range":[0,10,1],"at":[640,360],"length":800}"#, layout_number_line),
+        tool!("layout_number_line", "layout", 1, "A horizontal number line with ticks (tick_label_size overrides the audience size); place points on it with space = its id and y = 0; draw hops with number_line_jump.", NumberLineArgs, r#"{"range":[0,10,1],"at":[640,360],"length":800}"#, layout_number_line),
         tool!("layout_grid", "layout", 1, "A plane with grid lines: new axes plus lines, or lines over a region of existing axes (e.g. unit grids inside squares).", GridArgs, r#"{"on":"frame","region":[0,-4,4,0],"step":1}"#, layout_grid),
     ]
 }
@@ -134,6 +136,11 @@ fn layout_axes(s: &mut Session, a: AxesArgs) -> Result<Outcome> {
 
 fn layout_number_line(s: &mut Session, a: NumberLineArgs) -> Result<Outcome> {
     check_range("range", &a.range)?;
+    if let Some(z) = a.tick_label_size {
+        if !(z.is_finite() && (6.0..=200.0).contains(&z)) {
+            return Err(ToolError(format!("tick_label_size {z} must be between 6 and 200")));
+        }
+    }
     let (c, pal, mut w) = (a.common(), s.palette().clone(), vec![]);
     let id = s.edit(|d| {
         let (vw, vh) = (d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0), d.scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0));
@@ -146,7 +153,11 @@ fn layout_number_line(s: &mut Session, a: NumberLineArgs) -> Result<Outcome> {
         if c.label.is_none() {
             c.label = Some("Number line".into());
         }
-        add_axes(d, &pal, &c, a.range, [-1.0, 1.0, 10.0], [at[0] - len / 2.0, at[1] - 1.0, len, 2.0], true, &mut w, false)
+        let mut f = json!({"type": "axes", "x_range": a.range, "y_range": [-1.0, 1.0, 10.0], "rect": [at[0] - len / 2.0, at[1] - 1.0, len, 2.0], "show": true});
+        if let Some(z) = a.tick_label_size {
+            f["tick_label_size"] = json!(z);
+        }
+        add_object(d, &pal, &c, "ax", f, &mut w, false)
     })?;
     Ok(done(format!("number line `{id}` (place points with space \"{id}\", y = 0)"), vec![id], w))
 }
