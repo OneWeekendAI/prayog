@@ -1,0 +1,1257 @@
+{
+  "version": "0.1",
+  "title": "Vectors: adding and scaling",
+  "duration": 49.6,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "wait_clock": 0,
+    "sc_va_w": 1.0,
+    "k": 1.0
+  },
+  "objects": [
+    {
+      "id": "canvas",
+      "label": "Canvas frame (invisible)",
+      "type": "axes",
+      "x_range": [
+        -1280.0,
+        2560.0,
+        100
+      ],
+      "y_range": [
+        -1440.0,
+        720.0,
+        100
+      ],
+      "rect": [
+        -1280.0,
+        -720.0,
+        3840.0,
+        2160.0
+      ],
+      "show": false
+    },
+    {
+      "id": "card_title",
+      "type": "text",
+      "text": "Vectors: adding and scaling",
+      "pos": [
+        640.0,
+        345.6
+      ],
+      "size": 60.0,
+      "align": "center",
+      "max_width": 1152.0
+    },
+    {
+      "id": "va_ax",
+      "label": "Axes",
+      "type": "axes",
+      "x_range": [
+        -1.0,
+        6.0,
+        1.0
+      ],
+      "y_range": [
+        -1.0,
+        5.0,
+        1.0
+      ],
+      "rect": [
+        165.291,
+        126.0,
+        556.267,
+        476.8
+      ],
+      "show": true
+    },
+    {
+      "id": "va",
+      "label": "vector addition",
+      "type": "group",
+      "children": [
+        "va_u",
+        "va_v",
+        "va_v0",
+        "va_u0",
+        "va_w",
+        "va_tu",
+        "va_tv",
+        "va_tw",
+        "va_l1",
+        "va_l2",
+        "va_l3",
+        "va_l4"
+      ]
+    },
+    {
+      "id": "va_u",
+      "type": "segment",
+      "on": "va_ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "3",
+        "1"
+      ],
+      "arrow": "end",
+      "color": "#58c4dd",
+      "width": 5.0
+    },
+    {
+      "id": "va_v",
+      "type": "segment",
+      "on": "va_ax",
+      "from": [
+        "3",
+        "1"
+      ],
+      "to": [
+        "5",
+        "4"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "va_v0",
+      "type": "segment",
+      "on": "va_ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "2",
+        "3"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 3.0,
+      "opacity": "0.55",
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "va_u0",
+      "type": "segment",
+      "on": "va_ax",
+      "from": [
+        "2",
+        "3"
+      ],
+      "to": [
+        "5",
+        "4"
+      ],
+      "arrow": "end",
+      "color": "#58c4dd",
+      "width": 3.0,
+      "opacity": "0.55",
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "va_w",
+      "type": "segment",
+      "on": "va_ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "5",
+        "4"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 6.0,
+      "transform": {
+        "scale": "sc_va_w"
+      }
+    },
+    {
+      "id": "va_tu",
+      "type": "text",
+      "text": "u",
+      "on": "va_ax",
+      "at": [
+        "1.625",
+        "0.126"
+      ],
+      "size": 30.0,
+      "align": "center",
+      "color": "#58c4dd"
+    },
+    {
+      "id": "va_tv",
+      "type": "text",
+      "text": "v",
+      "on": "va_ax",
+      "at": [
+        "4.328",
+        "2.282"
+      ],
+      "size": 30.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "va_tw",
+      "type": "text",
+      "text": "u + v",
+      "on": "va_ax",
+      "at": [
+        "2.18",
+        "2.4"
+      ],
+      "size": 30.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "va_l1",
+      "type": "text",
+      "text": "u = (3, 1)",
+      "pos": [
+        1025.024,
+        284.4
+      ],
+      "size": 34.0,
+      "align": "center",
+      "max_width": 1152.0,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "va_l2",
+      "type": "text",
+      "text": "v = (2, 3)",
+      "pos": [
+        1025.024,
+        339.4
+      ],
+      "size": 34.0,
+      "align": "center",
+      "max_width": 1152.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "va_l3",
+      "type": "text",
+      "text": "u + v = (3 + 2, 1 + 3)",
+      "pos": [
+        1025.024,
+        414.4
+      ],
+      "size": 26.0,
+      "align": "center",
+      "max_width": 1152.0,
+      "color": "#e8eaed"
+    },
+    {
+      "id": "va_l4",
+      "type": "text",
+      "text": "= (5, 4)",
+      "pos": [
+        1025.024,
+        464.4
+      ],
+      "size": 40.0,
+      "align": "center",
+      "max_width": 1152.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "Draw the first vector u from the origin.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat2_caption",
+      "type": "text",
+      "text": "Start the second vector v where u ends: tip to tail.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat3_caption",
+      "type": "text",
+      "text": "u + v goes from the start of u to the tip of v, closing a parallelogram.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat4_caption",
+      "type": "text",
+      "text": "In components, add x with x and y with y.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "l1_caption_caption",
+      "type": "text",
+      "text": "A vector has a size and a direction. Add $\\vec{u}=(3,1)$ and $\\vec{v}=(2,3)$ tip to tail: the sum is $(5,4)$.",
+      "pos": [
+        640.0,
+        645.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "sp",
+      "type": "axes",
+      "x_range": [
+        -3.0,
+        6.0,
+        1.0
+      ],
+      "y_range": [
+        -2.0,
+        4.0,
+        1.0
+      ],
+      "rect": [
+        70.0,
+        60.0,
+        810.0,
+        540.0
+      ],
+      "show": true
+    },
+    {
+      "id": "wv",
+      "type": "segment",
+      "on": "sp",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "2",
+        "1"
+      ],
+      "arrow": "end",
+      "color": "#ba68c8",
+      "width": 6.0,
+      "dash": [
+        10.0,
+        8.0
+      ]
+    },
+    {
+      "id": "kwv",
+      "type": "segment",
+      "on": "sp",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "0+(2*k)",
+        "0+(k)"
+      ],
+      "arrow": "end",
+      "color": "#ff8a65",
+      "width": 8.0
+    },
+    {
+      "id": "wl",
+      "type": "math",
+      "align": "center",
+      "on": "sp",
+      "at": [
+        "0.5",
+        "1.1"
+      ],
+      "size": 40.0,
+      "tex": "\\vec{w}",
+      "display": true,
+      "color": "#ba68c8"
+    },
+    {
+      "id": "ks",
+      "type": "group",
+      "children": [
+        "ks_track",
+        "ks_knob",
+        "ks_label"
+      ]
+    },
+    {
+      "id": "ks_track",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "950",
+        "-200"
+      ],
+      "to": [
+        "1210",
+        "-200"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "ks_knob",
+      "type": "point",
+      "on": "canvas",
+      "x": "950+(65)*((k)-(-1))",
+      "y": "-200",
+      "radius": 12.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "ks_label",
+      "type": "text",
+      "text": "k = {k:.2f}",
+      "pos": [
+        950.0,
+        174.0
+      ],
+      "size": 30.0,
+      "align": "left",
+      "color": "#e8eaed"
+    },
+    {
+      "id": "kf",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1090.0,
+        330.0
+      ],
+      "size": 40.0,
+      "tex": "k\\vec{w}=(2k,\\ k)",
+      "display": true,
+      "color": "#ff8a65"
+    },
+    {
+      "id": "kf2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1090.0,
+        420.0
+      ],
+      "size": 40.0,
+      "tex": "\\vec{w}=(2,\\ 1)",
+      "display": true,
+      "color": "#ba68c8"
+    },
+    {
+      "id": "s1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        250.0
+      ],
+      "size": 64.0,
+      "tex": "\\color{#81c784}{\\vec{u}+\\vec{v}} = (3+2,\\ 1+3) = (5,\\ 4)",
+      "display": true
+    },
+    {
+      "id": "s2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        400.0
+      ],
+      "size": 64.0,
+      "tex": "\\color{#ff8a65}{k\\vec{w}} = (k\\cdot 2,\\ k\\cdot 1)",
+      "display": true
+    },
+    {
+      "id": "s3",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        520.0
+      ],
+      "size": 44.0,
+      "tex": "\\text{Add the components. Scale every component.}",
+      "display": true
+    },
+    {
+      "id": "B2_caption",
+      "type": "text",
+      "text": "Multiply by a number $k$: every component is scaled, so $k\\vec{w}=(2k,\\,k)$ stretches or shrinks $\\vec{w}$.",
+      "pos": [
+        640.0,
+        645.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "A negative $k$ flips the vector round to point the opposite way: $k=-1$ gives $(-2,-1)$.",
+      "pos": [
+        640.0,
+        645.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "Add vectors by adding components. Scale a vector by scaling each component.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_card_title",
+      "action": "fade_in",
+      "target": "card_title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "wait",
+      "action": "tween",
+      "tracker": "wait_clock",
+      "from": 0,
+      "to": 0,
+      "start": 0.0,
+      "duration": 1.4,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadeout_card_title",
+      "action": "fade_out",
+      "target": "card_title",
+      "start": 1.4,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 1.6,
+      "duration": 0.326667,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_va_ax",
+      "action": "create",
+      "target": "va_ax",
+      "start": 1.845,
+      "duration": 0.98,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_va_u",
+      "action": "create",
+      "target": "va_u",
+      "start": 2.171667,
+      "duration": 0.98,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_va_tu",
+      "action": "fade_in",
+      "target": "va_tu",
+      "start": 2.906667,
+      "duration": 0.408333,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_va_l1",
+      "action": "fade_in",
+      "target": "va_l1",
+      "start": 2.906667,
+      "duration": 0.49,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 4.866667,
+      "duration": 0.326667,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_beat2_caption",
+      "action": "fade_in",
+      "target": "beat2_caption",
+      "start": 5.193333,
+      "duration": 0.406667,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_va_v",
+      "action": "create",
+      "target": "va_v",
+      "start": 5.498333,
+      "duration": 1.22,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_va_tv",
+      "action": "fade_in",
+      "target": "va_tv",
+      "start": 6.413333,
+      "duration": 0.508333,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_va_l2",
+      "action": "fade_in",
+      "target": "va_l2",
+      "start": 6.413333,
+      "duration": 0.61,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadeout_beat2_caption",
+      "action": "fade_out",
+      "target": "beat2_caption",
+      "start": 9.26,
+      "duration": 0.406667,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_beat3_caption",
+      "action": "fade_in",
+      "target": "beat3_caption",
+      "start": 9.666667,
+      "duration": 0.392727,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "draw_va_v0",
+      "action": "create",
+      "target": "va_v0",
+      "start": 9.86303,
+      "duration": 0.785455,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "draw_va_u0",
+      "action": "create",
+      "target": "va_u0",
+      "start": 10.157576,
+      "duration": 0.785455,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "draw_va_w",
+      "action": "create",
+      "target": "va_w",
+      "start": 11.139394,
+      "duration": 1.178182,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_va_tw",
+      "action": "fade_in",
+      "target": "va_tw",
+      "start": 12.02303,
+      "duration": 0.490909,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadeout_beat3_caption",
+      "action": "fade_out",
+      "target": "beat3_caption",
+      "start": 15.066667,
+      "duration": 0.392727,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_beat4_caption",
+      "action": "fade_in",
+      "target": "beat4_caption",
+      "start": 15.459394,
+      "duration": 0.380952,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_va_l3",
+      "action": "fade_in",
+      "target": "va_l3",
+      "start": 15.64987,
+      "duration": 0.571429,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_va_l4",
+      "action": "fade_in",
+      "target": "va_l4",
+      "start": 16.792727,
+      "duration": 0.571429,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_beat4_caption",
+      "action": "fade_out",
+      "target": "beat4_caption",
+      "start": 18.792727,
+      "duration": 0.380952,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "scale_va_w",
+      "action": "tween",
+      "tracker": "sc_va_w",
+      "from": 1.0,
+      "to": 1.25,
+      "start": 16.221299,
+      "duration": 0.333333,
+      "ease": "smooth",
+      "tags": [
+        "pulse_va_w"
+      ]
+    },
+    {
+      "id": "scale_va_w_2",
+      "action": "tween",
+      "tracker": "sc_va_w",
+      "from": 1.25,
+      "to": 1.0,
+      "start": 16.554632,
+      "duration": 0.333333,
+      "ease": "smooth",
+      "tags": [
+        "pulse_va_w"
+      ]
+    },
+    {
+      "id": "fadein_l1_caption_caption",
+      "action": "fade_in",
+      "target": "l1_caption_caption",
+      "start": 19.17368,
+      "duration": 0.43105,
+      "ease": "smooth",
+      "tags": [
+        "l1_caption"
+      ]
+    },
+    {
+      "id": "fadeout_l1_caption_caption",
+      "action": "fade_out",
+      "target": "l1_caption_caption",
+      "start": 27.040346,
+      "duration": 0.43105,
+      "ease": "smooth",
+      "tags": [
+        "l1_caption"
+      ]
+    },
+    {
+      "id": "fadein_va",
+      "action": "fade_in",
+      "target": "va",
+      "start": 1.6,
+      "duration": 0.008167,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_va_ax",
+      "action": "fade_out",
+      "target": "va_ax",
+      "start": 27.040346,
+      "duration": 0.646575,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadeout_va",
+      "action": "fade_out",
+      "target": "va",
+      "start": 27.040346,
+      "duration": 0.646575,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_B2_caption",
+      "action": "fade_in",
+      "target": "B2_caption",
+      "start": 27.686922,
+      "duration": 0.3189,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_va_2",
+      "action": "fade_out",
+      "target": "va",
+      "start": 27.686922,
+      "duration": 0.478351,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_sp",
+      "action": "create",
+      "target": "sp",
+      "start": 28.085547,
+      "duration": 0.637801,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_wv",
+      "action": "create",
+      "target": "wv",
+      "start": 28.643623,
+      "duration": 0.478351,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_wl",
+      "action": "fade_in",
+      "target": "wl",
+      "start": 28.962523,
+      "duration": 0.478351,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_kwv",
+      "action": "create",
+      "target": "kwv",
+      "start": 29.121973,
+      "duration": 0.478351,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_ks_track",
+      "action": "fade_in",
+      "target": "ks_track",
+      "start": 29.600324,
+      "duration": 0.478351,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_ks_knob",
+      "action": "fade_in",
+      "target": "ks_knob",
+      "start": 29.600324,
+      "duration": 0.478351,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_ks_label",
+      "action": "fade_in",
+      "target": "ks_label",
+      "start": 29.600324,
+      "duration": 0.478351,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_kf2",
+      "action": "create",
+      "target": "kf2",
+      "mode": "term",
+      "start": 29.759774,
+      "duration": 0.637801,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_kf",
+      "action": "create",
+      "target": "kf",
+      "mode": "term",
+      "start": 30.238124,
+      "duration": 0.956701,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "tween_k",
+      "action": "tween",
+      "tracker": "k",
+      "from": 1.0,
+      "to": 2.5,
+      "start": 31.274551,
+      "duration": 1.993127,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "tween_k_2",
+      "action": "tween",
+      "tracker": "k",
+      "from": 2.5,
+      "to": 0.5,
+      "start": 33.427128,
+      "duration": 1.753952,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_B2_caption",
+      "action": "fade_out",
+      "target": "B2_caption",
+      "start": 35.420255,
+      "duration": 0.3189,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 35.739155,
+      "duration": 0.438418,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "tween_k_3",
+      "action": "tween",
+      "tracker": "k",
+      "from": 0.5,
+      "to": -1.0,
+      "start": 36.396782,
+      "duration": 3.068927,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 42.205822,
+      "duration": 0.438418,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 42.64424,
+      "duration": 0.373333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_sp",
+      "action": "fade_out",
+      "target": "sp",
+      "start": 42.64424,
+      "duration": 0.466667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_wv",
+      "action": "fade_out",
+      "target": "wv",
+      "start": 42.64424,
+      "duration": 0.466667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_kwv",
+      "action": "fade_out",
+      "target": "kwv",
+      "start": 42.64424,
+      "duration": 0.466667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_wl",
+      "action": "fade_out",
+      "target": "wl",
+      "start": 42.64424,
+      "duration": 0.466667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_ks_track",
+      "action": "fade_out",
+      "target": "ks_track",
+      "start": 42.64424,
+      "duration": 0.466667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_ks_knob",
+      "action": "fade_out",
+      "target": "ks_knob",
+      "start": 42.64424,
+      "duration": 0.466667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_ks_label",
+      "action": "fade_out",
+      "target": "ks_label",
+      "start": 42.64424,
+      "duration": 0.466667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_kf",
+      "action": "fade_out",
+      "target": "kf",
+      "start": 42.64424,
+      "duration": 0.466667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_kf2",
+      "action": "fade_out",
+      "target": "kf2",
+      "start": 42.64424,
+      "duration": 0.466667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_s1",
+      "action": "create",
+      "target": "s1",
+      "mode": "term",
+      "start": 42.877573,
+      "duration": 1.306667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_s2",
+      "action": "create",
+      "target": "s2",
+      "mode": "term",
+      "start": 44.417573,
+      "duration": 1.306667,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_s3",
+      "action": "create",
+      "target": "s3",
+      "mode": "term",
+      "start": 45.910907,
+      "duration": 1.12,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 48.24424,
+      "duration": 0.373333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    }
+  ],
+  "audience": "secondary"
+}
