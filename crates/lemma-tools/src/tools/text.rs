@@ -131,7 +131,7 @@ pub fn defs() -> Vec<ToolDef> {
     ]
 }
 
-fn check_template(d: &Doc, text: &str) -> Result<()> {
+pub(crate) fn check_template(d: &Doc, text: &str) -> Result<()> {
     let vars = vars(d);
     let errs = lemma_core::template::check(text, &vars);
     if errs.is_empty() { Ok(()) } else { Err(ToolError(format!("bad text template: {} (variables: {})", errs.join("; "), if vars.is_empty() { "none yet; add one with var_add".to_string() } else { vars.join(", ") }))) }
