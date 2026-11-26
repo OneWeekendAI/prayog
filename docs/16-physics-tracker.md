@@ -106,3 +106,16 @@ Phase 5d notes / HANDOVER 2 (G1-G5 done; only G6 remains: rebuild all 20 lessons
 - Traps: `target/release/lemma-mcp` must be rebuilt before running build scripts; text size < 22 trips text_too_small lint; moving `v` labels overlap static labels placed near the ellipse (hence 70 px offset); recipes' `finish` uses data["motion_end"] as the retime pivot (recipes without it, e.g. inclined plane, are not retimed); probe scripts in the scratchpad (probe.mjs) render frames.
 
 G6 done (2026-11-26): all 20 eval lessons rebuilt and rescored, see "Phase 5d final result" in projects/physics/eval/SCORECARD.md. Pass 14/20, avg visual 2.88, workarounds 55 to 21. Gap ranking there; likely next: blank t=0 frame, duration for phys_collision/phys_wave, bigger objects, verify slide visibility in s04/s06, angle 0 in recipe_projectile_range (physics_recipes.rs:345).
+
+## Phase 5e - Remaining eval gaps
+
+Physics files only; no lemma-core. Tests in `tests/phys6.rs`; prove each can fail once.
+
+- [ ] R1 Slide bug: on the inclined plane (and s04 flat slide) the block's on-screen travel must match the slide distance in the world scale. Either size the slope to the distance travelled, or stop the slide at the slope's foot (readout and captions consistent with what's shown). Test: block's drawn displacement / slope length matches s / L.
+- [ ] R2 No blank first frame: every phys tool/recipe has something drawn at t=0 (title or world appears instantly; fades start visible). Test over all 12+ recipes: display list at t=0 non-empty beyond the title.
+- [ ] R3 `duration` on phys_collision and phys_wave (and recipe_standing_wave fixed length); no dead tail > 1.5 s, no crawling (motion fills the time).
+- [ ] R4 Size: phys_world and recipes fill the safe frame by default (main visual ≥ 50% of frame width or height); `small_content` lint clean on all recipes.
+- [ ] R5 `recipe_projectile_range` accepts angle 0 (horizontal launch, needs height > 0; clear error otherwise).
+- [ ] R6 Rebuild the affected eval lessons (at least s04, s06 + any using collisions/waves/standing waves) and every lesson whose score was capped by blank start/small content; view each sheet; update SCORECARD.md before→after.
+
+Check: `cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs` plus `cargo test -p lemma-tools --test phys6`.
