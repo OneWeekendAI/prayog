@@ -412,3 +412,149 @@ fn p1d_pendulum_energy_bars_total_is_constant() {
     let e0 = 2.0 * 9.81 * 1.5 * (1.0 - 40.0f64.to_radians().cos());
     assert!((o.data["total_energy"].as_f64().unwrap() - e0).abs() < 1e-4);
 }
+
+// ---------------------------------------------------------------- 1e free-body diagram and energy bars
+
+/// Length in px of the arrow drawn for `id`, and its direction in frame coordinates (y up).
+fn arrow_vec(s: &Session, id: &str, t: f64) -> (f64, [f64; 2]) {
+    let a = arrow_pts(s, id, t);
+    assert!(!a.is_empty(), "{id} drawn at {t}");
+    let (ta, ti) = arrow_ends(&a);
+    let (dx, dy) = ((ti[0] - ta[0]) as f64, -(ti[1] - ta[1]) as f64);
+    let l = dx.hypot(dy);
+    (l, [dx / l, dy / l])
+}
+
+#[test]
+fn p1e_free_body_flat_plane_balances() {
+    let mut s = all_on();
+    let o = run(&mut s, "phys_free_body", json!({"mass": 2, "id": "fb"}));
+    valid(&s);
+    let g = 9.81;
+    assert!((o.data["weight"].as_f64().unwrap() - 2.0 * g).abs() < 1e-5);
+    assert!((o.data["normal"].as_f64().unwrap() - 2.0 * g).abs() < 1e-5, "N = mg on a flat plane");
+    assert_eq!(o.data["sliding"], json!(false));
+    assert!(o.data["net_force"].as_f64().unwrap().abs() < 1e-9);
+    let end = o.data["end"].as_f64().unwrap();
+    // weight points down, normal up, equal lengths; no friction arrow, no net arrow
+    let (lw, dw) = arrow_vec(&s, "fb_w", end);
+    let (ln, dn) = arrow_vec(&s, "fb_n", end);
+    assert!(dw[1] < -0.999 && dn[1] > 0.999 && (lw - ln).abs() < 1.0, "{dw:?} {dn:?} {lw} {ln}");
+    assert!(arrow_pts(&s, "fb_f", end).is_empty() && arrow_pts(&s, "fb_net", end).is_empty());
+    assert_eq!(text_of(&s, "fb_w_lbl", end).as_deref(), Some("mg = 19.62 N"));
+    assert!(text_of(&s, "fb_net_lbl", end).unwrap().contains("equilibrium"));
+}
+
+#[test]
+fn p1e_free_body_incline_matches_closed_forms() {
+    let g = 9.81f64;
+    let (m, ang, mu) = (3.0f64, 30.0f64, 0.2f64);
+    let mut s = all_on();
+    let o = run(&mut s, "phys_free_body", json!({"mass": m, "angle": ang, "mu": mu, "id": "fb", "components": true}));
+    valid(&s);
+    let al = ang.to_radians();
+    let (w, nrm, f) = (m * g, m * g * al.cos(), mu * m * g * al.cos());
+    let net = w * al.sin() - f;
+    let d = &o.data;
+    assert!((d["normal"].as_f64().unwrap() - nrm).abs() < 1e-5);
+    assert!((d["friction"].as_f64().unwrap() - f).abs() < 1e-5);
+    assert!((d["net_force"].as_f64().unwrap() - net).abs() < 1e-5);
+    assert!((d["acceleration"].as_f64().unwrap().abs() - g * (al.sin() - mu * al.cos())).abs() < 1e-5, "a = g(sin - mu cos)");
+    assert_eq!(d["sliding"], json!(true));
+    assert_eq!(d["direction"], json!("down the slope"));
+    let end = d["end"].as_f64().unwrap();
+    // arrows: lengths proportional to the forces, directions perpendicular/parallel to the incline
+    let k = d["px_per_newton"].as_f64().unwrap();
+    let (lw, dw) = arrow_vec(&s, "fb_w", end);
+    let (ln, dn) = arrow_vec(&s, "fb_n", end);
+    let (lf, df) = arrow_vec(&s, "fb_f", end);
+    let (lt, dt) = arrow_vec(&s, "fb_net", end);
+    for (l, want, name) in [(lw, w, "weight"), (ln, nrm, "normal"), (lf, f, "friction"), (lt, net, "net")] {
+        assert!((l / k - want).abs() < 0.15, "{name}: {} N vs {want}", l / k);
+    }
+    let up = [al.cos(), al.sin()];
+    let normal_dir = [-al.sin(), al.cos()];
+    let dot = |a: [f64; 2], b: [f64; 2]| a[0] * b[0] + a[1] * b[1];
+    assert!(dot(dn, normal_dir) > 0.999, "normal is perpendicular to the plane");
+    assert!(dot(df, up) > 0.999, "friction acts up the slope");
+    assert!(dot(dt, up) < -0.999, "net force points down the slope");
+    assert!(dw[1] < -0.999);
+    // net = W + N + f as vectors
+    let sum = [lw * dw[0] + ln * dn[0] + lf * df[0], lw * dw[1] + ln * dn[1] + lf * df[1]];
+    assert!((sum[0] - lt * dt[0]).abs() < 1.0 && (sum[1] - lt * dt[1]).abs() < 1.0, "vector sum {sum:?} vs net {}", lt);
+    assert!(arrow_pts(&s, "fb_wpar", end).len() > 1 && arrow_pts(&s, "fb_wperp", end).len() > 1, "weight components drawn");
+    assert_eq!(text_of(&s, "fb_angle", end).as_deref(), Some("30 deg"));
+}
+
+#[test]
+fn p1e_free_body_static_friction_and_applied_force() {
+    let g = 9.81f64;
+    let mut s = all_on();
+    // mu = 0.8 > tan(30) = 0.577: the block stays put, friction = mg sin(theta)
+    let o = run(&mut s, "phys_free_body", json!({"mass": 2, "angle": 30, "mu": 0.8, "id": "fb"}));
+    let f = 2.0 * g * 30f64.to_radians().sin();
+    assert_eq!(o.data["sliding"], json!(false));
+    assert!((o.data["friction"].as_f64().unwrap() - f).abs() < 1e-5, "static friction = mg sin");
+    assert!(o.data["acceleration"].as_f64().unwrap().abs() < 1e-9);
+    // pull up the slope with F: the block accelerates up if F exceeds mg sin + mu mg cos
+    let mut s2 = all_on();
+    let (m, mu, fa) = (2.0f64, 0.1f64, 20.0f64);
+    let o2 = run(&mut s2, "phys_free_body", json!({"mass": m, "angle": 20, "mu": mu, "applied": fa, "id": "fb"}));
+    let al = 20f64.to_radians();
+    let a = (fa - m * g * al.sin() - mu * m * g * al.cos()) / m;
+    assert!((o2.data["acceleration"].as_f64().unwrap() - a).abs() < 1e-5, "{} vs {a}", o2.data["acceleration"]);
+    assert_eq!(o2.data["direction"], json!("up the slope"));
+    let end = o2.data["end"].as_f64().unwrap();
+    let (_, df) = arrow_vec(&s2, "fb_f", end);
+    assert!(df[0] < 0.0, "friction opposes the upward motion (points down the slope)");
+    assert!(arrow_pts(&s2, "fb_fa", end).len() > 1);
+    // errors
+    assert!(fail(&mut s2, "phys_free_body", json!({"mass": 1, "angle": 95, "id": "x"})).contains("angle"));
+    assert!(fail(&mut s2, "phys_free_body", json!({"mass": 1, "mu": -1, "id": "y"})).contains("mu"));
+}
+
+#[test]
+fn p1e_energy_bars_follow_a_falling_ball() {
+    let g = 9.81f64;
+    let mut s = all_on();
+    world(&mut s, json!({"x_max": 10, "y_max": 10, "rect": [60.0, 100.0, 560.0, 560.0]}));
+    // free fall from 8 m: y = 8 - 4.905 t^2, v = 9.81 t
+    run(&mut s, "var_add", json!({"name": "t", "value": 0}));
+    run(&mut s, "phys_body", json!({"id": "ball", "x": 2, "y": "8-4.905*t^2", "start": 0.5}));
+    run(&mut s, "anim_tween_var", json!({"var": "t", "from": 0, "to": 1.2, "start": 1.0, "duration": 1.2, "ease": "linear"}));
+    let o = run(&mut s, "phys_energy_bars", json!({"id": "eb", "mass": 1.0, "speed": "9.81*t", "height": "8-4.905*t^2", "start": 0.5, "rect": [700.0, 120.0, 300.0, 400.0]}));
+    valid(&s);
+    assert!((o.data["total0"].as_f64().unwrap() - g * 8.0).abs() < 1e-4, "E0 = mgh");
+    let hgt = |id: &str, t: f64| -> f64 {
+        let p = path(&s, id, t).unwrap_or_else(|| panic!("{id} at {t}"));
+        let ys: Vec<f64> = p.iter().map(|q| q[1] as f64).collect();
+        ys.iter().cloned().fold(f64::MIN, f64::max) - ys.iter().cloned().fold(f64::MAX, f64::min)
+    };
+    let px = {
+        let a = lemma_tools::scene::find_object(s.scene(), "eb").unwrap();
+        let (r, y) = (a["rect"][3].as_f64().unwrap(), a["y_range"][1].as_f64().unwrap());
+        r / y
+    };
+    let e_total = g * 8.0;
+    let mut tot = vec![];
+    for i in 0..=10 {
+        let t = 1.0 + 1.2 * i as f64 / 10.0;
+        let tt = 1.2 * i as f64 / 10.0;
+        let (ke, pe, total) = (hgt("eb_ke", t) / px, hgt("eb_pe", t) / px, hgt("eb_tot", t) / px);
+        let (ke_w, pe_w) = (0.5 * (g * tt).powi(2), g * (8.0 - 4.905 * tt * tt));
+        assert!((ke - ke_w).abs() < 0.3 && (pe - pe_w).abs() < 0.3, "t={tt}: ke {ke} vs {ke_w}, pe {pe} vs {pe_w}");
+        tot.push(total);
+    }
+    assert!(tot.iter().all(|t| (t - e_total).abs() < 0.5), "conserved: {tot:?}");
+    assert!(fail(&mut s, "phys_energy_bars", json!({"id": "bad", "mass": 1.0})).contains("speed"));
+    assert!(fail(&mut s, "phys_energy_bars", json!({"id": "e2", "ke": "t", "pe": "zz", "e_max": 5})).contains("unknown variable"));
+}
+
+#[test]
+fn p1e_physics_toolset_has_the_eight_phase1_tools() {
+    let names: Vec<&str> = lemma_tools::registry().iter().filter(|t| t.toolset == "physics").map(|t| t.name).collect();
+    for want in ["phys_world", "phys_body", "phys_vector", "phys_projectile", "phys_shm", "phys_pendulum", "phys_free_body", "phys_energy_bars"] {
+        assert!(names.contains(&want), "{want} registered");
+    }
+    assert_eq!(names.len(), 8);
+}

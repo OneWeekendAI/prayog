@@ -10,7 +10,7 @@ Rules: worktree `/Users/ritwiksingh/Desktop/extra/maths-physics`, branch `physic
 - [x] 1b `phys_world` (SI axes, ground line, scale bar, g in settings), `phys_body` (labelled ball/block/cart group), `phys_vector` (labelled arrow attached to a body, length from an expression, optional components).
 - [x] 1c `phys_projectile` (closed form path, moving ball, optional v components, peak + range markers; returns range, peak height, flight time).
 - [x] 1d `phys_shm` (stretching zig-zag spring + block + synced x(t) graph; returns period) and `phys_pendulum` (small-angle closed form or large-angle RK4; returns period).
-- [ ] 1e `phys_free_body` (block on flat or inclined plane, labelled forces, net force arrow) and `phys_energy_bars` (KE/PE/total bars driven by the same motion).
+- [x] 1e `phys_free_body` (block on flat or inclined plane, labelled forces, net force arrow) and `phys_energy_bars` (KE/PE/total bars driven by the same motion).
 - [ ] 1f Three sample lessons built through the tools only, in `projects/physics/{projectile,spring,pendulum}/` (build script + scene.json + contact-sheet.png), each lint clean, MP4 exported to `exports/physics/`.
 
 Phase check:
