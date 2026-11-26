@@ -3,7 +3,7 @@ import { writeFileSync, copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { connect, root } from "../../taylor/mcp.mjs";
 
-const here = join(root, "projects/eval/s04");
+const here = join(root, "projects/curriculum/s04");
 const c = await connect();
 const runLog = [];
 const log = (...a) => { console.log(...a); runLog.push(a.join(" ")); };

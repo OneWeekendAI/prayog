@@ -1001,6 +1001,18 @@ fn fix_composition(s: &mut Session, code: &str) -> Result<Fix> {
             }
         }
     }
+    // the picture's new place must be clear of everything else that stays where it is (at any time in the scene)
+    let newbox = Rect { x0: tcx_of(r.x0, cx, k, dx), y0: tcx_of(r.y0, cy, k, dy), x1: tcx_of(r.x1, cx, k, dx), y1: tcx_of(r.y1, cy, k, dy) };
+    let moving: Vec<String> = free_tops.iter().flat_map(|t| descendants(&scene, t)).collect();
+    for o in arr(&scene, "objects") {
+        let id = obj_id(o);
+        if kind_of(o) == "group" || moving.iter().any(|m| m == id) || axes_of(id).as_ref().is_some_and(|a| axes.contains(a)) || o.get("role").and_then(Value::as_str).is_some_and(|r| r == "caption" || r == "title") {
+            continue;
+        }
+        if boxes.get(id).is_some_and(|b| b.intersection_area(&newbox) > 0.0) {
+            return Ok(Fix::Stuck(format!("`{id}` is placed where the picture would go; rearrange it by hand")));
+        }
+    }
     for t in &free_tops {
         if let Err(e) = move_obj(s, t, dx, dy) {
             return Ok(Fix::Stuck(e.0));
