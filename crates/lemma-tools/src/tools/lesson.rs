@@ -5,7 +5,7 @@ use super::anim::{r3, r6};
 use super::build::{nested_set, transform_moved};
 use super::group::{descendants, owner_of};
 use super::lint::{blank_at_zero, dead_gaps_with, nothing_at_zero, CHARS_PER_SEC, DEAD_KEEP, MIN_CAPTION_SECS, MIN_TEXT};
-use super::timeline_plus::Step;
+use super::timeline_plus::{is_step_tool, Step};
 use crate::geometry::{placed_at, sample_times, Rect};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::{call_nested, find_tool, ToolDef};
@@ -91,7 +91,7 @@ pub fn defs() -> Vec<ToolDef> {
             "lesson_storyboard",
             "lesson",
             5,
-            "Build a whole lesson in one call: a new scene (this REPLACES the current scene unless `append: true`, which adds the beats after the current end or at `start`) with a title card (visible from t=0, never a blank first frame), then each beat in order (1 to 12 beats; a recipe, or a caption with tier-1 steps), then a recap. `recap: false` and `title_card: false` leave those out, so you can build a partial lesson and continue with `timeline_beat` (start \"end\" or \"after:<id>+s\"). `pace` speeds up or slows down recipes and the title card. A recipe beat plays the recipe's own captions first, then the beat's `caption` is shown as a closing caption (with any `steps` before it) while the recipe is still on screen, so the caption always appears in the video and in export_vtt. Recipes get a region that fits the canvas and fade out when their beat ends. Steps are validated before anything runs; any failure rolls the whole storyboard back (one undo step). Beats with the same caption as the one before keep one caption on screen (no fade out and in). `title: false` on a beat, or `show_titles: false`, leaves out the heading. Returns the scene summary with each beat's time span.",
+            "Build a whole lesson in one call: a new scene (this REPLACES the current scene unless `append: true`, which adds the beats after the current end or at `start`) with a title card (visible from t=0, never a blank first frame), then each beat in order (1 to 12 beats; a recipe, or a caption with tier-1 or anim_* steps), then a recap. `recap: false` and `title_card: false` leave those out, so you can build a partial lesson and continue with `timeline_beat` (start \"end\" or \"after:<id>+s\"). `pace` speeds up or slows down recipes and the title card. A recipe beat plays the recipe's own captions first, then the beat's `caption` is shown as a closing caption (with any `steps` before it) while the recipe is still on screen, so the caption always appears in the video and in export_vtt. Recipes get a region that fits the canvas and fade out when their beat ends. Steps are validated before anything runs; any failure rolls the whole storyboard back (one undo step). Beats with the same caption as the one before keep one caption on screen (no fade out and in). `title: false` on a beat, or `show_titles: false`, leaves out the heading. Returns the scene summary with each beat's time span.",
             StoryboardArgs,
             r#"{"title":"What is a derivative?","beats":[{"caption":"The slope of a curve","recipe":{"name":"derivative_slope"}},{"caption":"Zooming in on a limit","recipe":{"name":"limit_approach"}}]}"#,
             lesson_storyboard
@@ -336,8 +336,8 @@ fn validate_storyboard(a: &StoryboardArgs) -> Result<Vec<String>> {
         }
         for (k, st) in b.steps.iter().flatten().enumerate() {
             let def = find_tool(&st.tool).ok_or_else(|| at(format!("step {} calls `{}`, which is not a registered tool (see help)", k + 1, st.tool)))?;
-            if def.tier != 1 {
-                return Err(at(format!("step {} calls `{}` (tier {}); steps must be tier-1 tools such as shape_*, graph_function, anim_draw, anim_fade_in", k + 1, st.tool, def.tier)));
+            if !is_step_tool(def) {
+                return Err(at(format!("step {} calls `{}` (tier {}, {}); steps must be tier-1 tools or animation tools (anim_*) such as shape_*, graph_function, anim_draw, anim_fade_in, anim_highlight", k + 1, st.tool, def.tier, def.toolset)));
             }
             let args = match &st.args {
                 None | Some(Value::Null) => json!({}),
