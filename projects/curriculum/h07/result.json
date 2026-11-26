@@ -1,0 +1,18 @@
+{
+ "id": "h07",
+ "topic": "Complex numbers and Euler's formula: Argand plane, multiplication = rotation, e^{i theta}",
+ "pass": true,
+ "lint_clean": true,
+ "cas_checked": true,
+ "exported": true,
+ "duration_s": 49.2,
+ "workarounds": 4,
+ "visual_score": 3,
+ "gaps": [
+  {"severity": "major", "tool": "cas", "summary": "no complex-number support (i is a plain symbol); arithmetic checked via real/imaginary parts"},
+  {"severity": "minor", "tool": "cas", "summary": "no inverse trig (atan/arctan/asin/acos unknown); arg checked forwards with tan/cos/sin"},
+  {"severity": "minor", "tool": "text_equation", "summary": "align_on requires '=' on every line; a line without it fails, so 'turn 90 deg' became a separate text_math"},
+  {"severity": "minor", "tool": "text_equation", "summary": "no phantom; used {} as empty left side to align continuation line"}
+ ],
+ "notes": "CAS via real/imag parts; 1280x720 MP4 49.2 s; clear but plain, plane small left, right panel sparse; one readout-overlap fix round"
+}

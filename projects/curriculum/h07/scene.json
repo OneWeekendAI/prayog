@@ -1,0 +1,1326 @@
+{
+  "version": "0.1",
+  "title": "Complex numbers and Euler's formula",
+  "duration": 49.2,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "wait_clock": 0,
+    "P": 0.0,
+    "T": 0.0
+  },
+  "objects": [
+    {
+      "id": "card_title",
+      "type": "text",
+      "text": "Complex numbers and Euler's formula",
+      "pos": [
+        640.0,
+        308.1
+      ],
+      "size": 60.0,
+      "align": "center",
+      "max_width": 1152.0
+    },
+    {
+      "id": "l1_title",
+      "type": "text",
+      "text": "The question",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "What if numbers could live in a plane, and multiplying meant turning?",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "q",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        330.0
+      ],
+      "size": 58.0,
+      "tex": "\\color{#ffd166}{z = a + b\\,i} \\qquad i^2 = -1",
+      "display": true
+    },
+    {
+      "id": "ax",
+      "type": "axes",
+      "x_range": [
+        -2.5,
+        2.5,
+        1.0
+      ],
+      "y_range": [
+        -2.5,
+        2.5,
+        1.0
+      ],
+      "rect": [
+        60.0,
+        95.0,
+        520.0,
+        520.0
+      ],
+      "show": true
+    },
+    {
+      "id": "axRe",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        600.0,
+        372.0
+      ],
+      "size": 26.0,
+      "tex": "\\text{Re}",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "axIm",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        345.0,
+        100.0
+      ],
+      "size": 26.0,
+      "tex": "\\text{Im}",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "zA",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "2",
+        "1"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "zL",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        555.0,
+        235.0
+      ],
+      "size": 32.0,
+      "tex": "\\color{#ffd166}{2 + i}",
+      "display": true
+    },
+    {
+      "id": "zR",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "2*cos(P)-sin(P)",
+        "2*sin(P)+cos(P)"
+      ],
+      "arrow": "end",
+      "color": "#ff8a65",
+      "width": 5.0
+    },
+    {
+      "id": "rot",
+      "type": "text",
+      "text": "turned by {P*180/pi:.0f}°",
+      "pos": [
+        950.0,
+        470.0
+      ],
+      "size": 34.0,
+      "align": "center",
+      "color": "#ff8a65"
+    },
+    {
+      "id": "len",
+      "type": "text",
+      "text": "length = {sqrt((2*cos(P)-sin(P))^2+(2*sin(P)+cos(P))^2):.2f}",
+      "pos": [
+        950.0,
+        525.0
+      ],
+      "size": 34.0,
+      "align": "center",
+      "color": "#c9ced6"
+    },
+    {
+      "id": "pA",
+      "type": "group",
+      "children": [
+        "pA.l0",
+        "pA.l1",
+        "pA.l2"
+      ]
+    },
+    {
+      "id": "pA.l0",
+      "label": "Equation line 1",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        795.89417,
+        108.0
+      ],
+      "size": 44.0,
+      "tex": "\\color{#ffd166}{z} = 2 + i",
+      "display": true
+    },
+    {
+      "id": "pA.l1",
+      "label": "Equation line 2",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        772.398171,
+        190.0
+      ],
+      "size": 44.0,
+      "tex": "|z| = \\sqrt{2^2 + 1^2} = \\sqrt{5}",
+      "display": true
+    },
+    {
+      "id": "pA.l2",
+      "label": "Equation line 3",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        729.424831,
+        272.0
+      ],
+      "size": 44.0,
+      "tex": "\\arg z = \\arctan\\tfrac{1}{2} \\approx 26.6^\\circ",
+      "display": true
+    },
+    {
+      "id": "pB",
+      "type": "group",
+      "children": [
+        "pB.l0",
+        "pB.l1"
+      ]
+    },
+    {
+      "id": "pB.l0",
+      "label": "Equation line 1",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        819.574207,
+        149.0
+      ],
+      "size": 44.0,
+      "tex": "z\\cdot i = 2i + i^2",
+      "display": true
+    },
+    {
+      "id": "pB.l1",
+      "label": "Equation line 2",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        885.76976,
+        231.0
+      ],
+      "size": 44.0,
+      "tex": "{} = -1 + 2i",
+      "display": true
+    },
+    {
+      "id": "pB3",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        950.0,
+        400.0
+      ],
+      "size": 44.0,
+      "tex": "\\times\\, i \\;\\Rightarrow\\; \\text{turn } 90^\\circ",
+      "display": true,
+      "color": "#ff8a65"
+    },
+    {
+      "id": "pC",
+      "type": "group",
+      "children": [
+        "pC.l0",
+        "pC.l1",
+        "pC.l2"
+      ]
+    },
+    {
+      "id": "pC.l0",
+      "label": "Equation line 1",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        839.361986,
+        108.0
+      ],
+      "size": 44.0,
+      "tex": "w = \\cos\\theta + i\\sin\\theta",
+      "display": true
+    },
+    {
+      "id": "pC.l1",
+      "label": "Equation line 2",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        815.865989,
+        190.0
+      ],
+      "size": 44.0,
+      "tex": "|w| = 1",
+      "display": true
+    },
+    {
+      "id": "pC.l2",
+      "label": "Equation line 3",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        727.117996,
+        272.0
+      ],
+      "size": 44.0,
+      "tex": "\\arg(zw) = \\arg z + \\theta",
+      "display": true
+    },
+    {
+      "id": "uc",
+      "type": "parametric",
+      "on": "ax",
+      "x": "0+1*cos(s)",
+      "y": "0+1*sin(s)",
+      "s_range": [
+        0.0,
+        6.283185307
+      ],
+      "color": "#ba68c8",
+      "width": 4.0
+    },
+    {
+      "id": "eR",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "cos(T)",
+        "sin(T)"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "cosS",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "cos(T)",
+        "0"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0
+    },
+    {
+      "id": "sinS",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "cos(T)",
+        "0"
+      ],
+      "to": [
+        "cos(T)",
+        "sin(T)"
+      ],
+      "color": "#ff8a65",
+      "width": 6.0
+    },
+    {
+      "id": "eP",
+      "type": "point",
+      "on": "ax",
+      "x": "cos(T)",
+      "y": "sin(T)",
+      "radius": 9.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "th",
+      "type": "text",
+      "text": "θ = {T*180/pi:.0f}°",
+      "pos": [
+        950.0,
+        540.0
+      ],
+      "size": 36.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "eul",
+      "type": "group",
+      "children": [
+        "eul.l0",
+        "eul.l1"
+      ]
+    },
+    {
+      "id": "eul.l0",
+      "label": "Equation line 1",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        766.634977,
+        165.0
+      ],
+      "size": 50.0,
+      "tex": "\\color{#ffd166}{e^{i\\theta}} = \\color{#58c4dd}{\\cos\\theta} + i\\,\\color{#ff8a65}{\\sin\\theta}",
+      "display": true
+    },
+    {
+      "id": "eul.l1",
+      "label": "Equation line 2",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        739.934981,
+        265.0
+      ],
+      "size": 50.0,
+      "tex": "|e^{i\\theta}| = 1",
+      "display": true
+    },
+    {
+      "id": "cs",
+      "type": "text",
+      "text": "cos θ = {cos(T):.2f}     sin θ = {sin(T):.2f}",
+      "pos": [
+        950.0,
+        470.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "color": "#c9ced6"
+    },
+    {
+      "id": "idn",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        950.0,
+        360.0
+      ],
+      "size": 66.0,
+      "tex": "e^{i\\pi} + 1 = 0",
+      "display": true,
+      "color": "#83e377"
+    },
+    {
+      "id": "add",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        950.0,
+        470.0
+      ],
+      "size": 40.0,
+      "tex": "e^{i\\alpha}\\, e^{i\\beta} = e^{i(\\alpha+\\beta)}",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "B2_caption",
+      "type": "text",
+      "text": "A complex number a + bi is a point in the plane: a across, b up. Here z = 2 + i.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "Multiply by i and the whole arrow turns 90 degrees about the origin: (2 + i) i = −1 + 2i.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "Any unit complex number cos θ + i sin θ rotates by θ and keeps the length. Here θ = 60 degrees.",
+      "pos": [
+        640.0,
+        647.5
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B5_caption",
+      "type": "text",
+      "text": "On the unit circle the point at angle θ has coordinates (cos θ, sin θ). Euler writes it e to the iθ.",
+      "pos": [
+        640.0,
+        647.5
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B6_caption",
+      "type": "text",
+      "text": "Turn all the way to θ = π: the point lands on −1, so e to the iπ plus 1 equals 0.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B7_caption",
+      "type": "text",
+      "text": "Multiplying adds angles, just as multiplying powers adds exponents.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_card_title",
+      "action": "fade_in",
+      "target": "card_title",
+      "start": 0.0,
+      "duration": 0.8,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "wait",
+      "action": "tween",
+      "tracker": "wait_clock",
+      "from": 0,
+      "to": 0,
+      "start": 0.8,
+      "duration": 1.4,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadeout_card_title",
+      "action": "fade_out",
+      "target": "card_title",
+      "start": 2.2,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 2.4,
+      "duration": 0.452174,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_l1_title",
+      "action": "fade_in",
+      "target": "l1_title",
+      "start": 2.4,
+      "duration": 0.678261,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_q",
+      "action": "create",
+      "target": "q",
+      "start": 2.73913,
+      "duration": 1.808696,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 7.6,
+      "duration": 0.452174,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_l1_title",
+      "action": "fade_out",
+      "target": "l1_title",
+      "start": 7.6,
+      "duration": 0.678261,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadeout_q",
+      "action": "fade_out",
+      "target": "q",
+      "start": 7.6,
+      "duration": 0.678261,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_B2_caption",
+      "action": "fade_in",
+      "target": "B2_caption",
+      "start": 8.278261,
+      "duration": 0.339048,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_q_2",
+      "action": "fade_out",
+      "target": "q",
+      "start": 8.278261,
+      "duration": 0.42381,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_ax",
+      "action": "create",
+      "target": "ax",
+      "start": 8.617308,
+      "duration": 0.678095,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_axRe",
+      "action": "fade_in",
+      "target": "axRe",
+      "start": 9.041118,
+      "duration": 0.508571,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_axIm",
+      "action": "fade_in",
+      "target": "axIm",
+      "start": 9.041118,
+      "duration": 0.508571,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_zA",
+      "action": "fade_in",
+      "target": "zA",
+      "start": 9.464928,
+      "duration": 0.678095,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_zL",
+      "action": "fade_in",
+      "target": "zL",
+      "start": 9.803975,
+      "duration": 0.508571,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_pA",
+      "action": "fade_in",
+      "target": "pA",
+      "start": 10.312547,
+      "duration": 0.008476,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_pA_l0",
+      "action": "create",
+      "target": "pA.l0",
+      "start": 10.312547,
+      "duration": 0.317857,
+      "ease": "linear",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_pA_l1",
+      "action": "create",
+      "target": "pA.l1",
+      "start": 10.630404,
+      "duration": 0.953571,
+      "ease": "linear",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_pA_l2",
+      "action": "create",
+      "target": "pA.l2",
+      "start": 11.583975,
+      "duration": 1.271429,
+      "ease": "linear",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_B2_caption",
+      "action": "fade_out",
+      "target": "B2_caption",
+      "start": 14.211594,
+      "duration": 0.339048,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 14.550642,
+      "duration": 0.373333,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_pA",
+      "action": "fade_out",
+      "target": "pA",
+      "start": 14.550642,
+      "duration": 0.466667,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_zR",
+      "action": "fade_in",
+      "target": "zR",
+      "start": 14.737308,
+      "duration": 0.373333,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_pB",
+      "action": "fade_in",
+      "target": "pB",
+      "start": 15.110642,
+      "duration": 0.009333,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_pB_l0",
+      "action": "create",
+      "target": "pB.l0",
+      "start": 15.110642,
+      "duration": 1.344,
+      "ease": "linear",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_pB_l1",
+      "action": "create",
+      "target": "pB.l1",
+      "start": 16.454642,
+      "duration": 0.896,
+      "ease": "linear",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_pB3",
+      "action": "create",
+      "target": "pB3",
+      "start": 17.350642,
+      "duration": 0.933333,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_rot",
+      "action": "fade_in",
+      "target": "rot",
+      "start": 15.297308,
+      "duration": 0.56,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_len",
+      "action": "fade_in",
+      "target": "len",
+      "start": 15.297308,
+      "duration": 0.56,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "tween_P",
+      "action": "tween",
+      "tracker": "P",
+      "from": 0.0,
+      "to": 1.570796,
+      "start": 16.043975,
+      "duration": 1.866667,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 21.083975,
+      "duration": 0.373333,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 21.457308,
+      "duration": 0.39619,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_pB",
+      "action": "fade_out",
+      "target": "pB",
+      "start": 21.457308,
+      "duration": 0.495238,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_pB3",
+      "action": "fade_out",
+      "target": "pB3",
+      "start": 21.457308,
+      "duration": 0.495238,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "tween_P_2",
+      "action": "tween",
+      "tracker": "P",
+      "from": 1.570796,
+      "to": 1.047198,
+      "start": 21.853499,
+      "duration": 1.584762,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_pC",
+      "action": "fade_in",
+      "target": "pC",
+      "start": 22.447785,
+      "duration": 0.009905,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_pC_l0",
+      "action": "create",
+      "target": "pC.l0",
+      "start": 22.447785,
+      "duration": 1.149943,
+      "ease": "linear",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_pC_l1",
+      "action": "create",
+      "target": "pC.l1",
+      "start": 23.597728,
+      "duration": 0.47939,
+      "ease": "linear",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_pC_l2",
+      "action": "create",
+      "target": "pC.l2",
+      "start": 24.077118,
+      "duration": 1.342095,
+      "ease": "linear",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 28.390642,
+      "duration": 0.39619,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_B5_caption",
+      "action": "fade_in",
+      "target": "B5_caption",
+      "start": 28.786832,
+      "duration": 0.363333,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_pC",
+      "action": "fade_out",
+      "target": "pC",
+      "start": 28.786832,
+      "duration": 0.454167,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_zA",
+      "action": "fade_out",
+      "target": "zA",
+      "start": 28.786832,
+      "duration": 0.454167,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_zL",
+      "action": "fade_out",
+      "target": "zL",
+      "start": 28.786832,
+      "duration": 0.454167,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_zR",
+      "action": "fade_out",
+      "target": "zR",
+      "start": 28.786832,
+      "duration": 0.454167,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_rot",
+      "action": "fade_out",
+      "target": "rot",
+      "start": 28.786832,
+      "duration": 0.454167,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_len",
+      "action": "fade_out",
+      "target": "len",
+      "start": 28.786832,
+      "duration": 0.454167,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_uc",
+      "action": "create",
+      "target": "uc",
+      "start": 29.331832,
+      "duration": 0.908333,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_eR",
+      "action": "fade_in",
+      "target": "eR",
+      "start": 30.058499,
+      "duration": 0.545,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_cosS",
+      "action": "fade_in",
+      "target": "cosS",
+      "start": 30.240166,
+      "duration": 0.545,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_sinS",
+      "action": "fade_in",
+      "target": "sinS",
+      "start": 30.240166,
+      "duration": 0.545,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_eP",
+      "action": "fade_in",
+      "target": "eP",
+      "start": 30.240166,
+      "duration": 0.545,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_th",
+      "action": "fade_in",
+      "target": "th",
+      "start": 30.421832,
+      "duration": 0.545,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_eul",
+      "action": "fade_in",
+      "target": "eul",
+      "start": 30.603499,
+      "duration": 0.009083,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_eul_l0",
+      "action": "create",
+      "target": "eul.l0",
+      "start": 30.603499,
+      "duration": 1.453333,
+      "ease": "linear",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_eul_l1",
+      "action": "create",
+      "target": "eul.l1",
+      "start": 32.056832,
+      "duration": 0.726667,
+      "ease": "linear",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_cs",
+      "action": "fade_in",
+      "target": "cs",
+      "start": 32.056832,
+      "duration": 0.545,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "tween_T",
+      "action": "tween",
+      "tracker": "T",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 31.148499,
+      "duration": 1.635,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_B5_caption",
+      "action": "fade_out",
+      "target": "B5_caption",
+      "start": 36.053499,
+      "duration": 0.363333,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_B6_caption",
+      "action": "fade_in",
+      "target": "B6_caption",
+      "start": 36.416832,
+      "duration": 0.3,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "tween_T_2",
+      "action": "tween",
+      "tracker": "T",
+      "from": 1.0,
+      "to": 3.141593,
+      "start": 36.566832,
+      "duration": 2.25,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_eul",
+      "action": "fade_out",
+      "target": "eul",
+      "start": 38.966832,
+      "duration": 0.375,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_cs",
+      "action": "fade_out",
+      "target": "cs",
+      "start": 38.966832,
+      "duration": 0.375,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_idn",
+      "action": "create",
+      "target": "idn",
+      "start": 39.266832,
+      "duration": 1.2,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_B6_caption",
+      "action": "fade_out",
+      "target": "B6_caption",
+      "start": 42.416832,
+      "duration": 0.3,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_B7_caption",
+      "action": "fade_in",
+      "target": "B7_caption",
+      "start": 42.716832,
+      "duration": 0.405333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadein_add",
+      "action": "fade_in",
+      "target": "add",
+      "start": 43.122166,
+      "duration": 0.912,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_B7_caption",
+      "action": "fade_out",
+      "target": "B7_caption",
+      "start": 47.783499,
+      "duration": 0.405333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    }
+  ]
+}
