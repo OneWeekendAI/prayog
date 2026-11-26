@@ -1,0 +1,1495 @@
+{
+  "version": "0.1",
+  "title": "Matrices as linear transformations and the determinant",
+  "duration": 51.5,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "wait_clock": 0,
+    "t": 0.0
+  },
+  "objects": [
+    {
+      "id": "card_title",
+      "type": "text",
+      "text": "Matrices as linear transformations and the determinant",
+      "pos": [
+        640.0,
+        308.1
+      ],
+      "size": 60.0,
+      "align": "center",
+      "max_width": 1152.0
+    },
+    {
+      "id": "l1_title",
+      "type": "text",
+      "text": "The question",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "A 2 by 2 matrix moves every point of the plane. How does it change area?",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "q",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        330.0
+      ],
+      "size": 60.0,
+      "tex": "A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 2 \\end{pmatrix} \\qquad \\mathbf{x} \\mapsto A\\mathbf{x}",
+      "display": true
+    },
+    {
+      "id": "ax",
+      "type": "axes",
+      "x_range": [
+        -4.5,
+        4.5,
+        1.0
+      ],
+      "y_range": [
+        -4.5,
+        4.5,
+        1.0
+      ],
+      "rect": [
+        60.0,
+        95.0,
+        520.0,
+        520.0
+      ],
+      "show": true
+    },
+    {
+      "id": "gv0",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-2",
+        "-2"
+      ],
+      "to": [
+        "-2",
+        "2"
+      ],
+      "color": "#5a6270",
+      "width": 2.0
+    },
+    {
+      "id": "gh0",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-2",
+        "-2"
+      ],
+      "to": [
+        "2",
+        "-2"
+      ],
+      "color": "#5a6270",
+      "width": 2.0
+    },
+    {
+      "id": "tv0",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-2 + t*(-2)",
+        "-2*(1+t)"
+      ],
+      "to": [
+        "-2 + t*2",
+        "2*(1+t)"
+      ],
+      "color": "#4fc3f7",
+      "width": 3.0
+    },
+    {
+      "id": "th0",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-2 + t*-2",
+        "-2*(1+t)"
+      ],
+      "to": [
+        "2 + t*-2",
+        "-2*(1+t)"
+      ],
+      "color": "#4fc3f7",
+      "width": 3.0
+    },
+    {
+      "id": "gv1",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-1",
+        "-2"
+      ],
+      "to": [
+        "-1",
+        "2"
+      ],
+      "color": "#5a6270",
+      "width": 2.0
+    },
+    {
+      "id": "gh1",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-2",
+        "-1"
+      ],
+      "to": [
+        "2",
+        "-1"
+      ],
+      "color": "#5a6270",
+      "width": 2.0
+    },
+    {
+      "id": "tv1",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-1 + t*(-2)",
+        "-2*(1+t)"
+      ],
+      "to": [
+        "-1 + t*2",
+        "2*(1+t)"
+      ],
+      "color": "#4fc3f7",
+      "width": 3.0
+    },
+    {
+      "id": "th1",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-2 + t*-1",
+        "-1*(1+t)"
+      ],
+      "to": [
+        "2 + t*-1",
+        "-1*(1+t)"
+      ],
+      "color": "#4fc3f7",
+      "width": 3.0
+    },
+    {
+      "id": "gv2",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "-2"
+      ],
+      "to": [
+        "0",
+        "2"
+      ],
+      "color": "#5a6270",
+      "width": 2.0
+    },
+    {
+      "id": "gh2",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-2",
+        "0"
+      ],
+      "to": [
+        "2",
+        "0"
+      ],
+      "color": "#5a6270",
+      "width": 2.0
+    },
+    {
+      "id": "tv2",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0 + t*(-2)",
+        "-2*(1+t)"
+      ],
+      "to": [
+        "0 + t*2",
+        "2*(1+t)"
+      ],
+      "color": "#4fc3f7",
+      "width": 3.0
+    },
+    {
+      "id": "th2",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-2 + t*0",
+        "0*(1+t)"
+      ],
+      "to": [
+        "2 + t*0",
+        "0*(1+t)"
+      ],
+      "color": "#4fc3f7",
+      "width": 3.0
+    },
+    {
+      "id": "gv3",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "1",
+        "-2"
+      ],
+      "to": [
+        "1",
+        "2"
+      ],
+      "color": "#5a6270",
+      "width": 2.0
+    },
+    {
+      "id": "gh3",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-2",
+        "1"
+      ],
+      "to": [
+        "2",
+        "1"
+      ],
+      "color": "#5a6270",
+      "width": 2.0
+    },
+    {
+      "id": "tv3",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "1 + t*(-2)",
+        "-2*(1+t)"
+      ],
+      "to": [
+        "1 + t*2",
+        "2*(1+t)"
+      ],
+      "color": "#4fc3f7",
+      "width": 3.0
+    },
+    {
+      "id": "th3",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-2 + t*1",
+        "1*(1+t)"
+      ],
+      "to": [
+        "2 + t*1",
+        "1*(1+t)"
+      ],
+      "color": "#4fc3f7",
+      "width": 3.0
+    },
+    {
+      "id": "gv4",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "2",
+        "-2"
+      ],
+      "to": [
+        "2",
+        "2"
+      ],
+      "color": "#5a6270",
+      "width": 2.0
+    },
+    {
+      "id": "gh4",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-2",
+        "2"
+      ],
+      "to": [
+        "2",
+        "2"
+      ],
+      "color": "#5a6270",
+      "width": 2.0
+    },
+    {
+      "id": "tv4",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "2 + t*(-2)",
+        "-2*(1+t)"
+      ],
+      "to": [
+        "2 + t*2",
+        "2*(1+t)"
+      ],
+      "color": "#4fc3f7",
+      "width": 3.0
+    },
+    {
+      "id": "th4",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-2 + t*2",
+        "2*(1+t)"
+      ],
+      "to": [
+        "2 + t*2",
+        "2*(1+t)"
+      ],
+      "color": "#4fc3f7",
+      "width": 3.0
+    },
+    {
+      "id": "sq",
+      "type": "polygon",
+      "on": "ax",
+      "points": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0"
+        ],
+        [
+          "1+t",
+          "1+t"
+        ],
+        [
+          "t",
+          "1+t"
+        ]
+      ],
+      "closed": true,
+      "color": "#ffd166",
+      "width": 4.0,
+      "fill": "#ffd166",
+      "fill_opacity": 0.3499999940395355
+    },
+    {
+      "id": "ei",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "1",
+        "0"
+      ],
+      "arrow": "end",
+      "color": "#58c4dd",
+      "width": 6.0
+    },
+    {
+      "id": "ej",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "t",
+        "1+t"
+      ],
+      "arrow": "end",
+      "color": "#ff8a65",
+      "width": 6.0
+    },
+    {
+      "id": "mat",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        950.0,
+        185.0
+      ],
+      "size": 60.0,
+      "tex": "A = \\begin{pmatrix} \\color{#58c4dd}{1} & \\color{#ff8a65}{1} \\\\ \\color{#58c4dd}{0} & \\color{#ff8a65}{2} \\end{pmatrix}",
+      "display": true
+    },
+    {
+      "id": "cols",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        950.0,
+        340.0
+      ],
+      "size": 44.0,
+      "tex": "A\\mathbf{e}_1 = \\color{#58c4dd}{\\begin{pmatrix} 1 \\\\ 0 \\end{pmatrix}} \\qquad A\\mathbf{e}_2 = \\color{#ff8a65}{\\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}}",
+      "display": true
+    },
+    {
+      "id": "area",
+      "type": "text",
+      "text": "area of the square = {1+t:.2f}",
+      "pos": [
+        950.0,
+        440.0
+      ],
+      "size": 34.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "det",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        950.0,
+        540.0
+      ],
+      "size": 52.0,
+      "tex": "\\color{#ffd166}{\\det A} = 1\\cdot 2 - 1\\cdot 0 = 2",
+      "display": true
+    },
+    {
+      "id": "recap",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        250.0
+      ],
+      "size": 40.0,
+      "tex": "\\text{area scale factor} = |\\det A| \\qquad \\det A = 0 \\;\\Rightarrow\\; \\text{plane squashed flat}",
+      "display": true,
+      "color": "#83e377"
+    },
+    {
+      "id": "recap2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        430.0
+      ],
+      "size": 56.0,
+      "tex": "\\det\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} = ad - bc",
+      "display": true
+    },
+    {
+      "id": "B2_caption",
+      "type": "text",
+      "text": "Picture the plane with its grid and the unit square. The two basis vectors are the edges of that square.",
+      "pos": [
+        640.0,
+        647.5
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "The columns of A say where the basis vectors land: e1 goes to (1, 0), e2 goes to (1, 2).",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "Apply A to every point: the grid bends into slanted lines, but stays straight, parallel and evenly spaced.",
+      "pos": [
+        640.0,
+        647.5
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B5_caption",
+      "type": "text",
+      "text": "The unit square becomes a parallelogram. Its area is the factor by which A scales every area.",
+      "pos": [
+        640.0,
+        647.5
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B6_caption",
+      "type": "text",
+      "text": "That factor is the determinant: det A = ad - bc = 1 times 2 minus 1 times 0, which is 2.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B7_caption",
+      "type": "text",
+      "text": "A determinant of 0 would squash the whole plane onto a line.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_card_title",
+      "action": "fade_in",
+      "target": "card_title",
+      "start": 0.0,
+      "duration": 0.8,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "wait",
+      "action": "tween",
+      "tracker": "wait_clock",
+      "from": 0,
+      "to": 0,
+      "start": 0.8,
+      "duration": 1.4,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadeout_card_title",
+      "action": "fade_out",
+      "target": "card_title",
+      "start": 2.2,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 2.4,
+      "duration": 0.45,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_l1_title",
+      "action": "fade_in",
+      "target": "l1_title",
+      "start": 2.4,
+      "duration": 0.675,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_q",
+      "action": "create",
+      "target": "q",
+      "start": 2.7375,
+      "duration": 1.8,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 7.8,
+      "duration": 0.45,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_l1_title",
+      "action": "fade_out",
+      "target": "l1_title",
+      "start": 7.8,
+      "duration": 0.675,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadeout_q",
+      "action": "fade_out",
+      "target": "q",
+      "start": 7.8,
+      "duration": 0.675,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_B2_caption",
+      "action": "fade_in",
+      "target": "B2_caption",
+      "start": 8.475,
+      "duration": 0.430476,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_q_2",
+      "action": "fade_out",
+      "target": "q",
+      "start": 8.475,
+      "duration": 0.538095,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_ax",
+      "action": "create",
+      "target": "ax",
+      "start": 8.905476,
+      "duration": 0.860952,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_gv0",
+      "action": "fade_in",
+      "target": "gv0",
+      "start": 9.55119,
+      "duration": 0.645714,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_gh0",
+      "action": "fade_in",
+      "target": "gh0",
+      "start": 9.55119,
+      "duration": 0.645714,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_gv1",
+      "action": "fade_in",
+      "target": "gv1",
+      "start": 9.55119,
+      "duration": 0.645714,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_gh1",
+      "action": "fade_in",
+      "target": "gh1",
+      "start": 9.55119,
+      "duration": 0.645714,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_gv2",
+      "action": "fade_in",
+      "target": "gv2",
+      "start": 9.55119,
+      "duration": 0.645714,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_gh2",
+      "action": "fade_in",
+      "target": "gh2",
+      "start": 9.55119,
+      "duration": 0.645714,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_gv3",
+      "action": "fade_in",
+      "target": "gv3",
+      "start": 9.55119,
+      "duration": 0.645714,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_gh3",
+      "action": "fade_in",
+      "target": "gh3",
+      "start": 9.55119,
+      "duration": 0.645714,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_gv4",
+      "action": "fade_in",
+      "target": "gv4",
+      "start": 9.55119,
+      "duration": 0.645714,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_gh4",
+      "action": "fade_in",
+      "target": "gh4",
+      "start": 9.55119,
+      "duration": 0.645714,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_sq",
+      "action": "fade_in",
+      "target": "sq",
+      "start": 10.196905,
+      "duration": 0.645714,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_ei",
+      "action": "fade_in",
+      "target": "ei",
+      "start": 10.627381,
+      "duration": 0.645714,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_ej",
+      "action": "fade_in",
+      "target": "ej",
+      "start": 10.627381,
+      "duration": 0.645714,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_B2_caption",
+      "action": "fade_out",
+      "target": "B2_caption",
+      "start": 16.008333,
+      "duration": 0.430476,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 16.43881,
+      "duration": 0.424044,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_mat",
+      "action": "create",
+      "target": "mat",
+      "start": 16.650831,
+      "duration": 1.696175,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_cols",
+      "action": "create",
+      "target": "cols",
+      "start": 18.559028,
+      "duration": 2.120219,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 22.905476,
+      "duration": 0.424044,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 23.32952,
+      "duration": 0.431925,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_tv0",
+      "action": "fade_in",
+      "target": "tv0",
+      "start": 23.32952,
+      "duration": 0.431925,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_th0",
+      "action": "fade_in",
+      "target": "th0",
+      "start": 23.32952,
+      "duration": 0.431925,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_tv1",
+      "action": "fade_in",
+      "target": "tv1",
+      "start": 23.32952,
+      "duration": 0.431925,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_th1",
+      "action": "fade_in",
+      "target": "th1",
+      "start": 23.32952,
+      "duration": 0.431925,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_tv2",
+      "action": "fade_in",
+      "target": "tv2",
+      "start": 23.32952,
+      "duration": 0.431925,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_th2",
+      "action": "fade_in",
+      "target": "th2",
+      "start": 23.32952,
+      "duration": 0.431925,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_tv3",
+      "action": "fade_in",
+      "target": "tv3",
+      "start": 23.32952,
+      "duration": 0.431925,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_th3",
+      "action": "fade_in",
+      "target": "th3",
+      "start": 23.32952,
+      "duration": 0.431925,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_tv4",
+      "action": "fade_in",
+      "target": "tv4",
+      "start": 23.32952,
+      "duration": 0.431925,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_th4",
+      "action": "fade_in",
+      "target": "th4",
+      "start": 23.32952,
+      "duration": 0.431925,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "tween_t",
+      "action": "tween",
+      "tracker": "t",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 24.19337,
+      "duration": 3.455399,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 30.996187,
+      "duration": 0.431925,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_B5_caption",
+      "action": "fade_in",
+      "target": "B5_caption",
+      "start": 31.428111,
+      "duration": 0.43871,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_cols",
+      "action": "fade_out",
+      "target": "cols",
+      "start": 31.428111,
+      "duration": 0.548387,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_area",
+      "action": "fade_in",
+      "target": "area",
+      "start": 31.866821,
+      "duration": 0.658065,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_B5_caption",
+      "action": "fade_out",
+      "target": "B5_caption",
+      "start": 38.228111,
+      "duration": 0.43871,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_B6_caption",
+      "action": "fade_in",
+      "target": "B6_caption",
+      "start": 38.666821,
+      "duration": 0.431111,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_det",
+      "action": "create",
+      "target": "det",
+      "start": 39.097932,
+      "duration": 2.155556,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_B6_caption",
+      "action": "fade_out",
+      "target": "B6_caption",
+      "start": 45.133488,
+      "duration": 0.431111,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_B7_caption",
+      "action": "fade_in",
+      "target": "B7_caption",
+      "start": 45.564599,
+      "duration": 0.306667,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_ax",
+      "action": "fade_out",
+      "target": "ax",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_sq",
+      "action": "fade_out",
+      "target": "sq",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_ei",
+      "action": "fade_out",
+      "target": "ei",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_ej",
+      "action": "fade_out",
+      "target": "ej",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_mat",
+      "action": "fade_out",
+      "target": "mat",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_area",
+      "action": "fade_out",
+      "target": "area",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_det",
+      "action": "fade_out",
+      "target": "det",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_gv0",
+      "action": "fade_out",
+      "target": "gv0",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_gh0",
+      "action": "fade_out",
+      "target": "gh0",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_tv0",
+      "action": "fade_out",
+      "target": "tv0",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_th0",
+      "action": "fade_out",
+      "target": "th0",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_gv1",
+      "action": "fade_out",
+      "target": "gv1",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_gh1",
+      "action": "fade_out",
+      "target": "gh1",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_tv1",
+      "action": "fade_out",
+      "target": "tv1",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_th1",
+      "action": "fade_out",
+      "target": "th1",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_gv2",
+      "action": "fade_out",
+      "target": "gv2",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_gh2",
+      "action": "fade_out",
+      "target": "gh2",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_tv2",
+      "action": "fade_out",
+      "target": "tv2",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_th2",
+      "action": "fade_out",
+      "target": "th2",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_gv3",
+      "action": "fade_out",
+      "target": "gv3",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_gh3",
+      "action": "fade_out",
+      "target": "gh3",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_tv3",
+      "action": "fade_out",
+      "target": "tv3",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_th3",
+      "action": "fade_out",
+      "target": "th3",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_gv4",
+      "action": "fade_out",
+      "target": "gv4",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_gh4",
+      "action": "fade_out",
+      "target": "gh4",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_tv4",
+      "action": "fade_out",
+      "target": "tv4",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_th4",
+      "action": "fade_out",
+      "target": "th4",
+      "start": 45.564599,
+      "duration": 0.383333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "draw_recap",
+      "action": "create",
+      "target": "recap",
+      "start": 46.024599,
+      "duration": 1.533333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "draw_recap2",
+      "action": "create",
+      "target": "recap2",
+      "start": 47.711266,
+      "duration": 1.38,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_B7_caption",
+      "action": "fade_out",
+      "target": "B7_caption",
+      "start": 50.164599,
+      "duration": 0.306667,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    }
+  ]
+}

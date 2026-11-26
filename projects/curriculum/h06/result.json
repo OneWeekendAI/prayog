@@ -1,0 +1,18 @@
+{
+ "id": "h06",
+ "topic": "Differential equations: exponential growth y'=ky and slope fields (k=1/2), solutions y=Ce^{kt}",
+ "pass": true,
+ "lint_clean": true,
+ "cas_checked": true,
+ "exported": true,
+ "duration_s": 47.6,
+ "workarounds": 3,
+ "visual_score": 3,
+ "gaps": [
+  {"severity": "major", "tool": "(none)", "summary": "no slope-field tool: 63 shape_segment calls built by a JS loop, then faded in one by one"},
+  {"severity": "minor", "tool": "text_equation", "summary": "\\phantom unsupported; used {} as empty left side to align a continuation line on ="},
+  {"severity": "minor", "tool": "timeline_beat", "summary": "caption braces parsed as a text template ({kt} errors); caption reworded without braces"},
+  {"severity": "minor", "tool": "anim_highlight", "summary": "parts on a text_equation group fails; must target line ids (chk.l1)"}
+ ],
+ "notes": "CAS: d/dt(Ce^kt)=kCe^kt=ky, slopes y/2, y(0)=C, tangents match field; 1280x720 MP4 47.6 s; clear but plain, graph small left, sparse right panel"
+}

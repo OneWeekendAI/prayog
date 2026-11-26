@@ -1,0 +1,1584 @@
+{
+  "version": "0.1",
+  "title": "Proof by induction",
+  "duration": 48.8,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "wait_clock": 0,
+    "rot_d0": 0.0,
+    "rot_d1": 0.0,
+    "rot_d2": 0.0,
+    "rot_d3": 0.0,
+    "rot_d4": 0.0,
+    "rot_d5": 0.0
+  },
+  "objects": [
+    {
+      "id": "canvas",
+      "label": "Canvas frame (invisible)",
+      "type": "axes",
+      "x_range": [
+        -1280.0,
+        2560.0,
+        100
+      ],
+      "y_range": [
+        -1440.0,
+        720.0,
+        100
+      ],
+      "rect": [
+        -1280.0,
+        -720.0,
+        3840.0,
+        2160.0
+      ],
+      "show": false
+    },
+    {
+      "id": "card_title",
+      "type": "text",
+      "text": "Proof by induction",
+      "pos": [
+        640.0,
+        345.6
+      ],
+      "size": 60.0,
+      "align": "center",
+      "max_width": 1152.0
+    },
+    {
+      "id": "l1_title",
+      "type": "text",
+      "text": "The claim",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "Claim: the sum of the first n odd numbers is n squared. How do we prove it for every n?",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "q",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        330.0
+      ],
+      "size": 64.0,
+      "tex": "1 + 3 + 5 + \\cdots + (2n-1) = n^2",
+      "display": true
+    },
+    {
+      "id": "d0",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "170",
+          "-320"
+        ],
+        [
+          "210",
+          "-320"
+        ],
+        [
+          "210",
+          "-440"
+        ],
+        [
+          "170",
+          "-440"
+        ]
+      ],
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 3.0,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.8500000238418579,
+      "transform": {
+        "rotate": "rot_d0",
+        "origin": [
+          "210",
+          "440"
+        ]
+      }
+    },
+    {
+      "id": "n0",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        190.0,
+        485.0
+      ],
+      "size": 36.0,
+      "tex": "1",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "d1",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "320",
+          "-320"
+        ],
+        [
+          "360",
+          "-320"
+        ],
+        [
+          "360",
+          "-440"
+        ],
+        [
+          "320",
+          "-440"
+        ]
+      ],
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 3.0,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.8500000238418579,
+      "transform": {
+        "rotate": "rot_d1",
+        "origin": [
+          "360",
+          "440"
+        ]
+      }
+    },
+    {
+      "id": "n1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        340.0,
+        485.0
+      ],
+      "size": 36.0,
+      "tex": "2",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "d2",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "470",
+          "-320"
+        ],
+        [
+          "510",
+          "-320"
+        ],
+        [
+          "510",
+          "-440"
+        ],
+        [
+          "470",
+          "-440"
+        ]
+      ],
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 3.0,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.8500000238418579,
+      "transform": {
+        "rotate": "rot_d2",
+        "origin": [
+          "510",
+          "440"
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        490.0,
+        485.0
+      ],
+      "size": 36.0,
+      "tex": "3",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "d3",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "620",
+          "-320"
+        ],
+        [
+          "660",
+          "-320"
+        ],
+        [
+          "660",
+          "-440"
+        ],
+        [
+          "620",
+          "-440"
+        ]
+      ],
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 3.0,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.8500000238418579,
+      "transform": {
+        "rotate": "rot_d3",
+        "origin": [
+          "660",
+          "440"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        485.0
+      ],
+      "size": 36.0,
+      "tex": "4",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "d4",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "770",
+          "-320"
+        ],
+        [
+          "810",
+          "-320"
+        ],
+        [
+          "810",
+          "-440"
+        ],
+        [
+          "770",
+          "-440"
+        ]
+      ],
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 3.0,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.8500000238418579,
+      "transform": {
+        "rotate": "rot_d4",
+        "origin": [
+          "810",
+          "440"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        790.0,
+        485.0
+      ],
+      "size": 36.0,
+      "tex": "5",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "d5",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "920",
+          "-320"
+        ],
+        [
+          "960",
+          "-320"
+        ],
+        [
+          "960",
+          "-440"
+        ],
+        [
+          "920",
+          "-440"
+        ]
+      ],
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 3.0,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.8500000238418579,
+      "transform": {
+        "rotate": "rot_d5",
+        "origin": [
+          "960",
+          "440"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        940.0,
+        485.0
+      ],
+      "size": 36.0,
+      "tex": "6",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "dots",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1090.0,
+        400.0
+      ],
+      "size": 56.0,
+      "tex": "\\cdots",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "hd",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        110.0
+      ],
+      "size": 44.0,
+      "tex": "\\text{Domino } k \\text{ falls} \\;\\Leftrightarrow\\; P(k) \\text{ is true}",
+      "display": true
+    },
+    {
+      "id": "r1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        560.0
+      ],
+      "size": 42.0,
+      "tex": "\\color{#ffd166}{\\text{1. Base case: domino 1 falls}}",
+      "display": true
+    },
+    {
+      "id": "r2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        630.0
+      ],
+      "size": 42.0,
+      "tex": "\\color{#ff8a65}{\\text{2. Step: if domino } k \\text{ falls, so does domino } k+1}",
+      "display": true
+    },
+    {
+      "id": "concl",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        110.0
+      ],
+      "size": 46.0,
+      "tex": "\\color{#83e377}{\\text{Both hold} \\;\\Rightarrow\\; \\text{every domino falls}}",
+      "display": true
+    },
+    {
+      "id": "pb",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        140.0
+      ],
+      "size": 48.0,
+      "tex": "\\color{#ffd166}{\\text{Base } (n=1):}\\quad 1 = 1^2",
+      "display": true
+    },
+    {
+      "id": "ih",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        270.0
+      ],
+      "size": 48.0,
+      "tex": "\\text{Assume } 1 + 3 + \\cdots + (2k-1) = k^2",
+      "display": true
+    },
+    {
+      "id": "st",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        400.0
+      ],
+      "size": 48.0,
+      "tex": "1 + 3 + \\cdots + (2k-1) + \\id{nx}{(2k+1)} = k^2 + \\id{nx2}{(2k+1)}",
+      "display": true
+    },
+    {
+      "id": "st2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        520.0
+      ],
+      "size": 54.0,
+      "tex": "= (k+1)^2",
+      "display": true
+    },
+    {
+      "id": "why",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        620.0
+      ],
+      "size": 44.0,
+      "tex": "\\color{#83e377}{\\text{so } P(k) \\Rightarrow P(k+1)}",
+      "display": true
+    },
+    {
+      "id": "recap",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        270.0
+      ],
+      "size": 60.0,
+      "tex": "1 + 3 + 5 + \\cdots + (2n-1) = n^2",
+      "display": true
+    },
+    {
+      "id": "recap2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        420.0
+      ],
+      "size": 44.0,
+      "tex": "\\text{true for every } n \\ge 1 \\text{: base case + inductive step}",
+      "display": true,
+      "color": "#83e377"
+    },
+    {
+      "id": "B2_caption",
+      "type": "text",
+      "text": "Think of an infinite row of dominoes, one for each n. Domino n falls when P(n) is proved.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "First, push domino 1: the base case.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "Second, each falling domino knocks over the next. Together, they all fall.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B5_caption",
+      "type": "text",
+      "text": "Now apply it. Base case: n = 1, and 1 equals 1 squared.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B6_caption",
+      "type": "text",
+      "text": "Inductive step: assume the sum of the first k odd numbers is k squared, then add the next odd number 2k + 1.",
+      "pos": [
+        640.0,
+        647.5
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B7_caption",
+      "type": "text",
+      "text": "Since k squared plus 2k plus 1 is (k + 1) squared, P(k) implies P(k + 1).",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B8_caption",
+      "type": "text",
+      "text": "By induction the formula holds for every n.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_card_title",
+      "action": "fade_in",
+      "target": "card_title",
+      "start": 0.0,
+      "duration": 0.8,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "wait",
+      "action": "tween",
+      "tracker": "wait_clock",
+      "from": 0,
+      "to": 0,
+      "start": 0.8,
+      "duration": 1.4,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadeout_card_title",
+      "action": "fade_out",
+      "target": "card_title",
+      "start": 2.2,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 2.4,
+      "duration": 0.441379,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_l1_title",
+      "action": "fade_in",
+      "target": "l1_title",
+      "start": 2.4,
+      "duration": 0.662069,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_q",
+      "action": "create",
+      "target": "q",
+      "start": 2.731034,
+      "duration": 1.765517,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 8.8,
+      "duration": 0.441379,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_l1_title",
+      "action": "fade_out",
+      "target": "l1_title",
+      "start": 8.8,
+      "duration": 0.662069,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadeout_q",
+      "action": "fade_out",
+      "target": "q",
+      "start": 8.8,
+      "duration": 0.662069,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_B2_caption",
+      "action": "fade_in",
+      "target": "B2_caption",
+      "start": 9.462069,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_q_2",
+      "action": "fade_out",
+      "target": "q",
+      "start": 9.462069,
+      "duration": 0.544444,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_d0",
+      "action": "fade_in",
+      "target": "d0",
+      "start": 10.006513,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_n0",
+      "action": "fade_in",
+      "target": "n0",
+      "start": 10.006513,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_d1",
+      "action": "fade_in",
+      "target": "d1",
+      "start": 10.224291,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_n1",
+      "action": "fade_in",
+      "target": "n1",
+      "start": 10.224291,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_d2",
+      "action": "fade_in",
+      "target": "d2",
+      "start": 10.442069,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_n2",
+      "action": "fade_in",
+      "target": "n2",
+      "start": 10.442069,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_d3",
+      "action": "fade_in",
+      "target": "d3",
+      "start": 10.659847,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_n3",
+      "action": "fade_in",
+      "target": "n3",
+      "start": 10.659847,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_d4",
+      "action": "fade_in",
+      "target": "d4",
+      "start": 10.877625,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_n4",
+      "action": "fade_in",
+      "target": "n4",
+      "start": 10.877625,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_d5",
+      "action": "fade_in",
+      "target": "d5",
+      "start": 11.095402,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_n5",
+      "action": "fade_in",
+      "target": "n5",
+      "start": 11.095402,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_dots",
+      "action": "fade_in",
+      "target": "dots",
+      "start": 11.422069,
+      "duration": 0.653333,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_hd",
+      "action": "create",
+      "target": "hd",
+      "start": 11.639847,
+      "duration": 1.742222,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_B2_caption",
+      "action": "fade_out",
+      "target": "B2_caption",
+      "start": 15.995402,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 16.430958,
+      "duration": 0.26087,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_r1",
+      "action": "create",
+      "target": "r1",
+      "start": 16.561393,
+      "duration": 0.913043,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "rotate_d0",
+      "action": "tween",
+      "tracker": "rot_d0",
+      "from": 0.0,
+      "to": -1.361357,
+      "start": 17.604871,
+      "duration": 0.326087,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "recolor_d0",
+      "action": "recolor",
+      "target": "d0",
+      "from": "#58c4dd",
+      "to": "#83e377",
+      "start": 17.604871,
+      "duration": 0.26087,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 19.430958,
+      "duration": 0.26087,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 19.691827,
+      "duration": 0.245926,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_r2",
+      "action": "create",
+      "target": "r2",
+      "start": 19.81479,
+      "duration": 1.22963,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "rotate_d1",
+      "action": "tween",
+      "tracker": "rot_d1",
+      "from": 0.0,
+      "to": -1.361357,
+      "start": 21.290346,
+      "duration": 0.307407,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_d1",
+      "action": "recolor",
+      "target": "d1",
+      "from": "#58c4dd",
+      "to": "#83e377",
+      "start": 21.290346,
+      "duration": 0.245926,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "rotate_d2",
+      "action": "tween",
+      "tracker": "rot_d2",
+      "from": 0.0,
+      "to": -1.361357,
+      "start": 21.567013,
+      "duration": 0.307407,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_d2",
+      "action": "recolor",
+      "target": "d2",
+      "from": "#58c4dd",
+      "to": "#83e377",
+      "start": 21.567013,
+      "duration": 0.245926,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "rotate_d3",
+      "action": "tween",
+      "tracker": "rot_d3",
+      "from": 0.0,
+      "to": -1.361357,
+      "start": 21.843679,
+      "duration": 0.307407,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_d3",
+      "action": "recolor",
+      "target": "d3",
+      "from": "#58c4dd",
+      "to": "#83e377",
+      "start": 21.843679,
+      "duration": 0.245926,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "rotate_d4",
+      "action": "tween",
+      "tracker": "rot_d4",
+      "from": 0.0,
+      "to": -1.361357,
+      "start": 22.120346,
+      "duration": 0.307407,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_d4",
+      "action": "recolor",
+      "target": "d4",
+      "from": "#58c4dd",
+      "to": "#83e377",
+      "start": 22.120346,
+      "duration": 0.245926,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "rotate_d5",
+      "action": "tween",
+      "tracker": "rot_d5",
+      "from": 0.0,
+      "to": -1.361357,
+      "start": 22.397013,
+      "duration": 0.307407,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_d5",
+      "action": "recolor",
+      "target": "d5",
+      "from": "#58c4dd",
+      "to": "#83e377",
+      "start": 22.397013,
+      "duration": 0.245926,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_hd",
+      "action": "fade_out",
+      "target": "hd",
+      "start": 21.167383,
+      "duration": 0.307407,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_concl",
+      "action": "create",
+      "target": "concl",
+      "start": 22.888864,
+      "duration": 0.983704,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 25.225161,
+      "duration": 0.245926,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_B5_caption",
+      "action": "fade_in",
+      "target": "B5_caption",
+      "start": 25.471087,
+      "duration": 0.341333,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_d0",
+      "action": "fade_out",
+      "target": "d0",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_n0",
+      "action": "fade_out",
+      "target": "n0",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_d1",
+      "action": "fade_out",
+      "target": "d1",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_n1",
+      "action": "fade_out",
+      "target": "n1",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_d2",
+      "action": "fade_out",
+      "target": "d2",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_n2",
+      "action": "fade_out",
+      "target": "n2",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_d3",
+      "action": "fade_out",
+      "target": "d3",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_n3",
+      "action": "fade_out",
+      "target": "n3",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_d4",
+      "action": "fade_out",
+      "target": "d4",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_n4",
+      "action": "fade_out",
+      "target": "n4",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_d5",
+      "action": "fade_out",
+      "target": "d5",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_n5",
+      "action": "fade_out",
+      "target": "n5",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_dots",
+      "action": "fade_out",
+      "target": "dots",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_r1",
+      "action": "fade_out",
+      "target": "r1",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_r2",
+      "action": "fade_out",
+      "target": "r2",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_concl",
+      "action": "fade_out",
+      "target": "concl",
+      "start": 25.471087,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_pb",
+      "action": "create",
+      "target": "pb",
+      "start": 25.983087,
+      "duration": 1.194667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_B5_caption",
+      "action": "fade_out",
+      "target": "B5_caption",
+      "start": 29.737753,
+      "duration": 0.341333,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_B6_caption",
+      "action": "fade_in",
+      "target": "B6_caption",
+      "start": 30.079087,
+      "duration": 0.367059,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_ih",
+      "action": "create",
+      "target": "ih",
+      "start": 30.262616,
+      "duration": 1.835294,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_st",
+      "action": "create",
+      "target": "st",
+      "start": 32.832028,
+      "duration": 2.202353,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "recolor_st",
+      "action": "recolor",
+      "target": "st",
+      "from": "#e8eaed",
+      "to": "#ff8a65",
+      "parts": [
+        "nx",
+        "nx2"
+      ],
+      "start": 35.21791,
+      "duration": 0.229412,
+      "ease": "smooth",
+      "tags": [
+        "highlight_st",
+        "B6"
+      ]
+    },
+    {
+      "id": "recolor_st_2",
+      "action": "recolor",
+      "target": "st",
+      "from": "#ff8a65",
+      "to": "#e8eaed",
+      "parts": [
+        "nx",
+        "nx2"
+      ],
+      "start": 35.99791,
+      "duration": 0.321176,
+      "ease": "smooth",
+      "tags": [
+        "highlight_st",
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_B6_caption",
+      "action": "fade_out",
+      "target": "B6_caption",
+      "start": 37.879087,
+      "duration": 0.367059,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_B7_caption",
+      "action": "fade_in",
+      "target": "B7_caption",
+      "start": 38.246146,
+      "duration": 0.437333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "draw_st2",
+      "action": "create",
+      "target": "st2",
+      "start": 38.464812,
+      "duration": 1.530667,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "draw_why",
+      "action": "create",
+      "target": "why",
+      "start": 40.432812,
+      "duration": 1.530667,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_B7_caption",
+      "action": "fade_out",
+      "target": "B7_caption",
+      "start": 43.712812,
+      "duration": 0.437333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadein_B8_caption",
+      "action": "fade_in",
+      "target": "B8_caption",
+      "start": 44.150146,
+      "duration": 0.231111,
+      "ease": "smooth",
+      "tags": [
+        "B8"
+      ]
+    },
+    {
+      "id": "fadeout_pb",
+      "action": "fade_out",
+      "target": "pb",
+      "start": 44.150146,
+      "duration": 0.288889,
+      "ease": "smooth",
+      "tags": [
+        "B8"
+      ]
+    },
+    {
+      "id": "fadeout_ih",
+      "action": "fade_out",
+      "target": "ih",
+      "start": 44.150146,
+      "duration": 0.288889,
+      "ease": "smooth",
+      "tags": [
+        "B8"
+      ]
+    },
+    {
+      "id": "fadeout_st",
+      "action": "fade_out",
+      "target": "st",
+      "start": 44.150146,
+      "duration": 0.288889,
+      "ease": "smooth",
+      "tags": [
+        "B8"
+      ]
+    },
+    {
+      "id": "fadeout_st2",
+      "action": "fade_out",
+      "target": "st2",
+      "start": 44.150146,
+      "duration": 0.288889,
+      "ease": "smooth",
+      "tags": [
+        "B8"
+      ]
+    },
+    {
+      "id": "fadeout_why",
+      "action": "fade_out",
+      "target": "why",
+      "start": 44.150146,
+      "duration": 0.288889,
+      "ease": "smooth",
+      "tags": [
+        "B8"
+      ]
+    },
+    {
+      "id": "draw_recap",
+      "action": "create",
+      "target": "recap",
+      "start": 44.496812,
+      "duration": 1.155556,
+      "ease": "smooth",
+      "tags": [
+        "B8"
+      ]
+    },
+    {
+      "id": "draw_recap2",
+      "action": "create",
+      "target": "recap2",
+      "start": 45.883479,
+      "duration": 1.04,
+      "ease": "smooth",
+      "tags": [
+        "B8"
+      ]
+    },
+    {
+      "id": "fadeout_B8_caption",
+      "action": "fade_out",
+      "target": "B8_caption",
+      "start": 47.616812,
+      "duration": 0.231111,
+      "ease": "smooth",
+      "tags": [
+        "B8"
+      ]
+    }
+  ]
+}
