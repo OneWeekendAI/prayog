@@ -229,9 +229,14 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         let net_u = tau + f_u;
         let sliding = net_u.abs() > 1e-9;
         let accel = net_u / m;
+        // the slope is drawn long (up to 760 px) so the diagram fills the frame; the block stays 64 px (= 1 m).
+        // Vertically the slope spans at most +-208 px about `at`, and the default `at` sits so that the slope plus the
+        // weight arrow below its foot stay between the title and the caption.
+        let ext = (380.0f64).min(208.0 / al.sin().max(1e-6)).min(500.0 / al.cos().max(1e-6));
+        let half_h = ext * al.sin();
         let k = a.scale.unwrap_or_else(|| 90.0 / weight);
         let (u, nn) = ([al.cos(), al.sin()], [-al.sin(), al.cos()]);
-        let at = a.at.unwrap_or([640.0, 380.0]);
+        let at = a.at.unwrap_or([640.0, (300.0 + 0.5 * (208.0 - half_h)).round()]);
         let (aw, ah) = (460.0, 300.0);
         // sliding: every moving part is shifted along the plane by c * t^2 (px, signed along +u)
         let trk = format!("{id}_t");
@@ -240,10 +245,10 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         // world scale while sliding: the 64 px block is 1 m wide, so the 480 px slope is 7.5 m long. The block starts
         // 100 px up-run (so it has room) and the slide stops at the slope's foot (or top): the physical time is capped
         // by the room left, and the video is slowed down to `slide` seconds (max 4 s) if it is.
-        let pxm = sz / 1.0;
+        let pxm = 64.0;
         let sgn = if accel < 0.0 { -1.0 } else { 1.0 };
-        let off = -sgn * 100.0;
-        let room_m = 280.0 / pxm;
+        let off = -sgn * ext * 0.4167;
+        let room_m = ext * 1.1667 / pxm;
         let t_foot = if sliding { (2.0 * room_m / accel.abs().max(1e-12)).sqrt() } else { 0.0 };
         let phys_t = slide_t.map(|tt| tt.min(t_foot));
         let slide_c = slide_t.map(|_| 0.5 * accel * pxm);
@@ -267,7 +272,6 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             [dir[0] / m * e, dir[1] / m * e]
         };
         let o = [-nn[0] * sz / 2.0, -nn[1] * sz / 2.0];
-        let ext = 240.0;
         let (p1, p2) = ([o[0] - u[0] * ext, o[1] - u[1] * ext], [o[0] + u[0] * ext, o[1] + u[1] * ext]);
         let plane = format!("{id}_plane");
         fresh_check(d, &plane)?;
@@ -365,7 +369,7 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             let align = if lx < -20.0 { "right" } else if lx > 20.0 { "left" } else { "center" };
             put(d, text_obj(&nl, &ax, &format!("F_net = {} N", fmt_n(net_u.abs())), mv([lx, ly]), 22.0, C_NET, align));
         } else {
-            put(d, text_obj(&nl, &ax, "F_net = 0 (in equilibrium)", [n(0.0), n(ah - 40.0)], 24.0, C_NET, "center"));
+            put(d, text_obj(&nl, &ax, "F_net = 0 (in equilibrium)", [n(0.0), n(at[1] - 135.0)], 24.0, C_NET, "center"));
         }
         if sliding {
             reveal(d, &nid, t + 0.2, 0.6, false);
@@ -386,7 +390,7 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             }
             end = t_slide + video + 0.4;
             slide_info = json!({"slide_start": r3(t_slide), "slide_end": r3(t_slide + video), "slide_time": r6(tt), "slide_tracker": trk, "distance": r6(0.5 * accel.abs() * tt * tt), "final_speed": r6(accel.abs() * tt),
-                "px_per_m": r6(pxm), "slope_length_m": r6(2.0 * 240.0 / pxm), "stopped_at_foot": tt < req, "slow_motion": r6(video / tt)});
+                "px_per_m": r6(pxm), "slope_length_m": r6(2.0 * ext / pxm), "stopped_at_foot": tt < req, "slow_motion": r6(video / tt)});
         }
         data = json!({"weight": r6(weight), "normal": r6(normal), "friction": r6(f_u.abs()), "friction_along_slope": r6(f_u), "applied": fa,
             "weight_along_slope": r6(weight * al.sin()), "weight_into_slope": r6(normal), "net_force": r6(net_u.abs()), "net_along_slope": r6(net_u),

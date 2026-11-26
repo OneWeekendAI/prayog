@@ -538,7 +538,7 @@ fn inclined_plane(s: &mut Session, a: InclArgs) -> Result<Outcome> {
         r.caption(&c3, ss - 1.0, ss + 1.5)?;
         let rd = r.id("readout");
         let (tr, acc) = (d["slide_tracker"].as_str().unwrap_or("").to_string(), f("acceleration").abs());
-        r.call("text_value", json!({"id": rd, "template": format!("t = {{{tr}:.1f}} s     v = {{{}*{tr}:.1f}} m/s     s = {{{}*{tr}^2:.1f}} m", n_(acc), n_(0.5 * acc)), "at": [60, 150], "size": 26, "align": "left", "reveal": false}))?;
+        r.call("text_value", json!({"id": rd, "template": format!("t = {{{tr}:.1f}} s     v = {{{}*{tr}:.1f}} m/s     s = {{{}*{tr}^2:.1f}} m", n_(acc), n_(0.5 * acc)), "at": [1220, 590], "size": 26, "align": "right", "reveal": false}))?;
         r.call("anim_fade_in", json!({"target": rd, "start": r3(ss - 0.4), "duration": 0.4}))?;
         let foot = if d["stopped_at_foot"].as_bool().unwrap_or(false) { " at the end of the slope" } else { "" };
         r.caption(&format!("After {} s it has slid {} m{} and reached {} m/s.", fmt(f("slide_time"), 1), fmt(f("distance"), 1), foot, fmt(f("final_speed"), 1)), se - 1.0, se + 0.8)?;

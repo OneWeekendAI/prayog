@@ -47,9 +47,9 @@ fn r1_block_travel_on_screen_matches_the_slide_distance_in_the_world_scale() {
         assert!((drawn / ppm - dist).abs() < 0.03 * dist.max(1.0), "{angle} deg: drawn {drawn} px = {} m, readout says {dist} m", drawn / ppm);
         assert!(dist <= len, "slide {dist} m is longer than the {len} m slope");
         // and it is a clearly visible move: more than 2 block lengths of 64 px
-        assert!(drawn > 128.0, "{angle} deg: block moves only {drawn} px");
-        // the slope polygon really is `len` metres long: 480 px / px_per_m
-        assert!((480.0 / ppm - len).abs() < 1e-6);
+        assert!(drawn > 2.0 * ppm, "{angle} deg: block moves only {drawn} px");
+        // the block is 1 m (64 px) wide; the slope is several block lengths long
+        assert!(len >= 7.5 && len <= 12.0, "slope is {len} m long");
     }
 }
 
@@ -190,4 +190,42 @@ fn r2_a_second_recipe_does_not_show_its_world_before_it_starts() {
     assert!(early.is_empty(), "recipe b visible before it starts: {early:?}");
     let at: Vec<String> = placed(&s, t0 + 0.05).iter().filter(|p| p.opacity > 0.5 && p.id.starts_with("b_") && !p.id.ends_with("_title")).map(|p| p.id.clone()).collect();
     assert!(!at.is_empty(), "recipe b has only its title at its start");
+}
+
+// ---------------------------------------------------------------- R4
+
+fn lint_codes(s: &mut Session) -> Vec<String> {
+    let o = run(s, "lint_scene", json!({}));
+    o.data.get("issues").and_then(Value::as_array).cloned().unwrap_or_default().iter().map(|i| i.to_string()).collect()
+}
+
+#[test]
+fn r4_every_recipe_world_fills_the_frame_and_lints_clean() {
+    for (tool, base) in recipe_cases() {
+        let mut s = all_on();
+        let o = run(&mut s, tool, base.clone());
+        let w = o.data["world"].as_str().unwrap().to_string();
+        let sc = s.scene().clone();
+        let obj = sc["objects"].as_array().unwrap().iter().find(|x| x["id"] == w.as_str());
+        let Some(obj) = obj else { eprintln!("{tool}: no world object"); continue };
+        let r: Vec<f64> = obj["rect"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+        eprintln!("{tool}: world rect {r:?}");
+        assert!(r[2] >= 0.5 * 1280.0 || r[3] >= 0.5 * 720.0, "{tool}: main visual is small: {r:?}");
+        let iss = lint_codes(&mut s);
+        assert!(iss.is_empty(), "{tool}: lint {iss:?}");
+    }
+}
+
+#[test]
+fn r4_incline_and_free_body_diagram_fill_the_frame_at_every_angle() {
+    for angle in [5.0, 20.0, 30.0, 45.0, 60.0, 75.0] {
+        let mut s = all_on();
+        let o = run(&mut s, "recipe_inclined_plane", json!({"mass": 5, "angle": angle, "mu": 0.0, "id": "inc"}));
+        let mid = num(&o, "slide_start") + 0.5;
+        let p = placed(&s, mid);
+        let (r, _) = rect_of(&p, "inc_fbd_plane").unwrap_or_else(|| panic!("no plane at {mid}"));
+        let (w, h) = ((r.x1 - r.x0) as f64, (r.y1 - r.y0) as f64);
+        assert!(w >= 640.0 || h >= 360.0, "{angle} deg: slope is only {w} x {h} px");
+        assert!(r.x0 >= 0.0 && r.x1 <= 1280.0 && r.y0 >= 60.0 && r.y1 <= 660.0, "{angle} deg: slope leaves the safe frame: {r:?}");
+    }
 }
