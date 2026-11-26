@@ -297,21 +297,29 @@ fn retime_rescales_beat_durations_and_keeps_relative_timing() {
         let (a, b) = caption_span(&s, id);
         let chars = [c1, c2][i].chars().count() as f64;
         let want = chars / 7.5 + 0.6;
-        assert!(((b - a) - want).abs() < 0.05, "beat {i}: shown {:.2}s, wanted {want:.2}s", b - a);
-        assert!(b - a > (before[i].1 - before[i].0), "slower pace lengthens beat {i}");
+        // Retime also closes the dead time its slower pace would leave (nothing moves while a caption is held), by the lint's
+        // reading rule of 15 chars/s: so a caption is shown for at least that reading time and at most the requested hold.
+        assert!(b - a <= want + 0.05, "beat {i}: shown {:.2}s, more than the requested {want:.2}s", b - a);
+        assert!(b - a >= chars / 15.0, "beat {i}: shown {:.2}s, less than its reading time", b - a);
+        assert!(b - a > (before[i].1 - before[i].0) - 0.05, "slower pace does not shorten beat {i}");
     }
+    assert!(lemma_tools::tools::lint::dead_gaps(s.scene()).is_empty(), "no dead time left behind");
     assert!(o.data["duration_after"].as_f64().unwrap() > o.data["duration_before"].as_f64().unwrap());
     // the step 1 s into beat 2 is still in proportion
-    let (a2, b2) = caption_span(&s, &ids[1]);
+    let a2 = caption_span(&s, &ids[1]).0;
     let d2 = arr(s.scene(), "timeline").iter().find(|a| action_target(a) == Some("d2")).map(action_span).unwrap();
-    let factor = (b2 - a2) / (before[1].1 - before[1].0);
+    // the pace factor the step was scaled by is the requested one (the hold after the step may then be trimmed)
+    let factor = (c2.chars().count() as f64 / 7.5 + 0.6) / (before[1].1 - before[1].0);
     assert!(((d2.0 - a2) - rel_before * factor).abs() < 0.02, "relative timing kept: {} vs {}", d2.0 - a2, rel_before * factor);
     assert!(((d2.1 - d2.0) - 0.5 * factor).abs() < 0.02, "action durations scale too");
     // beat 2 starts after beat 1 ends, as before
     assert!(caption_span(&s, &ids[1]).0 > caption_span(&s, &ids[0]).1);
 
     // the same pace again changes nothing; wpm 150 is 15 chars/s
-    let again = run(&mut s, "lesson_retime", json!({"chars_per_sec": 7.5}));
+    // Below the lint's reading rate (15 chars/s) a silent hold is trimmed back to its reading time (see above), so a slower pace
+    // cannot be a fixed point: that holds from the lint's own pace upwards.
+    run(&mut s, "lesson_retime", json!({"chars_per_sec": 15}));
+    let again = run(&mut s, "lesson_retime", json!({"chars_per_sec": 15}));
     assert_eq!(again.data["actions_moved"], json!(0), "retime is idempotent");
     let fast = run(&mut s, "lesson_retime", json!({"wpm": 300}));
     assert_eq!(fast.data["chars_per_sec"], json!(30.0));

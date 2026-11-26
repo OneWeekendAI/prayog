@@ -25,6 +25,22 @@ fn is_axes(scene: &Value, id: &str) -> bool {
     find_object(scene, id).is_some_and(|o| kind_of(o) == "axes")
 }
 
+/// Ids of the labels of vector arrows (children of a group labelled `vector ...`). A velocity or force arrow is drawn along
+/// or beside the path of its body by design and its label rides at the arrow tip, so the label is not "text lying on a curve".
+fn vector_labels(scene: &Value) -> std::collections::HashSet<String> {
+    let mut out = std::collections::HashSet::new();
+    for o in crate::scene::arr(scene, "objects") {
+        if kind_of(o) == "group" && o.get("label").and_then(Value::as_str).is_some_and(|l| l.starts_with("vector ")) {
+            for c in o.get("children").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str) {
+                if find_object(scene, c).is_some_and(|k| kind_of(k) == "text") {
+                    out.insert(c.to_string());
+                }
+            }
+        }
+    }
+    out
+}
+
 /// Visible characters of a text item or math object (`None` when the item is neither).
 fn glyph_count(scene: &Value, it: &Item) -> Option<usize> {
     match it {
@@ -77,6 +93,7 @@ pub fn quality(cp: &Compiled, scene: &Value, duration: f64) -> Vec<Issue> {
         .filter(|o| matches!(kind_of(o), "graph" | "parametric" | "derivative_graph"))
         .map(|o| crate::scene::obj_id(o).to_string())
         .collect();
+    let vec_labels = vector_labels(scene);
     let mut tm = 0.0;
     while tm <= duration + 1e-9 {
         let items = frame_compiled(cp, tm);
@@ -118,7 +135,7 @@ pub fn quality(cp: &Compiled, scene: &Value, duration: f64) -> Vec<Issue> {
         }
         // (c) text over a drawn curve
         // axes tick labels are not placed text: they are meant to sit beside the grid and curves
-        let texts: Vec<_> = placed_at(cp, tm).into_iter().filter(|p| p.is_text && p.opacity >= 0.5 && !p.id.is_empty() && !is_axes(scene, &p.id)).collect();
+        let texts: Vec<_> = placed_at(cp, tm).into_iter().filter(|p| p.is_text && p.opacity >= 0.5 && !p.id.is_empty() && !is_axes(scene, &p.id) && !vec_labels.contains(&p.id)).collect();
         if !texts.is_empty() {
             for it in &items {
                 let Item::Path { id, points, opacity, closed: false, .. } = it else { continue };

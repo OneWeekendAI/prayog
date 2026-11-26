@@ -469,8 +469,12 @@ fn angle_sum_triangle_in(s: &mut Session, a: AngleSumTriangleArgs) -> Result<Out
         let id = b.make("shape_sector", &format!("w{nm}"), json!({"center": fmt_pt(*p), "radius": r3(rw), "from_angle": r3(*a0), "to_angle": r3(*a1), "space": fr, "style": {"color": col, "fill": col, "fill_opacity": 0.55}}))?;
         corner.push(id);
         let mid = ((a0 + a1) / 2.0).to_radians();
-        let lp = [p[0] + (rw + 26.0) * mid.cos(), p[1] + (rw + 26.0) * mid.sin()];
-        corner_lab.push(b.make("text_add", &format!("c{nm}"), json!({"text": format!("{}°", fnum(vals[i])), "at": fmt_pt([lp[0], lp[1] - 8.0]), "space": fr, "size": 26, "align": "center", "style": {"color": col}}))?);
+        // keep the whole label box outside the wedge's arc: distance along the bisector = arc radius + gap + the box's reach in that direction
+        let txt = format!("{}°", fnum(vals[i]));
+        let (tw, th) = (lemma_core::text::text_width(&txt, 26.0) as f64, 26.0);
+        let dist = rw + 10.0 + (mid.cos().abs() * tw + mid.sin().abs() * th) / 2.0;
+        let lp = [p[0] + dist * mid.cos(), p[1] + dist * mid.sin()];
+        corner_lab.push(b.make("text_add", &format!("c{nm}"), json!({"text": txt, "at": fmt_pt([lp[0], lp[1] - 8.0]), "space": fr, "size": 26, "align": "center", "style": {"color": col}}))?);
     }
     // the straight line with the three angles side by side
     let o = [r.w * 0.78, r.h * 0.40];

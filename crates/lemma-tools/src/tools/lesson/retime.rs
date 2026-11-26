@@ -70,6 +70,14 @@ pub(super) fn lesson_retime(s: &mut Session, a: RetimeArgs) -> Result<Outcome> {
             }
             closed = true;
         }
+        // count the actions whose final place differs from the original: stretching a beat and then trimming its dead hold
+        // back (a pace slower than the lint's reading rule) must not count as a move when it ends where it began
+        let now = call_nested(s, "lesson_retime", "timeline_list", json!({}))?;
+        let placed = |r: &Value| (r["start"].as_f64().unwrap_or(0.0), r["duration"].as_f64().unwrap_or(0.0));
+        let was: std::collections::HashMap<&str, (f64, f64)> = rows.iter().filter_map(|r| Some((r["id"].as_str()?, placed(r)))).collect();
+        let changed = now.data["actions"].as_array().map_or(changed, |nr| {
+            nr.iter().filter(|r| r["id"].as_str().and_then(|i| was.get(i)).is_none_or(|&(st, du)| (placed(r).0 - st).abs() > 1e-4 || (placed(r).1 - du).abs() > 1e-4)).count()
+        });
         let after = s.scene()["duration"].as_f64().unwrap_or(0.0);
         let list: Vec<Value> = beats.iter().map(|b| json!({"caption": short(&b.2, 50), "shown_before": r3(b.1), "shown_after": r3(b.1 * b.3), "factor": r3(b.3)})).collect();
         Ok(Outcome::new(format!("retimed {} beat(s) to {cps:.1} chars/s: {} action(s) moved, {before:.1}s to {after:.1}s", beats.len(), changed)).data(json!({"chars_per_sec": cps, "beats": list, "actions_moved": changed, "duration_before": before, "duration_after": after, "dead_time_closed": closed})))

@@ -142,7 +142,18 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
             put(d, json!({"id": pk, "type": "point", "on": wid, "x": n(x0 + vx * t_peak), "y": n(peak), "radius": 5, "color": C_ACC}));
             put(d, text_obj(&pl, &wid, &hlab, [n(x0 + vx * t_peak), n(peak + 22.0 / w.sy)], 22.0, C_ACC, "center"));
             put(d, json!({"id": rg, "type": "point", "on": wid, "x": n(x0 + range), "y": "0", "radius": 3, "color": C_ACC}));
-            put(d, text_obj(&rl, &wid, &format!("R = {} m", r3_s(range)), [n(x0 + range), n(30.0 / w.sy)], 22.0, C_ACC, "center"));
+            // the trajectory comes down onto the landing point: put the label beside it, not on the descending line.
+            // Right of the point when there is room; otherwise left of it and above the line (it descends to the right).
+            let rtxt = format!("R = {} m", r3_s(range));
+            let rw_px = lemma_core::text::text_width(&rtxt, 22.0) as f64;
+            let (rhalf, land) = (rw_px / 2.0 / w.sx, x0 + range);
+            let (rx, ry) = if land + (10.0 + rw_px) / w.sx <= w.x[1] {
+                (land + 10.0 / w.sx + rhalf, 14.0 / w.sy)
+            } else {
+                let slope_px = ((vy0 - g * flight) / vx.abs().max(1e-9)).abs() * w.sy / w.sx;
+                (land - 6.0 / w.sx - rhalf, (14.0 + slope_px * (rw_px + 10.0)) / w.sy)
+            };
+            put(d, text_obj(&rl, &wid, &rtxt, [n(rx), n(ry)], 22.0, C_ACC, "center"));
             reveal(d, &pk, hit, 0.3, true);
             reveal(d, &pl, hit, 0.3, true);
             reveal(d, &rg, t0 + flight * slow, 0.3, true);
