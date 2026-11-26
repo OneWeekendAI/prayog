@@ -70,3 +70,13 @@ Phase 3 notes (deviations and gaps):
 - `phys_orbit` shows the RK4 run through the eccentric anomaly E (keyframes uniform in E, times from the RK4 trace): timing is the simulation's, the path is the exact ellipse (`max_ellipse_error` reported). Units are metres/seconds with GM default 4 pi^2 (T = a^1.5 s); e up to 0.9.
 - Recipes lengthen the motion (waves: more periods, orbit: more orbits) so it runs while the captions are read: no dead tail. `phys_circular` and `phys_orbit` have `hide_axes` (tick labels otherwise collide with vectors / the sun label). Lessons use two recipes with the first one's objects faded (not `lesson_storyboard`, whose title card and recap made waves 43 s).
 - Engine gaps: no numeric live text (labels static); digits in value labels need units (`first wave`, not `wave 1`).
+
+## Phase 5 - Physics eval set (Phase 4 deferred until prim-fields is in main)
+
+Mirror the maths curriculum eval: `docs/14-eval-topics.md` (rules, pass definition) and `projects/curriculum/SCORECARD.md` (format). Fields/circuits topics are out of scope for now.
+
+- [ ] 5a `docs/17-physics-eval-topics.md`: 20 topics, school to university, covering only Phase 1-3 tools (kinematics, projectiles, forces/free-body, inclined plane, Newton's laws, energy, momentum/collisions, SHM spring, pendulum, circular motion, waves/superposition, standing waves, orbits/Kepler). Each row: id, level, topic, key visuals, key formula. Same pass definition as the maths eval (lint clean after autofix/retime, every formula checked with `cas`, MP4 exported, no tool/engine code changed, honest visual score >= 3/5; workarounds counted).
+- [ ] 5b Build each topic as its own lesson in `projects/physics/eval/<id>/` using only the MCP tools via the `make_physics_lesson` flow, by a fresh agent per topic (or small batches) that did not write the tools. Each: build script, scene.json, contact-sheet.png, notes.md (score, workarounds, gaps). MP4s to `exports/physics/eval/`.
+- [ ] 5c Coordinators review every contact sheet and lower inflated scores. Write `projects/physics/eval/SCORECARD.md`: results table by level, pass rate, avg visual, workarounds, ranked gaps, suggested fix order.
+
+Gate: 100% pass on correctness; target average visual >= 3.5.
