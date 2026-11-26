@@ -1,0 +1,1774 @@
+{
+  "version": "0.1",
+  "title": "Negative numbers: adding and subtracting",
+  "duration": 44.8,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "wait_clock": 0,
+    "nl1_pos": 2.0,
+    "sc_nl1_end": 1.0,
+    "nl2_pos": -3.0,
+    "sc_nl2_end": 1.0
+  },
+  "objects": [
+    {
+      "id": "card_title",
+      "type": "text",
+      "text": "Negative numbers: adding and subtracting",
+      "pos": [
+        640.0,
+        308.1
+      ],
+      "size": 60.0,
+      "align": "center",
+      "max_width": 1152.0
+    },
+    {
+      "id": "nl1",
+      "label": "number line arithmetic",
+      "type": "group",
+      "children": [
+        "nl1_title",
+        "nl1_start",
+        "nl1_dot",
+        "nl1_end",
+        "nl1_lstart",
+        "nl1_lend",
+        "nl1_hop0",
+        "nl1_hop1",
+        "nl1_hop2",
+        "nl1_hop3",
+        "nl1_hop4",
+        "nl1_eq"
+      ]
+    },
+    {
+      "id": "nl1_title",
+      "type": "text",
+      "text": "Subtracting moves left",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "nl1_line",
+      "label": "Number line",
+      "type": "axes",
+      "x_range": [
+        -4.0,
+        3.0,
+        1.0
+      ],
+      "y_range": [
+        -1.0,
+        1.0,
+        10.0
+      ],
+      "rect": [
+        255.0,
+        413.4,
+        770.0,
+        2.0
+      ],
+      "show": true
+    },
+    {
+      "id": "nl1_fr",
+      "label": "Number line frame (invisible)",
+      "type": "axes",
+      "x_range": [
+        -4.0,
+        3.0,
+        1.0
+      ],
+      "y_range": [
+        -2.1818181818181817,
+        2.1818181818181817,
+        1.0
+      ],
+      "rect": [
+        255.0,
+        174.39999999999998,
+        770.0,
+        480.0
+      ],
+      "show": false
+    },
+    {
+      "id": "nl1_start",
+      "type": "point",
+      "on": "nl1_fr",
+      "x": "2",
+      "y": "0",
+      "radius": 10.0,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "nl1_dot",
+      "type": "point",
+      "on": "nl1_fr",
+      "x": "nl1_pos",
+      "y": "0",
+      "radius": 10.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "nl1_end",
+      "type": "point",
+      "on": "nl1_fr",
+      "x": "-3",
+      "y": "0",
+      "radius": 12.0,
+      "color": "#ffd166",
+      "transform": {
+        "scale": "sc_nl1_end"
+      }
+    },
+    {
+      "id": "nl1_lstart",
+      "type": "text",
+      "text": "start: 2",
+      "pos": [
+        915.0,
+        476.4
+      ],
+      "size": 28.0,
+      "align": "center",
+      "max_width": 1152.0,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "nl1_lend",
+      "type": "text",
+      "text": "end: -3",
+      "pos": [
+        365.0,
+        476.4
+      ],
+      "size": 28.0,
+      "align": "center",
+      "max_width": 1152.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "nl1_hop0",
+      "type": "parametric",
+      "on": "nl1_fr",
+      "x": "1.5+0.5*cos(s)",
+      "y": "0.5*sin(s)",
+      "s_range": [
+        0.0,
+        3.14159265
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "nl1_hop1",
+      "type": "parametric",
+      "on": "nl1_fr",
+      "x": "0.5+0.5*cos(s)",
+      "y": "0.5*sin(s)",
+      "s_range": [
+        0.0,
+        3.14159265
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "nl1_hop2",
+      "type": "parametric",
+      "on": "nl1_fr",
+      "x": "-0.5+0.5*cos(s)",
+      "y": "0.5*sin(s)",
+      "s_range": [
+        0.0,
+        3.14159265
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "nl1_hop3",
+      "type": "parametric",
+      "on": "nl1_fr",
+      "x": "-1.5+0.5*cos(s)",
+      "y": "0.5*sin(s)",
+      "s_range": [
+        0.0,
+        3.14159265
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "nl1_hop4",
+      "type": "parametric",
+      "on": "nl1_fr",
+      "x": "-2.5+0.5*cos(s)",
+      "y": "0.5*sin(s)",
+      "s_range": [
+        0.0,
+        3.14159265
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "nl1_eq",
+      "type": "group",
+      "children": [
+        "nl1_eq.p0",
+        "nl1_eq.p1",
+        "nl1_eq.p2",
+        "nl1_eq.p3",
+        "nl1_eq.p4"
+      ]
+    },
+    {
+      "id": "nl1_eq.p0",
+      "label": "Equation part 2",
+      "type": "text",
+      "text": "2",
+      "pos": [
+        467.2,
+        245.2
+      ],
+      "size": 64.0,
+      "align": "left",
+      "color": "#58c4dd"
+    },
+    {
+      "id": "nl1_eq.p1",
+      "label": "Equation part −",
+      "type": "text",
+      "text": "−",
+      "pos": [
+        527.36,
+        245.2
+      ],
+      "size": 64.0,
+      "align": "left",
+      "color": "#e8eaed"
+    },
+    {
+      "id": "nl1_eq.p2",
+      "label": "Equation part 5",
+      "type": "text",
+      "text": "5",
+      "pos": [
+        600.32,
+        245.2
+      ],
+      "size": 64.0,
+      "align": "left",
+      "color": "#ffd166"
+    },
+    {
+      "id": "nl1_eq.p3",
+      "label": "Equation part =",
+      "type": "text",
+      "text": "=",
+      "pos": [
+        660.48,
+        245.2
+      ],
+      "size": 64.0,
+      "align": "left",
+      "color": "#e8eaed"
+    },
+    {
+      "id": "nl1_eq.p4",
+      "label": "Equation part -3",
+      "type": "text",
+      "text": "-3",
+      "pos": [
+        733.44,
+        245.2
+      ],
+      "size": 64.0,
+      "align": "left",
+      "color": "#ffd166"
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "Start at 2 on the number line.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat2_caption",
+      "type": "text",
+      "text": "Subtract 5: take 5 hops to the left.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat3_caption",
+      "type": "text",
+      "text": "We land on -3, so 2 − 5 = -3.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "l1_caption_caption",
+      "type": "text",
+      "text": "Start at 2 and subtract 5: hop left past zero and land on -3.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "nl2",
+      "label": "number line arithmetic",
+      "type": "group",
+      "children": [
+        "nl2_title",
+        "nl2_start",
+        "nl2_dot",
+        "nl2_end",
+        "nl2_lstart",
+        "nl2_lend",
+        "nl2_hop0",
+        "nl2_hop1",
+        "nl2_hop2",
+        "nl2_hop3",
+        "nl2_hop4",
+        "nl2_eq"
+      ]
+    },
+    {
+      "id": "nl2_title",
+      "type": "text",
+      "text": "Adding moves right",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "nl2_line",
+      "label": "Number line",
+      "type": "axes",
+      "x_range": [
+        -4.0,
+        3.0,
+        1.0
+      ],
+      "y_range": [
+        -1.0,
+        1.0,
+        10.0
+      ],
+      "rect": [
+        255.0,
+        413.4,
+        770.0,
+        2.0
+      ],
+      "show": true
+    },
+    {
+      "id": "nl2_fr",
+      "label": "Number line frame (invisible)",
+      "type": "axes",
+      "x_range": [
+        -4.0,
+        3.0,
+        1.0
+      ],
+      "y_range": [
+        -2.1818181818181817,
+        2.1818181818181817,
+        1.0
+      ],
+      "rect": [
+        255.0,
+        174.39999999999998,
+        770.0,
+        480.0
+      ],
+      "show": false
+    },
+    {
+      "id": "nl2_start",
+      "type": "point",
+      "on": "nl2_fr",
+      "x": "-3",
+      "y": "0",
+      "radius": 10.0,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "nl2_dot",
+      "type": "point",
+      "on": "nl2_fr",
+      "x": "nl2_pos",
+      "y": "0",
+      "radius": 10.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "nl2_end",
+      "type": "point",
+      "on": "nl2_fr",
+      "x": "2",
+      "y": "0",
+      "radius": 12.0,
+      "color": "#ffd166",
+      "transform": {
+        "scale": "sc_nl2_end"
+      }
+    },
+    {
+      "id": "nl2_lstart",
+      "type": "text",
+      "text": "start: -3",
+      "pos": [
+        365.0,
+        476.4
+      ],
+      "size": 28.0,
+      "align": "center",
+      "max_width": 1152.0,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "nl2_lend",
+      "type": "text",
+      "text": "end: 2",
+      "pos": [
+        915.0,
+        476.4
+      ],
+      "size": 28.0,
+      "align": "center",
+      "max_width": 1152.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "nl2_hop0",
+      "type": "parametric",
+      "on": "nl2_fr",
+      "x": "-2.5-0.5*cos(s)",
+      "y": "0.5*sin(s)",
+      "s_range": [
+        0.0,
+        3.14159265
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "nl2_hop1",
+      "type": "parametric",
+      "on": "nl2_fr",
+      "x": "-1.5-0.5*cos(s)",
+      "y": "0.5*sin(s)",
+      "s_range": [
+        0.0,
+        3.14159265
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "nl2_hop2",
+      "type": "parametric",
+      "on": "nl2_fr",
+      "x": "-0.5-0.5*cos(s)",
+      "y": "0.5*sin(s)",
+      "s_range": [
+        0.0,
+        3.14159265
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "nl2_hop3",
+      "type": "parametric",
+      "on": "nl2_fr",
+      "x": "0.5-0.5*cos(s)",
+      "y": "0.5*sin(s)",
+      "s_range": [
+        0.0,
+        3.14159265
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "nl2_hop4",
+      "type": "parametric",
+      "on": "nl2_fr",
+      "x": "1.5-0.5*cos(s)",
+      "y": "0.5*sin(s)",
+      "s_range": [
+        0.0,
+        3.14159265
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "nl2_eq",
+      "type": "group",
+      "children": [
+        "nl2_eq.p0",
+        "nl2_eq.p1",
+        "nl2_eq.p2",
+        "nl2_eq.p3",
+        "nl2_eq.p4"
+      ]
+    },
+    {
+      "id": "nl2_eq.p0",
+      "label": "Equation part -3",
+      "type": "text",
+      "text": "-3",
+      "pos": [
+        467.2,
+        245.2
+      ],
+      "size": 64.0,
+      "align": "left",
+      "color": "#58c4dd"
+    },
+    {
+      "id": "nl2_eq.p1",
+      "label": "Equation part +",
+      "type": "text",
+      "text": "+",
+      "pos": [
+        565.76,
+        245.2
+      ],
+      "size": 64.0,
+      "align": "left",
+      "color": "#e8eaed"
+    },
+    {
+      "id": "nl2_eq.p2",
+      "label": "Equation part 5",
+      "type": "text",
+      "text": "5",
+      "pos": [
+        638.72,
+        245.2
+      ],
+      "size": 64.0,
+      "align": "left",
+      "color": "#ffd166"
+    },
+    {
+      "id": "nl2_eq.p3",
+      "label": "Equation part =",
+      "type": "text",
+      "text": "=",
+      "pos": [
+        698.88,
+        245.2
+      ],
+      "size": 64.0,
+      "align": "left",
+      "color": "#e8eaed"
+    },
+    {
+      "id": "nl2_eq.p4",
+      "label": "Equation part 2",
+      "type": "text",
+      "text": "2",
+      "pos": [
+        771.84,
+        245.2
+      ],
+      "size": 64.0,
+      "align": "left",
+      "color": "#ffd166"
+    },
+    {
+      "id": "beat4_caption",
+      "type": "text",
+      "text": "Start at -3 on the number line.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat5_caption",
+      "type": "text",
+      "text": "Add 5: take 5 hops to the right.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat6_caption",
+      "type": "text",
+      "text": "We land on 2, so -3 + 5 = 2.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "l2_caption_caption",
+      "type": "text",
+      "text": "Start at -3 and add 5: hop right and land back on 2.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "h3",
+      "type": "text",
+      "text": "Subtract = add the opposite",
+      "pos": [
+        640.0,
+        90.0
+      ],
+      "size": 44.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "e1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        320.0
+      ],
+      "size": 64.0,
+      "tex": "2 \\id{s}{- 5} = 2 \\id{p}{+ (-5)} = -3",
+      "display": true
+    },
+    {
+      "id": "h4",
+      "type": "text",
+      "text": "Subtracting a negative",
+      "pos": [
+        640.0,
+        90.0
+      ],
+      "size": 44.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "e2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        320.0
+      ],
+      "size": 64.0,
+      "tex": "3 \\id{s}{- (-2)} = 3 \\id{p}{+ 2} = 5",
+      "display": true
+    },
+    {
+      "id": "h5",
+      "type": "text",
+      "text": "Recap",
+      "pos": [
+        640.0,
+        90.0
+      ],
+      "size": 44.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "r1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        260.0
+      ],
+      "size": 64.0,
+      "tex": "a - b = a + (-b)",
+      "display": true
+    },
+    {
+      "id": "r2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        420.0
+      ],
+      "size": 64.0,
+      "tex": "a - (-b) = a + b",
+      "display": true
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "Subtracting 5 is the same as adding its opposite, -5.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "Subtracting a negative flips to adding: the two minus signs cancel.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B5_caption",
+      "type": "text",
+      "text": "Recap: subtracting is adding the opposite.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_card_title",
+      "action": "fade_in",
+      "target": "card_title",
+      "start": 0.0,
+      "duration": 0.8,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "wait",
+      "action": "tween",
+      "tracker": "wait_clock",
+      "from": 0,
+      "to": 0,
+      "start": 0.8,
+      "duration": 1.4,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadeout_card_title",
+      "action": "fade_out",
+      "target": "card_title",
+      "start": 2.2,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 2.4,
+      "duration": 0.346667,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_nl1_title",
+      "action": "fade_in",
+      "target": "nl1_title",
+      "start": 2.4,
+      "duration": 0.578067,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_nl1_line",
+      "action": "create",
+      "target": "nl1_line",
+      "start": 2.616667,
+      "duration": 1.0114,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_nl1_start",
+      "action": "fade_in",
+      "target": "nl1_start",
+      "start": 2.963333,
+      "duration": 0.3614,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_nl1_lstart",
+      "action": "fade_in",
+      "target": "nl1_lstart",
+      "start": 3.108067,
+      "duration": 0.3614,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 5.0,
+      "duration": 0.346667,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_beat2_caption",
+      "action": "fade_in",
+      "target": "beat2_caption",
+      "start": 5.346667,
+      "duration": 0.26087,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_nl1_dot",
+      "action": "fade_in",
+      "target": "nl1_dot",
+      "start": 5.346667,
+      "duration": 0.217174,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_nl1_hop0",
+      "action": "create",
+      "target": "nl1_hop0",
+      "start": 5.672754,
+      "duration": 0.271957,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_nl1_hop1",
+      "action": "create",
+      "target": "nl1_hop1",
+      "start": 5.998841,
+      "duration": 0.271957,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_nl1_hop2",
+      "action": "create",
+      "target": "nl1_hop2",
+      "start": 6.324928,
+      "duration": 0.271957,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_nl1_hop3",
+      "action": "create",
+      "target": "nl1_hop3",
+      "start": 6.651014,
+      "duration": 0.271957,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_nl1_hop4",
+      "action": "create",
+      "target": "nl1_hop4",
+      "start": 6.977101,
+      "duration": 0.271957,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "tween_nl1_pos",
+      "action": "tween",
+      "tracker": "nl1_pos",
+      "from": 2.0,
+      "to": -3.0,
+      "start": 5.672754,
+      "duration": 1.630435,
+      "ease": "linear",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadeout_beat2_caption",
+      "action": "fade_out",
+      "target": "beat2_caption",
+      "start": 8.346667,
+      "duration": 0.26087,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_beat3_caption",
+      "action": "fade_in",
+      "target": "beat3_caption",
+      "start": 8.607536,
+      "duration": 0.298039,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_nl1_end",
+      "action": "fade_in",
+      "target": "nl1_end",
+      "start": 8.731968,
+      "duration": 0.310706,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_nl1_lend",
+      "action": "fade_in",
+      "target": "nl1_lend",
+      "start": 8.855654,
+      "duration": 0.310706,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_nl1_eq",
+      "action": "fade_in",
+      "target": "nl1_eq",
+      "start": 9.228203,
+      "duration": 0.49698,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadeout_beat3_caption",
+      "action": "fade_out",
+      "target": "beat3_caption",
+      "start": 11.14087,
+      "duration": 0.298039,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "scale_nl1_end",
+      "action": "tween",
+      "tracker": "sc_nl1_end",
+      "from": 1.0,
+      "to": 1.25,
+      "start": 9.600752,
+      "duration": 0.260784,
+      "ease": "smooth",
+      "tags": [
+        "pulse_nl1_end"
+      ]
+    },
+    {
+      "id": "scale_nl1_end_2",
+      "action": "tween",
+      "tracker": "sc_nl1_end",
+      "from": 1.25,
+      "to": 1.0,
+      "start": 9.861536,
+      "duration": 0.260784,
+      "ease": "smooth",
+      "tags": [
+        "pulse_nl1_end"
+      ]
+    },
+    {
+      "id": "fadein_l1_caption_caption",
+      "action": "fade_in",
+      "target": "l1_caption_caption",
+      "start": 11.438909,
+      "duration": 0.455285,
+      "ease": "smooth",
+      "tags": [
+        "l1_caption"
+      ]
+    },
+    {
+      "id": "fadeout_l1_caption_caption",
+      "action": "fade_out",
+      "target": "l1_caption_caption",
+      "start": 16.105575,
+      "duration": 0.455285,
+      "ease": "smooth",
+      "tags": [
+        "l1_caption"
+      ]
+    },
+    {
+      "id": "fadein_nl1",
+      "action": "fade_in",
+      "target": "nl1",
+      "start": 2.4,
+      "duration": 0.008667,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_nl1_line",
+      "action": "fade_out",
+      "target": "nl1_line",
+      "start": 16.105575,
+      "duration": 0.682927,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadeout_nl1",
+      "action": "fade_out",
+      "target": "nl1",
+      "start": 16.105575,
+      "duration": 0.682927,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_beat4_caption",
+      "action": "fade_in",
+      "target": "beat4_caption",
+      "start": 16.56086,
+      "duration": 0.355556,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_nl2_title",
+      "action": "fade_in",
+      "target": "nl2_title",
+      "start": 16.56086,
+      "duration": 0.592889,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "draw_nl2_line",
+      "action": "create",
+      "target": "nl2_line",
+      "start": 16.783082,
+      "duration": 1.037333,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_nl2_start",
+      "action": "fade_in",
+      "target": "nl2_start",
+      "start": 17.138638,
+      "duration": 0.370667,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_nl2_lstart",
+      "action": "fade_in",
+      "target": "nl2_lstart",
+      "start": 17.287082,
+      "duration": 0.370667,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_beat4_caption",
+      "action": "fade_out",
+      "target": "beat4_caption",
+      "start": 19.227527,
+      "duration": 0.355556,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_beat5_caption",
+      "action": "fade_in",
+      "target": "beat5_caption",
+      "start": 19.583082,
+      "duration": 0.237681,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_nl2_dot",
+      "action": "fade_in",
+      "target": "nl2_dot",
+      "start": 19.583082,
+      "duration": 0.19787,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "draw_nl2_hop0",
+      "action": "create",
+      "target": "nl2_hop0",
+      "start": 19.880184,
+      "duration": 0.247783,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "draw_nl2_hop1",
+      "action": "create",
+      "target": "nl2_hop1",
+      "start": 20.177285,
+      "duration": 0.247783,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "draw_nl2_hop2",
+      "action": "create",
+      "target": "nl2_hop2",
+      "start": 20.474387,
+      "duration": 0.247783,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "draw_nl2_hop3",
+      "action": "create",
+      "target": "nl2_hop3",
+      "start": 20.771488,
+      "duration": 0.247783,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "draw_nl2_hop4",
+      "action": "create",
+      "target": "nl2_hop4",
+      "start": 21.068589,
+      "duration": 0.247783,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "tween_nl2_pos",
+      "action": "tween",
+      "tracker": "nl2_pos",
+      "from": -3.0,
+      "to": 2.0,
+      "start": 19.880184,
+      "duration": 1.485507,
+      "ease": "linear",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadeout_beat5_caption",
+      "action": "fade_out",
+      "target": "beat5_caption",
+      "start": 22.316416,
+      "duration": 0.237681,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_beat6_caption",
+      "action": "fade_in",
+      "target": "beat6_caption",
+      "start": 22.554097,
+      "duration": 0.290196,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadein_nl2_end",
+      "action": "fade_in",
+      "target": "nl2_end",
+      "start": 22.675254,
+      "duration": 0.302529,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadein_nl2_lend",
+      "action": "fade_in",
+      "target": "nl2_lend",
+      "start": 22.795685,
+      "duration": 0.302529,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadein_nl2_eq",
+      "action": "fade_in",
+      "target": "nl2_eq",
+      "start": 23.15843,
+      "duration": 0.483902,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_beat6_caption",
+      "action": "fade_out",
+      "target": "beat6_caption",
+      "start": 25.020763,
+      "duration": 0.290196,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "scale_nl2_end",
+      "action": "tween",
+      "tracker": "sc_nl2_end",
+      "from": 1.0,
+      "to": 1.25,
+      "start": 23.521175,
+      "duration": 0.253922,
+      "ease": "smooth",
+      "tags": [
+        "pulse_nl2_end"
+      ]
+    },
+    {
+      "id": "scale_nl2_end_2",
+      "action": "tween",
+      "tracker": "sc_nl2_end",
+      "from": 1.25,
+      "to": 1.0,
+      "start": 23.775097,
+      "duration": 0.253922,
+      "ease": "smooth",
+      "tags": [
+        "pulse_nl2_end"
+      ]
+    },
+    {
+      "id": "fadein_l2_caption_caption",
+      "action": "fade_in",
+      "target": "l2_caption_caption",
+      "start": 25.310959,
+      "duration": 0.464762,
+      "ease": "smooth",
+      "tags": [
+        "l2_caption"
+      ]
+    },
+    {
+      "id": "fadeout_l2_caption_caption",
+      "action": "fade_out",
+      "target": "l2_caption_caption",
+      "start": 29.377626,
+      "duration": 0.464762,
+      "ease": "smooth",
+      "tags": [
+        "l2_caption"
+      ]
+    },
+    {
+      "id": "fadein_nl2",
+      "action": "fade_in",
+      "target": "nl2",
+      "start": 16.56086,
+      "duration": 0.008889,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_nl2_line",
+      "action": "fade_out",
+      "target": "nl2_line",
+      "start": 29.377626,
+      "duration": 0.697143,
+      "ease": "smooth",
+      "tags": [
+        "out2"
+      ]
+    },
+    {
+      "id": "fadeout_nl2",
+      "action": "fade_out",
+      "target": "nl2",
+      "start": 29.377626,
+      "duration": 0.697143,
+      "ease": "smooth",
+      "tags": [
+        "out2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 30.074769,
+      "duration": 0.367407,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_h3",
+      "action": "fade_in",
+      "target": "h3",
+      "start": 30.074769,
+      "duration": 0.459259,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_e1",
+      "action": "create",
+      "target": "e1",
+      "start": 30.350325,
+      "duration": 1.46963,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "recolor_e1",
+      "action": "recolor",
+      "target": "e1",
+      "from": "#e8eaed",
+      "to": "#ef5350",
+      "parts": [
+        "s"
+      ],
+      "start": 32.09551,
+      "duration": 0.22963,
+      "ease": "smooth",
+      "tags": [
+        "highlight_e1",
+        "B3"
+      ]
+    },
+    {
+      "id": "recolor_e1_2",
+      "action": "recolor",
+      "target": "e1",
+      "from": "#ef5350",
+      "to": "#e8eaed",
+      "parts": [
+        "s"
+      ],
+      "start": 32.692547,
+      "duration": 0.321481,
+      "ease": "smooth",
+      "tags": [
+        "highlight_e1",
+        "B3"
+      ]
+    },
+    {
+      "id": "recolor_e1_3",
+      "action": "recolor",
+      "target": "e1",
+      "from": "#e8eaed",
+      "to": "#81c784",
+      "parts": [
+        "p"
+      ],
+      "start": 33.014028,
+      "duration": 0.22963,
+      "ease": "smooth",
+      "tags": [
+        "highlight_e1_2",
+        "B3"
+      ]
+    },
+    {
+      "id": "recolor_e1_4",
+      "action": "recolor",
+      "target": "e1",
+      "from": "#81c784",
+      "to": "#e8eaed",
+      "parts": [
+        "p"
+      ],
+      "start": 33.611065,
+      "duration": 0.321481,
+      "ease": "smooth",
+      "tags": [
+        "highlight_e1_2",
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 34.208102,
+      "duration": 0.367407,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 34.57551,
+      "duration": 0.422222,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_h3",
+      "action": "fade_out",
+      "target": "h3",
+      "start": 34.57551,
+      "duration": 0.527778,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_e1",
+      "action": "fade_out",
+      "target": "e1",
+      "start": 34.57551,
+      "duration": 0.527778,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_h4",
+      "action": "fade_in",
+      "target": "h4",
+      "start": 34.892176,
+      "duration": 0.527778,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_e2",
+      "action": "create",
+      "target": "e2",
+      "start": 35.208843,
+      "duration": 1.688889,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_e2",
+      "action": "recolor",
+      "target": "e2",
+      "from": "#e8eaed",
+      "to": "#ef5350",
+      "parts": [
+        "s"
+      ],
+      "start": 37.214399,
+      "duration": 0.263889,
+      "ease": "smooth",
+      "tags": [
+        "highlight_e2",
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_e2_2",
+      "action": "recolor",
+      "target": "e2",
+      "from": "#ef5350",
+      "to": "#e8eaed",
+      "parts": [
+        "s"
+      ],
+      "start": 37.90051,
+      "duration": 0.369444,
+      "ease": "smooth",
+      "tags": [
+        "highlight_e2",
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_e2_3",
+      "action": "recolor",
+      "target": "e2",
+      "from": "#e8eaed",
+      "to": "#81c784",
+      "parts": [
+        "p"
+      ],
+      "start": 38.269954,
+      "duration": 0.263889,
+      "ease": "smooth",
+      "tags": [
+        "highlight_e2_2",
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_e2_4",
+      "action": "recolor",
+      "target": "e2",
+      "from": "#81c784",
+      "to": "#e8eaed",
+      "parts": [
+        "p"
+      ],
+      "start": 38.956065,
+      "duration": 0.369444,
+      "ease": "smooth",
+      "tags": [
+        "highlight_e2_2",
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 39.642176,
+      "duration": 0.422222,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_B5_caption",
+      "action": "fade_in",
+      "target": "B5_caption",
+      "start": 40.064399,
+      "duration": 0.316279,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_h4",
+      "action": "fade_out",
+      "target": "h4",
+      "start": 40.064399,
+      "duration": 0.395349,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_e2",
+      "action": "fade_out",
+      "target": "e2",
+      "start": 40.064399,
+      "duration": 0.395349,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_h5",
+      "action": "fade_in",
+      "target": "h5",
+      "start": 40.301608,
+      "duration": 0.395349,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_r1",
+      "action": "create",
+      "target": "r1",
+      "start": 40.538817,
+      "duration": 1.265116,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_r2",
+      "action": "create",
+      "target": "r2",
+      "start": 41.962073,
+      "duration": 1.265116,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_B5_caption",
+      "action": "fade_out",
+      "target": "B5_caption",
+      "start": 43.464399,
+      "duration": 0.316279,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    }
+  ]
+}
