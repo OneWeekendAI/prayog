@@ -267,8 +267,29 @@ impl<'a> Pr<'a> {
         })
     }
 
+    /// No blank first frame: the title and the world (everything revealed in the first 0.7 s except captions) are
+    /// on screen from the recipe's start (reveal actions of zero length at t0).
+    fn show_setup_at_once(&mut self) {
+        let (t0, n0) = (self.t0, self.n_act0);
+        let caps: Vec<String> = self.cap_req.iter().map(|c| c.0.clone()).collect();
+        let _ = self.s.edit(|d| {
+            let tl = d.timeline_mut();
+            let mut k = n0;
+            while k < tl.len() {
+                let (kind, tgt, st) = (tl[k]["action"].as_str().unwrap_or("").to_string(), tl[k]["target"].as_str().unwrap_or("").to_string(), tl[k]["start"].as_f64().unwrap_or(f64::MAX));
+                if matches!(kind.as_str(), "create" | "fade_in") && st <= t0 + 0.7 && !caps.contains(&tgt) {
+                    tl[k]["start"] = json!(r3(t0));
+                    tl[k]["duration"] = json!(0.0);
+                }
+                k += 1;
+            }
+            Ok(())
+        });
+    }
+
     fn finish(mut self, summary: &str, mut data: Value) -> Result<Outcome> {
         let mut warnings = vec![];
+        self.show_setup_at_once();
         if let Some(dur) = self.duration {
             if !(dur.is_finite() && dur > 1.0) {
                 return Err(ToolError("duration must be a number of seconds above 1".into()));

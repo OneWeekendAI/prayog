@@ -145,3 +145,49 @@ fn r3_standing_wave_recipe_fills_a_fixed_length_with_motion_not_crawling() {
         assert!(f <= 1.3, "motion is slowed x{f} to fill {d} s (crawling)");
     }
 }
+
+// ---------------------------------------------------------------- R2
+
+fn recipe_cases() -> Vec<(&'static str, Value)> {
+    vec![
+        ("recipe_projectile_range", json!({"speed": 12, "angle": 40})),
+        ("recipe_shm_spring", json!({"mass": 1, "k": 4, "amplitude": 1})),
+        ("recipe_pendulum_period", json!({"length": 1.5, "angle": 30})),
+        ("recipe_inclined_plane", json!({"mass": 5, "angle": 30, "mu": 0.2})),
+        ("recipe_newton_second_law", json!({"mass": 2, "force": 10})),
+        ("recipe_momentum_collision", json!({"m1": 2, "v1": 3, "m2": 1, "v2": 0})),
+        ("recipe_circular_motion", json!({"radius": 2, "period": 4})),
+        ("recipe_energy_conservation", json!({"mass": 1, "height": 5})),
+        ("recipe_wave_superposition", json!({"amplitude": 1, "wavelength": 4, "frequency": 0.5})),
+        ("recipe_standing_wave", json!({"amplitude": 1, "wavelength": 4, "frequency": 0.5})),
+        ("recipe_elastic_collision", json!({"m1": 2, "v1": 3, "m2": 1, "v2": 0})),
+        ("recipe_kepler_orbit", json!({"a": 3, "e": 0.5})),
+    ]
+}
+
+#[test]
+fn r2_every_recipe_has_more_than_the_title_on_screen_at_t0() {
+    for (tool, base) in recipe_cases() {
+        let mut s = all_on();
+        let o = run(&mut s, tool, base.clone());
+        let t0 = num(&o, "start");
+        assert!(t0 < 1e-9);
+        let vis: Vec<String> = placed(&s, t0).iter().filter(|p| p.opacity > 0.5).map(|p| p.id.clone()).collect();
+        let beyond: Vec<&String> = vis.iter().filter(|id| !id.ends_with("_title")).collect();
+        assert!(!beyond.is_empty(), "{tool}: blank first frame (visible at t=0: {vis:?})");
+    }
+}
+
+#[test]
+fn r2_a_second_recipe_does_not_show_its_world_before_it_starts() {
+    let mut s = all_on();
+    let a = run(&mut s, "recipe_pendulum_period", json!({"length": 1.5, "angle": 30, "id": "a", "fade_out": true}));
+    let end = num(&a, "end");
+    let b = run(&mut s, "recipe_standing_wave", json!({"amplitude": 1, "wavelength": 4, "frequency": 0.5, "id": "b"}));
+    let t0 = num(&b, "start");
+    assert!((t0 - end).abs() < 0.2);
+    let early: Vec<String> = placed(&s, t0 - 1.0).iter().filter(|p| p.opacity > 0.1 && p.id.starts_with("b_")).map(|p| p.id.clone()).collect();
+    assert!(early.is_empty(), "recipe b visible before it starts: {early:?}");
+    let at: Vec<String> = placed(&s, t0 + 0.05).iter().filter(|p| p.opacity > 0.5 && p.id.starts_with("b_") && !p.id.ends_with("_title")).map(|p| p.id.clone()).collect();
+    assert!(!at.is_empty(), "recipe b has only its title at its start");
+}
