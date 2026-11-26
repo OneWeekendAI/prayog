@@ -1,0 +1,12 @@
+{"id":"m03","topic":"Solving linear equations: balance steps for 3x + 5 = 20","pass":true,"lint_clean":true,"cas_checked":true,"exported":true,"duration_s":35.9,
+"workarounds":2,
+"visual_score":3,
+"builder_visual_score":4,
+"coordinator_note":"Lowered 4->3: balance is small, static and crude (pans float, labels hug the top edge, never tilts or shows the -5 on the pans), near-empty frame at t~1.9s, lone '3' mid-write frames twice, layout top-heavy. Clear but plain.",
+"vs_first_run":"better: balance drawn as beam, post and two pans whose labels update each step (3x+5|20, 3x|15, x|5), title card instead of blank start, $..$ captions, no equation/balance overlap",
+"gaps":[
+{"severity":"medium","tool":"lesson_retime/lesson_autofix","summary":"Retime introduced 4 dead_time gaps (1.5-2.0 s) that needed a second lesson_autofix pass."},
+{"severity":"medium","tool":"shapes","summary":"No balance-scale or tilting-beam recipe; the beam, post, base and pans are 5 hand-placed rects and the beam cannot tilt, so it never shows imbalance."},
+{"severity":"low","tool":"captions","summary":"Inline $...$ digits and x render in a small serif font, visibly smaller than the sans text around them."},
+{"severity":"low","tool":"lesson_storyboard","summary":"anim_write on a coloured multi-part TeX line shows partial glyphs mid-write (a lone '3' appears) in contact-sheet frames."}],
+"notes":"cas: 7 checks (solve 3x+5=20 and 3x=15, evaluate 20-5, 15/3, 3*5+5, equivalent 3x+5-5 vs 3x and (3x)/3 vs x). Used scene audience (set first), $..$ in captions/titles, text_math TeX with colour, lesson_storyboard append:true, lesson_autofix, lesson_retime. Workarounds: (1) balance built from rects; (2) second autofix after retime. Lint clean including blank_start, dead_time, small_content, off_centre. One build round, no visual fix rounds. Pans float above the beam rather than sitting on it. Exported 1280x720 mp4."}
