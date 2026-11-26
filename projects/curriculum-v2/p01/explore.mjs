@@ -1,0 +1,14 @@
+import { connect } from "../../taylor/mcp.mjs";
+const c = await connect();
+const want = process.argv.slice(2);
+const pr = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Addition with carrying on a number line", length: "45 seconds", audience: "primary school" } });
+console.log(JSON.stringify(pr).slice(0, 3000));
+const g = await c.request("resources/read", { uri: "lemma://style-guide" });
+console.log(g.contents[0].text.slice(0, 3500));
+const cat = await c.request("resources/read", { uri: "lemma://catalog" });
+console.log(cat.contents[0].text.length);
+await c.call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "group", "anim", "timeline", "math", "lesson", "output"] });
+const l = await c.request("tools/list", {});
+for (const t of l.tools) if (want.some((w) => t.name === w)) console.log(t.name, JSON.stringify(t.inputSchema));
+console.log(l.tools.map((t) => t.name).join(" "));
+c.close();
