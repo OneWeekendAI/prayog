@@ -60,6 +60,13 @@ Same isolation rules. Reuse phys_world/phys_body/phys_vector/phys_energy_bars an
 - [x] 3c `phys_collision`: 1D elastic / perfectly inelastic / coefficient-of-restitution, two carts, before/after velocities, momentum (and KE) bars. Tests: momentum conserved; KE conserved iff elastic.
 - [x] 3d `phys_circular`: body on a circle with velocity (tangent) and centripetal acceleration (inward) vectors rotating with it. Tests: a = v²/r, T = 2πr/v.
 - [x] 3e `phys_orbit`: RK4 two-body (fixed sun), ellipse traced, optional equal-area sweep wedges. Tests: energy drift < 0.1% over 3 orbits; T² ∝ a³ within 1%.
-- [ ] 3f Recipes `wave_superposition`, `standing_wave`, `elastic_collision`, `kepler_orbit` in physics_recipes (storyboard-usable); 2 sample lessons (`waves`, `orbit`) in `projects/physics/`, lint clean, contact sheet viewed, MP4 exported.
+- [x] 3f Recipes `wave_superposition`, `standing_wave`, `elastic_collision`, `kepler_orbit` in physics_recipes (storyboard-usable); 2 sample lessons (`waves`, `orbit`) in `projects/physics/`, lint clean, contact sheet viewed, MP4 exported.
 
 Check: `cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs` plus `cargo test -p lemma-tools --test phys3`.
+
+Phase 3 notes (deviations and gaps):
+- New files: `tools/physics_waves.rs` (`phys_wave`), `tools/physics_dynamics.rs` (`phys_collision`, `phys_circular`), `tools/physics_orbit.rs` (`phys_orbit`), four recipes appended to `tools/physics_recipes.rs` (`recipe_wave_superposition`, `recipe_standing_wave`, `recipe_elastic_collision`, `recipe_kepler_orbit`), tests `tests/phys3.rs`, lessons `projects/physics/{waves,orbit}/`. Tool count 174 -> 182; the Phase 1 pin "exactly 8 physics tools" became `>= 8` and phys3 pins 12.
+- 3a: a body label shifts right when the body is near the y axis (an expression of the body's x, so it also works while moving); recipes show something by 0.5 s.
+- `phys_orbit` shows the RK4 run through the eccentric anomaly E (keyframes uniform in E, times from the RK4 trace): timing is the simulation's, the path is the exact ellipse (`max_ellipse_error` reported). Units are metres/seconds with GM default 4 pi^2 (T = a^1.5 s); e up to 0.9.
+- Recipes lengthen the motion (waves: more periods, orbit: more orbits) so it runs while the captions are read: no dead tail. `phys_circular` and `phys_orbit` have `hide_axes` (tick labels otherwise collide with vectors / the sun label). Lessons use two recipes with the first one's objects faded (not `lesson_storyboard`, whose title card and recap made waves 43 s).
+- Engine gaps: no numeric live text (labels static); digits in value labels need units (`first wave`, not `wave 1`).

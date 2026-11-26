@@ -56,6 +56,25 @@ fn signed_bars(d: &mut Doc, id: &str, axes_label: &str, ylab: &str, bars: &[(&st
 
 // ---------------------------------------------------------------- phys_collision
 
+/// Start positions of carts A and B and the x extent of the whole motion, for a world starting at `x0`:
+/// `(x_a, x_b, lowest_edge, highest_edge)`. A and B touch at `tc`; everything is shifted so the lowest edge is 0.4 m inside.
+pub fn collision_layout(m1: f64, v1: f64, m2: f64, v2: f64, e: f64, s1: f64, s2: f64, tc: f64, tpost: f64, x0: f64) -> (f64, f64, f64, f64) {
+    let (u1, u2) = collide(m1, v1, m2, v2, e);
+    let (hw1, hw2) = (0.7 * s1, 0.7 * s2);
+    let (mut x10, mut x20) = (0.0, hw1 + hw2 + (v1 - v2) * tc);
+    let pos = |t: f64, x10: f64, x20: f64| (x10 + v1 * t + (u1 - v1) * (t - tc).max(0.0), x20 + v2 * t + (u2 - v2) * (t - tc).max(0.0));
+    let (mut lo, mut hi) = (f64::MAX, f64::MIN);
+    for i in 0..=80 {
+        let (p, q) = pos((tc + tpost) * i as f64 / 80.0, x10, x20);
+        lo = lo.min(p - hw1).min(q - hw2);
+        hi = hi.max(p + hw1).max(q + hw2);
+    }
+    let shift = x0 + 0.4 - lo;
+    x10 += shift;
+    x20 += shift;
+    (x10, x20, lo + shift, hi + shift)
+}
+
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CollisionArgs {
@@ -137,17 +156,10 @@ fn phys_collision(s: &mut Session, a: CollisionArgs) -> Result<Outcome> {
         check_pos(base, "size")?;
         let mmax = m1.max(m2);
         let (s1, s2) = (base * (m1 / mmax).cbrt().max(0.6), base * (m2 / mmax).cbrt().max(0.6));
-        let (hw1, hw2) = (0.7 * s1, 0.7 * s2);
-        // A starts at the left; B is placed so that they touch after `tc` seconds
-        let x10 = w.x[0] + 0.6 + hw1 + (-v1.min(0.0)) * tc;
-        let x20 = x10 + hw1 + hw2 + (v1 - v2) * tc;
+        // A starts at the left; B is placed so that they touch after `tc` seconds; everything is shifted right if a cart rebounds
+        let (x10, x20, lo, hi) = collision_layout(m1, v1, m2, v2, e, s1, s2, tc, tpost, w.x[0]);
         let xs = |t: f64| (x10 + v1 * t + (u1 - v1) * (t - tc).max(0.0), x20 + v2 * t + (u2 - v2) * (t - tc).max(0.0));
-        let (mut lo, mut hi) = (f64::MAX, f64::MIN);
-        for i in 0..=80 {
-            let (p, q) = xs((tc + tpost) * i as f64 / 80.0);
-            lo = lo.min(p - hw1).min(q - hw2);
-            hi = hi.max(p + hw1).max(q + hw2);
-        }
+        let _ = xs;
         if lo < w.x[0] + 0.1 || hi > w.x[1] - 0.1 {
             return Err(ToolError(format!("the carts would leave the world: they cover x = {} .. {} m but the world is {} .. {} m (widen the world, or shorten `approach` / `after`)", fmt(lo, 2), fmt(hi, 2), fmt(w.x[0], 2), fmt(w.x[1], 2))));
         }

@@ -1,0 +1,276 @@
+{
+ "checks": [
+  {
+   "what": "v1 = f lambda",
+   "expr": "f*lam",
+   "vars": {
+    "f": 0.5,
+    "lam": 4
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  },
+  {
+   "what": "v2 = f lambda2",
+   "expr": "f*lam",
+   "vars": {
+    "f": 0.5,
+    "lam": 3
+   },
+   "cas": 1.5,
+   "tool": 1.5,
+   "ok": true
+  },
+  {
+   "what": "node spacing = lambda/2",
+   "expr": "lam/2",
+   "vars": {
+    "lam": 4
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Waves",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Waves\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "recipe_wave_superposition",
+   "args": {
+    "amplitude": 1,
+    "wavelength": 4,
+    "frequency": 0.5,
+    "wavelength2": 3,
+    "frequency2": 0.5,
+    "id": "sup",
+    "title": "Waves: superposition"
+   },
+   "r": "{\"created\":[\"sup_title\",\"fadein_sup_title\",\"sup_world\",\"sup_world_xlab\",\"sup_world_ylab\",\"sup_w_w1\",\"sup_w_w2\",\"sup_w_sum\",\"sup_w_key3\",\"sup_w_key2\",\"sup_w_key1\",\"sup_w_info\",\"sup_c1\",\"fadein_sup_c1\",\"fadeout_sup_c1\",\"sup_c2\",\"fadein_sup_c2\",\"fadeout_sup_c2\",\"sup_c3\",\"fadein_sup_c3\",\"fadeout_sup_c3\"],\"changed\":[],\"summary\":\"superposition: v1 = 2 m/s, v2 = 1.5 m/s\",\"warnings\":[],\"data\":{\"speed1\":2,\"speed2\":1.5,\"period1\":2,\"period2\":2,\"max_sum_amplitude\":2,\"motion_end\":13.8,\"prefix\":\"sup\",\"world\":\"sup_world\",\"start\":0,\"end\":14.4,\"objects\":[\"sup_title\",\"fadein_sup_title\",\"sup_world\",\"sup_world_xl"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "sup_title",
+    "start": 14.4,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_sup_title\"],\"changed\":[\"sup_title\"],\"summary\":\"fade out `sup_title` at 14.4s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sup_title\",\"start\":14.4,\"end\":14.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "sup_world",
+    "start": 14.4,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_sup_world\"],\"changed\":[\"sup_world\"],\"summary\":\"fade out `sup_world` at 14.4s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sup_world\",\"start\":14.4,\"end\":14.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "sup_world_xlab",
+    "start": 14.4,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_sup_world_xlab\"],\"changed\":[\"sup_world_xlab\"],\"summary\":\"fade out `sup_world_xlab` at 14.4s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sup_world_xlab\",\"start\":14.4,\"end\":14.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "sup_world_ylab",
+    "start": 14.4,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_sup_world_ylab\"],\"changed\":[\"sup_world_ylab\"],\"summary\":\"fade out `sup_world_ylab` at 14.4s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sup_world_ylab\",\"start\":14.4,\"end\":14.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "sup_w_w1",
+    "start": 14.4,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_sup_w_w1\"],\"changed\":[\"sup_w_w1\"],\"summary\":\"fade out `sup_w_w1` at 14.4s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sup_w_w1\",\"start\":14.4,\"end\":14.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "sup_w_w2",
+    "start": 14.4,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_sup_w_w2\"],\"changed\":[\"sup_w_w2\"],\"summary\":\"fade out `sup_w_w2` at 14.4s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sup_w_w2\",\"start\":14.4,\"end\":14.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "sup_w_sum",
+    "start": 14.4,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_sup_w_sum\"],\"changed\":[\"sup_w_sum\"],\"summary\":\"fade out `sup_w_sum` at 14.4s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sup_w_sum\",\"start\":14.4,\"end\":14.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "sup_w_key3",
+    "start": 14.4,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_sup_w_key3\"],\"changed\":[\"sup_w_key3\"],\"summary\":\"fade out `sup_w_key3` at 14.4s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sup_w_key3\",\"start\":14.4,\"end\":14.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "sup_w_key2",
+    "start": 14.4,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_sup_w_key2\"],\"changed\":[\"sup_w_key2\"],\"summary\":\"fade out `sup_w_key2` at 14.4s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sup_w_key2\",\"start\":14.4,\"end\":14.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "sup_w_key1",
+    "start": 14.4,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_sup_w_key1\"],\"changed\":[\"sup_w_key1\"],\"summary\":\"fade out `sup_w_key1` at 14.4s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sup_w_key1\",\"start\":14.4,\"end\":14.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "sup_w_info",
+    "start": 14.4,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_sup_w_info\"],\"changed\":[\"sup_w_info\"],\"summary\":\"fade out `sup_w_info` at 14.4s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sup_w_info\",\"start\":14.4,\"end\":14.9}}"
+  },
+  {
+   "tool": "recipe_standing_wave",
+   "args": {
+    "amplitude": 1,
+    "wavelength": 4,
+    "frequency": 0.5,
+    "id": "stand",
+    "title": "Waves: standing waves",
+    "start": 15
+   },
+   "r": "{\"created\":[\"stand_title\",\"fadein_stand_title\",\"stand_world\",\"stand_world_xlab\",\"stand_world_ylab\",\"stand_w_w1\",\"stand_w_r\",\"stand_w_l\",\"stand_w_n1\",\"stand_w_n2\",\"stand_w_n3\",\"stand_w_n4\",\"stand_w_n5\",\"stand_w_n6\",\"stand_w_n7\",\"stand_w_a1\",\"stand_w_a2\",\"stand_w_a3\",\"stand_w_a4\",\"stand_w_a5\",\"stand_w_a6\",\"stand_w_gap\",\"stand_w_gap_lbl\",\"stand_w_info\",\"stand_c1\",\"fadein_stand_c1\",\"fadeout_stand_c1\",\"stand_c2\",\"fadein_stand_c2\",\"fadeout_stand_c2\",\"stand_c3\",\"fadein_stand_c3\",\"fadeout_stand_c3\"],\"changed\":[],\"summary\":\"standing wave: v = 2 m/s, nodes 2 m apart\",\"warnings\":[],\"data\":{\"speed\":2,\"nod"
+  },
+  "ends 14.4 / 29.4",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "f*lam",
+    "vars": {
+     "f": 0.5,
+     "lam": 4
+    }
+   },
+   "r": "2"
+  },
+  "check ok: v1 = f lambda = 2",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "f*lam",
+    "vars": {
+     "f": 0.5,
+     "lam": 3
+    }
+   },
+   "r": "1.5"
+  },
+  "check ok: v2 = f lambda2 = 1.5",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "lam/2",
+    "vars": {
+     "lam": 4
+    }
+   },
+   "r": "2"
+  },
+  "check ok: node spacing = lambda/2 = 2",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`sup_title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Waves\\\", 30s, 40 objects, 59 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Waves\",\"duration\":30,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"sup_w_t\":0,\"stand_w_t\":0},\"objects\":[{\"id\":\"sup_title\",\"kind\":\"text\",\"name\":\"Waves: superposition\"},{\"id\":\"sup_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"sup_world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"sup_world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"sup_w_w1\",\"kind\":\"graph\",\"name\":\"wave 1\"},{\"id\":\"sup_w_w2\",\"kind\":\"graph\",\"name\":\"wave 2\"},{\"id\":\"sup_w_sum\",\"kind\":\"graph\",\"name\":\"sum of the wa"
+  },
+  "duration: 30s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-waves"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-waves` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-waves.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/waves.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/waves.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":900,\"encoded_frames\":900,\"duration\":30,\"scene_duration\":30,\"size_bytes\":17415794,\"elapsed_s\":14.6}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/waves.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":900,\"encoded_frames\":900,\"duration\":30,\"scene_duration\":30,\"size_bytes\":17415794,\"elapsed_s\":14.6}",
+  "done"
+ ]
+}

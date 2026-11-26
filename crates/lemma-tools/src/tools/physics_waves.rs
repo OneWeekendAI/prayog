@@ -119,7 +119,7 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
             _ => w1.a,
         };
         // room: the curve, plus (standing) the lambda/2 bracket below it; the info text sits above
-        let need = if mode == "standing" { amax * 1.6 } else { amax * 1.3 };
+        let need = if mode == "standing" { amax * 1.6 } else if mode == "superposition" { amax * 1.45 } else { amax * 1.3 };
         if w.y[1] < need || w.y[0] > -need {
             return Err(ToolError(format!("the wave needs y from -{} to {} m but the world covers {}..{} m: make the world with y_min = -{} and y_max = {}", n(need), n(need), n(w.y[0]), n(w.y[1]), n(need.ceil()), n(need.ceil()))));
         }
@@ -246,12 +246,15 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                     reveal(d, &cid, if suffix == "sum" { start + 0.4 } else { start }, 0.8, false);
                     created.push(cid);
                 }
-                for (i, (txt, col)) in [("first wave", C_VEL), ("second wave", C_FORCE), ("sum", C_BODY)].iter().enumerate() {
-                    let lid = format!("{id}_key{}", i + 1);
+                // the key sits in one row at the top, right to left, clear of the info text on the left
+                let mut xr = x1 - 0.02 * (x1 - x0);
+                for (i, (txt, col)) in [("sum", C_BODY), ("second wave", C_FORCE), ("first wave", C_VEL)].iter().enumerate() {
+                    let lid = format!("{id}_key{}", 3 - i);
                     fresh_check(d, &lid)?;
-                    put(d, text_obj(&lid, &wid, txt, [n(x1 - 0.02 * (x1 - x0)), n(w.y[1] - (0.1 + 0.1 * i as f64) * (w.y[1] - w.y[0]))], 22.0, col, "right"));
+                    put(d, text_obj(&lid, &wid, txt, [n(xr), n(w.y[1] - 0.07 * (w.y[1] - w.y[0]))], 22.0, col, "right"));
                     reveal(d, &lid, start + 0.6, 0.4, false);
                     created.push(lid);
+                    xr -= (lemma_core::text::text_width(txt, 22.0) as f64 + 28.0) / w.sx;
                 }
                 info_lines.push(format!("v = fλ: {} m/s and {} m/s", r4(w1.f * w1.lam), r4(w2.f * w2.lam)));
                 extra["speed2"] = json!(r6(w2.f * w2.lam));

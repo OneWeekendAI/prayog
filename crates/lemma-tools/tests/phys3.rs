@@ -425,3 +425,66 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     }
     assert_eq!(names.len(), 12);
 }
+
+// ---------------------------------------------------------------- 3f recipes
+
+#[test]
+fn p3f_wave_recipes_lint_clean_with_key_numbers() {
+    let (_, o) = recipe("recipe_wave_superposition", json!({"amplitude": 1, "wavelength": 4, "frequency": 0.5}));
+    close(num(&o, "speed1"), 2.0, 1e-9, "v1");
+    close(num(&o, "speed2"), 1.5, 1e-9, "v2");
+    close(num(&o, "max_sum_amplitude"), 2.0, 1e-9, "max sum");
+    let (_, o) = recipe("recipe_standing_wave", json!({"amplitude": 1, "wavelength": 4, "frequency": 0.5}));
+    close(num(&o, "speed"), 2.0, 1e-9, "v");
+    close(num(&o, "node_spacing"), 2.0, 1e-9, "node spacing");
+    recipe("recipe_standing_wave", json!({"amplitude": 0.6, "wavelength": 2.5, "frequency": 2, "captions": false}));
+}
+
+#[test]
+fn p3f_elastic_collision_recipe_conserves_p_and_ke() {
+    for (m1, v1, m2, v2) in [(2.0, 3.0, 1.0, 0.0), (1.0, 4.0, 3.0, 0.0), (1.5, 2.0, 1.5, -1.0)] {
+        let (_, o) = recipe("recipe_elastic_collision", json!({"m1": m1, "v1": v1, "m2": m2, "v2": v2}));
+        close(num(&o, "p_after"), num(&o, "p_before"), 1e-6, "p");
+        close(num(&o, "ke_after"), num(&o, "ke_before"), 1e-6, "KE");
+        close(m1 * num(&o, "v1_after") + m2 * num(&o, "v2_after"), m1 * v1 + m2 * v2, 1e-6, "p from velocities");
+    }
+}
+
+#[test]
+fn p3f_kepler_recipe_numbers() {
+    let (_, o) = recipe("recipe_kepler_orbit", json!({"a": 3, "e": 0.5}));
+    close(num(&o, "period"), 2.0 * PI * (27.0f64 / (4.0 * PI * PI)).sqrt(), 0.01, "T");
+    close(num(&o, "t2_over_a3"), 1.0, 0.01, "T^2/a^3 = 1 for GM = 4 pi^2");
+    assert!(num(&o, "energy_drift") < 1e-3);
+    let w = o.data["wedge_areas"].as_array().unwrap();
+    assert_eq!(w.len(), 3);
+    recipe("recipe_kepler_orbit", json!({"a": 2, "e": 0.0, "wedges": 0, "orbits": 1}));
+}
+
+#[test]
+fn p3f_recipes_usable_in_a_storyboard() {
+    let mut s = all_on();
+    let beats = json!([
+        {"caption": "Two waves meet and add.", "recipe": {"name": "wave_superposition", "args": {"amplitude": 1, "wavelength": 4, "frequency": 0.5}}},
+        {"caption": "A planet follows an ellipse.", "recipe": {"name": "kepler_orbit", "args": {"a": 3, "e": 0.4}}}
+    ]);
+    run(&mut s, "lesson_storyboard", json!({"title": "Waves and orbits", "beats": beats, "pace": 1.2}));
+    valid(&s);
+    let ids: Vec<String> = s.scene()["objects"].as_array().unwrap().iter().filter_map(|o| o["id"].as_str().map(String::from)).collect();
+    assert!(ids.iter().any(|i| i.ends_with("_w_sum")) && ids.iter().any(|i| i.ends_with("_p_trail")), "{ids:?}");
+}
+
+#[test]
+fn p3f_new_recipes_not_blank_at_half_a_second() {
+    for (tool, args) in [
+        ("recipe_wave_superposition", json!({"amplitude": 1, "wavelength": 4, "frequency": 0.5})),
+        ("recipe_standing_wave", json!({"amplitude": 1, "wavelength": 4, "frequency": 0.5})),
+        ("recipe_elastic_collision", json!({"m1": 2, "v1": 3, "m2": 1})),
+        ("recipe_kepler_orbit", json!({"a": 3, "e": 0.5})),
+    ] {
+        let mut s = all_on();
+        run(&mut s, tool, args);
+        let n = visible_at(&s, 0.5);
+        assert!(n >= 2, "{tool}: only {n} visible item(s) at 0.5 s");
+    }
+}

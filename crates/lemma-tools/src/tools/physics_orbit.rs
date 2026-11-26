@@ -12,7 +12,7 @@ use crate::tool;
 use crate::types::Coord;
 use schemars::JsonSchema;
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::json;
 
 const PI: f64 = std::f64::consts::PI;
 
@@ -202,7 +202,7 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
         }
         let iid = format!("{id}_info");
         fresh_check(d, &iid)?;
-        put(d, text_obj(&iid, &wid, &format!("a = {} m,  T = {} s", r4(sa), r4(period)), [n(w.x[0] + 0.02 * (w.x[1] - w.x[0])), n(w.y[1] - 0.07 * (w.y[1] - w.y[0]))], 22.0, C_TEXT, "left"));
+        put(d, text_obj(&iid, &wid, &format!("a = {} m,  T = {} s", r4(sa), (period * 100.0).round() / 100.0), [n(w.x[0] + 0.02 * (w.x[1] - w.x[0])), n(w.y[1] - 0.07 * (w.y[1] - w.y[0]))], 22.0, C_TEXT, "left"));
         reveal(d, &iid, start + 0.6, 0.5, false);
         created.push(iid);
         data = json!({"id": id, "e_tracker": et, "a": sa, "b": r6(sb), "eccentricity": se, "gm": gm, "period": r6(period), "period_kepler": r6(t_kepler),

@@ -24,6 +24,10 @@ pub fn defs() -> Vec<ToolDef> {
         tool!("recipe_newton_second_law", "physics_recipes", 3, "Recipe: F = ma. A block pushed by a force F (optional kinetic friction mu) with force and acceleration arrows; returns net force, a, v and s after `time` seconds.", NewtonArgs, r#"{"mass":2,"force":10}"#, newton_second_law),
         tool!("recipe_momentum_collision", "physics_recipes", 3, "Recipe: 1D collision of two blocks, elastic or inelastic (stick together), with velocity arrows. Returns momentum and kinetic energy before and after and the final velocities.", CollArgs, r#"{"m1":2,"v1":3,"m2":1,"v2":0,"kind":"elastic"}"#, momentum_collision),
         tool!("recipe_circular_motion", "physics_recipes", 3, "Recipe: uniform circular motion with tangential velocity and centripetal acceleration arrows. Returns v = 2*pi*r/T, a_c = v^2/r and F_c = m a_c.", CircArgs, r#"{"radius":2,"period":2,"mass":1}"#, circular_motion),
+        tool!("recipe_wave_superposition", "physics_recipes", 3, "Recipe: two travelling waves and their sum (superposition). Returns both speeds v = f*lambda, the periods and the largest possible sum amplitude.", WaveSupArgs, r#"{"amplitude":1,"wavelength":4,"frequency":0.5}"#, wave_superposition),
+        tool!("recipe_standing_wave", "physics_recipes", 3, "Recipe: a standing wave from two waves travelling in opposite directions, nodes and antinodes marked. Returns v = f*lambda, the node spacing lambda/2 and the node positions.", StandRArgs, r#"{"amplitude":1,"wavelength":4,"frequency":0.5}"#, standing_wave),
+        tool!("recipe_elastic_collision", "physics_recipes", 3, "Recipe: an elastic 1D collision of two carts with velocity arrows and momentum / KE bars. Returns the velocities after, and the momentum and KE before and after (both conserved).", ElasticArgs, r#"{"m1":2,"v1":3,"m2":1,"v2":0}"#, elastic_collision),
+        tool!("recipe_kepler_orbit", "physics_recipes", 3, "Recipe: a planet on an RK4 ellipse around the Sun with equal-area wedges. Returns the period, Kepler's T^2/a^3, the wedge areas and the energy drift.", KeplerArgs, r#"{"a":3,"e":0.5}"#, kepler_orbit),
         tool!("recipe_energy_conservation", "physics_recipes", 3, "Recipe: a ball dropped (or thrown up) with KE / PE / total energy bars. Returns the total energy, impact speed and flight time.", EnergyArgs, r#"{"mass":1,"height":5}"#, energy_conservation),
     ]
 }
@@ -658,4 +662,215 @@ fn energy_conservation(s: &mut Session, a: EnergyArgs) -> Result<Outcome> {
     r.end = r.end.max(end + 0.8);
     let data = json!({"total_energy": r6(e_tot), "pe_start": r6(m * g * h), "ke_start": r6(0.5 * m * v0 * v0), "impact_speed": r6(v_imp), "ke_impact": r6(0.5 * m * v_imp * v_imp), "flight_time": r6(flight), "max_height": r6(hmax), "motion_end": r3(end)});
     r.finish(&format!("energy conservation: E = {} J, v = {} m/s at the ground", fmt(e_tot, 2), fmt(v_imp, 2)), data)
+}
+
+// ---------------------------------------------------------------- wave_superposition
+
+rargs!(
+    /// Superposition of two travelling waves.
+    WaveSupArgs {
+        /// Amplitude of the first wave in metres.
+        pub amplitude: f64,
+        /// Wavelength of the first wave in metres.
+        pub wavelength: f64,
+        /// Frequency of the first wave in Hz.
+        pub frequency: f64,
+        /// Amplitude of the second wave (default: same).
+        pub amplitude2: Option<f64>,
+        /// Wavelength of the second wave (default: 0.75 x the first).
+        pub wavelength2: Option<f64>,
+        /// Frequency of the second wave (default: same).
+        pub frequency2: Option<f64>,
+        /// Periods of the first wave to play (default 2).
+        pub periods: Option<f64>,
+    }
+);
+
+fn wave_superposition(s: &mut Session, a: WaveSupArgs) -> Result<Outcome> {
+    positive(a.amplitude, "amplitude")?;
+    positive(a.wavelength, "wavelength")?;
+    positive(a.frequency, "frequency")?;
+    let (a2, l2, f2) = (a.amplitude2.unwrap_or(a.amplitude), a.wavelength2.unwrap_or(a.wavelength * 0.75), a.frequency2.unwrap_or(a.frequency));
+    positive(a2, "amplitude2")?;
+    positive(l2, "wavelength2")?;
+    positive(f2, "frequency2")?;
+    let (v1, v2) = (a.frequency * a.wavelength, f2 * l2);
+    let ymax = ceil_to((a.amplitude + a2) * 1.35, 1.0).max(2.0);
+    let x_max = ceil_to(3.0 * a.wavelength.max(l2), 1.0).max(8.0);
+    let (c1, c2, c3) = (
+        "Two waves travel through the same medium.".to_string(),
+        "At every point the displacements add: y = y₁ + y₂.".to_string(),
+        format!("Crest on crest builds up to {} m; crest on trough cancels.", fmt(a.amplitude + a2, 2)),
+    );
+    // the motion lasts as long as the captions need to be read (2.5 s per period)
+    let read: f64 = [&c1, &c2, &c3].iter().map(|c| read_secs(c) + 0.45).sum();
+    let periods = a.periods.unwrap_or(2.0).max(((read - 0.5) / 2.5).ceil());
+    let mut r = Pr::new(s, "recipe_wave_superposition", &a.id, "sup", a.start, a.captions)?;
+    r.title(&a.title, "Superposition of waves")?;
+    r.world(json!({"x_max": x_max, "y_min": -ymax, "y_max": ymax, "ground": false, "scale_bar": false}))?;
+    let wid = r.wid();
+    let t_wave = r.at(0.5);
+    let o = r.call("phys_wave", json!({"id": r.id("w"), "world": wid, "mode": "superposition", "amplitude": a.amplitude, "wavelength": a.wavelength, "frequency": a.frequency,
+        "amplitude2": a2, "wavelength2": l2, "frequency2": f2, "periods": periods, "start": t_wave}))?;
+    let (ms, me) = (o.data["motion_starts"].as_f64().unwrap_or(t_wave + 0.8), o.data["end"].as_f64().unwrap_or(t_wave + 6.0));
+    r.caption(&c1, r.t0 + 0.3, 0.0)?;
+    r.caption(&c2, ms, 0.0)?;
+    r.caption(&c3, ms + 3.0, me - 0.2)?;
+    r.end = r.end.max(me + 0.6);
+    let data = json!({"speed1": r6(v1), "speed2": r6(v2), "period1": r6(1.0 / a.frequency), "period2": r6(1.0 / f2), "max_sum_amplitude": r6(a.amplitude + a2), "motion_end": r3(me)});
+    r.finish(&format!("superposition: v1 = {} m/s, v2 = {} m/s", fmt(v1, 3), fmt(v2, 3)), data)
+}
+
+// ---------------------------------------------------------------- standing_wave
+
+rargs!(
+    /// Standing wave.
+    StandRArgs {
+        /// Amplitude of each travelling wave in metres.
+        pub amplitude: f64,
+        /// Wavelength in metres.
+        pub wavelength: f64,
+        /// Frequency in Hz.
+        pub frequency: f64,
+        /// Periods to play (default 2).
+        pub periods: Option<f64>,
+    }
+);
+
+fn standing_wave(s: &mut Session, a: StandRArgs) -> Result<Outcome> {
+    positive(a.amplitude, "amplitude")?;
+    positive(a.wavelength, "wavelength")?;
+    positive(a.frequency, "frequency")?;
+    let ymax = ceil_to(2.0 * a.amplitude * 1.7, 1.0).max(2.0);
+    let x_max = ceil_to(3.0 * a.wavelength, 1.0).max(8.0);
+    let v = a.frequency * a.wavelength;
+    let caps = [
+        "Two equal waves run in opposite directions and add up.".to_string(),
+        format!("Nodes never move; antinodes swing up to {} m.", fmt(2.0 * a.amplitude, 2)),
+        format!("Nodes are λ/2 = {} m apart. v = fλ = {} m/s.", fmt(a.wavelength / 2.0, 2), fmt(v, 2)),
+    ];
+    let read: f64 = caps.iter().map(|c| read_secs(c) + 0.45).sum();
+    let periods = a.periods.unwrap_or(2.0).max(((read - 0.5) / 2.5).ceil());
+    let mut r = Pr::new(s, "recipe_standing_wave", &a.id, "stand", a.start, a.captions)?;
+    r.title(&a.title, "Standing waves")?;
+    r.world(json!({"x_max": x_max, "y_min": -ymax, "y_max": ymax, "ground": false, "scale_bar": false}))?;
+    let wid = r.wid();
+    let t_wave = r.at(0.5);
+    let o = r.call("phys_wave", json!({"id": r.id("w"), "world": wid, "mode": "standing", "amplitude": a.amplitude, "wavelength": a.wavelength, "frequency": a.frequency, "periods": periods, "start": t_wave}))?;
+    let (ms, me) = (o.data["motion_starts"].as_f64().unwrap_or(t_wave + 0.8), o.data["end"].as_f64().unwrap_or(t_wave + 6.0));
+    r.caption(&caps[0], r.t0 + 0.3, 0.0)?;
+    r.caption(&caps[1], ms, 0.0)?;
+    r.caption(&caps[2], ms + 3.0, me - 0.2)?;
+    r.end = r.end.max(me + 0.6);
+    let data = json!({"speed": r6(v), "node_spacing": r6(a.wavelength / 2.0), "nodes": o.data["nodes"], "antinodes": o.data["antinodes"], "period": r6(1.0 / a.frequency), "motion_end": r3(me)});
+    r.finish(&format!("standing wave: v = {} m/s, nodes {} m apart", fmt(v, 3), fmt(a.wavelength / 2.0, 3)), data)
+}
+
+// ---------------------------------------------------------------- elastic_collision
+
+rargs!(
+    /// Elastic collision of two carts.
+    ElasticArgs {
+        /// Mass of cart A in kg.
+        pub m1: f64,
+        /// Velocity of A in m/s.
+        pub v1: f64,
+        /// Mass of cart B in kg.
+        pub m2: f64,
+        /// Velocity of B in m/s (default 0, below v1).
+        pub v2: Option<f64>,
+    }
+);
+
+fn elastic_collision(s: &mut Session, a: ElasticArgs) -> Result<Outcome> {
+    positive(a.m1, "m1")?;
+    positive(a.m2, "m2")?;
+    positive(a.v1, "v1")?;
+    let v2 = a.v2.unwrap_or(0.0);
+    if v2 >= a.v1 {
+        return Err(ToolError("v2 must be below v1 so that cart A catches cart B".into()));
+    }
+    let (m1, m2, v1) = (a.m1, a.m2, a.v1);
+    let (u1, u2) = crate::tools::physics_dynamics::collide(m1, v1, m2, v2, 1.0);
+    let (p0, k0) = (m1 * v1 + m2 * v2, 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2);
+    let (tc, tpost) = (1.5, 1.8);
+    // world: 700 px wide, carts 1 m: size the x range to the whole motion
+    let (_, _, _, hi) = crate::tools::physics_dynamics::collision_layout(m1, v1, m2, v2, 1.0, (m1 / m1.max(m2)).cbrt().max(0.6), (m2 / m1.max(m2)).cbrt().max(0.6), tc, tpost, 0.0);
+    let x_max = ceil_to(hi + 0.5, 1.0).max(8.0);
+    let sx = 700.0 / x_max;
+    let y_max = ceil_to((0.74 * sx + 150.0) / sx, 1.0);
+    let cap = [
+        format!("Cart A ({} kg) at {} m/s hits cart B ({} kg){}.", fmt(m1, 2), fmt(v1, 1), fmt(m2, 2), if v2 == 0.0 { " at rest".to_string() } else { format!(" moving at {} m/s", fmt(v2, 1)) }),
+        format!("Momentum is conserved: p = {} kg·m/s before and after.", fmt(p0, 2)),
+        format!("Elastic: KE is conserved too ({} J). Now vA = {} m/s, vB = {} m/s.", fmt(k0, 1), fmt(u1, 2), fmt(u2, 2)),
+    ];
+    let mut r = Pr::new(s, "recipe_elastic_collision", &a.id, "elas", a.start, a.captions)?;
+    r.title(&a.title, "Elastic collision")?;
+    r.world(json!({"x_max": x_max, "y_max": y_max, "rect": [80, 190, 700, r4(sx * y_max)], "scale_bar": false}))?;
+    let wid = r.wid();
+    let t_c = r.at(0.5);
+    let o = r.call("phys_collision", json!({"id": r.id("c"), "world": wid, "m1": m1, "v1": v1, "m2": m2, "v2": v2, "kind": "elastic", "approach": tc, "after": tpost, "size": 1.0, "start": t_c,
+        "bars_rect": [980, 130, 260, 500]}))?;
+    let (ms, tcoll, me) = (o.data["motion_starts"].as_f64().unwrap_or(t_c + 0.9), o.data["collision_time"].as_f64().unwrap_or(t_c + 3.0), o.data["motion_end"].as_f64().unwrap_or(t_c + 6.0));
+    r.caption(&cap[0], r.t0 + 0.3, 0.0)?;
+    r.caption(&cap[1], tcoll - 0.8, 0.0)?;
+    r.caption(&cap[2], tcoll + 0.4, me - 0.2)?;
+    r.end = r.end.max(me + 0.6);
+    let _ = ms;
+    let data = json!({"p_before": r6(p0), "p_after": o.data["p_after"], "ke_before": r6(k0), "ke_after": o.data["ke_after"], "v1_after": r6(u1), "v2_after": r6(u2), "collision_time": r3(tcoll), "motion_end": r3(me)});
+    r.finish(&format!("elastic collision: vA' = {} m/s, vB' = {} m/s", fmt(u1, 3), fmt(u2, 3)), data)
+}
+
+// ---------------------------------------------------------------- kepler_orbit
+
+rargs!(
+    /// Kepler orbit.
+    KeplerArgs {
+        /// Semi-major axis in metres.
+        pub a: f64,
+        /// Eccentricity 0..0.9.
+        pub e: f64,
+        /// Orbits to play (default 2).
+        pub orbits: Option<f64>,
+        /// Equal-time wedges 0..4 (default 3).
+        pub wedges: Option<usize>,
+        /// GM in m^3/s^2 (default 4 pi^2).
+        pub gm: Option<f64>,
+    }
+);
+
+fn kepler_orbit(s: &mut Session, a: KeplerArgs) -> Result<Outcome> {
+    positive(a.a, "a")?;
+    if !(0.0..=0.9).contains(&a.e) {
+        return Err(ToolError("e must be between 0 and 0.9".into()));
+    }
+    let gm = a.gm.unwrap_or(4.0 * PI * PI);
+    positive(gm, "gm")?;
+    let nw = a.wedges.unwrap_or(3);
+    let period = 2.0 * PI * (a.a.powi(3) / gm).sqrt();
+    let b = a.a * (1.0 - a.e * a.e).sqrt();
+    let (hx, hy) = (a.a * 1.2, (b * 1.3).max(a.a * 1.2 / 2.2));
+    // the motion lasts as long as the captions need to be read (one orbit lasts 4 s)
+    let read: f64 = [format!("A planet circles the Sun on an ellipse, a = {} m.", fmt(a.a, 2)), "Close to the Sun it moves fast, far away it slows down.".into(), "Equal times sweep out equal areas.".into(), format!("Kepler's third law: T² = {} a³, so T = {} s.", "0.000", "00.00")]
+        .iter().map(|c| read_secs(c) + 0.45).sum();
+    let orbits = a.orbits.unwrap_or(2.0).max(((read - 0.3) / 4.0).ceil());
+    let mut r = Pr::new(s, "recipe_kepler_orbit", &a.id, "kep", a.start, a.captions)?;
+    r.title(&a.title, "Kepler's laws")?;
+    r.world(json!({"x_min": r4(-hx), "x_max": r4(hx), "y_min": r4(-hy), "y_max": r4(hy), "ground": false, "scale_bar": false, "axis_labels": false}))?;
+    let wid = r.wid();
+    let t_orb = r.at(0.2);
+    let o = r.call("phys_orbit", json!({"id": r.id("p"), "world": wid, "a": a.a, "e": a.e, "gm": gm, "orbits": orbits, "wedges": nw, "hide_axes": true, "start": t_orb}))?;
+    let (ms, me) = (o.data["motion_starts"].as_f64().unwrap_or(t_orb + 0.8), o.data["end"].as_f64().unwrap_or(t_orb + 8.0));
+    let t_meas = o.data["period"].as_f64().unwrap_or(period);
+    let k = o.data["t2_over_a3"].as_f64().unwrap_or(0.0);
+    let orbit_len = (me - ms) / orbits;
+    r.caption(&format!("A planet circles the Sun on an ellipse, a = {} m.", fmt(a.a, 2)), r.t0 + 0.3, 0.0)?;
+    r.caption("Close to the Sun it moves fast, far away it slows down.", ms + 0.3, 0.0)?;
+    if nw > 0 {
+        r.caption("Equal times sweep out equal areas.", ms + 0.3 + orbit_len * 0.35, 0.0)?;
+    }
+    r.caption(&format!("Kepler's third law: T² = {} a³, so T = {} s.", fmt(k, 3), fmt(t_meas, 2)), (ms + orbit_len * 0.7).max(r.cap_free), me - 0.2)?;
+    r.end = r.end.max(me + 0.6);
+    let data = json!({"period": o.data["period"], "period_kepler": o.data["period_kepler"], "t2_over_a3": o.data["t2_over_a3"], "kepler_constant": o.data["kepler_constant"], "energy_drift": o.data["energy_drift"], "wedge_areas": o.data["wedge_areas"], "motion_end": r3(me)});
+    r.finish(&format!("kepler orbit: T = {} s, T^2/a^3 = {}", fmt(t_meas, 3), fmt(k, 4)), data)
 }
