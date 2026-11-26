@@ -180,7 +180,7 @@ pub struct FreeBodyArgs {
     pub g: Option<f64>,
     /// Centre of the block in scene units `[x, y]` (y down; default the middle of the canvas).
     pub at: Option<[f64; 2]>,
-    /// Arrow pixels per newton (default: the weight arrow is 120 px).
+    /// Arrow pixels per newton (default: the weight arrow is 90 px long outside the block).
     pub scale: Option<f64>,
     /// Also draw the dashed components of the weight along and across the plane (default false).
     pub components: Option<bool>,
@@ -229,7 +229,7 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         let net_u = tau + f_u;
         let sliding = net_u.abs() > 1e-9;
         let accel = net_u / m;
-        let k = a.scale.unwrap_or_else(|| 120.0 / weight);
+        let k = a.scale.unwrap_or_else(|| 90.0 / weight);
         let (u, nn) = ([al.cos(), al.sin()], [-al.sin(), al.cos()]);
         let at = a.at.unwrap_or([640.0, 380.0]);
         let (aw, ah) = (460.0, 300.0);
@@ -255,6 +255,13 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             "rect": [at[0] - aw, at[1] - ah, 2.0 * aw, 2.0 * ah], "show": false}));
         let start = default_start(d, a.start);
         let sz = 64.0;
+        // arrows start on the block's edge (not its centre), so they never run across the block's own label
+        let edge = |dir: [f64; 2]| -> [f64; 2] {
+            let m = dir[0].hypot(dir[1]).max(1e-9);
+            let (c, sn) = ((dir[0] * u[0] + dir[1] * u[1]) / m, (dir[0] * nn[0] + dir[1] * nn[1]) / m);
+            let e = (sz / 2.0) / c.abs().max(sn.abs()).max(1e-9);
+            [dir[0] / m * e, dir[1] / m * e]
+        };
         let o = [-nn[0] * sz / 2.0, -nn[1] * sz / 2.0];
         let ext = 240.0;
         let (p1, p2) = ([o[0] - u[0] * ext, o[1] - u[1] * ext], [o[0] + u[0] * ext, o[1] + u[1] * ext]);
@@ -302,8 +309,10 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             let (aid, lid) = (format!("{id}_{suffix}"), format!("{id}_{suffix}_lbl"));
             fresh_check(d, &aid)?;
             fresh_check(d, &lid)?;
-            let tip = [v[0] * k, v[1] * k];
-            put(d, seg_obj(&aid, &ax, mv([0.0, 0.0]), mv(tip), col, 5.0, true));
+            let tip0 = [v[0] * k, v[1] * k];
+            let e0 = edge(tip0);
+            let tip = [tip0[0] + e0[0], tip0[1] + e0[1]];
+            put(d, seg_obj(&aid, &ax, mv(e0), mv(tip), col, 5.0, true));
             let mag = (tip[0] * tip[0] + tip[1] * tip[1]).sqrt().max(1e-9);
             // short arrows: the label still starts outside the block (its corners reach 45 px from the centre)
             let reach = mag.max(48.0);
@@ -321,8 +330,10 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
                 let (cid, lid) = (format!("{id}_{suffix}"), format!("{id}_{suffix}_lbl"));
                 fresh_check(d, &cid)?;
                 fresh_check(d, &lid)?;
-                let tip = [v[0] * k, v[1] * k];
-                let mut o = seg_obj(&cid, &ax, mv([0.0, 0.0]), mv(tip), C_FORCE, 3.0, true);
+                let tip0 = [v[0] * k, v[1] * k];
+                let e0 = edge(tip0);
+                let tip = [tip0[0] + e0[0], tip0[1] + e0[1]];
+                let mut o = seg_obj(&cid, &ax, mv(e0), mv(tip), C_FORCE, 3.0, true);
                 o["dash"] = json!([8, 6]);
                 put(d, o);
                 put(d, text_obj(&lid, &ax, &label, mv([tip[0], tip[1] - 22.0]), 20.0, C_FORCE, if tip[0] < 0.0 { "right" } else { "left" }));
@@ -337,8 +348,10 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         fresh_check(d, &nid)?;
         fresh_check(d, &nl)?;
         if sliding {
-            let tip = [net[0] * k, net[1] * k];
-            let mut o = seg_obj(&nid, &ax, mv([0.0, 0.0]), mv(tip), C_NET, 7.0, true);
+            let tip0 = [net[0] * k, net[1] * k];
+            let e0 = edge(tip0);
+            let tip = [tip0[0] + e0[0], tip0[1] + e0[1]];
+            let mut o = seg_obj(&nid, &ax, mv(e0), mv(tip), C_NET, 7.0, true);
             o["opacity"] = json!("0.95");
             put(d, o);
             // beside the arrow's tip, on the side away from the plane, and at least outside the block

@@ -290,3 +290,64 @@ fn g5_energy_bars_support_extra_bars_and_a_total_that_includes_them() {
     run(&mut s2, "phys_energy_bars", json!({"id": "eb", "ke": "10", "pe": "5", "e_max": 20, "total": false, "start": 0.0}));
     assert!(!s2.scene()["objects"].as_array().unwrap().iter().any(|x| x["id"] == "eb_tot"));
 }
+
+// ---------------------------------------------------------------- G4
+
+fn overlaps(a: Rect, b: Rect) -> bool {
+    a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1
+}
+
+/// No force arrow or label of the diagram touches the block's mass label.
+fn fbd_clear_of_mass_label(args: Value) {
+    let mut s = all_on();
+    let mut a = args;
+    a["id"] = json!("fbd");
+    a["components"] = json!(true);
+    let o = run(&mut s, "phys_free_body", a.clone());
+    valid(&s);
+    let p = placed(&s, num(&o, "end") + 0.2);
+    let (m, op) = rect_of(&p, "fbd_mass").expect("mass label not placed");
+    assert!(op > 0.5);
+    for id in &o.created {
+        if id.ends_with("_mass") || id.ends_with("_plane") || id.ends_with("_block") || id.ends_with("_angle") {
+            continue;
+        }
+        let Some((r, op)) = rect_of(&p, id) else { continue };
+        if op < 0.5 {
+            continue;
+        }
+        assert!(!overlaps(m, r), "{id} covers the mass label for {a}: {r:?} vs {m:?}");
+    }
+}
+
+#[test]
+fn g4_free_body_forces_never_cover_the_body_label() {
+    fbd_clear_of_mass_label(json!({"mass": 5}));
+    fbd_clear_of_mass_label(json!({"mass": 5, "applied": 20, "mu": 0.5}));
+    fbd_clear_of_mass_label(json!({"mass": 5, "angle": 30, "mu": 0.2}));
+    fbd_clear_of_mass_label(json!({"mass": 5, "angle": 60, "applied": 10}));
+}
+
+#[test]
+fn g4_circular_motion_top_view_has_no_ground_line() {
+    let mut s = all_on();
+    run(&mut s, "phys_world", json!({"x_min": -4, "x_max": 4, "y_min": -2.8, "y_max": 2.8, "scale_bar": false, "start": 0.0}));
+    run(&mut s, "phys_circular", json!({"id": "circ", "radius": 2, "period": 4, "hide_axes": true, "start": 0.5}));
+    valid(&s);
+    assert!(!s.scene()["objects"].as_array().unwrap().iter().any(|x| x["id"] == "world_ground"), "ground line still drawn");
+    let (s2, _) = recipe("recipe_circular_motion", json!({"radius": 2, "period": 4}));
+    assert!(!s2.scene()["objects"].as_array().unwrap().iter().any(|x| x["id"].as_str().map_or(false, |i| i.ends_with("_ground"))));
+}
+
+#[test]
+fn g4_default_world_fills_the_safe_frame_and_is_centred() {
+    for (xm, ym) in [(20.0, 8.0), (4.0, 6.0), (50.0, 7.0)] {
+        let mut s = all_on();
+        let o = run(&mut s, "phys_world", json!({"x_max": xm, "y_max": ym}));
+        let r: Vec<f64> = o.data["rect"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+        let (vw, vh) = (1280.0, 720.0);
+        assert!(((r[0] + r[2] / 2.0) - vw / 2.0).abs() <= 1.5, "not centred horizontally: {r:?}");
+        assert!((r[2] >= 1118.0) || (r[3] >= 488.0), "world does not fill the safe frame: {r:?}");
+        assert!(r[0] >= 80.0 - 1.0 && r[1] >= 95.0 - 1.0 && r[1] + r[3] <= vh - 135.0 + 1.0, "outside the safe frame: {r:?}");
+    }
+}

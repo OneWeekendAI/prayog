@@ -278,6 +278,10 @@ fn phys_circular(s: &mut Session, a: CircularArgs) -> Result<Outcome> {
         if a.hide_axes.unwrap_or(false) {
             d.objects_mut().iter_mut().filter(|o| o["id"] == wid.as_str()).for_each(|o| o["show"] = json!(false));
         }
+        // a circle seen from above has no ground: drop the world's ground line (and its reveal)
+        let gid = format!("{wid}_ground");
+        d.objects_mut().retain(|o| o["id"] != gid.as_str());
+        d.timeline_mut().retain(|x| x["target"] != gid.as_str());
         let ph = format!("{id}_phi");
         ensure_tracker(d, &ph, 0.0)?;
         let start = default_start(d, a.start);

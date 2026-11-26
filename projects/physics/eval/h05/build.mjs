@@ -8,7 +8,7 @@ await lesson("eval/h05", async ({ call, check, caption, log, prompt, here }) => 
   await call("scene_new", { title: "Uniform circular motion", aspect: "16:9", audience: "secondary" });
   await call("text_title", { id: "title", text: "Uniform circular motion" });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0.5 });
-  await call("phys_world", { x_min: -4, x_max: 4, y_min: -2.8, y_max: 2.8, rect: [60, 80, 700, 480], scale_bar: false, start: 0.3 });
+  await call("phys_world", { x_min: -4, x_max: 4, y_min: -2.8, y_max: 2.8, scale_bar: false, start: 0.3 });
   const p = await call("phys_circular", { id: "circ", radius: r, period: T, mass: m, revolutions: 3, time_scale: 2.0, force: true, hide_axes: true, start: 0.5 });
   const d = p.data; log(JSON.stringify(d).slice(0, 600));
   writeFileSync(join(here, "tool-data.json"), JSON.stringify(d, null, 1));

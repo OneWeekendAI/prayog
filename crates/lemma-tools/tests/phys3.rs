@@ -423,7 +423,9 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     for want in ["phys_wave", "phys_collision", "phys_circular", "phys_orbit"] {
         assert!(names.contains(&want), "{want}");
     }
-    assert_eq!(names.len(), 12);
+    // 12 after phase 3, plus phys_kinematics (phase 5d, G3)
+    assert!(names.contains(&"phys_kinematics"));
+    assert_eq!(names.len(), 13);
 }
 
 // ---------------------------------------------------------------- 3f recipes
