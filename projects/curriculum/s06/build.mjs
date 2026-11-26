@@ -1,11 +1,11 @@
 // s06: Arithmetic and geometric series, built only through lemma-mcp tool calls.
-//   node projects/eval/s06/build.mjs [--sheet-only]
+//   node projects/curriculum/s06/build.mjs [--sheet-only]
 import { copyFileSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { connect, root } from "../../taylor/mcp.mjs";
 
-const here = join(root, "projects/eval/s06");
+const here = join(root, "projects/curriculum/s06");
 const sheetOnly = process.argv.includes("--sheet-only");
 const c = await connect();
 const runLog = [];
@@ -93,7 +93,7 @@ try {
     ...orange.map((id, i) => fi(id, 0.2 + (i % 5) * 0.1, 0.6)),
     wr("e2", 1.4, 1.4),
   ], { min_duration: 5.5 });
-  await beat("B3", "One staircase is half the rectangle. In general, 1 + 2 + ... + n = n(n + 1)/2.", [
+  await beat("B3", "One staircase is half the rectangle. In general, $1 + 2 + \\cdots + n = \\frac{n(n+1)}{2}$.", [
     wr("e3", 0.2, 1.8),
     { tool: "anim_pulse", args: { target: "e3" }, at: 2.4 },
   ], { min_duration: 5.5 });
@@ -103,11 +103,11 @@ try {
     ...pieces.map((id, i) => fi(id, 1.2 + i * 0.55, 0.45)), fi("one", 1.2),
     ...labs.map(([, k]) => fi(`l${k}`, 1.2 + (k - 1) * 0.55, 0.45)),
   ], { min_duration: 6.5 });
-  await beat("B5", "The pieces 1/2, 1/4, 1/8, ... never overshoot the bar and fill it: the sum is 1.", [
+  await beat("B5", "The pieces $\\frac{1}{2}, \\frac{1}{4}, \\frac{1}{8}, \\ldots$ never overshoot the bar and fill it: the sum is 1.", [
     wr("g1", 0.2, 2),
     { tool: "anim_pulse", args: { target: "g1" }, at: 2.6 },
   ], { min_duration: 5.5 });
-  await beat("B6", "For a first term a and ratio r with |r| < 1, the sum is a/(1 - r). Here a = r = 1/2 gives 1.", [
+  await beat("B6", "For a first term $a$ and ratio $r$ with $|r| < 1$, the sum is $\\frac{a}{1 - r}$. Here $a = r = \\frac{1}{2}$ gives 1.", [
     wr("g2", 0.2, 2.2),
   ], { min_duration: 5.5 });
 

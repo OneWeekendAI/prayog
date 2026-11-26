@@ -50,6 +50,10 @@ pub enum NodeKind {
     /// `\left..\right`; one child (a Row, possibly containing `Middle` nodes).
     Delimited { open: Option<char>, close: Option<char> },
     Middle { ch: char },
+    /// `\big \Big \bigg \Bigg` (+ l/r/m): a delimiter of fixed size level 1..=4.
+    BigDelim { ch: char, level: u8, class: Class },
+    /// `\phantom` (both), `\hphantom` (width only), `\vphantom` (height and depth only); one child.
+    Phantom { h: bool, v: bool },
     /// One child: the base.
     Accent { ch: char, wide: bool },
     Overline,

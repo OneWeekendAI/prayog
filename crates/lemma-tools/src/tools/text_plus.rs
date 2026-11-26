@@ -67,7 +67,7 @@ shape_args!(
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        tool!("text_equation", "text", 2, "An equation split into addressable parts (for any real formula prefer `lines` with `tex:true`, or text_math: TeX is typeset, Unicode plain text is not) `<id>.p0..pn` (dotted, a group of text objects; text_list uses `<id>_i0..` instead), so parts can be coloured or animated separately. Or `lines` (stacked, `<id>.l0..`): with `tex:true` each line is a typeset math object, and `align_on:\"=\"` lines the first top-level `=` up across lines (works for plain text too).", EquationArgs, r#"{"parts":["a²","+","b²","=","c²"],"at":[900,300],"id":"eq1"}"#, text_equation),
+        tool!("text_equation", "text", 2, "An equation split into addressable parts (for any real formula prefer `lines` with `tex:true`, or text_math: TeX is typeset, Unicode plain text is not) `<id>.p0..pn` (dotted, a group of text objects; text_list uses `<id>_i0..` instead), so parts can be coloured or animated separately. Or `lines` (stacked, `<id>.l0..`): with `tex:true` each line is a typeset math object, and `align_on:\"=\"` lines the first top-level `=` up across lines (works for plain text too); a line without the token is a continuation line and starts under the right-hand side of the others.", EquationArgs, r#"{"parts":["a²","+","b²","=","c²"],"at":[900,300],"id":"eq1"}"#, text_equation),
         tool!("text_table", "text", 2, "A rows x cols table of text with optional grid lines and a header row.", TableArgs, r#"{"rows":[["x","y"],["1","2"],["2","4"]],"at":[640,360]}"#, text_table),
         tool!("text_list", "text", 2, "A bulleted list, one text object per item. The items are `<id>_i0`, `<id>_i1` ... (underscore, unlike the dotted parts of text_equation); the result lists them in `created`.", ListArgs, r#"{"items":["first","second"],"at":[200,200]}"#, text_list),
     ]
@@ -140,7 +140,7 @@ fn pick_id(s: &Session, c: &Common, prefix: &str) -> Result<String> {
 struct Line {
     text: String,
     width: f64,
-    anchor: Option<f64>,
+    anchor: Option<(f64, f64)>,
 }
 
 fn text_equation_lines(s: &mut Session, a: EquationArgs, lines: Vec<String>) -> Result<Outcome> {
@@ -165,27 +165,35 @@ fn text_equation_lines(s: &mut Session, a: EquationArgs, lines: Vec<String>) -> 
         _ => None,
     };
     let mut ls = vec![];
+    // per line: (x of the token, x just after it); `None` for a continuation line without the token
     for (i, l) in lines.iter().enumerate() {
         let (width, anchor) = if tex {
             super::text::check_tex(l).map_err(|e| ToolError(format!("line {i}: {}", e.0)))?;
             let lay = lemma_core::math::layout(l, true).map_err(ToolError)?;
             let anchor = match sym_glyph {
-                Some(g) => Some(lemma_core::math::top_level_x(&lay, g).ok_or_else(|| ToolError(format!("line {i} has no top-level `{}` to align on (a symbol inside a fraction or script does not count)", sym.clone().unwrap_or_default())))? as f64 * size),
+                Some(g) => lemma_core::math::top_level_x(&lay, g).map(|x| (x as f64 * size, lemma_core::math::top_level_after_x(&lay, g).unwrap_or(x) as f64 * size)),
                 None => None,
             };
             (lay.width as f64 * size, anchor)
         } else {
             let sz = size as f32;
             let anchor = match &sym {
-                Some(x) => Some(l.find(x.as_str()).map(|b| lemma_core::text::text_width(&l[..b], sz) as f64).ok_or_else(|| ToolError(format!("line {i} has no `{x}` to align on")))?),
+                Some(x) => l.find(x.as_str()).map(|b| (lemma_core::text::text_width(&l[..b], sz) as f64, lemma_core::text::text_width(&l[..b + x.len()], sz) as f64)),
                 None => None,
             };
             (lemma_core::text::text_width(l, sz) as f64, anchor)
         };
         ls.push(Line { text: l.clone(), width, anchor });
     }
+    if let Some(x) = &sym {
+        if ls.iter().all(|l| l.anchor.is_none()) {
+            return Err(ToolError(format!("no line has a top-level `{x}` to align on (a symbol inside a fraction or script does not count)")));
+        }
+    }
+    // continuation lines (no token) start at the column just after the token
+    let after = ls.iter().filter_map(|l| l.anchor.map(|(a, b)| b - a)).fold(0.0f64, f64::max);
     // left edge of each line: the symbols share one x; the whole block is centred on `at`
-    let mut lefts: Vec<f64> = ls.iter().map(|l| if sym.is_some() { -l.anchor.unwrap_or(0.0) } else { -l.width / 2.0 }).collect();
+    let mut lefts: Vec<f64> = ls.iter().map(|l| if sym.is_some() { l.anchor.map_or(after, |(a, _)| -a) } else { -l.width / 2.0 }).collect();
     let (lo, hi) = lefts.iter().zip(&ls).fold((f64::MAX, f64::MIN), |(lo, hi), (x, l)| (lo.min(*x), hi.max(*x + l.width)));
     for x in &mut lefts {
         *x -= (lo + hi) / 2.0;

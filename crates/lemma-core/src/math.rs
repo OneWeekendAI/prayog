@@ -72,6 +72,15 @@ pub fn top_level_shape(lay: &Layout, ch: char) -> Option<usize> {
     })
 }
 
+/// Left edge (em) of whatever follows the first top-level glyph `ch` (the column a continuation line aligns to).
+pub fn top_level_after_x(lay: &Layout, ch: char) -> Option<f32> {
+    let i = top_level_shape(lay, ch)?;
+    Some(match lay.shapes.get(i + 1) {
+        Some(next) => next.bbox[0],
+        None => lay.shapes[i].bbox[2] + 5.0 / 18.0,
+    })
+}
+
 /// The glyph a user-written alignment symbol (`=`, `\\le`, `&lt;`) typesets to.
 pub fn glyph_of(tex: &str) -> Option<char> {
     let lay = layout(tex, true).ok()?;
@@ -138,22 +147,97 @@ fn shape_path(kind: &ShapeKind, x0: f32, y0: f32, s: f32) -> String {
     write_path(&segs)
 }
 
-/// Shape items for a layout, in layout (reading) order. `reveal` in 0..=1 shows the first
-/// `ceil(n * reveal)` shapes. Colour: `over` (timed part recolours), `node_colors`, then the TeX `\color`, then `base`.
-pub fn items(lay: &Layout, place: &Place, base: &str, node_colors: &BTreeMap<String, String>, over: &HashMap<NodeId, String>, opacity: f32, reveal: f64) -> Vec<Item> {
+/// How a partial reveal shows a math object.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reveal {
+    /// Shape by shape in reading order.
+    Glyph,
+    /// Whole top-level terms (an atom, a whole fraction, a word of `\text`) in reading order.
+    Term,
+    /// Terms fade in one after another.
+    Fade,
+}
+
+/// Term index per shape (reading order): consecutive shapes of one top-level atom share an index.
+/// Rows, groups and `\left..\right` are looked through; a `\text` run splits at its spaces.
+pub fn term_groups(lay: &Layout) -> Vec<usize> {
+    use lemma_typeset::NodeKind;
+    let ast = &lay.ast;
+    let key = |node: NodeId| -> (u32, usize) {
+        let mut path = ast.ancestors(node);
+        path.reverse();
+        path.push(node);
+        // path[0] is the root; descend while the node is a transparent wrapper
+        let mut k = 0;
+        while k + 1 < path.len() && matches!(ast.node(path[k]).kind, NodeKind::Row | NodeKind::Group | NodeKind::Delimited { .. }) {
+            k += 1;
+        }
+        let atom = path[k];
+        let mut word = 0;
+        if matches!(ast.node(atom).kind, NodeKind::Text) {
+            if let Some(&child) = path.get(k + 1) {
+                word = ast.node(atom).children.iter().take_while(|c| **c != child).filter(|c| matches!(ast.node(**c).kind, NodeKind::Space(_))).count();
+            }
+        }
+        (atom.0, word)
+    };
+    let mut out = Vec::with_capacity(lay.shapes.len());
+    let mut last: Option<(u32, usize)> = None;
+    let mut g = 0usize;
+    for sh in &lay.shapes {
+        let k = key(sh.node);
+        if last.is_some_and(|l| l != k) {
+            g += 1;
+        }
+        last = Some(k);
+        out.push(g);
+    }
+    out
+}
+
+/// Shape items for a layout, in layout (reading) order. `reveal` in 0..=1 shows part of it (see [`Reveal`]).
+/// Colour: `over` (timed part recolours), `node_colors`, then the TeX `\color`, then `base`.
+#[allow(clippy::too_many_arguments)]
+pub fn items(lay: &Layout, place: &Place, base: &str, node_colors: &BTreeMap<String, String>, over: &HashMap<NodeId, String>, opacity: f32, reveal: f64, mode: Reveal) -> Vec<Item> {
     let n = lay.shapes.len();
-    let k = if reveal >= 1.0 { n } else { ((n as f64 * reveal.max(0.0)).ceil() as usize).min(n) };
+    // per shape opacity multiplier (None = hidden)
+    let mult: Vec<Option<f32>> = if reveal >= 1.0 {
+        vec![Some(1.0); n]
+    } else {
+        let r = reveal.max(0.0);
+        match mode {
+            Reveal::Glyph => {
+                let k = ((n as f64 * r).ceil() as usize).min(n);
+                (0..n).map(|i| (i < k).then_some(1.0)).collect()
+            }
+            Reveal::Term | Reveal::Fade => {
+                let g = term_groups(lay);
+                let count = g.last().map_or(0, |l| l + 1);
+                let x = count as f64 * r;
+                g.iter()
+                    .map(|&j| match mode {
+                        Reveal::Term => ((j as f64) < x.ceil()).then_some(1.0),
+                        _ => {
+                            let v = (x - j as f64).clamp(0.0, 1.0) as f32;
+                            (v > 0.0).then_some(v)
+                        }
+                    })
+                    .collect()
+            }
+        }
+    };
     let x0 = left_x(place.anchor[0], lay.width * place.size, place.align);
     let colours = node_colour_map(lay, node_colors);
     lay.shapes
         .iter()
-        .take(k)
-        .map(|sh| Item::Shape {
+        .zip(mult)
+        .filter_map(|(sh, m)| m.map(|m| (sh, m)))
+        .map(|(sh, m)| Item::Shape {
             id: String::new(),
             node: sh.node.0,
             d: shape_path(&sh.kind, x0, place.anchor[1], place.size),
             fill: over.get(&sh.node).cloned().or_else(|| colours.get(&sh.node).cloned()).or_else(|| sh.color.clone()).unwrap_or_else(|| base.to_string()),
-            opacity,
+            opacity: opacity * m,
         })
         .collect()
 }

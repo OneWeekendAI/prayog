@@ -90,11 +90,12 @@ fn align_on_lines_up_the_equals_signs() {
 #[test]
 fn align_on_errors_name_the_line() {
     let mut s = all_on();
-    let e = fail(&mut s, "text_equation", json!({"lines": ["a=b", "c+d"], "tex": true, "align_on": "=", "at": [1, 1]}));
-    assert!(e.contains("line 1"), "{e}");
+    // a line without the token is a continuation line (see p15); an error only when no line has it
+    let e = fail(&mut s, "text_equation", json!({"lines": ["a+b", "c+d"], "tex": true, "align_on": "=", "at": [1, 1]}));
+    assert!(e.contains("no line"), "{e}");
     // an `=` inside a fraction is not top level
-    let e = fail(&mut s, "text_equation", json!({"lines": ["a=b", "\\frac{x=1}{2}"], "tex": true, "align_on": "=", "at": [1, 1]}));
-    assert!(e.contains("line 1") && e.contains("top-level"), "{e}");
+    let e = fail(&mut s, "text_equation", json!({"lines": ["\\frac{x=1}{2}", "\\frac{y=1}{2}"], "tex": true, "align_on": "=", "at": [1, 1]}));
+    assert!(e.contains("top-level"), "{e}");
     let e = fail(&mut s, "text_equation", json!({"lines": ["a=b", "\\frac{x}{"], "tex": true, "at": [1, 1]}));
     assert!(e.contains("line 1") && e.contains("position"), "{e}");
     assert!(fail(&mut s, "text_equation", json!({"parts": ["a", "=", "b"], "tex": true, "at": [1, 1]})).contains("lines"));

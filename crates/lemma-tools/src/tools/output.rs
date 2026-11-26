@@ -88,7 +88,7 @@ pub fn cues(scene: &Value) -> Vec<(f64, f64, String)> {
         let id = obj_id(o);
         let Some(start) = tl.iter().filter(|a| action_target(a) == Some(id) && is_reveal(a)).map(|a| action_span(a).0).reduce(f64::min) else { continue };
         let end = tl.iter().filter(|a| action_target(a) == Some(id) && action_kind(a) == "fade_out" && action_span(a).0 >= start).map(|a| action_span(a).0).reduce(f64::min).unwrap_or(duration);
-        let text = o.get("text").and_then(Value::as_str).unwrap_or("").trim().to_string();
+        let text = lemma_core::rich::plain(o.get("text").and_then(Value::as_str).unwrap_or("")).trim().to_string();
         if !text.is_empty() && end > start {
             out.push((start, end, text));
         }

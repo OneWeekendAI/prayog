@@ -293,6 +293,15 @@ anim_args!(
     }
 );
 anim_args!(
+    /// Write text or math in.
+    WriteArgs {
+        /// The text or math object (or text_equation group) to write.
+        target: String,
+        /// How a math object appears: "term" (default) reveals whole terms, fractions and words one after another, "glyph" one glyph at a time, "fade" fades the terms in one after another.
+        mode: Option<String>,
+    }
+);
+anim_args!(
     TweenVarArgs {
         /// The variable to animate (var_add).
         var: String,
@@ -368,7 +377,7 @@ pub fn defs() -> Vec<ToolDef> {
         tool!("anim_fade_in", "anim", 1, "Fade an object in (default 0.6 s).", TargetArgs, r#"{"target":"title","duration":0.8}"#, anim_fade_in),
         tool!("anim_fade_out", "anim", 1, "Fade an object out (default 0.6 s). It can be revealed again later.", TargetArgs, r#"{"target":"title"}"#, anim_fade_out),
         tool!("anim_opacity", "anim", 1, "Fade an object to a partial opacity (0 to 1) and keep it there: a dimmed 'ghost' instead of a full fade-out. Uses a hidden variable multiplied into the object's opacity; combine with anim_fade_in to reveal first.", OpacityArgs, r#"{"target":"square","to":0.3,"duration":0.6}"#, anim_opacity),
-        tool!("anim_write", "anim", 1, "Write text with a typewriter reveal (duration defaults to about 25 chars/s). A math object is written glyph by glyph in reading order (about 12 glyphs/s); a text_equation group of lines is written line by line.", TargetArgs, r#"{"target":"txt1"}"#, anim_write),
+        tool!("anim_write", "anim", 1, "Write text with a typewriter reveal (duration defaults to about 25 chars/s). A math object is written term by term (`mode` \"term\", default: whole fractions, scripts, words and symbols appear in reading order, so no frame shows half a glyph; \"glyph\" is the old glyph-by-glyph reveal, \"fade\" fades the terms in one after another); about 12 glyphs/s. A text_equation group of lines is written line by line.", WriteArgs, r#"{"target":"txt1"}"#, anim_write),
         tool!("anim_tween_var", "anim", 1, "Animate a variable to a value. Anything built on the variable (points, tangents, live text) follows.", TweenVarArgs, r#"{"var":"t","from":-6,"to":6,"duration":6,"ease":"linear"}"#, anim_tween_var),
         tool!("anim_move", "anim", 1, "Move any object to a point or by an offset. Uses a transform bound to hidden variables; a second move continues from where the first ended.", MoveArgs, r#"{"target":"sq1","by":[200,0]}"#, anim_move),
         tool!("anim_rotate", "anim", 1, "Rotate any object by an angle in degrees (counter-clockwise), about its centre or a point.", RotateArgs, r#"{"target":"tri","angle":90}"#, anim_rotate),
@@ -381,6 +390,10 @@ pub fn defs() -> Vec<ToolDef> {
 // ---------------------------------------------------------------- reveal tools
 
 fn reveal(s: &mut Session, a: TargetArgs, kind: &str, default_dur: f64, verb: &str) -> Result<Outcome> {
+    reveal_mode(s, a, kind, default_dur, verb, None)
+}
+
+fn reveal_mode(s: &mut Session, a: TargetArgs, kind: &str, default_dur: f64, verb: &str, mode: Option<&str>) -> Result<Outcome> {
     let aid = s.edit(|d| {
         must_obj(d, &a.target)?;
         let tm = {
@@ -410,13 +423,23 @@ fn reveal(s: &mut Session, a: TargetArgs, kind: &str, default_dur: f64, verb: &s
                 for (kid, n) in &kids {
                     let dur = tm.duration * n / total;
                     let part = Tm { id: None, start: r6(at), duration: r6(dur), ease: "linear" };
-                    push_action(d, &part, &format!("draw_{}", safe(kid)), json!({"action": "create", "target": kid}), None);
+                    let mut act = json!({"action": "create", "target": kid});
+                    if find_object(&d.scene, kid).is_some_and(|o| kind_of(o) == "math") {
+                        if let Some(m) = mode {
+                            act["mode"] = json!(m);
+                        }
+                    }
+                    push_action(d, &part, &format!("draw_{}", safe(kid)), act, None);
                     at += dur;
                 }
                 return Ok((id, tm));
             }
         }
-        let id = push_action(d, &tm, &base, json!({"action": kind, "target": a.target}), None);
+        let mut act = json!({"action": kind, "target": a.target});
+        if let (Some(m), "create", true) = (mode, kind, find_object(&d.scene, &a.target).is_some_and(|o| kind_of(o) == "math")) {
+            act["mode"] = json!(m);
+        }
+        let id = push_action(d, &tm, &base, act, None);
         Ok((id, tm))
     })?;
     Ok(finish(format!("{verb} `{}` at {}s for {}s", a.target, aid.1.start, aid.1.duration), aid.0, Some(&a.target), &aid.1, vec![], vec![]))
@@ -492,14 +515,21 @@ fn anim_opacity(s: &mut Session, a: OpacityArgs) -> Result<Outcome> {
     Ok(finish(format!("fade `{}` to opacity {} at {}s for {}s", a.target, a.to, tm.start, tm.duration), aid, Some(&a.target), &tm, created, vec![]))
 }
 
-fn anim_write(s: &mut Session, a: TargetArgs) -> Result<Outcome> {
+fn anim_write(s: &mut Session, w: WriteArgs) -> Result<Outcome> {
+    let mode = match w.mode.as_deref() {
+        None | Some("term") => "term",
+        Some("glyph") => "glyph",
+        Some("fade") => "fade",
+        Some(o) => return Err(ToolError(format!("mode `{o}` is not one of \"term\", \"glyph\", \"fade\""))),
+    };
+    let a = TargetArgs { target: w.target, start: w.start, duration: w.duration, ease: w.ease, id: w.id };
     let kind = s.edit(|d| {
         must_obj(d, &a.target)?;
         Ok(find_object(&d.scene, &a.target).map(|o| kind_of(o).to_string()).unwrap_or_default())
     })?;
     if kind == "math" {
         // glyph by glyph in reading order: the engine's reveal fraction shows the first shapes
-        return reveal(s, a, "create", 1.0, "write");
+        return reveal_mode(s, a, "create", 1.0, "write", Some(mode));
     }
     if kind == "group" {
         if let Some(kids) = text_parts(s.scene(), &a.target) {
@@ -509,7 +539,7 @@ fn anim_write(s: &mut Session, a: TargetArgs) -> Result<Outcome> {
             if a.duration.is_none() && !math {
                 a.duration = Some((chars / 25.0).max(0.6));
             }
-            return reveal(s, a, "create", 1.0, "write");
+            return reveal_mode(s, a, "create", 1.0, "write", Some(mode));
         }
     }
     let (aid, tm) = s.edit(|d| {

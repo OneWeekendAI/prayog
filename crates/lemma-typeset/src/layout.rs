@@ -159,6 +159,8 @@ impl Lay<'_> {
             NodeKind::Script { .. } => n.children.first().and_then(|&b| self.class_of(b)).or(Some(Class::Ord)),
             NodeKind::Delimited { .. } => Some(Class::Inner),
             NodeKind::Middle { .. } => Some(Class::Rel),
+            NodeKind::BigDelim { class, .. } => Some(*class),
+            NodeKind::Phantom { .. } => Some(Class::Ord),
             NodeKind::Space(_) => None,
             NodeKind::Row if n.children.len() == 1 => self.class_of(n.children[0]),
             _ => Some(Class::Ord),
@@ -200,6 +202,11 @@ impl Lay<'_> {
                 Some(t) => self.delim_box(id, *ch, t, st),
                 None => LBox::default(),
             },
+            NodeKind::BigDelim { ch, level, .. } => self.delim_box(id, *ch, [1.2, 1.8, 2.4, 3.0][(*level as usize - 1).min(3)] * s, st),
+            NodeKind::Phantom { h, v } => {
+                let b = self.node(n.children[0], st, None);
+                LBox { w: if *h { b.w } else { 0.0 }, h: if *v { b.h } else { 0.0 }, d: if *v { b.d } else { 0.0 }, ..Default::default() }
+            }
             NodeKind::Accent { ch, wide } => self.accent(id, *ch, *wide, st),
             NodeKind::Overline => self.bar(id, true, st),
             NodeKind::Underline => self.bar(id, false, st),

@@ -13,6 +13,7 @@ pub use ir::Scene;
 pub use motion::{frame, frame_compiled, math_bbox, Compiled};
 pub mod names;
 pub mod template;
+pub mod rich;
 pub mod text;
 #[cfg(test)]
 mod math_tests;
