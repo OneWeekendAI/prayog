@@ -59,17 +59,8 @@ pub(super) fn lesson_retime(s: &mut Session, a: RetimeArgs) -> Result<Outcome> {
             call_nested(s, "lesson_retime", "timeline_retime", json!({"id": id, "start": r6(ns), "duration": r6(nd)}))?;
             changed += 1;
         }
-        // Close dead stretches by the lint's own reading rule (CHARS_PER_SEC). Using the requested pace made a slow-paced
-        // caption count as "being read" for its whole slowed hold, so the lint still saw 2-7 s of dead time.
-        // Captions keep at least their reading time (+ DEAD_KEEP).
-        // A pass can unhide more: the final-hold clip moves as the duration follows the actions, so repeat until clean.
-        let mut closed = false;
-        for _ in 0..12 {
-            if !matches!(fix_dead_time(s, "lesson_retime", 0.0, CHARS_PER_SEC)?, Fix::Fixed(_)) {
-                break;
-            }
-            closed = true;
-        }
+        // pull the rest of the lesson up to close dead stretches the new pace left behind
+        let closed = matches!(fix_dead_time(s, "lesson_retime", 0.0, cps.min(CHARS_PER_SEC))?, Fix::Fixed(_));
         let after = s.scene()["duration"].as_f64().unwrap_or(0.0);
         let list: Vec<Value> = beats.iter().map(|b| json!({"caption": short(&b.2, 50), "shown_before": r3(b.1), "shown_after": r3(b.1 * b.3), "factor": r3(b.3)})).collect();
         Ok(Outcome::new(format!("retimed {} beat(s) to {cps:.1} chars/s: {} action(s) moved, {before:.1}s to {after:.1}s", beats.len(), changed)).data(json!({"chars_per_sec": cps, "beats": list, "actions_moved": changed, "duration_before": before, "duration_after": after, "dead_time_closed": closed})))
