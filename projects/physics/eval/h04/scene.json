@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Friction and the work-energy theorem",
-  "duration": 27.4,
+  "duration": 21.0,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -9,7 +9,7 @@
   },
   "trackers": {
     "g": 9.81,
-    "w": 0.0
+    "kin_t": 0.0
   },
   "objects": [
     {
@@ -31,8 +31,8 @@
       "type": "axes",
       "x_range": [
         0.0,
-        5.5,
-        0.5
+        6.0,
+        1.0
       ],
       "y_range": [
         0.0,
@@ -58,7 +58,7 @@
         "0"
       ],
       "to": [
-        "5.5",
+        "6",
         "0"
       ],
       "color": "#a1887f",
@@ -76,7 +76,7 @@
       "align": "right",
       "on": "world",
       "at": [
-        "5.5",
+        "6",
         "-0.426667"
       ],
       "color": "#c9ced6"
@@ -93,13 +93,13 @@
       "align": "left",
       "on": "world",
       "at": [
-        "0.0825",
+        "0.09",
         "2.288"
       ],
       "color": "#c9ced6"
     },
     {
-      "id": "blk_shape",
+      "id": "kin_shape",
       "type": "polygon",
       "on": "world",
       "closed": true,
@@ -109,27 +109,45 @@
       "fill_opacity": 0.35,
       "points": [
         [
-          "-0.35",
-          "-0.21"
+          "-0.56",
+          "-0.104"
         ],
         [
-          "0.35",
-          "-0.21"
+          "0.56",
+          "-0.104"
         ],
         [
-          "0.35",
-          "0.21"
+          "0.56",
+          "0.296"
         ],
         [
-          "-0.35",
-          "0.21"
+          "-0.56",
+          "0.296"
         ]
       ]
     },
     {
-      "id": "blk_label",
+      "id": "kin_wheel1",
+      "type": "point",
+      "on": "world",
+      "x": "-0.308",
+      "y": "-0.2",
+      "radius": 12.16,
+      "color": "#ffd166"
+    },
+    {
+      "id": "kin_wheel2",
+      "type": "point",
+      "on": "world",
+      "x": "0.308",
+      "y": "-0.2",
+      "radius": 12.16,
+      "color": "#ffd166"
+    },
+    {
+      "id": "kin_label",
       "type": "text",
-      "text": "m = 2 kg",
+      "text": "cart",
       "pos": [
         0,
         0
@@ -138,23 +156,25 @@
       "align": "center",
       "on": "world",
       "at": [
-        "max(0,0.420875-((1.4 + 4*min(w/15, 1.01937) - 1.9620000000000002*min(w/15, 1.01937)^2)-0))",
-        "0.33"
+        "max(0,0.249933-(((2)+(4)*kin_t+(-1.962)*kin_t^2)-0))",
+        "0.416"
       ],
       "color": "#e8eaed"
     },
     {
-      "id": "blk",
-      "label": "block blk",
+      "id": "kin",
+      "label": "cart kin",
       "type": "group",
       "children": [
-        "blk_shape",
-        "blk_label"
+        "kin_shape",
+        "kin_wheel1",
+        "kin_wheel2",
+        "kin_label"
       ],
       "transform": {
         "translate": [
-          "(138.181818)*(1.4 + 4*min(w/15, 1.01937) - 1.9620000000000002*min(w/15, 1.01937)^2)",
-          "-31.5"
+          "(126.666667)*((2)+(4)*kin_t+(-1.962)*kin_t^2)",
+          "-44.4"
         ],
         "origin": [
           "0",
@@ -163,7 +183,7 @@
       }
     },
     {
-      "id": "vv_arrow",
+      "id": "kin_v_arrow",
       "type": "segment",
       "on": "world",
       "from": [
@@ -171,7 +191,7 @@
         "0"
       ],
       "to": [
-        "(0.3)*(4 - 3.9240000000000004*min(w/15, 1.01937))",
+        "(0.18)*((4)+(-3.924)*kin_t)",
         "0"
       ],
       "color": "#58c4dd",
@@ -179,7 +199,7 @@
       "arrow": "end"
     },
     {
-      "id": "vv_label",
+      "id": "kin_v_label",
       "type": "text",
       "text": "v",
       "pos": [
@@ -190,23 +210,23 @@
       "align": "center",
       "on": "world",
       "at": [
-        "sign((0.3)*(4 - 3.9240000000000004*min(w/15, 1.01937)))*(max(abs((0.3)*(4 - 3.9240000000000004*min(w/15, 1.01937))),0.35)+0.090531)",
-        "sign(0)*max(abs(0),0.21)+(15*sign(0)-7)*0.006667"
+        "sign((0.18)*((4)+(-3.924)*kin_t))*(max(abs((0.18)*((4)+(-3.924)*kin_t)),0.56)+0.098761)",
+        "sign(0)*max(abs(0),0.296)+(15*sign(0)-7)*0.006667"
       ],
       "color": "#58c4dd"
     },
     {
-      "id": "vv",
+      "id": "kin_v",
       "label": "vector v",
       "type": "group",
       "children": [
-        "vv_arrow",
-        "vv_label"
+        "kin_v_arrow",
+        "kin_v_label"
       ],
       "transform": {
         "translate": [
-          "(138.181818)*(1.4 + 4*min(w/15, 1.01937) - 1.9620000000000002*min(w/15, 1.01937)^2)",
-          "-31.5"
+          "(126.666667)*((2)+(4)*kin_t+(-1.962)*kin_t^2)",
+          "-44.4"
         ],
         "origin": [
           "0",
@@ -215,7 +235,7 @@
       }
     },
     {
-      "id": "ff_arrow",
+      "id": "kin_a_arrow",
       "type": "segment",
       "on": "world",
       "from": [
@@ -223,17 +243,17 @@
         "0"
       ],
       "to": [
-        "(0.08)*(-7.848000000000001*step(1.01937 - min(w/15, 1.01937) - 0.0001))",
+        "-0.6",
         "0"
       ],
-      "color": "#ff8a65",
+      "color": "#81c784",
       "width": 5.0,
       "arrow": "end"
     },
     {
-      "id": "ff_label",
+      "id": "kin_a_label",
       "type": "text",
-      "text": "f = μmg",
+      "text": "a = -3.92 m/s²",
       "pos": [
         0,
         0
@@ -242,23 +262,23 @@
       "align": "center",
       "on": "world",
       "at": [
-        "sign((0.08)*(-7.848000000000001*step(1.01937 - min(w/15, 1.01937) - 0.0001)))*(max(abs((0.08)*(-7.848000000000001*step(1.01937 - min(w/15, 1.01937) - 0.0001))),0.35)+0.367478)",
-        "sign(0)*max(abs(0),0.21)+(15*sign(0)-7)*0.006667"
+        "sign(-0.6)*(max(abs(-0.6),0)+0.674769)",
+        "sign(0)*max(abs(0),0)+(15*sign(0)-7)*0.006667"
       ],
-      "color": "#ff8a65"
+      "color": "#81c784"
     },
     {
-      "id": "ff",
-      "label": "vector f = μmg",
+      "id": "kin_a",
+      "label": "vector a = -3.92 m/s²",
       "type": "group",
       "children": [
-        "ff_arrow",
-        "ff_label"
+        "kin_a_arrow",
+        "kin_a_label"
       ],
       "transform": {
         "translate": [
-          "(138.181818)*(1.4 + 4*min(w/15, 1.01937) - 1.9620000000000002*min(w/15, 1.01937)^2)",
-          "-31.5"
+          "(126.666667)*((2)+(4)*kin_t+(-1.962)*kin_t^2)",
+          "-185.28"
         ],
         "origin": [
           "0",
@@ -272,7 +292,7 @@
       "type": "axes",
       "x_range": [
         0,
-        3,
+        4,
         1
       ],
       "y_range": [
@@ -311,11 +331,11 @@
         ],
         [
           "0.85",
-          "max(0,0.5*2*(4 - 3.9240000000000004*min(w/15, 1.01937))^2)"
+          "max(0,0.5*2*((4)+(-3.924)*kin_t)^2)"
         ],
         [
           "0.15",
-          "max(0,0.5*2*(4 - 3.9240000000000004*min(w/15, 1.01937))^2)"
+          "max(0,0.5*2*((4)+(-3.924)*kin_t)^2)"
         ]
       ]
     },
@@ -357,11 +377,11 @@
         ],
         [
           "1.85",
-          "max(0,7.848000000000001*(1.4 + 4*min(w/15, 1.01937) - 1.9620000000000002*min(w/15, 1.01937)^2 - 1.4))"
+          "max(0,0)"
         ],
         [
           "1.15",
-          "max(0,7.848000000000001*(1.4 + 4*min(w/15, 1.01937) - 1.9620000000000002*min(w/15, 1.01937)^2 - 1.4))"
+          "max(0,0)"
         ]
       ]
     },
@@ -383,14 +403,14 @@
       "color": "#ff8a65"
     },
     {
-      "id": "eb_tot",
-      "label": "E total bar",
+      "id": "eb_x1",
+      "label": "Heat bar",
       "type": "polygon",
       "on": "eb",
       "closed": true,
-      "color": "#81c784",
+      "color": "#ffb74d",
       "width": 2,
-      "fill": "#81c784",
+      "fill": "#ffb74d",
       "fill_opacity": 0.55,
       "points": [
         [
@@ -403,11 +423,57 @@
         ],
         [
           "2.85",
-          "max(0,(0.5*2*(4 - 3.9240000000000004*min(w/15, 1.01937))^2)+(7.848000000000001*(1.4 + 4*min(w/15, 1.01937) - 1.9620000000000002*min(w/15, 1.01937)^2 - 1.4)))"
+          "max(0,7.848000000000001*((2)+(4)*kin_t+(-1.962)*kin_t^2 - 2))"
         ],
         [
           "2.15",
-          "max(0,(0.5*2*(4 - 3.9240000000000004*min(w/15, 1.01937))^2)+(7.848000000000001*(1.4 + 4*min(w/15, 1.01937) - 1.9620000000000002*min(w/15, 1.01937)^2 - 1.4)))"
+          "max(0,7.848000000000001*((2)+(4)*kin_t+(-1.962)*kin_t^2 - 2))"
+        ]
+      ]
+    },
+    {
+      "id": "eb_x1_lbl",
+      "type": "text",
+      "text": "Heat",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "center",
+      "on": "eb",
+      "at": [
+        "2.5",
+        "-1.4"
+      ],
+      "color": "#ffb74d"
+    },
+    {
+      "id": "eb_tot",
+      "label": "E total bar",
+      "type": "polygon",
+      "on": "eb",
+      "closed": true,
+      "color": "#81c784",
+      "width": 2,
+      "fill": "#81c784",
+      "fill_opacity": 0.55,
+      "points": [
+        [
+          "3.15",
+          "0"
+        ],
+        [
+          "3.85",
+          "0"
+        ],
+        [
+          "3.85",
+          "max(0,(0.5*2*((4)+(-3.924)*kin_t)^2)+(0)+(7.848000000000001*((2)+(4)*kin_t+(-1.962)*kin_t^2 - 2)))"
+        ],
+        [
+          "3.15",
+          "max(0,(0.5*2*((4)+(-3.924)*kin_t)^2)+(0)+(7.848000000000001*((2)+(4)*kin_t+(-1.962)*kin_t^2 - 2)))"
         ]
       ]
     },
@@ -423,7 +489,7 @@
       "align": "center",
       "on": "eb",
       "at": [
-        "2.5",
+        "3.5",
         "-1.4"
       ],
       "color": "#81c784"
@@ -496,19 +562,6 @@
       "align": "center",
       "role": "caption",
       "max_width": 1152.0
-    },
-    {
-      "id": "c5",
-      "type": "text",
-      "text": "The bar called PE here shows the heat generated, f times distance.",
-      "pos": [
-        640.0,
-        680.0
-      ],
-      "size": 28.0,
-      "align": "center",
-      "role": "caption",
-      "max_width": 1152.0
     }
   ],
   "timeline": [
@@ -553,50 +606,44 @@
       "ease": "smooth"
     },
     {
-      "id": "fade_in_blk",
+      "id": "fade_in_kin",
       "action": "fade_in",
-      "target": "blk",
-      "start": 0.8,
+      "target": "kin",
+      "start": 0.6,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_vv",
+      "id": "fade_in_kin_v",
       "action": "fade_in",
-      "target": "vv",
-      "start": 1.2,
+      "target": "kin_v",
+      "start": 1.0,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_vv",
-      "action": "fade_out",
-      "target": "vv",
-      "start": 18.491,
-      "duration": 0.4,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_in_ff",
+      "id": "fade_in_kin_a",
       "action": "fade_in",
-      "target": "ff",
-      "start": 1.2,
+      "target": "kin_a",
+      "start": 1.4,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_ff",
-      "action": "fade_out",
-      "target": "ff",
-      "start": 18.491,
-      "duration": 0.4,
-      "ease": "smooth"
+      "id": "tween_kin_t",
+      "action": "tween",
+      "tracker": "kin_t",
+      "from": 0.0,
+      "to": 1.019368,
+      "start": 1.4,
+      "duration": 10.19368,
+      "ease": "linear"
     },
     {
       "id": "create_eb",
       "action": "create",
       "target": "eb",
-      "start": 1.0,
+      "start": 0.8,
       "duration": 0.6,
       "ease": "smooth"
     },
@@ -604,7 +651,7 @@
       "id": "fade_in_eb_ke",
       "action": "fade_in",
       "target": "eb_ke",
-      "start": 1.3,
+      "start": 1.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -612,7 +659,7 @@
       "id": "create_eb_ke_lbl",
       "action": "create",
       "target": "eb_ke_lbl",
-      "start": 1.3,
+      "start": 1.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -620,7 +667,7 @@
       "id": "fade_in_eb_pe",
       "action": "fade_in",
       "target": "eb_pe",
-      "start": 1.3,
+      "start": 1.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -628,7 +675,23 @@
       "id": "create_eb_pe_lbl",
       "action": "create",
       "target": "eb_pe_lbl",
-      "start": 1.3,
+      "start": 1.1,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_eb_x1",
+      "action": "fade_in",
+      "target": "eb_x1",
+      "start": 1.1,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_eb_x1_lbl",
+      "action": "create",
+      "target": "eb_x1_lbl",
+      "start": 1.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -636,7 +699,7 @@
       "id": "fade_in_eb_tot",
       "action": "fade_in",
       "target": "eb_tot",
-      "start": 1.3,
+      "start": 1.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -644,7 +707,7 @@
       "id": "create_eb_tot_lbl",
       "action": "create",
       "target": "eb_tot_lbl",
-      "start": 1.3,
+      "start": 1.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -652,19 +715,9 @@
       "id": "create_eb_ylab",
       "action": "create",
       "target": "eb_ylab",
-      "start": 1.3,
+      "start": 1.1,
       "duration": 0.4,
       "ease": "smooth"
-    },
-    {
-      "id": "tween_w",
-      "action": "tween",
-      "tracker": "w",
-      "from": 0.0,
-      "to": 15.29052,
-      "start": 3.0,
-      "duration": 15.291,
-      "ease": "linear"
     },
     {
       "id": "fadein_c1",
@@ -678,7 +731,7 @@
       "id": "fadeout_c1",
       "action": "fade_out",
       "target": "c1",
-      "start": 5.0,
+      "start": 4.4,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -686,7 +739,7 @@
       "id": "fadein_c2",
       "action": "fade_in",
       "target": "c2",
-      "start": 5.2,
+      "start": 4.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -694,7 +747,7 @@
       "id": "fadeout_c2",
       "action": "fade_out",
       "target": "c2",
-      "start": 10.0,
+      "start": 8.9,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -702,7 +755,7 @@
       "id": "fadein_c3",
       "action": "fade_in",
       "target": "c3",
-      "start": 10.2,
+      "start": 9.3,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -710,7 +763,7 @@
       "id": "fadeout_c3",
       "action": "fade_out",
       "target": "c3",
-      "start": 15.5,
+      "start": 14.3,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -718,7 +771,7 @@
       "id": "fadein_c4",
       "action": "fade_in",
       "target": "c4",
-      "start": 15.7,
+      "start": 14.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -726,23 +779,7 @@
       "id": "fadeout_c4",
       "action": "fade_out",
       "target": "c4",
-      "start": 21.0,
-      "duration": 0.4,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadein_c5",
-      "action": "fade_in",
-      "target": "c5",
-      "start": 21.2,
-      "duration": 0.4,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_c5",
-      "action": "fade_out",
-      "target": "c5",
-      "start": 26.0,
+      "start": 19.6,
       "duration": 0.4,
       "ease": "smooth"
     }
