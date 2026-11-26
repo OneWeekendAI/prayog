@@ -1,0 +1,1849 @@
+{
+  "version": "0.1",
+  "title": "Complex numbers and Euler's formula",
+  "duration": 50.7,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "wait_clock": 0,
+    "phi": 0.0,
+    "th": 0.0
+  },
+  "objects": [
+    {
+      "id": "card_title",
+      "type": "text",
+      "text": "Complex numbers and Euler's formula",
+      "pos": [
+        640.0,
+        308.1
+      ],
+      "size": 60.0,
+      "align": "center",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "What if numbers lived in a plane, and multiplying meant turning?",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "q1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        290.0
+      ],
+      "size": 84.0,
+      "tex": "z=a+b\\,i",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "q2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        440.0
+      ],
+      "size": 84.0,
+      "tex": "i^2=-1",
+      "display": true
+    },
+    {
+      "id": "b1_caption",
+      "type": "text",
+      "text": "A complex number $a+bi$ is a point in the plane: $a$ across, $b$ up.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "ax",
+      "type": "axes",
+      "x_range": [
+        -3.0,
+        3.0,
+        1.0
+      ],
+      "y_range": [
+        -3.0,
+        3.0,
+        1.0
+      ],
+      "rect": [
+        60.0,
+        100.0,
+        520.0,
+        520.0
+      ],
+      "show": true,
+      "tick_format": "int"
+    },
+    {
+      "id": "re",
+      "type": "text",
+      "text": "Re",
+      "on": "ax",
+      "at": [
+        "2.55",
+        "0.35"
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "im",
+      "type": "text",
+      "text": "Im",
+      "on": "ax",
+      "at": [
+        "0.4",
+        "2.75"
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "z",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "2",
+        "1"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "pj1",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "2",
+        "0"
+      ],
+      "to": [
+        "2",
+        "1"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "pj2",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "1"
+      ],
+      "to": [
+        "2",
+        "1"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "zl",
+      "type": "text",
+      "text": "$z=2+i$",
+      "on": "ax",
+      "at": [
+        "2",
+        "1.45"
+      ],
+      "size": 30.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "f1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        230.0
+      ],
+      "size": 60.0,
+      "tex": "z=a+b\\,i",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "f2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        340.0
+      ],
+      "size": 60.0,
+      "tex": "i^2=-1",
+      "display": true
+    },
+    {
+      "id": "b2_caption",
+      "type": "text",
+      "text": "Length $|z|=\\sqrt5$ and angle $\\arg z\\approx26.6^\\circ$ describe the same point.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "am",
+      "type": "parametric",
+      "on": "ax",
+      "x": "0+90*cos(s)",
+      "y": "0+90*sin(s)",
+      "s_range": [
+        0.0,
+        0.46364671579229366
+      ],
+      "color": "#ff8a65",
+      "width": 4.0
+    },
+    {
+      "id": "f3",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        480.0
+      ],
+      "size": 44.0,
+      "tex": "|z|=\\sqrt{2^2+1^2}=\\sqrt5\\approx2.24",
+      "display": true
+    },
+    {
+      "id": "f4",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        580.0
+      ],
+      "size": 44.0,
+      "tex": "\\arg z=\\arctan\\tfrac12\\approx26.6^\\circ",
+      "display": true
+    },
+    {
+      "id": "b3_caption",
+      "type": "text",
+      "text": "Multiply by $i$: the whole arrow turns $90^\\circ$, since $(2+i)\\,i=-1+2i$.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "circ",
+      "type": "parametric",
+      "on": "ax",
+      "x": "sqrt(5)*cos(s)",
+      "y": "sqrt(5)*sin(s)",
+      "s_range": [
+        0.0,
+        6.2832
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "opacity": "0.6",
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "w",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "0+(2*cos(phi)-sin(phi))",
+        "0+(2*sin(phi)+cos(phi))"
+      ],
+      "arrow": "end",
+      "color": "#ff8a65",
+      "width": 5.0
+    },
+    {
+      "id": "g1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        250.0
+      ],
+      "size": 52.0,
+      "tex": "z\\cdot i=2i+i^2=-1+2i",
+      "display": true,
+      "color": "#ff8a65"
+    },
+    {
+      "id": "wl",
+      "type": "text",
+      "text": "$iz$",
+      "on": "ax",
+      "at": [
+        "-1.5",
+        "2.55"
+      ],
+      "size": 30.0,
+      "align": "center",
+      "color": "#ff8a65"
+    },
+    {
+      "id": "g2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        380.0
+      ],
+      "size": 48.0,
+      "tex": "|iz|=|z|=\\sqrt5",
+      "display": true
+    },
+    {
+      "id": "g3",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        490.0
+      ],
+      "size": 48.0,
+      "tex": "\\arg(iz)=\\arg z+90^\\circ",
+      "display": true
+    },
+    {
+      "id": "b4_caption",
+      "type": "text",
+      "text": "Any $\\cos\\theta+i\\sin\\theta$ turns an arrow by $\\theta$ and keeps its length.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "h1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        250.0
+      ],
+      "size": 54.0,
+      "tex": "w=\\cos\\theta+i\\sin\\theta",
+      "display": true
+    },
+    {
+      "id": "h2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        380.0
+      ],
+      "size": 48.0,
+      "tex": "\\arg(zw)=\\arg z+\\theta",
+      "display": true
+    },
+    {
+      "id": "turn",
+      "type": "text",
+      "text": "turned {phi*180/pi:.0f}°",
+      "pos": [
+        930.0,
+        520.0
+      ],
+      "size": 32.0,
+      "align": "center",
+      "color": "#ff8a65"
+    },
+    {
+      "id": "b5_caption",
+      "type": "text",
+      "text": "On the unit circle the point at angle $\\theta$ is $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "ax2",
+      "type": "axes",
+      "x_range": [
+        -1.5,
+        1.5,
+        0.5
+      ],
+      "y_range": [
+        -1.5,
+        1.5,
+        0.5
+      ],
+      "rect": [
+        60.0,
+        100.0,
+        520.0,
+        520.0
+      ],
+      "show": true,
+      "tick_label_size": 20.0,
+      "tick_format": "decimal"
+    },
+    {
+      "id": "uc",
+      "type": "parametric",
+      "on": "ax2",
+      "x": "cos(s)",
+      "y": "sin(s)",
+      "s_range": [
+        0.0,
+        6.2832
+      ],
+      "color": "#ba68c8",
+      "width": 3.0
+    },
+    {
+      "id": "cl",
+      "type": "segment",
+      "on": "ax2",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "cos(th)",
+        "0"
+      ],
+      "color": "#58c4dd",
+      "width": 5.0
+    },
+    {
+      "id": "sl2",
+      "type": "segment",
+      "on": "ax2",
+      "from": [
+        "cos(th)",
+        "0"
+      ],
+      "to": [
+        "cos(th)",
+        "sin(th)"
+      ],
+      "color": "#ff8a65",
+      "width": 5.0
+    },
+    {
+      "id": "ev",
+      "type": "segment",
+      "on": "ax2",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "0+(cos(th))",
+        "0+(sin(th))"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "ep",
+      "type": "point",
+      "on": "ax2",
+      "x": "cos(th)",
+      "y": "sin(th)",
+      "radius": 8.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "e1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        240.0
+      ],
+      "size": 60.0,
+      "tex": "\\id{e}{e^{i\\theta}}=\\id{c}{\\cos\\theta}+i\\,\\id{s}{\\sin\\theta}",
+      "display": true,
+      "node_colors": {
+        "c": "#58c4dd",
+        "e": "#ffd166",
+        "s": "#ff8a65"
+      }
+    },
+    {
+      "id": "e2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        360.0
+      ],
+      "size": 44.0,
+      "tex": "|e^{i\\theta}|=\\sqrt{\\cos^2\\theta+\\sin^2\\theta}=1",
+      "display": true
+    },
+    {
+      "id": "rd",
+      "type": "text",
+      "text": "cos θ = {cos(th):.2f}    sin θ = {sin(th):.2f}",
+      "pos": [
+        930.0,
+        470.0
+      ],
+      "size": 30.0,
+      "align": "center"
+    },
+    {
+      "id": "rd2",
+      "type": "text",
+      "text": "θ = {th:.2f} rad",
+      "pos": [
+        930.0,
+        560.0
+      ],
+      "size": 30.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "b6_caption",
+      "type": "text",
+      "text": "Turn all the way to $\\theta=\\pi$: the point lands on $-1$, so $e^{i\\pi}+1=0$.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "e3",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        300.0
+      ],
+      "size": 76.0,
+      "tex": "e^{i\\pi}+1=0",
+      "display": true,
+      "color": "#81c784"
+    },
+    {
+      "id": "b7_caption",
+      "type": "text",
+      "text": "Multiplying adds angles, just as multiplying powers adds exponents.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "va",
+      "type": "segment",
+      "on": "ax2",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "0.819152",
+        "0.573576"
+      ],
+      "arrow": "end",
+      "color": "#58c4dd",
+      "width": 5.0
+    },
+    {
+      "id": "vb",
+      "type": "segment",
+      "on": "ax2",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "0.642788",
+        "0.766044"
+      ],
+      "arrow": "end",
+      "color": "#ff8a65",
+      "width": 5.0
+    },
+    {
+      "id": "vab",
+      "type": "segment",
+      "on": "ax2",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "0.087156",
+        "0.996195"
+      ],
+      "arrow": "end",
+      "color": "#81c784",
+      "width": 6.0
+    },
+    {
+      "id": "ma",
+      "type": "parametric",
+      "on": "ax2",
+      "x": "0+55*cos(s)",
+      "y": "0+55*sin(s)",
+      "s_range": [
+        0.0,
+        0.6108652381980153
+      ],
+      "color": "#58c4dd",
+      "width": 3.0
+    },
+    {
+      "id": "mb",
+      "type": "parametric",
+      "on": "ax2",
+      "x": "0+80*cos(s)",
+      "y": "0+80*sin(s)",
+      "s_range": [
+        0.6108652381980153,
+        1.4835298641951802
+      ],
+      "color": "#81c784",
+      "width": 3.0
+    },
+    {
+      "id": "la",
+      "type": "text",
+      "text": "$e^{i\\alpha}$",
+      "on": "ax2",
+      "at": [
+        "1.2",
+        "0.52"
+      ],
+      "size": 28.0,
+      "align": "center",
+      "color": "#58c4dd"
+    },
+    {
+      "id": "lb",
+      "type": "text",
+      "text": "$e^{i\\beta}$",
+      "on": "ax2",
+      "at": [
+        "0.78",
+        "1"
+      ],
+      "size": 28.0,
+      "align": "center",
+      "color": "#ff8a65"
+    },
+    {
+      "id": "lab",
+      "type": "text",
+      "text": "$e^{i(\\alpha+\\beta)}$",
+      "on": "ax2",
+      "at": [
+        "0.18",
+        "1.32"
+      ],
+      "size": 28.0,
+      "align": "center",
+      "color": "#81c784"
+    },
+    {
+      "id": "k1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        280.0
+      ],
+      "size": 58.0,
+      "tex": "e^{i\\alpha}\\,e^{i\\beta}=e^{i(\\alpha+\\beta)}",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "k2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        930.0,
+        420.0
+      ],
+      "size": 44.0,
+      "tex": "\\alpha=35^\\circ,\\ \\beta=50^\\circ\\Rightarrow85^\\circ",
+      "display": true
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_card_title",
+      "action": "fade_in",
+      "target": "card_title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "wait",
+      "action": "tween",
+      "tracker": "wait_clock",
+      "from": 0,
+      "to": 0,
+      "start": 0.0,
+      "duration": 1.4,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadeout_card_title",
+      "action": "fade_out",
+      "target": "card_title",
+      "start": 1.4,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 1.6,
+      "duration": 0.452713,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_q1",
+      "action": "create",
+      "target": "q1",
+      "start": 1.939535,
+      "duration": 1.697674,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_q2",
+      "action": "create",
+      "target": "q2",
+      "start": 3.637209,
+      "duration": 1.35814,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 6.466667,
+      "duration": 0.452713,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_q1",
+      "action": "fade_out",
+      "target": "q1",
+      "start": 6.466667,
+      "duration": 0.67907,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadeout_q2",
+      "action": "fade_out",
+      "target": "q2",
+      "start": 6.466667,
+      "duration": 0.67907,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_b1_caption",
+      "action": "fade_in",
+      "target": "b1_caption",
+      "start": 7.145736,
+      "duration": 0.446377,
+      "ease": "smooth",
+      "tags": [
+        "b1"
+      ]
+    },
+    {
+      "id": "draw_ax",
+      "action": "create",
+      "target": "ax",
+      "start": 7.145736,
+      "duration": 1.33913,
+      "ease": "smooth",
+      "tags": [
+        "b1"
+      ]
+    },
+    {
+      "id": "fadein_re",
+      "action": "fade_in",
+      "target": "re",
+      "start": 8.261678,
+      "duration": 0.669565,
+      "ease": "smooth",
+      "tags": [
+        "b1"
+      ]
+    },
+    {
+      "id": "fadein_im",
+      "action": "fade_in",
+      "target": "im",
+      "start": 8.261678,
+      "duration": 0.669565,
+      "ease": "smooth",
+      "tags": [
+        "b1"
+      ]
+    },
+    {
+      "id": "draw_z",
+      "action": "create",
+      "target": "z",
+      "start": 8.596461,
+      "duration": 1.33913,
+      "ease": "smooth",
+      "tags": [
+        "b1"
+      ]
+    },
+    {
+      "id": "draw_pj1",
+      "action": "create",
+      "target": "pj1",
+      "start": 9.935592,
+      "duration": 1.115942,
+      "ease": "smooth",
+      "tags": [
+        "b1"
+      ]
+    },
+    {
+      "id": "draw_pj2",
+      "action": "create",
+      "target": "pj2",
+      "start": 9.935592,
+      "duration": 1.115942,
+      "ease": "smooth",
+      "tags": [
+        "b1"
+      ]
+    },
+    {
+      "id": "fadein_zl",
+      "action": "fade_in",
+      "target": "zl",
+      "start": 10.047186,
+      "duration": 0.669565,
+      "ease": "smooth",
+      "tags": [
+        "b1"
+      ]
+    },
+    {
+      "id": "draw_f1",
+      "action": "create",
+      "target": "f1",
+      "start": 9.37762,
+      "duration": 1.33913,
+      "ease": "smooth",
+      "tags": [
+        "b1"
+      ]
+    },
+    {
+      "id": "draw_f2",
+      "action": "create",
+      "target": "f2",
+      "start": 10.716751,
+      "duration": 1.115942,
+      "ease": "smooth",
+      "tags": [
+        "b1"
+      ]
+    },
+    {
+      "id": "fadeout_b1_caption",
+      "action": "fade_out",
+      "target": "b1_caption",
+      "start": 12.27907,
+      "duration": 0.446377,
+      "ease": "smooth",
+      "tags": [
+        "b1"
+      ]
+    },
+    {
+      "id": "fadein_b2_caption",
+      "action": "fade_in",
+      "target": "b2_caption",
+      "start": 12.725447,
+      "duration": 0.439506,
+      "ease": "smooth",
+      "tags": [
+        "b2"
+      ]
+    },
+    {
+      "id": "draw_am",
+      "action": "create",
+      "target": "am",
+      "start": 12.9452,
+      "duration": 1.098765,
+      "ease": "smooth",
+      "tags": [
+        "b2"
+      ]
+    },
+    {
+      "id": "draw_f3",
+      "action": "create",
+      "target": "f3",
+      "start": 13.274829,
+      "duration": 1.648148,
+      "ease": "smooth",
+      "tags": [
+        "b2"
+      ]
+    },
+    {
+      "id": "draw_f4",
+      "action": "create",
+      "target": "f4",
+      "start": 14.703224,
+      "duration": 1.648148,
+      "ease": "smooth",
+      "tags": [
+        "b2"
+      ]
+    },
+    {
+      "id": "fadeout_b2_caption",
+      "action": "fade_out",
+      "target": "b2_caption",
+      "start": 18.65878,
+      "duration": 0.439506,
+      "ease": "smooth",
+      "tags": [
+        "b2"
+      ]
+    },
+    {
+      "id": "fadein_b3_caption",
+      "action": "fade_in",
+      "target": "b3_caption",
+      "start": 19.098286,
+      "duration": 0.368889,
+      "ease": "smooth",
+      "tags": [
+        "b3"
+      ]
+    },
+    {
+      "id": "fadeout_f1",
+      "action": "fade_out",
+      "target": "f1",
+      "start": 19.098286,
+      "duration": 0.461111,
+      "ease": "smooth",
+      "tags": [
+        "b3"
+      ]
+    },
+    {
+      "id": "fadeout_f2",
+      "action": "fade_out",
+      "target": "f2",
+      "start": 19.098286,
+      "duration": 0.461111,
+      "ease": "smooth",
+      "tags": [
+        "b3"
+      ]
+    },
+    {
+      "id": "fadeout_f3",
+      "action": "fade_out",
+      "target": "f3",
+      "start": 19.098286,
+      "duration": 0.461111,
+      "ease": "smooth",
+      "tags": [
+        "b3"
+      ]
+    },
+    {
+      "id": "fadeout_f4",
+      "action": "fade_out",
+      "target": "f4",
+      "start": 19.098286,
+      "duration": 0.461111,
+      "ease": "smooth",
+      "tags": [
+        "b3"
+      ]
+    },
+    {
+      "id": "fadeout_am",
+      "action": "fade_out",
+      "target": "am",
+      "start": 19.098286,
+      "duration": 0.461111,
+      "ease": "smooth",
+      "tags": [
+        "b3"
+      ]
+    },
+    {
+      "id": "draw_circ",
+      "action": "create",
+      "target": "circ",
+      "start": 19.651619,
+      "duration": 0.922222,
+      "ease": "smooth",
+      "tags": [
+        "b3"
+      ]
+    },
+    {
+      "id": "draw_w",
+      "action": "create",
+      "target": "w",
+      "start": 19.836064,
+      "duration": 0.553333,
+      "ease": "smooth",
+      "tags": [
+        "b3"
+      ]
+    },
+    {
+      "id": "draw_g1",
+      "action": "create",
+      "target": "g1",
+      "start": 20.204953,
+      "duration": 1.383333,
+      "ease": "smooth",
+      "tags": [
+        "b3"
+      ]
+    },
+    {
+      "id": "tween_phi",
+      "action": "tween",
+      "tracker": "phi",
+      "from": 0.0,
+      "to": 1.570796,
+      "start": 20.573842,
+      "duration": 2.305556,
+      "ease": "smooth",
+      "tags": [
+        "b3"
+      ]
+    },
+    {
+      "id": "fadein_wl",
+      "action": "fade_in",
+      "target": "wl",
+      "start": 22.971619,
+      "duration": 0.553333,
+      "ease": "smooth",
+      "tags": [
+        "b3"
+      ]
+    },
+    {
+      "id": "draw_g2",
+      "action": "create",
+      "target": "g2",
+      "start": 22.326064,
+      "duration": 1.106667,
+      "ease": "smooth",
+      "tags": [
+        "b3"
+      ]
+    },
+    {
+      "id": "draw_g3",
+      "action": "create",
+      "target": "g3",
+      "start": 23.248286,
+      "duration": 1.106667,
+      "ease": "smooth",
+      "tags": [
+        "b3"
+      ]
+    },
+    {
+      "id": "fadeout_b3_caption",
+      "action": "fade_out",
+      "target": "b3_caption",
+      "start": 24.631619,
+      "duration": 0.368889,
+      "ease": "smooth",
+      "tags": [
+        "b3"
+      ]
+    },
+    {
+      "id": "fadein_b4_caption",
+      "action": "fade_in",
+      "target": "b4_caption",
+      "start": 25.000508,
+      "duration": 0.441026,
+      "ease": "smooth",
+      "tags": [
+        "b4"
+      ]
+    },
+    {
+      "id": "fadeout_g1",
+      "action": "fade_out",
+      "target": "g1",
+      "start": 25.000508,
+      "duration": 0.551282,
+      "ease": "smooth",
+      "tags": [
+        "b4"
+      ]
+    },
+    {
+      "id": "fadeout_g2",
+      "action": "fade_out",
+      "target": "g2",
+      "start": 25.000508,
+      "duration": 0.551282,
+      "ease": "smooth",
+      "tags": [
+        "b4"
+      ]
+    },
+    {
+      "id": "fadeout_g3",
+      "action": "fade_out",
+      "target": "g3",
+      "start": 25.000508,
+      "duration": 0.551282,
+      "ease": "smooth",
+      "tags": [
+        "b4"
+      ]
+    },
+    {
+      "id": "fadeout_wl",
+      "action": "fade_out",
+      "target": "wl",
+      "start": 25.000508,
+      "duration": 0.551282,
+      "ease": "smooth",
+      "tags": [
+        "b4"
+      ]
+    },
+    {
+      "id": "draw_h1",
+      "action": "create",
+      "target": "h1",
+      "start": 25.772303,
+      "duration": 1.653846,
+      "ease": "smooth",
+      "tags": [
+        "b4"
+      ]
+    },
+    {
+      "id": "tween_phi_2",
+      "action": "tween",
+      "tracker": "phi",
+      "from": 1.570796,
+      "to": 2.617994,
+      "start": 25.88256,
+      "duration": 2.75641,
+      "ease": "smooth",
+      "tags": [
+        "b4"
+      ]
+    },
+    {
+      "id": "draw_h2",
+      "action": "create",
+      "target": "h2",
+      "start": 27.426149,
+      "duration": 1.323077,
+      "ease": "smooth",
+      "tags": [
+        "b4"
+      ]
+    },
+    {
+      "id": "fadein_turn",
+      "action": "fade_in",
+      "target": "turn",
+      "start": 25.88256,
+      "duration": 0.661538,
+      "ease": "smooth",
+      "tags": [
+        "b4"
+      ]
+    },
+    {
+      "id": "fadeout_b4_caption",
+      "action": "fade_out",
+      "target": "b4_caption",
+      "start": 30.733842,
+      "duration": 0.441026,
+      "ease": "smooth",
+      "tags": [
+        "b4"
+      ]
+    },
+    {
+      "id": "fadein_b5_caption",
+      "action": "fade_in",
+      "target": "b5_caption",
+      "start": 31.174867,
+      "duration": 0.441379,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadeout_h1",
+      "action": "fade_out",
+      "target": "h1",
+      "start": 31.174867,
+      "duration": 0.551724,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadeout_h2",
+      "action": "fade_out",
+      "target": "h2",
+      "start": 31.174867,
+      "duration": 0.551724,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadeout_turn",
+      "action": "fade_out",
+      "target": "turn",
+      "start": 31.174867,
+      "duration": 0.551724,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadeout_ax",
+      "action": "fade_out",
+      "target": "ax",
+      "start": 31.174867,
+      "duration": 0.551724,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadeout_re",
+      "action": "fade_out",
+      "target": "re",
+      "start": 31.174867,
+      "duration": 0.551724,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadeout_im",
+      "action": "fade_out",
+      "target": "im",
+      "start": 31.174867,
+      "duration": 0.551724,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadeout_z",
+      "action": "fade_out",
+      "target": "z",
+      "start": 31.174867,
+      "duration": 0.551724,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadeout_pj1",
+      "action": "fade_out",
+      "target": "pj1",
+      "start": 31.174867,
+      "duration": 0.551724,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadeout_pj2",
+      "action": "fade_out",
+      "target": "pj2",
+      "start": 31.174867,
+      "duration": 0.551724,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadeout_zl",
+      "action": "fade_out",
+      "target": "zl",
+      "start": 31.174867,
+      "duration": 0.551724,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadeout_circ",
+      "action": "fade_out",
+      "target": "circ",
+      "start": 31.174867,
+      "duration": 0.551724,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadeout_w",
+      "action": "fade_out",
+      "target": "w",
+      "start": 31.174867,
+      "duration": 0.551724,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "draw_ax2",
+      "action": "create",
+      "target": "ax2",
+      "start": 31.616247,
+      "duration": 1.103448,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "draw_uc",
+      "action": "create",
+      "target": "uc",
+      "start": 32.057626,
+      "duration": 1.324138,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadein_cl",
+      "action": "fade_in",
+      "target": "cl",
+      "start": 32.940385,
+      "duration": 0.662069,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadein_sl2",
+      "action": "fade_in",
+      "target": "sl2",
+      "start": 32.940385,
+      "duration": 0.662069,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadein_ev",
+      "action": "fade_in",
+      "target": "ev",
+      "start": 32.940385,
+      "duration": 0.662069,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadein_ep",
+      "action": "fade_in",
+      "target": "ep",
+      "start": 32.940385,
+      "duration": 0.662069,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "draw_e1",
+      "action": "create",
+      "target": "e1",
+      "start": 32.719695,
+      "duration": 1.986207,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "draw_e2",
+      "action": "create",
+      "target": "e2",
+      "start": 34.485212,
+      "duration": 1.765517,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadein_rd",
+      "action": "fade_in",
+      "target": "rd",
+      "start": 33.161074,
+      "duration": 0.662069,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadein_rd2",
+      "action": "fade_in",
+      "target": "rd2",
+      "start": 33.161074,
+      "duration": 0.662069,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "tween_th",
+      "action": "tween",
+      "tracker": "th",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 33.381764,
+      "duration": 2.758621,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadeout_b5_caption",
+      "action": "fade_out",
+      "target": "b5_caption",
+      "start": 37.574867,
+      "duration": 0.441379,
+      "ease": "smooth",
+      "tags": [
+        "b5"
+      ]
+    },
+    {
+      "id": "fadein_b6_caption",
+      "action": "fade_in",
+      "target": "b6_caption",
+      "start": 38.016247,
+      "duration": 0.424691,
+      "ease": "smooth",
+      "tags": [
+        "b6"
+      ]
+    },
+    {
+      "id": "tween_th_2",
+      "action": "tween",
+      "tracker": "th",
+      "from": 1.0,
+      "to": 3.141593,
+      "start": 38.016247,
+      "duration": 3.716049,
+      "ease": "smooth",
+      "tags": [
+        "b6"
+      ]
+    },
+    {
+      "id": "fadeout_e1",
+      "action": "fade_out",
+      "target": "e1",
+      "start": 41.201432,
+      "duration": 0.530864,
+      "ease": "smooth",
+      "tags": [
+        "b6"
+      ]
+    },
+    {
+      "id": "fadeout_e2",
+      "action": "fade_out",
+      "target": "e2",
+      "start": 41.201432,
+      "duration": 0.530864,
+      "ease": "smooth",
+      "tags": [
+        "b6"
+      ]
+    },
+    {
+      "id": "draw_e3",
+      "action": "create",
+      "target": "e3",
+      "start": 41.838469,
+      "duration": 1.592593,
+      "ease": "smooth",
+      "tags": [
+        "b6"
+      ]
+    },
+    {
+      "id": "fadeout_b6_caption",
+      "action": "fade_out",
+      "target": "b6_caption",
+      "start": 43.74958,
+      "duration": 0.424691,
+      "ease": "smooth",
+      "tags": [
+        "b6"
+      ]
+    },
+    {
+      "id": "fadein_b7_caption",
+      "action": "fade_in",
+      "target": "b7_caption",
+      "start": 44.174271,
+      "duration": 0.44058,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "fadeout_cl",
+      "action": "fade_out",
+      "target": "cl",
+      "start": 44.174271,
+      "duration": 0.550725,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "fadeout_sl2",
+      "action": "fade_out",
+      "target": "sl2",
+      "start": 44.174271,
+      "duration": 0.550725,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "fadeout_ev",
+      "action": "fade_out",
+      "target": "ev",
+      "start": 44.174271,
+      "duration": 0.550725,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "fadeout_ep",
+      "action": "fade_out",
+      "target": "ep",
+      "start": 44.174271,
+      "duration": 0.550725,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "fadeout_rd",
+      "action": "fade_out",
+      "target": "rd",
+      "start": 44.174271,
+      "duration": 0.550725,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "fadeout_e3",
+      "action": "fade_out",
+      "target": "e3",
+      "start": 44.174271,
+      "duration": 0.550725,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "fadeout_rd2",
+      "action": "fade_out",
+      "target": "rd2",
+      "start": 44.174271,
+      "duration": 0.550725,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "draw_va",
+      "action": "create",
+      "target": "va",
+      "start": 44.945286,
+      "duration": 1.101449,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "draw_vb",
+      "action": "create",
+      "target": "vb",
+      "start": 45.7163,
+      "duration": 1.101449,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "draw_vab",
+      "action": "create",
+      "target": "vab",
+      "start": 46.81775,
+      "duration": 1.101449,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "draw_ma",
+      "action": "create",
+      "target": "ma",
+      "start": 45.275721,
+      "duration": 1.101449,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "draw_mb",
+      "action": "create",
+      "target": "mb",
+      "start": 46.37717,
+      "duration": 1.101449,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "fadein_la",
+      "action": "fade_in",
+      "target": "la",
+      "start": 45.275721,
+      "duration": 0.66087,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "fadein_lb",
+      "action": "fade_in",
+      "target": "lb",
+      "start": 46.046735,
+      "duration": 0.66087,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "fadein_lab",
+      "action": "fade_in",
+      "target": "lab",
+      "start": 46.81775,
+      "duration": 0.66087,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "draw_k1",
+      "action": "create",
+      "target": "k1",
+      "start": 45.055431,
+      "duration": 1.982609,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "draw_k2",
+      "action": "create",
+      "target": "k2",
+      "start": 47.258329,
+      "duration": 1.652174,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    },
+    {
+      "id": "fadeout_b7_caption",
+      "action": "fade_out",
+      "target": "b7_caption",
+      "start": 49.240938,
+      "duration": 0.44058,
+      "ease": "smooth",
+      "tags": [
+        "b7"
+      ]
+    }
+  ],
+  "audience": "higher"
+}

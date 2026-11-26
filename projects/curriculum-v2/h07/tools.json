@@ -1,0 +1,2149 @@
+[
+ {
+  "n": "scene_new",
+  "d": "Start a new empty scene (replaces the session scene; undoable). Duration follows the timeline unless you set it. audience (primary|middle|secondary default|higher|university) scales default text sizes.",
+  "p": [
+   "title",
+   "aspect",
+   "background",
+   "duration",
+   "audience"
+  ]
+ },
+ {
+  "n": "scene_open",
+  "d": "Load a scene into the session: `path` (repo-relative .json, e.g. projects/<slug>/scene.json) or `name` (a built-in sample).",
+  "p": [
+   "name",
+   "path"
+  ]
+ },
+ {
+  "n": "scene_save",
+  "d": "Validate and save the session scene to `path` (repo-relative .json, parent dirs created; default projects/<title-slug>/scene.json). Only as_sample:true writes web/src/scenes. Returns the absolute path.",
+  "p": [
+   "name",
+   "path",
+   "as_sample"
+  ]
+ },
+ {
+  "n": "scene_list",
+  "d": "List saved scene names.",
+  "p": []
+ },
+ {
+  "n": "scene_summary",
+  "d": "Compact outline of the session scene: objects, labels, beats, timeline. Cheap to read.",
+  "p": []
+ },
+ {
+  "n": "scene_settings",
+  "d": "Read or change title, aspect, background, duration and audience (primary|middle|secondary|higher|university: scales default caption, tick-label and value-text sizes and the lint minimum; set it before adding objects). With no arguments it just reports them.",
+  "p": [
+   "title",
+   "aspect",
+   "background",
+   "duration",
+   "audience"
+  ]
+ },
+ {
+  "n": "undo",
+  "d": "Undo the last edit(s) of the session scene.",
+  "p": [
+   "steps"
+  ]
+ },
+ {
+  "n": "redo",
+  "d": "Redo undone edit(s).",
+  "p": [
+   "steps"
+  ]
+ },
+ {
+  "n": "toolsets_list",
+  "d": "List toolsets (compartments) with their tools and whether each is on.",
+  "p": []
+ },
+ {
+  "n": "toolsets_enable",
+  "d": "Turn toolsets on; the tool list changes (tools/list_changed).",
+  "p": [
+   "names"
+  ]
+ },
+ {
+  "n": "toolsets_disable",
+  "d": "Turn toolsets off (core stays on).",
+  "p": [
+   "names"
+  ]
+ },
+ {
+  "n": "help",
+  "d": "Usage, schema and an example for a tool or a toolset; with no topic, an overview.",
+  "p": [
+   "topic"
+  ]
+ },
+ {
+  "n": "scene_schema",
+  "d": "Describe the Lemma scene IR (object kinds, actions, easing, fields) and where the demo example lives.",
+  "p": []
+ },
+ {
+  "n": "validate_scene",
+  "d": "Validate a scene. Returns 'ok (duration Ns)' or a list of errors. Accepts scene_json or scene_name; defaults to the session scene.",
+  "p": [
+   "scene_json",
+   "scene_name"
+  ]
+ },
+ {
+  "n": "render_frame",
+  "d": "Render one frame at time t as a PNG image. Defaults to the session scene.",
+  "p": [
+   "scene_json",
+   "scene_name",
+   "t",
+   "width"
+  ]
+ },
+ {
+  "n": "render_contact_sheet",
+  "d": "Render N evenly spaced frames (first at t=0, last at the end) as one labelled PNG grid, to check the whole animation in one call. Defaults to the session scene.",
+  "p": [
+   "scene_json",
+   "scene_name",
+   "frames",
+   "width"
+  ]
+ },
+ {
+  "n": "display_list",
+  "d": "The JSON display list (paths, circles, text in scene pixel space) at time t, for precise checks. Defaults to the session scene.",
+  "p": [
+   "scene_json",
+   "scene_name",
+   "t"
+  ]
+ },
+ {
+  "n": "cas",
+  "d": "Tiny CAS. op=derivative (variable inferred when the expression has one symbol; repeated derivatives fold constants)|simplify|evaluate (constants need no vars; supports complex numbers with i, re, im, abs, arg, conj)|equivalent (numeric spot-check of expr vs other at ~20 points, real or complex; data",
+  "p": [
+   "op",
+   "expr",
+   "var",
+   "other",
+   "vars",
+   "lo",
+   "hi"
+  ]
+ },
+ {
+  "n": "save_scene",
+  "d": "Validate a scene and write it to web/src/scenes/<name>.json so the web player lists it. Without scene_json it saves the session scene.",
+  "p": [
+   "name",
+   "scene_json"
+  ]
+ },
+ {
+  "n": "list_scenes",
+  "d": "List saved scene names in web/src/scenes.",
+  "p": []
+ },
+ {
+  "n": "lint_scene",
+  "d": "Quality report on the session scene: off-canvas items, overlapping text, text under ~18 units, objects never revealed, references to missing ids, captions shown shorter than their reading time (~15 chars/s, min 1.5 s), near-empty frames (more than 1.5 s, after the first second, with only axes, ticks",
+  "p": []
+ },
+ {
+  "n": "object_delete",
+  "d": "Delete objects and their animations. A group takes all its children (recursively) with it unless keep_children is true; the result lists every deleted id (`data.deleted`). Refuses when other objects depend on them, unless cascade is true. One undo step.",
+  "p": [
+   "ids",
+   "cascade",
+   "keep_children"
+  ]
+ },
+ {
+  "n": "object_duplicate",
+  "d": "Copy an object (and its reveal animations) under a new readable id.",
+  "p": [
+   "id",
+   "copies",
+   "new_id",
+   "offset",
+   "with_actions"
+  ]
+ },
+ {
+  "n": "object_rename",
+  "d": "Change an object's id; every reference to it is updated.",
+  "p": [
+   "id",
+   "new_id"
+  ]
+ },
+ {
+  "n": "object_set",
+  "d": "Set any fields on an object (text, size, pos, expr, label ...). The result must stay a valid scene.",
+  "p": [
+   "id",
+   "fields"
+  ]
+ },
+ {
+  "n": "object_find",
+  "d": "Find object ids by kind, label, text, axes or canvas region.",
+  "p": [
+   "kind",
+   "label",
+   "text",
+   "on",
+   "region",
+   "t"
+  ]
+ },
+ {
+  "n": "object_inspect",
+  "d": "Everything about one object: fields, name, animations, dependents, drawn box.",
+  "p": [
+   "id",
+   "t"
+  ]
+ },
+ {
+  "n": "style_set",
+  "d": "Set colour, width, opacity, fill, fill_opacity or dash on many objects. Colours take a palette role or hex.",
+  "p": [
+   "ids",
+   "style"
+  ]
+ },
+ {
+  "n": "style_copy",
+  "d": "Copy style fields from one object to others.",
+  "p": [
+   "from",
+   "to",
+   "fields"
+  ]
+ },
+ {
+  "n": "palette_set",
+  "d": "Set theme colour roles (and the background). Existing objects using the old colour follow.",
+  "p": [
+   "roles",
+   "background",
+   "reset",
+   "recolor_existing"
+  ]
+ },
+ {
+  "n": "var_add",
+  "d": "Add a numeric variable that expressions can use (e.g. \"3*cos(t)\") and tweens can animate.",
+  "p": [
+   "name",
+   "value"
+  ]
+ },
+ {
+  "n": "var_set",
+  "d": "Change the starting value of an existing variable.",
+  "p": [
+   "name",
+   "value"
+  ]
+ },
+ {
+  "n": "var_list",
+  "d": "List variables with value, the tweens that drive them and where they are used.",
+  "p": []
+ },
+ {
+  "n": "shape_point",
+  "d": "A dot at a point (canvas or axes space). Created hidden until animated; reveal:true adds a default reveal.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "at",
+   "space",
+   "radius"
+  ]
+ },
+ {
+  "n": "shape_segment",
+  "d": "A straight segment between two points.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "from",
+   "to",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_line",
+  "d": "An infinite line through two points, clipped to the visible area (plain numbers).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "from",
+   "to",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_ray",
+  "d": "A ray from a point through another, clipped to the visible area (plain numbers).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "from",
+   "through",
+   "arrow",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_polyline",
+  "d": "An open or closed path through points; optional arrowheads.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "points",
+   "closed",
+   "arrow",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_polygon",
+  "d": "A closed polygon, optionally filled (style.fill, style.fill_opacity).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "points",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_rect",
+  "d": "A rectangle from a point, width, height and anchor.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "at",
+   "width",
+   "height",
+   "anchor",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_square",
+  "d": "A square from a point and side, or built on a segment (on_segment) for squares on triangle sides.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "at",
+   "side",
+   "anchor",
+   "on_segment",
+   "flip",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_regular_polygon",
+  "d": "A regular n-gon from centre, radius and number of sides.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "center",
+   "radius",
+   "sides",
+   "rotation",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_circle",
+  "d": "A circle (parametric curve). With style.fill it becomes a group of outline and fill.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "center",
+   "radius",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_ellipse",
+  "d": "An ellipse (parametric curve) from centre and two radii.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "center",
+   "rx",
+   "ry",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_arc",
+  "d": "A circular arc between two angles (parametric); arrowheads make a curved arrow.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "center",
+   "radius",
+   "from_angle",
+   "to_angle",
+   "arrow",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_sector",
+  "d": "A pie slice: arc plus two radii (a group), optionally filled.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "center",
+   "radius",
+   "from_angle",
+   "to_angle",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_arrow",
+  "d": "An arrow from one point to another (single or double headed).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "from",
+   "to",
+   "double",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_vector",
+  "d": "A vector [dx, dy] drawn from a point (default the origin) of an axes space.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "components",
+   "from",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_right_angle",
+  "d": "A right-angle square marker at a corner between two directions.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "at",
+   "dir1",
+   "dir2",
+   "size",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_angle_mark",
+  "d": "An angle arc at a vertex, with an optional label.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "at",
+   "from_angle",
+   "to_angle",
+   "radius",
+   "text",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_tick_marks",
+  "d": "Equal-length tick marks across the middle of segments (marks equal sides).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "targets",
+   "count",
+   "size"
+  ]
+ },
+ {
+  "n": "shape_triangle",
+  "d": "A triangle from vertices, three side lengths (sss) or a right triangle by legs, with optional side labels and a right-angle marker. One group.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "vertices",
+   "sss",
+   "legs",
+   "at",
+   "side_labels",
+   "label_colors",
+   "label_size",
+   "label_offset",
+   "right_angle",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_brace",
+  "d": "A curly brace (polyline) across a span, with an optional label at its tip.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "from",
+   "to",
+   "text",
+   "side",
+   "depth",
+   "space"
+  ]
+ },
+ {
+  "n": "shape_dot_grid",
+  "d": "A rows x cols grid of dots, optionally highlighting some (counting, arrays, area models).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "rows",
+   "cols",
+   "at",
+   "spacing",
+   "radius",
+   "highlight",
+   "highlight_color",
+   "space"
+  ]
+ },
+ {
+  "n": "text_add",
+  "d": "Add text at a point (canvas or axes space). Hidden until animated; reveal:true adds a typewriter reveal. `$...$` segments are typeset as inline math at the text size.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "text",
+   "at",
+   "space",
+   "size",
+   "align",
+   "role",
+   "max_width"
+  ]
+ },
+ {
+  "n": "text_math",
+  "d": "Typeset TeX math (fractions, scripts, roots, sums, matrices ...) as a `math` object: one filled shape per glyph. anim_write / anim_draw reveal it glyph by glyph; label parts with \\id{name}{...} and target them with anim_highlight / anim_recolor `parts`. Bad TeX is an error with the position.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "tex",
+   "at",
+   "space",
+   "size",
+   "align",
+   "display",
+   "color",
+   "node_colors"
+  ]
+ },
+ {
+  "n": "text_title",
+  "d": "The scene title: large text at the top centre.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "text",
+   "size",
+   "at",
+   "max_width"
+  ]
+ },
+ {
+  "n": "text_caption",
+  "d": "A caption (role caption, exported as a subtitle): bottom centre. Default size follows the scene audience (primary 38, secondary 28, university 24). Inline math goes between dollars, e.g. \"the sum is $\\frac{n(n+1)}{2}$\" (typeset on the text baseline, wraps as a unit; `\\$` is a literal dollar; export_",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "text",
+   "size",
+   "at",
+   "max_width"
+  ]
+ },
+ {
+  "n": "text_value",
+  "d": "Text with live numbers from variables, e.g. \"a = {a:.2f}\". Any expression works inside the braces, e.g. \"{x^3/6 - x^2 + x:.2f}\".",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "template",
+   "at",
+   "space",
+   "size",
+   "align",
+   "max_width"
+  ]
+ },
+ {
+  "n": "text_label",
+  "d": "A label attached to an object's anchor point, on a side with an offset (placed once: it does not follow later moves). It is marked anchored_to the object, so lesson_autofix never moves it.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "target",
+   "text",
+   "side",
+   "offset",
+   "anchor",
+   "size",
+   "max_width"
+  ]
+ },
+ {
+  "n": "text_equation",
+  "d": "An equation split into addressable parts (for any real formula prefer `lines` with `tex:true`, or text_math: TeX is typeset, Unicode plain text is not) `<id>.p0..pn` (dotted, a group of text objects; text_list uses `<id>_i0..` instead), so parts can be coloured or animated separately. Or `lines` (st",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "parts",
+   "text",
+   "lines",
+   "tex",
+   "align_on",
+   "line_height",
+   "at",
+   "size",
+   "colors",
+   "space"
+  ]
+ },
+ {
+  "n": "text_table",
+  "d": "A rows x cols table of text with optional grid lines and a header row.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "rows",
+   "at",
+   "col_width",
+   "row_height",
+   "size",
+   "header",
+   "lines",
+   "space"
+  ]
+ },
+ {
+  "n": "text_list",
+  "d": "A bulleted list, one text object per item. The items are `<id>_i0`, `<id>_i1` ... (underscore, unlike the dotted parts of text_equation); the result lists them in `created`.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "items",
+   "at",
+   "bullet",
+   "size",
+   "spacing",
+   "max_width",
+   "space"
+  ]
+ },
+ {
+  "n": "layout_axes",
+  "d": "A coordinate frame: visible axes with ticks, or an invisible frame (show:false) to place shapes in maths coordinates. Tick labels scale with the scene audience (tick_label_size overrides), are written as multiples of pi when the range is a multiple of π/2 (tick_format auto|int|decimal|pi), one axis ",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "x_range",
+   "y_range",
+   "rect",
+   "show",
+   "tick_label_size",
+   "tick_format",
+   "show_x_axis",
+   "show_y_axis",
+   "clip"
+  ]
+ },
+ {
+  "n": "layout_number_line",
+  "d": "A horizontal number line with ticks (tick_label_size overrides the audience size); place points on it with space = its id and y = 0; draw hops with number_line_jump.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "range",
+   "at",
+   "length",
+   "tick_label_size"
+  ]
+ },
+ {
+  "n": "layout_grid",
+  "d": "A plane with grid lines: new axes plus lines, or lines over a region of existing axes (e.g. unit grids inside squares).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "on",
+   "x_range",
+   "y_range",
+   "rect",
+   "step",
+   "region",
+   "show_axes"
+  ]
+ },
+ {
+  "n": "layout_place",
+  "d": "Move an object so an anchor lands on a canvas point, or next to another object (above, below, left_of, right_of) with a gap.",
+  "p": [
+   "target",
+   "at",
+   "anchor",
+   "relative_to",
+   "position",
+   "gap",
+   "align",
+   "reveal"
+  ]
+ },
+ {
+  "n": "layout_align",
+  "d": "Align objects by an edge or centre to the first one, another object or the canvas.",
+  "p": [
+   "ids",
+   "edge",
+   "to",
+   "reveal"
+  ]
+ },
+ {
+  "n": "layout_distribute",
+  "d": "Spread objects with equal gaps along x or y.",
+  "p": [
+   "ids",
+   "axis",
+   "gap",
+   "reveal"
+  ]
+ },
+ {
+  "n": "layout_row",
+  "d": "Arrange objects left to right with a gap, centred on a point.",
+  "p": [
+   "ids",
+   "at",
+   "gap",
+   "align",
+   "reveal"
+  ]
+ },
+ {
+  "n": "layout_column",
+  "d": "Arrange objects top to bottom with a gap, centred on a point.",
+  "p": [
+   "ids",
+   "at",
+   "gap",
+   "align",
+   "reveal"
+  ]
+ },
+ {
+  "n": "layout_fit",
+  "d": "Scale and centre content so it fits the canvas inside a margin (wraps it in a group).",
+  "p": [
+   "ids",
+   "margin",
+   "grow",
+   "id",
+   "reveal"
+  ]
+ },
+ {
+  "n": "diagram_tree",
+  "d": "A probability or decision tree from nested branches {label, prob?, children?}: dots, branch lines, probability labels on the branches, node and leaf labels (TeX between $...$). Leaves are spread evenly across the box and parents sit centred on their children. Ids from the group `<id>` (default tree1",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "root_label",
+   "branches",
+   "at",
+   "width",
+   "height",
+   "direction",
+   "label_size",
+   "leaf_products"
+  ]
+ },
+ {
+  "n": "number_line_jump",
+  "d": "A hop on a number line: an arc from one value to another with a tangent-aligned arrowhead at the destination (arrow end, so anim_draw draws it start to end) and an optional label at the apex. Ids: the arc `<id>` (default jump1, a polyline on the canvas) and the label `<id>_label`. The line must come",
+  "p": [
+   "id",
+   "line",
+   "from",
+   "to",
+   "label",
+   "side",
+   "height",
+   "label_size",
+   "style",
+   "group",
+   "reveal"
+  ]
+ },
+ {
+  "n": "layout_columns_addition",
+  "d": "Column addition or subtraction of whole numbers with aligned digits, carry or borrow marks and a result row, one text object each. Ids from `<id>` (default col1); k counts columns from the right (0 = ones): digits `<id>_a<k>`, `<id>_b<k>`, result `<id>_r<k>`, operator `<id>_op`, rule `<id>_rule`. Ad",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "a",
+   "b",
+   "op",
+   "at",
+   "size"
+  ]
+ },
+ {
+  "n": "group_create",
+  "d": "Group objects so they share transform, opacity and reveal. Each object can be in one group.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "ids"
+  ]
+ },
+ {
+  "n": "group_ungroup",
+  "d": "Dissolve a group; its reveal actions move to the children.",
+  "p": [
+   "id",
+   "force"
+  ]
+ },
+ {
+  "n": "group_array",
+  "d": "N copies of an object or group along a line or around a circle.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "source",
+   "count",
+   "mode",
+   "step",
+   "center",
+   "angle_step",
+   "upright"
+  ]
+ },
+ {
+  "n": "group_reflect",
+  "d": "Mirror copies of objects in a vertical, horizontal or sloped line (coordinates are rewritten).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "ids",
+   "x",
+   "y",
+   "line",
+   "space"
+  ]
+ },
+ {
+  "n": "group_rotate_copy",
+  "d": "Rotated copies of an object about a point.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "source",
+   "angle",
+   "copies",
+   "about"
+  ]
+ },
+ {
+  "n": "anim_draw",
+  "d": "Draw an object in: strokes trace along their length, text types out, math appears glyph by glyph in reading order, points and fills fade in. A group of text parts (text_equation, text_list) is typed part by part, left to right, so every frame shows a clean prefix. Default 1 s, starts after everythin",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "target"
+  ]
+ },
+ {
+  "n": "anim_fade_in",
+  "d": "Fade an object in (default 0.6 s).",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "target"
+  ]
+ },
+ {
+  "n": "anim_fade_out",
+  "d": "Fade an object out (default 0.6 s). It can be revealed again later.",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "target"
+  ]
+ },
+ {
+  "n": "anim_opacity",
+  "d": "Fade an object to a partial opacity (0 to 1) and keep it there: a dimmed 'ghost' instead of a full fade-out. Uses a hidden variable multiplied into the object's opacity; combine with anim_fade_in to reveal first.",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "target",
+   "to",
+   "from"
+  ]
+ },
+ {
+  "n": "anim_write",
+  "d": "Write text with a typewriter reveal (duration defaults to about 25 chars/s). A math object is written term by term (`mode` \"term\", default: whole fractions, scripts, words and symbols appear in reading order, so no frame shows half a glyph; \"glyph\" is the old glyph-by-glyph reveal, \"fade\" fades the ",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "target",
+   "mode"
+  ]
+ },
+ {
+  "n": "anim_tween_var",
+  "d": "Animate a variable to a value. Anything built on the variable (points, tangents, live text) follows.",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "var",
+   "to",
+   "from"
+  ]
+ },
+ {
+  "n": "anim_move",
+  "d": "Move any object to a point or by an offset. Uses a transform bound to hidden variables; a second move continues from where the first ended.",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "target",
+   "to",
+   "by",
+   "space"
+  ]
+ },
+ {
+  "n": "anim_rotate",
+  "d": "Rotate any object by an angle in degrees (counter-clockwise), about its centre or a point.",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "target",
+   "angle",
+   "about",
+   "space"
+  ]
+ },
+ {
+  "n": "anim_scale",
+  "d": "Scale any object by a factor, about its centre or a point.",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "target",
+   "factor",
+   "about",
+   "space"
+  ]
+ },
+ {
+  "n": "anim_recolor",
+  "d": "Change an object's colour smoothly (palette role or hex). With `parts` on a math object only those labelled parts change.",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "target",
+   "to",
+   "from",
+   "parts"
+  ]
+ },
+ {
+  "n": "anim_wait",
+  "d": "Hold still for some seconds; later steps started with \"end\" or \"after:<id>\" wait for it.",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "seconds"
+  ]
+ },
+ {
+  "n": "anim_pulse",
+  "d": "Emphasise an object: scale up and back (anim_scale twice). Default 0.6 s, factor 1.25.",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "target",
+   "factor"
+  ]
+ },
+ {
+  "n": "anim_highlight",
+  "d": "Flash a box or underline around an object, or flash its colour. With `parts` (labels of a math object) only those parts of the formula take the highlight colour and then return to their own. Default 1.2 s.",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "target",
+   "style",
+   "color",
+   "parts"
+  ]
+ },
+ {
+  "n": "anim_morph",
+  "d": "Morph one polygon into another through a lerp variable (both resampled to the same point count).",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "from",
+   "to",
+   "shape_id",
+   "hide_source"
+  ]
+ },
+ {
+  "n": "anim_trace_path",
+  "d": "A dot travels along a graph or parametric curve (a variable drives it).",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "path",
+   "from",
+   "to",
+   "shape_id",
+   "color"
+  ]
+ },
+ {
+  "n": "anim_count",
+  "d": "A live number counts from a to b (live text bound to a tweened variable).",
+  "p": [
+   "id",
+   "start",
+   "duration",
+   "ease",
+   "count_from",
+   "count_to",
+   "template",
+   "at",
+   "space",
+   "size",
+   "shape_id"
+  ]
+ },
+ {
+  "n": "timeline_list",
+  "d": "List every action with its readable id, kind, target, start and end, sorted by start.",
+  "p": [
+   "target",
+   "kind"
+  ]
+ },
+ {
+  "n": "timeline_retime",
+  "d": "Change when an action (or a whole beat/move/sequence tag) starts, or how long it lasts.",
+  "p": [
+   "id",
+   "start",
+   "shift",
+   "duration"
+  ]
+ },
+ {
+  "n": "timeline_remove",
+  "d": "Remove actions (or whole tagged groups) from the timeline.",
+  "p": [
+   "ids"
+  ]
+ },
+ {
+  "n": "timeline_insert_time",
+  "d": "Open a gap: shift everything that starts at or after a time later by some seconds.",
+  "p": [
+   "at",
+   "amount"
+  ]
+ },
+ {
+  "n": "timeline_sequence",
+  "d": "Run steps (tier-1 tools or anim_* tools such as anim_pulse and anim_highlight) back to back with a gap. Every action gets the sequence id as a tag.",
+  "p": [
+   "steps",
+   "gap",
+   "start",
+   "id"
+  ]
+ },
+ {
+  "n": "timeline_parallel",
+  "d": "Run steps (tier-1 tools or anim_* tools) at the same time (each may be offset with `at`).",
+  "p": [
+   "steps",
+   "start",
+   "id"
+  ]
+ },
+ {
+  "n": "timeline_stagger",
+  "d": "The same action on many targets, each starting a little after the last.",
+  "p": [
+   "tool",
+   "targets",
+   "args",
+   "lag",
+   "start",
+   "id"
+  ]
+ },
+ {
+  "n": "timeline_beat",
+  "d": "A caption plus animation steps (any tier-1 tool, or an anim_* tool such as anim_highlight or anim_pulse). The beat lasts at least the caption's reading time (about 15 chars/s, min 1.5 s) and the caption fades out at its end.",
+  "p": [
+   "caption",
+   "steps",
+   "start",
+   "min_duration",
+   "id"
+  ]
+ },
+ {
+  "n": "graph_function",
+  "d": "Plot y = f(x) on axes. The formula may use variables (var_add) besides x and is re-evaluated every frame, so tweening a variable animates the curve; x_range ends may be expressions too.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "on",
+   "expr",
+   "x_range",
+   "helper"
+  ]
+ },
+ {
+  "n": "graph_parametric",
+  "d": "Plot a curve (x(s), y(s)) for s in a range; x and y may use variables, and so may the ends of s_range (a growing range draws the curve over time).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "on",
+   "x",
+   "y",
+   "s_range",
+   "arrow"
+  ]
+ },
+ {
+  "n": "graph_derivative",
+  "d": "The derivative of a graph, computed by the CAS and drawn live.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "of",
+   "on",
+   "x_range",
+   "helper"
+  ]
+ },
+ {
+  "n": "graph_point_on",
+  "d": "A dot on a graph at x (a number or a variable expression, so it can move).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "graph",
+   "x",
+   "radius"
+  ]
+ },
+ {
+  "n": "graph_tangent",
+  "d": "The tangent line to a graph at x (number or variable expression).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "graph",
+   "x",
+   "length"
+  ]
+ },
+ {
+  "n": "graph_trace",
+  "d": "A curve drawn along a graph from x_from to x_to; when x_to is a variable that grows, the curve is traced out.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "graph",
+   "x_from",
+   "x_to"
+  ]
+ },
+ {
+  "n": "graph_polar",
+  "d": "A polar curve r(theta), drawn as a parametric curve.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "on",
+   "r",
+   "theta_range"
+  ]
+ },
+ {
+  "n": "graph_secant",
+  "d": "The line through two points of a graph (x values may be variables, so it can slide toward a tangent).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "graph",
+   "x1",
+   "x2",
+   "extend"
+  ]
+ },
+ {
+  "n": "graph_vline",
+  "d": "A dashed vertical line at x on axes.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "on",
+   "x",
+   "y_range"
+  ]
+ },
+ {
+  "n": "graph_hline",
+  "d": "A dashed horizontal line at y on axes.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "on",
+   "y",
+   "x_range"
+  ]
+ },
+ {
+  "n": "graph_area",
+  "d": "A filled area under a curve, or between two curves, from a to b (bounds may be variables).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "graph",
+   "other",
+   "from",
+   "to",
+   "samples"
+  ]
+ },
+ {
+  "n": "graph_riemann",
+  "d": "Riemann rectangles under a graph: n fixed, or a variable n that can be tweened (left, right or mid sums).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "graph",
+   "from",
+   "to",
+   "n",
+   "max_n",
+   "mode"
+  ]
+ },
+ {
+  "n": "graph_slope_triangle",
+  "d": "The rise-over-run triangle on a graph starting at x with width dx.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "graph",
+   "x",
+   "dx"
+  ]
+ },
+ {
+  "n": "graph_tangent_triangle",
+  "d": "Slope triangle along the TANGENT of a graph at x (run dx, rise = f'(x)*dx), attached: it follows when x is a variable. labels:true adds live run/rise readouts.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "graph",
+   "x",
+   "run",
+   "labels"
+  ]
+ },
+ {
+  "n": "graph_intersections",
+  "d": "Find where two graphs cross (numeric) and mark the points. Returns the coordinates.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "a",
+   "b",
+   "x_range",
+   "mark"
+  ]
+ },
+ {
+  "n": "graph_asymptote",
+  "d": "A dashed asymptote: vertical at x or horizontal at y.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "on",
+   "x",
+   "y"
+  ]
+ },
+ {
+  "n": "graph_slope_field",
+  "d": "A slope (direction) field of y' = dy(x, y): short segments on a grid inside the axes, as ONE object. dy may use variables. Optional solution:{x0,y0} adds the solution curve through that point (RK4, clipped to the axes).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "axes",
+   "dy",
+   "density",
+   "length",
+   "solution"
+  ]
+ },
+ {
+  "n": "graph_contour",
+  "d": "Contour lines of f(x, y) (marching squares, clipped to the axes) at given levels or a count of levels, as ONE object. labels:true adds level labels; gradient_arrows:{at:[[x,y],..]} draws the gradient of f (perpendicular to the contours).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "axes",
+   "f",
+   "levels",
+   "count",
+   "density",
+   "labels",
+   "gradient_arrows"
+  ]
+ },
+ {
+  "n": "graph_implicit",
+  "d": "An implicit curve \"lhs = rhs\" in x and y (one contour level), e.g. \"x^2/4 + y^2 = 1\", clipped to the axes.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "axes",
+   "eq",
+   "density"
+  ]
+ },
+ {
+  "n": "grid_transform",
+  "d": "The plane's grid mapped by a 2x2 matrix [[a,b],[c,d]] on axes: transformed grid lines (ids <id>_h<i>, <id>_v<i>, i = k + range), faint original grid (<id>_o_...), basis vectors e1, e2 to their images, and the unit square's image (a filled parallelogram). Matrix entries may be expressions over variab",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "axes",
+   "matrix",
+   "range",
+   "t",
+   "show_original",
+   "basis_vectors",
+   "unit_square",
+   "eigen_lines"
+  ]
+ },
+ {
+  "n": "ui_slider",
+  "d": "A visible slider on the canvas (display only): a track, a knob that follows the variable linearly between min and max (<id>_track, <id>_knob), and a live label \"name = value\" (<id>_label). Sizes follow the scene audience. Tween the variable to move the knob.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "var",
+   "min",
+   "max",
+   "at",
+   "width",
+   "name"
+  ]
+ },
+ {
+  "n": "math_check_steps",
+  "d": "Verify a chain of equal expressions with the CAS (symbolic match), falling back to numeric spot checks. `d/dx` steps are differentiated.",
+  "p": [
+   "steps",
+   "chain",
+   "var",
+   "range"
+  ]
+ },
+ {
+  "n": "math_table_of_values",
+  "d": "Values of an expression or graph at chosen x values (returned as data; use text_table to show them).",
+  "p": [
+   "of",
+   "xs",
+   "from",
+   "to",
+   "step"
+  ]
+ },
+ {
+  "n": "math_roots",
+  "d": "Numeric roots of an expression or graph on an interval; optionally mark them on the axes.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "of",
+   "x_range",
+   "mark",
+   "on"
+  ]
+ },
+ {
+  "n": "math_extrema",
+  "d": "Local maxima and minima (where the derivative changes sign) on an interval; optionally mark them.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "of",
+   "x_range",
+   "mark",
+   "on"
+  ]
+ },
+ {
+  "n": "geo_midpoint",
+  "d": "The midpoint of A and B as a dot. Inputs may use variables, so the dot follows them.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "a",
+   "b",
+   "space"
+  ]
+ },
+ {
+  "n": "geo_perpendicular",
+  "d": "A segment through a point, perpendicular to line AB (centred on the point).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "through",
+   "to",
+   "length",
+   "space"
+  ]
+ },
+ {
+  "n": "geo_parallel",
+  "d": "A segment through a point, parallel to line AB (centred on the point).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "through",
+   "to",
+   "length",
+   "space"
+  ]
+ },
+ {
+  "n": "geo_perp_bisector",
+  "d": "The perpendicular bisector of AB: a segment through the midpoint (marked by default).",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "a",
+   "b",
+   "length",
+   "mark_midpoint",
+   "space"
+  ]
+ },
+ {
+  "n": "geo_angle_bisector",
+  "d": "The bisector of the angle at `vertex` between the arms through A and B, as a segment from the vertex.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "vertex",
+   "a",
+   "b",
+   "length",
+   "space"
+  ]
+ },
+ {
+  "n": "geo_foot",
+  "d": "The foot of the perpendicular from a point to line AB: the foot dot, a dashed perpendicular and a right-angle marker.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "point",
+   "to",
+   "right_angle",
+   "space"
+  ]
+ },
+ {
+  "n": "geo_circumcircle",
+  "d": "The circle through the three vertices of a triangle, with its centre. Returns centre and radius.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "a",
+   "b",
+   "c",
+   "mark_center",
+   "space"
+  ]
+ },
+ {
+  "n": "geo_incircle",
+  "d": "The circle inside a triangle touching all three sides, with its centre. Returns incentre and radius.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "a",
+   "b",
+   "c",
+   "mark_center",
+   "space"
+  ]
+ },
+ {
+  "n": "geo_squares_on_sides",
+  "d": "A square on each side of triangle ABC, drawn outward (for Pythagoras). Returns the three areas.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "a",
+   "b",
+   "c",
+   "space"
+  ]
+ },
+ {
+  "n": "geo_reflect",
+  "d": "Mirror points (or a polygon of them) in a line.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "points",
+   "line",
+   "polygon",
+   "space"
+  ]
+ },
+ {
+  "n": "geo_rotate",
+  "d": "Rotate points (or a polygon of them) by an angle in degrees, counter-clockwise, about a centre. The angle may be a variable expression.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "points",
+   "about",
+   "angle",
+   "polygon",
+   "space"
+  ]
+ },
+ {
+  "n": "geo_translate",
+  "d": "Shift points (or a polygon of them) by a vector.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "points",
+   "by",
+   "polygon",
+   "space"
+  ]
+ },
+ {
+  "n": "geo_dilate",
+  "d": "Scale points (or a polygon of them) about a centre by a factor.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "points",
+   "center",
+   "factor",
+   "polygon",
+   "space"
+  ]
+ },
+ {
+  "n": "geo_measure",
+  "d": "Measure a length, an angle (degrees) or an area. Returns the number in data.value; show:true adds a text label with it.",
+  "p": [
+   "id",
+   "label",
+   "style",
+   "group",
+   "reveal",
+   "kind",
+   "points",
+   "show",
+   "at",
+   "decimals",
+   "space"
+  ]
+ },
+ {
+  "n": "recipe_derivative_slope",
+  "d": "A 20 s segment: a function, a secant that closes in on the tangent, then the tangent slides along while its slope traces the derivative on a second axes. Returns {group, beats, objects}.",
+  "p": [
+   "id",
+   "at",
+   "size",
+   "title",
+   "speed",
+   "color",
+   "accent",
+   "start",
+   "f",
+   "x_range",
+   "x0"
+  ]
+ },
+ {
+  "n": "recipe_pythagoras",
+  "d": "A right triangle with a square on each side (areas labelled), then a² + b² = c² with numbers. Returns {group, beats, objects}.",
+  "p": [
+   "id",
+   "at",
+   "size",
+   "title",
+   "speed",
+   "color",
+   "accent",
+   "start",
+   "a",
+   "b"
+  ]
+ },
+ {
+  "n": "recipe_unit_circle",
+  "d": "The unit circle with a point driven by an angle variable: its height and width are sin and cos, traced as waves on a second axes. Returns {group, beats, objects}.",
+  "p": [
+   "id",
+   "at",
+   "size",
+   "title",
+   "speed",
+   "color",
+   "accent",
+   "start",
+   "pause_at",
+   "sweep_to"
+  ]
+ },
+ {
+  "n": "recipe_riemann_convergence",
+  "d": "Riemann rectangles under a curve; n steps up (4, 8, 16, 32 by default) while a side list shows each sum approaching the exact integral. Returns {group, beats, objects}.",
+  "p": [
+   "id",
+   "at",
+   "size",
+   "title",
+   "speed",
+   "color",
+   "accent",
+   "start",
+   "f",
+   "interval",
+   "n_steps",
+   "mode"
+  ]
+ },
+ {
+  "n": "recipe_function_transform",
+  "d": "g(x) = a·f(b(x − c)) + d: the graph is shifted, then stretched, one parameter at a time, with live parameter read-outs. Returns {group, beats, objects}.",
+  "p": [
+   "id",
+   "at",
+   "size",
+   "title",
+   "speed",
+   "color",
+   "accent",
+   "start",
+   "f",
+   "x_range",
+   "a",
+   "b",
+   "c",
+   "d"
+  ]
+ },
+ {
+  "n": "recipe_vector_addition",
+  "d": "Two vectors added tip to tail, then the parallelogram and the resultant, with the component sum written out. Returns {group, beats, objects}.",
+  "p": [
+   "id",
+   "at",
+   "size",
+   "title",
+   "speed",
+   "color",
+   "accent",
+   "start",
+   "u",
+   "v"
+  ]
+ },
+ {
+  "n": "recipe_number_line_arithmetic",
+  "d": "a ± b on a number line: a start dot, one hop (curved arrow) per unit while a dot slides, then the equation. Returns {group, beats, objects}.",
+  "p": [
+   "id",
+   "at",
+   "size",
+   "title",
+   "speed",
+   "color",
+   "accent",
+   "start",
+   "a",
+   "b",
+   "op"
+  ]
+ },
+ {
+  "n": "recipe_fraction_compare",
+  "d": "Two or three fractions shown as bars or pies of equal size, then the comparison (< = >). Returns {group, beats, objects}.",
+  "p": [
+   "id",
+   "at",
+   "size",
+   "title",
+   "speed",
+   "color",
+   "accent",
+   "start",
+   "fractions",
+   "kind"
+  ]
+ },
+ {
+  "n": "recipe_linear_equation",
+  "d": "Solve a·x + b = c: each move (subtract b, divide by a) is highlighted on both sides and verified with math_check_steps; ends with a substitution check. Returns {group, beats, objects}.",
+  "p": [
+   "id",
+   "at",
+   "size",
+   "title",
+   "speed",
+   "color",
+   "accent",
+   "start",
+   "a",
+   "b",
+   "c"
+  ]
+ },
+ {
+  "n": "recipe_angle_sum_triangle",
+  "d": "A triangle with its angles marked, then the three angles lined up side by side on a straight line: they sum to 180 degrees. Returns {group, beats, objects}.",
+  "p": [
+   "id",
+   "at",
+   "size",
+   "title",
+   "speed",
+   "color",
+   "accent",
+   "start",
+   "alpha",
+   "beta"
+  ]
+ },
+ {
+  "n": "recipe_limit_approach",
+  "d": "A limit x → a: two points slide in from the left and the right, a dashed line marks the limit L, and a table of values follows. Returns {group, beats, objects} and L.",
+  "p": [
+   "id",
+   "at",
+   "size",
+   "title",
+   "speed",
+   "color",
+   "accent",
+   "start",
+   "f",
+   "a",
+   "x_range"
+  ]
+ },
+ {
+  "n": "recipe_area_of_circle",
+  "d": "A circle is cut into slices that rotate and slide into a near-rectangle of width πr and height r, so area = πr². Returns {group, beats, objects}.",
+  "p": [
+   "id",
+   "at",
+   "size",
+   "title",
+   "speed",
+   "color",
+   "accent",
+   "start",
+   "slices"
+  ]
+ },
+ {
+  "n": "lesson_storyboard",
+  "d": "Build a whole lesson in one call: a new scene (this REPLACES the current scene unless `append: true`, which adds the beats after the current end or at `start`) with a title card (visible from t=0, never a blank first frame), then each beat in order (1 to 12 beats; a recipe, or a caption with tier-1 ",
+  "p": [
+   "title",
+   "aspect",
+   "beats",
+   "pace",
+   "recap",
+   "title_card",
+   "show_titles",
+   "append",
+   "start",
+   "audience"
+  ]
+ },
+ {
+  "n": "lesson_autofix",
+  "d": "Run lint and fix what can be fixed: wrap text that runs past the canvas edge (sets or shrinks max_width) before moving it, nudge overlapping text apart, lengthen captions that are shown too briefly, pull off-canvas items back into the canvas, raise tiny text and text under the audience minimum, reve",
+  "p": []
+ },
+ {
+  "n": "lesson_retime",
+  "d": "Rescale every beat to a reading or speaking pace: each captioned beat lasts its caption's reading time at that pace (plus a short pad), with the timing inside the beat kept in proportion. Beats stretch or shrink by at most 2x to 3x. Afterwards dead time (over 1.5 s with nothing moving and no caption",
+  "p": [
+   "chars_per_sec",
+   "wpm"
+  ]
+ },
+ {
+  "n": "open_preview",
+  "d": "Start the local live-preview server (127.0.0.1) and open the browser on it. The page shows the session scene and updates after every edit, undo or redo. Returns the URL. Safe to call again.",
+  "p": [
+   "open_browser"
+  ]
+ },
+ {
+  "n": "preview_status",
+  "d": "Is the live preview running? Returns its URL, how many browser tabs are connected, and the scene revision.",
+  "p": []
+ },
+ {
+  "n": "export_png",
+  "d": "Render the session scene at time t to a PNG file (and show it). Default path exports/<title>-t<t>.png.",
+  "p": [
+   "t",
+   "width",
+   "path"
+  ]
+ },
+ {
+  "n": "export_contact_sheet",
+  "d": "Render N evenly spaced frames as one labelled PNG grid file (and show it). Default path exports/<title>-sheet.png.",
+  "p": [
+   "frames",
+   "width",
+   "path"
+  ]
+ },
+ {
+  "n": "export_vtt",
+  "d": "Write the caption texts as a WebVTT subtitle file: one cue per caption, from when it appears to when it fades out. Default path exports/<title>.vtt.",
+  "p": [
+   "path"
+  ]
+ },
+ {
+  "n": "export_video",
+  "d": "Render the session scene to an H.264 MP4, natively (no browser, no ffmpeg): frames are rendered in parallel, encoded with openh264 and muxed in Rust. Returns path, duration, frame count, size and elapsed time. Default path exports/<title>.mp4.",
+  "p": [
+   "format",
+   "width",
+   "preset",
+   "fps",
+   "path"
+  ]
+ }
+]
