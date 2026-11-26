@@ -8,9 +8,9 @@ await lesson("eval/u04", async ({ call, check, caption, log, prompt, here }) => 
   writeFileSync(join(here, "prompt.txt"), await prompt("make_physics_lesson", { topic: "Kepler's laws", length: "35", audience: "university" }));
   await call("scene_new", { title: "Kepler's laws", aspect: "16:9", audience: "university" });
   const segs = []; let start = 0;
-  for (const [i, [a, e, orbits]] of [[2, 0.5, 2], [3, 0.5, 1.5]].entries()) {
+  for (const [i, [a, e, dur]] of [[2, 0.5, 16], [3, 0.5, 15]].entries()) {
     const id = `k${i + 1}`;
-    const r = await call("recipe_kepler_orbit", { a, e, orbits, wedges: 3, gm: GM, id, title: i ? "Kepler's third law: a = 3 m" : "Kepler's laws: ellipse and equal areas", captions: false, start });
+    const r = await call("recipe_kepler_orbit", { a, e, wedges: 3, gm: GM, id, title: i ? "Kepler's third law: a = 3 m" : "Kepler's laws: ellipse and equal areas", captions: false, start, duration: dur, fade_out: true });
     const d = r.data;
     log(`a=${a} data: ` + JSON.stringify(d).slice(0, 600));
     await check(`T^2 = 4 pi^2 a^3/GM (a=${a})`, "4*pi^2*a^3/GM", { a, GM }, d.period ** 2, 5e-3);
@@ -18,9 +18,7 @@ await lesson("eval/u04", async ({ call, check, caption, log, prompt, here }) => 
     await check(`T^2/a^3 = 4 pi^2/GM (a=${a})`, "4*pi^2/GM", { GM }, d.t2_over_a3, 5e-3);
     if (d.energy_drift > 1e-3) throw new Error("energy drift");
     segs.push({ a, T: d.period, ratio: d.t2_over_a3, s: start, e: d.end });
-    const sm = await call("scene_summary", {});
-    for (const o of sm.data.objects.map((x) => x.id).filter((x) => x.startsWith(id))) { try { await call("anim_fade_out", { target: o, start: d.end, duration: 0.5 }); } catch { /* not fadeable */ } }
-    start = d.end + 0.6;
+    start = d.end;
   }
   const [s1, s2] = segs;
   await caption("c1", "Law 1: the planet moves on an ellipse with the Sun at one focus.", s1.s + 0.6, s1.s + 5.5);

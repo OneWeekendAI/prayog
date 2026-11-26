@@ -87,11 +87,19 @@ Phase 5 notes: 16/20 pass (80%), avg visual 2.83; correctness 100%, quality gate
 
 Tool changes allowed (physics files only; no lemma-core). Tests in `tests/phys5.rs`.
 
-- [ ] G1 Orbit recipe/tool: visible planet marker, velocity arrow (length ∝ speed), live-ish speed/distance readout (static labels at perihelion/aphelion OK if no live text). Rebuild u04, u05.
-- [ ] G2 Recipes take `duration` (or `hold`) and start drawing by 0.5 s; no tail > 1.5 s. Remove need for `_fade.mjs` / `time_scale` workarounds.
+- [x] G1 Orbit recipe/tool: visible planet marker, velocity arrow (length ∝ speed), live-ish speed/distance readout (static labels at perihelion/aphelion OK if no live text). Rebuild u04, u05.
+- [x] G2 Recipes take `duration` (or `hold`) and start drawing by 0.5 s; no tail > 1.5 s. Remove need for `_fade.mjs` / `time_scale` workarounds.
 - [ ] G3 `phys_kinematics` (1D motion with v-t / s-t graphs synced) and friction slide: inclined-plane recipe animates the block sliding (with/without friction, a = g(sinθ − μcosθ)). Rebuild s06, s01.
 - [ ] G4 Layout: world auto-scales to fill the safe frame and centres; free-body arrows/labels never cover the body label; no ground line in top-view scenes (circular motion). Rebuild s04, h05.
 - [ ] G5 Per-object colour option on phys_body/phys_vector; `phys_energy_bars` supports extra bars (thermal/work by friction, total).
 - [ ] G6 Rebuild ALL 20 eval lessons with the same build scripts (adjusting only to drop workarounds), view EVERY contact sheet, rescore honestly, update SCORECARD.md with before→after.
 
 Check: `cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs` plus `cargo test -p lemma-tools --test phys5`. Target avg visual ≥ 3.5, all 20 pass.
+
+Phase 5d notes / HANDOVER (agent hit its budget after G1+G2; no subagent tool was available, so G3-G6 are NOT done):
+- Goal: tick G1-G6 (above), update projects/physics/eval/SCORECARD.md before->after.
+- Done: G1 `phys_orbit` now draws a white planet ball, a green velocity arrow (length proportional to speed, expression of the E tracker), static perihelion/aphelion speed labels (`velocity_arrow`, `marks`; default on only with `hide_axes` and e>0, because the arrow label otherwise hits the tick labels), cyan trail -> muted. `recipe_kepler_orbit` world now fits the 1120x490 default box (hx = max(2.28 hy, 1.7 a)). Files: crates/lemma-tools/src/tools/physics_orbit.rs, physics_recipes.rs. G2 all recipes take `duration` and `fade_out` (rargs! macro, `Pr::retime`, `Pr::fade_everything`): motion tweens scaled about the first tween, captions keep reading time, solved by bisection; without `duration` a caption backlog tail > 1.5 s is stretched away automatically. Range/impact closing caption hold cut 1.4 -> 1.0 s. Tests: crates/lemma-tools/tests/phys5.rs (g1_*, g2_*; g2 failed before the fix with tail 4.76 s). `cargo test --workspace` and phys5 pass (not yet run: build-wasm.sh, smoke.mjs).
+- Rebuilt with workarounds dropped (no _fade, no scene_summary loop): projects/physics/eval/u04 (viewed: planet, arrow, marks all visible and moving; honest visual 3.5, was 2) and u05 (rebuilt, lint clean, 43 s, sheet NOT viewed yet). Other builders still use `_fade.mjs`/time_scale.
+- State: G3 (phys_kinematics + inclined-plane slide, a = g(sin t - mu cos t) positive sign; add recipe_inclined_plane back into the g2 test list in phys5.rs, it is skipped there because it is static and returns no motion_end), G4 (tight world ranges in recipes: kepler done; s04/h05 free-body label clearance and no ground in circular), G5 (colour option on phys_body/phys_vector, extra phys_energy_bars), G6 (rebuild and view all 20 sheets, rescore) remain.
+- Next steps: do G3-G5 each with tests in phys5.rs, then G6 in batches of ~5 lessons per subagent (view every sheet), then update SCORECARD.md, run `cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs`.
+- Traps: `target/release/lemma-mcp` must be rebuilt before running build scripts; text size < 22 trips text_too_small lint; moving `v` labels overlap static labels placed near the ellipse (hence 70 px offset); recipes' `finish` uses data["motion_end"] as the retime pivot (recipes without it, e.g. inclined plane, are not retimed); probe scripts in the scratchpad (probe.mjs) render frames.

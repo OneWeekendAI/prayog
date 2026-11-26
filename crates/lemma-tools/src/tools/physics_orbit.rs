@@ -51,6 +51,10 @@ pub struct OrbitArgs {
     pub size: Option<f64>,
     /// Hide the world's axes and tick labels (default false).
     pub hide_axes: Option<bool>,
+    /// Draw a velocity arrow on the planet, length proportional to its speed (default: true when hide_axes).
+    pub velocity_arrow: Option<bool>,
+    /// Static perihelion / aphelion labels with the speeds there (default: true when hide_axes).
+    pub marks: Option<bool>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
 }
@@ -164,13 +168,37 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
             let tid = format!("{id}_trail");
             fresh_check(d, &tid)?;
             put(d, json!({"id": tid, "label": "trail", "type": "parametric", "on": wid, "x": format!("({fx})+({})*(cos(s)-({}))", n(sa), n(se)), "y": format!("({fy})+({})*sin(s)", n(sb)),
-                "s_range": [0, et], "color": C_VEL, "width": 4}));
+                "s_range": [0, et], "color": C_MUTED, "width": 3}));
             reveal(d, &tid, start + 0.6, 0.3, true);
             created.push(tid);
         }
-        let size = a.size.unwrap_or(0.04 * (w.x[1] - w.x[0]));
-        super::physics::make_body(d, &super::physics::BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: Some(C_VEL.into()), start: Some(start + 0.3), reveal: Some(true) })?;
+        let size = a.size.unwrap_or(0.028 * (w.x[1] - w.x[0]));
+        super::physics::make_body(d, &super::physics::BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: Some(C_TEXT.into()), start: Some(start + 0.3), reveal: Some(true) })?;
         created.push(id.clone());
+        // velocity arrow (length proportional to speed) and static speed marks at perihelion / aphelion
+        let nmean = (gm / (sa * sa * sa)).sqrt();
+        let (v_peri, v_aph) = (vp, (gm * (1.0 - se) / (sa * (1.0 + se))).sqrt());
+        if a.velocity_arrow.unwrap_or(a.hide_axes.unwrap_or(false)) {
+            let vid = format!("{id}_v");
+            let den = format!("(1-({})*cos({et}))", n(se));
+            let (vxe, vye) = (format!("-({})*sin({et})/{den}", n(sa * nmean)), format!("({})*cos({et})/{den}", n(sb * nmean)));
+            let translate = body_translate(d, &id)?;
+            let clear = body_half_extent(d, &id, &w);
+            build_vector(d, &VecSpec { id: vid.clone(), world: wid.clone(), translate, vx: vxe, vy: vye, color: C_ACC.to_string(), label: "v".into(), scale: 0.6 * sa / v_peri, components: false, start: start + 0.6, until: None, clear })?;
+            created.push(vid);
+        }
+        if a.marks.unwrap_or(a.hide_axes.unwrap_or(false) && se > 0.0) {
+            let fmtv = |v: f64| format!("{}", (v * 100.0).round() / 100.0);
+            let (pl, al) = (format!("{id}_peri"), format!("{id}_aph"));
+            fresh_check(d, &pl)?;
+            fresh_check(d, &al)?;
+            let (px, ax) = (sun[0] + sa * (1.0 - se), sun[0] - sa * (1.0 + se));
+            put(d, text_obj(&pl, &wid, &format!("perihelion: v = {} m/s", fmtv(v_peri)), [n(px + 70.0 / w.sx), n(sun[1])], 22.0, C_FORCE, "left"));
+            put(d, text_obj(&al, &wid, &format!("aphelion: v = {} m/s", fmtv(v_aph)), [n(ax - 70.0 / w.sx), n(sun[1])], 22.0, C_FORCE, "right"));
+            reveal(d, &pl, start + 0.8, 0.5, false);
+            reveal(d, &al, start + 0.8, 0.5, false);
+            created.extend([pl, al]);
+        }
         // keyframes: uniform in E, times from the RK4 trace
         let nk = (orbits * kpo as f64).round() as usize;
         let ek: Vec<f64> = (0..=nk).map(|k| 2.0 * PI * orbits * k as f64 / nk as f64).collect();

@@ -56,3 +56,7 @@ Then rerun this set; target average visual >= 3.5.
 | u03 | Standing waves | pass | 3 | 3 | 29.0 |
 | u04 | Kepler's laws | FAIL (visual) | 2 | 2 | 37.0 |
 | u05 | Orbital energy and speed | FAIL (visual) | 2 | 2 | 37.0 |
+
+## Phase 5d update (partial, 2026-11-26)
+
+Only G1 and G2 landed. Rebuilt and viewed: u04 2 -> 3.5 (visible planet, speed-proportional arrow, perihelion/aphelion speeds, motion until the end, no helper). u05 rebuilt with the same recipe (sheet not yet viewed, score unchanged at 2). Other 18 lessons not rebuilt, so the table above still stands: pass 16/20, avg visual 2.83 (school 2.81, higher 3.00, university 2.60 -> about 2.9 with u04 at 3.5 if u05 is unchanged). G3-G6 open, see docs/16-physics-tracker.md.

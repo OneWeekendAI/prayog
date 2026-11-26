@@ -11,15 +11,13 @@ await lesson("eval/u05", async ({ call, check, caption, log, prompt, here }) => 
   let start = 0;
   for (const [i, ecc] of [0, e].entries()) {
     const id = `o${i + 1}`;
-    const r = await call("recipe_kepler_orbit", { a, e: ecc, orbits: i ? 2 : 3, wedges: 0, gm: GM, id, title: i ? "Elliptical orbit, same a" : "Circular orbit", captions: false, start });
+    const r = await call("recipe_kepler_orbit", { a, e: ecc, wedges: 0, gm: GM, id, title: i ? "Elliptical orbit, same a" : "Circular orbit", captions: false, start, duration: i ? 25 : 17, fade_out: true });
     const d = r.data;
     log(`e=${ecc} data: ` + JSON.stringify(d).slice(0, 400));
     await check(`T = 2 pi sqrt(a^3/GM) (e=${ecc})`, "2*pi*sqrt(a^3/GM)", { a, GM }, d.period, 5e-3);
     if (d.energy_drift > 1e-3) throw new Error("energy drift");
     out.push({ ecc, d, s: start });
-    const sm = await call("scene_summary", {});
-    for (const o of sm.data.objects.map((x) => x.id).filter((x) => x.startsWith(id))) { try { await call("anim_fade_out", { target: o, start: d.end, duration: 0.5 }); } catch { /* not fadeable */ } }
-    start = d.end + 0.6;
+    start = d.end;
   }
   // circular: v = sqrt(GM/r) and v = 2 pi a / T (tool period)
   const [c, el] = out;

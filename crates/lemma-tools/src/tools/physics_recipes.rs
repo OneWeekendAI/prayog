@@ -66,6 +66,14 @@ struct Pr<'a> {
     ncap: usize,
     captions: bool,
     end: f64,
+    /// Requested total length of the recipe in seconds (setup + motion + tail).
+    duration: Option<f64>,
+    /// Fade every part out at the end so the next recipe can start on a clean screen.
+    fade_out: bool,
+    /// Number of timeline actions before the recipe began.
+    n_act0: usize,
+    /// Captions as requested: (id, wanted start, wanted minimum end, reading time).
+    cap_req: Vec<(String, f64, f64, f64)>,
 }
 
 impl<'a> Pr<'a> {
@@ -78,8 +86,15 @@ impl<'a> Pr<'a> {
         if find_object(s.scene(), &format!("{p}_world")).is_some() || find_object(s.scene(), &format!("{p}_title")).is_some() {
             return Err(ToolError(format!("id `{p}` is already used in this scene: pass another `id`")));
         }
+        let n_act0 = s.doc().scene.get("timeline").and_then(Value::as_array).map_or(0, |a| a.len());
         let t0 = start.unwrap_or_else(|| (timeline_end(s.doc()) * 10.0).round() / 10.0);
-        Ok(Pr { s, caller, p, objs: vec![], t0, cap_free: t0 + 0.3, ncap: 0, captions: captions.unwrap_or(true), end: t0 })
+        Ok(Pr { s, caller, p, objs: vec![], t0, cap_free: t0 + 0.3, ncap: 0, captions: captions.unwrap_or(true), end: t0, duration: None, fade_out: false, n_act0, cap_req: vec![] })
+    }
+
+    fn opts(mut self, duration: Option<f64>, fade_out: Option<bool>) -> Self {
+        self.duration = duration;
+        self.fade_out = fade_out.unwrap_or(false);
+        self
     }
 
     fn id(&self, name: &str) -> String {
@@ -126,6 +141,7 @@ impl<'a> Pr<'a> {
     /// A caption shown from `from` (never before the previous caption is gone) for its reading time, at least until `min_end`.
     /// Returns the time its fade-out starts.
     fn caption(&mut self, text: &str, from: f64, min_end: f64) -> Result<f64> {
+        let from_req = from;
         let from = r3(from.max(self.cap_free));
         let end = r3(min_end.max(from + read_secs(text)));
         self.cap_free = end + 0.45;
@@ -135,19 +151,152 @@ impl<'a> Pr<'a> {
         }
         self.ncap += 1;
         let id = self.id(&format!("c{}", self.ncap));
+        self.cap_req.push((id.clone(), from_req, min_end, read_secs(text)));
         self.call("text_caption", json!({"id": id, "text": text}))?;
         self.call("anim_fade_in", json!({"target": id, "start": from, "duration": 0.4}))?;
         self.call("anim_fade_out", json!({"target": id, "start": end, "duration": 0.4}))?;
         Ok(end)
     }
 
-    fn finish(self, summary: &str, mut data: Value) -> Result<Outcome> {
+    /// Retime the recipe. Motion tweens (and everything else before `motion_end`) are scaled about the first tween by a factor
+    /// `f`; fades keep their length; captions keep their reading time (their starts follow the scaled events and are pushed
+    /// apart when they would overlap). With `duration` the factor is solved so the recipe lasts exactly that long; without it
+    /// the motion is stretched just enough that no caption backlog leaves a tail longer than 1.5 s.
+    fn retime(&mut self, duration: Option<f64>, me: f64) -> Result<(f64, f64)> {
+        let (t0, old_end, n0) = (self.t0, self.end, self.n_act0);
+        let (p, ncap) = (self.p.clone(), self.ncap);
+        let tl: Vec<Value> = self.s.doc().scene.get("timeline").and_then(Value::as_array).cloned().unwrap_or_default();
+        let ms = tl.iter().skip(n0).filter(|a| a["action"] == "tween").filter_map(|a| a["start"].as_f64()).fold(None, |m: Option<f64>, v| Some(m.map_or(v, |x| x.min(v)))).unwrap_or(t0 + 1.0);
+        let caps = self.cap_req.clone();
+        let _ = ncap;
+        let tau = move |f: f64, t: f64| if t <= ms { t } else if t <= me { ms + (t - ms) * f } else { ms + (me - ms) * f + (t - me) };
+        // caption layout for factor f: (fade-in start, fade-out start) per caption and the resulting end of the recipe
+        let layout = |f: f64| -> (Vec<(f64, f64)>, f64) {
+            let (mut out, mut prev_end) = (vec![], f64::MIN);
+            for (_, si, so, read) in &caps {
+                let s2 = tau(f, *si).max(prev_end + 0.45);
+                let e2 = if *so > 0.0 { tau(f, *so).max(s2 + read) } else { s2 + read };
+                prev_end = e2;
+                out.push((r3(s2), r3(e2)));
+            }
+            let end = (tau(f, me) + 0.6).max(prev_end + 0.4).max(if caps.is_empty() { tau(f, old_end) } else { 0.0 });
+            (out, end)
+        };
+        let fit = |want: &dyn Fn(f64) -> bool, lo: f64, hi: f64| -> f64 {
+            let (mut lo, mut hi) = (lo, hi);
+            for _ in 0..40 {
+                let m = (lo + hi) / 2.0;
+                if want(m) { hi = m } else { lo = m }
+            }
+            hi
+        };
+        let f = match duration {
+            Some(d) => {
+                let target = t0 + d;
+                if layout(0.25).1 > target + 1e-6 {
+                    return Err(ToolError(format!("duration {} s is too short: even with the motion sped up x4 the captions need until {} s", fmt(d, 2), fmt(layout(0.25).1 - t0, 2))));
+                }
+                // end(f) grows with f: find the f whose end is the target
+                fit(&|f| layout(f).1 >= target, 0.25, 80.0)
+            }
+            None => {
+                let tail = |f: f64| layout(f).1 - tau(f, me);
+                if tail(1.0) <= 1.5 { 1.0 } else { fit(&|f| tail(f) <= 1.5, 1.0, 12.0) }
+            }
+        };
+        let (pos, end) = layout(f);
+        self.s.edit(|d| {
+            for a in d.timeline_mut().iter_mut().skip(n0) {
+                let Some(st) = a["start"].as_f64() else { continue };
+                let tgt = a["target"].as_str().unwrap_or("").to_string();
+                if let Some(k) = caps.iter().position(|c| c.0 == tgt) {
+                    if a["action"] == "fade_in" {
+                        a["start"] = json!(pos[k].0);
+                        continue;
+                    }
+                    if a["action"] == "fade_out" {
+                        a["start"] = json!(pos[k].1);
+                        continue;
+                    }
+                }
+                let ns = tau(f, st);
+                if a["action"] == "tween" {
+                    let ne = tau(f, st + a["duration"].as_f64().unwrap_or(0.0));
+                    a["duration"] = json!(r6((ne - ns).max(1e-6)));
+                } else if f > 1.0 && st >= ms && st < me {
+                    // fades that belong to the motion (arrows appearing while a body moves) stretch with it, within reason
+                    if let Some(du) = a["duration"].as_f64() {
+                        a["duration"] = json!(r3(du * f.min(3.0)));
+                    }
+                }
+                a["start"] = json!(r3(ns));
+            }
+            Ok(())
+        })?;
+        self.end = end;
+        self.cap_free = end;
+        Ok((f, ms))
+    }
+
+    fn fade_everything(&mut self) -> Result<()> {
+        let (end, p) = (self.end, self.p.clone());
+        let objs = self.objs.clone();
+        self.s.edit(|d| {
+            let mut children: Vec<String> = vec![];
+            let mut faded: Vec<String> = vec![];
+            for o in d.scene.get("objects").and_then(Value::as_array).into_iter().flatten() {
+                for c in o.get("children").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str) {
+                    children.push(c.to_string());
+                }
+            }
+            for a in d.scene.get("timeline").and_then(Value::as_array).into_iter().flatten() {
+                if a["action"] == "fade_out" {
+                    if let Some(t) = a["target"].as_str() {
+                        faded.push(t.to_string());
+                    }
+                }
+            }
+            for id in objs {
+                let is_caption = id.strip_prefix(&format!("{p}_c")).map_or(false, |r| r.chars().all(|c| c.is_ascii_digit()));
+                if is_caption || children.contains(&id) || faded.contains(&id) || find_object(&d.scene, &id).is_none() {
+                    continue;
+                }
+                fade_out(d, &id, r3(end - 0.5), 0.45);
+            }
+            Ok(())
+        })
+    }
+
+    fn finish(mut self, summary: &str, mut data: Value) -> Result<Outcome> {
+        let mut warnings = vec![];
+        if let Some(dur) = self.duration {
+            if !(dur.is_finite() && dur > 1.0) {
+                return Err(ToolError("duration must be a number of seconds above 1".into()));
+            }
+        }
+        if self.duration.is_some() || self.end - data["motion_end"].as_f64().unwrap_or(self.end) > 1.5 {
+            let me = data["motion_end"].as_f64().unwrap_or(self.end);
+            let (f, ms) = self.retime(self.duration, me)?;
+            if f < 1.0 {
+                warnings.push(format!("the motion was sped up x{} to fit the duration", fmt(1.0 / f, 2)));
+            }
+            let tau = |t: f64| if t <= ms { t } else if t <= me { ms + (t - ms) * f } else { ms + (me - ms) * f + (t - me) };
+            for k in ["motion_end", "collision_time"] {
+                if let Some(v) = data[k].as_f64() {
+                    data[k] = json!(r3(tau(v)));
+                }
+            }
+            data["time_scale_factor"] = json!(r6(f));
+        }
+        if self.fade_out {
+            self.fade_everything()?;
+        }
         data["prefix"] = json!(self.p);
         data["world"] = json!(self.wid());
         data["start"] = json!(r3(self.t0));
         data["end"] = json!(r3(self.end));
         data["objects"] = json!(self.objs);
-        Ok(Outcome::new(summary.to_string()).created(self.objs).data(data))
+        Ok(Outcome::new(summary.to_string()).created(self.objs).warnings(warnings).data(data))
     }
 }
 
@@ -167,6 +316,10 @@ macro_rules! rargs {
             pub start: Option<f64>,
             /// Add the explanatory captions (default true).
             pub captions: Option<bool>,
+            /// Total length of the recipe in seconds, setup and closing caption included: the motion is stretched (or squeezed) to fit. Default: the natural length.
+            pub duration: Option<f64>,
+            /// Fade every part out at the end (default false) so the next recipe can start on a clean screen without a helper.
+            pub fade_out: Option<bool>,
         }
     };
 }
@@ -204,7 +357,7 @@ fn projectile_range(s: &mut Session, a: ProjArgs) -> Result<Outcome> {
     let x_max = ceil_to(range * 1.1, if range > 20.0 { 5.0 } else { 1.0 }).max(4.0);
     let y_max = ceil_to(peak * 1.35, if peak > 10.0 { 2.0 } else { 1.0 }).max(2.0);
     let slow = (7.5 / flight).clamp(1.0, 4.0);
-    let mut r = Pr::new(s, "recipe_projectile_range", &a.id, "proj", a.start, a.captions)?;
+    let mut r = Pr::new(s, "recipe_projectile_range", &a.id, "proj", a.start, a.captions)?.opts(a.duration, a.fade_out);
     r.title(&a.title, "Projectile motion")?;
     r.world(json!({"x_max": x_max, "y_max": y_max, "g": g}))?;
     let (wid, bid) = (r.wid(), r.id("ball"));
@@ -219,7 +372,7 @@ fn projectile_range(s: &mut Session, a: ProjArgs) -> Result<Outcome> {
     r.caption(&format!("Launched at {} m/s, {}° above horizontal{hs}.", fmt(a.speed, 1), fmt(a.angle, 1)), r.t0 + 0.3, 0.0)?;
     r.caption(&format!("Gravity pulls down: v_y falls {} m/s each second.", fmt(g, 1)), fs - 0.1, 0.0)?;
     r.caption(&format!("Peak: v_y = 0, H = {} m.", fmt(peak, 1)), t_peak, 0.0)?;
-    r.caption(&format!("Range R = {} m.", fmt(range, 1)), end - 0.15, end + 1.4)?;
+    r.caption(&format!("Range R = {} m.", fmt(range, 1)), end - 0.15, end + 1.0)?;
     r.end = r.end.max(end + 0.8);
     let data = json!({"range": d["range"], "peak_height": d["peak_height"], "flight_time": d["flight_time"], "time_to_peak": d["time_to_peak"], "impact_speed": d["impact_speed"], "speed": a.speed, "angle": a.angle, "g": g, "height": h, "motion_end": end});
     r.finish(&format!("projectile range: R = {} m, H = {} m, T = {} s", fmt(range, 2), fmt(peak, 2), fmt(flight, 2)), data)
@@ -249,7 +402,7 @@ fn shm_spring(s: &mut Session, a: ShmRArgs) -> Result<Outcome> {
     let period = 2.0 * PI / omega;
     let vmax = a.amplitude * omega;
     let x_max = 12f64.max(ceil_to(4.0 + 2.0 * a.amplitude, 1.0));
-    let mut r = Pr::new(s, "recipe_shm_spring", &a.id, "shm", a.start, a.captions)?;
+    let mut r = Pr::new(s, "recipe_shm_spring", &a.id, "shm", a.start, a.captions)?.opts(a.duration, a.fade_out);
     r.title(&a.title, "Mass on a spring")?;
     r.world(json!({"x_max": x_max, "y_max": x_max / 5.0, "rect": [80, 90, 1120, 224], "scale_bar": false}))?;
     let (wid, sid) = (r.wid(), r.id("sp"));
@@ -289,7 +442,7 @@ fn pendulum_period(s: &mut Session, a: PendArgs) -> Result<Outcome> {
     let y_max = r4(a.length + 1.2);
     let wx = r4(1.25 * y_max);
     let t_small = 2.0 * PI * (a.length / g).sqrt();
-    let mut r = Pr::new(s, "recipe_pendulum_period", &a.id, "pend", a.start, a.captions)?;
+    let mut r = Pr::new(s, "recipe_pendulum_period", &a.id, "pend", a.start, a.captions)?.opts(a.duration, a.fade_out);
     r.title(&a.title, "The pendulum")?;
     r.world(json!({"x_min": -wx, "x_max": wx, "y_max": y_max, "g": g, "rect": [60, 100, 760, 304]}))?;
     let (wid, pid) = (r.wid(), r.id("pd"));
@@ -333,7 +486,7 @@ fn inclined_plane(s: &mut Session, a: InclArgs) -> Result<Outcome> {
     }
     let (g, mu) = (a.g.unwrap_or(9.81), a.mu.unwrap_or(0.0));
     positive(g, "g")?;
-    let mut r = Pr::new(s, "recipe_inclined_plane", &a.id, "incl", a.start, a.captions)?;
+    let mut r = Pr::new(s, "recipe_inclined_plane", &a.id, "incl", a.start, a.captions)?.opts(a.duration, a.fade_out);
     r.title(&a.title, "Block on an inclined plane")?;
     let fid = r.id("fbd");
     let t_start = r.at(0.3);
@@ -400,7 +553,7 @@ fn newton_second_law(s: &mut Session, a: NewtonArgs) -> Result<Outcome> {
     let y_max = (x_max / 4.0).max(3.0);
     let size = r4(0.05 * x_max);
     let slow = 2.5;
-    let mut r = Pr::new(s, "recipe_newton_second_law", &a.id, "n2", a.start, a.captions)?;
+    let mut r = Pr::new(s, "recipe_newton_second_law", &a.id, "n2", a.start, a.captions)?.opts(a.duration, a.fade_out);
     r.title(&a.title, "Newton's second law")?;
     r.world(json!({"x_max": x_max, "y_max": y_max, "g": g}))?;
     let (wid, bid, tr) = (r.wid(), r.id("blk"), r.id("t"));
@@ -489,7 +642,7 @@ fn momentum_collision(s: &mut Session, a: CollArgs) -> Result<Outcome> {
     let (x_min, x_max) = ((lo - 1.0).floor().min(0.0), ceil_to(hi + 1.0, 2.0));
     let y_max = ((x_max - x_min) / 4.0).max(3.5);
     let (xa, xb) = (format!("{}+{}*{{t}}+{}*max(0,{{t}}-{})", fmt(x10, 4), fmt(v1, 6), fmt(u1 - v1, 6), fmt(tc, 4)), format!("{}+{}*{{t}}+{}*max(0,{{t}}-{})", fmt(x20, 4), fmt(v2, 6), fmt(u2 - v2, 6), fmt(tc, 4)));
-    let mut r = Pr::new(s, "recipe_momentum_collision", &a.id, "coll", a.start, a.captions)?;
+    let mut r = Pr::new(s, "recipe_momentum_collision", &a.id, "coll", a.start, a.captions)?.opts(a.duration, a.fade_out);
     r.title(&a.title, if kind == "elastic" { "Elastic collision" } else { "Inelastic collision" })?;
     r.world(json!({"x_min": x_min, "x_max": x_max, "y_max": y_max}))?;
     let (wid, tr) = (r.wid(), r.id("t"));
@@ -561,7 +714,7 @@ fn circular_motion(s: &mut Session, a: CircArgs) -> Result<Outcome> {
     let revs = revs.max(((read - 1.5) / (a.period * slow)).ceil());
     let dur = revs * a.period * slow;
     let (wx, wy) = (2.2 * rad, 1.45 * rad);
-    let mut r = Pr::new(s, "recipe_circular_motion", &a.id, "circ", a.start, a.captions)?;
+    let mut r = Pr::new(s, "recipe_circular_motion", &a.id, "circ", a.start, a.captions)?.opts(a.duration, a.fade_out);
     r.title(&a.title, "Circular motion")?;
     r.world(json!({"x_min": -wx, "x_max": wx, "y_min": -wy, "y_max": wy, "ground": false, "scale_bar": false, "axis_labels": false}))?;
     let (wid, ph) = (r.wid(), r.id("phi"));
@@ -636,7 +789,7 @@ fn energy_conservation(s: &mut Session, a: EnergyArgs) -> Result<Outcome> {
     let wmet = 4.0;
     let (rw, rx) = (wmet * ppm, 490.0 - wmet * ppm / 2.0);
     let slow = (4.5 / flight).clamp(1.0, 5.0);
-    let mut r = Pr::new(s, "recipe_energy_conservation", &a.id, "energy", a.start, a.captions)?;
+    let mut r = Pr::new(s, "recipe_energy_conservation", &a.id, "energy", a.start, a.captions)?.opts(a.duration, a.fade_out);
     r.title(&a.title, "Conservation of energy")?;
     r.world(json!({"x_max": wmet, "y_max": y_max, "g": g, "rect": [r4(rx), 100, r4(rw), 440], "scale_bar": false}))?;
     let (wid, tr, bid) = (r.wid(), r.id("t"), r.id("ball"));
@@ -658,7 +811,7 @@ fn energy_conservation(s: &mut Session, a: EnergyArgs) -> Result<Outcome> {
     r.caption(&c1, r.t0 + 0.3, 0.0)?;
     r.caption(&format!("PE and KE trade places; the total stays {} J.", fmt(e_tot, 1)), t_move, 0.0)?;
     let end = t_move + flight * slow;
-    r.caption(&format!("On the ground: all KE, v = {} m/s.", fmt(v_imp, 2)), end - 0.9, end + 1.4)?;
+    r.caption(&format!("On the ground: all KE, v = {} m/s.", fmt(v_imp, 2)), end - 0.9, end + 1.0)?;
     r.end = r.end.max(end + 0.8);
     let data = json!({"total_energy": r6(e_tot), "pe_start": r6(m * g * h), "ke_start": r6(0.5 * m * v0 * v0), "impact_speed": r6(v_imp), "ke_impact": r6(0.5 * m * v_imp * v_imp), "flight_time": r6(flight), "max_height": r6(hmax), "motion_end": r3(end)});
     r.finish(&format!("energy conservation: E = {} J, v = {} m/s at the ground", fmt(e_tot, 2), fmt(v_imp, 2)), data)
@@ -705,7 +858,7 @@ fn wave_superposition(s: &mut Session, a: WaveSupArgs) -> Result<Outcome> {
     // the motion lasts as long as the captions need to be read (2.5 s per period)
     let read: f64 = [&c1, &c2, &c3].iter().map(|c| read_secs(c) + 0.45).sum();
     let periods = a.periods.unwrap_or(2.0).max(((read - 0.5) / 2.5).ceil());
-    let mut r = Pr::new(s, "recipe_wave_superposition", &a.id, "sup", a.start, a.captions)?;
+    let mut r = Pr::new(s, "recipe_wave_superposition", &a.id, "sup", a.start, a.captions)?.opts(a.duration, a.fade_out);
     r.title(&a.title, "Superposition of waves")?;
     r.world(json!({"x_max": x_max, "y_min": -ymax, "y_max": ymax, "ground": false, "scale_bar": false}))?;
     let wid = r.wid();
@@ -751,7 +904,7 @@ fn standing_wave(s: &mut Session, a: StandRArgs) -> Result<Outcome> {
     ];
     let read: f64 = caps.iter().map(|c| read_secs(c) + 0.45).sum();
     let periods = a.periods.unwrap_or(2.0).max(((read - 0.5) / 2.5).ceil());
-    let mut r = Pr::new(s, "recipe_standing_wave", &a.id, "stand", a.start, a.captions)?;
+    let mut r = Pr::new(s, "recipe_standing_wave", &a.id, "stand", a.start, a.captions)?.opts(a.duration, a.fade_out);
     r.title(&a.title, "Standing waves")?;
     r.world(json!({"x_max": x_max, "y_min": -ymax, "y_max": ymax, "ground": false, "scale_bar": false}))?;
     let wid = r.wid();
@@ -804,7 +957,7 @@ fn elastic_collision(s: &mut Session, a: ElasticArgs) -> Result<Outcome> {
         format!("Momentum is conserved: p = {} kg·m/s before and after.", fmt(p0, 2)),
         format!("Elastic: KE is conserved too ({} J). Now vA = {} m/s, vB = {} m/s.", fmt(k0, 1), fmt(u1, 2), fmt(u2, 2)),
     ];
-    let mut r = Pr::new(s, "recipe_elastic_collision", &a.id, "elas", a.start, a.captions)?;
+    let mut r = Pr::new(s, "recipe_elastic_collision", &a.id, "elas", a.start, a.captions)?.opts(a.duration, a.fade_out);
     r.title(&a.title, "Elastic collision")?;
     r.world(json!({"x_max": x_max, "y_max": y_max, "rect": [80, 190, 700, r4(sx * y_max)], "scale_bar": false}))?;
     let wid = r.wid();
@@ -849,12 +1002,13 @@ fn kepler_orbit(s: &mut Session, a: KeplerArgs) -> Result<Outcome> {
     let nw = a.wedges.unwrap_or(3);
     let period = 2.0 * PI * (a.a.powi(3) / gm).sqrt();
     let b = a.a * (1.0 - a.e * a.e).sqrt();
-    let (hx, hy) = (a.a * 1.2, (b * 1.3).max(a.a * 1.2 / 2.2));
+    let hy = b * 1.2;
+    let hx = (hy * 2.28).max(a.a * 1.7); // fills the 1120 x 490 box of the default world
     // the motion lasts as long as the captions need to be read (one orbit lasts 4 s)
     let read: f64 = [format!("A planet circles the Sun on an ellipse, a = {} m.", fmt(a.a, 2)), "Close to the Sun it moves fast, far away it slows down.".into(), "Equal times sweep out equal areas.".into(), format!("Kepler's third law: T² = {} a³, so T = {} s.", "0.000", "00.00")]
         .iter().map(|c| read_secs(c) + 0.45).sum();
     let orbits = a.orbits.unwrap_or(2.0).max(((read - 0.3) / 4.0).ceil());
-    let mut r = Pr::new(s, "recipe_kepler_orbit", &a.id, "kep", a.start, a.captions)?;
+    let mut r = Pr::new(s, "recipe_kepler_orbit", &a.id, "kep", a.start, a.captions)?.opts(a.duration, a.fade_out);
     r.title(&a.title, "Kepler's laws")?;
     r.world(json!({"x_min": r4(-hx), "x_max": r4(hx), "y_min": r4(-hy), "y_max": r4(hy), "ground": false, "scale_bar": false, "axis_labels": false}))?;
     let wid = r.wid();

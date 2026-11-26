@@ -198,17 +198,18 @@
    "args": {
     "a": 2,
     "e": 0,
-    "orbits": 3,
     "wedges": 0,
     "gm": 39.47841760435743,
     "id": "o1",
     "title": "Circular orbit",
     "captions": false,
-    "start": 0
+    "start": 0,
+    "duration": 17,
+    "fade_out": true
    },
-   "r": "{\"created\":[\"o1_title\",\"fadein_o1_title\",\"o1_world\",\"o1_p_sun\",\"o1_p_sun_lbl\",\"o1_p_path\",\"o1_p_trail\",\"o1_p\",\"o1_p_info\"],\"changed\":[],\"summary\":\"kepler orbit: T = 2.828 s, T^2/a^3 = 1\",\"warnings\":[],\"data\":{\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":2.5737508588104956e-14,\"wedge_areas\":[],\"motion_end\":17,\"prefix\":\"o1\",\"world\":\"o1_world\",\"start\":0,\"end\":17.6,\"objects\":[\"o1_title\",\"fadein_o1_title\",\"o1_world\",\"o1_p_sun\",\"o1_p_sun_lbl\",\"o1_p_path\",\"o1_p_trail\",\"o1_p\",\"o1_p_info\"]}}"
+   "r": "{\"created\":[\"o1_title\",\"fadein_o1_title\",\"o1_world\",\"o1_p_sun\",\"o1_p_sun_lbl\",\"o1_p_path\",\"o1_p_trail\",\"o1_p\",\"o1_p_v\",\"o1_p_info\"],\"changed\":[],\"summary\":\"kepler orbit: T = 2.828 s, T^2/a^3 = 1\",\"warnings\":[\"the motion was sped up x1.04 to fit the duration\"],\"data\":{\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":2.5737508588104956e-14,\"wedge_areas\":[],\"motion_end\":16.4,\"time_scale_factor\":0.9625,\"prefix\":\"o1\",\"world\":\"o1_world\",\"start\":0,\"end\":17,\"objects\":[\"o1_title\",\"fadein_o1_title\",\"o1_world\",\"o1_p_sun\",\"o1_p_sun_lbl\",\"o1_p_path\",\"o1_p_trail\","
   },
-  "e=0 data: {\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":2.5737508588104956e-14,\"wedge_areas\":[],\"motion_end\":17,\"prefix\":\"o1\",\"world\":\"o1_world\",\"start\":0,\"end\":17.6,\"objects\":[\"o1_title\",\"fadein_o1_title\",\"o1_world\",\"o1_p_sun\",\"o1_p_sun_lbl\",\"o1_p_path\",\"o1_p_trail\",\"o1_p\",\"o1_p_info\"]}",
+  "e=0 data: {\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":2.5737508588104956e-14,\"wedge_areas\":[],\"motion_end\":16.4,\"time_scale_factor\":0.9625,\"prefix\":\"o1\",\"world\":\"o1_world\",\"start\":0,\"end\":17,\"objects\":[\"o1_title\",\"fadein_o1_title\",\"o1_world\",\"o1_p_sun\",\"o1_p_sun_lbl\",\"o1_p_path\",\"o1_p_trail\",\"o1_p\",\"o1_p_v\",\"o1_p_info\"]}",
   {
    "tool": "cas",
    "args": {
@@ -223,107 +224,22 @@
   },
   "check ok: T = 2 pi sqrt(a^3/GM) (e=0) = 2.82842712474619",
   {
-   "tool": "scene_summary",
-   "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Orbital energy and circular orbit speed\\\", 18s, 9 objects, 488 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Orbital energy and circular orbit speed\",\"duration\":18,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"o1_p_E\":0},\"objects\":[{\"id\":\"o1_title\",\"kind\":\"text\",\"name\":\"Circular orbit\"},{\"id\":\"o1_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"o1_p_sun\",\"kind\":\"point\",\"name\":\"sun\"},{\"id\":\"o1_p_sun_lbl\",\"kind\":\"text\",\"name\":\"Sun\"},{\"id\":\"o1_p_path\",\"kind\":\"parametric\",\"name\":\"orbit\"},{\"id\":\"o1_p_trail\",\"kind\":\"parametric\",\"name\":\"trail\"},{\"id\":\"o1"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o1_title",
-    "start": 17.6,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o1_title\"],\"changed\":[\"o1_title\"],\"summary\":\"fade out `o1_title` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_title\",\"start\":17.6,\"end\":18.1}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o1_world",
-    "start": 17.6,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o1_world\"],\"changed\":[\"o1_world\"],\"summary\":\"fade out `o1_world` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_world\",\"start\":17.6,\"end\":18.1}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o1_p_sun",
-    "start": 17.6,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o1_p_sun\"],\"changed\":[\"o1_p_sun\"],\"summary\":\"fade out `o1_p_sun` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_p_sun\",\"start\":17.6,\"end\":18.1}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o1_p_sun_lbl",
-    "start": 17.6,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o1_p_sun_lbl\"],\"changed\":[\"o1_p_sun_lbl\"],\"summary\":\"fade out `o1_p_sun_lbl` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_p_sun_lbl\",\"start\":17.6,\"end\":18.1}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o1_p_path",
-    "start": 17.6,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o1_p_path\"],\"changed\":[\"o1_p_path\"],\"summary\":\"fade out `o1_p_path` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_p_path\",\"start\":17.6,\"end\":18.1}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o1_p_trail",
-    "start": 17.6,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o1_p_trail\"],\"changed\":[\"o1_p_trail\"],\"summary\":\"fade out `o1_p_trail` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_p_trail\",\"start\":17.6,\"end\":18.1}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o1_p_shape",
-    "start": 17.6,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o1_p_shape\"],\"changed\":[\"o1_p_shape\"],\"summary\":\"fade out `o1_p_shape` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_p_shape\",\"start\":17.6,\"end\":18.1}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o1_p",
-    "start": 17.6,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o1_p\"],\"changed\":[\"o1_p\"],\"summary\":\"fade out `o1_p` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_p\",\"start\":17.6,\"end\":18.1}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o1_p_info",
-    "start": 17.6,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o1_p_info\"],\"changed\":[\"o1_p_info\"],\"summary\":\"fade out `o1_p_info` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_p_info\",\"start\":17.6,\"end\":18.1}}"
-  },
-  {
    "tool": "recipe_kepler_orbit",
    "args": {
     "a": 2,
     "e": 0.6,
-    "orbits": 2,
     "wedges": 0,
     "gm": 39.47841760435743,
     "id": "o2",
     "title": "Elliptical orbit, same a",
     "captions": false,
-    "start": 18.200000000000003
+    "start": 17,
+    "duration": 25,
+    "fade_out": true
    },
-   "r": "{\"created\":[\"o2_title\",\"fadein_o2_title\",\"o2_world\",\"o2_p_sun\",\"o2_p_sun_lbl\",\"o2_p_path\",\"o2_p_trail\",\"o2_p\",\"o2_p_info\"],\"changed\":[],\"summary\":\"kepler orbit: T = 2.828 s, T^2/a^3 = 1\",\"warnings\":[],\"data\":{\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":8.710436822586908e-12,\"wedge_areas\":[],\"motion_end\":35.2,\"prefix\":\"o2\",\"world\":\"o2_world\",\"start\":18.2,\"end\":35.8,\"objects\":[\"o2_title\",\"fadein_o2_title\",\"o2_world\",\"o2_p_sun\",\"o2_p_sun_lbl\",\"o2_p_path\",\"o2_p_trail\",\"o2_p\",\"o2_p_info\"]}}"
+   "r": "{\"created\":[\"o2_title\",\"fadein_o2_title\",\"o2_world\",\"o2_p_sun\",\"o2_p_sun_lbl\",\"o2_p_path\",\"o2_p_trail\",\"o2_p\",\"o2_p_v\",\"o2_p_peri\",\"o2_p_aph\",\"o2_p_info\"],\"changed\":[],\"summary\":\"kepler orbit: T = 2.828 s, T^2/a^3 = 1\",\"warnings\":[],\"data\":{\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":8.710436822586908e-12,\"wedge_areas\":[],\"motion_end\":41.4,\"time_scale_factor\":1.4625,\"prefix\":\"o2\",\"world\":\"o2_world\",\"start\":17,\"end\":42,\"objects\":[\"o2_title\",\"fadein_o2_title\",\"o2_world\",\"o2_p_sun\",\"o2_p_sun_lbl\",\"o2_p_path\",\"o2_p_trail\",\"o2_p\",\"o2_p_v\",\"o2_p_peri\""
   },
-  "e=0.6 data: {\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":8.710436822586908e-12,\"wedge_areas\":[],\"motion_end\":35.2,\"prefix\":\"o2\",\"world\":\"o2_world\",\"start\":18.2,\"end\":35.8,\"objects\":[\"o2_title\",\"fadein_o2_title\",\"o2_world\",\"o2_p_sun\",\"o2_p_sun_lbl\",\"o2_p_path\",\"o2_p_trail\",\"o2_p\",\"o2_p_info\"]}",
+  "e=0.6 data: {\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":8.710436822586908e-12,\"wedge_areas\":[],\"motion_end\":41.4,\"time_scale_factor\":1.4625,\"prefix\":\"o2\",\"world\":\"o2_world\",\"start\":17,\"end\":42,\"objects\":[\"o2_title\",\"fadein_o2_title\",\"o2_world\",\"o2_p_sun\",\"o2_p_sun_lbl\",\"o2_p_path\",\"o2_p_trail\",\"o2_p\",\"o2_p_v\",\"o2_p_peri\",\"o2_p_aph\",\"o2_p_info\"]}",
   {
    "tool": "cas",
    "args": {
@@ -337,92 +253,6 @@
    "r": "2.82842712474619"
   },
   "check ok: T = 2 pi sqrt(a^3/GM) (e=0.6) = 2.82842712474619",
-  {
-   "tool": "scene_summary",
-   "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Orbital energy and circular orbit speed\\\", 36.2s, 18 objects, 985 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Orbital energy and circular orbit speed\",\"duration\":36.2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"o1_p_E\":0,\"o2_p_E\":0},\"objects\":[{\"id\":\"o1_title\",\"kind\":\"text\",\"name\":\"Circular orbit\"},{\"id\":\"o1_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"o1_p_sun\",\"kind\":\"point\",\"name\":\"sun\"},{\"id\":\"o1_p_sun_lbl\",\"kind\":\"text\",\"name\":\"Sun\"},{\"id\":\"o1_p_path\",\"kind\":\"parametric\",\"name\":\"orbit\"},{\"id\":\"o1_p_trail\",\"kind\":\"parametric\",\"name\":\"t"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o2_title",
-    "start": 35.8,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o2_title\"],\"changed\":[\"o2_title\"],\"summary\":\"fade out `o2_title` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_title\",\"start\":35.8,\"end\":36.3}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o2_world",
-    "start": 35.8,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o2_world\"],\"changed\":[\"o2_world\"],\"summary\":\"fade out `o2_world` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_world\",\"start\":35.8,\"end\":36.3}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o2_p_sun",
-    "start": 35.8,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o2_p_sun\"],\"changed\":[\"o2_p_sun\"],\"summary\":\"fade out `o2_p_sun` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_p_sun\",\"start\":35.8,\"end\":36.3}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o2_p_sun_lbl",
-    "start": 35.8,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o2_p_sun_lbl\"],\"changed\":[\"o2_p_sun_lbl\"],\"summary\":\"fade out `o2_p_sun_lbl` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_p_sun_lbl\",\"start\":35.8,\"end\":36.3}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o2_p_path",
-    "start": 35.8,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o2_p_path\"],\"changed\":[\"o2_p_path\"],\"summary\":\"fade out `o2_p_path` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_p_path\",\"start\":35.8,\"end\":36.3}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o2_p_trail",
-    "start": 35.8,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o2_p_trail\"],\"changed\":[\"o2_p_trail\"],\"summary\":\"fade out `o2_p_trail` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_p_trail\",\"start\":35.8,\"end\":36.3}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o2_p_shape",
-    "start": 35.8,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o2_p_shape\"],\"changed\":[\"o2_p_shape\"],\"summary\":\"fade out `o2_p_shape` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_p_shape\",\"start\":35.8,\"end\":36.3}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o2_p",
-    "start": 35.8,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o2_p\"],\"changed\":[\"o2_p\"],\"summary\":\"fade out `o2_p` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_p\",\"start\":35.8,\"end\":36.3}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "o2_p_info",
-    "start": 35.8,
-    "duration": 0.5
-   },
-   "r": "{\"created\":[\"fadeout_o2_p_info\"],\"changed\":[\"o2_p_info\"],\"summary\":\"fade out `o2_p_info` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_p_info\",\"start\":35.8,\"end\":36.3}}"
-  },
   {
    "tool": "cas",
    "args": {
@@ -631,10 +461,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c2",
-    "start": 17.3,
+    "start": 16.7,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 17.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":17.3,\"end\":17.7}}"
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 16.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":16.7,\"end\":17.1}}"
   },
   {
    "tool": "text_caption",
@@ -648,19 +478,19 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "c3",
-    "start": 18.800000000000004,
+    "start": 17.6,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 18.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":18.8,\"end\":19.2}}"
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 17.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":17.6,\"end\":18}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 24.700000000000003,
+    "start": 23.5,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 24.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":24.7,\"end\":25.1}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 23.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":23.5,\"end\":23.9}}"
   },
   {
    "tool": "text_caption",
@@ -674,19 +504,19 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "c4",
-    "start": 24.900000000000002,
+    "start": 23.7,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 24.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":24.9,\"end\":25.3}}"
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 23.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":23.7,\"end\":24.1}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c4",
-    "start": 30.200000000000003,
+    "start": 29,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 30.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":30.2,\"end\":30.6}}"
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 29s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":29,\"end\":29.4}}"
   },
   {
    "tool": "text_caption",
@@ -700,19 +530,19 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "c5",
-    "start": 30.400000000000002,
+    "start": 29.2,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade in `c5` at 30.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c5\",\"start\":30.4,\"end\":30.8}}"
+   "r": "{\"created\":[\"fadein_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade in `c5` at 29.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c5\",\"start\":29.2,\"end\":29.6}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c5",
-    "start": 35.5,
+    "start": 41.7,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 35.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":35.5,\"end\":35.9}}"
+   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 41.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":41.7,\"end\":42.1}}"
   },
   {
    "tool": "lint_scene",
@@ -735,9 +565,9 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Orbital energy and circular orbit speed\\\", 37.3s, 23 objects, 1004 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Orbital energy and circular orbit speed\",\"duration\":37.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"o1_p_E\":0,\"o2_p_E\":0},\"objects\":[{\"id\":\"o1_title\",\"kind\":\"text\",\"name\":\"Circular orbit\"},{\"id\":\"o1_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"o1_p_sun\",\"kind\":\"point\",\"name\":\"sun\"},{\"id\":\"o1_p_sun_lbl\",\"kind\":\"text\",\"name\":\"Sun\"},{\"id\":\"o1_p_path\",\"kind\":\"parametric\",\"name\":\"orbit\"},{\"id\":\"o1_p_trail\",\"kind\":\"parametric\",\"name\":\""
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Orbital energy and circular orbit speed\\\", 43.1s, 31 objects, 1010 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Orbital energy and circular orbit speed\",\"duration\":43.1,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"o1_p_E\":0,\"o2_p_E\":0},\"objects\":[{\"id\":\"o1_title\",\"kind\":\"text\",\"name\":\"Circular orbit\"},{\"id\":\"o1_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"o1_p_sun\",\"kind\":\"point\",\"name\":\"sun\"},{\"id\":\"o1_p_sun_lbl\",\"kind\":\"text\",\"name\":\"Sun\"},{\"id\":\"o1_p_path\",\"kind\":\"parametric\",\"name\":\"orbit\"},{\"id\":\"o1_p_trail\",\"kind\":\"parametric\",\"name\":\""
   },
-  "duration: 37.3s",
+  "duration: 43.1s",
   {
    "tool": "scene_save",
    "args": {
@@ -753,9 +583,9 @@
     "fps": 30,
     "path": "exports/physics/eval/u05.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1119,\"encoded_frames\":1119,\"duration\":37.3,\"scene_duration\":37.3,\"size_bytes\":2016642,\"elapsed_s\":5.46}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1293,\"encoded_frames\":1293,\"duration\":43.1,\"scene_duration\":43.1,\"size_bytes\":4053210,\"elapsed_s\":6.41}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1119,\"encoded_frames\":1119,\"duration\":37.3,\"scene_duration\":37.3,\"size_bytes\":2016642,\"elapsed_s\":5.46}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1293,\"encoded_frames\":1293,\"duration\":43.1,\"scene_duration\":43.1,\"size_bytes\":4053210,\"elapsed_s\":6.41}",
   "done"
  ]
 }
