@@ -7,7 +7,7 @@ const A = 1, lam1 = 4, f1 = 1, lam2 = 3.2, f2 = 1.25;
 await lesson("eval/u02", async ({ call, check, caption, log, prompt, here }) => {
   writeFileSync(join(here, "prompt.txt"), await prompt("make_physics_lesson", { topic: "Superposition and beats", length: "35", audience: "university" }));
   await call("scene_new", { title: "Superposition and beats", aspect: "16:9", audience: "university" });
-  const r = await call("recipe_wave_superposition", { amplitude: A, wavelength: lam1, frequency: f1, wavelength2: lam2, frequency2: f2, periods: 9, id: "bt", title: "Superposition and beats", captions: false });
+  const r = await call("recipe_wave_superposition", { amplitude: A, wavelength: lam1, frequency: f1, wavelength2: lam2, frequency2: f2, duration: 30, id: "bt", title: "Superposition and beats", captions: false });
   const d = r.data;
   log("data: " + JSON.stringify(d).slice(0, 600));
   await check("v1 = f1 lambda1", "f*lam", { f: f1, lam: lam1 }, f1 * lam1);

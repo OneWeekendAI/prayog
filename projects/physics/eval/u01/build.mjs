@@ -8,7 +8,7 @@ await lesson("eval/u01", async ({ call, check, log, prompt, here, caption }) => 
   const text = await prompt("make_physics_lesson", { topic: "The large-angle pendulum", length: "35", audience: "university" });
   writeFileSync(join(here, "prompt.txt"), text);
   await call("scene_new", { title: "The large-angle pendulum", aspect: "16:9", audience: "university" });
-  const r = await call("recipe_pendulum_period", { length: L, angle: ang, g, periods: 10, id: "pd", title: "The large-angle pendulum", captions: false });
+  const r = await call("recipe_pendulum_period", { length: L, angle: ang, g, duration: 30, id: "pd", title: "The large-angle pendulum", captions: false });
   const d = r.data;
   log("recipe data: " + JSON.stringify(d).slice(0, 700));
   await check("T0 = 2 pi sqrt(L/g)", "2*pi*sqrt(L/g)", { L, g }, d.period_small_angle);

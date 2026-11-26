@@ -92,7 +92,7 @@ Tool changes allowed (physics files only; no lemma-core). Tests in `tests/phys5.
 - [x] G3 `phys_kinematics` (1D motion with v-t / s-t graphs synced) and friction slide: inclined-plane recipe animates the block sliding (with/without friction, a = g(sinθ − μcosθ)). Rebuild s06, s01.
 - [x] G4 Layout: world auto-scales to fill the safe frame and centres; free-body arrows/labels never cover the body label; no ground line in top-view scenes (circular motion). Rebuild s04, h05.
 - [x] G5 Per-object colour option on phys_body/phys_vector; `phys_energy_bars` supports extra bars (thermal/work by friction, total).
-- [ ] G6 Rebuild ALL 20 eval lessons with the same build scripts (adjusting only to drop workarounds), view EVERY contact sheet, rescore honestly, update SCORECARD.md with before→after.
+- [x] G6 Rebuild ALL 20 eval lessons with the same build scripts (adjusting only to drop workarounds), view EVERY contact sheet, rescore honestly, update SCORECARD.md with before→after.
 
 Check: `cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs` plus `cargo test -p lemma-tools --test phys5`. Target avg visual ≥ 3.5, all 20 pass.
 
@@ -104,3 +104,5 @@ Phase 5d notes / HANDOVER 2 (G1-G5 done; only G6 remains: rebuild all 20 lessons
 - State: G3 (phys_kinematics + inclined-plane slide, a = g(sin t - mu cos t) positive sign; add recipe_inclined_plane back into the g2 test list in phys5.rs, it is skipped there because it is static and returns no motion_end), G4 (tight world ranges in recipes: kepler done; s04/h05 free-body label clearance and no ground in circular), G5 (colour option on phys_body/phys_vector, extra phys_energy_bars), G6 (rebuild and view all 20 sheets, rescore) remain.
 - Next steps: do G3-G5 each with tests in phys5.rs, then G6 in batches of ~5 lessons per subagent (view every sheet), then update SCORECARD.md, run `cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs`.
 - Traps: `target/release/lemma-mcp` must be rebuilt before running build scripts; text size < 22 trips text_too_small lint; moving `v` labels overlap static labels placed near the ellipse (hence 70 px offset); recipes' `finish` uses data["motion_end"] as the retime pivot (recipes without it, e.g. inclined plane, are not retimed); probe scripts in the scratchpad (probe.mjs) render frames.
+
+G6 done (2026-11-26): all 20 eval lessons rebuilt and rescored, see "Phase 5d final result" in projects/physics/eval/SCORECARD.md. Pass 14/20, avg visual 2.88, workarounds 55 to 21. Gap ranking there; likely next: blank t=0 frame, duration for phys_collision/phys_wave, bigger objects, verify slide visibility in s04/s06, angle 0 in recipe_projectile_range (physics_recipes.rs:345).
