@@ -198,7 +198,8 @@ fn reveal(segs: Vec<Vec<[f32; 2]>>, frac: f64) -> Vec<Vec<[f32; 2]>> {
         if left <= 0.0 {
             break;
         }
-        let mut part = vec![s[0]];
+        let Some(&first) = s.first() else { continue };
+        let mut part = vec![first];
         for w in s.windows(2) {
             let l = seg_len(w[0], w[1]);
             if l <= left {
@@ -321,13 +322,15 @@ const PARAM_SAMPLES: usize = 400;
 /// Push stroked segments plus arrowheads. Heads are fill-only triangles sized by the stroke width.
 fn push_arrowed(out: &mut DisplayList, mut segs: Vec<Vec<[f32; 2]>>, color: &str, width: f32, opacity: f32, arrow: Option<Arrow>) {
     let mode = arrow.unwrap_or(Arrow::None);
+    // degenerate input (empty / single-point / non-finite segments) draws nothing
+    segs.retain(|s| s.len() >= 2 && s.iter().all(|p| p[0].is_finite() && p[1].is_finite()));
     if mode == Arrow::None || segs.is_empty() {
         return push_paths(out, segs, color, width, opacity);
     }
     let hl = (width * 5.0).max(6.0);
     let hw = hl * 0.42;
     let total: f32 = segs.iter().map(|s| s.windows(2).map(|w| seg_len(w[0], w[1])).sum::<f32>()).sum();
-    if total <= 0.0 {
+    if !total.is_finite() || total <= 0.0 {
         return;
     }
     // heads grow in with the stroke
@@ -1058,6 +1061,53 @@ pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn arrowed_degenerate_paths_do_not_panic() {
+        let nan = f32::NAN;
+        let cases: Vec<Vec<Vec<[f32; 2]>>> = vec![
+            vec![],
+            vec![vec![]],
+            vec![vec![[0.0, 0.0], [10.0, 0.0]], vec![]],
+            vec![vec![], vec![[0.0, 0.0], [10.0, 0.0]]],
+            vec![vec![[1.0, 1.0]]],
+            vec![vec![[1.0, 1.0], [1.0, 1.0]]],
+            vec![vec![[nan, 0.0], [10.0, 0.0]]],
+            vec![vec![[0.0, 0.0], [nan, nan]]],
+            vec![vec![[0.0, 0.0], [f32::INFINITY, 0.0]]],
+        ];
+        for segs in cases {
+            for a in [Arrow::None, Arrow::End, Arrow::Both] {
+                let mut out = DisplayList::new();
+                push_arrowed(&mut out, segs.clone(), "#fff", 3.0, 1.0, Some(a));
+                let _ = reveal(segs.clone(), 0.5);
+            }
+        }
+    }
+
+    #[test]
+    fn degenerate_arrow_scenes_render_a_frame() {
+        let pts = [
+            "[]",
+            r#"[["1","1"]]"#,
+            r#"[["1","1"],["1","1"]]"#,
+            r#"[["0","0"],["0/0","1"]]"#,
+        ];
+        for p in pts {
+            for arrow in ["end", "both"] {
+                let j = format!(r##"{{"version":"0.1","title":"t","duration":1,
+                  "objects":[{{"id":"l","type":"polyline","points":{p},"arrow":"{arrow}"}},
+                             {{"id":"s","type":"segment","from":["0","0"],"to":["0","0"],"arrow":"{arrow}"}}],
+                  "timeline":[{{"action":"create","target":"l","start":0,"duration":1}},
+                              {{"action":"create","target":"s","start":0,"duration":1}}]}}"##);
+            if let Ok(s) = Scene::from_json(&j) {
+                    for t in [0.0, 0.5, 1.0] {
+                        let _ = frame(&s, t);
+                    }
+                }
+            }
+        }
+    }
 
     fn scene(json: &str) -> Scene {
         Scene::from_json(json).unwrap()
