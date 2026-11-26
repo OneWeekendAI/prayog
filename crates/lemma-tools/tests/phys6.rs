@@ -1,0 +1,66 @@
+//! Physics phase 5e: remaining eval gaps (R1 slide scale, R2 first frame, R3 durations, R4 size, R5 angle 0).
+use lemma_core::{Compiled, Scene};
+use lemma_tools::geometry::{placed_at, Placed, Rect};
+use lemma_tools::{call, Outcome, Session};
+use serde_json::{json, Value};
+
+fn all_on() -> Session {
+    let mut s = Session::default();
+    s.enabled = lemma_tools::toolsets().iter().map(|t| t.0.to_string()).collect();
+    run(&mut s, "scene_new", json!({}));
+    s
+}
+fn run(s: &mut Session, tool: &str, args: Value) -> Outcome {
+    call(s, tool, args).unwrap_or_else(|e| panic!("{tool} failed: {e}"))
+}
+fn scene(s: &Session) -> Scene {
+    serde_json::from_value(s.scene().clone()).unwrap()
+}
+fn num(o: &Outcome, k: &str) -> f64 {
+    o.data[k].as_f64().unwrap_or_else(|| panic!("no number `{k}` in {}", o.data))
+}
+fn placed(s: &Session, t: f64) -> Vec<Placed> {
+    placed_at(&Compiled::new(scene(s)), t)
+}
+fn rect_of(p: &[Placed], id: &str) -> Option<(Rect, f32)> {
+    p.iter().find(|x| x.id == id).map(|x| (x.rect, x.opacity))
+}
+fn centre(s: &Session, t: f64, id: &str) -> (f64, f64) {
+    let p = placed(s, t);
+    let (r, op) = rect_of(&p, id).unwrap_or_else(|| panic!("{id} missing at {t}"));
+    assert!(op > 0.5, "{id} not visible at {t}");
+    (((r.x0 + r.x1) / 2.0) as f64, ((r.y0 + r.y1) / 2.0) as f64)
+}
+
+// ---------------------------------------------------------------- R1
+
+#[test]
+fn r1_block_travel_on_screen_matches_the_slide_distance_in_the_world_scale() {
+    for (angle, mu) in [(30.0, 0.2), (45.0, 0.2), (20.0, 0.0), (60.0, 0.1)] {
+        let mut s = all_on();
+        let o = run(&mut s, "recipe_inclined_plane", json!({"mass": 5, "angle": angle, "mu": mu, "id": "inc"}));
+        let (t0, t1) = (num(&o, "slide_start"), num(&o, "motion_end"));
+        let (a, b) = (centre(&s, t0 + 0.001, "inc_fbd_block"), centre(&s, t1 + 0.001, "inc_fbd_block"));
+        let drawn = ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt();
+        let (dist, ppm, len) = (num(&o, "distance"), num(&o, "px_per_m"), num(&o, "slope_length_m"));
+        // drawn px = s * px/m, i.e. drawn / slope length (px) = s / L
+        assert!((drawn / ppm - dist).abs() < 0.03 * dist.max(1.0), "{angle} deg: drawn {drawn} px = {} m, readout says {dist} m", drawn / ppm);
+        assert!(dist <= len, "slide {dist} m is longer than the {len} m slope");
+        // and it is a clearly visible move: more than 2 block lengths of 64 px
+        assert!(drawn > 128.0, "{angle} deg: block moves only {drawn} px");
+        // the slope polygon really is `len` metres long: 480 px / px_per_m
+        assert!((480.0 / ppm - len).abs() < 1e-6);
+    }
+}
+
+#[test]
+fn r1_flat_ground_push_also_slides_at_the_stated_scale() {
+    let mut s = all_on();
+    let o = run(&mut s, "phys_free_body", json!({"id": "fb", "mass": 5, "applied": 40, "mu": 0.3, "slide": 10, "start": 0.8}));
+    let (t0, t1) = (num(&o, "slide_start"), num(&o, "slide_end"));
+    let (a, b) = (centre(&s, t0 + 0.001, "fb_block"), centre(&s, t1 + 0.001, "fb_block"));
+    let drawn = ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt();
+    let (dist, ppm) = (num(&o, "distance"), num(&o, "px_per_m"));
+    assert!((drawn / ppm - dist).abs() < 0.03 * dist.max(1.0), "drawn {drawn} px = {} m, readout says {dist} m", drawn / ppm);
+    assert!(drawn > 128.0 && b.0 > a.0, "block should move right: {a:?} -> {b:?}");
+}

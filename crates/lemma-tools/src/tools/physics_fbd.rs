@@ -235,17 +235,22 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         let (aw, ah) = (460.0, 300.0);
         // sliding: every moving part is shifted along the plane by c * t^2 (px, signed along +u)
         let trk = format!("{id}_t");
-        let slide_t = a.slide.filter(|_| sliding && ang >= 0.5);
-        let mut pxm = 0.0;
-        let slide_c = slide_t.map(|tt| {
-            let a_ref = g * al.sin();
-            pxm = (150.0 / (0.5 * a_ref * tt * tt)).min(190.0 / (0.5 * accel.abs() * tt * tt));
-            0.5 * accel * pxm
-        });
+        let sz = 64.0;
+        let slide_t = a.slide.filter(|_| sliding);
+        // world scale while sliding: the 64 px block is 1 m wide, so the 480 px slope is 7.5 m long. The block starts
+        // 100 px up-run (so it has room) and the slide stops at the slope's foot (or top): the physical time is capped
+        // by the room left, and the video is slowed down to `slide` seconds (max 4 s) if it is.
+        let pxm = sz / 1.0;
+        let sgn = if accel < 0.0 { -1.0 } else { 1.0 };
+        let off = -sgn * 100.0;
+        let room_m = 280.0 / pxm;
+        let t_foot = if sliding { (2.0 * room_m / accel.abs().max(1e-12)).sqrt() } else { 0.0 };
+        let phys_t = slide_t.map(|tt| tt.min(t_foot));
+        let slide_c = slide_t.map(|_| 0.5 * accel * pxm);
         let mv = |p: [f64; 2]| -> [String; 2] {
             match slide_c {
                 None => [n(p[0]), n(p[1])],
-                Some(c) => [format!("{}+({})*{trk}^2", n(p[0]), n(c * u[0])), format!("{}+({})*{trk}^2", n(p[1]), n(c * u[1]))],
+                Some(c) => [format!("{}+({})*{trk}^2", n(p[0] + off * u[0]), n(c * u[0])), format!("{}+({})*{trk}^2", n(p[1] + off * u[1]), n(c * u[1]))],
             }
         };
         fresh_check(d, &id)?;
@@ -254,7 +259,6 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         put(d, json!({"id": ax, "label": "free-body frame (1 unit = 1 px)", "type": "axes", "x_range": [-aw, aw, 100], "y_range": [-ah, ah, 100],
             "rect": [at[0] - aw, at[1] - ah, 2.0 * aw, 2.0 * ah], "show": false}));
         let start = default_start(d, a.start);
-        let sz = 64.0;
         // arrows start on the block's edge (not its centre), so they never run across the block's own label
         let edge = |dir: [f64; 2]| -> [f64; 2] {
             let m = dir[0].hypot(dir[1]).max(1e-9);
@@ -371,15 +375,18 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         created.push(nl);
         let mut end = t + 1.2;
         let mut slide_info = json!({});
-        if let (Some(tt), true) = (slide_t, slide_c.is_some()) {
+        if let (Some(req), Some(tt)) = (slide_t, phys_t) {
             let t_slide = t + 1.0;
-            tween(d, &trk, 0.0, tt, t_slide, tt)?;
+            // slow motion only when the slope is too short for `req` real seconds
+            let video = if tt < req { req.min(4.0).max(tt) } else { tt };
+            tween(d, &trk, 0.0, tt, t_slide, video)?;
             // the angle label has done its job and the sliding block would run into it
             if ang >= 0.5 {
                 fade_out(d, &format!("{id}_angle"), t_slide - 0.1, 0.3);
             }
-            end = t_slide + tt + 0.4;
-            slide_info = json!({"slide_start": r3(t_slide), "slide_end": r3(t_slide + tt), "slide_time": tt, "slide_tracker": trk, "distance": r6(0.5 * accel.abs() * tt * tt), "final_speed": r6(accel.abs() * tt), "px_per_m": r6(pxm)});
+            end = t_slide + video + 0.4;
+            slide_info = json!({"slide_start": r3(t_slide), "slide_end": r3(t_slide + video), "slide_time": r6(tt), "slide_tracker": trk, "distance": r6(0.5 * accel.abs() * tt * tt), "final_speed": r6(accel.abs() * tt),
+                "px_per_m": r6(pxm), "slope_length_m": r6(2.0 * 240.0 / pxm), "stopped_at_foot": tt < req, "slow_motion": r6(video / tt)});
         }
         data = json!({"weight": r6(weight), "normal": r6(normal), "friction": r6(f_u.abs()), "friction_along_slope": r6(f_u), "applied": fa,
             "weight_along_slope": r6(weight * al.sin()), "weight_into_slope": r6(normal), "net_force": r6(net_u.abs()), "net_along_slope": r6(net_u),

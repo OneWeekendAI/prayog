@@ -513,12 +513,13 @@ fn inclined_plane(s: &mut Session, a: InclArgs) -> Result<Outcome> {
         let (tr, acc) = (d["slide_tracker"].as_str().unwrap_or("").to_string(), f("acceleration").abs());
         r.call("text_value", json!({"id": rd, "template": format!("t = {{{tr}:.1f}} s     v = {{{}*{tr}:.1f}} m/s     s = {{{}*{tr}^2:.1f}} m", n_(acc), n_(0.5 * acc)), "at": [60, 150], "size": 26, "align": "left", "reveal": false}))?;
         r.call("anim_fade_in", json!({"target": rd, "start": r3(ss - 0.4), "duration": 0.4}))?;
-        r.caption(&format!("After {} s it has slid {} m and reached {} m/s.", fmt(f("slide_time"), 0), fmt(f("distance"), 1), fmt(f("final_speed"), 1)), se - 1.0, se + 0.8)?;
+        let foot = if d["stopped_at_foot"].as_bool().unwrap_or(false) { " at the end of the slope" } else { "" };
+        r.caption(&format!("After {} s it has slid {} m{} and reached {} m/s.", fmt(f("slide_time"), 1), fmt(f("distance"), 1), foot, fmt(f("final_speed"), 1)), se - 1.0, se + 0.8)?;
         motion_end = se;
     } else {
         r.caption(&c3, end - 2.0, end + 0.5)?;
     }
-    let data = json!({"weight": d["weight"], "normal": d["normal"], "friction": d["friction"], "weight_along_slope": d["weight_along_slope"], "weight_into_slope": d["weight_into_slope"], "net_force": d["net_force"], "acceleration": d["acceleration"], "sliding": d["sliding"], "direction": d["direction"], "mass": a.mass, "angle": a.angle, "mu": mu, "g": g, "distance": d["distance"], "final_speed": d["final_speed"], "slide_start": d["slide_start"], "slide_time": d["slide_time"], "motion_end": motion_end});
+    let data = json!({"weight": d["weight"], "normal": d["normal"], "friction": d["friction"], "weight_along_slope": d["weight_along_slope"], "weight_into_slope": d["weight_into_slope"], "net_force": d["net_force"], "acceleration": d["acceleration"], "sliding": d["sliding"], "direction": d["direction"], "mass": a.mass, "angle": a.angle, "mu": mu, "g": g, "distance": d["distance"], "final_speed": d["final_speed"], "slide_start": d["slide_start"], "slide_time": d["slide_time"], "px_per_m": d["px_per_m"], "slope_length_m": d["slope_length_m"], "stopped_at_foot": d["stopped_at_foot"], "motion_end": motion_end});
     r.finish(&format!("incline: a = {} m/s^2", fmt(f("acceleration"), 3)), data)
 }
 

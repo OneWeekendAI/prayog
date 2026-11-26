@@ -6,7 +6,7 @@ await lesson("eval/s06", async ({ call, check, caption, log, prompt, here }) => 
   const text = await prompt("make_physics_lesson", { topic: "The inclined plane", length: "30", audience: "high school" });
   writeFileSync(join(here, "prompt.txt"), text);
   await call("scene_new", { title: "The inclined plane", aspect: "16:9", audience: "secondary" });
-  const r = await call("recipe_inclined_plane", { id: "r1", mass: m, angle: ang, mu, g, title: "The inclined plane", duration: 20, fade_out: true });
+  const r = await call("recipe_inclined_plane", { id: "r1", mass: m, angle: ang, mu, g, title: "The inclined plane", duration: 22, fade_out: true });
   const d = r.data;
   const rad = (a) => `${a}*pi/180`;
   await check("W = m g", "m*g", { m, g }, d.weight);

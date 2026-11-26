@@ -185,16 +185,15 @@ fn slid_px(mu: f64) -> (f64, Outcome) {
 }
 
 #[test]
-fn g3_incline_block_slides_down_the_slope_and_friction_shortens_the_run() {
+fn g3_incline_block_slides_down_the_slope_and_friction_lengthens_the_run_time() {
+    // R1 (phys6): the slope is 7.5 m long, so both blocks stop at its foot; friction only makes the run take longer
     let (free, o0) = slid_px(0.0);
     let (rough, o1) = slid_px(0.2);
-    assert!(free > 100.0, "frictionless block barely moves: {free} px");
-    assert!(rough > 20.0 && rough < free, "friction should shorten the slide: {rough} vs {free}");
-    // distances follow a = g (sin t - mu cos t): ratio of distances equals the ratio of accelerations
-    let want = (30f64.to_radians().sin() - 0.2 * 30f64.to_radians().cos()) / 30f64.to_radians().sin();
-    assert!((rough / free / want - 1.0).abs() < 0.08, "ratio {} vs {want}", rough / free);
-    close(num(&o0, "distance"), 0.5 * 9.81 * 0.5 * 25.0, 0.01, "frictionless distance (m)");
-    close(num(&o1, "distance"), 0.5 * 9.81 * (0.5 - 0.2 * 30f64.to_radians().cos()) * 25.0, 0.01, "friction distance (m)");
+    assert!(free > 100.0 && rough > 100.0, "blocks barely move: {free} / {rough} px");
+    let (a0, a1) = (9.81 * 0.5, 9.81 * (0.5 - 0.2 * 30f64.to_radians().cos()));
+    close(num(&o0, "slide_time") / num(&o1, "slide_time"), (a1 / a0).sqrt(), 0.01, "time ratio");
+    close(num(&o0, "distance"), 0.5 * a0 * num(&o0, "slide_time").powi(2), 0.01, "frictionless distance (m)");
+    close(num(&o1, "distance"), 0.5 * a1 * num(&o1, "slide_time").powi(2), 0.01, "friction distance (m)");
 }
 
 #[test]
