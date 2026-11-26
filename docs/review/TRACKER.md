@@ -17,7 +17,7 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
 - [~] F7 Cache static graph samples — tried in 98a6973, reverted: no measurable speedup on ftc/taylor (sampling is not the bottleneck; profile export before retrying)
 - [x] F8 Editor: avoid per-paint JSON.parse / per-edit stringify when Advanced closed (Editor.tsx)
 - [x] F9 One `require_object` helper for "no object" errors
-- [ ] F10 Split giant functions (Compiled::gen, lesson.rs)
+- [x] F10 Split giant functions (Compiled::gen, lesson.rs)
 
 ## Lesson quality
 - [ ] Q1 lesson_retime dead-time fix; lint: mid-fade empty frames, lone glyphs, text over curves

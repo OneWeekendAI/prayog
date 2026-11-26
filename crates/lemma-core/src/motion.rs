@@ -107,6 +107,30 @@ fn visibility(scene: &Scene, obj: &Object, t: f64) -> Option<(f32, f64)> {
     })
 }
 
+/// Colour/width overrides for one object, shared by the per-kind generators.
+struct Style {
+    rc: Option<String>,
+    color: Option<String>,
+    width: Option<f32>,
+}
+
+impl Style {
+    fn col(&self, default: &str) -> String {
+        self.rc.clone().or_else(|| self.color.clone()).unwrap_or_else(|| default.to_string())
+    }
+    fn wid(&self, default: f32) -> f32 {
+        self.width.unwrap_or(default)
+    }
+}
+
+/// Per-object inputs to the `gen_*` helpers.
+struct Gen<'a> {
+    obj: &'a Object,
+    op: f32,
+    rv: f64,
+    st: Style,
+}
+
 struct Frame {
     rect: [f64; 4],
     xr: [f64; 3],
@@ -674,358 +698,493 @@ impl Cx<'_> {
 
     /// Untransformed items for one object at (opacity, reveal).
     fn gen(&self, obj: &Object, op: f32, rv: f64) -> Vec<Item> {
+        let st = Style { rc: self.recolor(obj, 0), color: obj.color.clone(), width: obj.width };
+        let g = Gen { obj, op, rv, st };
+        match &obj.kind {
+            Kind::Axes { show: false, .. } | Kind::Group { .. } => Vec::new(),
+            Kind::Axes { x_range, y_range, rect, tick_label_size, tick_format, show_x_axis, show_y_axis, .. } => self.gen_axes(&g, x_range, y_range, rect, tick_label_size, tick_format, show_x_axis, show_y_axis),
+            Kind::Graph { on, x_range, .. } | Kind::DerivativeGraph { on, x_range, .. } => self.gen_graph(&g, on, x_range),
+            Kind::Point { on, graph, x, y, radius } => self.gen_point(&g, on, graph, x, y, radius),
+            Kind::Tangent { on, graph, x, length } => self.gen_tangent(&g, on, graph, x, length),
+            Kind::Trace { on, graph, x_from, x_to } => self.gen_trace(&g, on, graph, x_from, x_to),
+            Kind::Polygon { on, points, fill, fill_opacity, closed, clip } => self.gen_polygon(&g, on, points, fill, fill_opacity, closed, clip),
+            Kind::Segment { on, from, to, arrow } => self.gen_segment(&g, on, from, to, arrow),
+            Kind::Parametric { on, x, y, s_range, arrow } => self.gen_parametric(&g, on, x, y, s_range, arrow),
+            Kind::Polyline { on, points, closed, arrow } => self.gen_polyline(&g, on, points, closed, arrow),
+            Kind::Field { on, mode, expr, levels, density, length, solution, gradient_at } => self.gen_field(&g, on, mode, expr, levels, density, length, solution, gradient_at),
+            Kind::RightAngle { on, at, dir1, dir2, size } => self.gen_right_angle(&g, on, at, dir1, dir2, size),
+            Kind::Math { tex, pos, size, align, on, at, display, node_colors } => self.gen_math(&g, tex, pos, size, align, on, at, display, node_colors),
+            Kind::Text { text, pos, size, align, on, at, max_width, .. } => self.gen_text(&g, text, pos, size, align, on, at, max_width),
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn gen_axes(&self, g: &Gen, x_range: &[f64; 3], y_range: &[f64; 3], rect: &[f64; 4], tick_label_size: &Option<f32>, tick_format: &Option<String>, show_x_axis: &bool, show_y_axis: &bool) -> DisplayList {
+        let mut out: DisplayList = Vec::new();
+        let op = g.op;
+        let rv = g.rv;
         let cp = self.cp;
         let scene = &cp.scene;
-        let ev = |s: &str| self.ev(s);
-        let mut out: DisplayList = Vec::new();
-        let rc = self.recolor(obj, 0);
-        let col = |d: &str| rc.clone().or_else(|| obj.color.clone()).unwrap_or_else(|| d.to_string());
-        let wid = |d: f32| obj.width.unwrap_or(d);
-        match &obj.kind {
-            Kind::Axes { show: false, .. } => {}
-            Kind::Axes { x_range, y_range, rect, tick_label_size, tick_format, show_x_axis, show_y_axis, .. } => {
-                let fr = Frame { rect: *rect, xr: *x_range, yr: *y_range, clip: false };
-                let c = col("#8b93a1");
-                let ay = 0.0f64.clamp(y_range[0], y_range[1]);
-                let ax = 0.0f64.clamp(x_range[0], x_range[1]);
-                let mut lines = vec![];
-                if *show_x_axis {
-                    lines.push(vec![fr.map(x_range[0], ay), fr.map(x_range[1], ay)]);
-                }
-                if *show_y_axis {
-                    lines.push(vec![fr.map(ax, y_range[0]), fr.map(ax, y_range[1])]);
-                }
-                push_paths(&mut out, reveal(lines, rv), &c, wid(2.0), op);
-                if rv > 0.0 {
-                    let o2 = op * rv as f32;
-                    let ts = tick_label_size.unwrap_or_else(|| crate::audience::sizes(scene.audience.as_deref()).tick);
-                    let fmt = tick_format.as_deref();
-                    if *show_x_axis {
-                        let m = crate::axes::mode(fmt, *x_range);
-                        for x in crate::axes::ticks(*x_range, m) {
-                            let p = fr.map(x, ay);
-                            out.push(Item::Path { id: String::new(),
-                                points: vec![[p[0], p[1] - 5.0], [p[0], p[1] + 5.0]],
-                                stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None, dash: None,
-                            });
-                            out.push(Item::Text { id: String::new(),
-                                pos: [p[0], p[1] + 10.0 + ts * 0.9], text: crate::axes::label(x, m), size: ts,
-                                color: c.clone(), align: "center".into(), opacity: o2, rotate: 0.0, shown: None,
-                            });
-                        }
-                    }
-                    if *show_y_axis {
-                        let m = crate::axes::mode(fmt, *y_range);
-                        for y in crate::axes::ticks(*y_range, m) {
-                            let p = fr.map(ax, y);
-                            out.push(Item::Path { id: String::new(),
-                                points: vec![[p[0] - 5.0, p[1]], [p[0] + 5.0, p[1]]],
-                                stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None, dash: None,
-                            });
-                            if y.abs() > 1e-9 {
-                                out.push(Item::Text { id: String::new(),
-                                    pos: [p[0] - 12.0, p[1] + ts * 0.35], text: crate::axes::label(y, m), size: ts,
-                                    color: c.clone(), align: "right".into(), opacity: o2, rotate: 0.0, shown: None,
-                                });
-                            }
-                        }
-                    }
+        let col = |d: &str| g.st.col(d);
+        let wid = |d: f32| g.st.wid(d);
+        let fr = Frame { rect: *rect, xr: *x_range, yr: *y_range, clip: false };
+        let c = col("#8b93a1");
+        let ay = 0.0f64.clamp(y_range[0], y_range[1]);
+        let ax = 0.0f64.clamp(x_range[0], x_range[1]);
+        let mut lines = vec![];
+        if *show_x_axis {
+            lines.push(vec![fr.map(x_range[0], ay), fr.map(x_range[1], ay)]);
+        }
+        if *show_y_axis {
+            lines.push(vec![fr.map(ax, y_range[0]), fr.map(ax, y_range[1])]);
+        }
+        push_paths(&mut out, reveal(lines, rv), &c, wid(2.0), op);
+        if rv > 0.0 {
+            let o2 = op * rv as f32;
+            let ts = tick_label_size.unwrap_or_else(|| crate::audience::sizes(scene.audience.as_deref()).tick);
+            let fmt = tick_format.as_deref();
+            if *show_x_axis {
+                let m = crate::axes::mode(fmt, *x_range);
+                for x in crate::axes::ticks(*x_range, m) {
+                    let p = fr.map(x, ay);
+                    out.push(Item::Path { id: String::new(),
+                        points: vec![[p[0], p[1] - 5.0], [p[0], p[1] + 5.0]],
+                        stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None, dash: None,
+                    });
+                    out.push(Item::Text { id: String::new(),
+                        pos: [p[0], p[1] + 10.0 + ts * 0.9], text: crate::axes::label(x, m), size: ts,
+                        color: c.clone(), align: "center".into(), opacity: o2, rotate: 0.0, shown: None,
+                    });
                 }
             }
-            Kind::Graph { on, x_range, .. } | Kind::DerivativeGraph { on, x_range, .. } => {
-                let (Some(fr), Some(e)) = (frame_of(scene, on), cp.graph(&obj.id)) else { return out };
-                let (a, b) = match x_range {
-                    Some(r) => {
-                        let (Some(a), Some(b)) = (self.bound(&r[0]), self.bound(&r[1])) else { return out };
-                        (a, b)
-                    }
-                    None => (fr.xr[0], fr.xr[1]),
-                };
-                if a.partial_cmp(&b) != Some(std::cmp::Ordering::Less) {
-                    return out;
-                }
-                let d = if matches!(obj.kind, Kind::Graph { .. }) { "#58c4dd" } else { "#ff8a65" };
-                push_paths(&mut out, reveal(sample(e, a, b, SAMPLES, &fr, &self.vars), rv), &col(d), wid(3.0), op);
-            }
-            Kind::Point { on, graph, x, y, radius } => {
-                let Some(fr) = frame_of(scene, on) else { return out };
-                let Some(px) = ev(x) else { return out };
-                let py = match (graph, y) {
-                    (Some(g), _) => cp.graph(g).and_then(|e| e.eval(&self.with_x(px)).ok()),
-                    (None, Some(y)) => ev(y),
-                    _ => None,
-                };
-                let Some(py) = py.filter(|v| v.is_finite() && *v >= fr.yr[0] && *v <= fr.yr[1]) else { return out };
-                out.push(Item::Circle { id: String::new(), c: fr.map(px, py), r: radius.unwrap_or(6.0), fill: col("#ffd166"), opacity: op });
-            }
-            Kind::Tangent { on, graph, x, length } => {
-                let Some(fr) = frame_of(scene, on) else { return out };
-                let (Some(x0), Some(g), Some(dg)) = (ev(x), cp.graph(graph), cp.derivs.get(graph)) else { return out };
-                let vx = self.with_x(x0);
-                let (Ok(y0), Ok(m)) = (g.eval(&vx), dg.eval(&vx)) else { return out };
-                if !y0.is_finite() || !m.is_finite() {
-                    return out;
-                }
-                let c = fr.map(x0, y0);
-                let sx = fr.rect[2] / (fr.xr[1] - fr.xr[0]);
-                let sy = fr.rect[3] / (fr.yr[1] - fr.yr[0]);
-                let (dx, dy) = (sx, -m * sy);
-                let n = (dx * dx + dy * dy).sqrt();
-                let (ux, uy) = ((dx / n * length / 2.0) as f32, (dy / n * length / 2.0) as f32);
-                let line = vec![vec![[c[0] - ux, c[1] - uy], [c[0] + ux, c[1] + uy]]];
-                push_paths(&mut out, reveal(line, rv), &col("#ffd166"), wid(2.5), op);
-            }
-            Kind::Trace { on, graph, x_from, x_to } => {
-                let (Some(fr), Some(g)) = (frame_of(scene, on), cp.graph(graph)) else { return out };
-                let (Some(a), Some(b)) = (ev(x_from), ev(x_to)) else { return out };
-                let (a, b) = (a.max(fr.xr[0]), b.min(fr.xr[1]));
-                if b <= a {
-                    return out;
-                }
-                let n = ((SAMPLES as f64 * (b - a) / (fr.xr[1] - fr.xr[0])).ceil() as usize).max(2);
-                push_paths(&mut out, reveal(sample(g, a, b, n, &fr, &self.vars), rv), &col("#ff8a65"), wid(3.0), op);
-            }
-            Kind::Polygon { on, points, fill, fill_opacity, closed, clip } => {
-                let Some(fr) = frame_of(scene, on) else { return out };
-                let Some(pts) = points.iter().map(|p| pt(&ev, &fr, p)).collect::<Option<Vec<_>>>() else { return out };
-                if pts.len() < 2 {
-                    return out;
-                }
-                let stroke = col("#e8eaed");
-                let bx = fr.box4();
-                let clipped = *clip && fr.clip && !crate::axes::all_inside(&pts, bx);
-                if let (Some(f), true) = (fill, rv > 0.0) {
-                    // Fill fades in alongside the outline; it is a fill-only path (width 0).
-                    let fo = fill_opacity.unwrap_or(1.0).clamp(0.0, 1.0) * op * rv as f32;
-                    let fp = if clipped { crate::axes::clip_polygon(&pts, bx) } else { pts.clone() };
-                    if fp.len() >= 3 {
-                        out.push(Item::Path { id: String::new(), points: fp, stroke: stroke.clone(), width: 0.0,
-                            opacity: op, closed: true, fill: Some(f.clone()), fill_opacity: Some(fo), dash: None });
-                    }
-                }
-                let mut ring = pts;
-                if *closed {
-                    ring.push(ring[0]);
-                }
-                if clipped {
-                    push_paths(&mut out, reveal(crate::axes::clip_polyline(&ring, bx), rv), &stroke, wid(3.0), op);
-                } else if rv >= 1.0 && *closed {
-                    ring.pop();
-                    out.push(Item::Path { id: String::new(), points: ring, stroke, width: wid(3.0), opacity: op, closed: true, fill: None, fill_opacity: None, dash: None });
-                } else {
-                    push_paths(&mut out, reveal(vec![ring], rv), &stroke, wid(3.0), op);
-                }
-            }
-            Kind::Segment { on, from, to, arrow } => {
-                let Some(fr) = frame_of(scene, on) else { return out };
-                let (Some(a), Some(b)) = (pt(&ev, &fr, from), pt(&ev, &fr, to)) else { return out };
-                push_arrowed(&mut out, reveal(vec![vec![a, b]], rv), &col("#e8eaed"), wid(3.0), op, *arrow);
-            }
-            Kind::Group { .. } => {}
-            Kind::Parametric { on, x, y, s_range, arrow } => {
-                let Some(fr) = frame_of(scene, on) else { return out };
-                let (Some(ex), Some(ey)) = (cp.exprs.get(x), cp.exprs.get(y)) else { return out };
-                let (Some(s0), Some(s1)) = (self.bound(&s_range[0]), self.bound(&s_range[1])) else { return out };
-                if s0.partial_cmp(&s1) != Some(std::cmp::Ordering::Less) {
-                    return out;
-                }
-                let mut vs = self.vars.clone();
-                vs.push(("s", 0.0));
-                let li = vs.len() - 1;
-                let n = PARAM_SAMPLES;
-                let mut segs: Vec<Vec<[f32; 2]>> = Vec::new();
-                let mut cur: Vec<[f32; 2]> = Vec::new();
-                for i in 0..=n {
-                    vs[li].1 = s0 + (s1 - s0) * (i as f64 / n as f64);
-                    match (ex.eval(&vs), ey.eval(&vs)) {
-                        (Ok(px), Ok(py)) if px.is_finite() && py.is_finite() => cur.push(fr.map(px, py)),
-                        _ => {
-                            if cur.len() >= 2 {
-                                segs.push(std::mem::take(&mut cur));
-                            } else {
-                                cur.clear();
-                            }
-                        }
-                    }
-                }
-                if cur.len() >= 2 {
-                    segs.push(cur);
-                }
-                push_arrowed(&mut out, reveal(clip_segs(segs, &fr), rv), &col("#58c4dd"), wid(3.0), op, *arrow);
-            }
-            Kind::Polyline { on, points, closed, arrow } => {
-                let fr = match on {
-                    Some(on) => match frame_of(scene, on) {
-                        Some(f) => Some(f),
-                        None => return out,
-                    },
-                    None => None,
-                };
-                let map = |p: &[String; 2]| match &fr {
-                    Some(fr) => pt(&ev, fr, p),
-                    None => Some([ev(&p[0])? as f32, ev(&p[1])? as f32]),
-                };
-                let Some(mut ring) = points.iter().map(map).collect::<Option<Vec<_>>>() else { return out };
-                if ring.len() < 2 {
-                    return out;
-                }
-                let stroke = col("#e8eaed");
-                if *closed {
-                    if rv >= 1.0 {
-                        out.push(Item::Path { id: String::new(), points: ring, stroke, width: wid(3.0), opacity: op, closed: true, fill: None, fill_opacity: None, dash: None });
-                    } else {
-                        ring.push(ring[0]);
-                        push_paths(&mut out, reveal(vec![ring], rv), &stroke, wid(3.0), op);
-                    }
-                } else {
-                    push_arrowed(&mut out, reveal(vec![ring], rv), &stroke, wid(3.0), op, *arrow);
-                }
-            }
-            Kind::Field { on, mode, expr, levels, density, length, solution, gradient_at } => {
-                let Some(fr) = frame_of(scene, on) else { return out };
-                let Some(e) = cp.exprs.get(expr) else { return out };
-                let mut vs = self.vars.clone();
-                vs.push(("x", 0.0));
-                vs.push(("y", 0.0));
-                let (xi, yi) = (vs.len() - 2, vs.len() - 1);
-                let cell = std::cell::RefCell::new(vs);
-                let f = |x: f64, y: f64| -> Option<f64> {
-                    let mut v = cell.borrow_mut();
-                    v[xi].1 = x;
-                    v[yi].1 = y;
-                    e.eval(&v).ok().filter(|r| r.is_finite())
-                };
-                let to_px = |segs: Vec<Vec<[f64; 2]>>| -> Vec<Vec<[f32; 2]>> { segs.into_iter().map(|s| s.into_iter().map(|p| fr.map(p[0], p[1])).collect()).collect() };
-                let (xr, yr) = ([fr.xr[0], fr.xr[1]], [fr.yr[0], fr.yr[1]]);
-                if mode == "slope" {
-                    let segs = crate::field::slope_segments(&f, xr, yr, [fr.rect[2], fr.rect[3]], density.unwrap_or(15) as usize, *length);
-                    push_paths(&mut out, reveal(clip_segs(to_px(segs), &fr), rv), &col("#58c4dd"), wid(2.0), op);
-                    if let Some(p) = solution {
-                        let curve = crate::field::solution_curve(&f, xr, yr, p[0], p[1]);
-                        if curve.len() >= 2 {
-                            let segs = clip_segs(to_px(vec![curve]), &fr);
-                            let c = obj.color.clone().unwrap_or_else(|| "#ffd166".to_string());
-                            push_paths(&mut out, reveal(segs, rv), &c, wid(3.5), op);
-                        }
-                    }
-                } else {
-                    let n = density.unwrap_or(120) as usize;
-                    let vals = crate::field::grid(&f, xr, yr, n);
-                    let mut segs = vec![];
-                    for l in levels {
-                        segs.extend(crate::field::contour_lines(&vals, xr, yr, n, *l));
-                    }
-                    push_paths(&mut out, reveal(clip_segs(to_px(segs), &fr), rv), &col("#58c4dd"), wid(2.5), op);
-                    let mut arrows = vec![];
-                    for p in gradient_at {
-                        let Some(g) = crate::field::gradient(&f, p[0], p[1], xr, yr) else { continue };
-                        let (sx, sy) = (fr.rect[2] / (xr[1] - xr[0]), fr.rect[3] / (yr[1] - yr[0]));
-                        let (dx, dy) = (g[0] * sx, -g[1] * sy);
-                        let k = (dx * dx + dy * dy).sqrt();
-                        if k < 1e-12 {
-                            continue;
-                        }
-                        let a = fr.map(p[0], p[1]);
-                        let len = 46.0;
-                        arrows.push(vec![a, [a[0] + (dx / k * len) as f32, a[1] + (dy / k * len) as f32]]);
-                    }
-                    let c = obj.color.clone().unwrap_or_else(|| "#ffd166".to_string());
-                    // one call per arrow: each gets its own head
-                    for a in arrows {
-                        push_arrowed(&mut out, reveal(vec![a], rv), &c, wid(2.5), op, Some(Arrow::End));
-                    }
-                }
-            }
-            Kind::RightAngle { on, at, dir1, dir2, size } => {
-                let Some(fr) = frame_of(scene, on) else { return out };
-                let (Some(v), Some(d1), Some(d2)) = (pt(&ev, &fr, at), pt(&ev, &fr, dir1), pt(&ev, &fr, dir2)) else { return out };
-                // Directions are vectors in math space; map them through the axes scale, then normalise in px.
-                let o = fr.map(0.0, 0.0);
-                let unit = |d: [f32; 2]| {
-                    let (dx, dy) = (d[0] - o[0], d[1] - o[1]);
-                    let n = (dx * dx + dy * dy).sqrt();
-                    if n > 0.0 { Some([dx / n * size, dy / n * size]) } else { None }
-                };
-                let (Some(u1), Some(u2)) = (unit(d1), unit(d2)) else { return out };
-                let line = vec![vec![
-                    [v[0] + u1[0], v[1] + u1[1]],
-                    [v[0] + u1[0] + u2[0], v[1] + u1[1] + u2[1]],
-                    [v[0] + u2[0], v[1] + u2[1]],
-                ]];
-                push_paths(&mut out, reveal(line, rv), &col("#e8eaed"), wid(2.0), op);
-            }
-            Kind::Math { tex, pos, size, align, on, at, display, node_colors } => {
-                let p = match (on, at) {
-                    (Some(on), Some(at)) => {
-                        let Some(fr) = frame_of(scene, on) else { return out };
-                        let Some(p) = pt(&ev, &fr, at) else { return out };
-                        p
-                    }
-                    _ => [pos[0] as f32, pos[1] as f32],
-                };
-                let Ok(lay) = crate::math::layout(tex, *display) else { return out };
-                let place = crate::math::Place { anchor: p, size: *size, align: align.as_deref().unwrap_or("left") };
-                let empty = std::collections::BTreeMap::new();
-                let over = self.part_colours(obj, &lay);
-                out.extend(crate::math::items(&lay, &place, &col("#e8eaed"), node_colors.as_ref().unwrap_or(&empty), &over, op, rv, create_mode(&self.cp.scene, obj, self.t)));
-            }
-            Kind::Text { text, pos, size, align, on, at, max_width, .. } => {
-                let p = match (on, at) {
-                    (Some(on), Some(at)) => {
-                        let Some(fr) = frame_of(scene, on) else { return out };
-                        let Some(p) = pt(&ev, &fr, at) else { return out };
-                        p
-                    }
-                    _ => [pos[0] as f32, pos[1] as f32],
-                };
-                let shown_text = template::render(text, &ev);
-                let n = shown_text.chars().count();
-                let shown = if rv >= 1.0 {
-                    None
-                } else {
-                    let k = (n as f64 * rv).floor() as u32;
-                    if k == 0 {
-                        return out;
-                    }
-                    Some(k)
-                };
-                let align = align.clone().unwrap_or_else(|| "left".into());
-                let rich_text = shown_text.contains('$');
-                let line = |text: String, y: f32, shown: Option<u32>| -> Vec<Item> {
-                    if rich_text {
-                        return crate::rich::line_items(&text, [p[0], y], *size, &col("#e8eaed"), &align, op, shown.map(|k| k as usize));
-                    }
-                    vec![Item::Text {
-                        id: String::new(), pos: [p[0], y], text, size: *size, color: col("#e8eaed"), align: align.clone(), opacity: op, rotate: 0.0, shown,
-                    }]
-                };
-                match max_width.filter(|w| *w > 0.0) {
-                    None if !shown_text.contains('\n') => out.extend(line(shown_text, p[1], shown)),
-                    mw => {
-                        // wrapped: one item per line; `shown` counts characters of the whole text
-                        let lh = *size * crate::text::LINE_HEIGHT;
-                        let lines = crate::text::wrap_offsets(&shown_text, *size, mw.unwrap_or(f32::MAX));
-                        for (i, (txt, off)) in lines.into_iter().enumerate() {
-                            let n = txt.chars().count();
-                            let sh = match shown {
-                                None => None,
-                                Some(k) => {
-                                    let k = k as usize;
-                                    if k <= off {
-                                        continue;
-                                    }
-                                    (k - off < n).then_some((k - off) as u32)
-                                }
-                            };
-                            if n > 0 {
-                                out.extend(line(txt, p[1] + lh * i as f32, sh));
-                            }
-                        }
+            if *show_y_axis {
+                let m = crate::axes::mode(fmt, *y_range);
+                for y in crate::axes::ticks(*y_range, m) {
+                    let p = fr.map(ax, y);
+                    out.push(Item::Path { id: String::new(),
+                        points: vec![[p[0] - 5.0, p[1]], [p[0] + 5.0, p[1]]],
+                        stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None, dash: None,
+                    });
+                    if y.abs() > 1e-9 {
+                        out.push(Item::Text { id: String::new(),
+                            pos: [p[0] - 12.0, p[1] + ts * 0.35], text: crate::axes::label(y, m), size: ts,
+                            color: c.clone(), align: "right".into(), opacity: o2, rotate: 0.0, shown: None,
+                        });
                     }
                 }
             }
         }
+        out
+    }
 
+    fn gen_graph(&self, g: &Gen, on: &str, x_range: &Option<[Bound; 2]>) -> DisplayList {
+        let mut out: DisplayList = Vec::new();
+        let obj = g.obj;
+        let op = g.op;
+        let rv = g.rv;
+        let cp = self.cp;
+        let scene = &cp.scene;
+        let col = |d: &str| g.st.col(d);
+        let wid = |d: f32| g.st.wid(d);
+        let (Some(fr), Some(e)) = (frame_of(scene, on), cp.graph(&obj.id)) else { return out };
+        let (a, b) = match x_range {
+            Some(r) => {
+                let (Some(a), Some(b)) = (self.bound(&r[0]), self.bound(&r[1])) else { return out };
+                (a, b)
+            }
+            None => (fr.xr[0], fr.xr[1]),
+        };
+        if a.partial_cmp(&b) != Some(std::cmp::Ordering::Less) {
+            return out;
+        }
+        let d = if matches!(obj.kind, Kind::Graph { .. }) { "#58c4dd" } else { "#ff8a65" };
+        push_paths(&mut out, reveal(sample(e, a, b, SAMPLES, &fr, &self.vars), rv), &col(d), wid(3.0), op);
+        out
+    }
+
+    fn gen_point(&self, g: &Gen, on: &str, graph: &Option<String>, x: &str, y: &Option<String>, radius: &Option<f32>) -> DisplayList {
+        let mut out: DisplayList = Vec::new();
+        let op = g.op;
+        let cp = self.cp;
+        let scene = &cp.scene;
+        let ev = |s: &str| self.ev(s);
+        let col = |d: &str| g.st.col(d);
+        let Some(fr) = frame_of(scene, on) else { return out };
+        let Some(px) = ev(x) else { return out };
+        let py = match (graph, y) {
+            (Some(g), _) => cp.graph(g).and_then(|e| e.eval(&self.with_x(px)).ok()),
+            (None, Some(y)) => ev(y),
+            _ => None,
+        };
+        let Some(py) = py.filter(|v| v.is_finite() && *v >= fr.yr[0] && *v <= fr.yr[1]) else { return out };
+        out.push(Item::Circle { id: String::new(), c: fr.map(px, py), r: radius.unwrap_or(6.0), fill: col("#ffd166"), opacity: op });
+        out
+    }
+
+    fn gen_tangent(&self, g: &Gen, on: &str, graph: &str, x: &str, length: &f64) -> DisplayList {
+        let mut out: DisplayList = Vec::new();
+        let op = g.op;
+        let rv = g.rv;
+        let cp = self.cp;
+        let scene = &cp.scene;
+        let ev = |s: &str| self.ev(s);
+        let col = |d: &str| g.st.col(d);
+        let wid = |d: f32| g.st.wid(d);
+        let Some(fr) = frame_of(scene, on) else { return out };
+        let (Some(x0), Some(g), Some(dg)) = (ev(x), cp.graph(graph), cp.derivs.get(graph)) else { return out };
+        let vx = self.with_x(x0);
+        let (Ok(y0), Ok(m)) = (g.eval(&vx), dg.eval(&vx)) else { return out };
+        if !y0.is_finite() || !m.is_finite() {
+            return out;
+        }
+        let c = fr.map(x0, y0);
+        let sx = fr.rect[2] / (fr.xr[1] - fr.xr[0]);
+        let sy = fr.rect[3] / (fr.yr[1] - fr.yr[0]);
+        let (dx, dy) = (sx, -m * sy);
+        let n = (dx * dx + dy * dy).sqrt();
+        let (ux, uy) = ((dx / n * length / 2.0) as f32, (dy / n * length / 2.0) as f32);
+        let line = vec![vec![[c[0] - ux, c[1] - uy], [c[0] + ux, c[1] + uy]]];
+        push_paths(&mut out, reveal(line, rv), &col("#ffd166"), wid(2.5), op);
+        out
+    }
+
+    fn gen_trace(&self, g: &Gen, on: &str, graph: &str, x_from: &str, x_to: &str) -> DisplayList {
+        let mut out: DisplayList = Vec::new();
+        let op = g.op;
+        let rv = g.rv;
+        let cp = self.cp;
+        let scene = &cp.scene;
+        let ev = |s: &str| self.ev(s);
+        let col = |d: &str| g.st.col(d);
+        let wid = |d: f32| g.st.wid(d);
+        let (Some(fr), Some(g)) = (frame_of(scene, on), cp.graph(graph)) else { return out };
+        let (Some(a), Some(b)) = (ev(x_from), ev(x_to)) else { return out };
+        let (a, b) = (a.max(fr.xr[0]), b.min(fr.xr[1]));
+        if b <= a {
+            return out;
+        }
+        let n = ((SAMPLES as f64 * (b - a) / (fr.xr[1] - fr.xr[0])).ceil() as usize).max(2);
+        push_paths(&mut out, reveal(sample(g, a, b, n, &fr, &self.vars), rv), &col("#ff8a65"), wid(3.0), op);
+        out
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn gen_polygon(&self, g: &Gen, on: &str, points: &[[String; 2]], fill: &Option<String>, fill_opacity: &Option<f32>, closed: &bool, clip: &bool) -> DisplayList {
+        let mut out: DisplayList = Vec::new();
+        let op = g.op;
+        let rv = g.rv;
+        let cp = self.cp;
+        let scene = &cp.scene;
+        let ev = |s: &str| self.ev(s);
+        let col = |d: &str| g.st.col(d);
+        let wid = |d: f32| g.st.wid(d);
+        let Some(fr) = frame_of(scene, on) else { return out };
+        let Some(pts) = points.iter().map(|p| pt(&ev, &fr, p)).collect::<Option<Vec<_>>>() else { return out };
+        if pts.len() < 2 {
+            return out;
+        }
+        let stroke = col("#e8eaed");
+        let bx = fr.box4();
+        let clipped = *clip && fr.clip && !crate::axes::all_inside(&pts, bx);
+        if let (Some(f), true) = (fill, rv > 0.0) {
+            // Fill fades in alongside the outline; it is a fill-only path (width 0).
+            let fo = fill_opacity.unwrap_or(1.0).clamp(0.0, 1.0) * op * rv as f32;
+            let fp = if clipped { crate::axes::clip_polygon(&pts, bx) } else { pts.clone() };
+            if fp.len() >= 3 {
+                out.push(Item::Path { id: String::new(), points: fp, stroke: stroke.clone(), width: 0.0,
+                    opacity: op, closed: true, fill: Some(f.clone()), fill_opacity: Some(fo), dash: None });
+            }
+        }
+        let mut ring = pts;
+        if *closed {
+            ring.push(ring[0]);
+        }
+        if clipped {
+            push_paths(&mut out, reveal(crate::axes::clip_polyline(&ring, bx), rv), &stroke, wid(3.0), op);
+        } else if rv >= 1.0 && *closed {
+            ring.pop();
+            out.push(Item::Path { id: String::new(), points: ring, stroke, width: wid(3.0), opacity: op, closed: true, fill: None, fill_opacity: None, dash: None });
+        } else {
+            push_paths(&mut out, reveal(vec![ring], rv), &stroke, wid(3.0), op);
+        }
+        out
+    }
+
+    fn gen_segment(&self, g: &Gen, on: &str, from: &[String; 2], to: &[String; 2], arrow: &Option<Arrow>) -> DisplayList {
+        let mut out: DisplayList = Vec::new();
+        let op = g.op;
+        let rv = g.rv;
+        let cp = self.cp;
+        let scene = &cp.scene;
+        let ev = |s: &str| self.ev(s);
+        let col = |d: &str| g.st.col(d);
+        let wid = |d: f32| g.st.wid(d);
+        let Some(fr) = frame_of(scene, on) else { return out };
+        let (Some(a), Some(b)) = (pt(&ev, &fr, from), pt(&ev, &fr, to)) else { return out };
+        push_arrowed(&mut out, reveal(vec![vec![a, b]], rv), &col("#e8eaed"), wid(3.0), op, *arrow);
+        out
+    }
+
+    fn gen_parametric(&self, g: &Gen, on: &str, x: &str, y: &str, s_range: &[Bound; 2], arrow: &Option<Arrow>) -> DisplayList {
+        let mut out: DisplayList = Vec::new();
+        let op = g.op;
+        let rv = g.rv;
+        let cp = self.cp;
+        let scene = &cp.scene;
+        let col = |d: &str| g.st.col(d);
+        let wid = |d: f32| g.st.wid(d);
+        let Some(fr) = frame_of(scene, on) else { return out };
+        let (Some(ex), Some(ey)) = (cp.exprs.get(x), cp.exprs.get(y)) else { return out };
+        let (Some(s0), Some(s1)) = (self.bound(&s_range[0]), self.bound(&s_range[1])) else { return out };
+        if s0.partial_cmp(&s1) != Some(std::cmp::Ordering::Less) {
+            return out;
+        }
+        let mut vs = self.vars.clone();
+        vs.push(("s", 0.0));
+        let li = vs.len() - 1;
+        let n = PARAM_SAMPLES;
+        let mut segs: Vec<Vec<[f32; 2]>> = Vec::new();
+        let mut cur: Vec<[f32; 2]> = Vec::new();
+        for i in 0..=n {
+            vs[li].1 = s0 + (s1 - s0) * (i as f64 / n as f64);
+            match (ex.eval(&vs), ey.eval(&vs)) {
+                (Ok(px), Ok(py)) if px.is_finite() && py.is_finite() => cur.push(fr.map(px, py)),
+                _ => {
+                    if cur.len() >= 2 {
+                        segs.push(std::mem::take(&mut cur));
+                    } else {
+                        cur.clear();
+                    }
+                }
+            }
+        }
+        if cur.len() >= 2 {
+            segs.push(cur);
+        }
+        push_arrowed(&mut out, reveal(clip_segs(segs, &fr), rv), &col("#58c4dd"), wid(3.0), op, *arrow);
+        out
+    }
+
+    fn gen_polyline(&self, g: &Gen, on: &Option<String>, points: &[[String; 2]], closed: &bool, arrow: &Option<Arrow>) -> DisplayList {
+        let mut out: DisplayList = Vec::new();
+        let op = g.op;
+        let rv = g.rv;
+        let cp = self.cp;
+        let scene = &cp.scene;
+        let ev = |s: &str| self.ev(s);
+        let col = |d: &str| g.st.col(d);
+        let wid = |d: f32| g.st.wid(d);
+        let fr = match on {
+            Some(on) => match frame_of(scene, on) {
+                Some(f) => Some(f),
+                None => return out,
+            },
+            None => None,
+        };
+        let map = |p: &[String; 2]| match &fr {
+            Some(fr) => pt(&ev, fr, p),
+            None => Some([ev(&p[0])? as f32, ev(&p[1])? as f32]),
+        };
+        let Some(mut ring) = points.iter().map(map).collect::<Option<Vec<_>>>() else { return out };
+        if ring.len() < 2 {
+            return out;
+        }
+        let stroke = col("#e8eaed");
+        if *closed {
+            if rv >= 1.0 {
+                out.push(Item::Path { id: String::new(), points: ring, stroke, width: wid(3.0), opacity: op, closed: true, fill: None, fill_opacity: None, dash: None });
+            } else {
+                ring.push(ring[0]);
+                push_paths(&mut out, reveal(vec![ring], rv), &stroke, wid(3.0), op);
+            }
+        } else {
+            push_arrowed(&mut out, reveal(vec![ring], rv), &stroke, wid(3.0), op, *arrow);
+        }
+        out
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn gen_field(&self, g: &Gen, on: &str, mode: &str, expr: &str, levels: &[f64], density: &Option<u32>, length: &Option<f64>, solution: &Option<[f64; 2]>, gradient_at: &[[f64; 2]]) -> DisplayList {
+        let mut out: DisplayList = Vec::new();
+        let obj = g.obj;
+        let op = g.op;
+        let rv = g.rv;
+        let cp = self.cp;
+        let scene = &cp.scene;
+        let col = |d: &str| g.st.col(d);
+        let wid = |d: f32| g.st.wid(d);
+        let Some(fr) = frame_of(scene, on) else { return out };
+        let Some(e) = cp.exprs.get(expr) else { return out };
+        let mut vs = self.vars.clone();
+        vs.push(("x", 0.0));
+        vs.push(("y", 0.0));
+        let (xi, yi) = (vs.len() - 2, vs.len() - 1);
+        let cell = std::cell::RefCell::new(vs);
+        let f = |x: f64, y: f64| -> Option<f64> {
+            let mut v = cell.borrow_mut();
+            v[xi].1 = x;
+            v[yi].1 = y;
+            e.eval(&v).ok().filter(|r| r.is_finite())
+        };
+        let to_px = |segs: Vec<Vec<[f64; 2]>>| -> Vec<Vec<[f32; 2]>> { segs.into_iter().map(|s| s.into_iter().map(|p| fr.map(p[0], p[1])).collect()).collect() };
+        let (xr, yr) = ([fr.xr[0], fr.xr[1]], [fr.yr[0], fr.yr[1]]);
+        if mode == "slope" {
+            let segs = crate::field::slope_segments(&f, xr, yr, [fr.rect[2], fr.rect[3]], density.unwrap_or(15) as usize, *length);
+            push_paths(&mut out, reveal(clip_segs(to_px(segs), &fr), rv), &col("#58c4dd"), wid(2.0), op);
+            if let Some(p) = solution {
+                let curve = crate::field::solution_curve(&f, xr, yr, p[0], p[1]);
+                if curve.len() >= 2 {
+                    let segs = clip_segs(to_px(vec![curve]), &fr);
+                    let c = obj.color.clone().unwrap_or_else(|| "#ffd166".to_string());
+                    push_paths(&mut out, reveal(segs, rv), &c, wid(3.5), op);
+                }
+            }
+        } else {
+            let n = density.unwrap_or(120) as usize;
+            let vals = crate::field::grid(&f, xr, yr, n);
+            let mut segs = vec![];
+            for l in levels {
+                segs.extend(crate::field::contour_lines(&vals, xr, yr, n, *l));
+            }
+            push_paths(&mut out, reveal(clip_segs(to_px(segs), &fr), rv), &col("#58c4dd"), wid(2.5), op);
+            let mut arrows = vec![];
+            for p in gradient_at {
+                let Some(g) = crate::field::gradient(&f, p[0], p[1], xr, yr) else { continue };
+                let (sx, sy) = (fr.rect[2] / (xr[1] - xr[0]), fr.rect[3] / (yr[1] - yr[0]));
+                let (dx, dy) = (g[0] * sx, -g[1] * sy);
+                let k = (dx * dx + dy * dy).sqrt();
+                if k < 1e-12 {
+                    continue;
+                }
+                let a = fr.map(p[0], p[1]);
+                let len = 46.0;
+                arrows.push(vec![a, [a[0] + (dx / k * len) as f32, a[1] + (dy / k * len) as f32]]);
+            }
+            let c = obj.color.clone().unwrap_or_else(|| "#ffd166".to_string());
+            // one call per arrow: each gets its own head
+            for a in arrows {
+                push_arrowed(&mut out, reveal(vec![a], rv), &c, wid(2.5), op, Some(Arrow::End));
+            }
+        }
+        out
+    }
+
+    fn gen_right_angle(&self, g: &Gen, on: &str, at: &[String; 2], dir1: &[String; 2], dir2: &[String; 2], size: &f32) -> DisplayList {
+        let mut out: DisplayList = Vec::new();
+        let op = g.op;
+        let rv = g.rv;
+        let cp = self.cp;
+        let scene = &cp.scene;
+        let ev = |s: &str| self.ev(s);
+        let col = |d: &str| g.st.col(d);
+        let wid = |d: f32| g.st.wid(d);
+        let Some(fr) = frame_of(scene, on) else { return out };
+        let (Some(v), Some(d1), Some(d2)) = (pt(&ev, &fr, at), pt(&ev, &fr, dir1), pt(&ev, &fr, dir2)) else { return out };
+        // Directions are vectors in math space; map them through the axes scale, then normalise in px.
+        let o = fr.map(0.0, 0.0);
+        let unit = |d: [f32; 2]| {
+            let (dx, dy) = (d[0] - o[0], d[1] - o[1]);
+            let n = (dx * dx + dy * dy).sqrt();
+            if n > 0.0 { Some([dx / n * size, dy / n * size]) } else { None }
+        };
+        let (Some(u1), Some(u2)) = (unit(d1), unit(d2)) else { return out };
+        let line = vec![vec![
+            [v[0] + u1[0], v[1] + u1[1]],
+            [v[0] + u1[0] + u2[0], v[1] + u1[1] + u2[1]],
+            [v[0] + u2[0], v[1] + u2[1]],
+        ]];
+        push_paths(&mut out, reveal(line, rv), &col("#e8eaed"), wid(2.0), op);
+        out
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn gen_math(&self, g: &Gen, tex: &str, pos: &[f64; 2], size: &f32, align: &Option<String>, on: &Option<String>, at: &Option<[String; 2]>, display: &bool, node_colors: &Option<std::collections::BTreeMap<String, String>>) -> DisplayList {
+        let mut out: DisplayList = Vec::new();
+        let obj = g.obj;
+        let op = g.op;
+        let rv = g.rv;
+        let cp = self.cp;
+        let scene = &cp.scene;
+        let ev = |s: &str| self.ev(s);
+        let col = |d: &str| g.st.col(d);
+        let p = match (on, at) {
+            (Some(on), Some(at)) => {
+                let Some(fr) = frame_of(scene, on) else { return out };
+                let Some(p) = pt(&ev, &fr, at) else { return out };
+                p
+            }
+            _ => [pos[0] as f32, pos[1] as f32],
+        };
+        let Ok(lay) = crate::math::layout(tex, *display) else { return out };
+        let place = crate::math::Place { anchor: p, size: *size, align: align.as_deref().unwrap_or("left") };
+        let empty = std::collections::BTreeMap::new();
+        let over = self.part_colours(obj, &lay);
+        out.extend(crate::math::items(&lay, &place, &col("#e8eaed"), node_colors.as_ref().unwrap_or(&empty), &over, op, rv, create_mode(&self.cp.scene, obj, self.t)));
+        out
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn gen_text(&self, g: &Gen, text: &str, pos: &[f64; 2], size: &f32, align: &Option<String>, on: &Option<String>, at: &Option<[String; 2]>, max_width: &Option<f32>) -> DisplayList {
+        let mut out: DisplayList = Vec::new();
+        let op = g.op;
+        let rv = g.rv;
+        let cp = self.cp;
+        let scene = &cp.scene;
+        let ev = |s: &str| self.ev(s);
+        let col = |d: &str| g.st.col(d);
+        let p = match (on, at) {
+            (Some(on), Some(at)) => {
+                let Some(fr) = frame_of(scene, on) else { return out };
+                let Some(p) = pt(&ev, &fr, at) else { return out };
+                p
+            }
+            _ => [pos[0] as f32, pos[1] as f32],
+        };
+        let shown_text = template::render(text, &ev);
+        let n = shown_text.chars().count();
+        let shown = if rv >= 1.0 {
+            None
+        } else {
+            let k = (n as f64 * rv).floor() as u32;
+            if k == 0 {
+                return out;
+            }
+            Some(k)
+        };
+        let align = align.clone().unwrap_or_else(|| "left".into());
+        let rich_text = shown_text.contains('$');
+        let line = |text: String, y: f32, shown: Option<u32>| -> Vec<Item> {
+            if rich_text {
+                return crate::rich::line_items(&text, [p[0], y], *size, &col("#e8eaed"), &align, op, shown.map(|k| k as usize));
+            }
+            vec![Item::Text {
+                id: String::new(), pos: [p[0], y], text, size: *size, color: col("#e8eaed"), align: align.clone(), opacity: op, rotate: 0.0, shown,
+            }]
+        };
+        match max_width.filter(|w| *w > 0.0) {
+            None if !shown_text.contains('\n') => out.extend(line(shown_text, p[1], shown)),
+            mw => {
+                // wrapped: one item per line; `shown` counts characters of the whole text
+                let lh = *size * crate::text::LINE_HEIGHT;
+                let lines = crate::text::wrap_offsets(&shown_text, *size, mw.unwrap_or(f32::MAX));
+                for (i, (txt, off)) in lines.into_iter().enumerate() {
+                    let n = txt.chars().count();
+                    let sh = match shown {
+                        None => None,
+                        Some(k) => {
+                            let k = k as usize;
+                            if k <= off {
+                                continue;
+                            }
+                            (k - off < n).then_some((k - off) as u32)
+                        }
+                    };
+                    if n > 0 {
+                        out.extend(line(txt, p[1] + lh * i as f32, sh));
+                    }
+                }
+            }
+        }
         out
     }
 }

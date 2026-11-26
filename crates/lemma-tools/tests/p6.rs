@@ -68,10 +68,13 @@ fn p6_counts_help_and_examples() {
 
 #[test]
 fn lesson_module_never_writes_ir_directly() {
-    let src = std::fs::read_to_string(format!("{}/src/tools/lesson.rs", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let dir = format!("{}/src/tools/lesson", env!("CARGO_MANIFEST_DIR"));
+    let mut files: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "rs")).collect();
+    files.sort();
+    let src: String = files.iter().map(|f| std::fs::read_to_string(f).unwrap()).collect::<Vec<_>>().join("\n");
     let code: String = src.lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n");
     for bad in ["objects_mut", "add_object(", "\"type\":", "timeline_mut", "trackers_mut", "s.edit("] {
-        assert!(!code.contains(bad), "lesson.rs must only call lower-tier tools, but contains `{bad}`");
+        assert!(!code.contains(bad), "the lesson module must only call lower-tier tools, but contains `{bad}`");
     }
 }
 
