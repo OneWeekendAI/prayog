@@ -1,0 +1,8 @@
+{"id":"h06","topic":"Differential equations: exponential growth and slope fields","pass":true,"lint_clean":true,"cas_checked":true,"exported":true,"duration_s":54.3,"workarounds":1,"visual_score":4,
+"vs_first_run":"better: same beats kept, plus slope field as one object driven by variable k and a ui_slider flipping growth to decay; larger field, $..$ captions, no overlaps",
+"gaps":[
+{"severity":"low","tool":"graph_slope_field","summary":"Single style per field: no colouring by slope sign (first run had blue above y=0, orange below); field drawn also over the t-axis line at y=0 as a dashed row"},
+{"severity":"low","tool":"ui_slider / text_value","summary":"text_value has no colour argument; slider is small and display-only, label cannot be restyled"},
+{"severity":"low","tool":"lesson_autofix","summary":"Moves captions 24 units down off tick labels instead of shrinking axes, leaving captions close to frame bottom"},
+{"severity":"low","tool":"cas","summary":"solve returned 'y = -0' for 0.5*y=0 (negative zero)"}],
+"notes":"Workaround: slope field has no per-sign colour so one colour used; slider label used instead of text_value for k readout. Lint clean after one autofix pass; first-run beats all kept (question, y/2 readouts, field, curves family, derivative check, y(0)=C, growth/decay)."}

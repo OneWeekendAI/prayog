@@ -1,0 +1,16 @@
+import { writeFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { connect } from "../../taylor/mcp.mjs";
+const here = dirname(fileURLToPath(import.meta.url));
+const c = await connect();
+const p = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Differential equations: exponential growth and slope fields", audience: "higher" } });
+writeFileSync(join(here, "prompt.txt"), JSON.stringify(p, null, 1));
+const cat = await c.request("resources/read", { uri: "lemma://catalog" });
+writeFileSync(join(here, "catalog.txt"), cat.contents.map((x) => x.text).join("\n"));
+const sg = await c.request("resources/read", { uri: "lemma://style-guide" });
+writeFileSync(join(here, "style.txt"), sg.contents.map((x) => x.text).join("\n"));
+await c.call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "group", "anim", "timeline", "graph", "math", "lesson", "recipes", "output"] });
+const tl = await c.request("tools/list", {});
+writeFileSync(join(here, "tools.json"), JSON.stringify(tl.tools));
+c.close();
