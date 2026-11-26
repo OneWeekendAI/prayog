@@ -91,9 +91,9 @@
     "x_max": 46,
     "y_max": 12,
     "g": 9.81,
-    "start": 0.3
+    "start": 0.2
    },
-   "r": "{\"created\":[\"world\",\"world_ground\",\"world_scale\",\"world_scale_lbl\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..46 m, y 0..12 m, g = 9.81 m/s^2, 24.3 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,46],\"y_range\":[0,12],\"rect\":[80,194,1120,292],\"px_per_m\":[24.3478,24.3333],\"g\":9.81,\"start\":0.3,\"end\":1.5}}"
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_scale\",\"world_scale_lbl\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..46 m, y 0..12 m, g = 9.81 m/s^2, 24.3 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,46],\"y_range\":[0,12],\"rect\":[80,194,1120,292],\"px_per_m\":[24.3478,24.3333],\"g\":9.81,\"start\":0.2,\"end\":1.4}}"
   },
   {
    "tool": "phys_projectile",
@@ -101,11 +101,12 @@
     "id": "ball",
     "speed": 20,
     "angle": 45,
-    "time_scale": 2.2,
+    "time_scale": 3,
+    "size": 0.9,
     "show_components": true,
-    "start": 3
+    "start": 0.9
    },
-   "r": "{\"created\":[\"ball\",\"ball_path\",\"ball_v\",\"ball_peak\",\"ball_peak_lbl\",\"ball_range\",\"ball_range_lbl\"],\"changed\":[],\"summary\":\"projectile `ball`: range 40.77472 m, peak 10.19368 m, flight 2.883208 s\",\"warnings\":[],\"data\":{\"id\":\"ball\",\"time\":\"ball_t\",\"range\":40.77472,\"peak_height\":10.19368,\"flight_time\":2.883208,\"time_to_peak\":1.441604,\"vx\":14.142136,\"vy0\":14.142136,\"impact_speed\":20,\"g\":9.81,\"x0\":0,\"x_expr\":\"(14.142136)*ball_t\",\"y_expr\":\"0+(14.142136)*ball_t-4.905*ball_t^2\",\"speed_expr\":\"sqrt((14.142136)^2+((14.142136)-9.81*ball_t)^2)\",\"height_expr\":\"0+(14.142136)*ball_t-4.905*ball_t^2\",\"start\":3,"
+   "r": "{\"created\":[\"ball\",\"ball_path\",\"ball_v\",\"ball_peak\",\"ball_peak_lbl\",\"ball_range\",\"ball_range_lbl\"],\"changed\":[],\"summary\":\"projectile `ball`: range 40.77472 m, peak 10.19368 m, flight 2.883208 s\",\"warnings\":[],\"data\":{\"id\":\"ball\",\"time\":\"ball_t\",\"range\":40.77472,\"peak_height\":10.19368,\"flight_time\":2.883208,\"time_to_peak\":1.441604,\"vx\":14.142136,\"vy0\":14.142136,\"impact_speed\":20,\"g\":9.81,\"x0\":0,\"x_expr\":\"(14.142136)*ball_t\",\"y_expr\":\"0+(14.142136)*ball_t-4.905*ball_t^2\",\"speed_expr\":\"sqrt((14.142136)^2+((14.142136)-9.81*ball_t)^2)\",\"height_expr\":\"0+(14.142136)*ball_t-4.905*ball_t^2\",\"start\":0."
   },
   "range 40.77472 m, peak 10.19368 m, flight 2.883208 s",
   {
@@ -118,8 +119,8 @@
     "kind": "force",
     "label": "mg",
     "scale": 0.1,
-    "start": 3.6,
-    "until": 8.943
+    "start": 1.5,
+    "until": 9.35
    },
    "r": "{\"created\":[\"gravity\"],\"changed\":[],\"summary\":\"force vector `gravity`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":9.81,\"length_m_at_start\":0.981}}"
   },
@@ -177,19 +178,19 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "c1",
-    "start": 0.4,
+    "start": 0.3,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.4,\"end\":0.8}}"
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.3,\"end\":0.7}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c1",
-    "start": 4,
+    "start": 3.7,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":4,\"end\":4.4}}"
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 3.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":3.7,\"end\":4.1}}"
   },
   {
    "tool": "text_caption",
@@ -203,78 +204,78 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "c2",
-    "start": 3,
+    "start": 1.4,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":3,\"end\":3.4}}"
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 1.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":1.4,\"end\":1.8}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c2",
-    "start": 6.7715288000000005,
+    "start": 5.8248120000000005,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 6.772s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":6.772,\"end\":7.172}}"
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 5.825s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":5.825,\"end\":6.225}}"
   },
   {
    "tool": "text_caption",
    "args": {
     "id": "c3",
-    "text": "At the peak v_y = 0: H = v² sin²θ / 2g = 10.2 m."
+    "text": "Peak: v_y = 0, H = 10.2 m."
    },
-   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"At the peak v_y = 0: H = v² si\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Peak: v_y = 0, H = 10.2 m.\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "c3",
-    "start": 6.8715288,
+    "start": 6.024812000000001,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 6.872s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":6.872,\"end\":7.272}}"
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 6.025s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":6.025,\"end\":6.425}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 10.6715288,
+    "start": 8.024812,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 10.672s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":10.672,\"end\":11.072}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 8.025s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":8.025,\"end\":8.425}}"
   },
   {
    "tool": "text_caption",
    "args": {
     "id": "c4",
-    "text": "Range R = v² sin 2θ / g = 40.8 m, after 2.88 s."
+    "text": "Range R = 40.8 m, after 2.88 s."
    },
-   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Range R = v² sin 2θ / g = 40.8\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Range R = 40.8 m, after 2.88 s\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "c4",
-    "start": 10.7715288,
+    "start": 8.124812,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 10.772s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":10.772,\"end\":11.172}}"
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 8.125s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":8.125,\"end\":8.525}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c4",
-    "start": 14.3715288,
+    "start": 10.200000000000001,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 14.372s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":14.372,\"end\":14.772}}"
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 10.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":10.2,\"end\":10.6}}"
   },
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"c1\",\"c2\"],\"message\":\"text of `c1` and `c2` overlap at t=3.3s\"}]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"c1\",\"c2\"],\"message\":\"text of `c1` and `c2` overlap at t=1.7s\"}]}}"
   },
-  "lint before autofix: 1 issue(s): [?] text of `c1` and `c2` overlap at t=3.3s",
+  "lint before autofix: 1 issue(s): [?] text of `c1` and `c2` overlap at t=1.7s",
   {
    "tool": "lesson_autofix",
    "args": {},
@@ -290,9 +291,9 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Projectile motion\\\", 15.8s, 26 objects, 26 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Projectile motion\",\"duration\":15.8,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"ball_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Projectile motion\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale_lbl\",\"kind\":\"text\",\"name\":\"10 m\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\","
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Projectile motion\\\", 11.6s, 26 objects, 26 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Projectile motion\",\"duration\":11.6,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"ball_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Projectile motion\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale_lbl\",\"kind\":\"text\",\"name\":\"10 m\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\","
   },
-  "duration: 15.8s",
+  "duration: 11.6s",
   {
    "tool": "scene_save",
    "args": {
@@ -308,9 +309,9 @@
     "fps": 30,
     "path": "exports/physics/projectile.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/projectile.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":474,\"encoded_frames\":474,\"duration\":15.8,\"scene_duration\":15.8,\"size_bytes\":1034862,\"elapsed_s\":4}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/projectile.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":348,\"encoded_frames\":348,\"duration\":11.6,\"scene_duration\":11.6,\"size_bytes\":983698,\"elapsed_s\":2.83}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/projectile.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":474,\"encoded_frames\":474,\"duration\":15.8,\"scene_duration\":15.8,\"size_bytes\":1034862,\"elapsed_s\":4}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/projectile.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":348,\"encoded_frames\":348,\"duration\":11.6,\"scene_duration\":11.6,\"size_bytes\":983698,\"elapsed_s\":2.83}",
   "done"
  ]
 }

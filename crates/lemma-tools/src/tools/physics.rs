@@ -27,7 +27,7 @@ pub fn defs() -> Vec<ToolDef> {
     let mut v = vec![
         tool!("phys_world", "physics", 2, "Set up a physics world: SI axes (m), ground line, scale bar, axis labels, and the tracker `g` (m/s^2). Equal scale on both axes. Other physics tools draw into it.", WorldArgs, r#"{"x_max":20,"y_max":8,"g":9.81}"#, phys_world),
         tool!("phys_body", "physics", 2, "A labelled body (ball, block or cart) as a group centred at (x, y) metres; x and y may be expressions of trackers so the body follows a trajectory.", BodyArgs, r#"{"id":"ball","kind":"ball","x":"2*t","y":"1+3*t-4.905*t^2","label":"m = 0.5 kg"}"#, phys_body),
-        tool!("phys_vector", "physics", 2, "A labelled force/velocity/acceleration arrow attached to a body (or a point). Components vx, vy are expressions; arrow length = scale * magnitude (metres per unit). Optional dashed x/y components.", VectorArgs, r#"{"id":"v1","body":"ball","vx":"2","vy":"3-9.81*t","kind":"velocity","label":"v","scale":0.3,"components":true}"#, phys_vector),
+        tool!("phys_vector", "physics", 2, "A labelled force/velocity/acceleration arrow attached to a body (or a point). Components vx, vy are expressions; arrow length = scale * magnitude (metres per unit). Optional dashed x/y components. Fades out when the body's motion ends (fade_at_rest:false to keep it).", VectorArgs, r#"{"id":"v1","body":"ball","vx":"2","vy":"3-9.81*t","kind":"velocity","label":"v","scale":0.3,"components":true}"#, phys_vector),
     ];
     v.extend(super::physics_motion::defs());
     v.extend(super::physics_fbd::defs());
@@ -278,13 +278,14 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
             created.push(gid);
         }
         if a.scale_bar.unwrap_or(true) {
+            // below the x axis at the left, outside the plot (never floating inside the trajectory area)
             let len = nice_step(dx / 6.0);
-            let (bx1, by) = (x1 - 0.04 * dx, y1 - 0.06 * dy);
+            let (bx0, by) = (x0, y0 - 64.0 / sxy[1]);
             let (sid, lid) = (format!("{id}_scale"), format!("{id}_scale_lbl"));
             fresh_check(d, &sid)?;
             fresh_check(d, &lid)?;
-            put(d, seg_obj(&sid, &id, [n(bx1 - len), n(by)], [n(bx1), n(by)], C_MUTED, 4.0, false));
-            put(d, text_obj(&lid, &id, &format!("{} m", n(len)), [n(bx1 - len / 2.0), n(by - 0.05 * dy)], 20.0, C_MUTED, "center"));
+            put(d, seg_obj(&sid, &id, [n(bx0), n(by)], [n(bx0 + len), n(by)], C_MUTED, 4.0, false));
+            put(d, text_obj(&lid, &id, &format!("{} m", n(len)), [n(bx0 + len + 14.0 / sxy[0]), n(by)], 20.0, C_MUTED, "left"));
             reveal(d, &sid, start + 0.4, 0.6, false);
             reveal(d, &lid, start + 0.4, 0.6, false);
             created.extend([sid, lid]);
@@ -442,8 +443,27 @@ pub struct VectorArgs {
     pub components: Option<bool>,
     /// Reveal time in seconds (default: end of the timeline).
     pub start: Option<f64>,
-    /// Time in seconds at which the arrow fades out again (default: it stays).
+    /// Time in seconds at which the arrow fades out again. Default: when the attached body's motion ends (its last tween), if that is known when the vector is made; otherwise it stays.
     pub until: Option<f64>,
+    /// Fade the arrow out automatically when the body's motion ends (default true). `false` keeps it on screen.
+    pub fade_at_rest: Option<bool>,
+}
+
+/// End time of the motion of `body`: the last tween (start + duration) of any tracker its position uses.
+pub fn body_motion_end(d: &Doc, body: &str) -> Option<f64> {
+    let tr = body_translate(d, body).ok()?;
+    let mut names = vec![];
+    for e in &tr {
+        if let Ok(x) = Expr::parse(e) {
+            x.free_vars(&mut names);
+        }
+    }
+    let tl = d.scene.get("timeline").and_then(Value::as_array)?;
+    tl.iter()
+        .filter(|a| a.get("action").and_then(Value::as_str) == Some("tween"))
+        .filter(|a| a.get("tracker").and_then(Value::as_str).map_or(false, |t| names.iter().any(|n| n == t)))
+        .filter_map(|a| Some(a.get("start")?.as_f64()? + a.get("duration")?.as_f64()?))
+        .fold(None, |m: Option<f64>, e| Some(m.map_or(e, |x| x.max(e))))
 }
 
 pub struct VecSpec {
@@ -534,7 +554,16 @@ fn phys_vector(s: &mut Session, a: VectorArgs) -> Result<Outcome> {
             info = json!({"magnitude_at_start": r4((x * x + y * y).sqrt()), "length_m_at_start": r4(scale * (x * x + y * y).sqrt())});
         }
         let start = default_start(d, a.start);
-        build_vector(d, &VecSpec { id: id.clone(), world: wid.clone(), translate, vx, vy, color: col.to_string(), label: a.label.clone().unwrap_or_else(|| deflabel.to_string()), scale, components: a.components.unwrap_or(false), start, until: a.until })
+        let mut until = a.until;
+        if until.is_none() && a.fade_at_rest.unwrap_or(true) {
+            if let Some(end) = a.body.as_deref().and_then(|b| body_motion_end(d, b)) {
+                if end > start + 0.5 {
+                    until = Some(r3(end));
+                    info["fades_at"] = json!(r3(end));
+                }
+            }
+        }
+        build_vector(d, &VecSpec { id: id.clone(), world: wid.clone(), translate, vx, vy, color: col.to_string(), label: a.label.clone().unwrap_or_else(|| deflabel.to_string()), scale, components: a.components.unwrap_or(false), start, until })
     })?;
     Ok(Outcome::new(format!("{kind} vector `{id}`")).created(vec![id]).data(info))
 }

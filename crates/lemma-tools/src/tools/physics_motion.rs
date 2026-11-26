@@ -137,7 +137,7 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
             }
             put(d, json!({"id": pk, "type": "point", "on": wid, "x": n(x0 + vx * t_peak), "y": n(peak), "radius": 5, "color": C_ACC}));
             put(d, text_obj(&pl, &wid, &hlab, [n(x0 + vx * t_peak), n(peak + 22.0 / w.sy)], 22.0, C_ACC, "center"));
-            put(d, json!({"id": rg, "type": "point", "on": wid, "x": n(x0 + range), "y": "0", "radius": 5, "color": C_ACC}));
+            put(d, json!({"id": rg, "type": "point", "on": wid, "x": n(x0 + range), "y": "0", "radius": 3, "color": C_ACC}));
             put(d, text_obj(&rl, &wid, &format!("R = {} m", r3_s(range)), [n(x0 + range), n(30.0 / w.sy)], 22.0, C_ACC, "center"));
             reveal(d, &pk, hit, 0.3, true);
             reveal(d, &pl, hit, 0.3, true);

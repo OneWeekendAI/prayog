@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Projectile motion",
-  "duration": 15.8,
+  "duration": 11.6,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -69,12 +69,12 @@
       "type": "segment",
       "on": "world",
       "from": [
-        "34.16",
-        "11.28"
+        "0",
+        "-2.630137"
       ],
       "to": [
-        "44.16",
-        "11.28"
+        "10",
+        "-2.630137"
       ],
       "color": "#c9ced6",
       "width": 4.0
@@ -88,11 +88,11 @@
         0
       ],
       "size": 20.0,
-      "align": "center",
+      "align": "left",
       "on": "world",
       "at": [
-        "39.16",
-        "10.68"
+        "10.575",
+        "-2.630137"
       ],
       "color": "#c9ced6"
     },
@@ -136,7 +136,7 @@
       "on": "world",
       "x": "0",
       "y": "0",
-      "radius": 5.0,
+      "radius": 10.956521739130435,
       "color": "#ffd166"
     },
     {
@@ -303,7 +303,7 @@
       "on": "world",
       "x": "40.77472",
       "y": "0",
-      "radius": 5,
+      "radius": 3,
       "color": "#81c784"
     },
     {
@@ -410,7 +410,7 @@
     {
       "id": "c3",
       "type": "text",
-      "text": "At the peak v_y = 0: H = v² sin²θ / 2g = 10.2 m.",
+      "text": "Peak: v_y = 0, H = 10.2 m.",
       "pos": [
         640.0,
         680.0
@@ -423,7 +423,7 @@
     {
       "id": "c4",
       "type": "text",
-      "text": "Range R = v² sin 2θ / g = 40.8 m, after 2.88 s.",
+      "text": "Range R = 40.8 m, after 2.88 s.",
       "pos": [
         640.0,
         680.0
@@ -447,7 +447,7 @@
       "id": "create_world",
       "action": "create",
       "target": "world",
-      "start": 0.3,
+      "start": 0.2,
       "duration": 0.8,
       "ease": "smooth"
     },
@@ -455,7 +455,7 @@
       "id": "create_world_ground",
       "action": "create",
       "target": "world_ground",
-      "start": 0.3,
+      "start": 0.2,
       "duration": 0.8,
       "ease": "smooth"
     },
@@ -463,7 +463,7 @@
       "id": "create_world_scale",
       "action": "create",
       "target": "world_scale",
-      "start": 0.7,
+      "start": 0.6,
       "duration": 0.6,
       "ease": "smooth"
     },
@@ -471,7 +471,7 @@
       "id": "create_world_scale_lbl",
       "action": "create",
       "target": "world_scale_lbl",
-      "start": 0.7,
+      "start": 0.6,
       "duration": 0.6,
       "ease": "smooth"
     },
@@ -479,7 +479,7 @@
       "id": "create_world_xlab",
       "action": "create",
       "target": "world_xlab",
-      "start": 0.7,
+      "start": 0.6,
       "duration": 0.6,
       "ease": "smooth"
     },
@@ -487,7 +487,7 @@
       "id": "create_world_ylab",
       "action": "create",
       "target": "world_ylab",
-      "start": 0.7,
+      "start": 0.6,
       "duration": 0.6,
       "ease": "smooth"
     },
@@ -495,7 +495,7 @@
       "id": "fade_in_ball",
       "action": "fade_in",
       "target": "ball",
-      "start": 3.0,
+      "start": 0.9,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -503,7 +503,7 @@
       "id": "fade_in_ball_path",
       "action": "fade_in",
       "target": "ball_path",
-      "start": 3.0,
+      "start": 0.9,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -511,7 +511,7 @@
       "id": "fade_in_ball_v",
       "action": "fade_in",
       "target": "ball_v",
-      "start": 3.3,
+      "start": 1.2,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -519,7 +519,7 @@
       "id": "fade_out_ball_v",
       "action": "fade_out",
       "target": "ball_v",
-      "start": 9.343,
+      "start": 9.55,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -527,7 +527,7 @@
       "id": "fade_in_ball_peak",
       "action": "fade_in",
       "target": "ball_peak",
-      "start": 6.772,
+      "start": 5.825,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -535,7 +535,7 @@
       "id": "fade_in_ball_peak_lbl",
       "action": "fade_in",
       "target": "ball_peak_lbl",
-      "start": 6.772,
+      "start": 5.825,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -543,7 +543,7 @@
       "id": "fade_in_ball_range",
       "action": "fade_in",
       "target": "ball_range",
-      "start": 9.943,
+      "start": 10.15,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -551,7 +551,7 @@
       "id": "fade_in_ball_range_lbl",
       "action": "fade_in",
       "target": "ball_range_lbl",
-      "start": 9.943,
+      "start": 10.15,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -561,15 +561,15 @@
       "tracker": "ball_t",
       "from": 0.0,
       "to": 2.883208,
-      "start": 3.6,
-      "duration": 6.343058,
+      "start": 1.5,
+      "duration": 8.649624,
       "ease": "linear"
     },
     {
       "id": "fade_in_gravity",
       "action": "fade_in",
       "target": "gravity",
-      "start": 3.6,
+      "start": 1.5,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -577,7 +577,7 @@
       "id": "fade_out_gravity",
       "action": "fade_out",
       "target": "gravity",
-      "start": 8.943,
+      "start": 9.35,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -585,7 +585,7 @@
       "id": "fadein_c1",
       "action": "fade_in",
       "target": "c1",
-      "start": 0.4,
+      "start": 0.3,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -593,7 +593,7 @@
       "id": "fadeout_c1",
       "action": "fade_out",
       "target": "c1",
-      "start": 4.0,
+      "start": 3.7,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -601,7 +601,7 @@
       "id": "fadein_c2",
       "action": "fade_in",
       "target": "c2",
-      "start": 3.0,
+      "start": 1.4,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -609,7 +609,7 @@
       "id": "fadeout_c2",
       "action": "fade_out",
       "target": "c2",
-      "start": 6.772,
+      "start": 5.825,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -617,7 +617,7 @@
       "id": "fadein_c3",
       "action": "fade_in",
       "target": "c3",
-      "start": 6.872,
+      "start": 6.025,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -625,7 +625,7 @@
       "id": "fadeout_c3",
       "action": "fade_out",
       "target": "c3",
-      "start": 10.672,
+      "start": 8.025,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -633,7 +633,7 @@
       "id": "fadein_c4",
       "action": "fade_in",
       "target": "c4",
-      "start": 10.772,
+      "start": 8.125,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -641,7 +641,7 @@
       "id": "fadeout_c4",
       "action": "fade_out",
       "target": "c4",
-      "start": 14.372,
+      "start": 10.2,
       "duration": 0.4,
       "ease": "smooth"
     }
