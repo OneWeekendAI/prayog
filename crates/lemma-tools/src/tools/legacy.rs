@@ -47,16 +47,22 @@ pub struct DlArgs {
 
 #[derive(Deserialize, JsonSchema)]
 pub struct CasArgs {
-    /// derivative | simplify | evaluate | equivalent
+    /// derivative | simplify | evaluate | equivalent | expand | solve
     pub op: String,
-    /// Expression, e.g. "sin(x)^2". Functions: sin cos tan exp ln sqrt abs; operators + - * / ^.
+    /// Expression, e.g. "sin(x)^2". Functions: sin cos tan asin acos atan atan2 exp ln sqrt abs erf re im conj arg
+    /// (and sign step floor ceil sinc min max clamp mod); `i` is the imaginary unit; `7!` is a factorial;
+    /// operators + - * / ^. For op=solve, an equation "lhs = rhs" (or an expression meaning "= 0").
     pub expr: String,
-    /// Variable name (default "x").
+    /// Variable name. Default: the expression's only symbol (error if several), else "x".
     pub var: Option<String>,
     /// Second expression for op=equivalent.
     pub other: Option<String>,
-    /// Variable bindings for op=evaluate, e.g. {"x": 1.5}.
+    /// Variable bindings for op=evaluate, e.g. {"x": 1.5}. Not needed for a constant expression.
     pub vars: Option<BTreeMap<String, f64>>,
+    /// op=solve: lower end of the interval searched numerically (default -10).
+    pub lo: Option<f64>,
+    /// op=solve: upper end of the interval searched numerically (default 10).
+    pub hi: Option<f64>,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -74,7 +80,7 @@ pub fn defs() -> Vec<ToolDef> {
         host_tool!("render_frame", "core", 0, "Render one frame at time t as a PNG image. Defaults to the session scene.", FrameArgs, r#"{"t":3,"width":640}"#),
         host_tool!("render_contact_sheet", "core", 0, "Render N evenly spaced frames (first at t=0, last at the end) as one labelled PNG grid, to check the whole animation in one call. Defaults to the session scene.", SheetArgs, r#"{"frames":6}"#),
         host_tool!("display_list", "core", 0, "The JSON display list (paths, circles, text in scene pixel space) at time t, for precise checks. Defaults to the session scene.", DlArgs, r#"{"t":6}"#),
-        host_tool!("cas", "core", 0, "Tiny CAS. op=derivative|simplify|evaluate (needs vars)|equivalent (numeric spot-check of expr vs other at ~20 points).", CasArgs, r#"{"op":"derivative","expr":"sin(x)"}"#),
+        host_tool!("cas", "core", 0, "Tiny CAS. op=derivative (variable inferred when the expression has one symbol; repeated derivatives fold constants)|simplify|evaluate (constants need no vars; supports complex numbers with i, re, im, abs, arg, conj)|equivalent (numeric spot-check of expr vs other at ~20 points, real or complex; data.equivalent is a bool)|expand (polynomials, e.g. (a+b)^3)|solve (equation in one variable: exact roots for linear/quadratic, numeric roots on [lo, hi] otherwise; returns data.roots). Functions include asin acos atan atan2 erf; `n!` factorial.", CasArgs, r#"{"op":"derivative","expr":"sin(x)"}"#),
         host_tool!("save_scene", "core", 0, "Validate a scene and write it to web/src/scenes/<name>.json so the web player lists it. Without scene_json it saves the session scene.", SaveArgs, r#"{"name":"my-lesson"}"#),
         host_tool!("list_scenes", "core", 0, "List saved scene names in web/src/scenes.", Empty, "{}"),
     ]

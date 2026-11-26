@@ -18,7 +18,7 @@ shape_args!(
         on: String,
         /// Expression in `x` and variables, e.g. "sin(x)", "x^2 - 2*x" or "a*sin(k*x)" with variables a and k
         /// (re-evaluated every frame, so tweening a or k animates the curve). Functions: sin cos tan exp ln sqrt abs
-        /// sign step floor ceil sinc min(a,b) max(a,b) clamp(x,lo,hi) mod(a,b); constants pi and e.
+        /// sign step floor ceil sinc asin acos atan atan2(y,x) erf min(a,b) max(a,b) clamp(x,lo,hi) mod(a,b); constants pi and e.
         expr: String,
         /// Draw only this x interval (default: the whole axes). Each end is a number or an expression over variables.
         x_range: Option<[Coord; 2]>,

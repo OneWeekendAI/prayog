@@ -30,6 +30,8 @@ Object types:
 Expressions: numbers, x (graphs) or s (parametric), tracker names, constants pi and e, + - * / ^, parentheses and functions:
 sin cos tan exp ln sqrt abs sign(x) (-1, 0, 1) step(x) (0 below zero, 1 from zero) floor ceil sinc(x) (sin(x)/x, 1 at 0)
 min(a,b) max(a,b) clamp(x,lo,hi) mod(a,b) (a - b*floor(a/b), in [0,b) for b>0).
+asin acos atan (also arcsin arccos arctan) atan2(y,x) erf(x); re im conj arg (complex parts; real on real inputs); n! for a constant n (7!).
+The `cas` tool also does complex numbers (`i`, abs = modulus, e^(i*t)), expand, solve and structured equivalence; graphs and animations stay real-valued.
 
 Timeline actions: {action, target, start (s), duration (s), ease?: "smooth" (default) | "linear"}
 - create: strokes (axes, graph, trace, tangent, polygon, segment, right_angle, field) draw progressively; others fade in. For a polygon the fill fades in alongside the outline.

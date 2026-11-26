@@ -2,7 +2,7 @@
 //! Every tool in the `lemma-tools` registry is exposed automatically; the eight rendering/CAS/file
 //! tools that need host code are run here. Toolsets: only `core` is listed until `toolsets_enable`.
 use base64::Engine as _;
-use lemma_core::{expr::Expr, frame_compiled, Compiled, Scene};
+use lemma_core::{frame_compiled, Compiled, Scene};
 use lemma_tools::io::{safe_name, SceneIo};
 use lemma_tools::outcome::{Result as ToolResult, ToolError};
 use lemma_tools::registry::{self, parse_args, registry as all_tools, ToolDef};
@@ -151,7 +151,8 @@ fn run_host_inner(session: &mut lemma_tools::Session, name: &str, args: Value) -
         }
         "cas" => {
             let a: CasArgs = parse_args(args).map_err(e)?;
-            ok_text(run_cas(&a)?)
+            let o = lemma_tools::tools::cas::run_cas(&a)?;
+            ok_text(format!("{}\n{}", o.text, o.data))
         }
         "save_scene" => {
             let a: SaveArgs = parse_args(args).map_err(e)?;
@@ -227,58 +228,6 @@ fn contact_sheet_png(cp: &Compiled, frames: u32, width: u32) -> Result<Vec<u8>, 
     }
     let sheet = lemma_raster::contact_sheet(&tiles, cols, &cp.scene.background)?;
     lemma_raster::encode_png(&sheet)
-}
-
-fn run_cas(a: &CasArgs) -> Result<String, String> {
-    let var = a.var.clone().unwrap_or_else(|| "x".into());
-    let e = Expr::parse(&a.expr)?;
-    match a.op.as_str() {
-        "derivative" => Ok(e.derivative(&var).to_string()),
-        "simplify" => Ok(e.simplify().to_string()),
-        "evaluate" => {
-            let vars = a.vars.clone().ok_or("evaluate needs `vars`, e.g. {\"x\": 1.5}")?;
-            let b: Vec<(&str, f64)> = vars.iter().map(|(k, v)| (k.as_str(), *v)).collect();
-            e.eval(&b).map(|v| v.to_string())
-        }
-        "equivalent" => {
-            let o = Expr::parse(a.other.as_deref().ok_or("equivalent needs `other`")?)?;
-            let mut names = Vec::new();
-            e.free_vars(&mut names);
-            o.free_vars(&mut names);
-            if names.is_empty() {
-                names.push(var);
-            }
-            // deterministic LCG so results are reproducible
-            let mut s: u64 = 0x2545F4914F6CDD1D;
-            let mut rnd = || {
-                s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
-                ((s >> 11) as f64 / (1u64 << 53) as f64) * 6.0 - 3.0
-            };
-            let (mut tested, mut worst) = (0, 0.0f64);
-            for _ in 0..60 {
-                let vals: Vec<(String, f64)> = names.iter().map(|n| (n.clone(), rnd())).collect();
-                let b: Vec<(&str, f64)> = vals.iter().map(|(k, v)| (k.as_str(), *v)).collect();
-                let (Ok(x), Ok(y)) = (e.eval(&b), o.eval(&b)) else { continue };
-                if !x.is_finite() || !y.is_finite() {
-                    continue;
-                }
-                tested += 1;
-                let err = (x - y).abs() / (1.0 + x.abs().max(y.abs()));
-                worst = worst.max(err);
-                if err > 1e-9 {
-                    return Ok(format!("NOT equivalent: at {:?} lhs={x} rhs={y}", vals));
-                }
-                if tested >= 20 {
-                    break;
-                }
-            }
-            if tested < 5 {
-                return Err(format!("only {tested} usable sample points (expressions undefined on the sampled range)"));
-            }
-            Ok(format!("equivalent at {tested} random points (max relative error {worst:.1e})"))
-        }
-        other => Err(format!("unknown op `{other}` (derivative | simplify | evaluate | equivalent)")),
-    }
 }
 
 fn tool_for(def: &ToolDef) -> Tool {

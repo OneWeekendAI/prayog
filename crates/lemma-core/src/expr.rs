@@ -18,11 +18,26 @@ pub enum Func {
     Ceil,
     /// sin(x)/x, with the value 1 at x = 0 (the removable singularity is handled)
     Sinc,
+    Asin,
+    Acos,
+    Atan,
+    /// the error function, 2/sqrt(pi) * integral of exp(-t^2) from 0 to x
+    Erf,
+    /// real part (the identity on reals)
+    Re,
+    /// imaginary part (0 on reals)
+    Im,
+    /// complex conjugate (the identity on reals)
+    Conj,
+    /// argument (angle) of a complex number: 0 for x >= 0, pi below
+    Arg,
 }
 
 /// Functions of two or three arguments.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FuncN {
+    /// atan2(y, x): the angle of the point (x, y), in (-pi, pi]
+    Atan2,
     Min,
     Max,
     /// clamp(x, lo, hi)
@@ -38,11 +53,13 @@ impl FuncN {
             "max" => FuncN::Max,
             "clamp" => FuncN::Clamp,
             "mod" => FuncN::Mod,
+            "atan2" => FuncN::Atan2,
             _ => return None,
         })
     }
     pub fn name(self) -> &'static str {
         match self {
+            FuncN::Atan2 => "atan2",
             FuncN::Min => "min",
             FuncN::Max => "max",
             FuncN::Clamp => "clamp",
@@ -64,14 +81,37 @@ impl FuncN {
             FuncN::Max => a[0].max(a[1]),
             FuncN::Clamp => a[0].max(a[1]).min(a[2]),
             FuncN::Mod => a[0] - a[1] * (a[0] / a[1]).floor(),
+            FuncN::Atan2 => a[0].atan2(a[1]),
         }
     }
 }
 
 /// Every function name the language knows (for docs and tests).
 pub const FUNCTION_NAMES: &[&str] = &[
-    "sin", "cos", "tan", "exp", "ln", "sqrt", "abs", "sign", "step", "floor", "ceil", "sinc", "min", "max", "clamp", "mod",
+    "sin", "cos", "tan", "exp", "ln", "sqrt", "abs", "sign", "step", "floor", "ceil", "sinc", "min", "max", "clamp", "mod", "asin", "acos", "atan", "arcsin",
+    "arccos", "arctan", "atan2", "erf", "re", "im", "conj", "arg",
 ];
+
+/// The error function to full double precision (a positive-term series, stable for all |x| < 6).
+pub fn erf(x: f64) -> f64 {
+    if x.is_nan() {
+        return x;
+    }
+    let ax = x.abs();
+    if ax >= 6.0 {
+        return x.signum();
+    }
+    // erf(x) = 2/sqrt(pi) * exp(-x^2) * sum_n 2^n x^(2n+1) / (1*3*5*...*(2n+1))
+    let (mut term, mut sum) = (ax, ax);
+    for n in 1..400 {
+        term *= 2.0 * ax * ax / (2 * n + 1) as f64;
+        sum += term;
+        if term < sum * 1e-17 {
+            break;
+        }
+    }
+    (2.0 / std::f64::consts::PI.sqrt() * (-ax * ax).exp() * sum).min(1.0).copysign(x)
+}
 
 impl Func {
     fn from_name(s: &str) -> Option<Func> {
@@ -88,11 +128,27 @@ impl Func {
             "floor" => Func::Floor,
             "ceil" => Func::Ceil,
             "sinc" => Func::Sinc,
+            "asin" | "arcsin" => Func::Asin,
+            "acos" | "arccos" => Func::Acos,
+            "atan" | "arctan" => Func::Atan,
+            "erf" => Func::Erf,
+            "re" => Func::Re,
+            "im" => Func::Im,
+            "conj" => Func::Conj,
+            "arg" => Func::Arg,
             _ => return None,
         })
     }
     fn name(self) -> &'static str {
         match self {
+            Func::Asin => "asin",
+            Func::Acos => "acos",
+            Func::Atan => "atan",
+            Func::Erf => "erf",
+            Func::Re => "re",
+            Func::Im => "im",
+            Func::Conj => "conj",
+            Func::Arg => "arg",
             Func::Sin => "sin",
             Func::Cos => "cos",
             Func::Tan => "tan",
@@ -109,6 +165,19 @@ impl Func {
     }
     fn apply(self, x: f64) -> f64 {
         match self {
+            Func::Asin => x.asin(),
+            Func::Acos => x.acos(),
+            Func::Atan => x.atan(),
+            Func::Erf => erf(x),
+            Func::Re | Func::Conj => x,
+            Func::Im => x * 0.0,
+            Func::Arg => {
+                if x < 0.0 {
+                    std::f64::consts::PI
+                } else {
+                    x * 0.0
+                }
+            }
             Func::Sin => x.sin(),
             Func::Cos => x.cos(),
             Func::Tan => x.tan(),
@@ -161,6 +230,9 @@ pub enum Expr {
 
 use Expr::*;
 
+pub mod complex;
+pub mod poly;
+
 fn b(e: Expr) -> Box<Expr> {
     Box::new(e)
 }
@@ -194,6 +266,12 @@ fn mul(a: Expr, c: Expr) -> Expr {
         (Num(0.0), _) | (_, Num(0.0)) => Num(0.0),
         (Num(1.0), e) | (e, Num(1.0)) => e,
         (Num(o), e) | (e, Num(o)) if o == -1.0 => neg(e),
+        // fold numeric coefficients together: a*(b*e) = (a*b)*e, and keep the coefficient in front
+        (Num(k), Mul(l, r)) | (Mul(l, r), Num(k)) => match *l {
+            Num(m) => mul(Num(k * m), *r),
+            l => Mul(b(Num(k)), b(Mul(b(l), r))),
+        },
+        (e, Num(k)) => Mul(b(Num(k)), b(e)),
         (a, c) => Mul(b(a), b(c)),
     }
 }
@@ -202,6 +280,11 @@ fn div(a: Expr, c: Expr) -> Expr {
         (Num(x), Num(y)) if y != 0.0 => Num(x / y),
         (Num(0.0), _) => Num(0.0),
         (e, Num(1.0)) => e,
+        // (k*e)/m = (k/m)*e
+        (Mul(l, r), Num(m)) if m != 0.0 && matches!(*l, Num(_)) => match *l {
+            Num(k) => mul(Num(k / m), *r),
+            _ => unreachable!(),
+        },
         (a, c) => Div(b(a), b(c)),
     }
 }
@@ -315,6 +398,8 @@ impl Expr {
                 mul(a.derivative(v), (**c).clone()),
                 mul((**a).clone(), c.derivative(v)),
             ),
+            // a constant divisor just scales: (a/k)' = a'/k
+            Div(a, c) if !c.has_var(v) => div(a.derivative(v), (**c).clone()),
             Div(a, c) => div(
                 sub(
                     mul(a.derivative(v), (**c).clone()),
@@ -357,6 +442,21 @@ impl Expr {
                     Func::Ln => div(da, arg),
                     Func::Sqrt => div(da, mul(Num(2.0), Call(Func::Sqrt, b(arg)))),
                     Func::Abs => mul(div(arg.clone(), Call(Func::Abs, b(arg))), da),
+                    Func::Asin => div(da, Call(Func::Sqrt, b(sub(Num(1.0), pow(arg, Num(2.0)))))),
+                    Func::Acos => neg(div(da, Call(Func::Sqrt, b(sub(Num(1.0), pow(arg, Num(2.0))))))),
+                    Func::Atan => div(da, add(Num(1.0), pow(arg, Num(2.0)))),
+                    // 2/sqrt(pi) * exp(-a^2) * a'
+                    Func::Erf => mul(
+                        mul(Num(2.0 / std::f64::consts::PI.sqrt()), Call(Func::Exp, b(neg(pow(arg, Num(2.0)))))),
+                        da,
+                    ),
+                    // d/dx is linear over the reals: re(f)' = re(f'), and so on
+                    Func::Re | Func::Im | Func::Conj => Call(*f, b(da)),
+                    // arg f = im(ln f): (f' conj(f)) imaginary part over |f|^2
+                    Func::Arg => div(
+                        Call(Func::Im, b(mul(da, Call(Func::Conj, b(arg.clone()))))),
+                        pow(Call(Func::Abs, b(arg)), Num(2.0)),
+                    ),
                     // piecewise constant: zero away from the jumps
                     Func::Sign | Func::Step | Func::Floor | Func::Ceil => Num(0.0),
                     // (a cos a - sin a) / a^2
@@ -372,6 +472,14 @@ impl Expr {
             CallN(f, args) => {
                 let (a0, d0) = (args[0].clone(), args[0].derivative(v));
                 match f {
+                    // (x y' - y x') / (x^2 + y^2)
+                    FuncN::Atan2 => {
+                        let (a1, d1) = (args[1].clone(), args[1].derivative(v));
+                        div(
+                            sub(mul(a1.clone(), d0), mul(a0.clone(), d1)),
+                            add(pow(a1, Num(2.0)), pow(a0, Num(2.0))),
+                        )
+                    }
                     FuncN::Min | FuncN::Max => {
                         let (a1, d1) = (args[1].clone(), args[1].derivative(v));
                         // min picks a0 when a1 - a0 >= 0; max picks a0 when a0 - a1 >= 0
@@ -490,7 +598,7 @@ fn lex(src: &str) -> Result<Vec<String>, String> {
                 i += 1;
             }
             out.push(cs[s..i].iter().collect());
-        } else if "+-*/^(),".contains(c) {
+        } else if "+-*/^(),!".contains(c) {
             out.push(c.to_string());
             i += 1;
         } else {
@@ -545,7 +653,16 @@ impl Parser {
             self.i += 1;
             return Ok(Neg(b(self.unary()?)));
         }
-        let base = self.atom()?;
+        let mut base = self.atom()?;
+        // postfix factorial of a constant: 7!, (2+3)!
+        while self.peek() == Some("!") {
+            self.i += 1;
+            let n = base.eval(&[]).map_err(|_| "`!` needs a constant, like 7! or (2+3)!".to_string())?;
+            if n < 0.0 || n.fract() != 0.0 || n > 170.0 {
+                return Err(format!("`!` needs a whole number from 0 to 170, got {n}"));
+            }
+            base = Num((1..=n as u64).map(|k| k as f64).product());
+        }
         if self.peek() == Some("^") {
             self.i += 1;
             let e = self.unary()?; // right assoc, allows -exponent
@@ -735,6 +852,57 @@ mod tests {
         Expr::parse("min(a, max(b, c))").unwrap().free_vars(&mut vs);
         assert_eq!(vs, vec!["a", "b", "c"]);
         assert_eq!(Expr::parse("min(2, 1 + 0)").unwrap().simplify().to_string(), "min(2, 1)");
+    }
+
+    #[test]
+    fn repeated_derivatives_fold_constants() {
+        let mut e = Expr::parse("x^7/5040").unwrap();
+        for _ in 0..8 {
+            e = e.derivative("x");
+            assert!(!e.to_string().contains("NaN"), "{e}");
+        }
+        assert_eq!(e.to_string(), "0");
+        assert_eq!(Expr::parse("7!").unwrap(), Num(5040.0));
+        assert!(Expr::parse("x!").is_err());
+        assert!(Expr::parse("(-1)!").is_err());
+    }
+
+    #[test]
+    fn inverse_trig_aliases_and_erf() {
+        let ev = |s: &str| Expr::parse(s).unwrap().eval(&[]).unwrap();
+        assert_eq!(ev("arcsin(0.5)"), ev("asin(0.5)"));
+        assert!((ev("atan2(1, 1)") - std::f64::consts::FRAC_PI_4).abs() < 1e-15);
+        assert!((ev("erf(1)") - 0.8427007929497149).abs() < 1e-14);
+        assert_eq!(ev("erf(8)"), 1.0);
+        for (src, x) in [("asin(x)", 0.3), ("acos(2*x)", 0.2), ("atan(x^2)", 0.9), ("erf(x)", 0.6), ("atan2(x, 3)", 0.5)] {
+            let (d, num) = num_diff(src, x);
+            assert!((d - num).abs() < 1e-6, "{src}: {d} vs {num}");
+        }
+    }
+
+    #[test]
+    fn complex_evaluation() {
+        use complex::C;
+        let z = Expr::parse("(1+i)^2").unwrap().eval_complex(&[]).unwrap();
+        assert_eq!((z.re, z.im), (0.0, 2.0));
+        assert_eq!(z.to_string(), "2i");
+        let z = Expr::parse("sqrt(-4)").unwrap().eval_complex(&[]).unwrap();
+        assert_eq!(z.to_string(), "2i");
+        let z = Expr::parse("exp(i*x)").unwrap().eval_complex(&[("x", C::real(0.5))]).unwrap();
+        assert!((z.re - 0.5f64.cos()).abs() < 1e-15 && (z.im - 0.5f64.sin()).abs() < 1e-15);
+        assert!(Expr::parse("floor(i)").unwrap().eval_complex(&[]).is_err());
+        assert!(Expr::parse("exp(i*x)").unwrap().uses_complex());
+        assert!(!Expr::parse("exp(x)").unwrap().uses_complex());
+    }
+
+    #[test]
+    fn expand_polynomials() {
+        use poly::Poly;
+        let r = |s: &str| Poly::from_expr(&Expr::parse(s).unwrap()).render();
+        assert_eq!(r("(a+b)^2"), "a^2 + 2*a*b + b^2");
+        assert_eq!(r("(x-1)^3"), "x^3 - 3*x^2 + 3*x - 1");
+        assert_eq!(r("x - x"), "0");
+        assert_eq!(r("-x^2"), "-x^2");
     }
 
     #[test]
