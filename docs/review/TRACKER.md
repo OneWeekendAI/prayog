@@ -7,7 +7,7 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
 - [x] F1 Storyboard steps accept tier-2 tools (lesson.rs:339, follow timeline_beat's rule)
 - [x] F2 Expression parser depth + length cap (lemma-core expr.rs) — no stack overflow from MCP input
 - [x] F3 push_arrowed panic on empty/NaN segment (motion.rs:361)
-- [ ] F4 IR upper bounds on duration / aspect / size (ir.rs:429-432)
+- [x] F4 IR upper bounds on duration / aspect / size (ir.rs:429-432)
 - [ ] F5 Docs refresh: README (tool count, crates, save command), docs/README index, roadmap 08 + 11 status, taylor GAPS fixed marks
 
 ## Infrastructure

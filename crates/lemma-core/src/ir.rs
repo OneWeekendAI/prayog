@@ -13,6 +13,12 @@ fn d_vp() -> Viewport {
     Viewport { w: 1280.0, h: 720.0 }
 }
 
+/// Upper bound on scene duration in seconds.
+pub const MAX_DURATION: f64 = 600.0;
+/// Allowed viewport aspect ratio (w/h) range.
+pub const MIN_ASPECT: f32 = 0.1;
+pub const MAX_ASPECT: f32 = 10.0;
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Viewport {
     pub w: f32,
@@ -426,11 +432,18 @@ impl Scene {
         if self.version != "0.1" {
             errs.push(format!("unsupported version `{}` (expected \"0.1\")", self.version));
         }
-        if self.duration.is_nan() || self.duration < 0.0 {
-            errs.push("duration must be >= 0".into());
+        if !self.duration.is_finite() || self.duration < 0.0 {
+            errs.push("duration must be a finite number >= 0".into());
+        } else if self.duration > MAX_DURATION {
+            errs.push(format!("duration {} s exceeds the maximum of {MAX_DURATION} s", self.duration));
         }
-        if !(self.viewport.w > 0.0 && self.viewport.h > 0.0) {
-            errs.push("viewport w and h must be > 0".into());
+        if !(self.viewport.w.is_finite() && self.viewport.h.is_finite() && self.viewport.w > 0.0 && self.viewport.h > 0.0) {
+            errs.push("viewport w and h must be finite and > 0".into());
+        } else {
+            let a = self.viewport.w / self.viewport.h;
+            if !(MIN_ASPECT..=MAX_ASPECT).contains(&a) {
+                errs.push(format!("viewport aspect ratio w/h = {a} must be within [{MIN_ASPECT}, {MAX_ASPECT}]"));
+            }
         }
         if let Some(a) = &self.audience {
             if !crate::audience::AUDIENCES.contains(&a.as_str()) {

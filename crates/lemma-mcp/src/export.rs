@@ -67,7 +67,11 @@ pub fn video_dims(vw: f64, vh: f64, a: &ExportVideoArgs) -> Result<(u32, u32), S
         }
     };
     let width = width & !1;
-    let height = ((vh * width as f64 / vw).round() as u32).max(2) & !1;
+    let hf = (vh * width as f64 / vw).round();
+    if !hf.is_finite() || hf > lemma_raster::MAX_DIM as f64 {
+        return Err(format!("frame height {hf} exceeds the maximum of {} px", lemma_raster::MAX_DIM));
+    }
+    let height = (hf as u32).max(2) & !1;
     Ok((width, height))
 }
 
@@ -171,7 +175,13 @@ pub fn export_video(cp: &Compiled, a: &ExportVideoArgs, path: &Path) -> Result<V
     }
     let (w, h) = video_dims(cp.scene.viewport.w as f64, cp.scene.viewport.h as f64, a)?;
     let duration = cp.scene.duration;
+    if !(0.0..=lemma_core::ir::MAX_DURATION).contains(&duration) {
+        return Err(format!("duration {duration} s outside 0..={} s", lemma_core::ir::MAX_DURATION));
+    }
     let frames = ((duration * fps as f64).ceil() as u64).max(1);
+    if frames > 600 * 120 {
+        return Err(format!("{frames} frames exceeds the export limit"));
+    }
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
     }

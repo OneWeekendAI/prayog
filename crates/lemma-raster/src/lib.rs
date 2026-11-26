@@ -133,10 +133,20 @@ fn shape_path(d: &str) -> Option<tiny_skia::Path> {
     pb.finish()
 }
 
+/// Maximum raster width or height in pixels (8K).
+pub const MAX_DIM: u32 = 7680;
+
 pub fn render(dl: &DisplayList, vw: f32, vh: f32, background: &str, width: u32) -> Result<Pixmap, String> {
-    let width = width.clamp(16, 4096);
+    if !(vw.is_finite() && vh.is_finite() && vw > 0.0 && vh > 0.0) {
+        return Err("viewport must be finite and > 0".into());
+    }
+    let width = width.clamp(16, MAX_DIM);
     let s = width as f32 / vw;
-    let height = ((vh * s).round() as u32).max(1);
+    let hf = (vh * s).round();
+    if !hf.is_finite() || hf > MAX_DIM as f32 {
+        return Err(format!("image height {hf} exceeds the maximum of {MAX_DIM} px"));
+    }
+    let height = (hf as u32).max(1);
     let mut pm = Pixmap::new(width, height).ok_or("bad image size")?;
     let bg = parse_color(background);
     pm.fill(Color::from_rgba8(bg[0], bg[1], bg[2], 255));
@@ -292,5 +302,13 @@ mod tests {
         assert_eq!(parse_color("#f80"), [255, 136, 0, 255]);
         assert_eq!(parse_color("#0f1117"), [15, 17, 23, 255]);
         assert_eq!(parse_color("nonsense"), [255, 255, 255, 255]);
+    }
+
+    #[test]
+    fn rejects_oversize_images() {
+        // extreme aspect: height would be huge
+        assert!(render(&vec![], 1.0, 100000.0, "#000", 1000).is_err());
+        assert!(render(&vec![], f32::NAN, 10.0, "#000", 100).is_err());
+        assert!(render(&vec![], 100.0, 100.0, "#000", u32::MAX).unwrap().width() <= MAX_DIM);
     }
 }
