@@ -1,0 +1,20 @@
+{
+  "id": "h07",
+  "topic": "Complex numbers and Euler's formula",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 50.7,
+  "workarounds": 4,
+  "visual_score": 4,
+  "vs_first_run": "better: every first-run beat kept, but the axes and formulas stay on screen instead of flickering, the wipe-outs are gone, plus a live rotation by 150 degrees and a two-angle product diagram.",
+  "gaps": [
+    {"severity": "high", "tool": "cas", "summary": "op 'complex' does not exist in this binary (only derivative|simplify|evaluate|equivalent|expand|solve); used evaluate/expand with i and abs()/exp(i*x) instead."},
+    {"severity": "medium", "tool": "lesson_storyboard", "summary": "Objects created in beat steps are faded out at each beat's end, so a persistent figure across beats needs timeline_beat after the first storyboard beat (and then beats get no heading)."},
+    {"severity": "medium", "tool": "lesson_storyboard", "summary": "Steps must be tier-1; ui_slider (tier 2) is rejected, so the slider was replaced by a live text_value readout."},
+    {"severity": "low", "tool": "export_contact_sheet", "summary": "render_contact_sheet has no path option; export_contact_sheet was needed to write a file."},
+    {"severity": "low", "tool": "layout_axes", "summary": "Axis labels (Re/Im) need hand-placed text_add and can touch dashed projections; labels on e^{i alpha} are small."}
+  ],
+  "notes": "Used scene audience higher, $...$ in captions/steps, TeX with \\id node_colors, tick_format, text_value live readouts, graph_parametric circles, var-driven vectors, storyboard (title card, show_titles false). Not used: diagram_tree, number_line_jump, columns_addition, grid_transform, slope_field, contour, implicit (no fit). Workarounds: (1) cas evaluate instead of complex, (2) timeline_beat instead of storyboard beats, (3) text_value instead of ui_slider, (4) export_contact_sheet and manual axis labels."
+}

@@ -1,0 +1,18 @@
+import { writeFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { connect } from "../../taylor/mcp.mjs";
+const here = dirname(fileURLToPath(import.meta.url));
+const c = await connect();
+const pr = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Complex numbers and Euler's formula", audience: "higher" } });
+const cat = await c.request("resources/read", { uri: "lemma://catalog" });
+const sg = await c.request("resources/read", { uri: "lemma://style-guide" });
+writeFileSync(join(here, "prompt.txt"), JSON.stringify(pr, null, 1));
+writeFileSync(join(here, "catalog.txt"), cat.contents[0].text);
+writeFileSync(join(here, "style.txt"), sg.contents[0].text);
+await c.call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "group", "anim", "timeline", "graph", "math", "lesson", "recipes", "output"] });
+const tl = await c.request("tools/list", {});
+writeFileSync(join(here, "tools.json"), JSON.stringify(tl.tools.map((t) => ({ n: t.name, d: t.description.slice(0, 300), p: Object.keys(t.inputSchema?.properties ?? {}) })), null, 1));
+const cx = await c.raw("cas", { op: "complex", expr: "(2+i)*i" });
+writeFileSync(join(here, "cas-probe.txt"), c.text(cx));
+c.close();

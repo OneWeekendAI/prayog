@@ -1,0 +1,220 @@
+# Lemma tool catalog
+
+Generated from the tool registry. Only `core` is on at start; call `toolsets_enable(["name"])` for the rest.
+
+Formulas: write every formula as TeX with `text_math` (or `text_equation` with `tex: true` and `align_on: "="` for a derivation), never as Unicode plain text. Mark parts with `\id{name}{...}` and animate them with the `parts` argument of `anim_highlight` and `anim_recolor`. Captions, titles and text objects take inline math between dollars (`$\frac{a}{b}$`; `\$` is a literal dollar).
+
+## core (21 tools)
+
+- `scene_new`: Start a new empty scene (replaces the session scene; undoable)
+- `scene_open`: Load a scene into the session: `path` (repo-relative .json, e.g
+- `scene_save`: Validate and save the session scene to `path` (repo-relative .json, parent dirs created; default projects/<title-slug>/scene.json)
+- `scene_list`: List saved scene names
+- `scene_summary`: Compact outline of the session scene: objects, labels, beats, timeline
+- `scene_settings`: Read or change title, aspect, background, duration and audience (primary|middle|secondary|higher|university: scales default caption, tick...
+- `undo`: Undo the last edit(s) of the session scene
+- `redo`: Redo undone edit(s)
+- `toolsets_list`: List toolsets (compartments) with their tools and whether each is on
+- `toolsets_enable`: Turn toolsets on; the tool list changes (tools/list_changed)
+- `toolsets_disable`: Turn toolsets off (core stays on)
+- `help`: Usage, schema and an example for a tool or a toolset; with no topic, an overview
+- `scene_schema`: Describe the Lemma scene IR (object kinds, actions, easing, fields) and where the demo example lives
+- `validate_scene`: Validate a scene
+- `render_frame`: Render one frame at time t as a PNG image
+- `render_contact_sheet`: Render N evenly spaced frames (first at t=0, last at the end) as one labelled PNG grid, to check the whole animation in one call
+- `display_list`: The JSON display list (paths, circles, text in scene pixel space) at time t, for precise checks
+- `cas`: Tiny CAS
+- `save_scene`: Validate a scene and write it to web/src/scenes/<name>.json so the web player lists it
+- `list_scenes`: List saved scene names in web/src/scenes
+- `lint_scene`: Quality report on the session scene: off-canvas items, overlapping text, text under ~18 units, objects never revealed, references to miss...
+
+## object (6 tools)
+
+- `object_delete`: Delete objects and their animations
+- `object_duplicate`: Copy an object (and its reveal animations) under a new readable id
+- `object_rename`: Change an object's id; every reference to it is updated
+- `object_set`: Set any fields on an object (text, size, pos, expr, label ...)
+- `object_find`: Find object ids by kind, label, text, axes or canvas region
+- `object_inspect`: Everything about one object: fields, name, animations, dependents, drawn box
+
+## style (3 tools)
+
+- `style_set`: Set colour, width, opacity, fill, fill_opacity or dash on many objects
+- `style_copy`: Copy style fields from one object to others
+- `palette_set`: Set theme colour roles (and the background)
+
+## number (3 tools)
+
+- `var_add`: Add a numeric variable that expressions can use (e.g
+- `var_set`: Change the starting value of an existing variable
+- `var_list`: List variables with value, the tweens that drive them and where they are used
+
+## shape (21 tools)
+
+- `shape_point`: A dot at a point (canvas or axes space)
+- `shape_segment`: A straight segment between two points
+- `shape_line`: An infinite line through two points, clipped to the visible area (plain numbers)
+- `shape_ray`: A ray from a point through another, clipped to the visible area (plain numbers)
+- `shape_polyline`: An open or closed path through points; optional arrowheads
+- `shape_polygon`: A closed polygon, optionally filled (style.fill, style.fill_opacity)
+- `shape_rect`: A rectangle from a point, width, height and anchor
+- `shape_square`: A square from a point and side, or built on a segment (on_segment) for squares on triangle sides
+- `shape_regular_polygon`: A regular n-gon from centre, radius and number of sides
+- `shape_circle`: A circle (parametric curve)
+- `shape_ellipse`: An ellipse (parametric curve) from centre and two radii
+- `shape_arc`: A circular arc between two angles (parametric); arrowheads make a curved arrow
+- `shape_sector`: A pie slice: arc plus two radii (a group), optionally filled
+- `shape_arrow`: An arrow from one point to another (single or double headed)
+- `shape_vector`: A vector [dx, dy] drawn from a point (default the origin) of an axes space
+- `shape_right_angle`: A right-angle square marker at a corner between two directions
+- `shape_angle_mark`: An angle arc at a vertex, with an optional label
+- `shape_tick_marks`: Equal-length tick marks across the middle of segments (marks equal sides)
+- `shape_triangle`: A triangle from vertices, three side lengths (sss) or a right triangle by legs, with optional side labels and a right-angle marker
+- `shape_brace`: A curly brace (polyline) across a span, with an optional label at its tip
+- `shape_dot_grid`: A rows x cols grid of dots, optionally highlighting some (counting, arrays, area models)
+
+## text (9 tools)
+
+- `text_add`: Add text at a point (canvas or axes space)
+- `text_math`: Typeset TeX math (fractions, scripts, roots, sums, matrices ...) as a `math` object: one filled shape per glyph
+- `text_title`: The scene title: large text at the top centre
+- `text_caption`: A caption (role caption, exported as a subtitle): bottom centre
+- `text_value`: Text with live numbers from variables, e.g
+- `text_label`: A label attached to an object's anchor point, on a side with an offset (placed once: it does not follow later moves)
+- `text_equation`: An equation split into addressable parts (for any real formula prefer `lines` with `tex:true`, or text_math: TeX is typeset, Unicode plai...
+- `text_table`: A rows x cols table of text with optional grid lines and a header row
+- `text_list`: A bulleted list, one text object per item
+
+## layout (12 tools)
+
+- `layout_axes`: A coordinate frame: visible axes with ticks, or an invisible frame (show:false) to place shapes in maths coordinates
+- `layout_number_line`: A horizontal number line with ticks (tick_label_size overrides the audience size); place points on it with space = its id and y = 0; draw...
+- `layout_grid`: A plane with grid lines: new axes plus lines, or lines over a region of existing axes (e.g
+- `layout_place`: Move an object so an anchor lands on a canvas point, or next to another object (above, below, left_of, right_of) with a gap
+- `layout_align`: Align objects by an edge or centre to the first one, another object or the canvas
+- `layout_distribute`: Spread objects with equal gaps along x or y
+- `layout_row`: Arrange objects left to right with a gap, centred on a point
+- `layout_column`: Arrange objects top to bottom with a gap, centred on a point
+- `layout_fit`: Scale and centre content so it fits the canvas inside a margin (wraps it in a group)
+- `diagram_tree`: A probability or decision tree from nested branches {label, prob?, children?}: dots, branch lines, probability labels on the branches, no...
+- `number_line_jump`: A hop on a number line: an arc from one value to another with a tangent-aligned arrowhead at the destination (arrow end, so anim_draw dra...
+- `layout_columns_addition`: Column addition or subtraction of whole numbers with aligned digits, carry or borrow marks and a result row, one text object each
+
+## group (5 tools)
+
+- `group_create`: Group objects so they share transform, opacity and reveal
+- `group_ungroup`: Dissolve a group; its reveal actions move to the children
+- `group_array`: N copies of an object or group along a line or around a circle
+- `group_reflect`: Mirror copies of objects in a vertical, horizontal or sloped line (coordinates are rewritten)
+- `group_rotate_copy`: Rotated copies of an object about a point
+
+## anim (16 tools)
+
+- `anim_draw`: Draw an object in: strokes trace along their length, text types out, math appears glyph by glyph in reading order, points and fills fade in
+- `anim_fade_in`: Fade an object in (default 0.6 s)
+- `anim_fade_out`: Fade an object out (default 0.6 s)
+- `anim_opacity`: Fade an object to a partial opacity (0 to 1) and keep it there: a dimmed 'ghost' instead of a full fade-out
+- `anim_write`: Write text with a typewriter reveal (duration defaults to about 25 chars/s)
+- `anim_tween_var`: Animate a variable to a value
+- `anim_move`: Move any object to a point or by an offset
+- `anim_rotate`: Rotate any object by an angle in degrees (counter-clockwise), about its centre or a point
+- `anim_scale`: Scale any object by a factor, about its centre or a point
+- `anim_recolor`: Change an object's colour smoothly (palette role or hex)
+- `anim_wait`: Hold still for some seconds; later steps started with "end" or "after:<id>" wait for it
+- `anim_pulse`: Emphasise an object: scale up and back (anim_scale twice)
+- `anim_highlight`: Flash a box or underline around an object, or flash its colour
+- `anim_morph`: Morph one polygon into another through a lerp variable (both resampled to the same point count)
+- `anim_trace_path`: A dot travels along a graph or parametric curve (a variable drives it)
+- `anim_count`: A live number counts from a to b (live text bound to a tweened variable)
+
+## timeline (8 tools)
+
+- `timeline_list`: List every action with its readable id, kind, target, start and end, sorted by start
+- `timeline_retime`: Change when an action (or a whole beat/move/sequence tag) starts, or how long it lasts
+- `timeline_remove`: Remove actions (or whole tagged groups) from the timeline
+- `timeline_insert_time`: Open a gap: shift everything that starts at or after a time later by some seconds
+- `timeline_sequence`: Run steps (tier-1 tools or anim_* tools such as anim_pulse and anim_highlight) back to back with a gap
+- `timeline_parallel`: Run steps (tier-1 tools or anim_* tools) at the same time (each may be offset with `at`)
+- `timeline_stagger`: The same action on many targets, each starting a little after the last
+- `timeline_beat`: A caption plus animation steps (any tier-1 tool, or an anim_* tool such as anim_highlight or anim_pulse)
+
+## graph (19 tools)
+
+- `graph_function`: Plot y = f(x) on axes
+- `graph_parametric`: Plot a curve (x(s), y(s)) for s in a range; x and y may use variables, and so may the ends of s_range (a growing range draws the curve ov...
+- `graph_derivative`: The derivative of a graph, computed by the CAS and drawn live
+- `graph_point_on`: A dot on a graph at x (a number or a variable expression, so it can move)
+- `graph_tangent`: The tangent line to a graph at x (number or variable expression)
+- `graph_trace`: A curve drawn along a graph from x_from to x_to; when x_to is a variable that grows, the curve is traced out
+- `graph_polar`: A polar curve r(theta), drawn as a parametric curve
+- `graph_secant`: The line through two points of a graph (x values may be variables, so it can slide toward a tangent)
+- `graph_vline`: A dashed vertical line at x on axes
+- `graph_hline`: A dashed horizontal line at y on axes
+- `graph_area`: A filled area under a curve, or between two curves, from a to b (bounds may be variables)
+- `graph_riemann`: Riemann rectangles under a graph: n fixed, or a variable n that can be tweened (left, right or mid sums)
+- `graph_slope_triangle`: The rise-over-run triangle on a graph starting at x with width dx
+- `graph_tangent_triangle`: Slope triangle along the TANGENT of a graph at x (run dx, rise = f'(x)*dx), attached: it follows when x is a variable
+- `graph_intersections`: Find where two graphs cross (numeric) and mark the points
+- `graph_asymptote`: A dashed asymptote: vertical at x or horizontal at y
+- `graph_slope_field`: A slope (direction) field of y' = dy(x, y): short segments on a grid inside the axes, as ONE object
+- `graph_contour`: Contour lines of f(x, y) (marching squares, clipped to the axes) at given levels or a count of levels, as ONE object
+- `graph_implicit`: An implicit curve "lhs = rhs" in x and y (one contour level), e.g
+
+## linear (2 tools)
+
+- `grid_transform`: The plane's grid mapped by a 2x2 matrix [[a,b],[c,d]] on axes: transformed grid lines (ids <id>_h<i>, <id>_v<i>, i = k + range), faint or...
+- `ui_slider`: A visible slider on the canvas (display only): a track, a knob that follows the variable linearly between min and max (<id>_track, <id>_k...
+
+## math (4 tools)
+
+- `math_check_steps`: Verify a chain of equal expressions with the CAS (symbolic match), falling back to numeric spot checks
+- `math_table_of_values`: Values of an expression or graph at chosen x values (returned as data; use text_table to show them)
+- `math_roots`: Numeric roots of an expression or graph on an interval; optionally mark them on the axes
+- `math_extrema`: Local maxima and minima (where the derivative changes sign) on an interval; optionally mark them
+
+## geometry (14 tools)
+
+- `geo_midpoint`: The midpoint of A and B as a dot
+- `geo_perpendicular`: A segment through a point, perpendicular to line AB (centred on the point)
+- `geo_parallel`: A segment through a point, parallel to line AB (centred on the point)
+- `geo_perp_bisector`: The perpendicular bisector of AB: a segment through the midpoint (marked by default)
+- `geo_angle_bisector`: The bisector of the angle at `vertex` between the arms through A and B, as a segment from the vertex
+- `geo_foot`: The foot of the perpendicular from a point to line AB: the foot dot, a dashed perpendicular and a right-angle marker
+- `geo_circumcircle`: The circle through the three vertices of a triangle, with its centre
+- `geo_incircle`: The circle inside a triangle touching all three sides, with its centre
+- `geo_squares_on_sides`: A square on each side of triangle ABC, drawn outward (for Pythagoras)
+- `geo_reflect`: Mirror points (or a polygon of them) in a line
+- `geo_rotate`: Rotate points (or a polygon of them) by an angle in degrees, counter-clockwise, about a centre
+- `geo_translate`: Shift points (or a polygon of them) by a vector
+- `geo_dilate`: Scale points (or a polygon of them) about a centre by a factor
+- `geo_measure`: Measure a length, an angle (degrees) or an area
+
+## recipes (12 tools)
+
+- `recipe_derivative_slope`: A 20 s segment: a function, a secant that closes in on the tangent, then the tangent slides along while its slope traces the derivative o...
+- `recipe_pythagoras`: A right triangle with a square on each side (areas labelled), then a² + b² = c² with numbers
+- `recipe_unit_circle`: The unit circle with a point driven by an angle variable: its height and width are sin and cos, traced as waves on a second axes
+- `recipe_riemann_convergence`: Riemann rectangles under a curve; n steps up (4, 8, 16, 32 by default) while a side list shows each sum approaching the exact integral
+- `recipe_function_transform`: g(x) = a·f(b(x − c)) + d: the graph is shifted, then stretched, one parameter at a time, with live parameter read-outs
+- `recipe_vector_addition`: Two vectors added tip to tail, then the parallelogram and the resultant, with the component sum written out
+- `recipe_number_line_arithmetic`: a ± b on a number line: a start dot, one hop (curved arrow) per unit while a dot slides, then the equation
+- `recipe_fraction_compare`: Two or three fractions shown as bars or pies of equal size, then the comparison (< = >)
+- `recipe_linear_equation`: Solve a·x + b = c: each move (subtract b, divide by a) is highlighted on both sides and verified with math_check_steps; ends with a subst...
+- `recipe_angle_sum_triangle`: A triangle with its angles marked, then the three angles lined up side by side on a straight line: they sum to 180 degrees
+- `recipe_limit_approach`: A limit x → a: two points slide in from the left and the right, a dashed line marks the limit L, and a table of values follows
+- `recipe_area_of_circle`: A circle is cut into slices that rotate and slide into a near-rectangle of width πr and height r, so area = πr²
+
+## lesson (3 tools)
+
+- `lesson_storyboard`: Build a whole lesson in one call: a new scene (this REPLACES the current scene unless `append: true`, which adds the beats after the curr...
+- `lesson_autofix`: Run lint and fix what can be fixed: wrap text that runs past the canvas edge (sets or shrinks max_width) before moving it, nudge overlapp...
+- `lesson_retime`: Rescale every beat to a reading or speaking pace: each captioned beat lasts its caption's reading time at that pace (plus a short pad), w...
+
+## output (6 tools)
+
+- `open_preview`: Start the local live-preview server (127.0.0.1) and open the browser on it
+- `preview_status`: Is the live preview running? Returns its URL, how many browser tabs are connected, and the scene revision
+- `export_png`: Render the session scene at time t to a PNG file (and show it)
+- `export_contact_sheet`: Render N evenly spaced frames as one labelled PNG grid file (and show it)
+- `export_vtt`: Write the caption texts as a WebVTT subtitle file: one cue per caption, from when it appears to when it fades out
+- `export_video`: Render the session scene to an H.264 MP4, natively (no browser, no ffmpeg): frames are rendered in parallel, encoded with openh264 and mu...

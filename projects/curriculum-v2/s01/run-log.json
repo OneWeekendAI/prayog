@@ -1,0 +1,859 @@
+{
+ "checks": [
+  {
+   "op": "equivalent",
+   "e": "x^2-6*x+5",
+   "o": "x^2-6*x+9-9+5",
+   "ok": true,
+   "s": "equivalent at 20 random points (max relative error 2.2e-16)"
+  },
+  {
+   "op": "equivalent",
+   "e": "x^2-6*x+5",
+   "o": "(x-3)^2-4",
+   "ok": true,
+   "s": "equivalent at 20 random points (max relative error 2.2e-16)"
+  },
+  {
+   "op": "equivalent",
+   "e": "(x-3)^2-4",
+   "o": "x^2-6*x+5",
+   "ok": true,
+   "s": "equivalent at 20 random points (max relative error 2.2e-16)"
+  },
+  {
+   "op": "expand",
+   "s": "x^2 - 6*x + 5"
+  },
+  {
+   "op": "solve",
+   "s": "x = 1, x = 5"
+  },
+  {
+   "op": "evaluate",
+   "expr": "x^2-6*x+5",
+   "vars": {
+    "x": 1
+   },
+   "v": 0
+  },
+  {
+   "op": "evaluate",
+   "expr": "x^2-6*x+5",
+   "vars": {
+    "x": 5
+   },
+   "v": 0
+  },
+  {
+   "op": "evaluate",
+   "expr": "(x-3)^2-4",
+   "vars": {
+    "x": 3
+   },
+   "v": -4
+  },
+  {
+   "op": "evaluate",
+   "expr": "(-6)^2-4*1*5",
+   "v": 16
+  },
+  {
+   "op": "evaluate",
+   "expr": "sqrt(16)",
+   "v": 4
+  },
+  {
+   "op": "evaluate",
+   "expr": "(6+(1)*4)/2",
+   "v": 5
+  },
+  {
+   "op": "evaluate",
+   "expr": "(6+(-1)*4)/2",
+   "v": 1
+  },
+  {
+   "op": "equivalent",
+   "e": "(-(-6)+sqrt((-6)^2-4*1*5))/(2*1)",
+   "o": "5",
+   "ok": true,
+   "s": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "op": "equivalent",
+   "e": "(-(-6)-sqrt((-6)^2-4*1*5))/(2*1)",
+   "o": "1",
+   "ok": true,
+   "s": "equivalent at 20 random points (max relative error 0.0e0)"
+  }
+ ],
+ "runLog": [
+  {
+   "name": "help",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), object (6), style (3), number (3), shape (21), text (9), layout (12), group (5), anim (16), timeline (8), graph (19), linear (2), math (4), geometry (14), recipes (12), lesson (3), output (6). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (12)\",\"group (5)\",\"anim (16)\",\"timeline (8)\",\"graph (19)\",\"linear (2)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"output (6)\"]}}"
+  },
+  {
+   "name": "toolsets_list",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, core, geometry, graph, group, layout, lesson, linear, math, number, object, output, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"style_set\",\"style_copy\",\"palette_set\"]},{\"name\":\"number\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"var_add\",\"var_set\",\"var_list\"]},{\"name\":\"shape\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"shape_point\",\"shape_segment\",\"shape_line\",\"shape_"
+  },
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_new",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Untitled\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_settings",
+   "args": {
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"updated audience\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "x^2-6*x+5",
+    "other": "x^2-6*x+9-9+5"
+   },
+   "r": "equivalent at 20 random points (max relative error 2.2e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "x^2-6*x+5",
+    "other": "(x-3)^2-4"
+   },
+   "r": "equivalent at 20 random points (max relative error 2.2e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "(x-3)^2-4",
+    "other": "x^2-6*x+5"
+   },
+   "r": "equivalent at 20 random points (max relative error 2.2e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "expand",
+    "expr": "(x-3)^2-4"
+   },
+   "r": "x^2 - 6*x + 5"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "solve",
+    "expr": "x^2-6*x+5",
+    "var": "x"
+   },
+   "r": "x = 1, x = 5"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "x^2-6*x+5",
+    "vars": {
+     "x": 1
+    }
+   },
+   "r": "0"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "x^2-6*x+5",
+    "vars": {
+     "x": 5
+    }
+   },
+   "r": "0"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(x-3)^2-4",
+    "vars": {
+     "x": 3
+    }
+   },
+   "r": "-4"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(-6)^2-4*1*5"
+   },
+   "r": "16"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(16)"
+   },
+   "r": "4"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(6+(1)*4)/2"
+   },
+   "r": "5"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(6+(-1)*4)/2"
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "(-(-6)+sqrt((-6)^2-4*1*5))/(2*1)",
+    "other": "5"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "(-(-6)-sqrt((-6)^2-4*1*5))/(2*1)",
+    "other": "1"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  "cas checks ok 14",
+  {
+   "name": "lesson_storyboard",
+   "args": {
+    "title": "Quadratics: completing the square",
+    "audience": "secondary",
+    "recap": false,
+    "beats": [
+     {
+      "title": "The question",
+      "caption": "Where does $y = x^2 - 6x + 5$ cross the x-axis?",
+      "steps": [
+       {
+        "tool": "text_math",
+        "args": {
+         "id": "q",
+         "tex": "x^2 - 6x + 5 = 0 \\quad ?",
+         "at": [
+          640,
+          330
+         ],
+         "size": 72
+        }
+       },
+       {
+        "tool": "anim_write",
+        "args": {
+         "target": "q",
+         "duration": 1.4
+        },
+        "at": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "r": "{\"created\":[\"card_title\",\"fadein_card_title\",\"wait\",\"wait_clock\",\"fadeout_card_title\",\"l1_title\",\"beat1_caption\",\"fadein_beat1_caption\",\"fadein_l1_title\",\"q\",\"draw_q\",\"fadeout_beat1_caption\",\"fadeout_l1_title\",\"fadeout_q\"],\"changed\":[],\"summary\":\"lesson \\\"Quadratics: completing the square\\\": 1 beat(s) plus title card, 6.4s, 4 objects\",\"warnings\":[],\"data\":{\"title\":\"Quadratics: completing the square\",\"duration\":6.4,\"objects\":4,\"beats\":[{\"beat\":1,\"caption\":\"Where does $y = x^2 - 6x + 5$ cross the x-axis?\",\"title\":\"The question\",\"kind\":\"steps\",\"start\":1.6,\"end\":5.2}],\"scene\":{\"title\":\"Quadratics: completing the square\",\"duration\":6.4,\"viewport\":{\"w\":1280,\"h\":720},\"captions\":[{\"start\":1.6,\"text\":\"Where does $y = x^2 - 6x + 5$ cross the x-axis?\"}]}}}"
+  },
+  {
+   "name": "text_equation",
+   "args": {
+    "id": "cs",
+    "tex": true,
+    "align_on": "=",
+    "at": [
+     640,
+     300
+    ],
+    "size": 54,
+    "line_height": 100,
+    "lines": [
+     "x^2 - 6x + 5 = x^2 - 6x + \\id{nine}{9} \\id{minus}{{}- 9} + 5",
+     "= \\id{sq}{(x-3)^2} {}- 4"
+    ]
+   },
+   "r": "{\"created\":[\"cs\",\"cs.l0\",\"cs.l1\"],\"changed\":[],\"summary\":\"equation `cs` with 2 lines (cs.l0..cs.l1)\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "ax",
+    "x_range": [
+     -1,
+     7,
+     1
+    ],
+    "y_range": [
+     -5,
+     6,
+     1
+    ],
+    "rect": [
+     50,
+     90,
+     640,
+     470
+    ]
+   },
+   "r": "{\"created\":[\"ax\"],\"changed\":[],\"summary\":\"visible axes `ax`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "par",
+    "on": "ax",
+    "expr": "x^2-6*x+5",
+    "style": {
+     "color": "a",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"par\"],\"changed\":[],\"summary\":\"graph y = x^2-6*x+5 `par`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_vline",
+   "args": {
+    "id": "sym",
+    "on": "ax",
+    "x": 3,
+    "style": {
+     "color": "muted"
+    }
+   },
+   "r": "{\"created\":[\"sym\"],\"changed\":[],\"summary\":\"vertical line x = 3\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "vtx",
+    "at": [
+     3,
+     -4
+    ],
+    "space": "ax",
+    "style": {
+     "color": "accent"
+    }
+   },
+   "r": "{\"created\":[\"vtx\"],\"changed\":[],\"summary\":\"point `vtx` at (3, -4)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "vl",
+    "tex": "(3,\\,-4)",
+    "at": [
+     500,
+     560
+    ],
+    "size": 36,
+    "color": "accent"
+   },
+   "r": "{\"created\":[\"vl\"],\"changed\":[],\"summary\":\"math `vl`: (3,\\\\,-4)\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "r1",
+    "at": [
+     1,
+     0
+    ],
+    "space": "ax",
+    "style": {
+     "color": "good"
+    }
+   },
+   "r": "{\"created\":[\"r1\"],\"changed\":[],\"summary\":\"point `r1` at (1, 0)\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "r5",
+    "at": [
+     5,
+     0
+    ],
+    "space": "ax",
+    "style": {
+     "color": "good"
+    }
+   },
+   "r": "{\"created\":[\"r5\"],\"changed\":[],\"summary\":\"point `r5` at (5, 0)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "vf",
+    "tex": "y = (x-3)^2 - 4",
+    "at": [
+     980,
+     170
+    ],
+    "size": 56,
+    "color": "accent"
+   },
+   "r": "{\"created\":[\"vf\"],\"changed\":[],\"summary\":\"math `vf`: y = (x-3)^2 - 4\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "vfn",
+    "tex": "\\text{vertex form: lowest point } (3,-4)",
+    "at": [
+     980,
+     245
+    ],
+    "size": 30,
+    "color": "muted"
+   },
+   "r": "{\"created\":[\"vfn\"],\"changed\":[],\"summary\":\"math `vfn`: \\\\text{vertex form: lowest point } (3,-4)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "rt",
+    "tex": "(x-3)^2 = 4 \\;\\Rightarrow\\; x - 3 = \\pm 2",
+    "at": [
+     980,
+     335
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"rt\"],\"changed\":[],\"summary\":\"math `rt`: (x-3)^2 = 4 \\\\;\\\\Rightarrow\\\\; x - 3 = \\\\pm \",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "rt2",
+    "tex": "x = 1 \\quad\\text{or}\\quad x = 5",
+    "at": [
+     980,
+     420
+    ],
+    "size": 48,
+    "color": "good"
+   },
+   "r": "{\"created\":[\"rt2\"],\"changed\":[],\"summary\":\"math `rt2`: x = 1 \\\\quad\\\\text{or}\\\\quad x = 5\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "qf",
+    "tex": "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
+    "at": [
+     980,
+     300
+    ],
+    "size": 56,
+    "color": "accent"
+   },
+   "r": "{\"created\":[\"qf\"],\"changed\":[],\"summary\":\"math `qf`: x = \\\\frac{-b \\\\pm \\\\sqrt{b^2 - 4ac}}{2a}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "abc",
+    "tex": "a=1,\\; b=-6,\\; c=5",
+    "at": [
+     980,
+     400
+    ],
+    "size": 34,
+    "color": "muted"
+   },
+   "r": "{\"created\":[\"abc\"],\"changed\":[],\"summary\":\"math `abc`: a=1,\\\\; b=-6,\\\\; c=5\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "qf2",
+    "tex": "x = \\frac{6 \\pm \\sqrt{16}}{2} = \\frac{6 \\pm 4}{2} = 1 \\text{ or } 5",
+    "at": [
+     980,
+     490
+    ],
+    "size": 36,
+    "color": "good"
+   },
+   "r": "{\"created\":[\"qf2\"],\"changed\":[],\"summary\":\"math `qf2`: x = \\\\frac{6 \\\\pm \\\\sqrt{16}}{2} = \\\\frac{6 \",\"warnings\":[]}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B2",
+    "caption": "Completing the square: add 9 and take 9 away, so the first three terms make $(x-3)^2$.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "q",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "cs.l0",
+       "duration": 1.8
+      },
+      "at": 0.5
+     },
+     {
+      "tool": "anim_highlight",
+      "args": {
+       "target": "cs.l0",
+       "parts": [
+        "nine",
+        "minus"
+       ],
+       "color": "warn",
+       "duration": 1
+      },
+      "at": 2.4
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "cs.l1",
+       "duration": 1.2
+      },
+      "at": 3.4
+     },
+     {
+      "tool": "anim_highlight",
+      "args": {
+       "target": "cs.l1",
+       "parts": [
+        "sq"
+       ],
+       "color": "accent",
+       "duration": 1
+      },
+      "at": 4.6
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B2_caption\",\"fadein_B2_caption\",\"fadeout_q_2\",\"draw_cs_l0\",\"recolor_cs_l0\",\"recolor_cs_l0_2\",\"draw_cs_l1\",\"recolor_cs_l1\",\"recolor_cs_l1_2\",\"fadeout_B2_caption\"],\"changed\":[\"q\",\"cs.l0\",\"cs.l1\"],\"summary\":\"beat `B2` from 5.4s to 11.4s: \\\"Completing the square: add 9 and take 9 away, so the first three terms make $(x-3)^2$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B2\",\"start\":5.4,\"end\":11.8,\"beat_end\":11.4}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B3",
+    "caption": "Vertex form $y=(x-3)^2-4$ gives the lowest point of the parabola: $(3,-4)$.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "cs.l0",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "cs.l1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ax",
+       "duration": 0.9
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "par",
+       "duration": 1.4
+      },
+      "at": 1.2
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "vf",
+       "duration": 1.2
+      },
+      "at": 1.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "sym",
+       "duration": 0.6
+      },
+      "at": 2.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "vtx",
+       "duration": 0.6
+      },
+      "at": 2.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "vl",
+       "duration": 0.6
+      },
+      "at": 2.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "vfn",
+       "duration": 0.6
+      },
+      "at": 3
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B3_caption\",\"fadein_B3_caption\",\"fadeout_cs_l0\",\"fadeout_cs_l1\",\"draw_ax\",\"draw_par\",\"draw_vf\",\"fadein_sym\",\"fadein_vtx\",\"fadein_vl\",\"fadein_vfn\",\"fadeout_B3_caption\"],\"changed\":[\"cs.l0\",\"cs.l1\",\"ax\",\"par\",\"vf\",\"sym\",\"vtx\",\"vl\",\"vfn\"],\"summary\":\"beat `B3` from 11.8s to 17.8s: \\\"Vertex form $y=(x-3)^2-4$ gives the lowest point of the parabola: $(3,-4)$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B3\",\"start\":11.8,\"end\":18.2,\"beat_end\":17.8}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B4",
+    "caption": "Set it to zero: $(x-3)^2=4$, so $x-3=\\pm 2$ and the roots are $1$ and $5$.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "vfn",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "rt",
+       "duration": 1.5
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "r1",
+       "duration": 0.6
+      },
+      "at": 2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "r5",
+       "duration": 0.6
+      },
+      "at": 2.3
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "rt2",
+       "duration": 1
+      },
+      "at": 2.4
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B4_caption\",\"fadein_B4_caption\",\"fadeout_vfn\",\"draw_rt\",\"fadein_r1\",\"fadein_r5\",\"draw_rt2\",\"fadeout_B4_caption\"],\"changed\":[\"vfn\",\"rt\",\"r1\",\"r5\",\"rt2\"],\"summary\":\"beat `B4` from 18.2s to 24.2s: \\\"Set it to zero: $(x-3)^2=4$, so $x-3=\\\\pm 2$ and the roots are $1$ and $5$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B4\",\"start\":18.2,\"end\":24.6,\"beat_end\":24.2}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B5",
+    "caption": "Doing this for any $ax^2+bx+c$ gives the quadratic formula.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "rt",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "rt2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "vf",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "qf",
+       "duration": 1.8
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "abc",
+       "duration": 0.6
+      },
+      "at": 2.4
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "qf2",
+       "duration": 1.8
+      },
+      "at": 2.6
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B5_caption\",\"fadein_B5_caption\",\"fadeout_rt\",\"fadeout_rt2\",\"fadeout_vf\",\"draw_qf\",\"fadein_abc\",\"draw_qf2\",\"fadeout_B5_caption\"],\"changed\":[\"rt\",\"rt2\",\"vf\",\"qf\",\"abc\",\"qf2\"],\"summary\":\"beat `B5` from 24.6s to 30.6s: \\\"Doing this for any $ax^2+bx+c$ gives the quadratic formula.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B5\",\"start\":24.6,\"end\":31,\"beat_end\":30.6}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B6",
+    "caption": "Same answer both ways: the parabola crosses the x-axis at $1$ and $5$.",
+    "steps": [
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "r1"
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "r5"
+      },
+      "at": 0.6
+     }
+    ],
+    "min_duration": 4
+   },
+   "r": "{\"created\":[\"B6_caption\",\"fadein_B6_caption\",\"scale_r1\",\"sc_r1\",\"scale_r1_2\",\"scale_r5\",\"sc_r5\",\"scale_r5_2\",\"fadeout_B6_caption\"],\"changed\":[\"r1\",\"r5\"],\"summary\":\"beat `B6` from 31s to 35.7s: \\\"Same answer both ways: the parabola crosses the x-axis at $1$ and $5$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B6\",\"start\":31,\"end\":36.1,\"beat_end\":35.7}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 29.0s to 30.6s (1.6s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"}]}}"
+  },
+  "lint before autofix: 1 issue(s): [?] dead time from 29.0s to 30.6s (1.6s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (29.0s to 30.6s shortened by 0.8s)\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean {\"clean\":true,\"fixed\":[{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (29.0s to 30.6s shortened by 0.8s)\"}],\"remaining\":[],\"rounds\":1}",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 6 beat(s) to 15.0 chars/s: 47 action(s) moved, 36.3s to 36.3s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"Where does $y = x^2 - 6x + 5$ cross the x-axis?\",\"shown_before\":3.2,\"shown_after\":3.733,\"factor\":1.167},{\"caption\":\"Completing the square: add 9 and take 9 away, so…\",\"shown_before\":6,\"shown_after\":6.333,\"factor\":1.056},{\"caption\":\"Vertex form $y=(x-3)^2-4$ gives the lowest point…\",\"shown_before\":6,\"shown_after\":5.6,\"factor\":0.933},{\"caption\":\"Set it to zero: $(x-3)^2=4$, so $x-3=\\\\pm 2$ and t…\",\"shown_before\":6,\"shown_after\":5.533,\"factor\":0.922},{\"caption\":\"Doing this for any $ax^2+bx+c$ gives the quadrati…\",\"shown_before\":5.2,\"shown_after\":4.533,\"factor\":0.872},{\"caption\":\"Same answer both ways: the parabola crosses the x…\",\"shown_before\":4.7,\"shown_after\":5.267,\"factor\":1.121}],\"actions_moved\":47,\"duration_before\":36.3,\"duration_after\":36.3,\"dead_time_closed\":false}}"
+  },
+  "retime: retimed 6 beat(s) to 15.0 chars/s: 47 action(s) moved, 36.3s to 36.3s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Quadratics: completing the square\\\", 36.3s, 26 objects, 50 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Quadratics: completing the square\",\"duration\":36.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"wait_clock\":0,\"sc_r1\":1,\"sc_r5\":1},\"objects\":[{\"id\":\"card_title\",\"kind\":\"text\",\"name\":\"Quadratics: completing the…\"},{\"id\":\"l1_title\",\"kind\":\"text\",\"name\":\"The question\"},{\"id\":\"beat1_caption\",\"kind\":\"text\",\"name\":\"Where does $y = x^2 - 6x +…\"},{\"id\":\"q\",\"kind\":\"math\",\"name\":\"Math: x^2 - 6x + 5 = 0 \\\\quad ?\"},{\"id\":\"cs\",\"kind\":\"group\",\"name\":\"Group (2 objects)\"},{\"id\":\"cs.l0\",\"kind\":\"math\",\"name\":\"Equation line 1\"},{\"id\":\"cs.l1\",\"kind\":\"math\",\"name\":\"Equation line 2\"},{\"id\":\"ax\",\"kind\":\"axes\",\"name\":\"Axes 1\"},{\"id\":\"par\",\"kind\":\"graph\",\"name\":\"Graph of x^2-6*x+5\"},{\"id\":\"sym\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"vtx\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"vl\",\"kind\":\"math\",\"name\":\"Math: (3,\\\\,-4)\"},{\"id\":\"r1\",\"kind\":\"point\",\"name\":\"Po"
+  },
+  "duration: 36.3s",
+  {
+   "name": "scene_save",
+   "args": {
+    "path": "projects/curriculum-v2/s01/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/curriculum-v2/s01/scene.json` (/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/projects/curriculum-v2/s01/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/projects/curriculum-v2/s01/scene.json\"}}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/curriculum-v2/s01.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/exports/curriculum-v2/s01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1089,\"encoded_frames\":1089,\"duration\":36.3,\"scene_duration\":36.3,\"size_bytes\":1974361,\"elapsed_s\":9.97}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/exports/curriculum-v2/s01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1089,\"encoded_frames\":1089,\"duration\":36.3,\"scene_duration\":36.3,\"size_bytes\":1974361,\"elapsed_s\":9.97}",
+  "done"
+ ]
+}

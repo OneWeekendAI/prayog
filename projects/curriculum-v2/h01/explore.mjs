@@ -1,0 +1,13 @@
+import { writeFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { connect, root } from "../../taylor/mcp.mjs";
+const here = dirname(fileURLToPath(import.meta.url));
+const c = await connect();
+const p = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Limits: approach from both sides, sin x / x", audience: "higher" } });
+writeFileSync(join(here, "prompt.txt"), JSON.stringify(p, null, 1));
+const cat = await c.request("resources/read", { uri: "lemma://catalog" });
+writeFileSync(join(here, "catalog.txt"), cat.contents.map((x) => x.text).join("\n"));
+const sg = await c.request("resources/read", { uri: "lemma://style-guide" });
+writeFileSync(join(here, "style.txt"), sg.contents.map((x) => x.text).join("\n"));
+c.close();

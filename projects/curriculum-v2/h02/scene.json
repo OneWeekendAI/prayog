@@ -1,0 +1,959 @@
+{
+  "version": "0.1",
+  "title": "Derivative as the slope of the tangent",
+  "duration": 44.0,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "l2_t": -4.779,
+    "l2_h": 2.0
+  },
+  "objects": [
+    {
+      "id": "canvas",
+      "label": "Canvas frame (invisible)",
+      "type": "axes",
+      "x_range": [
+        -1280.0,
+        2560.0,
+        100
+      ],
+      "y_range": [
+        -1440.0,
+        720.0,
+        100
+      ],
+      "rect": [
+        -1280.0,
+        -720.0,
+        3840.0,
+        2160.0
+      ],
+      "show": false
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "The secant through $x$ and $x+h$ has slope $\\frac{f(x+h)-f(x)}{h}$.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "dq",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        300.0
+      ],
+      "size": 110.0,
+      "tex": "\\color{#ffb74d}{\\frac{f(x+h)-f(x)}{h}}",
+      "display": true
+    },
+    {
+      "id": "l2_ax1",
+      "label": "Function axes",
+      "type": "axes",
+      "x_range": [
+        -6.283185307179586,
+        6.283185307179586,
+        2.5
+      ],
+      "y_range": [
+        -1.5,
+        1.5,
+        0.5
+      ],
+      "rect": [
+        93.39999999999998,
+        129.99999999999997,
+        1128.2,
+        228.52800000000002
+      ],
+      "show": true
+    },
+    {
+      "id": "l2_ax2",
+      "label": "Slope axes",
+      "type": "axes",
+      "x_range": [
+        -6.283185307179586,
+        6.283185307179586,
+        2.5
+      ],
+      "y_range": [
+        -1.5,
+        1.5,
+        0.5
+      ],
+      "rect": [
+        93.39999999999998,
+        399.24,
+        1128.2,
+        198.72000000000003
+      ],
+      "show": true
+    },
+    {
+      "id": "l2",
+      "label": "derivative as slope",
+      "type": "group",
+      "children": [
+        "l2_f",
+        "l2_df",
+        "l2_lab1",
+        "l2_lab2",
+        "l2_p",
+        "l2_q",
+        "l2_sec",
+        "l2_tan0",
+        "l2_hval",
+        "l2_pt",
+        "l2_tan",
+        "l2_pt2",
+        "l2_slope",
+        "hl1"
+      ]
+    },
+    {
+      "id": "l2_f",
+      "type": "graph",
+      "on": "l2_ax1",
+      "expr": "sin(x)",
+      "color": "#58c4dd",
+      "width": 4.0
+    },
+    {
+      "id": "l2_df",
+      "type": "derivative_graph",
+      "on": "l2_ax2",
+      "of": "l2_f",
+      "color": "#ff8a65",
+      "opacity": "0.35",
+      "dash": [
+        8.0,
+        6.0
+      ],
+      "helper": true
+    },
+    {
+      "id": "l2_lab1",
+      "type": "text",
+      "text": "f(x) = sin(x)",
+      "pos": [
+        1211.6,
+        154.0
+      ],
+      "size": 24.0,
+      "align": "right",
+      "max_width": 1152.0,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "l2_lab2",
+      "type": "text",
+      "text": "slope of the tangent = f'(x) = cos(x)",
+      "pos": [
+        1211.6,
+        423.24
+      ],
+      "size": 24.0,
+      "align": "right",
+      "max_width": 1152.0,
+      "color": "#ff8a65"
+    },
+    {
+      "id": "l2_p",
+      "type": "point",
+      "on": "l2_ax1",
+      "graph": "l2_f",
+      "x": "1",
+      "color": "#ffd166"
+    },
+    {
+      "id": "l2_q",
+      "type": "point",
+      "on": "l2_ax1",
+      "graph": "l2_f",
+      "x": "1+l2_h",
+      "color": "#ff8a65"
+    },
+    {
+      "id": "l2_sec",
+      "type": "segment",
+      "on": "l2_ax1",
+      "from": [
+        "(1)+(-0.4)*((1+l2_h)-(1))",
+        "(0.841471)+(-0.4)*((sin((1+l2_h)))-(0.841471))"
+      ],
+      "to": [
+        "(1)+(1.4)*((1+l2_h)-(1))",
+        "(0.841471)+(1.4)*((sin((1+l2_h)))-(0.841471))"
+      ],
+      "color": "#ff8a65",
+      "width": 3.0
+    },
+    {
+      "id": "l2_tan0",
+      "type": "tangent",
+      "on": "l2_ax1",
+      "graph": "l2_f",
+      "x": "1",
+      "length": 300.0,
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "l2_hval",
+      "type": "text",
+      "text": "gap h = {l2_h:.2f}",
+      "pos": [
+        183.39999999999998,
+        344.528
+      ],
+      "size": 24.0,
+      "align": "center",
+      "color": "#ff8a65"
+    },
+    {
+      "id": "l2_pt",
+      "type": "point",
+      "on": "l2_ax1",
+      "graph": "l2_f",
+      "x": "l2_t",
+      "color": "#ffd166"
+    },
+    {
+      "id": "l2_tan",
+      "type": "tangent",
+      "on": "l2_ax1",
+      "graph": "l2_f",
+      "x": "l2_t",
+      "length": 260.0,
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "l2_pt2",
+      "type": "point",
+      "on": "l2_ax2",
+      "graph": "l2_df",
+      "x": "l2_t",
+      "color": "#ff8a65"
+    },
+    {
+      "id": "l2_slope",
+      "type": "trace",
+      "on": "l2_ax2",
+      "graph": "l2_df",
+      "x_from": "-4.779",
+      "x_to": "l2_t",
+      "color": "#ff8a65",
+      "width": 4.0
+    },
+    {
+      "id": "beat2_caption",
+      "type": "text",
+      "text": "Here is the function f(x) = sin(x).",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat3_caption",
+      "type": "text",
+      "text": "A secant joins two points. As the gap h shrinks it becomes the tangent.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat4_caption",
+      "type": "text",
+      "text": "Slide the point along: the slope of the tangent is traced on the lower axes.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "hl1",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "766.365601",
+          "-394.03999"
+        ],
+        [
+          "1221.599976",
+          "-394.03999"
+        ],
+        [
+          "1221.599976",
+          "-438.03999"
+        ],
+        [
+          "766.365601",
+          "-438.03999"
+        ]
+      ],
+      "closed": true,
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "beat5_caption",
+      "type": "text",
+      "text": "The slope curve is the derivative: f'(x) = cos(x).",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "l2_caption_caption",
+      "type": "text",
+      "text": "Where the graph rises $f'>0$, where it falls $f'<0$.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "lim",
+      "type": "group",
+      "children": [
+        "lim.l0",
+        "lim.l1"
+      ]
+    },
+    {
+      "id": "lim.l0",
+      "label": "Equation line 1",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        260.29665,
+        175.0
+      ],
+      "size": 60.0,
+      "tex": "\\color{#ffb74d}{f'(x)}=\\lim_{h\\to 0}\\frac{\\sin(x+h)-\\sin x}{h}",
+      "display": true
+    },
+    {
+      "id": "lim.l1",
+      "label": "Equation line 2",
+      "type": "math",
+      "align": "left",
+      "pos": [
+        405.723307,
+        325.0
+      ],
+      "size": 60.0,
+      "tex": "=\\color{#81c784}{\\cos x}",
+      "display": true
+    },
+    {
+      "id": "flat",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        470.0
+      ],
+      "size": 56.0,
+      "tex": "\\color{#81c784}{f'(x)=\\cos x=0}\\ \\Rightarrow\\ x=\\pm\\frac{\\pi}{2},\\ \\pm\\frac{3\\pi}{2},\\ \\dots",
+      "display": true
+    },
+    {
+      "id": "E1_caption",
+      "type": "text",
+      "text": "In the limit, $f'(x)=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}$, which for $\\sin x$ is $\\cos x$.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "E2_caption",
+      "type": "text",
+      "text": "The tangent is flat exactly where $f'(x)=0$: at the peaks and troughs of $\\sin x$.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 0.0,
+      "duration": 0.45037,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_dq",
+      "action": "fade_in",
+      "target": "dq",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 5.066667,
+      "duration": 0.45037,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_dq",
+      "action": "fade_out",
+      "target": "dq",
+      "start": 5.066667,
+      "duration": 0.675556,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_beat2_caption",
+      "action": "fade_in",
+      "target": "beat2_caption",
+      "start": 5.517037,
+      "duration": 0.293333,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_l2_ax1",
+      "action": "create",
+      "target": "l2_ax1",
+      "start": 5.737037,
+      "duration": 0.733333,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_l2_ax2",
+      "action": "create",
+      "target": "l2_ax2",
+      "start": 5.957037,
+      "duration": 0.733333,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_l2_f",
+      "action": "create",
+      "target": "l2_f",
+      "start": 6.03037,
+      "duration": 1.466667,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_l2_lab1",
+      "action": "fade_in",
+      "target": "l2_lab1",
+      "start": 7.057037,
+      "duration": 0.44,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadeout_beat2_caption",
+      "action": "fade_out",
+      "target": "beat2_caption",
+      "start": 8.45037,
+      "duration": 0.293333,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_beat3_caption",
+      "action": "fade_in",
+      "target": "beat3_caption",
+      "start": 8.743704,
+      "duration": 0.328205,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_l2_p",
+      "action": "fade_in",
+      "target": "l2_p",
+      "start": 8.743704,
+      "duration": 0.410256,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_l2_q",
+      "action": "fade_in",
+      "target": "l2_q",
+      "start": 8.743704,
+      "duration": 0.410256,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_l2_sec",
+      "action": "fade_in",
+      "target": "l2_sec",
+      "start": 8.743704,
+      "duration": 0.410256,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_l2_hval",
+      "action": "fade_in",
+      "target": "l2_hval",
+      "start": 8.743704,
+      "duration": 0.410256,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "tween_l2_h",
+      "action": "tween",
+      "tracker": "l2_h",
+      "from": 2.0,
+      "to": 0.02,
+      "start": 9.400114,
+      "duration": 3.692308,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_l2_tan0",
+      "action": "fade_in",
+      "target": "l2_tan0",
+      "start": 13.174473,
+      "duration": 0.492308,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadeout_beat3_caption",
+      "action": "fade_out",
+      "target": "beat3_caption",
+      "start": 14.077037,
+      "duration": 0.328205,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_beat4_caption",
+      "action": "fade_in",
+      "target": "beat4_caption",
+      "start": 14.405242,
+      "duration": 0.266667,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_l2_q",
+      "action": "fade_out",
+      "target": "l2_q",
+      "start": 14.405242,
+      "duration": 0.266667,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_l2_sec",
+      "action": "fade_out",
+      "target": "l2_sec",
+      "start": 14.405242,
+      "duration": 0.266667,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_l2_hval",
+      "action": "fade_out",
+      "target": "l2_hval",
+      "start": 14.405242,
+      "duration": 0.266667,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_l2_tan0",
+      "action": "fade_out",
+      "target": "l2_tan0",
+      "start": 14.405242,
+      "duration": 0.266667,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_l2_p",
+      "action": "fade_out",
+      "target": "l2_p",
+      "start": 14.405242,
+      "duration": 0.266667,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_l2_pt",
+      "action": "fade_in",
+      "target": "l2_pt",
+      "start": 14.805242,
+      "duration": 0.333333,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_l2_tan",
+      "action": "fade_in",
+      "target": "l2_tan",
+      "start": 14.805242,
+      "duration": 0.333333,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_l2_pt2",
+      "action": "fade_in",
+      "target": "l2_pt2",
+      "start": 14.805242,
+      "duration": 0.333333,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_l2_df",
+      "action": "fade_in",
+      "target": "l2_df",
+      "start": 14.805242,
+      "duration": 0.333333,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_l2_lab2",
+      "action": "fade_in",
+      "target": "l2_lab2",
+      "start": 14.805242,
+      "duration": 0.333333,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "draw_l2_slope",
+      "action": "create",
+      "target": "l2_slope",
+      "start": 15.005242,
+      "duration": 0.066667,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "tween_l2_t",
+      "action": "tween",
+      "tracker": "l2_t",
+      "from": -4.779,
+      "to": 4.779,
+      "start": 15.205242,
+      "duration": 4.666667,
+      "ease": "linear",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_beat4_caption",
+      "action": "fade_out",
+      "target": "beat4_caption",
+      "start": 20.071909,
+      "duration": 0.266667,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "draw_hl1",
+      "action": "create",
+      "target": "hl1",
+      "start": 14.605242,
+      "duration": 0.2,
+      "ease": "smooth",
+      "tags": [
+        "highlight_l2_lab2"
+      ]
+    },
+    {
+      "id": "fadeout_hl1",
+      "action": "fade_out",
+      "target": "hl1",
+      "start": 15.205242,
+      "duration": 0.2,
+      "ease": "smooth",
+      "tags": [
+        "highlight_l2_lab2"
+      ]
+    },
+    {
+      "id": "fadein_beat5_caption",
+      "action": "fade_in",
+      "target": "beat5_caption",
+      "start": 20.338575,
+      "duration": 0.462745,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadeout_beat5_caption",
+      "action": "fade_out",
+      "target": "beat5_caption",
+      "start": 24.271909,
+      "duration": 0.462745,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_l2_caption_caption",
+      "action": "fade_in",
+      "target": "l2_caption_caption",
+      "start": 24.734654,
+      "duration": 0.464762,
+      "ease": "smooth",
+      "tags": [
+        "l2_caption"
+      ]
+    },
+    {
+      "id": "fadeout_l2_caption_caption",
+      "action": "fade_out",
+      "target": "l2_caption_caption",
+      "start": 28.801321,
+      "duration": 0.464762,
+      "ease": "smooth",
+      "tags": [
+        "l2_caption"
+      ]
+    },
+    {
+      "id": "fadein_l2",
+      "action": "fade_in",
+      "target": "l2",
+      "start": 5.517037,
+      "duration": 0.007333,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_l2_ax1",
+      "action": "fade_out",
+      "target": "l2_ax1",
+      "start": 28.801321,
+      "duration": 0.697143,
+      "ease": "smooth",
+      "tags": [
+        "out2"
+      ]
+    },
+    {
+      "id": "fadeout_l2_ax2",
+      "action": "fade_out",
+      "target": "l2_ax2",
+      "start": 28.801321,
+      "duration": 0.697143,
+      "ease": "smooth",
+      "tags": [
+        "out2"
+      ]
+    },
+    {
+      "id": "fadeout_l2",
+      "action": "fade_out",
+      "target": "l2",
+      "start": 28.801321,
+      "duration": 0.697143,
+      "ease": "smooth",
+      "tags": [
+        "out2"
+      ]
+    },
+    {
+      "id": "fadein_E1_caption",
+      "action": "fade_in",
+      "target": "E1_caption",
+      "start": 29.498463,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "E1"
+      ]
+    },
+    {
+      "id": "fadein_lim",
+      "action": "fade_in",
+      "target": "lim",
+      "start": 29.498463,
+      "duration": 0.653333,
+      "ease": "smooth",
+      "tags": [
+        "E1"
+      ]
+    },
+    {
+      "id": "fadeout_E1_caption",
+      "action": "fade_out",
+      "target": "E1_caption",
+      "start": 36.031797,
+      "duration": 0.435556,
+      "ease": "smooth",
+      "tags": [
+        "E1"
+      ]
+    },
+    {
+      "id": "fadein_E2_caption",
+      "action": "fade_in",
+      "target": "E2_caption",
+      "start": 36.467352,
+      "duration": 0.441212,
+      "ease": "smooth",
+      "tags": [
+        "E2"
+      ]
+    },
+    {
+      "id": "fadein_flat",
+      "action": "fade_in",
+      "target": "flat",
+      "start": 37.129171,
+      "duration": 1.10303,
+      "ease": "smooth",
+      "tags": [
+        "E2"
+      ]
+    },
+    {
+      "id": "fadeout_E2_caption",
+      "action": "fade_out",
+      "target": "E2_caption",
+      "start": 42.534019,
+      "duration": 0.441212,
+      "ease": "smooth",
+      "tags": [
+        "E2"
+      ]
+    }
+  ],
+  "audience": "higher"
+}

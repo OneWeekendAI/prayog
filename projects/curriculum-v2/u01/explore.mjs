@@ -1,0 +1,12 @@
+import { connect } from "../../taylor/mcp.mjs";
+import { writeFileSync } from "node:fs";
+const m = await connect();
+const p = await m.request("prompts/get", { name: "make_lesson", arguments: { topic: "Matrices as linear transformations and the determinant", audience: "university" } });
+const cat = await m.request("resources/read", { uri: "lemma://catalog" });
+const sg = await m.request("resources/read", { uri: "lemma://style-guide" });
+const tools = await m.request("tools/list", {});
+writeFileSync("/tmp/u01-prompt.txt", JSON.stringify(p, null, 1));
+writeFileSync("/tmp/u01-catalog.txt", cat.contents.map((c) => c.text).join("\n"));
+writeFileSync("/tmp/u01-style.txt", sg.contents.map((c) => c.text).join("\n"));
+writeFileSync("/tmp/u01-tools.json", JSON.stringify(tools.tools, null, 1));
+m.close();

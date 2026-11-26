@@ -1,0 +1,111 @@
+{
+ "name": "recipe_derivative_slope",
+ "description": "A 20 s segment: a function, a secant that closes in on the tangent, then the tangent slides along while its slope traces the derivative on a second axes. Returns {group, beats, objects}.",
+ "inputSchema": {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DerivativeSlopeArgs",
+  "description": "The derivative as the slope of the tangent.",
+  "type": "object",
+  "properties": {
+   "id": {
+    "description": "Id of the returned group and prefix of every part (letters, digits, _; at most 10 characters). Default: a short name for the recipe.",
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "at": {
+    "description": "Centre `[x, y]` of the region the recipe fills, in canvas units (default: the free area between title and caption).",
+    "type": [
+     "array",
+     "null"
+    ],
+    "items": {
+     "type": "number",
+     "format": "double"
+    },
+    "minItems": 2,
+    "maxItems": 2
+   },
+   "size": {
+    "description": "Size `[width, height]` of that region (default: 94% of the canvas width and 69% of its height).",
+    "type": [
+     "array",
+     "null"
+    ],
+    "items": {
+     "type": "number",
+     "format": "double"
+    },
+    "minItems": 2,
+    "maxItems": 2
+   },
+   "title": {
+    "description": "Title text at the top of the scene; \"\" for none (default: a fitting title).",
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "speed": {
+    "description": "Pace: 1 is the default, 2 twice as fast, 0.5 half speed (0.25 to 4).",
+    "type": [
+     "number",
+     "null"
+    ],
+    "format": "double"
+   },
+   "color": {
+    "description": "Main colour: a palette role (a, b, c, accent ...) or a hex value.",
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "accent": {
+    "description": "Second colour.",
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "start": {
+    "description": "Start time in seconds of the recipe's first beat (default: right after everything built so far). A storyboard uses it to overlap the next beat with the previous one's fade-out.",
+    "type": [
+     "number",
+     "null"
+    ],
+    "format": "double"
+   },
+   "f": {
+    "description": "The function, a CAS expression in x (default \"sin(x)\").",
+    "type": [
+     "string",
+     "null"
+    ]
+   },
+   "x_range": {
+    "description": "[x_min, x_max] of both graphs (default [-6.3, 6.3] for sin, otherwise [-4, 4]).",
+    "type": [
+     "array",
+     "null"
+    ],
+    "items": {
+     "type": "number",
+     "format": "double"
+    },
+    "minItems": 2,
+    "maxItems": 2
+   },
+   "x0": {
+    "description": "x of the secant-to-tangent demo (default 1).",
+    "type": [
+     "number",
+     "null"
+    ],
+    "format": "double"
+   }
+  },
+  "additionalProperties": false
+ }
+}
