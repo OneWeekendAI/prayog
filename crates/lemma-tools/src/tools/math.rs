@@ -113,7 +113,7 @@ fn math_check_steps(_: &mut Session, a: CheckStepsArgs) -> Result<Outcome> {
         None => format!("verified: {}", steps.join(" = ")),
         Some(i) => format!("NOT verified: step {} (`{}` = `{}`) fails", i + 1, steps[i], steps[i + 1]),
     };
-    let warns = failed.map(|i| vec![format!("{}", rows[i]["note"].as_str().unwrap_or(""))]).unwrap_or_default();
+    let warns = failed.map(|i| vec![rows[i]["note"].as_str().unwrap_or("").to_string()]).unwrap_or_default();
     Ok(Outcome::new(summary).warnings(warns).data(json!({"verified": verified, "steps": rows, "failed_step": failed.map(|i| i + 1)})))
 }
 
