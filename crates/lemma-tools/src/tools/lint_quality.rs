@@ -21,13 +21,13 @@ fn is_caption(scene: &Value, id: &str) -> bool {
     find_object(scene, id).is_some_and(|o| kind_of(o) == "text" && o.get("role").and_then(Value::as_str) == Some("caption"))
 }
 
-fn is_axes(scene: &Value, id: &str) -> bool {
+pub(crate) fn is_axes(scene: &Value, id: &str) -> bool {
     find_object(scene, id).is_some_and(|o| kind_of(o) == "axes")
 }
 
 /// Ids of the labels of vector arrows (children of a group labelled `vector ...`). A velocity or force arrow is drawn along
 /// or beside the path of its body by design and its label rides at the arrow tip, so the label is not "text lying on a curve".
-fn vector_labels(scene: &Value) -> std::collections::HashSet<String> {
+pub(crate) fn vector_labels(scene: &Value) -> std::collections::HashSet<String> {
     let mut out = std::collections::HashSet::new();
     for o in crate::scene::arr(scene, "objects") {
         if kind_of(o) == "group" && o.get("label").and_then(Value::as_str).is_some_and(|l| l.starts_with("vector ")) {
@@ -58,7 +58,7 @@ fn glyph_count(scene: &Value, it: &Item) -> Option<usize> {
 }
 
 /// Length of the polyline inside `r`, by sampling each segment.
-fn length_inside(points: &[[f32; 2]], r: &Rect) -> f64 {
+pub(crate) fn length_inside(points: &[[f32; 2]], r: &Rect) -> f64 {
     let mut total = 0.0;
     for w in points.windows(2) {
         let (a, b) = ([w[0][0] as f64, w[0][1] as f64], [w[1][0] as f64, w[1][1] as f64]);
@@ -183,4 +183,27 @@ fn item_id(it: &Item) -> &str {
         Item::Path { id, .. } | Item::Circle { id, .. } | Item::Text { id, .. } | Item::Shape { id, .. } => id,
         _ => "",
     }
+}
+
+/// Runs `(first empty sample, first sample with content)` where everything is faded out between two moments with content.
+pub fn empty_spans(cp: &Compiled, duration: f64) -> Vec<(f64, f64)> {
+    let mut runs = vec![];
+    let (mut start, mut n, mut seen): (f64, usize, bool) = (0.0, 0, false);
+    let mut tm = 0.0;
+    while tm <= duration + 1e-9 {
+        if frame_compiled(cp, tm).iter().any(item_visible) {
+            if n >= MIN_RUN {
+                runs.push((start, tm));
+            }
+            n = 0;
+            seen = true;
+        } else if seen {
+            if n == 0 {
+                start = tm;
+            }
+            n += 1;
+        }
+        tm += QUALITY_STEP;
+    }
+    runs
 }

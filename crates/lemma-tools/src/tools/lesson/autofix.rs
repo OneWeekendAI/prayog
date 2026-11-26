@@ -9,6 +9,7 @@ use lemma_core::Compiled;
 use serde_json::{json, Value};
 use super::is_caption;
 use super::fixes::*;
+use super::fixes_quality::*;
 use super::compose::*;
 
 pub(super) enum Fix {
@@ -135,6 +136,8 @@ pub(super) fn lesson_autofix(s: &mut Session, _: Empty) -> Result<Outcome> {
                     ("never_revealed", [id]) => fix_never_revealed(s, id),
                     ("blank_start", _) => fix_blank_start(s, "lesson_autofix", false),
                     ("dead_time", _) => fix_dead_time(s, "lesson_autofix", 0.0, CHARS_PER_SEC),
+                    ("empty_frame", _) => fix_empty_frame(s),
+                    ("text_over_curve", [t, c]) => fix_text_over_curve(s, t, c),
                     ("undefined_region", _) => Ok(Fix::Stuck("formula undefined in range; narrow x_range or change formula".into())),
                     _ => Ok(Fix::Stuck("lesson_autofix cannot fix this kind of issue; edit the scene by hand".into())),
                 };

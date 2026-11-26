@@ -15,6 +15,7 @@ use serde_json::Value;
 mod autofix;
 mod compose;
 mod fixes;
+mod fixes_quality;
 mod retime;
 mod storyboard;
 
@@ -105,7 +106,7 @@ pub fn defs() -> Vec<ToolDef> {
             "lesson_autofix",
             "lesson",
             5,
-            "Run lint and fix what can be fixed: wrap text that runs past the canvas edge (sets or shrinks max_width) before moving it, nudge overlapping text apart, lengthen captions that are shown too briefly, pull off-canvas items back into the canvas, raise tiny text and text under the audience minimum, reveal never-shown objects that something else animates. Fixes `small_content` and `off_centre` by resizing and recentring the axes (everything on them follows; free groups beside them are moved too when only recentring). A text attached to another object (`text_label`, or placed on axes) is never translated: the free text it collides with moves instead, otherwise the issue stays in `remaining` with a reason. Also fixes `blank_start` (moves the first reveal to t=0, or shows it without a fade) and `dead_time` (pulls later actions earlier so no gap is over 0.8 s). Returns what was fixed and what remains (with reasons). One undo step.",
+            "Run lint and fix what can be fixed: wrap text that runs past the canvas edge (sets or shrinks max_width) before moving it, nudge overlapping text apart, lengthen captions that are shown too briefly, pull off-canvas items back into the canvas, raise tiny text and text under the audience minimum, reveal never-shown objects that something else animates. Fixes `small_content` and `off_centre` by resizing and recentring the axes (everything on them follows; free groups beside them are moved too when only recentring). A text attached to another object (`text_label`, or placed on axes) is never translated: the free text it collides with moves instead, otherwise the issue stays in `remaining` with a reason. Also fixes `text_over_curve` (nudges the text clear of the line, never text attached to another object) and `empty_frame` (starts the next reveal 0.2 s before the previous content has faded out); `lone_glyph` is only reported (which figure it belongs to is a judgement). Also fixes `blank_start` (moves the first reveal to t=0, or shows it without a fade) and `dead_time` (pulls later actions earlier so no gap is over 0.8 s). Returns what was fixed and what remains (with reasons). One undo step.",
             Empty,
             "{}",
             lesson_autofix
