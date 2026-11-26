@@ -4,7 +4,7 @@
 use super::anim::{r3, r6};
 use super::build::{nested_set, transform_moved};
 use super::group::{descendants, owner_of};
-use super::lint::{CHARS_PER_SEC, MIN_CAPTION_SECS, MIN_TEXT};
+use super::lint::{blank_at_zero, dead_gaps_with, nothing_at_zero, CHARS_PER_SEC, DEAD_KEEP, MIN_CAPTION_SECS, MIN_TEXT};
 use super::timeline_plus::Step;
 use crate::geometry::{placed_at, sample_times, Rect};
 use crate::outcome::{Outcome, Result, ToolError};
@@ -35,12 +35,20 @@ pub struct RecipeCall {
 pub struct BeatSpec {
     /// What the viewer reads, shown as the caption at the bottom (long captions wrap). Also the heading of the beat unless `title` is given.
     pub caption: String,
-    /// Optional section heading at the top of the beat (default: the caption). Every beat gets one.
-    pub title: Option<String>,
+    /// Section heading at the top of the beat: a text, `false` for none, or leave it out for the default (the caption, unless the storyboard has `show_titles: false`).
+    pub title: Option<BeatTitle>,
     /// A recipe to build and play in this beat.
     pub recipe: Option<RecipeCall>,
     /// Tier-1 tool calls (creating tools, `anim_*`) played in this beat, wrapped in `timeline_beat` with the caption. After a recipe they play once the recipe ends.
     pub steps: Option<Vec<Step>>,
+}
+
+/// A beat's heading: its own text, or a switch (`false` hides it, `true` uses the caption).
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub enum BeatTitle {
+    Show(bool),
+    Text(String),
 }
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
@@ -58,6 +66,12 @@ pub struct StoryboardArgs {
     pub recap: Option<bool>,
     /// Add the opening title card. Default true; false starts the first beat at 0 s.
     pub title_card: Option<bool>,
+    /// Give every beat a heading (default true). false: no beat has a heading unless it sets its own `title` text; no "Intro" or caption-copy heading is ever invented.
+    pub show_titles: Option<bool>,
+    /// Add to the current scene instead of replacing it (default false). The beats start after the current end of the timeline (or at `start`); steps may use objects that already exist, and objects made by earlier beats of the same call. With `append` the title card and the recap default to false (set `title_card: true` / `recap: true` to add them).
+    pub append: Option<bool>,
+    /// Seconds where the first beat starts when `append` is true (default: the current end of the timeline).
+    pub start: Option<f64>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -75,7 +89,7 @@ pub fn defs() -> Vec<ToolDef> {
             "lesson_storyboard",
             "lesson",
             5,
-            "Build a whole lesson in one call: a new scene (this REPLACES the current scene) with a title card, then each beat in order (1 to 12 beats; a recipe, or a caption with tier-1 steps), then a recap. `recap: false` and `title_card: false` leave those out, so you can build a partial lesson and continue with `timeline_beat` (start \"end\" or \"after:<id>+s\"). `pace` speeds up or slows down recipes and the title card. A recipe beat plays the recipe's own captions first, then the beat's `caption` is shown as a closing caption (with any `steps` before it) while the recipe is still on screen, so the caption always appears in the video and in export_vtt. Recipes get a region that fits the canvas and fade out when their beat ends. Steps are validated before anything runs; any failure rolls the whole storyboard back (one undo step). Returns the scene summary with each beat's time span.",
+            "Build a whole lesson in one call: a new scene (this REPLACES the current scene unless `append: true`, which adds the beats after the current end or at `start`) with a title card (visible from t=0, never a blank first frame), then each beat in order (1 to 12 beats; a recipe, or a caption with tier-1 steps), then a recap. `recap: false` and `title_card: false` leave those out, so you can build a partial lesson and continue with `timeline_beat` (start \"end\" or \"after:<id>+s\"). `pace` speeds up or slows down recipes and the title card. A recipe beat plays the recipe's own captions first, then the beat's `caption` is shown as a closing caption (with any `steps` before it) while the recipe is still on screen, so the caption always appears in the video and in export_vtt. Recipes get a region that fits the canvas and fade out when their beat ends. Steps are validated before anything runs; any failure rolls the whole storyboard back (one undo step). Beats with the same caption as the one before keep one caption on screen (no fade out and in). `title: false` on a beat, or `show_titles: false`, leaves out the heading. Returns the scene summary with each beat's time span.",
             StoryboardArgs,
             r#"{"title":"What is a derivative?","beats":[{"caption":"The slope of a curve","recipe":{"name":"derivative_slope"}},{"caption":"Zooming in on a limit","recipe":{"name":"limit_approach"}}]}"#,
             lesson_storyboard
@@ -84,7 +98,7 @@ pub fn defs() -> Vec<ToolDef> {
             "lesson_autofix",
             "lesson",
             5,
-            "Run lint and fix what can be fixed: wrap text that runs past the canvas edge (sets or shrinks max_width) before moving it, nudge overlapping text apart, lengthen captions that are shown too briefly, pull off-canvas items back into the canvas, raise tiny text, reveal never-shown objects that something else animates. Returns what was fixed and what remains (with reasons). One undo step.",
+            "Run lint and fix what can be fixed: wrap text that runs past the canvas edge (sets or shrinks max_width) before moving it, nudge overlapping text apart, lengthen captions that are shown too briefly, pull off-canvas items back into the canvas, raise tiny text, reveal never-shown objects that something else animates. Also fixes `blank_start` (moves the first reveal to t=0, or shows it without a fade) and `dead_time` (pulls later actions earlier so no gap is over 0.8 s). Returns what was fixed and what remains (with reasons). One undo step.",
             Empty,
             "{}",
             lesson_autofix
@@ -93,7 +107,7 @@ pub fn defs() -> Vec<ToolDef> {
             "lesson_retime",
             "lesson",
             5,
-            "Rescale every beat to a reading or speaking pace: each captioned beat lasts its caption's reading time at that pace (plus a short pad), with the timing inside the beat kept in proportion. Beats stretch or shrink by at most 2x to 3x.",
+            "Rescale every beat to a reading or speaking pace: each captioned beat lasts its caption's reading time at that pace (plus a short pad), with the timing inside the beat kept in proportion. Beats stretch or shrink by at most 2x to 3x. Afterwards dead time (over 1.5 s with nothing moving and no caption being read) is closed to 0.8 s.",
             RetimeArgs,
             r#"{"wpm":130}"#,
             lesson_retime
@@ -145,6 +159,119 @@ fn note(created: &mut Vec<String>, o: &Outcome) {
     }
 }
 
+/// A beat's heading, or None when it has none.
+fn beat_heading(b: &BeatSpec, show_titles: bool) -> Option<String> {
+    let own = match &b.title {
+        Some(BeatTitle::Text(t)) => Some(t.trim().trim_end_matches('.').to_string()),
+        Some(BeatTitle::Show(false)) => return None,
+        Some(BeatTitle::Show(true)) => None,
+        None if !show_titles => return None,
+        None => None,
+    };
+    Some(own.unwrap_or_else(|| b.caption.trim().trim_end_matches('.').to_string()))
+}
+
+/// A prefix for beat object ids that no existing object uses (`l`, then `s2_l`, `s3_l` ...).
+fn fresh_prefix(scene: &Value) -> String {
+    let used = |p: &str| {
+        arr(scene, "objects").iter().any(|o| {
+            let id = obj_id(o);
+            id.strip_prefix(p).is_some_and(|r| r.starts_with(|c: char| c.is_ascii_digit()))
+        })
+    };
+    if !used("l") {
+        return "l".into();
+    }
+    (2..).map(|k| format!("s{k}_l")).find(|p| !used(p)).unwrap_or_default()
+}
+
+/// Blank first frame. `strict`: nothing drawn at t = 0 even if a fade starts there; otherwise as `lint_scene` reports it.
+fn blank_now(s: &Session, strict: bool) -> bool {
+    check_scene(s.scene()).is_ok_and(|t| {
+        let cp = Compiled::new(t);
+        if strict { nothing_at_zero(&cp, s.scene()) } else { blank_at_zero(&cp, s.scene()) }
+    })
+}
+
+/// Two beats show the same caption: keep the earlier caption `keep` on screen until the later one `drop` would have
+/// faded out, and remove `drop`.
+fn merge_captions(s: &mut Session, keep: &str, drop: &str) -> Result<()> {
+    const ME: &str = "lesson_storyboard";
+    let rows = |s: &mut Session, target: &str| -> Result<Vec<Value>> {
+        let l = call_nested(s, ME, "timeline_list", json!({"target": target, "kind": "fade_out"}))?;
+        Ok(l.data["actions"].as_array().cloned().unwrap_or_default())
+    };
+    let new_out = rows(s, drop)?.first().and_then(|r| r["start"].as_f64());
+    let old_out = rows(s, keep)?.first().and_then(|r| r["id"].as_str().map(String::from));
+    let (Some(at), Some(id)) = (new_out, old_out) else { return Ok(()) };
+    call_nested(s, ME, "timeline_retime", json!({"id": id, "start": r6(at)}))?;
+    call_nested(s, ME, "object_delete", json!({"ids": [drop]}))?;
+    Ok(())
+}
+
+/// Make something visible at t = 0: shift everything so the first reveal starts at 0 and, when `strict`, show the
+/// first reveals at once (duration 0) instead of fading them in from nothing.
+fn fix_blank_start(s: &mut Session, caller: &str, strict: bool) -> Result<Fix> {
+    if !blank_now(s, strict) {
+        return Ok(Fix::Gone);
+    }
+    let list = call_nested(s, caller, "timeline_list", json!({}))?;
+    let rows: Vec<Value> = list.data["actions"].as_array().cloned().unwrap_or_default().into_iter().filter(|r| matches!(r["action"].as_str(), Some("create" | "fade_in"))).collect();
+    let Some(first) = rows.iter().filter_map(|r| r["start"].as_f64()).reduce(f64::min) else { return Ok(Fix::Stuck("nothing is ever revealed".into())) };
+    let mut what = String::new();
+    if first > 1e-6 {
+        call_nested(s, caller, "timeline_insert_time", json!({"at": r6(first), "amount": -r6(first)}))?;
+        what = format!("the first reveal moved from {first:.1}s to 0s");
+    }
+    if strict && blank_now(s, true) {
+        let list = call_nested(s, caller, "timeline_list", json!({}))?;
+        let mut now: Vec<Value> = list.data["actions"].as_array().cloned().unwrap_or_default().into_iter().filter(|r| matches!(r["action"].as_str(), Some("create" | "fade_in")) && r["start"].as_f64().is_some_and(|x| x <= 1e-6) && r["duration"].as_f64().is_some_and(|x| x > 0.0)).collect();
+        // headings and content before captions
+        let scene = s.scene().clone();
+        now.sort_by_key(|r| r["target"].as_str().is_some_and(|t| is_caption(&scene, t)));
+        let mut shown = vec![];
+        for r in now.iter().take(6) {
+            let Some(id) = r["id"].as_str() else { continue };
+            call_nested(s, caller, "timeline_retime", json!({"id": id, "duration": 0.0}))?;
+            shown.push(r["target"].as_str().unwrap_or(id).to_string());
+            if !blank_now(s, true) {
+                break;
+            }
+        }
+        if blank_now(s, true) {
+            return Ok(Fix::Stuck("nothing can be made visible at t=0 (check the objects' opacity)".into()));
+        }
+        if !what.is_empty() {
+            what.push_str("; ");
+        }
+        what.push_str(&format!("`{}` appears at once at t=0", shown.join("`, `")));
+    }
+    Ok(Fix::Fixed(what))
+}
+
+/// Pull later actions earlier so no dead stretch (from `min_from` on) stays longer than `DEAD_KEEP`.
+fn fix_dead_time(s: &mut Session, caller: &str, min_from: f64, cps: f64) -> Result<Fix> {
+    let gaps: Vec<_> = dead_gaps_with(s.scene(), true, cps).into_iter().filter(|g| g.from >= min_from - 1e-6).collect();
+    if gaps.is_empty() {
+        return Ok(Fix::Gone);
+    }
+    let mut done = vec![];
+    // last first: closing a gap moves only what comes after it
+    for g in gaps.iter().rev() {
+        let Some(next) = g.next else { continue };
+        let amount = (next - g.from) - DEAD_KEEP;
+        if amount <= 1e-6 {
+            continue;
+        }
+        call_nested(s, caller, "timeline_insert_time", json!({"at": r6(next), "amount": -r6(amount)}))?;
+        done.push(format!("{:.1}s to {next:.1}s shortened by {amount:.1}s", g.from));
+    }
+    if done.is_empty() {
+        return Ok(Fix::Stuck("the scene lasts longer than its last action: shorten its duration (scene_settings)".into()));
+    }
+    Ok(Fix::Fixed(format!("dead time closed ({})", done.join("; "))))
+}
+
 // ---------------------------------------------------------------- lesson_storyboard
 
 /// Seconds the first beat starts before the title card has finished fading out.
@@ -158,7 +285,13 @@ const RECAP_FIRST: f64 = 0.8;
 
 /// Everything that can be checked without touching the session. Returns warnings.
 fn validate_storyboard(a: &StoryboardArgs) -> Result<Vec<String>> {
-    let warnings = vec![];
+    let mut warnings = vec![];
+    if a.append == Some(true) && a.aspect.is_some() {
+        warnings.push("`aspect` is ignored with append (the scene keeps its size)".to_string());
+    }
+    if a.start.is_some_and(|x| !(x.is_finite() && x >= 0.0)) {
+        return Err("`start` must be seconds >= 0".into());
+    }
     if a.title.trim().is_empty() {
         return Err("title is empty".into());
     }
@@ -178,7 +311,7 @@ fn validate_storyboard(a: &StoryboardArgs) -> Result<Vec<String>> {
         if b.caption.trim().is_empty() {
             return Err(at("the caption is empty".into()));
         }
-        if b.title.as_ref().is_some_and(|t| t.trim().is_empty()) {
+        if matches!(&b.title, Some(BeatTitle::Text(t)) if t.trim().is_empty()) {
             return Err(at("the title is empty (leave it out to use the caption)".into()));
         }
         if let Some(r) = &b.recipe {
@@ -228,12 +361,20 @@ fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Vec<String>) 
     let title = a.title.trim().to_string();
     let pace = a.pace.unwrap_or(1.0);
     let mut created: Vec<String> = vec![];
-    note(&mut created, &call_nested(s, ME, "scene_new", json!({"title": title, "aspect": a.aspect.clone().unwrap_or_else(|| "16:9".into())}))?);
+    let append = a.append == Some(true);
+    let show_titles = a.show_titles != Some(false);
+    let want_card = a.title_card.unwrap_or(!append);
+    let want_recap = a.recap.unwrap_or(!append);
+    if !append {
+        note(&mut created, &call_nested(s, ME, "scene_new", json!({"title": title, "aspect": a.aspect.clone().unwrap_or_else(|| "16:9".into())}))?);
+    }
+    let pfx = fresh_prefix(s.scene());
+    let t0 = if append { a.start.unwrap_or_else(|| end_of(s.scene())) } else { 0.0 };
     let (vw, vh) = viewport(s.scene());
     let u = vw.min(vh) / 720.0;
 
-    // title card (wraps to at most two lines)
-    if a.title_card != Some(false) {
+    // title card (wraps to at most two lines); visible from its first frame
+    if want_card {
         let safe = r3(vw * 0.9);
         let mut size = 60.0 * u;
         while size > 30.0 * u && lemma_core::text::line_count(&title, size as f32, Some(safe as f32)) > 2 {
@@ -248,9 +389,10 @@ fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Vec<String>) 
                 s,
                 ME,
                 "timeline_sequence",
-                json!({"id": "card", "gap": 0.0, "steps": [
-                    {"tool": "anim_fade_in", "args": {"target": "card_title", "duration": r3(0.8 / pace)}},
-                    {"tool": "anim_wait", "args": {"seconds": r3(1.4 / pace)}},
+                json!({"id": "card", "gap": 0.0, "start": r3(t0), "steps": [
+                    // a card at t=0 is on screen from the first frame; a later one fades in
+                    {"tool": "anim_fade_in", "args": {"target": "card_title", "duration": if t0 <= 0.0 { 0.0 } else { r3(0.5 / pace) }}},
+                    {"tool": "anim_wait", "args": {"seconds": r3(1.4 / pace.max(1.0))}},
                     {"tool": "anim_fade_out", "args": {"target": "card_title", "duration": r3(0.5 / pace)}}
                 ]}),
             )?,
@@ -262,13 +404,17 @@ fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Vec<String>) 
     let region_at = [r3(vw / 2.0), r3(vh * 0.52)];
     let region_size = [r3(vw * 0.94), r3(vh * 0.69)];
     // the next beat starts while the previous one is still fading out (a small overlap, no empty frame in between)
-    let mut next_start = (end_of(s.scene()) - CARD_OVERLAP).max(0.0);
+    let mut next_start = if want_card { (end_of(s.scene()) - CARD_OVERLAP).max(0.0) } else { t0 };
+    // the previous beat's own caption (text, object id), for beats that repeat it
+    let mut prev_cap: Option<(String, String)> = None;
     for (i, b) in a.beats.iter().enumerate() {
         let n = i + 1;
         let fail = |e: ToolError| ToolError(format!("beat {n} (\"{}\"): {e}", short(&b.caption, 30)));
         let start = next_start;
-        let heading = b.title.as_deref().unwrap_or(&b.caption).trim().trim_end_matches('.').to_string();
+        let heading_opt = beat_heading(b, show_titles);
+        let heading = heading_opt.clone().unwrap_or_default();
         let mut mine: Vec<String> = vec![];
+        let mut kept_cap: Option<(String, String)> = None;
         let steps: Vec<Value> = b.steps.iter().flatten().map(step_json).collect();
         let kind;
         if let Some(r) = &b.recipe {
@@ -277,7 +423,7 @@ fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Vec<String>) 
                 Some(v @ Value::Object(_)) => v.clone(),
                 _ => json!({}),
             };
-            for (k, v) in [("id", json!(format!("l{n}"))), ("at", json!(region_at)), ("size", json!(region_size)), ("title", json!(heading)), ("start", json!(r3(start)))] {
+            for (k, v) in [("id", json!(format!("{pfx}{n}"))), ("at", json!(region_at)), ("size", json!(region_size)), ("title", json!(heading)), ("start", json!(r3(start)))] {
                 if args.get(k).is_none() {
                     args[k] = v;
                 }
@@ -289,40 +435,57 @@ fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Vec<String>) 
             mine.extend(o.created.iter().cloned());
             note(&mut created, &o);
             if !steps.is_empty() {
-                let o = call_nested(s, ME, "timeline_sequence", json!({"steps": steps, "gap": 0.2, "id": format!("l{n}_steps")})).map_err(fail)?;
+                let o = call_nested(s, ME, "timeline_sequence", json!({"steps": steps, "gap": 0.2, "id": format!("{pfx}{n}_steps")})).map_err(fail)?;
                 mine.extend(o.created.iter().cloned());
                 note(&mut created, &o);
             }
             // the beat's own caption closes the beat, shown while the recipe's picture is still on screen
-            let o = call_nested(s, ME, "timeline_beat", json!({"caption": b.caption.trim(), "steps": [], "start": r3(end_of(s.scene())), "id": format!("l{n}_caption")})).map_err(fail)?;
+            let o = call_nested(s, ME, "timeline_beat", json!({"caption": b.caption.trim(), "steps": [], "start": r3(end_of(s.scene())), "id": format!("{pfx}{n}_caption")})).map_err(fail)?;
             mine.extend(o.created.iter().cloned());
             note(&mut created, &o);
         } else {
             kind = if steps.is_empty() { "caption".to_string() } else { "steps".to_string() };
-            // every beat has a section title that fades in with the beat
-            let tid = format!("l{n}_title");
-            // a beat that is only words has nothing else to look at: its heading becomes a large centred title
-            // (a large title counts as content for the near-empty-frame lint)
-            let mut targs = json!({"text": heading, "id": tid});
-            if steps.is_empty() {
-                let size = 50.0 * u;
-                let safe = r3(vw * 0.9);
-                let lines = lemma_core::text::line_count(&heading, size as f32, Some(safe as f32)) as f64;
-                let lh = size * lemma_core::text::LINE_HEIGHT as f64;
-                targs["size"] = json!(r3(size));
-                targs["at"] = json!([r3(vw / 2.0), r3(vh * 0.45 - (lines - 1.0) * lh / 2.0)]);
+            // a beat has a section title that fades in with it (unless hidden)
+            let tid = format!("{pfx}{n}_title");
+            let mut all: Vec<Value> = vec![];
+            if heading_opt.is_some() {
+                // a beat that is only words has nothing else to look at: its heading becomes a large centred title
+                // (a large title counts as content for the near-empty-frame lint)
+                let mut targs = json!({"text": heading, "id": tid});
+                if steps.is_empty() {
+                    let size = 50.0 * u;
+                    let safe = r3(vw * 0.9);
+                    let lines = lemma_core::text::line_count(&heading, size as f32, Some(safe as f32)) as f64;
+                    let lh = size * lemma_core::text::LINE_HEIGHT as f64;
+                    targs["size"] = json!(r3(size));
+                    targs["at"] = json!([r3(vw / 2.0), r3(vh * 0.45 - (lines - 1.0) * lh / 2.0)]);
+                }
+                let o = call_nested(s, ME, "text_title", targs).map_err(fail)?;
+                mine.extend(o.created.iter().cloned());
+                note(&mut created, &o);
+                // the very first beat of a scene is on screen from t=0
+                let first_frame = start <= 0.0 && n == 1;
+                all.push(json!({"tool": "anim_fade_in", "args": {"target": tid, "duration": if first_frame { 0.0 } else { 0.6 }}, "at": 0.0}));
             }
-            let o = call_nested(s, ME, "text_title", targs).map_err(fail)?;
-            mine.extend(o.created.iter().cloned());
-            note(&mut created, &o);
-            let mut all = vec![json!({"tool": "anim_fade_in", "args": {"target": tid, "duration": 0.6}, "at": 0.0})];
             all.extend(steps);
             let o = call_nested(s, ME, "timeline_beat", json!({"caption": b.caption.trim(), "steps": all, "start": r3(start)})).map_err(fail)?;
             mine.extend(o.created.iter().cloned());
             note(&mut created, &o);
+            // the same caption as the beat before: keep that one on screen through this beat, no fade out and in
+            let text = b.caption.trim().to_string();
+            let mine_cap = mine.iter().rev().find(|id| is_caption(s.scene(), id)).cloned();
+            if let (Some((ptext, pid)), Some(cid)) = (prev_cap.clone(), mine_cap) {
+                if ptext == text {
+                    merge_captions(s, &pid, &cid).map_err(fail)?;
+                    mine.retain(|x| *x != cid);
+                    created.retain(|x| *x != cid);
+                    kept_cap = Some((text, pid));
+                }
+            }
         }
         let end = end_of(s.scene());
-        spans.push(json!({"beat": n, "caption": b.caption.trim(), "title": heading, "kind": kind, "start": r3(start), "end": r3(end)}));
+        prev_cap = kept_cap.or_else(|| mine.iter().rev().find(|id| is_caption(s.scene(), id)).map(|id| (b.caption.trim().to_string(), id.clone())));
+        spans.push(json!({"beat": n, "caption": b.caption.trim(), "title": heading_opt, "kind": kind, "start": r3(start), "end": r3(end)}));
 
         // clear the stage: fade out what this beat showed (top-level things that were revealed), starting as the caption
         // fades, so the next beat (which starts at `end`) fades in over the tail of this fade-out.
@@ -349,13 +512,13 @@ fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Vec<String>) 
             gone.push(json!({"tool": "anim_fade_out", "args": {"target": id, "duration": FADE_OUT}}));
         }
         if !gone.is_empty() {
-            let o = call_nested(s, ME, "timeline_parallel", json!({"steps": gone, "id": format!("out{n}"), "start": r6((end - CAPTION_FADE).max(start))})).map_err(fail)?;
+            let o = call_nested(s, ME, "timeline_parallel", json!({"steps": gone, "id": if pfx == "l" { format!("out{n}") } else { format!("{pfx}out{n}") }, "start": r6((end - CAPTION_FADE).max(start))})).map_err(fail)?;
             note(&mut created, &o);
         }
         next_start = end;
     }
 
-    if a.recap != Some(false) {
+    if want_recap {
         // recap: items appear one by one, each readable for its reading time; the recap lasts reading time + RECAP_PAD
         let u_chars = |t: &str| t.chars().count() as f64;
         let reads: Vec<f64> = a.beats.iter().map(|b| (u_chars(b.caption.trim()) / CHARS_PER_SEC).max(1.0)).collect();
@@ -397,14 +560,19 @@ fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Vec<String>) 
 
     }
 
+    // a lesson that starts at 0 never starts on an empty frame
+    if t0 <= 0.0 {
+        fix_blank_start(s, ME, true)?;
+    }
+
     let summary = call_nested(s, ME, "scene_summary", json!({}))?;
     let duration = s.scene()["duration"].as_f64().unwrap_or(0.0);
     let nobj = arr(s.scene(), "objects").len();
     Ok(Outcome::new(format!(
         "lesson \"{title}\": {} beat(s){}{}, {duration:.1}s, {nobj} objects",
         a.beats.len(),
-        if a.title_card == Some(false) { "" } else { " plus title card" },
-        if a.recap == Some(false) { "" } else if a.title_card == Some(false) { " plus recap" } else { " and recap" }
+        if !want_card { "" } else { " plus title card" },
+        if !want_recap { "" } else if !want_card { " plus recap" } else { " and recap" }
     ))
         .created(created)
         .warnings(warnings)
@@ -737,6 +905,8 @@ fn lesson_autofix(s: &mut Session, _: Empty) -> Result<Outcome> {
                     ("off_canvas", [id]) => fix_off_canvas(s, id),
                     ("tiny_text", [id]) => fix_tiny_text(s, id),
                     ("never_revealed", [id]) => fix_never_revealed(s, id),
+                    ("blank_start", _) => fix_blank_start(s, "lesson_autofix", false),
+                    ("dead_time", _) => fix_dead_time(s, "lesson_autofix", 0.0, CHARS_PER_SEC),
                     ("undefined_region", _) => Ok(Fix::Stuck("formula undefined in range; narrow x_range or change formula".into())),
                     _ => Ok(Fix::Stuck("lesson_autofix cannot fix this kind of issue; edit the scene by hand".into())),
                 };
@@ -752,6 +922,10 @@ fn lesson_autofix(s: &mut Session, _: Empty) -> Result<Outcome> {
             if !progress {
                 break;
             }
+        }
+        // the very first frame shows something: a first reveal that fades in from nothing at t=0 appears at once
+        if let Fix::Fixed(what) = fix_blank_start(s, "lesson_autofix", true)? {
+            fixed.push(json!({"code": "blank_start", "ids": Vec::<String>::new(), "what": what}));
         }
         let remaining: Vec<Value> = issues
             .iter()
@@ -822,8 +996,10 @@ fn lesson_retime(s: &mut Session, a: RetimeArgs) -> Result<Outcome> {
             call_nested(s, "lesson_retime", "timeline_retime", json!({"id": id, "start": r6(ns), "duration": r6(nd)}))?;
             changed += 1;
         }
+        // pull the rest of the lesson up to close dead stretches the new pace left behind
+        let closed = matches!(fix_dead_time(s, "lesson_retime", 0.0, cps.min(CHARS_PER_SEC))?, Fix::Fixed(_));
         let after = s.scene()["duration"].as_f64().unwrap_or(0.0);
         let list: Vec<Value> = beats.iter().map(|b| json!({"caption": short(&b.2, 50), "shown_before": r3(b.1), "shown_after": r3(b.1 * b.3), "factor": r3(b.3)})).collect();
-        Ok(Outcome::new(format!("retimed {} beat(s) to {cps:.1} chars/s: {} action(s) moved, {before:.1}s to {after:.1}s", beats.len(), changed)).data(json!({"chars_per_sec": cps, "beats": list, "actions_moved": changed, "duration_before": before, "duration_after": after})))
+        Ok(Outcome::new(format!("retimed {} beat(s) to {cps:.1} chars/s: {} action(s) moved, {before:.1}s to {after:.1}s", beats.len(), changed)).data(json!({"chars_per_sec": cps, "beats": list, "actions_moved": changed, "duration_before": before, "duration_after": after, "dead_time_closed": closed})))
     })
 }

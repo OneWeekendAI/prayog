@@ -1,11 +1,11 @@
 // s07: Conditional probability and Bayes (tree diagram, disease test), only lemma-mcp tool calls.
-//   node projects/eval/s07/build.mjs [--sheet-only]
+//   node projects/curriculum/s07/build.mjs [--sheet-only]
 import { copyFileSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { connect, root } from "../../taylor/mcp.mjs";
 
-const here = join(root, "projects/eval/s07");
+const here = join(root, "projects/curriculum/s07");
 const sheetOnly = process.argv.includes("--sheet-only");
 const c = await connect();
 const runLog = [];

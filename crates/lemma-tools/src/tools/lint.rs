@@ -23,13 +23,94 @@ pub const EMPTY_SPAN: f64 = 1.5;
 pub const TICK_OVERLAP: f64 = 0.08;
 /// A title this big (scene units on a 720-unit short side) is a title card, which counts as content.
 pub const LARGE_TITLE: f64 = 48.0;
+/// Dead time: a stretch longer than `DEAD_SPAN` s (outside the final `END_HOLD` s) where no action runs and no caption is being read.
+pub const DEAD_SPAN: f64 = 1.5;
+pub const END_HOLD: f64 = 2.0;
+/// `lesson_retime` and `lesson_autofix` shrink such a stretch to this long.
+pub const DEAD_KEEP: f64 = 0.8;
+/// A reveal that starts within this many seconds of 0 counts as "starting at once".
+pub const BLANK_START: f64 = 0.04;
+
+/// One stretch of dead time between two actions: `(from, to)` clipped to before the final hold, and the real start of the next action.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DeadGap {
+    pub from: f64,
+    pub to: f64,
+    pub next: Option<f64>,
+
+}
+
+/// Dead stretches longer than `DEAD_SPAN`. Busy means: an action is running (the hidden `wait_clock` tween of `anim_wait`
+/// does not count: a wait is a pause), or newly shown text is within its reading time (captions: at least 1.5 s).
+pub fn dead_gaps(scene: &Value) -> Vec<DeadGap> {
+    dead_gaps_in(scene, true)
+}
+
+/// As `dead_gaps`; `clip_hold: false` also counts the stretch that lies inside the last `END_HOLD` s (for a scene still being built).
+pub fn dead_gaps_in(scene: &Value, clip_hold: bool) -> Vec<DeadGap> {
+    dead_gaps_with(scene, clip_hold, CHARS_PER_SEC)
+}
+
+/// As `dead_gaps_in`, with the reading speed (characters per second) that text is allowed to be read at.
+pub fn dead_gaps_with(scene: &Value, clip_hold: bool, cps: f64) -> Vec<DeadGap> {
+    let duration = scene.get("duration").and_then(Value::as_f64).unwrap_or(0.0);
+    let hold = if clip_hold { (duration - END_HOLD).max(0.0) } else { f64::INFINITY };
+    let tl = arr(scene, "timeline");
+    let mut busy: Vec<(f64, f64)> = vec![];
+    for a in tl {
+        if action_kind(a) == "tween" && a.get("tracker").and_then(Value::as_str) == Some("wait_clock") {
+            continue;
+        }
+        busy.push(action_span(a));
+    }
+    // newly shown text is being read: a caption for its reading time, other text for the time its characters take
+    for o in arr(scene, "objects").iter().filter(|o| kind_of(o) == "text") {
+        let id = obj_id(o);
+        let read = o.get("text").and_then(Value::as_str).map_or(0, |t| t.chars().count()) as f64 / cps;
+        let need = if o.get("role").and_then(Value::as_str) == Some("caption") { read.max(MIN_CAPTION_SECS) } else { read };
+        for a in tl.iter().filter(|a| action_target(a) == Some(id) && is_reveal(a)) {
+            let st = action_span(a).0;
+            busy.push((st, st + need));
+        }
+    }
+    busy.sort_by(|x, y| x.0.total_cmp(&y.0));
+    let mut out = vec![];
+    let mut covered = 0.0_f64;
+    for &(st, en) in &busy {
+        if st > covered {
+            let to = st.min(hold);
+            if to - covered > DEAD_SPAN {
+                out.push(DeadGap { from: covered, to, next: Some(st) });
+            }
+        }
+        covered = covered.max(en);
+    }
+    // a scene that simply ends long after its last action is a long hold, not dead time between actions
+    out
+}
+
+/// Nothing is drawn at t = 0 (only meaningful when the scene reveals something at all).
+pub fn nothing_at_zero(cp: &Compiled, scene: &Value) -> bool {
+    arr(scene, "timeline").iter().any(is_reveal) && !placed_at(cp, 0.0).iter().any(|p| p.opacity > 0.05 && !p.id.is_empty())
+}
+
+/// Start of the earliest reveal, if any.
+pub fn first_reveal(scene: &Value) -> Option<f64> {
+    arr(scene, "timeline").iter().filter(|a| is_reveal(a)).map(|a| action_span(a).0).reduce(f64::min)
+}
+
+/// A blank first frame: nothing drawn at t = 0 and nothing even starting to appear within the first frame
+/// (a fade that starts at 0 is on its way in; a first reveal later than `BLANK_START` s leaves the opening empty).
+pub fn blank_at_zero(cp: &Compiled, scene: &Value) -> bool {
+    nothing_at_zero(cp, scene) && first_reveal(scene).is_some_and(|f| f > BLANK_START)
+}
 
 pub fn defs() -> Vec<ToolDef> {
     vec![tool!(
         "lint_scene",
         "core",
         0,
-        "Quality report on the session scene: off-canvas items, overlapping text, text under ~18 units, objects never revealed, references to missing ids, captions shown shorter than their reading time (~15 chars/s, min 1.5 s), near-empty frames (more than 1.5 s, after the first second, with only axes, ticks, captions or small titles visible; a large title card counts as content), text overlapping axis tick labels, graphs and parametric curves whose formula is undefined (NaN, infinite or a pole) inside the drawn range (`undefined_region`, sampled densely at several scene times). Objects marked `helper: true`, and graphs that a trace, point, tangent or derivative uses, are not reported as never shown.",
+        "Quality report on the session scene: off-canvas items, overlapping text, text under ~18 units, objects never revealed, references to missing ids, captions shown shorter than their reading time (~15 chars/s, min 1.5 s), near-empty frames (more than 1.5 s, after the first second, with only axes, ticks, captions or small titles visible; a large title card counts as content), nothing visible at t=0 (`blank_start`), dead time over 1.5 s outside the last 2 s where no action runs and no caption is being read (`dead_time`), text overlapping axis tick labels, graphs and parametric curves whose formula is undefined (NaN, infinite or a pole) inside the drawn range (`undefined_region`, sampled densely at several scene times). Objects marked `helper: true`, and graphs that a trace, point, tangent or derivative uses, are not reported as never shown.",
         Empty,
         "{}",
         lint_scene
@@ -243,6 +324,10 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
         if run.len() as f64 * EMPTY_STEP > EMPTY_SPAN {
             spans.push((run[0], run[run.len() - 1] + EMPTY_STEP));
         }
+        if blank_at_zero(&cp, scene) {
+            let first = first_reveal(scene).unwrap_or(0.0);
+            issues.push(Issue { severity: "warning", code: "blank_start", ids: vec![], message: format!("nothing is visible at t=0: the first reveal only starts at {first:.1}s; start it at 0 s (lesson_autofix shifts everything up)") });
+        }
         for (a, b) in spans {
             issues.push(Issue { severity: "warning", code: "near_empty_frame", ids: vec![], message: format!("from {a:.1}s to {:.1}s only axes, ticks, captions or titles (or nothing) are visible: add content, show a large title, or overlap the previous and next beat", b.min(duration)) });
         }
@@ -257,6 +342,9 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
         }
     }
 
+    for g in dead_gaps(scene) {
+        issues.push(Issue { severity: "warning", code: "dead_time", ids: vec![], message: format!("dead time from {:.1}s to {:.1}s ({:.1}s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)", g.from, g.to, g.to - g.from) });
+    }
     let errors = issues.iter().filter(|i| i.severity == "error").count();
     let warns = issues.len() - errors;
     let summary = if issues.is_empty() { "lint clean".to_string() } else { format!("{} issue(s): {errors} error(s), {warns} warning(s)", issues.len()) };

@@ -256,6 +256,19 @@ impl<'a> Rb<'a> {
         let o = self.call("timeline_beat", args)?;
         self.t0 = o.data["start"].as_f64().unwrap_or(0.0);
         self.t_end = o.data["beat_end"].as_f64().unwrap_or(self.t0);
+        // a beat held longer than its content needs would leave dead time before its caption fades: close it
+        // (the caption keeps its reading time; only the idle stretch shrinks)
+        let t0 = self.t0;
+        let mut saved = 0.0;
+        for g in crate::tools::lint::dead_gaps_in(self.s.scene(), false).into_iter().rev().filter(|g| g.from >= t0 - 1e-6) {
+            let Some(next) = g.next else { continue };
+            let cut = (next - g.from) - crate::tools::lint::DEAD_KEEP;
+            if cut > 1e-6 {
+                self.call("timeline_insert_time", json!({"at": r3(next), "amount": -r3(cut)}))?;
+                saved += r3(cut);
+            }
+        }
+        self.t_end -= saved;
         if let Some(id) = o.data["action"].as_str() {
             self.beats.push(id.to_string());
         }
