@@ -1,0 +1,19 @@
+{
+  "id": "u04",
+  "topic": "Proof by induction: dominoes and the sum of the first n odd numbers = n^2",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 47.8,
+  "workarounds": 3,
+  "visual_score": 3, "coordinator_note": "Lowered from 4: the L-layer grid runs one layer ahead of its equation (a 2x2 grid beside 1=1^2 at 29 s, 5x5 beside 4^2 at 33 s), and the equation column drifts left and right",
+  "vs_first_run": "better: first run had a blank-ish start, tiny dominoes and no picture of the sum; v2 adds large dominoes and an L-shaped layer square (1+3+5+7+9=5^2) with a k^2 block for the inductive step, every beat kept.",
+  "gaps": [
+    {"severity": "medium", "tool": "anim_recolor", "summary": "Recolor on a filled rect changes only the stroke, not the fill, so recolouring grid cells to group them did not work; used an overlay block (fade-in rect) instead."},
+    {"severity": "medium", "tool": "lesson_retime", "summary": "Retime at 12 cps stretches/compresses beats and leaves dead_time warnings; needed a second lesson_autofix after retime to get lint clean."},
+    {"severity": "low", "tool": "anim_rotate", "summary": "No collision/lean awareness for falling dominoes; spacing and height had to be tuned by hand so fallen dominoes do not overlap."},
+    {"severity": "low", "tool": "text_math", "summary": "No auto-fit: wide TeX lines near a neighbouring shape had to be sized and positioned by hand."}
+  ],
+  "notes": "Workarounds: (1) overlay rect instead of recolouring cells, (2) second autofix after retime, (3) hand-tuned domino spacing/size. Not used from the new features: pi ticks, axis hide/clip, diagram_tree, number_line_jump, layout_columns_addition, grid_transform, ui_slider, slope field, contour, implicit (not relevant to the topic). Used: scene audience set first, $...$ captions, TeX, storyboard append/hideable titles, cas evaluate/equivalent/expand. CAS verified sums 1..5 odds, layer size 5^2-4^2=9, n^2-(n-1)^2=2n-1, expand (k+1)^2, k^2+(2k+1)=(k+1)^2. Three build rounds used."
+}
