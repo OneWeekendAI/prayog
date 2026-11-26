@@ -126,9 +126,7 @@ try {
   else log(`contact sheet: ${c.text(sheet).slice(0, 300)}`);
 
   if (!process.argv.includes("--sheet-only")) {
-    await call("scene_save", { name: "eval_p03" });
-    copyFileSync(join(root, "web/src/scenes/eval_p03.json"), join(here, "scene.json"));
-    unlinkSync(join(root, "web/src/scenes/eval_p03.json"));
+    await call("scene_save", { path: "projects/curriculum/p03/scene.json" });
     const vid = await call("export_video", { format: "mp4", preset: "720p", fps: 30, path: "exports/eval/p03.mp4" });
     log(`video: ${vid.path} ${vid.width}x${vid.height} ${vid.frames} frames, ${vid.duration}s`);
   }

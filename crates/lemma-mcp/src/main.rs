@@ -62,6 +62,12 @@ impl SceneIo for FsIo {
         std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(&path, json)).map_err(|e| ToolError(format!("cannot write {}: {e}", path.display())))?;
         Ok(path.display().to_string())
     }
+    fn read_path(&self, path: &str) -> ToolResult<String> {
+        lemma_tools::io::DirIo(repo_root()).read_path(path)
+    }
+    fn write_path(&mut self, path: &str, json: &str) -> ToolResult<String> {
+        lemma_tools::io::DirIo(repo_root()).write_path(path, json)
+    }
     fn list(&self) -> ToolResult<Vec<String>> {
         let mut names: Vec<String> = std::fs::read_dir(scenes_dir())
             .map(|rd| {

@@ -5,7 +5,7 @@ The tool layer is how any assistant, and later the in-app AI and the drag-and-dr
 ## Design rules
 1. **Tiers compose downwards.** A tier-N tool is implemented *only* by calling tier < N tools. A recipe is just a scripted chain of shapes, texts and animations. That way every behaviour exists once and higher tools stay thin.
 2. **One engine-agnostic crate.** `crates/lemma-tools` is pure Rust: `(SceneDoc, args) -> Outcome`. `lemma-mcp` exposes it over MCP. The same crate compiles to WASM later, for the in-app AI and drag-and-drop.
-3. **Session scene.** The server holds a current scene with an undo stack. Tools edit it and never take the whole scene as JSON. `scene_save` writes it to `web/src/scenes/`.
+3. **Session scene.** The server holds a current scene with an undo stack. Tools edit it and never take the whole scene as JSON. `scene_save` writes it to `path` (repo-relative .json, default `projects/<title-slug>/scene.json`); only `as_sample: true` writes `web/src/scenes/` (then add it to `SAMPLES` in lemma-mcp resources.rs; a test fails until you do).
 4. **Every tool returns** `{ created: [ids], changed: [ids], summary: "<one line>", warnings: [] }`. Ids are short and readable (`tri1`, `sq_a`), so tools chain naturally.
 5. **Shared argument types**, the same everywhere:
    - **Point**: `[x, y]`, where each value is a number or an expression using variables (`"3*cos(t)"`). Coordinates are in `space`: `"canvas"` (scene units, 720 short side) or an axes id.
@@ -37,7 +37,7 @@ Each one gets ui_schema descriptors, so the editor gains its UI automatically.
 | Tool | What it does |
 |---|---|
 | `scene_new` | New empty scene: title, aspect, background, duration (auto by default) |
-| `scene_open` / `scene_save` / `scene_list` | Load or save samples and user scenes |
+| `scene_open` / `scene_save` / `scene_list` | Load or save a scene by repo-relative `path` (or a sample by `name`); save returns the absolute path |
 | `scene_summary` | Compact outline: objects, labels, beats, timeline (cheap to read) |
 | `scene_settings` | Title, aspect, background, duration |
 | `undo` / `redo` | Session history |

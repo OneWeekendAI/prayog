@@ -144,9 +144,7 @@ try {
   if (img) writeFileSync(join(here, "contact-sheet.png"), Buffer.from(img.data, "base64"));
   else log(`contact sheet: ${c.text(sheet).slice(0, 300)}`);
   if (!sheetOnly) {
-    await call("scene_save", { name: "u04" });
-    copyFileSync(join(root, "web/src/scenes/u04.json"), join(here, "scene.json"));
-    unlinkSync(join(root, "web/src/scenes/u04.json"));
+    await call("scene_save", { path: "projects/curriculum/u04/scene.json" });
     if (wantVideo) {
       const vid = await call("export_video", { format: "mp4", preset: "720p", fps: 30, path: "exports/curriculum/u04.mp4" });
       log(`video: ${vid.path} ${vid.width}x${vid.height} ${vid.frames} frames, ${vid.duration}s in ${vid.elapsed_s}s`);

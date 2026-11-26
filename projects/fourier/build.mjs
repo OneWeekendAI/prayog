@@ -360,7 +360,7 @@ try {
   log(`duration: ${duration}s`);
 
   // ============================================================ save + outputs
-  await call("scene_save", { name: "fourier" });
+  await call("scene_save", { name: "fourier", as_sample: true });
   copyFileSync(join(root, "web/src/scenes/fourier.json"), join(here, "scene.json"));
   await call("export_contact_sheet", { frames: 24, width: 2400, path: "projects/fourier/contact-sheet.png" });
   if (framesArg.length) {

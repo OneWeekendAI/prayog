@@ -77,9 +77,7 @@ try {
   if (img) writeFileSync(join(here, "contact-sheet.png"), Buffer.from(img.data, "base64"));
   else log(`contact sheet: ${c.text(sheet).slice(0, 300)}`);
   if (!sheetOnly) {
-    await call("scene_save", { name: "m05" });
-    copyFileSync(join(root, "web/src/scenes/m05.json"), join(here, "scene.json"));
-    unlinkSync(join(root, "web/src/scenes/m05.json"));
+    await call("scene_save", { path: "projects/curriculum/m05/scene.json" });
     await call("export_vtt", { path: "exports/curriculum/m05.vtt" });
     const vid = await call("export_video", { format: "mp4", preset: "720p", fps: 30, path: "exports/curriculum/m05.mp4" });
     log(`video: ${vid.path} ${vid.width}x${vid.height} ${vid.frames} frames, ${vid.duration}s`);

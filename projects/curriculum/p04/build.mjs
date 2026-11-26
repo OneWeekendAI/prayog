@@ -128,9 +128,7 @@ try {
   else log(`contact sheet: ${c.text(sheet).slice(0, 300)}`);
 
   if (!sheetOnly) {
-    await call("scene_save", { name: "curriculum_p04" });
-    copyFileSync(join(root, "web/src/scenes/curriculum_p04.json"), join(here, "scene.json"));
-    unlinkSync(join(root, "web/src/scenes/curriculum_p04.json"));
+    await call("scene_save", { path: "projects/curriculum/p04/scene.json" });
     if (wantVideo) {
       mkdirSync(join(root, "exports/curriculum"), { recursive: true });
       const vid = await call("export_video", { format: "mp4", preset: "720p", fps: 30, path: "exports/curriculum/p04.mp4" });
