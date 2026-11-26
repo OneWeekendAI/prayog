@@ -156,6 +156,37 @@ pub enum Reveal {
     Term,
     /// Terms fade in one after another.
     Fade,
+    /// Short TeX (up to [`AUTO_GLYPHS`] shapes): as `Glyph`. Wider TeX: chunks of whole terms (at least
+    /// [`AUTO_CHUNK`] shapes each, so no lone delimiter or glyph) that fade in with overlap.
+    Auto,
+}
+
+/// Auto reveal keeps the glyph-by-glyph write up to this many shapes.
+pub const AUTO_GLYPHS: usize = 6;
+/// Smallest chunk (shapes) of an auto reveal on wide TeX.
+pub const AUTO_CHUNK: usize = 3;
+
+/// Chunk index per shape for the auto reveal: consecutive terms are merged until a chunk holds [`AUTO_CHUNK`] shapes;
+/// a short tail joins the previous chunk.
+pub fn auto_chunks(lay: &Layout) -> Vec<usize> {
+    let g = term_groups(lay);
+    let mut out = Vec::with_capacity(g.len());
+    let (mut chunk, mut size, mut last) = (0usize, 0usize, None);
+    for &j in &g {
+        if size >= AUTO_CHUNK && last.is_some_and(|l| l != j) {
+            chunk += 1;
+            size = 0;
+        }
+        size += 1;
+        last = Some(j);
+        out.push(chunk);
+    }
+    if chunk > 0 && size < AUTO_CHUNK {
+        for c in out.iter_mut().filter(|c| **c == chunk) {
+            *c -= 1;
+        }
+    }
+    out
 }
 
 /// Term index per shape (reading order): consecutive shapes of one top-level atom share an index.
@@ -205,13 +236,27 @@ pub fn items(lay: &Layout, place: &Place, base: &str, node_colors: &BTreeMap<Str
         vec![Some(1.0); n]
     } else {
         let r = reveal.max(0.0);
+        let mode = if mode == Reveal::Auto && n <= AUTO_GLYPHS { Reveal::Glyph } else { mode };
         match mode {
+            Reveal::Auto => {
+                let c = auto_chunks(lay);
+                let count = c.last().map_or(0, |l| l + 1);
+                // chunks fade in half a chunk apart, so one is never alone for long
+                let u = r * ((count as f64 - 1.0) * 0.5 + 1.0);
+                c.iter()
+                    .map(|&j| {
+                        let v = (u - 0.5 * j as f64).clamp(0.0, 1.0) as f32;
+                        (v > 0.0).then_some(v)
+                    })
+                    .collect()
+            }
             Reveal::Glyph => {
                 let k = ((n as f64 * r).ceil() as usize).min(n);
                 (0..n).map(|i| (i < k).then_some(1.0)).collect()
             }
             Reveal::Term | Reveal::Fade => {
-                let g = term_groups(lay);
+                // on wide TeX the terms are merged into chunks, so no frame shows a lone delimiter or glyph
+                let g = if n > AUTO_GLYPHS { auto_chunks(lay) } else { term_groups(lay) };
                 let count = g.last().map_or(0, |l| l + 1);
                 let x = count as f64 * r;
                 g.iter()

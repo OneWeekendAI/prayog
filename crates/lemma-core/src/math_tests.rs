@@ -48,7 +48,7 @@ fn emits_shapes_with_ids_and_node_ids() {
 
 #[test]
 fn reveal_half_shows_about_half_in_order() {
-    let s = Scene::from_json(M).unwrap();
+    let s = Scene::from_json(&M.replace(r#""create""#, r#""create","mode":"glyph""#)).unwrap();
     let all = frame(&s, 3.0);
     let half = frame(&s, 1.0);
     let (n, h) = (shapes(&all).len(), shapes(&half).len());

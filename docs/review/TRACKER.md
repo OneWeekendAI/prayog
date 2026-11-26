@@ -22,7 +22,7 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
 ## Lesson quality
 - [x] Q1 lesson_retime dead-time fix; lint: mid-fade empty frames, lone glyphs, text over curves
 - [ ] Q2 Curriculum quality pass (target avg visual 4; primary topics first)
-  - [ ] Q2a anim_write never shows lone fragments on wide TeX (per-term fade-in default)
+  - [x] Q2a anim_write never shows lone fragments on wide TeX (per-term fade-in default)
   - [ ] Q2b Inline $math$ in captions at caption size in sans face; `\\color{role}`; number_line_jump label_size for TeX labels
   - [ ] Q2c Rebuild 5 fixed-layout recipes (angle sum, circle area, Pythagoras, limit, derivative slope) on layout rules
   - [ ] Q2d New primitives: grid_of_squares, rearrange, balance_scale, function_box

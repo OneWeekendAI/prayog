@@ -124,7 +124,7 @@ fn align_on_works_for_plain_text_lines() {
 fn anim_write_reveals_glyphs_in_reading_order() {
     let mut s = all_on();
     run(&mut s, "text_math", json!({"id": "m", "tex": "a+b=\\frac{c}{d}", "at": [640, 360], "size": 60}));
-    let o = run(&mut s, "anim_write", json!({"target": "m", "start": 0, "duration": 2}));
+    let o = run(&mut s, "anim_write", json!({"target": "m", "start": 0, "duration": 2, "mode": "glyph"}));
     assert_eq!(o.data["end"], 2.0);
     let full = shapes(&s, "m", 3.0);
     let mid = shapes(&s, "m", 1.0);

@@ -293,7 +293,7 @@ anim_args!(
     WriteArgs {
         /// The text or math object (or text_equation group) to write.
         target: String,
-        /// How a math object appears: "term" (default) reveals whole terms, fractions and words one after another, "glyph" one glyph at a time, "fade" fades the terms in one after another.
+        /// How a math object appears: "auto" (default) writes short TeX glyph by glyph and wide TeX in overlapping fading chunks of whole terms (never a lone delimiter or glyph), "term" reveals whole terms, fractions and words one after another, "glyph" one glyph at a time, "fade" fades the terms in one after another.
         mode: Option<String>,
     }
 );
@@ -373,7 +373,7 @@ pub fn defs() -> Vec<ToolDef> {
         tool!("anim_fade_in", "anim", 1, "Fade an object in (default 0.6 s).", TargetArgs, r#"{"target":"title","duration":0.8}"#, anim_fade_in),
         tool!("anim_fade_out", "anim", 1, "Fade an object out (default 0.6 s). It can be revealed again later.", TargetArgs, r#"{"target":"title"}"#, anim_fade_out),
         tool!("anim_opacity", "anim", 1, "Fade an object to a partial opacity (0 to 1) and keep it there: a dimmed 'ghost' instead of a full fade-out. Uses a hidden variable multiplied into the object's opacity; combine with anim_fade_in to reveal first.", OpacityArgs, r#"{"target":"square","to":0.3,"duration":0.6}"#, anim_opacity),
-        tool!("anim_write", "anim", 1, "Write text with a typewriter reveal (duration defaults to about 25 chars/s). A math object is written term by term (`mode` \"term\", default: whole fractions, scripts, words and symbols appear in reading order, so no frame shows half a glyph; \"glyph\" is the old glyph-by-glyph reveal, \"fade\" fades the terms in one after another); about 12 glyphs/s. A text_equation group of lines is written line by line.", WriteArgs, r#"{"target":"txt1"}"#, anim_write),
+        tool!("anim_write", "anim", 1, "Write text with a typewriter reveal (duration defaults to about 25 chars/s). A math object is written term by term (`mode` \"auto\" default, or \"term\": whole fractions, scripts, words and symbols appear in reading order, so no frame shows half a glyph; \"glyph\" is the old glyph-by-glyph reveal, \"fade\" fades the terms in one after another); about 12 glyphs/s. A text_equation group of lines is written line by line.", WriteArgs, r#"{"target":"txt1"}"#, anim_write),
         tool!("anim_tween_var", "anim", 1, "Animate a variable to a value. Anything built on the variable (points, tangents, live text) follows.", TweenVarArgs, r#"{"var":"t","from":-6,"to":6,"duration":6,"ease":"linear"}"#, anim_tween_var),
         tool!("anim_move", "anim", 1, "Move any object to a point or by an offset. Uses a transform bound to hidden variables; a second move continues from where the first ended.", MoveArgs, r#"{"target":"sq1","by":[200,0]}"#, anim_move),
         tool!("anim_rotate", "anim", 1, "Rotate any object by an angle in degrees (counter-clockwise), about its centre or a point.", RotateArgs, r#"{"target":"tri","angle":90}"#, anim_rotate),
@@ -513,10 +513,11 @@ fn anim_opacity(s: &mut Session, a: OpacityArgs) -> Result<Outcome> {
 
 fn anim_write(s: &mut Session, w: WriteArgs) -> Result<Outcome> {
     let mode = match w.mode.as_deref() {
-        None | Some("term") => "term",
+        None | Some("auto") => "auto",
+        Some("term") => "term",
         Some("glyph") => "glyph",
         Some("fade") => "fade",
-        Some(o) => return Err(ToolError(format!("mode `{o}` is not one of \"term\", \"glyph\", \"fade\""))),
+        Some(o) => return Err(ToolError(format!("mode `{o}` is not one of \"auto\", \"term\", \"glyph\", \"fade\""))),
     };
     let a = TargetArgs { target: w.target, start: w.start, duration: w.duration, ease: w.ease, id: w.id };
     let kind = s.edit(|d| {

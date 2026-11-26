@@ -353,7 +353,7 @@ pub struct Action {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case")]
 pub enum ActionKind {
-    /// `mode` (math targets): "glyph" (default) reveals shape by shape, "term" whole top-level terms, "fade" fades terms in one after another.
+    /// `mode` (math targets): "auto" (default: glyph by glyph up to 6 shapes, else overlapping fading chunks of terms), "glyph" reveals shape by shape, "term" whole top-level terms, "fade" fades terms in one after another.
     Create {
         target: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]

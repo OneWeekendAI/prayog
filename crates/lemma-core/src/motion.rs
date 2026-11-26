@@ -63,7 +63,7 @@ fn has_actions(scene: &Scene, obj: &Object) -> bool {
     })
 }
 
-/// Reveal mode of the latest `create` action on a math object at `t` (default glyph by glyph).
+/// Reveal mode of the latest `create` action on a math object at `t` (default auto).
 fn create_mode(scene: &Scene, obj: &Object, t: f64) -> crate::math::Reveal {
     let mut best: Option<(&crate::ir::Action, &Option<String>)> = None;
     for a in &scene.timeline {
@@ -76,7 +76,8 @@ fn create_mode(scene: &Scene, obj: &Object, t: f64) -> crate::math::Reveal {
     match best.and_then(|b| b.1.as_deref()) {
         Some("term") => crate::math::Reveal::Term,
         Some("fade") => crate::math::Reveal::Fade,
-        _ => crate::math::Reveal::Glyph,
+        Some("glyph") => crate::math::Reveal::Glyph,
+        _ => crate::math::Reveal::Auto,
     }
 }
 
