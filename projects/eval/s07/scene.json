@@ -1,0 +1,1391 @@
+{
+  "version": "0.1",
+  "title": "Conditional probability and Bayes",
+  "duration": 48.9,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "sc_jSp": 1.0,
+    "sc_jHp": 1.0,
+    "sc_b2": 1.0
+  },
+  "objects": [
+    {
+      "id": "canvas",
+      "label": "Canvas frame (invisible)",
+      "type": "axes",
+      "x_range": [
+        -1280.0,
+        2560.0,
+        100
+      ],
+      "y_range": [
+        -1440.0,
+        720.0,
+        100
+      ],
+      "rect": [
+        -1280.0,
+        -720.0,
+        3840.0,
+        2160.0
+      ],
+      "show": false
+    },
+    {
+      "id": "q",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        150.0
+      ],
+      "size": 62.0,
+      "tex": "P(\\text{sick} \\mid \\text{positive}) = \\,?",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "f1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        300.0
+      ],
+      "size": 44.0,
+      "tex": "\\color{#ef5350}{1\\%} \\text{ of people are sick}",
+      "display": true
+    },
+    {
+      "id": "f2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        395.0
+      ],
+      "size": 44.0,
+      "tex": "\\text{The test finds } \\color{#81c784}{90\\%} \\text{ of the sick}",
+      "display": true
+    },
+    {
+      "id": "f3",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        490.0
+      ],
+      "size": 44.0,
+      "tex": "\\text{and wrongly flags } \\color{#ffd166}{10\\%} \\text{ of the healthy}",
+      "display": true
+    },
+    {
+      "id": "root",
+      "type": "point",
+      "on": "canvas",
+      "x": "130",
+      "y": "-340",
+      "radius": 8.0,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "nS",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        440.0,
+        195.0
+      ],
+      "size": 40.0,
+      "tex": "\\color{#ef5350}{\\text{Sick}}",
+      "display": true
+    },
+    {
+      "id": "nH",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        440.0,
+        485.0
+      ],
+      "size": 40.0,
+      "tex": "\\color{#81c784}{\\text{Healthy}}",
+      "display": true
+    },
+    {
+      "id": "nSp",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        790.0,
+        120.0
+      ],
+      "size": 38.0,
+      "tex": "\\text{pos}",
+      "display": true
+    },
+    {
+      "id": "nSn",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        790.0,
+        270.0
+      ],
+      "size": 38.0,
+      "tex": "\\text{neg}",
+      "display": true
+    },
+    {
+      "id": "nHp",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        790.0,
+        410.0
+      ],
+      "size": 38.0,
+      "tex": "\\text{pos}",
+      "display": true
+    },
+    {
+      "id": "nHn",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        790.0,
+        560.0
+      ],
+      "size": 38.0,
+      "tex": "\\text{neg}",
+      "display": true
+    },
+    {
+      "id": "eS",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "142",
+        "-332"
+      ],
+      "to": [
+        "390",
+        "-209"
+      ],
+      "color": "#c9ced6",
+      "width": 3.0
+    },
+    {
+      "id": "eH",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "142",
+        "-348"
+      ],
+      "to": [
+        "360",
+        "-471"
+      ],
+      "color": "#c9ced6",
+      "width": 3.0
+    },
+    {
+      "id": "eSp",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "490",
+        "-181"
+      ],
+      "to": [
+        "740",
+        "-134"
+      ],
+      "color": "#c9ced6",
+      "width": 3.0
+    },
+    {
+      "id": "eSn",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "490",
+        "-209"
+      ],
+      "to": [
+        "740",
+        "-256"
+      ],
+      "color": "#c9ced6",
+      "width": 3.0
+    },
+    {
+      "id": "eHp",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "520",
+        "-471"
+      ],
+      "to": [
+        "740",
+        "-424"
+      ],
+      "color": "#c9ced6",
+      "width": 3.0
+    },
+    {
+      "id": "eHn",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "520",
+        "-499"
+      ],
+      "to": [
+        "740",
+        "-546"
+      ],
+      "color": "#c9ced6",
+      "width": 3.0
+    },
+    {
+      "id": "pS",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        235.0,
+        235.0
+      ],
+      "size": 34.0,
+      "tex": "0.01",
+      "display": true,
+      "color": "#ef5350"
+    },
+    {
+      "id": "pH",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        235.0,
+        450.0
+      ],
+      "size": 34.0,
+      "tex": "0.99",
+      "display": true,
+      "color": "#81c784"
+    },
+    {
+      "id": "pSp",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        625.0,
+        130.0
+      ],
+      "size": 34.0,
+      "tex": "0.9",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "pSn",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        600.0,
+        272.0
+      ],
+      "size": 34.0,
+      "tex": "0.1",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "pHp",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        625.0,
+        400.0
+      ],
+      "size": 34.0,
+      "tex": "0.1",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "pHn",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        600.0,
+        568.0
+      ],
+      "size": 34.0,
+      "tex": "0.9",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "jSp",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1060.0,
+        120.0
+      ],
+      "size": 36.0,
+      "tex": "0.01\\times 0.9 = \\color{#ef5350}{0.009}",
+      "display": true,
+      "transform": {
+        "scale": "sc_jSp"
+      }
+    },
+    {
+      "id": "jSn",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1060.0,
+        270.0
+      ],
+      "size": 36.0,
+      "tex": "0.01\\times 0.1 = 0.001",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "jHp",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1060.0,
+        410.0
+      ],
+      "size": 36.0,
+      "tex": "0.99\\times 0.1 = \\color{#ffd166}{0.099}",
+      "display": true,
+      "transform": {
+        "scale": "sc_jHp"
+      }
+    },
+    {
+      "id": "jHn",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1060.0,
+        560.0
+      ],
+      "size": 36.0,
+      "tex": "0.99\\times 0.9 = 0.891",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "b1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        200.0
+      ],
+      "size": 58.0,
+      "tex": "P(\\text{sick}\\mid +) = \\frac{\\color{#ef5350}{0.009}}{\\color{#ef5350}{0.009} + \\color{#ffd166}{0.099}}",
+      "display": true
+    },
+    {
+      "id": "b2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        360.0
+      ],
+      "size": 58.0,
+      "tex": "= \\frac{0.009}{0.108} = \\frac{1}{12} \\approx \\color{#ffd166}{8.3\\%}",
+      "display": true,
+      "transform": {
+        "scale": "sc_b2"
+      }
+    },
+    {
+      "id": "b3",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        520.0
+      ],
+      "size": 48.0,
+      "tex": "P(A\\mid B) = \\frac{P(A \\text{ and } B)}{P(B)}",
+      "display": true,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "B1_caption",
+      "type": "text",
+      "text": "A test for a disease comes back positive. How likely is it that you are really sick?",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B2_caption",
+      "type": "text",
+      "text": "Draw a tree. First branch: sick with probability 0.01, healthy with 0.99.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "Second branch: the test is positive or negative. The sick test positive 90% of the time, the healthy 10%.",
+      "pos": [
+        640.0,
+        647.5
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "Multiply along each path. Two paths end in a positive test: 0.009 (sick) and 0.099 (healthy).",
+      "pos": [
+        640.0,
+        647.5
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B5_caption",
+      "type": "text",
+      "text": "Given a positive test, the chance of being sick is the sick-positive share of all positives.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B6_caption",
+      "type": "text",
+      "text": "0.009 out of 0.108 is only 1 in 12, about 8%. Most positives are false alarms.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B7_caption",
+      "type": "text",
+      "text": "This is conditional probability: P(A given B) = P(A and B) / P(B). That is Bayes' idea.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_B1_caption",
+      "action": "fade_in",
+      "target": "B1_caption",
+      "start": 0.0,
+      "duration": 0.413333,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "draw_q",
+      "action": "create",
+      "target": "q",
+      "start": 0.206667,
+      "duration": 1.653333,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_f1",
+      "action": "fade_in",
+      "target": "f1",
+      "start": 2.066667,
+      "duration": 0.516667,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_f2",
+      "action": "fade_in",
+      "target": "f2",
+      "start": 3.1,
+      "duration": 0.516667,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_f3",
+      "action": "fade_in",
+      "target": "f3",
+      "start": 4.133333,
+      "duration": 0.516667,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadeout_B1_caption",
+      "action": "fade_out",
+      "target": "B1_caption",
+      "start": 6.2,
+      "duration": 0.413333,
+      "ease": "smooth",
+      "tags": [
+        "B1"
+      ]
+    },
+    {
+      "id": "fadein_B2_caption",
+      "action": "fade_in",
+      "target": "B2_caption",
+      "start": 6.613333,
+      "duration": 0.397576,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_q",
+      "action": "fade_out",
+      "target": "q",
+      "start": 6.613333,
+      "duration": 0.49697,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_f1",
+      "action": "fade_out",
+      "target": "f1",
+      "start": 6.613333,
+      "duration": 0.49697,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_f2",
+      "action": "fade_out",
+      "target": "f2",
+      "start": 6.613333,
+      "duration": 0.49697,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_f3",
+      "action": "fade_out",
+      "target": "f3",
+      "start": 6.613333,
+      "duration": 0.49697,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_root",
+      "action": "fade_in",
+      "target": "root",
+      "start": 7.209697,
+      "duration": 0.49697,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_eS",
+      "action": "create",
+      "target": "eS",
+      "start": 7.408485,
+      "duration": 0.596364,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_eH",
+      "action": "create",
+      "target": "eH",
+      "start": 7.408485,
+      "duration": 0.596364,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_nS",
+      "action": "fade_in",
+      "target": "nS",
+      "start": 7.806061,
+      "duration": 0.49697,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_nH",
+      "action": "fade_in",
+      "target": "nH",
+      "start": 7.806061,
+      "duration": 0.49697,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_pS",
+      "action": "fade_in",
+      "target": "pS",
+      "start": 8.004848,
+      "duration": 0.49697,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_pH",
+      "action": "fade_in",
+      "target": "pH",
+      "start": 8.004848,
+      "duration": 0.49697,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_B2_caption",
+      "action": "fade_out",
+      "target": "B2_caption",
+      "start": 12.08,
+      "duration": 0.397576,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 12.477576,
+      "duration": 0.434286,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_eSp",
+      "action": "create",
+      "target": "eSp",
+      "start": 12.694719,
+      "duration": 0.651429,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_eSn",
+      "action": "create",
+      "target": "eSn",
+      "start": 12.694719,
+      "duration": 0.651429,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_eHp",
+      "action": "create",
+      "target": "eHp",
+      "start": 13.346147,
+      "duration": 0.651429,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_eHn",
+      "action": "create",
+      "target": "eHn",
+      "start": 13.346147,
+      "duration": 0.651429,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_nSp",
+      "action": "fade_in",
+      "target": "nSp",
+      "start": 13.129004,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_nSn",
+      "action": "fade_in",
+      "target": "nSn",
+      "start": 13.129004,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_nHp",
+      "action": "fade_in",
+      "target": "nHp",
+      "start": 13.780433,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_nHn",
+      "action": "fade_in",
+      "target": "nHn",
+      "start": 13.780433,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_pSp",
+      "action": "fade_in",
+      "target": "pSp",
+      "start": 13.346147,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_pSn",
+      "action": "fade_in",
+      "target": "pSn",
+      "start": 13.346147,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_pHp",
+      "action": "fade_in",
+      "target": "pHp",
+      "start": 13.997576,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_pHn",
+      "action": "fade_in",
+      "target": "pHn",
+      "start": 13.997576,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 20.077576,
+      "duration": 0.434286,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 20.511861,
+      "duration": 0.418462,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_jSp",
+      "action": "fade_in",
+      "target": "jSp",
+      "start": 20.721092,
+      "duration": 0.732308,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_jSn",
+      "action": "fade_in",
+      "target": "jSn",
+      "start": 21.348785,
+      "duration": 0.732308,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_jHp",
+      "action": "fade_in",
+      "target": "jHp",
+      "start": 21.976477,
+      "duration": 0.732308,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_jHn",
+      "action": "fade_in",
+      "target": "jHn",
+      "start": 22.604169,
+      "duration": 0.732308,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "scale_jSp",
+      "action": "tween",
+      "tracker": "sc_jSp",
+      "from": 1.0,
+      "to": 1.25,
+      "start": 23.650323,
+      "duration": 0.313846,
+      "ease": "smooth",
+      "tags": [
+        "pulse_jSp",
+        "B4"
+      ]
+    },
+    {
+      "id": "scale_jSp_2",
+      "action": "tween",
+      "tracker": "sc_jSp",
+      "from": 1.25,
+      "to": 1.0,
+      "start": 23.964169,
+      "duration": 0.313846,
+      "ease": "smooth",
+      "tags": [
+        "pulse_jSp",
+        "B4"
+      ]
+    },
+    {
+      "id": "scale_jHp",
+      "action": "tween",
+      "tracker": "sc_jHp",
+      "from": 1.0,
+      "to": 1.25,
+      "start": 24.068785,
+      "duration": 0.313846,
+      "ease": "smooth",
+      "tags": [
+        "pulse_jHp",
+        "B4"
+      ]
+    },
+    {
+      "id": "scale_jHp_2",
+      "action": "tween",
+      "tracker": "sc_jHp",
+      "from": 1.25,
+      "to": 1.0,
+      "start": 24.382631,
+      "duration": 0.313846,
+      "ease": "smooth",
+      "tags": [
+        "pulse_jHp",
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 27.311861,
+      "duration": 0.418462,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_B5_caption",
+      "action": "fade_in",
+      "target": "B5_caption",
+      "start": 27.730323,
+      "duration": 0.414359,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_root",
+      "action": "fade_out",
+      "target": "root",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_eS",
+      "action": "fade_out",
+      "target": "eS",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_eH",
+      "action": "fade_out",
+      "target": "eH",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_eSp",
+      "action": "fade_out",
+      "target": "eSp",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_eSn",
+      "action": "fade_out",
+      "target": "eSn",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_eHp",
+      "action": "fade_out",
+      "target": "eHp",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_eHn",
+      "action": "fade_out",
+      "target": "eHn",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_nS",
+      "action": "fade_out",
+      "target": "nS",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_nH",
+      "action": "fade_out",
+      "target": "nH",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_nSp",
+      "action": "fade_out",
+      "target": "nSp",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_nSn",
+      "action": "fade_out",
+      "target": "nSn",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_nHp",
+      "action": "fade_out",
+      "target": "nHp",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_nHn",
+      "action": "fade_out",
+      "target": "nHn",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_pS",
+      "action": "fade_out",
+      "target": "pS",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_pH",
+      "action": "fade_out",
+      "target": "pH",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_pSp",
+      "action": "fade_out",
+      "target": "pSp",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_pSn",
+      "action": "fade_out",
+      "target": "pSn",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_pHp",
+      "action": "fade_out",
+      "target": "pHp",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_pHn",
+      "action": "fade_out",
+      "target": "pHn",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_jSn",
+      "action": "fade_out",
+      "target": "jSn",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_jHn",
+      "action": "fade_out",
+      "target": "jHn",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_jSp",
+      "action": "fade_out",
+      "target": "jSp",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_jHp",
+      "action": "fade_out",
+      "target": "jHp",
+      "start": 27.730323,
+      "duration": 0.517949,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_b1",
+      "action": "create",
+      "target": "b1",
+      "start": 28.559041,
+      "duration": 2.278974,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_B5_caption",
+      "action": "fade_out",
+      "target": "B5_caption",
+      "start": 34.463656,
+      "duration": 0.414359,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_B6_caption",
+      "action": "fade_in",
+      "target": "B6_caption",
+      "start": 34.878015,
+      "duration": 0.386667,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_b2",
+      "action": "create",
+      "target": "b2",
+      "start": 35.071349,
+      "duration": 2.126667,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "scale_b2",
+      "action": "tween",
+      "tracker": "sc_b2",
+      "from": 1.0,
+      "to": 1.25,
+      "start": 37.584682,
+      "duration": 0.29,
+      "ease": "smooth",
+      "tags": [
+        "pulse_b2",
+        "B6"
+      ]
+    },
+    {
+      "id": "scale_b2_2",
+      "action": "tween",
+      "tracker": "sc_b2",
+      "from": 1.25,
+      "to": 1.0,
+      "start": 37.874682,
+      "duration": 0.29,
+      "ease": "smooth",
+      "tags": [
+        "pulse_b2",
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_B6_caption",
+      "action": "fade_out",
+      "target": "B6_caption",
+      "start": 40.678015,
+      "duration": 0.386667,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadein_B7_caption",
+      "action": "fade_in",
+      "target": "B7_caption",
+      "start": 41.064682,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "draw_b3",
+      "action": "create",
+      "target": "b3",
+      "start": 41.278015,
+      "duration": 2.133333,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    },
+    {
+      "id": "fadeout_B7_caption",
+      "action": "fade_out",
+      "target": "B7_caption",
+      "start": 47.464682,
+      "duration": 0.426667,
+      "ease": "smooth",
+      "tags": [
+        "B7"
+      ]
+    }
+  ]
+}

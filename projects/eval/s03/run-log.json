@@ -1,0 +1,1106 @@
+{
+ "checks": [
+  {
+   "e": "2^(ln(x)/ln(2))",
+   "o": "x",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 1.2e-16)"
+  },
+  {
+   "e": "ln(2^x)/ln(2)",
+   "o": "x",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 1.1e-16)"
+  },
+  {
+   "expr": "2^0",
+   "v": 1,
+   "y": 1
+  },
+  {
+   "expr": "2^1",
+   "v": 2,
+   "y": 2
+  },
+  {
+   "expr": "2^2",
+   "v": 4,
+   "y": 4
+  },
+  {
+   "expr": "2^3",
+   "v": 8,
+   "y": 8
+  },
+  {
+   "expr": "ln(8)/ln(2)",
+   "v": 3,
+   "y": 3
+  },
+  {
+   "e": "ln(8*x)/ln(2)",
+   "o": "ln(8)/ln(2)+ln(x)/ln(2)",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 1.8e-16)"
+  },
+  {
+   "e": "ln(x/4)/ln(2)",
+   "o": "ln(x)/ln(2)-ln(4)/ln(2)",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 1.7e-16)"
+  },
+  {
+   "e": "ln(x^3)/ln(2)",
+   "o": "3*ln(x)/ln(2)",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 2.0e-16)"
+  },
+  {
+   "expr": "ln(8)/ln(2)+ln(4)/ln(2)",
+   "v": 5,
+   "y": 5
+  },
+  {
+   "expr": "ln(32)/ln(2)",
+   "v": 5,
+   "y": 5
+  },
+  {
+   "expr": "ln(8)/ln(2)-ln(4)/ln(2)",
+   "v": 1,
+   "y": 1
+  },
+  {
+   "expr": "ln(2)/ln(2)",
+   "v": 1,
+   "y": 1
+  },
+  {
+   "expr": "2*ln(8)/ln(2)",
+   "v": 6,
+   "y": 6
+  },
+  {
+   "expr": "ln(64)/ln(2)",
+   "v": 6,
+   "y": 6
+  },
+  {
+   "expr": "ln(8^2)/ln(2)",
+   "v": 6,
+   "y": 6
+  },
+  {
+   "expr": "2^3",
+   "v": 8,
+   "y": 8
+  },
+  {
+   "expr": "ln(2^3)/ln(2)",
+   "v": 3,
+   "y": 3
+  }
+ ],
+ "runLog": [
+  "prompt ok 1",
+  "resource lemma://catalog 15714",
+  "resource lemma://style-guide 1848",
+  {
+   "name": "help",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), object (6), style (3), number (3), shape (21), text (9), layout (9), group (5), anim (16), timeline (8), graph (16), math (4), geometry (14), recipes (12), lesson (3), output (6). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (9)\",\"group (5)\",\"anim (16)\",\"timeline (8)\",\"graph (16)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"output (6)\"]}}"
+  },
+  {
+   "name": "toolsets_list",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, core, geometry, graph, group, layout, lesson, math, number, object, output, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"style_set\",\"style_copy\",\"palette_set\"]},{\"name\":\"number\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"var_add\",\"var_set\",\"var_list\"]},{\"name\":\"shape\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"shape_point\",\"shape_segment\",\"shape_line\",\"shape_ray\",\"shape_polyline\",\"shape_polygon\",\"shape_rect\",\"shape_square\",\"shape_regular_polygon\",\"shape_circle\",\"shape_ellipse\",\"shape_arc\",\"shape_sector\",\"shape_arrow\",\"shape_vector\",\"shape_right_angle\",\"shape_angl"
+  },
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "2^(ln(x)/ln(2))",
+    "other": "x"
+   },
+   "r": "equivalent at 20 random points (max relative error 1.2e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "ln(2^x)/ln(2)",
+    "other": "x"
+   },
+   "r": "equivalent at 20 random points (max relative error 1.1e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2^0",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2^1",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "2"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2^2",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "4"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2^3",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "8"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "ln(8)/ln(2)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "3"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "ln(8*x)/ln(2)",
+    "other": "ln(8)/ln(2)+ln(x)/ln(2)"
+   },
+   "r": "equivalent at 20 random points (max relative error 1.8e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "ln(x/4)/ln(2)",
+    "other": "ln(x)/ln(2)-ln(4)/ln(2)"
+   },
+   "r": "equivalent at 20 random points (max relative error 1.7e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "ln(x^3)/ln(2)",
+    "other": "3*ln(x)/ln(2)"
+   },
+   "r": "equivalent at 20 random points (max relative error 2.0e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "ln(8)/ln(2)+ln(4)/ln(2)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "5"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "ln(32)/ln(2)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "5"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "ln(8)/ln(2)-ln(4)/ln(2)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "ln(2)/ln(2)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*ln(8)/ln(2)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "6"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "ln(64)/ln(2)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "6"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "ln(8^2)/ln(2)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "6"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2^3",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "8"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "ln(2^3)/ln(2)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "3"
+  },
+  "cas checks ok 19",
+  {
+   "name": "lesson_storyboard",
+   "args": {
+    "title": "Exponentials and logarithms",
+    "recap": false,
+    "beats": [
+     {
+      "title": "The question",
+      "caption": "Doubling is easy. How do you undo it?",
+      "steps": [
+       {
+        "tool": "text_math",
+        "args": {
+         "id": "q",
+         "tex": "\\color{#58c4dd}{2^x} \\;\\leftrightarrow\\;\\color{#81c784}{\\log_2 x}",
+         "at": [
+          640,
+          330
+         ],
+         "size": 64
+        }
+       },
+       {
+        "tool": "anim_write",
+        "args": {
+         "target": "q",
+         "duration": 1.4
+        },
+        "at": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "r": "{\"created\":[\"card_title\",\"fadein_card_title\",\"wait\",\"wait_clock\",\"fadeout_card_title\",\"l1_title\",\"beat1_caption\",\"fadein_beat1_caption\",\"fadein_l1_title\",\"q\",\"draw_q\",\"fadeout_beat1_caption\",\"fadeout_l1_title\",\"fadeout_q\"],\"changed\":[],\"summary\":\"lesson \\\"Exponentials and logarithms\\\": 1 beat(s) plus title card, 6.5s, 4 objects\",\"warnings\":[],\"data\":{\"title\":\"Exponentials and logarithms\",\"duration\":6.5,\"objects\":4,\"beats\":[{\"beat\":1,\"caption\":\"Doubling is easy. How do you undo it?\",\"title\":\"The question\",\"kind\":\"steps\",\"start\":2.4,\"end\":5.3}],\"scene\":{\"title\":\"Exponentials and logarithms\",\"duration\":6.5,\"viewport\":{\"w\":1280,\"h\":720},\"captions\":[{\"start\":2.4,\"text\":\"Doubling is easy. How do you undo it?\"}]}}}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "T",
+    "value": 0
+   },
+   "r": "{\"created\":[\"T\"],\"changed\":[],\"summary\":\"added variable T = 0\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "ax",
+    "x_range": [
+     -1,
+     8,
+     1
+    ],
+    "y_range": [
+     -1,
+     8,
+     1
+    ],
+    "rect": [
+     60,
+     85,
+     480,
+     480
+    ]
+   },
+   "r": "{\"created\":[\"ax\"],\"changed\":[],\"summary\":\"visible axes `ax`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "eG",
+    "on": "ax",
+    "expr": "2^x",
+    "x_range": [
+     -1,
+     3
+    ],
+    "style": {
+     "color": "#58c4dd",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"eG\"],\"changed\":[],\"summary\":\"graph y = 2^x `eG`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "lG",
+    "on": "ax",
+    "expr": "ln(x)/ln(2)",
+    "x_range": [
+     0.5,
+     8
+    ],
+    "style": {
+     "color": "#81c784",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"lG\"],\"changed\":[],\"summary\":\"graph y = ln(x)/ln(2) `lG`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "mG",
+    "on": "ax",
+    "expr": "x",
+    "x_range": [
+     -1,
+     8
+    ],
+    "style": {
+     "color": "#c9ced6",
+     "width": 3,
+     "dash": [
+      10,
+      8
+     ]
+    }
+   },
+   "r": "{\"created\":[\"mG\"],\"changed\":[],\"summary\":\"graph y = x `mG`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "pA",
+    "space": "ax",
+    "at": [
+     "T",
+     "2^T"
+    ],
+    "radius": 9,
+    "style": {
+     "color": "#58c4dd",
+     "fill": "#58c4dd"
+    }
+   },
+   "r": "{\"created\":[\"pA\"],\"changed\":[],\"summary\":\"point `pA` at (T, 2^T)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "pB",
+    "space": "ax",
+    "at": [
+     "2^T",
+     "T"
+    ],
+    "radius": 9,
+    "style": {
+     "color": "#81c784",
+     "fill": "#81c784"
+    }
+   },
+   "r": "{\"created\":[\"pB\"],\"changed\":[],\"summary\":\"point `pB` at (2^T, T)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "sAB",
+    "space": "ax",
+    "from": [
+     "T",
+     "2^T"
+    ],
+    "to": [
+     "2^T",
+     "T"
+    ],
+    "style": {
+     "color": "#ff8a65",
+     "width": 3,
+     "dash": [
+      6,
+      6
+     ]
+    }
+   },
+   "r": "{\"created\":[\"sAB\"],\"changed\":[],\"summary\":\"segment `sAB`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "l1",
+    "tex": "\\color{#58c4dd}{y = 2^x}",
+    "at": [
+     930,
+     190
+    ],
+    "size": 56
+   },
+   "r": "{\"created\":[\"l1\"],\"changed\":[],\"summary\":\"math `l1`: \\\\color{#58c4dd}{y = 2^x}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "n1",
+    "tex": "\\text{each step right doubles the height}",
+    "at": [
+     930,
+     265
+    ],
+    "size": 32,
+    "color": "#c9ced6"
+   },
+   "r": "{\"created\":[\"n1\"],\"changed\":[],\"summary\":\"math `n1`: \\\\text{each step right doubles the height\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "e1",
+    "tex": "2^0=1,\\ 2^1=2,\\ 2^2=4,\\ 2^3=8",
+    "at": [
+     930,
+     340
+    ],
+    "size": 34,
+    "color": "#ffd166"
+   },
+   "r": "{\"created\":[\"e1\"],\"changed\":[],\"summary\":\"math `e1`: 2^0=1,\\\\ 2^1=2,\\\\ 2^2=4,\\\\ 2^3=8\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "l2",
+    "tex": "\\color{#81c784}{y = \\log_2 x}",
+    "at": [
+     930,
+     190
+    ],
+    "size": 56
+   },
+   "r": "{\"created\":[\"l2\"],\"changed\":[],\"summary\":\"math `l2`: \\\\color{#81c784}{y = \\\\log_2 x}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "n2",
+    "tex": "\\text{asks: 2 to what power gives } x\\,?",
+    "at": [
+     930,
+     265
+    ],
+    "size": 32,
+    "color": "#c9ced6"
+   },
+   "r": "{\"created\":[\"n2\"],\"changed\":[],\"summary\":\"math `n2`: \\\\text{asks: 2 to what power gives } x\\\\,?\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "e2",
+    "tex": "\\log_2 8 = 3 \\text{ because } 2^3 = 8",
+    "at": [
+     930,
+     340
+    ],
+    "size": 34,
+    "color": "#ffd166"
+   },
+   "r": "{\"created\":[\"e2\"],\"changed\":[],\"summary\":\"math `e2`: \\\\log_2 8 = 3 \\\\text{ because } 2^3 = 8\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "l3",
+    "tex": "\\text{mirror in } \\color{#c9ced6}{y = x}",
+    "at": [
+     930,
+     190
+    ],
+    "size": 56
+   },
+   "r": "{\"created\":[\"l3\"],\"changed\":[],\"summary\":\"math `l3`: \\\\text{mirror in } \\\\color{#c9ced6}{y = x}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "n3",
+    "tex": "\\text{swap } x \\text{ and } y",
+    "at": [
+     930,
+     265
+    ],
+    "size": 32,
+    "color": "#c9ced6"
+   },
+   "r": "{\"created\":[\"n3\"],\"changed\":[],\"summary\":\"math `n3`: \\\\text{swap } x \\\\text{ and } y\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "rd",
+    "template": "({T:.1f}, {2^T:.1f})  and  ({2^T:.1f}, {T:.1f})",
+    "at": [
+     930,
+     340
+    ],
+    "size": 34,
+    "style": {
+     "color": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"rd\"],\"changed\":[],\"summary\":\"live text `rd`: \\\"({T:.1f}, {2^T:.1f})  and  ({2\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_equation",
+   "args": {
+    "id": "laws",
+    "tex": true,
+    "align_on": "=",
+    "at": [
+     640,
+     195
+    ],
+    "size": 44,
+    "line_height": 82,
+    "lines": [
+     "\\log_2(a\\,b) = \\color{#ffd166}{\\log_2 a + \\log_2 b}",
+     "\\log_2\\frac{a}{b} = \\color{#ffd166}{\\log_2 a - \\log_2 b}",
+     "\\log_2(a^n) = \\color{#ffd166}{n\\,\\log_2 a}"
+    ]
+   },
+   "r": "{\"created\":[\"laws\",\"laws.l0\",\"laws.l1\",\"laws.l2\"],\"changed\":[],\"summary\":\"equation `laws` with 3 lines (laws.l0..laws.l2)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_equation",
+   "args": {
+    "id": "chk",
+    "tex": true,
+    "at": [
+     640,
+     450
+    ],
+    "size": 40,
+    "line_height": 74,
+    "lines": [
+     "\\log_2 8 + \\log_2 4 = 3 + 2 = 5 = \\log_2 32",
+     "\\log_2 8 - \\log_2 4 = 3 - 2 = 1 = \\log_2 2",
+     "2\\log_2 8 = 2 \\cdot 3 = 6 = \\log_2 64"
+    ]
+   },
+   "r": "{\"created\":[\"chk\",\"chk.l0\",\"chk.l1\",\"chk.l2\"],\"changed\":[],\"summary\":\"equation `chk` with 3 lines (chk.l0..chk.l2)\",\"warnings\":[]}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B2",
+    "caption": "The exponential 2 to the x doubles at every step: 1, 2, 4, 8.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "q",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ax",
+       "duration": 0.9
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "eG",
+       "duration": 1.4
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "l1",
+       "duration": 1.2
+      },
+      "at": 1.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "n1",
+       "duration": 0.6
+      },
+      "at": 2.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "pA",
+       "duration": 0.3
+      },
+      "at": 2.4
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "T",
+       "to": 3,
+       "duration": 2,
+       "ease": "smooth"
+      },
+      "at": 2.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "e1",
+       "duration": 0.6
+      },
+      "at": 4.2
+     }
+    ],
+    "min_duration": 5.5
+   },
+   "r": "{\"created\":[\"B2_caption\",\"fadein_B2_caption\",\"fadeout_q_2\",\"draw_ax\",\"draw_eG\",\"draw_l1\",\"fadein_n1\",\"fadein_pA\",\"tween_T\",\"fadein_e1\",\"fadeout_B2_caption\"],\"changed\":[\"q\",\"ax\",\"eG\",\"l1\",\"n1\",\"pA\",\"T\",\"e1\"],\"summary\":\"beat `B2` from 5.5s to 11s: \\\"The exponential 2 to the x doubles at every step: 1, 2, 4, 8.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B2\",\"start\":5.5,\"end\":11.4,\"beat_end\":11}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B3",
+    "caption": "The logarithm asks the opposite: 2 to what power gives x?",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "l1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "n1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "e1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "lG",
+       "duration": 1.4
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "l2",
+       "duration": 1.2
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "n2",
+       "duration": 0.6
+      },
+      "at": 1.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "e2",
+       "duration": 0.6
+      },
+      "at": 2.8
+     }
+    ],
+    "min_duration": 5.5
+   },
+   "r": "{\"created\":[\"B3_caption\",\"fadein_B3_caption\",\"fadeout_l1\",\"fadeout_n1\",\"fadeout_e1\",\"draw_lG\",\"draw_l2\",\"fadein_n2\",\"fadein_e2\",\"fadeout_B3_caption\"],\"changed\":[\"l1\",\"n1\",\"e1\",\"lG\",\"l2\",\"n2\",\"e2\"],\"summary\":\"beat `B3` from 11.4s to 16.9s: \\\"The logarithm asks the opposite: 2 to what power gives x?\\\"\",\"warnings\":[],\"data\":{\"action\":\"B3\",\"start\":11.4,\"end\":17.3,\"beat_end\":16.9}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B4",
+    "caption": "The two graphs are mirror images in the line y = x: every point (a, b) swaps to (b, a).",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "l2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "n2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "e2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "mG",
+       "duration": 1
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "l3",
+       "duration": 1.2
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "n3",
+       "duration": 0.6
+      },
+      "at": 1.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "pB",
+       "duration": 0.4
+      },
+      "at": 2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "sAB",
+       "duration": 0.4
+      },
+      "at": 2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "rd",
+       "duration": 0.6
+      },
+      "at": 2.4
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "T",
+       "to": 1,
+       "duration": 1.6,
+       "ease": "smooth"
+      },
+      "at": 3.2
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "T",
+       "to": 3,
+       "duration": 1.6,
+       "ease": "smooth"
+      },
+      "at": 5
+     }
+    ],
+    "min_duration": 7
+   },
+   "r": "{\"created\":[\"B4_caption\",\"fadein_B4_caption\",\"fadeout_l2\",\"fadeout_n2\",\"fadeout_e2\",\"draw_mG\",\"draw_l3\",\"fadein_n3\",\"fadein_pB\",\"fadein_sAB\",\"fadein_rd\",\"tween_T_2\",\"tween_T_3\",\"fadeout_B4_caption\"],\"changed\":[\"l2\",\"n2\",\"e2\",\"mG\",\"l3\",\"n3\",\"pB\",\"sAB\",\"rd\",\"T\"],\"summary\":\"beat `B4` from 17.3s to 24.3s: \\\"The two graphs are mirror images in the line y = x: every point (a, b) swaps to (b, a).\\\"\",\"warnings\":[],\"data\":{\"action\":\"B4\",\"start\":17.3,\"end\":24.7,\"beat_end\":24.3}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B5",
+    "caption": "Logarithms turn multiplying into adding, dividing into subtracting, and powers into multiples.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ax",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "eG",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "lG",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "mG",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "pA",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "pB",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "sAB",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "l3",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "n3",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "rd",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "laws",
+       "duration": 3
+      },
+      "at": 0.6
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B5_caption\",\"fadein_B5_caption\",\"fadeout_ax\",\"fadeout_eG\",\"fadeout_lG\",\"fadeout_mG\",\"fadeout_pA\",\"fadeout_pB\",\"fadeout_sAB\",\"fadeout_l3\",\"fadeout_n3\",\"fadeout_rd\",\"draw_laws\",\"fadeout_B5_caption\"],\"changed\":[\"ax\",\"eG\",\"lG\",\"mG\",\"pA\",\"pB\",\"sAB\",\"l3\",\"n3\",\"rd\",\"laws\"],\"summary\":\"beat `B5` from 24.7s to 31s: \\\"Logarithms turn multiplying into adding, dividing into subtracting, and powers into multiples.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B5\",\"start\":24.7,\"end\":31.4,\"beat_end\":31}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B6",
+    "caption": "Check with numbers: 3 + 2 = 5, and 2 to the 5 is 32.",
+    "steps": [
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "chk",
+       "duration": 3.4
+      },
+      "at": 0
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B6_caption\",\"fadein_B6_caption\",\"draw_chk\",\"fadeout_B6_caption\"],\"changed\":[\"chk\"],\"summary\":\"beat `B6` from 31.4s to 37.4s: \\\"Check with numbers: 3 + 2 = 5, and 2 to the 5 is 32.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B6\",\"start\":31.4,\"end\":37.8,\"beat_end\":37.4}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 0 issue(s); lint is clean {\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 6 beat(s) to 15.0 chars/s: 60 action(s) moved, 38.8s to 35.3s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"Doubling is easy. How do you undo it?\",\"shown_before\":2.5,\"shown_after\":3.067,\"factor\":1.227},{\"caption\":\"The exponential 2 to the x doubles at every step:…\",\"shown_before\":5.5,\"shown_after\":4.667,\"factor\":0.848},{\"caption\":\"The logarithm asks the opposite: 2 to what power…\",\"shown_before\":5.5,\"shown_after\":4.4,\"factor\":0.8},{\"caption\":\"The two graphs are mirror images in the line y =…\",\"shown_before\":7,\"shown_after\":6.4,\"factor\":0.914},{\"caption\":\"Logarithms turn multiplying into adding, dividing…\",\"shown_before\":6.3,\"shown_after\":6.867,\"factor\":1.09},{\"caption\":\"Check with numbers: 3 + 2 = 5, and 2 to the 5 is…\",\"shown_before\":6,\"shown_after\":4.067,\"factor\":0.678}],\"actions_moved\":60,\"duration_before\":38.8,\"duration_after\":35.3}}"
+  },
+  "retime: retimed 6 beat(s) to 15.0 chars/s: 60 action(s) moved, 38.8s to 35.3s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Exponentials and logarithms\\\", 35.3s, 33 objects, 63 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Exponentials and logarithms\",\"duration\":35.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"wait_clock\":0,\"T\":0},\"objects\":[{\"id\":\"card_title\",\"kind\":\"text\",\"name\":\"Exponentials and logarithms\"},{\"id\":\"l1_title\",\"kind\":\"text\",\"name\":\"The question\"},{\"id\":\"beat1_caption\",\"kind\":\"text\",\"name\":\"Doubling is easy. How do yo…\"},{\"id\":\"q\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#58c4dd}{2^x} \\\\;\\\\lef…\"},{\"id\":\"ax\",\"kind\":\"axes\",\"name\":\"Axes 1\"},{\"id\":\"eG\",\"kind\":\"graph\",\"name\":\"Graph of 2^x\"},{\"id\":\"lG\",\"kind\":\"graph\",\"name\":\"Graph of ln(x)/ln(2)\"},{\"id\":\"mG\",\"kind\":\"graph\",\"name\":\"Graph of x\"},{\"id\":\"pA\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"pB\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"sAB\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"l1\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#58c4dd}{y = 2^x}\"},{\"id\":\"n1\",\"kind\":\"math\",\"name\":\"Math: \\\\text{each step right doubl…\"},{\"id\":\"e1\",\"kind\":\"math\",\"name\":\"Math: 2^0=1,\\\\ 2^1=2,\\\\ 2^2=4,\\\\ 2^3…\"},{\"id\":\"l2\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#81c784}{y = \\\\log_2…\"},{\"id\":\"n2\",\"kind\":\"math\",\"name\":\"Math:"
+  },
+  "duration: 35.3s",
+  {
+   "name": "scene_save",
+   "args": {
+    "name": "eval-s03"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `eval-s03` (/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aa561830f71846596/web/src/scenes/eval-s03.json)\",\"warnings\":[]}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/eval/s03.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aa561830f71846596/exports/eval/s03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1059,\"encoded_frames\":1059,\"duration\":35.3,\"scene_duration\":35.3,\"size_bytes\":2258737,\"elapsed_s\":11.72}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aa561830f71846596/exports/eval/s03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1059,\"encoded_frames\":1059,\"duration\":35.3,\"scene_duration\":35.3,\"size_bytes\":2258737,\"elapsed_s\":11.72}",
+  "done"
+ ]
+}
