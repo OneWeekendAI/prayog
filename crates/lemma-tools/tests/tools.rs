@@ -46,7 +46,7 @@ fn every_registry_tool_has_a_schema_and_a_valid_example() {
         assert!(!t.description.is_empty());
         n += 1;
     }
-    assert_eq!(n, 174, "tool count (8 physics recipes + 8 physics tools from physics phase 1 + text_math + 33 from P2 + 43 from P3 + 44 from P4 (incl. anim_opacity) + 14 geometry + 12 recipes from P5 + 3 lesson + 4 output from P6 + 2 preview from M3 + 2 linear)");
+    assert_eq!(n, 175, "tool count (1 phys_wave + 8 physics recipes + 8 physics tools from physics phase 1 + text_math + 33 from P2 + 43 from P3 + 44 from P4 (incl. anim_opacity) + 14 geometry + 12 recipes from P5 + 3 lesson + 4 output from P6 + 2 preview from M3 + 2 linear)");
 }
 
 #[test]

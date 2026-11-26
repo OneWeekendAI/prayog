@@ -556,5 +556,6 @@ fn p1e_physics_toolset_has_the_eight_phase1_tools() {
     for want in ["phys_world", "phys_body", "phys_vector", "phys_projectile", "phys_shm", "phys_pendulum", "phys_free_body", "phys_energy_bars"] {
         assert!(names.contains(&want), "{want} registered");
     }
-    assert_eq!(names.len(), 8);
+    // phase 3 adds phys_wave, phys_collision, phys_circular, phys_orbit: phys3.rs pins the exact total
+    assert!(names.len() >= 8);
 }
