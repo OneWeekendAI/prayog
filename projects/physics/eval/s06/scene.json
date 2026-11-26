@@ -1,0 +1,1102 @@
+{
+  "version": "0.1",
+  "title": "The inclined plane",
+  "duration": 26.9,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {},
+  "objects": [
+    {
+      "id": "incl_title",
+      "type": "text",
+      "text": "The inclined plane",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "incl_fbd_ax",
+      "label": "free-body frame (1 unit = 1 px)",
+      "type": "axes",
+      "x_range": [
+        -460.0,
+        460.0,
+        100
+      ],
+      "y_range": [
+        -300.0,
+        300.0,
+        100
+      ],
+      "rect": [
+        180.0,
+        80.0,
+        920.0,
+        600.0
+      ],
+      "show": false
+    },
+    {
+      "id": "incl_fbd_plane",
+      "label": "incline",
+      "type": "polygon",
+      "on": "incl_fbd_ax",
+      "closed": true,
+      "color": "#a1887f",
+      "width": 4,
+      "fill": "#a1887f",
+      "fill_opacity": 0.25,
+      "points": [
+        [
+          "-191.846097",
+          "-147.712813"
+        ],
+        [
+          "223.846097",
+          "92.287187"
+        ],
+        [
+          "223.846097",
+          "-147.712813"
+        ]
+      ]
+    },
+    {
+      "id": "incl_fbd_angle",
+      "type": "text",
+      "text": "30 deg",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "left",
+      "on": "incl_fbd_ax",
+      "at": [
+        "-125.846097",
+        "-135.712813"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "incl_fbd_block",
+      "label": "block",
+      "type": "polygon",
+      "on": "incl_fbd_ax",
+      "closed": true,
+      "color": "#ffd166",
+      "width": 3,
+      "fill": "#ffd166",
+      "fill_opacity": 0.35,
+      "points": [
+        [
+          "-11.712813",
+          "-43.712813"
+        ],
+        [
+          "43.712813",
+          "-11.712813"
+        ],
+        [
+          "11.712813",
+          "43.712813"
+        ],
+        [
+          "-43.712813",
+          "11.712813"
+        ]
+      ]
+    },
+    {
+      "id": "incl_fbd_mass",
+      "type": "text",
+      "text": "5 kg",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "center",
+      "on": "incl_fbd_ax",
+      "at": [
+        "0",
+        "-7"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "incl_fbd_w",
+      "type": "segment",
+      "on": "incl_fbd_ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "0",
+        "-120"
+      ],
+      "color": "#ff8a65",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "incl_fbd_w_lbl",
+      "type": "text",
+      "text": "mg = 49.05 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "left",
+      "on": "incl_fbd_ax",
+      "at": [
+        "12",
+        "-142"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "incl_fbd_n",
+      "type": "segment",
+      "on": "incl_fbd_ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "-51.961524",
+        "90"
+      ],
+      "color": "#58c4dd",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "incl_fbd_n_lbl",
+      "type": "text",
+      "text": "N = 42.48 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "right",
+      "on": "incl_fbd_ax",
+      "at": [
+        "-58.961524",
+        "109.052559"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "incl_fbd_f",
+      "type": "segment",
+      "on": "incl_fbd_ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "18",
+        "10.392305"
+      ],
+      "color": "#ffb74d",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "incl_fbd_f_lbl",
+      "type": "text",
+      "text": "f = 8.5 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "left",
+      "on": "incl_fbd_ax",
+      "at": [
+        "53.693575",
+        "35"
+      ],
+      "color": "#ffb74d"
+    },
+    {
+      "id": "incl_fbd_wpar",
+      "type": "segment",
+      "on": "incl_fbd_ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "-51.961524",
+        "-30"
+      ],
+      "color": "#ff8a65",
+      "width": 3.0,
+      "arrow": "end",
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "incl_fbd_wpar_lbl",
+      "type": "text",
+      "text": "mg sin = 24.53 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "right",
+      "on": "incl_fbd_ax",
+      "at": [
+        "-51.961524",
+        "-52"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "incl_fbd_wperp",
+      "type": "segment",
+      "on": "incl_fbd_ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "51.961524",
+        "-90"
+      ],
+      "color": "#ff8a65",
+      "width": 3.0,
+      "arrow": "end",
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "incl_fbd_wperp_lbl",
+      "type": "text",
+      "text": "mg cos = 42.48 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "left",
+      "on": "incl_fbd_ax",
+      "at": [
+        "51.961524",
+        "-112"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "incl_fbd_net",
+      "type": "segment",
+      "on": "incl_fbd_ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "-33.961524",
+        "-19.607695"
+      ],
+      "color": "#ba68c8",
+      "width": 7.0,
+      "arrow": "end",
+      "opacity": "0.95"
+    },
+    {
+      "id": "incl_fbd_net_lbl",
+      "type": "text",
+      "text": "F_net = 16.03 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "right",
+      "on": "incl_fbd_ax",
+      "at": [
+        "-63.569219",
+        "14.105118"
+      ],
+      "color": "#ba68c8"
+    },
+    {
+      "id": "incl_c1",
+      "type": "text",
+      "text": "A 5 kg block on a 30° slope, μ = 0.2.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "incl_c2",
+      "type": "text",
+      "text": "Weight splits: mg sin θ = 24.5 N down the slope, mg cos θ = 42.5 N into it.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "incl_c3",
+      "type": "text",
+      "text": "Friction f = μN = 8.5 N, so F_net = 16 N and a = 3.21 m/s².",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "steep_ax",
+      "label": "free-body frame (1 unit = 1 px)",
+      "type": "axes",
+      "x_range": [
+        -460.0,
+        460.0,
+        100
+      ],
+      "y_range": [
+        -300.0,
+        300.0,
+        100
+      ],
+      "rect": [
+        180.0,
+        80.0,
+        920.0,
+        600.0
+      ],
+      "show": false
+    },
+    {
+      "id": "steep_plane",
+      "label": "incline",
+      "type": "polygon",
+      "on": "steep_ax",
+      "closed": true,
+      "color": "#a1887f",
+      "width": 4,
+      "fill": "#a1887f",
+      "fill_opacity": 0.25,
+      "points": [
+        [
+          "-147.07821",
+          "-192.333044"
+        ],
+        [
+          "192.333044",
+          "147.07821"
+        ],
+        [
+          "192.333044",
+          "-192.333044"
+        ]
+      ]
+    },
+    {
+      "id": "steep_angle",
+      "type": "text",
+      "text": "45 deg",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "left",
+      "on": "steep_ax",
+      "at": [
+        "-81.07821",
+        "-180.333044"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "steep_block",
+      "label": "block",
+      "type": "polygon",
+      "on": "steep_ax",
+      "closed": true,
+      "color": "#ffd166",
+      "width": 3,
+      "fill": "#ffd166",
+      "fill_opacity": 0.35,
+      "points": [
+        [
+          "0",
+          "-45.254834"
+        ],
+        [
+          "45.254834",
+          "0"
+        ],
+        [
+          "0",
+          "45.254834"
+        ],
+        [
+          "-45.254834",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "steep_mass",
+      "type": "text",
+      "text": "5 kg",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "center",
+      "on": "steep_ax",
+      "at": [
+        "0",
+        "-7"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "steep_w",
+      "type": "segment",
+      "on": "steep_ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "0",
+        "-120"
+      ],
+      "color": "#ff8a65",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "steep_w_lbl",
+      "type": "text",
+      "text": "mg = 49.05 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "left",
+      "on": "steep_ax",
+      "at": [
+        "12",
+        "-142"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "steep_n",
+      "type": "segment",
+      "on": "steep_ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "-60",
+        "60"
+      ],
+      "color": "#58c4dd",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "steep_n_lbl",
+      "type": "text",
+      "text": "N = 34.68 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "right",
+      "on": "steep_ax",
+      "at": [
+        "-69.899495",
+        "75.556349"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "steep_f",
+      "type": "segment",
+      "on": "steep_ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "12",
+        "12"
+      ],
+      "color": "#ffb74d",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "steep_f_lbl",
+      "type": "text",
+      "text": "f = 6.94 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "left",
+      "on": "steep_ax",
+      "at": [
+        "43.84062",
+        "49.497475"
+      ],
+      "color": "#ffb74d"
+    },
+    {
+      "id": "steep_net",
+      "type": "segment",
+      "on": "steep_ax",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "-48",
+        "-48"
+      ],
+      "color": "#ba68c8",
+      "width": 7.0,
+      "arrow": "end",
+      "opacity": "0.95"
+    },
+    {
+      "id": "steep_net_lbl",
+      "type": "text",
+      "text": "F_net = 27.75 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "right",
+      "on": "steep_ax",
+      "at": [
+        "-79.112698",
+        "-16.887302"
+      ],
+      "color": "#ba68c8"
+    },
+    {
+      "id": "s1",
+      "type": "text",
+      "text": "Steeper slope, 45°: a = g(sin θ − μ cos θ) = 5.55 m/s².",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "s2",
+      "type": "text",
+      "text": "Steeper means more of the weight points down the slope, so a grows.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_incl_title",
+      "action": "fade_in",
+      "target": "incl_title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_plane",
+      "action": "create",
+      "target": "incl_fbd_plane",
+      "start": 0.3,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_angle",
+      "action": "create",
+      "target": "incl_fbd_angle",
+      "start": 0.5,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_incl_fbd_block",
+      "action": "fade_in",
+      "target": "incl_fbd_block",
+      "start": 0.6,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_mass",
+      "action": "create",
+      "target": "incl_fbd_mass",
+      "start": 0.6,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_w",
+      "action": "create",
+      "target": "incl_fbd_w",
+      "start": 1.2,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_w_lbl",
+      "action": "create",
+      "target": "incl_fbd_w_lbl",
+      "start": 1.4,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_n",
+      "action": "create",
+      "target": "incl_fbd_n",
+      "start": 1.8,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_n_lbl",
+      "action": "create",
+      "target": "incl_fbd_n_lbl",
+      "start": 2.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_f",
+      "action": "create",
+      "target": "incl_fbd_f",
+      "start": 2.4,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_f_lbl",
+      "action": "create",
+      "target": "incl_fbd_f_lbl",
+      "start": 2.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_wpar",
+      "action": "create",
+      "target": "incl_fbd_wpar",
+      "start": 3.0,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_wpar_lbl",
+      "action": "create",
+      "target": "incl_fbd_wpar_lbl",
+      "start": 3.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_wperp",
+      "action": "create",
+      "target": "incl_fbd_wperp",
+      "start": 3.6,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_wperp_lbl",
+      "action": "create",
+      "target": "incl_fbd_wperp_lbl",
+      "start": 3.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_net",
+      "action": "create",
+      "target": "incl_fbd_net",
+      "start": 4.4,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_incl_fbd_net_lbl",
+      "action": "create",
+      "target": "incl_fbd_net_lbl",
+      "start": 4.6,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_incl_c1",
+      "action": "fade_in",
+      "target": "incl_c1",
+      "start": 0.4,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_c1",
+      "action": "fade_out",
+      "target": "incl_c1",
+      "start": 3.217,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_incl_c2",
+      "action": "fade_in",
+      "target": "incl_c2",
+      "start": 3.667,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_c2",
+      "action": "fade_out",
+      "target": "incl_c2",
+      "start": 9.017,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_incl_c3",
+      "action": "fade_in",
+      "target": "incl_c3",
+      "start": 9.467,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_c3",
+      "action": "fade_out",
+      "target": "incl_c3",
+      "start": 13.75,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_title",
+      "action": "fade_out",
+      "target": "incl_title",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_plane",
+      "action": "fade_out",
+      "target": "incl_fbd_plane",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_angle",
+      "action": "fade_out",
+      "target": "incl_fbd_angle",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_block",
+      "action": "fade_out",
+      "target": "incl_fbd_block",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_mass",
+      "action": "fade_out",
+      "target": "incl_fbd_mass",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_w",
+      "action": "fade_out",
+      "target": "incl_fbd_w",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_w_lbl",
+      "action": "fade_out",
+      "target": "incl_fbd_w_lbl",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_n",
+      "action": "fade_out",
+      "target": "incl_fbd_n",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_n_lbl",
+      "action": "fade_out",
+      "target": "incl_fbd_n_lbl",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_f",
+      "action": "fade_out",
+      "target": "incl_fbd_f",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_f_lbl",
+      "action": "fade_out",
+      "target": "incl_fbd_f_lbl",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_wpar",
+      "action": "fade_out",
+      "target": "incl_fbd_wpar",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_wpar_lbl",
+      "action": "fade_out",
+      "target": "incl_fbd_wpar_lbl",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_wperp",
+      "action": "fade_out",
+      "target": "incl_fbd_wperp",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_wperp_lbl",
+      "action": "fade_out",
+      "target": "incl_fbd_wperp_lbl",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_net",
+      "action": "fade_out",
+      "target": "incl_fbd_net",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_incl_fbd_net_lbl",
+      "action": "fade_out",
+      "target": "incl_fbd_net_lbl",
+      "start": 13.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_steep_plane",
+      "action": "create",
+      "target": "steep_plane",
+      "start": 14.55,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_steep_angle",
+      "action": "create",
+      "target": "steep_angle",
+      "start": 14.75,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_steep_block",
+      "action": "fade_in",
+      "target": "steep_block",
+      "start": 14.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_steep_mass",
+      "action": "create",
+      "target": "steep_mass",
+      "start": 14.85,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_steep_w",
+      "action": "create",
+      "target": "steep_w",
+      "start": 15.45,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_steep_w_lbl",
+      "action": "create",
+      "target": "steep_w_lbl",
+      "start": 15.65,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_steep_n",
+      "action": "create",
+      "target": "steep_n",
+      "start": 16.05,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_steep_n_lbl",
+      "action": "create",
+      "target": "steep_n_lbl",
+      "start": 16.25,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_steep_f",
+      "action": "create",
+      "target": "steep_f",
+      "start": 16.65,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_steep_f_lbl",
+      "action": "create",
+      "target": "steep_f_lbl",
+      "start": 16.85,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_steep_net",
+      "action": "create",
+      "target": "steep_net",
+      "start": 17.45,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_steep_net_lbl",
+      "action": "create",
+      "target": "steep_net_lbl",
+      "start": 17.65,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_s1",
+      "action": "fade_in",
+      "target": "s1",
+      "start": 14.85,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s1",
+      "action": "fade_out",
+      "target": "s1",
+      "start": 19.45,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_s2",
+      "action": "fade_in",
+      "target": "s2",
+      "start": 19.85,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s2",
+      "action": "fade_out",
+      "target": "s2",
+      "start": 25.45,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "secondary"
+}

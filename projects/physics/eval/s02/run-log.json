@@ -1,0 +1,474 @@
+{
+ "checks": [
+  {
+   "what": "s at 1 s = g t^2/2",
+   "expr": "0.5*g*t^2",
+   "vars": {
+    "g": 9.81,
+    "t": 1
+   },
+   "cas": 4.905,
+   "tool": 4.905,
+   "ok": true
+  },
+  {
+   "what": "s at 2 s = g t^2/2",
+   "expr": "0.5*g*t^2",
+   "vars": {
+    "g": 9.81,
+    "t": 2
+   },
+   "cas": 19.62,
+   "tool": 19.62,
+   "ok": true
+  },
+  {
+   "what": "s at 3 s = g t^2/2",
+   "expr": "0.5*g*t^2",
+   "vars": {
+    "g": 9.81,
+    "t": 3
+   },
+   "cas": 44.145,
+   "tool": 44.144999999999996,
+   "ok": true
+  },
+  {
+   "what": "v at 3 s = g t",
+   "expr": "g*t",
+   "vars": {
+    "g": 9.81,
+    "t": 3
+   },
+   "cas": 29.43,
+   "tool": 29.43,
+   "ok": true
+  },
+  {
+   "what": "s = u t + a t^2/2 (u = 0, a = g)",
+   "expr": "0*t + g*t^2/2",
+   "vars": {
+    "g": 9.81,
+    "t": 3
+   },
+   "cas": 44.145,
+   "tool": 44.144999999999996,
+   "ok": true
+  },
+  {
+   "what": "distances in ratio 1 : 4 : 9",
+   "expr": "0.5*g*9/(0.5*g*1)",
+   "vars": {
+    "g": 9.81
+   },
+   "cas": 9,
+   "tool": 9,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Free fall",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Free fall\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Free fall: s = u t + a t² / 2"
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Free fall: s = u t + a t² / 2\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0.5}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_max": 14,
+    "y_max": 46,
+    "y_min": -8,
+    "g": 9.81,
+    "rect": [
+     120,
+     75,
+     260,
+     500
+    ],
+    "start": 0.2
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_scale\",\"world_scale_lbl\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..14 m, y -8..46 m, g = 9.81 m/s^2, 18.6 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (18.6 px/m horizontally, 9.3 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,14],\"y_range\":[-8,46],\"rect\":[120,75,260,500],\"px_per_m\":[18.5714,9.2593],\"g\":9.81,\"start\":0.2,\"end\":1.4}}"
+  },
+  {
+   "tool": "var_add",
+   "args": {
+    "name": "tt",
+    "value": 0
+   },
+   "r": "{\"created\":[\"tt\"],\"changed\":[],\"summary\":\"added variable tt = 0\",\"warnings\":[]}"
+  },
+  {
+   "tool": "phys_body",
+   "args": {
+    "id": "ball",
+    "kind": "ball",
+    "x": 3,
+    "y": "44.145-0.5*9.81*tt^2",
+    "size": 2,
+    "start": 0.6
+   },
+   "r": "{\"created\":[\"ball\"],\"changed\":[],\"summary\":\"ball `ball` on world `world`\",\"warnings\":[],\"data\":{\"x0\":3,\"y0\":44.145,\"height_m\":2}}"
+  },
+  {
+   "tool": "phys_vector",
+   "args": {
+    "id": "vel",
+    "body": "ball",
+    "vx": 0,
+    "vy": "-9.81*tt",
+    "kind": "velocity",
+    "label": "v",
+    "scale": 0.2,
+    "start": 1.2,
+    "until": 16.8
+   },
+   "r": "{\"created\":[\"vel\"],\"changed\":[],\"summary\":\"velocity vector `vel`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":0,\"length_m_at_start\":0}}"
+  },
+  {
+   "tool": "phys_body",
+   "args": {
+    "id": "mk1",
+    "kind": "ball",
+    "x": 8,
+    "y": 39.239999999999995,
+    "size": 1.2,
+    "color": "#9be28a",
+    "label": "1 s: 4.9 m",
+    "start": 7.3
+   },
+   "r": "{\"created\":[\"mk1\"],\"changed\":[],\"summary\":\"ball `mk1` on world `world`\",\"warnings\":[],\"data\":{\"x0\":8,\"y0\":39.239999999999995,\"height_m\":1.2}}"
+  },
+  {
+   "tool": "phys_body",
+   "args": {
+    "id": "mk2",
+    "kind": "ball",
+    "x": 8,
+    "y": 24.524999999999995,
+    "size": 1.2,
+    "color": "#9be28a",
+    "label": "2 s: 19.6 m",
+    "start": 11.8
+   },
+   "r": "{\"created\":[\"mk2\"],\"changed\":[],\"summary\":\"ball `mk2` on world `world`\",\"warnings\":[],\"data\":{\"x0\":8,\"y0\":24.524999999999995,\"height_m\":1.2}}"
+  },
+  {
+   "tool": "phys_body",
+   "args": {
+    "id": "mk3",
+    "kind": "ball",
+    "x": 8,
+    "y": 0.5,
+    "size": 1.2,
+    "color": "#9be28a",
+    "label": "3 s: 44.1 m",
+    "start": 16.3
+   },
+   "r": "{\"created\":[\"mk3\"],\"changed\":[],\"summary\":\"ball `mk3` on world `world`\",\"warnings\":[],\"data\":{\"x0\":8,\"y0\":0.5,\"height_m\":1.2}}"
+  },
+  {
+   "tool": "text_value",
+   "args": {
+    "id": "readout",
+    "template": "t = {tt:.1f} s\nv = {9.81*tt:.1f} m/s\ns = {0.5*9.81*tt^2:.1f} m",
+    "at": [
+     700,
+     250
+    ],
+    "size": 34,
+    "align": "left",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"readout\"],\"changed\":[],\"summary\":\"live text `readout`: \\\"t = {tt:.1f} s\\nv = {9.81*tt:.1\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "readout",
+    "start": 1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_readout\"],\"changed\":[\"readout\"],\"summary\":\"fade in `readout` at 1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_readout\",\"start\":1,\"end\":1.4}}"
+  },
+  {
+   "tool": "anim_tween_var",
+   "args": {
+    "var": "tt",
+    "to": 3,
+    "from": 0,
+    "start": 3,
+    "duration": 13.5,
+    "ease": "linear"
+   },
+   "r": "{\"created\":[\"tween_tt\"],\"changed\":[\"tt\"],\"summary\":\"tween `tt` to 3 at 3s for 13.5s\",\"warnings\":[],\"data\":{\"action\":\"tween_tt\",\"start\":3,\"end\":16.5}}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.5*g*t^2",
+    "vars": {
+     "g": 9.81,
+     "t": 1
+    }
+   },
+   "r": "4.905"
+  },
+  "check ok: s at 1 s = g t^2/2 = 4.905",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.5*g*t^2",
+    "vars": {
+     "g": 9.81,
+     "t": 2
+    }
+   },
+   "r": "19.62"
+  },
+  "check ok: s at 2 s = g t^2/2 = 19.62",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.5*g*t^2",
+    "vars": {
+     "g": 9.81,
+     "t": 3
+    }
+   },
+   "r": "44.145"
+  },
+  "check ok: s at 3 s = g t^2/2 = 44.145",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "g*t",
+    "vars": {
+     "g": 9.81,
+     "t": 3
+    }
+   },
+   "r": "29.43"
+  },
+  "check ok: v at 3 s = g t = 29.43",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0*t + g*t^2/2",
+    "vars": {
+     "g": 9.81,
+     "t": 3
+    }
+   },
+   "r": "44.145"
+  },
+  "check ok: s = u t + a t^2/2 (u = 0, a = g) = 44.145",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.5*g*9/(0.5*g*1)",
+    "vars": {
+     "g": 9.81
+    }
+   },
+   "r": "9"
+  },
+  "check ok: distances in ratio 1 : 4 : 9 = 9",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A ball is dropped from rest, 44.1 m up."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A ball is dropped from rest, 4\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.8,\"end\":1.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 4.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 4.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":4.8,\"end\":5.2}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Only gravity acts: a = g = 9.81 m/s², so v grows 9.81 m/s each second."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Only gravity acts: a = g = 9.8\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 4.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 4.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":4.9,\"end\":5.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 10.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 10.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":10.5,\"end\":10.9}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Distance fallen: s = u t + a t²/2 with u = 0, so s = 4.9 t²."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Distance fallen: s = u t + a t\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 10.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 10.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":10.6,\"end\":11}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 16.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 16.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":16.4,\"end\":16.8}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "1 s: 4.9 m, 2 s: 19.6 m, 3 s: 44.1 m (ratio 1 : 4 : 9)."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"1 s: 4.9 m, 2 s: 19.6 m, 3 s: \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 16.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 16.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":16.5,\"end\":16.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 22,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 22s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":22,\"end\":22.4}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Free fall\\\", 23.4s, 26 objects, 23 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Free fall\",\"duration\":23.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"tt\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Free fall: s = u t + a t² /…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale_lbl\",\"kind\":\"text\",\"name\":\"2 m\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\",\"name\":\"y "
+  },
+  "duration: 23.4s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-s02"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-s02` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-s02.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/s02.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":702,\"encoded_frames\":702,\"duration\":23.4,\"scene_duration\":23.4,\"size_bytes\":1201975,\"elapsed_s\":3.71}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":702,\"encoded_frames\":702,\"duration\":23.4,\"scene_duration\":23.4,\"size_bytes\":1201975,\"elapsed_s\":3.71}",
+  "done"
+ ]
+}

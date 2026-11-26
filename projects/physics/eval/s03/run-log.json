@@ -1,0 +1,406 @@
+{
+ "checks": [
+  {
+   "what": "range at 30 deg",
+   "expr": "v^2*sin(2*a*pi/180)/g",
+   "vars": {
+    "v": 20,
+    "a": 30,
+    "g": 9.81
+   },
+   "cas": 35.311943069701876,
+   "tool": 35.311943,
+   "ok": true
+  },
+  {
+   "what": "range at 45 deg",
+   "expr": "v^2*sin(2*a*pi/180)/g",
+   "vars": {
+    "v": 20,
+    "a": 45,
+    "g": 9.81
+   },
+   "cas": 40.77471967380224,
+   "tool": 40.77472,
+   "ok": true
+  },
+  {
+   "what": "range at 60 deg",
+   "expr": "v^2*sin(2*a*pi/180)/g",
+   "vars": {
+    "v": 20,
+    "a": 60,
+    "g": 9.81
+   },
+   "cas": 35.31194306970188,
+   "tool": 35.311943,
+   "ok": true
+  },
+  {
+   "what": "R(30) = R(60)",
+   "expr": "v^2*sin(2*60*pi/180)/g",
+   "vars": {
+    "v": 20,
+    "g": 9.81
+   },
+   "cas": 35.31194306970188,
+   "tool": 35.311943,
+   "ok": true
+  },
+  {
+   "what": "R(45) = v^2/g (maximum)",
+   "expr": "v^2/g",
+   "vars": {
+    "v": 20,
+    "g": 9.81
+   },
+   "cas": 40.77471967380224,
+   "tool": 40.77472,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Projectile range and the 45 degree angle",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Projectile range and the 45 degree angle\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Range depends on the launch angle"
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Range depends on the launch an\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0.5}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_max": 45,
+    "y_max": 18,
+    "g": 9.81,
+    "start": 0.2
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_scale\",\"world_scale_lbl\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..45 m, y 0..18 m, g = 9.81 m/s^2, 24.9 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,45],\"y_range\":[0,18],\"rect\":[80,116,1120,448],\"px_per_m\":[24.8889,24.8889],\"g\":9.81,\"start\":0.2,\"end\":1.4}}"
+  },
+  {
+   "tool": "phys_projectile",
+   "args": {
+    "id": "b30",
+    "speed": 20,
+    "angle": 30,
+    "time_scale": 5,
+    "size": 0.8,
+    "markers": true,
+    "start": 1.2
+   },
+   "r": "{\"created\":[\"b30\",\"b30_path\",\"b30_peak\",\"b30_peak_lbl\",\"b30_range\",\"b30_range_lbl\"],\"changed\":[],\"summary\":\"projectile `b30`: range 35.311943 m, peak 5.09684 m, flight 2.038736 s\",\"warnings\":[],\"data\":{\"id\":\"b30\",\"time\":\"b30_t\",\"range\":35.311943,\"peak_height\":5.09684,\"flight_time\":2.038736,\"time_to_peak\":1.019368,\"vx\":17.320508,\"vy0\":10,\"impact_speed\":20,\"g\":9.81,\"x0\":0,\"x_expr\":\"(17.320508)*b30_t\",\"y_expr\":\"0+(10)*b30_t-4.905*b30_t^2\",\"speed_expr\":\"sqrt((17.320508)^2+((10)-9.81*b30_t)^2)\",\"height_expr\":\"0+(10)*b30_t-4.905*b30_t^2\",\"start\":1.2,\"flight_starts\":1.8,\"end\":11.994}}"
+  },
+  "angle 30: {\"id\":\"b30\",\"time\":\"b30_t\",\"range\":35.311943,\"peak_height\":5.09684,\"flight_time\":2.038736,\"time_to_peak\":1.019368,\"vx\":17.320508,\"vy0\":10,\"impact_speed\":20,\"g\":9.81,\"x0\":0,\"x_expr\":\"(17.320508)*b30_t\",\"y_expr\":\"0+(10)*b30_t-4.905*b30_t^2\",\"speed_expr\":\"sqrt((17.320508)^2+((10)-9.81*b30_t)^2)\",\"heigh",
+  {
+   "tool": "phys_projectile",
+   "args": {
+    "id": "b45",
+    "speed": 20,
+    "angle": 45,
+    "time_scale": 5,
+    "size": 0.8,
+    "markers": true,
+    "start": 1.2
+   },
+   "r": "{\"created\":[\"b45\",\"b45_path\",\"b45_peak\",\"b45_peak_lbl\",\"b45_range\",\"b45_range_lbl\"],\"changed\":[],\"summary\":\"projectile `b45`: range 40.77472 m, peak 10.19368 m, flight 2.883208 s\",\"warnings\":[],\"data\":{\"id\":\"b45\",\"time\":\"b45_t\",\"range\":40.77472,\"peak_height\":10.19368,\"flight_time\":2.883208,\"time_to_peak\":1.441604,\"vx\":14.142136,\"vy0\":14.142136,\"impact_speed\":20,\"g\":9.81,\"x0\":0,\"x_expr\":\"(14.142136)*b45_t\",\"y_expr\":\"0+(14.142136)*b45_t-4.905*b45_t^2\",\"speed_expr\":\"sqrt((14.142136)^2+((14.142136)-9.81*b45_t)^2)\",\"height_expr\":\"0+(14.142136)*b45_t-4.905*b45_t^2\",\"start\":1.2,\"flight_starts\":1.8,\"e"
+  },
+  "angle 45: {\"id\":\"b45\",\"time\":\"b45_t\",\"range\":40.77472,\"peak_height\":10.19368,\"flight_time\":2.883208,\"time_to_peak\":1.441604,\"vx\":14.142136,\"vy0\":14.142136,\"impact_speed\":20,\"g\":9.81,\"x0\":0,\"x_expr\":\"(14.142136)*b45_t\",\"y_expr\":\"0+(14.142136)*b45_t-4.905*b45_t^2\",\"speed_expr\":\"sqrt((14.142136)^2+((14.142136)-9",
+  {
+   "tool": "phys_projectile",
+   "args": {
+    "id": "b60",
+    "speed": 20,
+    "angle": 60,
+    "time_scale": 5,
+    "size": 0.8,
+    "markers": false,
+    "start": 1.2
+   },
+   "r": "{\"created\":[\"b60\",\"b60_path\"],\"changed\":[],\"summary\":\"projectile `b60`: range 35.311943 m, peak 15.29052 m, flight 3.531194 s\",\"warnings\":[],\"data\":{\"id\":\"b60\",\"time\":\"b60_t\",\"range\":35.311943,\"peak_height\":15.29052,\"flight_time\":3.531194,\"time_to_peak\":1.765597,\"vx\":10,\"vy0\":17.320508,\"impact_speed\":20,\"g\":9.81,\"x0\":0,\"x_expr\":\"(10)*b60_t\",\"y_expr\":\"0+(17.320508)*b60_t-4.905*b60_t^2\",\"speed_expr\":\"sqrt((10)^2+((17.320508)-9.81*b60_t)^2)\",\"height_expr\":\"0+(17.320508)*b60_t-4.905*b60_t^2\",\"start\":1.2,\"flight_starts\":1.8,\"end\":19.456}}"
+  },
+  "angle 60: {\"id\":\"b60\",\"time\":\"b60_t\",\"range\":35.311943,\"peak_height\":15.29052,\"flight_time\":3.531194,\"time_to_peak\":1.765597,\"vx\":10,\"vy0\":17.320508,\"impact_speed\":20,\"g\":9.81,\"x0\":0,\"x_expr\":\"(10)*b60_t\",\"y_expr\":\"0+(17.320508)*b60_t-4.905*b60_t^2\",\"speed_expr\":\"sqrt((10)^2+((17.320508)-9.81*b60_t)^2)\",\"heig",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v^2*sin(2*a*pi/180)/g",
+    "vars": {
+     "v": 20,
+     "a": 30,
+     "g": 9.81
+    }
+   },
+   "r": "35.311943069701876"
+  },
+  "check ok: range at 30 deg = 35.311943069701876",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v^2*sin(2*a*pi/180)/g",
+    "vars": {
+     "v": 20,
+     "a": 45,
+     "g": 9.81
+    }
+   },
+   "r": "40.77471967380224"
+  },
+  "check ok: range at 45 deg = 40.77471967380224",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v^2*sin(2*a*pi/180)/g",
+    "vars": {
+     "v": 20,
+     "a": 60,
+     "g": 9.81
+    }
+   },
+   "r": "35.31194306970188"
+  },
+  "check ok: range at 60 deg = 35.31194306970188",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v^2*sin(2*60*pi/180)/g",
+    "vars": {
+     "v": 20,
+     "g": 9.81
+    }
+   },
+   "r": "35.31194306970188"
+  },
+  "check ok: R(30) = R(60) = 35.31194306970188",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v^2/g",
+    "vars": {
+     "v": 20,
+     "g": 9.81
+    }
+   },
+   "r": "40.77471967380224"
+  },
+  "check ok: R(45) = v^2/g (maximum) = 40.77471967380224",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Three launches at 20 m/s: 30, 45 and 60 degrees."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Three launches at 20 m/s: 30, \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.4,\"end\":0.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":5,\"end\":5.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Low angles go flat and far, high angles go tall and short."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Low angles go flat and far, hi\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 5.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 5.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":5.1,\"end\":5.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 9.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 9.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":9.5,\"end\":9.9}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Range: R = v^2 sin(2 theta) / g."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Range: R = v^2 sin(2 theta) / \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 9.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 9.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":9.6,\"end\":10}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 14,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 14s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":14,\"end\":14.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3b",
+    "text": "30 and 60 degrees both land at 35.3 m."
+   },
+   "r": "{\"created\":[\"c3b\"],\"changed\":[],\"summary\":\"caption `c3b`: \\\"30 and 60 degrees both land at\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3b",
+    "start": 14.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3b\"],\"changed\":[\"c3b\"],\"summary\":\"fade in `c3b` at 14.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3b\",\"start\":14.1,\"end\":14.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3b",
+    "start": 18.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3b\"],\"changed\":[\"c3b\"],\"summary\":\"fade out `c3b` at 18.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3b\",\"start\":18.8,\"end\":19.2}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "45 degrees is the longest: R = v^2 / g = 40.8 m."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"45 degrees is the longest: R =\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 18.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 18.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":18.9,\"end\":19.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 24,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 24s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":24,\"end\":24.4}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Projectile range and the 45 degree angle\\\", 25.4s, 29 objects, 34 actions, 4 vars\",\"warnings\":[],\"data\":{\"title\":\"Projectile range and the 45 degree angle\",\"duration\":25.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"b30_t\":0,\"b45_t\":0,\"b60_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Range depends on the launch…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale_lbl\",\"kind\":\"text\",\"name\":\"10 m\"},{\"id\":"
+  },
+  "duration: 25.4s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-s03"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-s03` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-s03.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/s03.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":762,\"encoded_frames\":762,\"duration\":25.4,\"scene_duration\":25.4,\"size_bytes\":1885009,\"elapsed_s\":4.82}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":762,\"encoded_frames\":762,\"duration\":25.4,\"scene_duration\":25.4,\"size_bytes\":1885009,\"elapsed_s\":4.82}",
+  "done"
+ ]
+}

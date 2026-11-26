@@ -1,0 +1,761 @@
+{
+ "checks": [
+  {
+   "what": "T = 2 pi sqrt(a^3/GM) (e=0)",
+   "expr": "2*pi*sqrt(a^3/GM)",
+   "vars": {
+    "a": 2,
+    "GM": 39.47841760435743
+   },
+   "cas": 2.82842712474619,
+   "tool": 2.828427,
+   "ok": true
+  },
+  {
+   "what": "T = 2 pi sqrt(a^3/GM) (e=0.6)",
+   "expr": "2*pi*sqrt(a^3/GM)",
+   "vars": {
+    "a": 2,
+    "GM": 39.47841760435743
+   },
+   "cas": 2.82842712474619,
+   "tool": 2.828427,
+   "ok": true
+  },
+  {
+   "what": "v = sqrt(GM/r), circular",
+   "expr": "sqrt(GM/r)",
+   "vars": {
+    "GM": 39.47841760435743,
+    "r": 2
+   },
+   "cas": 4.442882938158366,
+   "tool": 4.442882938158366,
+   "ok": true
+  },
+  {
+   "what": "v = 2 pi r / T with the tool's period",
+   "expr": "2*pi*r/T",
+   "vars": {
+    "r": 2,
+    "T": 2.828427
+   },
+   "cas": 4.442883134109232,
+   "tool": 4.442882938158366,
+   "ok": true
+  },
+  {
+   "what": "E = -GM/(2a) (per unit mass)",
+   "expr": "-GM/(2*a)",
+   "vars": {
+    "GM": 39.47841760435743,
+    "a": 2
+   },
+   "cas": -9.869604401089358,
+   "tool": -9.869604401089358,
+   "ok": true
+  },
+  {
+   "what": "E = v^2/2 - GM/r on the circle",
+   "expr": "v^2/2-GM/r",
+   "vars": {
+    "v": 4.442882938158366,
+    "GM": 39.47841760435743,
+    "r": 2
+   },
+   "cas": -9.869604401089358,
+   "tool": -9.869604401089358,
+   "ok": true
+  },
+  {
+   "what": "r_p = a(1-e)",
+   "expr": "a*(1-ecc)",
+   "vars": {
+    "a": 2,
+    "ecc": 0.6
+   },
+   "cas": 0.8,
+   "tool": 0.8,
+   "ok": true
+  },
+  {
+   "what": "r_a = a(1+e)",
+   "expr": "a*(1+ecc)",
+   "vars": {
+    "a": 2,
+    "ecc": 0.6
+   },
+   "cas": 3.2,
+   "tool": 3.2,
+   "ok": true
+  },
+  {
+   "what": "v_p = sqrt(GM(2/r_p - 1/a))",
+   "expr": "sqrt(GM*(2/r-1/a))",
+   "vars": {
+    "GM": 39.47841760435743,
+    "r": 0.8,
+    "a": 2
+   },
+   "cas": 8.885765876316732,
+   "tool": 8.885765876316732,
+   "ok": true
+  },
+  {
+   "what": "v_a = sqrt(GM(2/r_a - 1/a))",
+   "expr": "sqrt(GM*(2/r-1/a))",
+   "vars": {
+    "GM": 39.47841760435743,
+    "r": 3.2,
+    "a": 2
+   },
+   "cas": 2.221441469079183,
+   "tool": 2.221441469079183,
+   "ok": true
+  },
+  {
+   "what": "E at perihelion = -GM/(2a)",
+   "expr": "v^2/2-GM/r",
+   "vars": {
+    "v": 8.885765876316732,
+    "GM": 39.47841760435743,
+    "r": 0.8
+   },
+   "cas": -9.869604401089354,
+   "tool": -9.869604401089358,
+   "ok": true
+  },
+  {
+   "what": "E at aphelion = -GM/(2a)",
+   "expr": "v^2/2-GM/r",
+   "vars": {
+    "v": 2.221441469079183,
+    "GM": 39.47841760435743,
+    "r": 3.2
+   },
+   "cas": -9.869604401089358,
+   "tool": -9.869604401089358,
+   "ok": true
+  },
+  {
+   "what": "r_p v_p = r_a v_a (angular momentum)",
+   "expr": "r*v",
+   "vars": {
+    "r": 0.8,
+    "v": 8.885765876316732
+   },
+   "cas": 7.108612701053386,
+   "tool": 7.108612701053386,
+   "ok": true
+  },
+  {
+   "what": "elliptical period equals the circular one",
+   "expr": "2*pi*sqrt(a^3/GM)",
+   "vars": {
+    "a": 2,
+    "GM": 39.47841760435743
+   },
+   "cas": 2.82842712474619,
+   "tool": 2.828427,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Orbital energy and circular orbit speed",
+    "aspect": "16:9",
+    "audience": "university"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Orbital energy and circular orbit speed\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "recipe_kepler_orbit",
+   "args": {
+    "a": 2,
+    "e": 0,
+    "orbits": 3,
+    "wedges": 0,
+    "gm": 39.47841760435743,
+    "id": "o1",
+    "title": "Circular orbit",
+    "captions": false,
+    "start": 0
+   },
+   "r": "{\"created\":[\"o1_title\",\"fadein_o1_title\",\"o1_world\",\"o1_p_sun\",\"o1_p_sun_lbl\",\"o1_p_path\",\"o1_p_trail\",\"o1_p\",\"o1_p_info\"],\"changed\":[],\"summary\":\"kepler orbit: T = 2.828 s, T^2/a^3 = 1\",\"warnings\":[],\"data\":{\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":2.5737508588104956e-14,\"wedge_areas\":[],\"motion_end\":17,\"prefix\":\"o1\",\"world\":\"o1_world\",\"start\":0,\"end\":17.6,\"objects\":[\"o1_title\",\"fadein_o1_title\",\"o1_world\",\"o1_p_sun\",\"o1_p_sun_lbl\",\"o1_p_path\",\"o1_p_trail\",\"o1_p\",\"o1_p_info\"]}}"
+  },
+  "e=0 data: {\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":2.5737508588104956e-14,\"wedge_areas\":[],\"motion_end\":17,\"prefix\":\"o1\",\"world\":\"o1_world\",\"start\":0,\"end\":17.6,\"objects\":[\"o1_title\",\"fadein_o1_title\",\"o1_world\",\"o1_p_sun\",\"o1_p_sun_lbl\",\"o1_p_path\",\"o1_p_trail\",\"o1_p\",\"o1_p_info\"]}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*pi*sqrt(a^3/GM)",
+    "vars": {
+     "a": 2,
+     "GM": 39.47841760435743
+    }
+   },
+   "r": "2.82842712474619"
+  },
+  "check ok: T = 2 pi sqrt(a^3/GM) (e=0) = 2.82842712474619",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Orbital energy and circular orbit speed\\\", 18s, 9 objects, 488 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Orbital energy and circular orbit speed\",\"duration\":18,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"o1_p_E\":0},\"objects\":[{\"id\":\"o1_title\",\"kind\":\"text\",\"name\":\"Circular orbit\"},{\"id\":\"o1_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"o1_p_sun\",\"kind\":\"point\",\"name\":\"sun\"},{\"id\":\"o1_p_sun_lbl\",\"kind\":\"text\",\"name\":\"Sun\"},{\"id\":\"o1_p_path\",\"kind\":\"parametric\",\"name\":\"orbit\"},{\"id\":\"o1_p_trail\",\"kind\":\"parametric\",\"name\":\"trail\"},{\"id\":\"o1"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o1_title",
+    "start": 17.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o1_title\"],\"changed\":[\"o1_title\"],\"summary\":\"fade out `o1_title` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_title\",\"start\":17.6,\"end\":18.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o1_world",
+    "start": 17.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o1_world\"],\"changed\":[\"o1_world\"],\"summary\":\"fade out `o1_world` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_world\",\"start\":17.6,\"end\":18.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o1_p_sun",
+    "start": 17.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o1_p_sun\"],\"changed\":[\"o1_p_sun\"],\"summary\":\"fade out `o1_p_sun` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_p_sun\",\"start\":17.6,\"end\":18.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o1_p_sun_lbl",
+    "start": 17.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o1_p_sun_lbl\"],\"changed\":[\"o1_p_sun_lbl\"],\"summary\":\"fade out `o1_p_sun_lbl` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_p_sun_lbl\",\"start\":17.6,\"end\":18.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o1_p_path",
+    "start": 17.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o1_p_path\"],\"changed\":[\"o1_p_path\"],\"summary\":\"fade out `o1_p_path` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_p_path\",\"start\":17.6,\"end\":18.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o1_p_trail",
+    "start": 17.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o1_p_trail\"],\"changed\":[\"o1_p_trail\"],\"summary\":\"fade out `o1_p_trail` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_p_trail\",\"start\":17.6,\"end\":18.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o1_p_shape",
+    "start": 17.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o1_p_shape\"],\"changed\":[\"o1_p_shape\"],\"summary\":\"fade out `o1_p_shape` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_p_shape\",\"start\":17.6,\"end\":18.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o1_p",
+    "start": 17.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o1_p\"],\"changed\":[\"o1_p\"],\"summary\":\"fade out `o1_p` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_p\",\"start\":17.6,\"end\":18.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o1_p_info",
+    "start": 17.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o1_p_info\"],\"changed\":[\"o1_p_info\"],\"summary\":\"fade out `o1_p_info` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o1_p_info\",\"start\":17.6,\"end\":18.1}}"
+  },
+  {
+   "tool": "recipe_kepler_orbit",
+   "args": {
+    "a": 2,
+    "e": 0.6,
+    "orbits": 2,
+    "wedges": 0,
+    "gm": 39.47841760435743,
+    "id": "o2",
+    "title": "Elliptical orbit, same a",
+    "captions": false,
+    "start": 18.200000000000003
+   },
+   "r": "{\"created\":[\"o2_title\",\"fadein_o2_title\",\"o2_world\",\"o2_p_sun\",\"o2_p_sun_lbl\",\"o2_p_path\",\"o2_p_trail\",\"o2_p\",\"o2_p_info\"],\"changed\":[],\"summary\":\"kepler orbit: T = 2.828 s, T^2/a^3 = 1\",\"warnings\":[],\"data\":{\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":8.710436822586908e-12,\"wedge_areas\":[],\"motion_end\":35.2,\"prefix\":\"o2\",\"world\":\"o2_world\",\"start\":18.2,\"end\":35.8,\"objects\":[\"o2_title\",\"fadein_o2_title\",\"o2_world\",\"o2_p_sun\",\"o2_p_sun_lbl\",\"o2_p_path\",\"o2_p_trail\",\"o2_p\",\"o2_p_info\"]}}"
+  },
+  "e=0.6 data: {\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":8.710436822586908e-12,\"wedge_areas\":[],\"motion_end\":35.2,\"prefix\":\"o2\",\"world\":\"o2_world\",\"start\":18.2,\"end\":35.8,\"objects\":[\"o2_title\",\"fadein_o2_title\",\"o2_world\",\"o2_p_sun\",\"o2_p_sun_lbl\",\"o2_p_path\",\"o2_p_trail\",\"o2_p\",\"o2_p_info\"]}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*pi*sqrt(a^3/GM)",
+    "vars": {
+     "a": 2,
+     "GM": 39.47841760435743
+    }
+   },
+   "r": "2.82842712474619"
+  },
+  "check ok: T = 2 pi sqrt(a^3/GM) (e=0.6) = 2.82842712474619",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Orbital energy and circular orbit speed\\\", 36.2s, 18 objects, 985 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Orbital energy and circular orbit speed\",\"duration\":36.2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"o1_p_E\":0,\"o2_p_E\":0},\"objects\":[{\"id\":\"o1_title\",\"kind\":\"text\",\"name\":\"Circular orbit\"},{\"id\":\"o1_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"o1_p_sun\",\"kind\":\"point\",\"name\":\"sun\"},{\"id\":\"o1_p_sun_lbl\",\"kind\":\"text\",\"name\":\"Sun\"},{\"id\":\"o1_p_path\",\"kind\":\"parametric\",\"name\":\"orbit\"},{\"id\":\"o1_p_trail\",\"kind\":\"parametric\",\"name\":\"t"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o2_title",
+    "start": 35.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o2_title\"],\"changed\":[\"o2_title\"],\"summary\":\"fade out `o2_title` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_title\",\"start\":35.8,\"end\":36.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o2_world",
+    "start": 35.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o2_world\"],\"changed\":[\"o2_world\"],\"summary\":\"fade out `o2_world` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_world\",\"start\":35.8,\"end\":36.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o2_p_sun",
+    "start": 35.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o2_p_sun\"],\"changed\":[\"o2_p_sun\"],\"summary\":\"fade out `o2_p_sun` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_p_sun\",\"start\":35.8,\"end\":36.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o2_p_sun_lbl",
+    "start": 35.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o2_p_sun_lbl\"],\"changed\":[\"o2_p_sun_lbl\"],\"summary\":\"fade out `o2_p_sun_lbl` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_p_sun_lbl\",\"start\":35.8,\"end\":36.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o2_p_path",
+    "start": 35.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o2_p_path\"],\"changed\":[\"o2_p_path\"],\"summary\":\"fade out `o2_p_path` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_p_path\",\"start\":35.8,\"end\":36.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o2_p_trail",
+    "start": 35.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o2_p_trail\"],\"changed\":[\"o2_p_trail\"],\"summary\":\"fade out `o2_p_trail` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_p_trail\",\"start\":35.8,\"end\":36.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o2_p_shape",
+    "start": 35.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o2_p_shape\"],\"changed\":[\"o2_p_shape\"],\"summary\":\"fade out `o2_p_shape` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_p_shape\",\"start\":35.8,\"end\":36.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o2_p",
+    "start": 35.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o2_p\"],\"changed\":[\"o2_p\"],\"summary\":\"fade out `o2_p` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_p\",\"start\":35.8,\"end\":36.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "o2_p_info",
+    "start": 35.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_o2_p_info\"],\"changed\":[\"o2_p_info\"],\"summary\":\"fade out `o2_p_info` at 35.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_o2_p_info\",\"start\":35.8,\"end\":36.3}}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(GM/r)",
+    "vars": {
+     "GM": 39.47841760435743,
+     "r": 2
+    }
+   },
+   "r": "4.442882938158366"
+  },
+  "check ok: v = sqrt(GM/r), circular = 4.442882938158366",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*pi*r/T",
+    "vars": {
+     "r": 2,
+     "T": 2.828427
+    }
+   },
+   "r": "4.442883134109232"
+  },
+  "check ok: v = 2 pi r / T with the tool's period = 4.442883134109232",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "-GM/(2*a)",
+    "vars": {
+     "GM": 39.47841760435743,
+     "a": 2
+    }
+   },
+   "r": "-9.869604401089358"
+  },
+  "check ok: E = -GM/(2a) (per unit mass) = -9.869604401089358",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v^2/2-GM/r",
+    "vars": {
+     "v": 4.442882938158366,
+     "GM": 39.47841760435743,
+     "r": 2
+    }
+   },
+   "r": "-9.869604401089358"
+  },
+  "check ok: E = v^2/2 - GM/r on the circle = -9.869604401089358",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "a*(1-ecc)",
+    "vars": {
+     "a": 2,
+     "ecc": 0.6
+    }
+   },
+   "r": "0.8"
+  },
+  "check ok: r_p = a(1-e) = 0.8",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "a*(1+ecc)",
+    "vars": {
+     "a": 2,
+     "ecc": 0.6
+    }
+   },
+   "r": "3.2"
+  },
+  "check ok: r_a = a(1+e) = 3.2",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(GM*(2/r-1/a))",
+    "vars": {
+     "GM": 39.47841760435743,
+     "r": 0.8,
+     "a": 2
+    }
+   },
+   "r": "8.885765876316732"
+  },
+  "check ok: v_p = sqrt(GM(2/r_p - 1/a)) = 8.885765876316732",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(GM*(2/r-1/a))",
+    "vars": {
+     "GM": 39.47841760435743,
+     "r": 3.2,
+     "a": 2
+    }
+   },
+   "r": "2.221441469079183"
+  },
+  "check ok: v_a = sqrt(GM(2/r_a - 1/a)) = 2.221441469079183",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v^2/2-GM/r",
+    "vars": {
+     "v": 8.885765876316732,
+     "GM": 39.47841760435743,
+     "r": 0.8
+    }
+   },
+   "r": "-9.869604401089354"
+  },
+  "check ok: E at perihelion = -GM/(2a) = -9.869604401089354",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v^2/2-GM/r",
+    "vars": {
+     "v": 2.221441469079183,
+     "GM": 39.47841760435743,
+     "r": 3.2
+    }
+   },
+   "r": "-9.869604401089358"
+  },
+  "check ok: E at aphelion = -GM/(2a) = -9.869604401089358",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "r*v",
+    "vars": {
+     "r": 0.8,
+     "v": 8.885765876316732
+    }
+   },
+   "r": "7.108612701053386"
+  },
+  "check ok: r_p v_p = r_a v_a (angular momentum) = 7.108612701053386",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*pi*sqrt(a^3/GM)",
+    "vars": {
+     "a": 2,
+     "GM": 39.47841760435743
+    }
+   },
+   "r": "2.82842712474619"
+  },
+  "check ok: elliptical period equals the circular one = 2.82842712474619",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Circular orbit, r = 2 m: v = √(GM/r) = 4.44 m/s."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Circular orbit, r = 2 m: v = √\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.6,\"end\":1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":7,\"end\":7.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Its energy per unit mass is E = -GM/(2a) = -9.87 J/kg."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Its energy per unit mass is E \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 7.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 7.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":7.2,\"end\":7.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 17.3,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 17.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":17.3,\"end\":17.7}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Ellipse, same a = 2 m and the same E: same period 2.83 s."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Ellipse, same a = 2 m and the \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 18.800000000000004,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 18.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":18.8,\"end\":19.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 24.700000000000003,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 24.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":24.7,\"end\":25.1}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Perihelion r = 0.80 m: v = 8.89 m/s, fastest."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Perihelion r = 0.80 m: v = 8.8\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 24.900000000000002,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 24.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":24.9,\"end\":25.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 30.200000000000003,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 30.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":30.2,\"end\":30.6}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c5",
+    "text": "Aphelion r = 3.20 m: v = 2.22 m/s, slowest. E = -GM/(2a) in both."
+   },
+   "r": "{\"created\":[\"c5\"],\"changed\":[],\"summary\":\"caption `c5`: \\\"Aphelion r = 3.20 m: v = 2.22 \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c5",
+    "start": 30.400000000000002,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade in `c5` at 30.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c5\",\"start\":30.4,\"end\":30.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c5",
+    "start": 35.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 35.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":35.5,\"end\":35.9}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`o1_title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Orbital energy and circular orbit speed\\\", 37.3s, 23 objects, 1004 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Orbital energy and circular orbit speed\",\"duration\":37.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"o1_p_E\":0,\"o2_p_E\":0},\"objects\":[{\"id\":\"o1_title\",\"kind\":\"text\",\"name\":\"Circular orbit\"},{\"id\":\"o1_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"o1_p_sun\",\"kind\":\"point\",\"name\":\"sun\"},{\"id\":\"o1_p_sun_lbl\",\"kind\":\"text\",\"name\":\"Sun\"},{\"id\":\"o1_p_path\",\"kind\":\"parametric\",\"name\":\"orbit\"},{\"id\":\"o1_p_trail\",\"kind\":\"parametric\",\"name\":\""
+  },
+  "duration: 37.3s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-u05"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-u05` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-u05.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/u05.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1119,\"encoded_frames\":1119,\"duration\":37.3,\"scene_duration\":37.3,\"size_bytes\":2016642,\"elapsed_s\":5.46}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1119,\"encoded_frames\":1119,\"duration\":37.3,\"scene_duration\":37.3,\"size_bytes\":2016642,\"elapsed_s\":5.46}",
+  "done"
+ ]
+}

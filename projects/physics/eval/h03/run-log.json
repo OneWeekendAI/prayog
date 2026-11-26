@@ -1,0 +1,330 @@
+{
+ "checks": [
+  {
+   "what": "v1' (CAS)",
+   "expr": "(m1*u1+m2*u2+m2*r*(u2-u1))/(m1+m2)",
+   "vars": {
+    "m1": 2,
+    "m2": 1,
+    "u1": 3,
+    "u2": 0,
+    "r": 0.5
+   },
+   "cas": 1.5,
+   "tool": 1.5,
+   "ok": true
+  },
+  {
+   "what": "v2' (CAS)",
+   "expr": "(m1*u1+m2*u2+m1*r*(u1-u2))/(m1+m2)",
+   "vars": {
+    "m1": 2,
+    "m2": 1,
+    "u1": 3,
+    "u2": 0,
+    "r": 0.5
+   },
+   "cas": 3,
+   "tool": 3,
+   "ok": true
+  },
+  {
+   "what": "e = (v2'-v1')/(v1-v2)",
+   "expr": "(b-a)/(c-d)",
+   "vars": {
+    "a": 1.5,
+    "b": 3,
+    "c": 3,
+    "d": 0
+   },
+   "cas": 0.5,
+   "tool": 0.5,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Coefficient of restitution",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Coefficient of restitution\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Coefficient of restitution"
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Coefficient of restitution\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0.5}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_max": 14,
+    "y_max": 2.4,
+    "rect": [
+     80,
+     90,
+     1120,
+     224
+    ],
+    "scale_bar": false,
+    "start": 0.3
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..14 m, y 0..2.4 m, g = 9.81 m/s^2, 80.0 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (80.0 px/m horizontally, 93.3 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,14],\"y_range\":[0,2.4],\"rect\":[80,90,1120,224],\"px_per_m\":[80,93.3333],\"g\":9.81,\"start\":0.3,\"end\":1.5}}"
+  },
+  {
+   "tool": "phys_collision",
+   "args": {
+    "id": "col",
+    "m1": 2,
+    "v1": 3,
+    "m2": 1,
+    "v2": 0,
+    "kind": "restitution",
+    "e": 0.5,
+    "bars": true,
+    "time_scale": 5.2,
+    "bars_rect": [
+     80,
+     340,
+     1120,
+     300
+    ],
+    "start": 0.5
+   },
+   "r": "{\"created\":[\"col_a\",\"col_b\",\"col_va\",\"col_vb\",\"col_p\",\"col_p_b1\",\"col_p_b1_lbl\",\"col_p_b2\",\"col_p_b2_lbl\",\"col_p_b3\",\"col_p_b3_lbl\",\"col_p_ylab\",\"col_ke\",\"col_ke_b1\",\"col_ke_b1_lbl\",\"col_ke_b2\",\"col_ke_b2_lbl\",\"col_ke_b3\",\"col_ke_b3_lbl\",\"col_ke_ylab\"],\"changed\":[],\"summary\":\"restitution collision `col`: v_A' = 1.5 m/s, v_B' = 3.0 m/s, p = 6.0 kg m/s\",\"warnings\":[],\"data\":{\"id\":\"col\",\"kind\":\"restitution\",\"e\":0.5,\"time\":\"col_t\",\"v1\":3,\"v2\":0,\"v1_after\":1.5,\"v2_after\":3,\"p_before\":6,\"p_after\":6,\"ke_before\":9,\"ke_after\":6.75,\"ke_lost\":2.25,\"e_measured\":0.5,\"collision_time\":9.2,\"x1_expr\":\"(1.1)+(3"
+  },
+  "{\"id\":\"col\",\"kind\":\"restitution\",\"e\":0.5,\"time\":\"col_t\",\"v1\":3,\"v2\":0,\"v1_after\":1.5,\"v2_after\":3,\"p_before\":6,\"p_after\":6,\"ke_before\":9,\"ke_after\":6.75,\"ke_lost\":2.25,\"e_measured\":0.5,\"collision_time\":9.2,\"x1_expr\":\"(1.1)+(3)*col_t+(-1.5)*max(0,col_t-1.5)\",\"x2_expr\":\"(6.85559)+(0)*col_t+(3)*max(0,col_t-1.5)\",\"v1_expr\":\"(3)+(-1.5)*step(col_t-1.5)\",\"v2_expr\":\"(0)+(3)*step(col_t-1.5)\",\"size1\":1,\"size2\":0.7937,\"start\":0.5,\"motion_starts\":1.4,\"motion_end\":18.56,\"end\":18.56,\"time_scale\":5.2}",
+  "expected 1.5, 3; tool 1.5, 3",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(m1*u1+m2*u2+m2*r*(u2-u1))/(m1+m2)",
+    "vars": {
+     "m1": 2,
+     "m2": 1,
+     "u1": 3,
+     "u2": 0,
+     "r": 0.5
+    }
+   },
+   "r": "1.5"
+  },
+  "check ok: v1' (CAS) = 1.5",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(m1*u1+m2*u2+m1*r*(u1-u2))/(m1+m2)",
+    "vars": {
+     "m1": 2,
+     "m2": 1,
+     "u1": 3,
+     "u2": 0,
+     "r": 0.5
+    }
+   },
+   "r": "3"
+  },
+  "check ok: v2' (CAS) = 3",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(b-a)/(c-d)",
+    "vars": {
+     "a": 1.5,
+     "b": 3,
+     "c": 3,
+     "d": 0
+    }
+   },
+   "r": "0.5"
+  },
+  "check ok: e = (v2'-v1')/(v1-v2) = 0.5",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Cart A (2 kg, 3 m/s) will hit cart B (1 kg) at rest, with e = 0.5."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Cart A (2 kg, 3 m/s) will hit \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.6,\"end\":1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 6.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 6.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":6.5,\"end\":6.9}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "e = (v2' - v1') / (v1 - v2): speed of separation over speed of approach."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"e = (v2' - v1') / (v1 - v2): s\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 6.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 6.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":6.7,\"end\":7.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 12.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 12.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":12.5,\"end\":12.9}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "After: A 1.5 m/s, B 3.0 m/s. Momentum is kept; KE falls from 9 to 6.75 J."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"After: A 1.5 m/s, B 3.0 m/s. M\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 12.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 12.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":12.7,\"end\":13.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 18.259999999999998,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 18.26s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":18.26,\"end\":18.66}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "e = 0 sticks together, e = 1 is a perfectly elastic bounce."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"e = 0 sticks together, e = 1 i\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 18.66,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 18.66s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":18.66,\"end\":19.06}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 23.159999999999997,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 23.16s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":23.16,\"end\":23.56}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Coefficient of restitution\\\", 24.6s, 41 objects, 36 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Coefficient of restitution\",\"duration\":24.6,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"col_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Coefficient of restitution\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"col_a_shape\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\""
+  },
+  "duration: 24.6s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-h03"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-h03` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-h03.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/h03.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/h03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":738,\"encoded_frames\":738,\"duration\":24.6,\"scene_duration\":24.6,\"size_bytes\":1739768,\"elapsed_s\":4.64}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/h03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":738,\"encoded_frames\":738,\"duration\":24.6,\"scene_duration\":24.6,\"size_bytes\":1739768,\"elapsed_s\":4.64}",
+  "done"
+ ]
+}

@@ -1,0 +1,384 @@
+{
+ "checks": [
+  {
+   "what": "v = u + a t",
+   "expr": "u + a*t",
+   "vars": {
+    "u": 2,
+    "a": 2,
+    "t": 5
+   },
+   "cas": 12,
+   "tool": 12,
+   "ok": true
+  },
+  {
+   "what": "a = (v - u)/t",
+   "expr": "(v - u)/t",
+   "vars": {
+    "v": 12,
+    "u": 2,
+    "t": 5
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  },
+  {
+   "what": "x = u t + a t^2/2",
+   "expr": "u*t + a*t^2/2",
+   "vars": {
+    "u": 2,
+    "a": 2,
+    "t": 5
+   },
+   "cas": 35,
+   "tool": 35,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Speed, velocity and acceleration",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Speed, velocity and acceleration\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Speed, velocity and acceleration\\\", 2s, 0 objects, 0 actions, 0 vars\",\"warnings\":[],\"data\":{\"title\":\"Speed, velocity and acceleration\",\"duration\":2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{},\"objects\":[],\"beats\":[],\"timeline\":[],\"outline\":\"\\\"Speed, velocity and acceleration\\\", 2s, 0 objects, 0 actions, 0 vars\"}}"
+  },
+  "{\"title\":\"Speed, velocity and acceleration\",\"duration\":2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{},\"objects\":[],\"beats\":[],\"timeline\":[],\"outline\":\"\\\"Speed, velocity and acceleration\\\", 2s, 0 objects, 0 actions, 0 vars\"}",
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Velocity and acceleration"
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Velocity and acceleration\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0.5}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_max": 40,
+    "y_max": 6,
+    "start": 0.2
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_scale\",\"world_scale_lbl\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..40 m, y 0..6 m, g = 9.81 m/s^2, 28.0 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,40],\"y_range\":[0,6],\"rect\":[80,256,1120,168],\"px_per_m\":[28,28],\"g\":9.81,\"start\":0.2,\"end\":1.4}}"
+  },
+  {
+   "tool": "var_add",
+   "args": {
+    "name": "tt",
+    "value": 0
+   },
+   "r": "{\"created\":[\"tt\"],\"changed\":[],\"summary\":\"added variable tt = 0\",\"warnings\":[]}"
+  },
+  {
+   "tool": "phys_body",
+   "args": {
+    "id": "cart",
+    "kind": "cart",
+    "x": "2*tt+0.5*2*tt^2+1",
+    "size": 1.6,
+    "label": "cart",
+    "start": 0.6
+   },
+   "r": "{\"created\":[\"cart\"],\"changed\":[],\"summary\":\"cart `cart` on world `world`\",\"warnings\":[],\"data\":{\"x0\":1,\"y0\":null,\"height_m\":1.184}}"
+  },
+  {
+   "tool": "phys_vector",
+   "args": {
+    "id": "vel",
+    "body": "cart",
+    "vx": "2+2*tt",
+    "vy": 0,
+    "kind": "velocity",
+    "label": "v",
+    "scale": 0.45,
+    "start": 1,
+    "until": 21
+   },
+   "r": "{\"created\":[\"vel\"],\"changed\":[],\"summary\":\"velocity vector `vel`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":2,\"length_m_at_start\":0.9}}"
+  },
+  {
+   "tool": "phys_vector",
+   "args": {
+    "id": "acc",
+    "at": [
+     "2*tt+0.5*2*tt^2+1",
+     3.2
+    ],
+    "vx": 2,
+    "vy": 0,
+    "kind": "acceleration",
+    "label": "a = 2 m/s²",
+    "scale": 1,
+    "start": 1.4,
+    "until": 21
+   },
+   "r": "{\"created\":[\"acc\"],\"changed\":[],\"summary\":\"acceleration vector `acc`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":2,\"length_m_at_start\":2}}"
+  },
+  {
+   "tool": "text_value",
+   "args": {
+    "id": "readout",
+    "template": "t = {tt:.1f} s     v = {2+2*tt:.1f} m/s     x = {2*tt+0.5*2*tt^2:.1f} m",
+    "at": [
+     640,
+     110
+    ],
+    "size": 26,
+    "align": "center",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"readout\"],\"changed\":[],\"summary\":\"live text `readout`: \\\"t = {tt:.1f} s     v = {2+2*tt\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "readout",
+    "start": 1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_readout\"],\"changed\":[\"readout\"],\"summary\":\"fade in `readout` at 1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_readout\",\"start\":1,\"end\":1.4}}"
+  },
+  {
+   "tool": "anim_tween_var",
+   "args": {
+    "var": "tt",
+    "to": 5,
+    "from": 0,
+    "start": 2.5,
+    "duration": 18,
+    "ease": "linear"
+   },
+   "r": "{\"created\":[\"tween_tt\"],\"changed\":[\"tt\"],\"summary\":\"tween `tt` to 5 at 2.5s for 18s\",\"warnings\":[],\"data\":{\"action\":\"tween_tt\",\"start\":2.5,\"end\":20.5}}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "u + a*t",
+    "vars": {
+     "u": 2,
+     "a": 2,
+     "t": 5
+    }
+   },
+   "r": "12"
+  },
+  "check ok: v = u + a t = 12",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(v - u)/t",
+    "vars": {
+     "v": 12,
+     "u": 2,
+     "t": 5
+    }
+   },
+   "r": "2"
+  },
+  "check ok: a = (v - u)/t = 2",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "u*t + a*t^2/2",
+    "vars": {
+     "u": 2,
+     "a": 2,
+     "t": 5
+    }
+   },
+   "r": "35"
+  },
+  "check ok: x = u t + a t^2/2 = 35",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A cart moves right at 2 m/s and speeds up."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A cart moves right at 2 m/s an\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.8,\"end\":1.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 5.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 5.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":5.5,\"end\":5.9}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "The cyan arrow is its velocity v. It keeps growing."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"The cyan arrow is its velocity\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 5.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 5.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":5.6,\"end\":6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 11,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 11s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":11,\"end\":11.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Acceleration: 2 m/s² means v gains 2 m/s each second."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Acceleration: 2 m/s² means v g\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 11.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 11.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":11.1,\"end\":11.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 19,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 19s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":19,\"end\":19.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "After 5 s: v = 12 m/s, so a = (v - u)/t = (12 - 2)/5 = 2 m/s²."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"After 5 s: v = 12 m/s, so a = \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 19.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 19.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":19.1,\"end\":19.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 24.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 24.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":24.5,\"end\":24.9}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Speed, velocity and acceleration\\\", 25.9s, 23 objects, 22 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Speed, velocity and acceleration\",\"duration\":25.9,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"tt\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Velocity and acceleration\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale_lbl\",\"kind\":\"text\",\"name\":\"5 m\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},"
+  },
+  "duration: 25.9s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-s01"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-s01` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-s01.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/s01.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":777,\"encoded_frames\":777,\"duration\":25.9,\"scene_duration\":25.9,\"size_bytes\":1536498,\"elapsed_s\":5.33}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":777,\"encoded_frames\":777,\"duration\":25.9,\"scene_duration\":25.9,\"size_bytes\":1536498,\"elapsed_s\":5.33}",
+  "done"
+ ]
+}

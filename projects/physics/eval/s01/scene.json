@@ -1,0 +1,566 @@
+{
+  "version": "0.1",
+  "title": "Speed, velocity and acceleration",
+  "duration": 25.9,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.81,
+    "tt": 0.0
+  },
+  "objects": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "Velocity and acceleration",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        0.0,
+        40.0,
+        5.0
+      ],
+      "y_range": [
+        0.0,
+        6.0,
+        1.0
+      ],
+      "rect": [
+        80.0,
+        256.0,
+        1120.0,
+        168.0
+      ],
+      "show": true,
+      "clip": true,
+      "tick_format": "decimal"
+    },
+    {
+      "id": "world_ground",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "40",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 5.0
+    },
+    {
+      "id": "world_scale",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "-2.285714"
+      ],
+      "to": [
+        "5",
+        "-2.285714"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "world_scale_lbl",
+      "type": "text",
+      "text": "5 m",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "5.5",
+        "-2.285714"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "world_xlab",
+      "type": "text",
+      "text": "x (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "40",
+        "-2.285714"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "world_ylab",
+      "type": "text",
+      "text": "y (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.6",
+        "6.24"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "cart_shape",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ffd166",
+      "width": 3,
+      "fill": "#ffd166",
+      "fill_opacity": 0.35,
+      "points": [
+        [
+          "-1.12",
+          "-0.208"
+        ],
+        [
+          "1.12",
+          "-0.208"
+        ],
+        [
+          "1.12",
+          "0.592"
+        ],
+        [
+          "-1.12",
+          "0.592"
+        ]
+      ]
+    },
+    {
+      "id": "cart_wheel1",
+      "type": "point",
+      "on": "world",
+      "x": "-0.616",
+      "y": "-0.4",
+      "radius": 5.376,
+      "color": "#ffd166"
+    },
+    {
+      "id": "cart_wheel2",
+      "type": "point",
+      "on": "world",
+      "x": "0.616",
+      "y": "-0.4",
+      "radius": 5.376,
+      "color": "#ffd166"
+    },
+    {
+      "id": "cart_label",
+      "type": "text",
+      "text": "cart",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "max(0,1.13065-((2*tt+0.5*2*tt^2+1)-0))",
+        "1.234857"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "cart",
+      "label": "cart cart",
+      "type": "group",
+      "children": [
+        "cart_shape",
+        "cart_wheel1",
+        "cart_wheel2",
+        "cart_label"
+      ],
+      "transform": {
+        "translate": [
+          "(28)*(2*tt+0.5*2*tt^2+1)",
+          "-16.576"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "vel_arrow",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0.45)*(2+2*tt)",
+        "0"
+      ],
+      "color": "#58c4dd",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "vel_label",
+      "type": "text",
+      "text": "v",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "sign((0.45)*(2+2*tt))*(max(abs((0.45)*(2+2*tt)),1.12)+0.446777)",
+        "sign(0)*max(abs(0),0.592)+(15*sign(0)-7)*0.035714"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "vel",
+      "label": "vector v",
+      "type": "group",
+      "children": [
+        "vel_arrow",
+        "vel_label"
+      ],
+      "transform": {
+        "translate": [
+          "(28)*(2*tt+0.5*2*tt^2+1)",
+          "-16.576"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "acc_arrow",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "2",
+        "0"
+      ],
+      "color": "#81c784",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "acc_label",
+      "type": "text",
+      "text": "a = 2 m/s²",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "sign(2)*(max(abs(2),0)+2.285993)",
+        "sign(0)*max(abs(0),0)+(15*sign(0)-7)*0.035714"
+      ],
+      "color": "#81c784"
+    },
+    {
+      "id": "acc",
+      "label": "vector a = 2 m/s²",
+      "type": "group",
+      "children": [
+        "acc_arrow",
+        "acc_label"
+      ],
+      "transform": {
+        "translate": [
+          "(28)*(2*tt+0.5*2*tt^2+1)",
+          "-89.6"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "readout",
+      "type": "text",
+      "text": "t = {tt:.1f} s     v = {2+2*tt:.1f} m/s     x = {2*tt+0.5*2*tt^2:.1f} m",
+      "pos": [
+        640.0,
+        110.0
+      ],
+      "size": 26.0,
+      "align": "center"
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "text": "A cart moves right at 2 m/s and speeds up.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "text": "The cyan arrow is its velocity v. It keeps growing.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "text": "Acceleration: 2 m/s² means v gains 2 m/s each second.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c4",
+      "type": "text",
+      "text": "After 5 s: v = 12 m/s, so a = (v - u)/t = (12 - 2)/5 = 2 m/s².",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_title",
+      "action": "fade_in",
+      "target": "title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world",
+      "action": "create",
+      "target": "world",
+      "start": 0.2,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ground",
+      "action": "create",
+      "target": "world_ground",
+      "start": 0.2,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_scale",
+      "action": "create",
+      "target": "world_scale",
+      "start": 0.6,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_scale_lbl",
+      "action": "create",
+      "target": "world_scale_lbl",
+      "start": 0.6,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_xlab",
+      "action": "create",
+      "target": "world_xlab",
+      "start": 0.6,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ylab",
+      "action": "create",
+      "target": "world_ylab",
+      "start": 0.6,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_cart",
+      "action": "fade_in",
+      "target": "cart",
+      "start": 0.6,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_vel",
+      "action": "fade_in",
+      "target": "vel",
+      "start": 1.0,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_vel",
+      "action": "fade_out",
+      "target": "vel",
+      "start": 21.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_acc",
+      "action": "fade_in",
+      "target": "acc",
+      "start": 1.4,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_acc",
+      "action": "fade_out",
+      "target": "acc",
+      "start": 21.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_readout",
+      "action": "fade_in",
+      "target": "readout",
+      "start": 1.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_tt",
+      "action": "tween",
+      "tracker": "tt",
+      "from": 0.0,
+      "to": 5.0,
+      "start": 2.5,
+      "duration": 18.0,
+      "ease": "linear"
+    },
+    {
+      "id": "fadein_c1",
+      "action": "fade_in",
+      "target": "c1",
+      "start": 0.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c1",
+      "action": "fade_out",
+      "target": "c1",
+      "start": 5.5,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c2",
+      "action": "fade_in",
+      "target": "c2",
+      "start": 5.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c2",
+      "action": "fade_out",
+      "target": "c2",
+      "start": 11.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c3",
+      "action": "fade_in",
+      "target": "c3",
+      "start": 11.1,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c3",
+      "action": "fade_out",
+      "target": "c3",
+      "start": 19.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c4",
+      "action": "fade_in",
+      "target": "c4",
+      "start": 19.1,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c4",
+      "action": "fade_out",
+      "target": "c4",
+      "start": 24.5,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "secondary"
+}

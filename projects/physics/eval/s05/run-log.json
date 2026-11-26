@@ -1,0 +1,326 @@
+{
+ "checks": [
+  {
+   "what": "a = F/m",
+   "expr": "F/m",
+   "vars": {
+    "F": 10,
+    "m": 2
+   },
+   "cas": 5,
+   "tool": 5,
+   "ok": true
+  },
+  {
+   "what": "a = 2F/m",
+   "expr": "F/m",
+   "vars": {
+    "F": 20,
+    "m": 2
+   },
+   "cas": 10,
+   "tool": 10,
+   "ok": true
+  },
+  {
+   "what": "doubling F doubles a",
+   "expr": "2*(F/m)",
+   "vars": {
+    "F": 10,
+    "m": 2
+   },
+   "cas": 10,
+   "tool": 10,
+   "ok": true
+  },
+  {
+   "what": "v = a t",
+   "expr": "(F/m)*t",
+   "vars": {
+    "F": 10,
+    "m": 2,
+    "t": 2
+   },
+   "cas": 10,
+   "tool": 10,
+   "ok": true
+  },
+  {
+   "what": "s = a t^2/2",
+   "expr": "0.5*(F/m)*t^2",
+   "vars": {
+    "F": 10,
+    "m": 2,
+    "t": 2
+   },
+   "cas": 10,
+   "tool": 10,
+   "ok": true
+  },
+  {
+   "what": "doubling m halves a",
+   "expr": "F/(2*m)",
+   "vars": {
+    "F": 10,
+    "m": 2
+   },
+   "cas": 2.5,
+   "tool": 2.5,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Newton's second law",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Newton's second law\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "recipe_newton_second_law",
+   "args": {
+    "mass": 2,
+    "force": 10,
+    "time": 2,
+    "id": "n1",
+    "title": "Newton's second law: F = m a"
+   },
+   "r": "{\"created\":[\"n1_title\",\"fadein_n1_title\",\"n1_world\",\"n1_world_ground\",\"n1_world_scale\",\"n1_world_scale_lbl\",\"n1_world_xlab\",\"n1_world_ylab\",\"n1_blk\",\"n1_force\",\"n1_acc\",\"n1_c1\",\"fadein_n1_c1\",\"fadeout_n1_c1\",\"n1_c2\",\"fadein_n1_c2\",\"fadeout_n1_c2\",\"n1_c3\",\"fadein_n1_c3\",\"fadeout_n1_c3\",\"n1_c4\",\"fadein_n1_c4\",\"fadeout_n1_c4\"],\"changed\":[],\"summary\":\"F = ma: a = 5 m/s^2\",\"warnings\":[],\"data\":{\"net_force\":10,\"acceleration\":5,\"friction\":0,\"velocity\":10,\"distance\":10,\"time\":2,\"mass\":2,\"force\":10,\"force_removed\":6.8,\"motion_end\":11.8,\"prefix\":\"n1\",\"world\":\"n1_world\",\"start\":0,\"end\":12.3,\"objects\":[\"n"
+  },
+  "run1 a 5 ends 12.3; keys net_force,acceleration,friction,velocity,distance,time,mass,force,force_removed,motion_end,prefix,world,start,end,objects",
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "n1_title",
+    "start": 12.3,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_n1_title\"],\"changed\":[\"n1_title\"],\"summary\":\"fade out `n1_title` at 12.3s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_n1_title\",\"start\":12.3,\"end\":12.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "n1_world",
+    "start": 12.3,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_n1_world\"],\"changed\":[\"n1_world\"],\"summary\":\"fade out `n1_world` at 12.3s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_n1_world\",\"start\":12.3,\"end\":12.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "n1_world_ground",
+    "start": 12.3,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_n1_world_ground\"],\"changed\":[\"n1_world_ground\"],\"summary\":\"fade out `n1_world_ground` at 12.3s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_n1_world_ground\",\"start\":12.3,\"end\":12.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "n1_world_scale",
+    "start": 12.3,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_n1_world_scale\"],\"changed\":[\"n1_world_scale\"],\"summary\":\"fade out `n1_world_scale` at 12.3s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_n1_world_scale\",\"start\":12.3,\"end\":12.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "n1_world_scale_lbl",
+    "start": 12.3,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_n1_world_scale_lbl\"],\"changed\":[\"n1_world_scale_lbl\"],\"summary\":\"fade out `n1_world_scale_lbl` at 12.3s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_n1_world_scale_lbl\",\"start\":12.3,\"end\":12.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "n1_world_xlab",
+    "start": 12.3,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_n1_world_xlab\"],\"changed\":[\"n1_world_xlab\"],\"summary\":\"fade out `n1_world_xlab` at 12.3s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_n1_world_xlab\",\"start\":12.3,\"end\":12.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "n1_world_ylab",
+    "start": 12.3,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_n1_world_ylab\"],\"changed\":[\"n1_world_ylab\"],\"summary\":\"fade out `n1_world_ylab` at 12.3s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_n1_world_ylab\",\"start\":12.3,\"end\":12.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "n1_blk",
+    "start": 12.3,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_n1_blk\"],\"changed\":[\"n1_blk\"],\"summary\":\"fade out `n1_blk` at 12.3s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_n1_blk\",\"start\":12.3,\"end\":12.8}}"
+  },
+  {
+   "tool": "recipe_newton_second_law",
+   "args": {
+    "mass": 2,
+    "force": 20,
+    "time": 2,
+    "id": "n2",
+    "title": "Double the force: double the acceleration",
+    "start": 12.9
+   },
+   "r": "{\"created\":[\"n2_title\",\"fadein_n2_title\",\"n2_world\",\"n2_world_ground\",\"n2_world_scale\",\"n2_world_scale_lbl\",\"n2_world_xlab\",\"n2_world_ylab\",\"n2_blk\",\"n2_force\",\"n2_acc\",\"n2_c1\",\"fadein_n2_c1\",\"fadeout_n2_c1\",\"n2_c2\",\"fadein_n2_c2\",\"fadeout_n2_c2\",\"n2_c3\",\"fadein_n2_c3\",\"fadeout_n2_c3\",\"n2_c4\",\"fadein_n2_c4\",\"fadeout_n2_c4\"],\"changed\":[],\"summary\":\"F = ma: a = 10 m/s^2\",\"warnings\":[],\"data\":{\"net_force\":20,\"acceleration\":10,\"friction\":0,\"velocity\":20,\"distance\":20,\"time\":2,\"mass\":2,\"force\":20,\"force_removed\":19.7,\"motion_end\":24.7,\"prefix\":\"n2\",\"world\":\"n2_world\",\"start\":12.9,\"end\":25.2,\"object"
+  },
+  "run2 a 10 ends 25.2",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "F/m",
+    "vars": {
+     "F": 10,
+     "m": 2
+    }
+   },
+   "r": "5"
+  },
+  "check ok: a = F/m = 5",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "F/m",
+    "vars": {
+     "F": 20,
+     "m": 2
+    }
+   },
+   "r": "10"
+  },
+  "check ok: a = 2F/m = 10",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*(F/m)",
+    "vars": {
+     "F": 10,
+     "m": 2
+    }
+   },
+   "r": "10"
+  },
+  "check ok: doubling F doubles a = 10",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(F/m)*t",
+    "vars": {
+     "F": 10,
+     "m": 2,
+     "t": 2
+    }
+   },
+   "r": "10"
+  },
+  "check ok: v = a t = 10",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.5*(F/m)*t^2",
+    "vars": {
+     "F": 10,
+     "m": 2,
+     "t": 2
+    }
+   },
+   "r": "10"
+  },
+  "check ok: s = a t^2/2 = 10",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "F/(2*m)",
+    "vars": {
+     "F": 10,
+     "m": 2
+    }
+   },
+   "r": "2.5"
+  },
+  "check ok: doubling m halves a = 2.5",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`n1_title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Newton's second law\\\", 26.1s, 40 objects, 50 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Newton's second law\",\"duration\":26.1,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"n1_t\":0,\"n2_t\":0},\"objects\":[{\"id\":\"n1_title\",\"kind\":\"text\",\"name\":\"Newton's second law: F = m a\"},{\"id\":\"n1_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"n1_world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"n1_world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"n1_world_scale_lbl\",\"kind\":\"text\",\"name\":\"5 m\"},{\"id\":\"n1_world_xlab\",\"kind\":\"text\",\"name\":\"x "
+  },
+  "duration: 26.1s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-s05"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-s05` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-s05.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/s05.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":783,\"encoded_frames\":783,\"duration\":26.1,\"scene_duration\":26.1,\"size_bytes\":1664331,\"elapsed_s\":6.68}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":783,\"encoded_frames\":783,\"duration\":26.1,\"scene_duration\":26.1,\"size_bytes\":1664331,\"elapsed_s\":6.68}",
+  "done"
+ ]
+}

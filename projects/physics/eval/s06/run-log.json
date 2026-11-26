@@ -1,0 +1,457 @@
+{
+ "checks": [
+  {
+   "what": "W = m g",
+   "expr": "m*g",
+   "vars": {
+    "m": 5,
+    "g": 9.81
+   },
+   "cas": 49.050000000000004,
+   "tool": 49.05,
+   "ok": true
+  },
+  {
+   "what": "N = m g cos t",
+   "expr": "m*g*cos(30*pi/180)",
+   "vars": {
+    "m": 5,
+    "g": 9.81
+   },
+   "cas": 42.47854605562672,
+   "tool": 42.478546,
+   "ok": true
+  },
+  {
+   "what": "f = mu N",
+   "expr": "mu*m*g*cos(30*pi/180)",
+   "vars": {
+    "m": 5,
+    "g": 9.81,
+    "mu": 0.2
+   },
+   "cas": 8.495709211125344,
+   "tool": 8.495709,
+   "ok": true
+  },
+  {
+   "what": "mg sin t",
+   "expr": "m*g*sin(30*pi/180)",
+   "vars": {
+    "m": 5,
+    "g": 9.81
+   },
+   "cas": 24.525,
+   "tool": 24.525,
+   "ok": true
+  },
+  {
+   "what": "a = g(sin t - mu cos t)",
+   "expr": "g*(sin(30*pi/180)-mu*cos(30*pi/180))",
+   "vars": {
+    "g": 9.81,
+    "mu": 0.2
+   },
+   "cas": 3.205858157774931,
+   "tool": 3.205858,
+   "ok": true
+  },
+  {
+   "what": "a at 45 deg",
+   "expr": "g*(sin(45*pi/180)-mu*cos(45*pi/180))",
+   "vars": {
+    "g": 9.81,
+    "mu": 0.2
+   },
+   "cas": 5.549374018752024,
+   "tool": 5.549374,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "The inclined plane",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"The inclined plane\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "recipe_inclined_plane",
+   "args": {
+    "mass": 5,
+    "angle": 30,
+    "mu": 0.2,
+    "g": 9.81,
+    "title": "The inclined plane"
+   },
+   "r": "{\"created\":[\"incl_title\",\"fadein_incl_title\",\"incl_fbd_plane\",\"incl_fbd_angle\",\"incl_fbd_block\",\"incl_fbd_mass\",\"incl_fbd_w\",\"incl_fbd_w_lbl\",\"incl_fbd_n\",\"incl_fbd_n_lbl\",\"incl_fbd_f\",\"incl_fbd_f_lbl\",\"incl_fbd_wpar\",\"incl_fbd_wpar_lbl\",\"incl_fbd_wperp\",\"incl_fbd_wperp_lbl\",\"incl_fbd_net\",\"incl_fbd_net_lbl\",\"incl_c1\",\"fadein_incl_c1\",\"fadeout_incl_c1\",\"incl_c2\",\"fadein_incl_c2\",\"fadeout_incl_c2\",\"incl_c3\",\"fadein_incl_c3\",\"fadeout_incl_c3\"],\"changed\":[],\"summary\":\"incline: a = -3.206 m/s^2\",\"warnings\":[],\"data\":{\"weight\":49.05,\"normal\":42.478546,\"friction\":8.495709,\"weight_along_slope\":24.525"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*g",
+    "vars": {
+     "m": 5,
+     "g": 9.81
+    }
+   },
+   "r": "49.050000000000004"
+  },
+  "check ok: W = m g = 49.050000000000004",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*g*cos(30*pi/180)",
+    "vars": {
+     "m": 5,
+     "g": 9.81
+    }
+   },
+   "r": "42.47854605562672"
+  },
+  "check ok: N = m g cos t = 42.47854605562672",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "mu*m*g*cos(30*pi/180)",
+    "vars": {
+     "m": 5,
+     "g": 9.81,
+     "mu": 0.2
+    }
+   },
+   "r": "8.495709211125344"
+  },
+  "check ok: f = mu N = 8.495709211125344",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*g*sin(30*pi/180)",
+    "vars": {
+     "m": 5,
+     "g": 9.81
+    }
+   },
+   "r": "24.525"
+  },
+  "check ok: mg sin t = 24.525",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "g*(sin(30*pi/180)-mu*cos(30*pi/180))",
+    "vars": {
+     "g": 9.81,
+     "mu": 0.2
+    }
+   },
+   "r": "3.205858157774931"
+  },
+  "check ok: a = g(sin t - mu cos t) = 3.205858157774931",
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_title",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_title\"],\"changed\":[\"incl_title\"],\"summary\":\"fade out `incl_title` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_title\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_plane",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_plane\"],\"changed\":[\"incl_fbd_plane\"],\"summary\":\"fade out `incl_fbd_plane` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_plane\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_angle",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_angle\"],\"changed\":[\"incl_fbd_angle\"],\"summary\":\"fade out `incl_fbd_angle` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_angle\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_block",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_block\"],\"changed\":[\"incl_fbd_block\"],\"summary\":\"fade out `incl_fbd_block` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_block\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_mass",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_mass\"],\"changed\":[\"incl_fbd_mass\"],\"summary\":\"fade out `incl_fbd_mass` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_mass\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_w",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_w\"],\"changed\":[\"incl_fbd_w\"],\"summary\":\"fade out `incl_fbd_w` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_w\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_w_lbl",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_w_lbl\"],\"changed\":[\"incl_fbd_w_lbl\"],\"summary\":\"fade out `incl_fbd_w_lbl` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_w_lbl\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_n",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_n\"],\"changed\":[\"incl_fbd_n\"],\"summary\":\"fade out `incl_fbd_n` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_n\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_n_lbl",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_n_lbl\"],\"changed\":[\"incl_fbd_n_lbl\"],\"summary\":\"fade out `incl_fbd_n_lbl` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_n_lbl\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_f",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_f\"],\"changed\":[\"incl_fbd_f\"],\"summary\":\"fade out `incl_fbd_f` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_f\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_f_lbl",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_f_lbl\"],\"changed\":[\"incl_fbd_f_lbl\"],\"summary\":\"fade out `incl_fbd_f_lbl` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_f_lbl\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_wpar",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_wpar\"],\"changed\":[\"incl_fbd_wpar\"],\"summary\":\"fade out `incl_fbd_wpar` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_wpar\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_wpar_lbl",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_wpar_lbl\"],\"changed\":[\"incl_fbd_wpar_lbl\"],\"summary\":\"fade out `incl_fbd_wpar_lbl` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_wpar_lbl\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_wperp",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_wperp\"],\"changed\":[\"incl_fbd_wperp\"],\"summary\":\"fade out `incl_fbd_wperp` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_wperp\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_wperp_lbl",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_wperp_lbl\"],\"changed\":[\"incl_fbd_wperp_lbl\"],\"summary\":\"fade out `incl_fbd_wperp_lbl` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_wperp_lbl\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_net",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_net\"],\"changed\":[\"incl_fbd_net\"],\"summary\":\"fade out `incl_fbd_net` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_net\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "incl_fbd_net_lbl",
+    "start": 13.85,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_incl_fbd_net_lbl\"],\"changed\":[\"incl_fbd_net_lbl\"],\"summary\":\"fade out `incl_fbd_net_lbl` at 13.85s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_incl_fbd_net_lbl\",\"start\":13.85,\"end\":14.35}}"
+  },
+  {
+   "tool": "phys_free_body",
+   "args": {
+    "id": "steep",
+    "mass": 5,
+    "angle": 45,
+    "mu": 0.2,
+    "g": 9.81,
+    "start": 14.549999999999999
+   },
+   "r": "{\"created\":[\"steep_plane\",\"steep_angle\",\"steep_block\",\"steep_mass\",\"steep_w\",\"steep_w_lbl\",\"steep_n\",\"steep_n_lbl\",\"steep_f\",\"steep_f_lbl\",\"steep_net\",\"steep_net_lbl\"],\"changed\":[],\"summary\":\"free-body diagram `steep`: net 27.74687 N, a = -5.549374 m/s^2\",\"warnings\":[],\"data\":{\"weight\":49.05,\"normal\":34.683588,\"friction\":6.936718,\"friction_along_slope\":6.936718,\"applied\":0,\"weight_along_slope\":34.683588,\"weight_into_slope\":34.683588,\"net_force\":27.74687,\"net_along_slope\":-27.74687,\"acceleration\":-5.549374,\"sliding\":true,\"direction\":\"down the slope\",\"px_per_newton\":2.446483,\"start\":14.55,\"end\":"
+  },
+  "{\"weight\":49.05,\"normal\":34.683588,\"friction\":6.936718,\"friction_along_slope\":6.936718,\"applied\":0,\"weight_along_slope\":34.683588,\"weight_into_slope\":34.683588,\"net_force\":27.74687,\"net_along_slope\":-27.74687,\"acceleration\":-5.549374,\"sliding\":true,\"direction\":\"down the slope\",\"px_per_newton\":2.446483,\"start\":14.55,\"end\":18.45}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "g*(sin(45*pi/180)-mu*cos(45*pi/180))",
+    "vars": {
+     "g": 9.81,
+     "mu": 0.2
+    }
+   },
+   "r": "5.549374018752024"
+  },
+  "check ok: a at 45 deg = 5.549374018752024",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "s1",
+    "text": "Steeper slope, 45°: a = g(sin θ − μ cos θ) = 5.55 m/s²."
+   },
+   "r": "{\"created\":[\"s1\"],\"changed\":[],\"summary\":\"caption `s1`: \\\"Steeper slope, 45°: a = g(sin \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "s1",
+    "start": 14.85,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_s1\"],\"changed\":[\"s1\"],\"summary\":\"fade in `s1` at 14.85s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_s1\",\"start\":14.85,\"end\":15.25}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s1",
+    "start": 23.35,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_s1\"],\"changed\":[\"s1\"],\"summary\":\"fade out `s1` at 23.35s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s1\",\"start\":23.35,\"end\":23.75}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "s2",
+    "text": "Steeper means more of the weight points down the slope, so a grows."
+   },
+   "r": "{\"created\":[\"s2\"],\"changed\":[],\"summary\":\"caption `s2`: \\\"Steeper means more of the weig\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "s2",
+    "start": 23.75,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_s2\"],\"changed\":[\"s2\"],\"summary\":\"fade in `s2` at 23.75s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_s2\",\"start\":23.75,\"end\":24.15}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "s2",
+    "start": 29.35,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_s2\"],\"changed\":[\"s2\"],\"summary\":\"fade out `s2` at 29.35s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_s2\",\"start\":29.35,\"end\":29.75}}"
+  },
+  "end2 18.45",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 18.6s to 23.4s (4.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"}]}}"
+  },
+  "lint before autofix: 1 issue(s): [?] dead time from 18.6s to 23.4s (4.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (18.6s to 23.4s shortened by 3.9s)\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`incl_title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 2 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"The inclined plane\\\", 26.9s, 36 objects, 56 actions, 0 vars\",\"warnings\":[],\"data\":{\"title\":\"The inclined plane\",\"duration\":26.9,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{},\"objects\":[{\"id\":\"incl_title\",\"kind\":\"text\",\"name\":\"The inclined plane\"},{\"id\":\"incl_fbd_ax\",\"kind\":\"axes\",\"name\":\"free-body frame (1 unit = 1 px)\"},{\"id\":\"incl_fbd_plane\",\"kind\":\"polygon\",\"name\":\"incline\"},{\"id\":\"incl_fbd_angle\",\"kind\":\"text\",\"name\":\"30 deg\"},{\"id\":\"incl_fbd_block\",\"kind\":\"polygon\",\"name\":\"block\"},{\"id\":\"incl_fbd_mass\",\"kind\":\"text\",\"name\":\"5 kg\"},{\"id\":\"incl_fbd_w\",\"kind"
+  },
+  "duration: 26.9s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-s06"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-s06` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-s06.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/s06.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":807,\"encoded_frames\":807,\"duration\":26.9,\"scene_duration\":26.9,\"size_bytes\":1224970,\"elapsed_s\":4.36}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":807,\"encoded_frames\":807,\"duration\":26.9,\"scene_duration\":26.9,\"size_bytes\":1224970,\"elapsed_s\":4.36}",
+  "done"
+ ]
+}

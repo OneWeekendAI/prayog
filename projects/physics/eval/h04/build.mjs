@@ -1,0 +1,34 @@
+// Eval h04: friction and the work-energy theorem. Block slides to rest on a rough floor. MCP tool calls only.
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { lesson } from "../../lib.mjs";
+const m = 2, v0 = 4, mu = 0.4, g = 9.81, TS = 15, X0 = 1.4, T0 = 3;
+await lesson("eval/h04", async ({ call, check, caption, log, prompt, here }) => {
+  writeFileSync(join(here, "prompt.txt"), await prompt("make_physics_lesson", { topic: "Friction and the work-energy theorem", length: "35", audience: "higher" }));
+  const a = mu * g, d = v0 * v0 / (2 * a), tst = v0 / a;
+  await call("scene_new", { title: "Friction and the work-energy theorem", aspect: "16:9", audience: "secondary" });
+  await call("text_title", { id: "title", text: "Friction: work = change in kinetic energy" });
+  await call("anim_fade_in", { target: "title", start: 0, duration: 0.5 });
+  await call("phys_world", { x_max: 5.5, y_max: 2.2, g, rect: [60, 90, 760, 330], scale_bar: false, start: 0.3 });
+  await call("var_add", { name: "w", value: 0 });
+  const tau = `min(w/${TS}, ${tst.toFixed(5)})`;
+  const x = `${X0} + ${v0}*${tau} - ${a / 2}*${tau}^2`;
+  const v = `${v0} - ${a}*${tau}`;
+  await call("phys_body", { id: "blk", kind: "block", x, size: 0.7, label: `m = ${m} kg`, start: 0.8 });
+  await call("phys_vector", { id: "vv", body: "blk", vx: v, vy: 0, kind: "velocity", label: "v", scale: 0.3, start: 1.2, until: T0 + TS * tst + 0.2 });
+  await call("phys_vector", { id: "ff", body: "blk", vx: `-${mu * m * g}*step(${tst.toFixed(5)} - ${tau} - 0.0001)`, vy: 0, kind: "force", label: "f = μmg", scale: 0.08, start: 1.2, until: T0 + TS * tst + 0.2 });
+  await call("phys_energy_bars", { id: "eb", ke: `0.5*${m}*(${v})^2`, pe: `${mu * m * g}*(${x} - ${X0})`, e_max: 20, rect: [880, 110, 340, 300], start: 1.0 });
+  await call("anim_tween_var", { var: "w", from: 0, to: TS * tst, duration: TS * tst, ease: "linear", start: T0 });
+  const end = T0 + TS * tst;
+  log(`a ${a}, d ${d}, tstop ${tst}, end ${end}`);
+  const ke0 = 0.5 * m * v0 * v0, W = mu * m * g * d;
+  await check("a = mu g", "mu*g", { mu, g }, a);
+  await check("d = v0^2/(2 mu g)", "v^2/(2*mu*g)", { v: v0, mu, g }, d);
+  await check("W = F d", "mu*m*g*s", { mu, m, g, s: d }, W);
+  await check("W = KE0 (work-energy)", "0.5*m*v^2", { m, v: v0 }, W);
+  await caption("c1", `A ${m} kg block slides at ${v0} m/s on a rough floor (μ = ${mu}).`, 0.6, 5);
+  await caption("c2", `Friction f = μmg = ${(mu * m * g).toFixed(2)} N opposes the motion all the way.`, 5.2, 10);
+  await caption("c3", `Stopping distance d = v²/(2μg) = ${d.toFixed(2)} m; work W = f d = ${W.toFixed(1)} J.`, 10.2, 15.5);
+  await caption("c4", `W = f d = ΔKE: all ${ke0} J of kinetic energy goes into heat.`, 15.7, 21);
+  await caption("c5", "The bar called PE here shows the heat generated, f times distance.", 21.2, 26);
+});

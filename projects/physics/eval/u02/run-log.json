@@ -1,0 +1,321 @@
+{
+ "checks": [
+  {
+   "what": "v1 = f1 lambda1",
+   "expr": "f*lam",
+   "vars": {
+    "f": 1,
+    "lam": 4
+   },
+   "cas": 4,
+   "tool": 4,
+   "ok": true
+  },
+  {
+   "what": "v2 = f2 lambda2",
+   "expr": "f*lam",
+   "vars": {
+    "f": 1.25,
+    "lam": 3.2
+   },
+   "cas": 4,
+   "tool": 4,
+   "ok": true
+  },
+  {
+   "what": "f_beat = |f1 - f2|",
+   "expr": "abs(a-b)",
+   "vars": {
+    "a": 1,
+    "b": 1.25
+   },
+   "cas": 0.25,
+   "tool": 0.25,
+   "ok": true
+  },
+  {
+   "what": "T_beat = 1/f_beat",
+   "expr": "1/abs(a-b)",
+   "vars": {
+    "a": 1,
+    "b": 1.25
+   },
+   "cas": 4,
+   "tool": 4,
+   "ok": true
+  },
+  {
+   "what": "max sum amplitude = A1 + A2",
+   "expr": "a+b",
+   "vars": {
+    "a": 1,
+    "b": 1
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Superposition and beats",
+    "aspect": "16:9",
+    "audience": "university"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Superposition and beats\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "recipe_wave_superposition",
+   "args": {
+    "amplitude": 1,
+    "wavelength": 4,
+    "frequency": 1,
+    "wavelength2": 3.2,
+    "frequency2": 1.25,
+    "periods": 9,
+    "id": "bt",
+    "title": "Superposition and beats",
+    "captions": false
+   },
+   "r": "{\"created\":[\"bt_title\",\"fadein_bt_title\",\"bt_world\",\"bt_world_xlab\",\"bt_world_ylab\",\"bt_w_w1\",\"bt_w_w2\",\"bt_w_sum\",\"bt_w_key3\",\"bt_w_key2\",\"bt_w_key1\",\"bt_w_info\"],\"changed\":[],\"summary\":\"superposition: v1 = 4 m/s, v2 = 4 m/s\",\"warnings\":[],\"data\":{\"speed1\":4,\"speed2\":4,\"period1\":1,\"period2\":0.8,\"max_sum_amplitude\":2,\"motion_end\":23.8,\"prefix\":\"bt\",\"world\":\"bt_world\",\"start\":0,\"end\":24.4,\"objects\":[\"bt_title\",\"fadein_bt_title\",\"bt_world\",\"bt_world_xlab\",\"bt_world_ylab\",\"bt_w_w1\",\"bt_w_w2\",\"bt_w_sum\",\"bt_w_key3\",\"bt_w_key2\",\"bt_w_key1\",\"bt_w_info\"]}}"
+  },
+  "data: {\"speed1\":4,\"speed2\":4,\"period1\":1,\"period2\":0.8,\"max_sum_amplitude\":2,\"motion_end\":23.8,\"prefix\":\"bt\",\"world\":\"bt_world\",\"start\":0,\"end\":24.4,\"objects\":[\"bt_title\",\"fadein_bt_title\",\"bt_world\",\"bt_world_xlab\",\"bt_world_ylab\",\"bt_w_w1\",\"bt_w_w2\",\"bt_w_sum\",\"bt_w_key3\",\"bt_w_key2\",\"bt_w_key1\",\"bt_w_info\"]}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "f*lam",
+    "vars": {
+     "f": 1,
+     "lam": 4
+    }
+   },
+   "r": "4"
+  },
+  "check ok: v1 = f1 lambda1 = 4",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "f*lam",
+    "vars": {
+     "f": 1.25,
+     "lam": 3.2
+    }
+   },
+   "r": "4"
+  },
+  "check ok: v2 = f2 lambda2 = 4",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "abs(a-b)",
+    "vars": {
+     "a": 1,
+     "b": 1.25
+    }
+   },
+   "r": "0.25"
+  },
+  "check ok: f_beat = |f1 - f2| = 0.25",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/abs(a-b)",
+    "vars": {
+     "a": 1,
+     "b": 1.25
+    }
+   },
+   "r": "4"
+  },
+  "check ok: T_beat = 1/f_beat = 4",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "a+b",
+    "vars": {
+     "a": 1,
+     "b": 1
+    }
+   },
+   "r": "2"
+  },
+  "check ok: max sum amplitude = A1 + A2 = 2",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Two waves: f1 = 1 Hz and f2 = 1.25 Hz, same speed 4 m/s."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Two waves: f1 = 1 Hz and f2 = \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.4,\"end\":0.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":7,\"end\":7.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Add them point by point: the sum swells and fades."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Add them point by point: the s\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 7.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 7.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":7.2,\"end\":7.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 14,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 14s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":14,\"end\":14.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Beat frequency f_beat = |f1 - f2| = 0.25 Hz, one swell every 4 s."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Beat frequency f_beat = |f1 - \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 14.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 14.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":14.2,\"end\":14.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 22,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 22s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":22,\"end\":22.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "In phase the amplitude is 2 A; out of phase it cancels."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"In phase the amplitude is 2 A;\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 22.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 22.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":22.2,\"end\":22.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 24.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 24.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":24.2,\"end\":24.6}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c4\"],\"message\":\"caption `c4` is shown for 2.0s but needs 3.7s to read (55 chars)\"}]}}"
+  },
+  "lint before autofix: 1 issue(s): [?] caption `c4` is shown for 2.0s but needs 3.7s to read (55 chars)",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c4\"],\"what\":\"caption `c4` now stays 1.8s longer (needs 3.7s to read)\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`bt_title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 2 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Superposition and beats\\\", 27.4s, 15 objects, 20 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Superposition and beats\",\"duration\":27.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"bt_w_t\":0},\"objects\":[{\"id\":\"bt_title\",\"kind\":\"text\",\"name\":\"Superposition and beats\"},{\"id\":\"bt_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"bt_world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"bt_world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"bt_w_w1\",\"kind\":\"graph\",\"name\":\"wave 1\"},{\"id\":\"bt_w_w2\",\"kind\":\"graph\",\"name\":\"wave 2\"},{\"id\":\"bt_w_sum\",\"kind\":\"graph\","
+  },
+  "duration: 27.4s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-u02"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-u02` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-u02.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/u02.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":822,\"encoded_frames\":822,\"duration\":27.4,\"scene_duration\":27.4,\"size_bytes\":17741903,\"elapsed_s\":10.68}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":822,\"encoded_frames\":822,\"duration\":27.4,\"scene_duration\":27.4,\"size_bytes\":17741903,\"elapsed_s\":10.68}",
+  "done"
+ ]
+}

@@ -1,0 +1,336 @@
+{
+ "checks": [
+  {
+   "what": "T = 2 pi sqrt(m/k)",
+   "expr": "2*pi*sqrt(m/k)",
+   "vars": {
+    "m": 0.5,
+    "k": 8
+   },
+   "cas": 1.5707963267948966,
+   "tool": 1.570796,
+   "ok": true
+  },
+  {
+   "what": "omega = sqrt(k/m)",
+   "expr": "sqrt(k/m)",
+   "vars": {
+    "m": 0.5,
+    "k": 8
+   },
+   "cas": 4,
+   "tool": 4,
+   "ok": true
+  },
+  {
+   "what": "v_max = A omega",
+   "expr": "A*sqrt(k/m)",
+   "vars": {
+    "A": 1,
+    "m": 0.5,
+    "k": 8
+   },
+   "cas": 4,
+   "tool": 4,
+   "ok": true
+  },
+  {
+   "what": "f = 1/T",
+   "expr": "1/(2*pi*sqrt(m/k))",
+   "vars": {
+    "m": 0.5,
+    "k": 8
+   },
+   "cas": 0.6366197723675814,
+   "tool": 0.6366199048125918,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Mass on a spring",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Mass on a spring\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Mass on a spring: T = 2π√(m/k)"
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Mass on a spring: T = 2π√(m/k)\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0.5}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_max": 12,
+    "y_max": 2.4,
+    "rect": [
+     80,
+     90,
+     1120,
+     224
+    ],
+    "scale_bar": false,
+    "start": 0.3
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..12 m, y 0..2.4 m, g = 9.81 m/s^2, 93.3 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,12],\"y_range\":[0,2.4],\"rect\":[80,90,1120,224],\"px_per_m\":[93.3333,93.3333],\"g\":9.81,\"start\":0.3,\"end\":1.5}}"
+  },
+  {
+   "tool": "phys_shm",
+   "args": {
+    "id": "sp",
+    "mass": 0.5,
+    "k": 8,
+    "amplitude": 1,
+    "periods": 6,
+    "time_scale": 2.673803043943842,
+    "graph_rect": [
+     80,
+     400,
+     1120,
+     220
+    ],
+    "start": 0.4
+   },
+   "r": "{\"created\":[\"sp_wall\",\"sp_spring\",\"sp_eq\",\"sp_eq_lbl\",\"sp\",\"sp_graph\",\"sp_xt\",\"sp_xt_dot\",\"sp_graph_xlab\",\"sp_graph_ylab\"],\"changed\":[],\"summary\":\"spring-mass `sp`: T = 1.570796 s (2*pi*sqrt(m/k)), omega = 4.0 rad/s\",\"warnings\":[],\"data\":{\"id\":\"sp\",\"time\":\"sp_t\",\"period\":1.570796,\"omega\":4,\"frequency\":0.63662,\"amplitude\":1,\"max_speed\":4,\"max_acceleration\":16,\"total_energy\":4,\"x_eq\":3.6,\"x_expr\":\"(3.6)+(1)*cos(4*sp_t)\",\"speed_expr\":\"(1)*4*abs(sin(4*sp_t))\",\"start\":0.4,\"motion_starts\":1.2,\"end\":26.4,\"time_scale\":2.673803}}"
+  },
+  "{\"id\":\"sp\",\"time\":\"sp_t\",\"period\":1.570796,\"omega\":4,\"frequency\":0.63662,\"amplitude\":1,\"max_speed\":4,\"max_acceleration\":16,\"total_energy\":4,\"x_eq\":3.6,\"x_expr\":\"(3.6)+(1)*cos(4*sp_t)\",\"speed_expr\":\"(1)*4*abs(sin(4*sp_t))\",\"start\":0.4,\"motion_starts\":1.2,\"end\":26.4,\"time_scale\":2.673803}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*pi*sqrt(m/k)",
+    "vars": {
+     "m": 0.5,
+     "k": 8
+    }
+   },
+   "r": "1.5707963267948966"
+  },
+  "check ok: T = 2 pi sqrt(m/k) = 1.5707963267948966",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(k/m)",
+    "vars": {
+     "m": 0.5,
+     "k": 8
+    }
+   },
+   "r": "4"
+  },
+  "check ok: omega = sqrt(k/m) = 4",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "A*sqrt(k/m)",
+    "vars": {
+     "A": 1,
+     "m": 0.5,
+     "k": 8
+    }
+   },
+   "r": "4"
+  },
+  "check ok: v_max = A omega = 4",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/(2*pi*sqrt(m/k))",
+    "vars": {
+     "m": 0.5,
+     "k": 8
+    }
+   },
+   "r": "0.6366197723675814"
+  },
+  "check ok: f = 1/T = 0.6366197723675814",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A 0.5 kg block on a spring (k = 8 N/m) is pulled 1 m and released."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A 0.5 kg block on a spring (k \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.6,\"end\":1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":7,\"end\":7.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "The restoring force F = -kx gives T = 2π√(m/k) = 1.57 s."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"The restoring force F = -kx gi\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 7.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 7.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":7.2,\"end\":7.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 14,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 14s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":14,\"end\":14.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Amplitude does not change T. Fastest at the centre: v_max = Aω = 4.0 m/s."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Amplitude does not change T. F\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 14.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 14.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":14.2,\"end\":14.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 21,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 21s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":21,\"end\":21.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Stiffer spring: shorter T. Heavier block: longer T."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Stiffer spring: shorter T. Hea\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 21.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 21.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":21.2,\"end\":21.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 26.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 26.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":26.9,\"end\":27.3}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Mass on a spring\\\", 28.3s, 21 objects, 24 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Mass on a spring\",\"duration\":28.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"sp_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Mass on a spring: T = 2π√(m…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"sp_wall\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"sp_spring\",\"kind\":\"polyline"
+  },
+  "duration: 28.3s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-h06"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-h06` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-h06.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/h06.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/h06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":849,\"encoded_frames\":849,\"duration\":28.3,\"scene_duration\":28.3,\"size_bytes\":4558750,\"elapsed_s\":6.54}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/h06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":849,\"encoded_frames\":849,\"duration\":28.3,\"scene_duration\":28.3,\"size_bytes\":4558750,\"elapsed_s\":6.54}",
+  "done"
+ ]
+}

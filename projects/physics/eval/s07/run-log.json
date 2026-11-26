@@ -1,0 +1,607 @@
+{
+ "checks": [
+  {
+   "what": "E = m g h",
+   "expr": "m*g*h",
+   "vars": {
+    "m": 2,
+    "g": 9.81,
+    "h": 20
+   },
+   "cas": 392.40000000000003,
+   "tool": 392.4,
+   "ok": true
+  },
+  {
+   "what": "v = sqrt(2 g h)",
+   "expr": "sqrt(2*g*h)",
+   "vars": {
+    "g": 9.81,
+    "h": 20
+   },
+   "cas": 19.809088823063014,
+   "tool": 19.809089,
+   "ok": true
+  },
+  {
+   "what": "KE at impact = E",
+   "expr": "m*v^2/2",
+   "vars": {
+    "m": 2,
+    "v": 19.809089
+   },
+   "cas": 392.400007009921,
+   "tool": 392.40000000000003,
+   "ok": true
+  },
+  {
+   "what": "t = sqrt(2h/g)",
+   "expr": "sqrt(2*h/g)",
+   "vars": {
+    "h": 20,
+    "g": 9.81
+   },
+   "cas": 2.019275109384609,
+   "tool": 2.019275,
+   "ok": true
+  },
+  {
+   "what": "E = m g h + m v0^2/2",
+   "expr": "m*g*h+m*v0^2/2",
+   "vars": {
+    "m": 2,
+    "g": 9.81,
+    "h": 20,
+    "v0": 10
+   },
+   "cas": 492.40000000000003,
+   "tool": 492.4,
+   "ok": true
+  },
+  {
+   "what": "v = sqrt(v0^2 + 2 g h)",
+   "expr": "sqrt(v0^2+2*g*h)",
+   "vars": {
+    "v0": 10,
+    "g": 9.81,
+    "h": 20
+   },
+   "cas": 22.190087877248256,
+   "tool": 22.190088,
+   "ok": true
+  },
+  {
+   "what": "E (4 kg)",
+   "expr": "m*g*h",
+   "vars": {
+    "m": 4,
+    "g": 9.81,
+    "h": 20
+   },
+   "cas": 784.8000000000001,
+   "tool": 784.8,
+   "ok": true
+  },
+  {
+   "what": "v independent of m",
+   "expr": "sqrt(2*g*h)",
+   "vars": {
+    "g": 9.81,
+    "h": 20
+   },
+   "cas": 19.809088823063014,
+   "tool": 19.809089,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Energy conservation",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Energy conservation\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "recipe_energy_conservation",
+   "args": {
+    "mass": 2,
+    "height": 20,
+    "g": 9.81,
+    "title": "Energy conservation: KE + PE"
+   },
+   "r": "{\"created\":[\"energy_title\",\"fadein_energy_title\",\"energy_world\",\"energy_world_ground\",\"energy_world_xlab\",\"energy_world_ylab\",\"energy_ball\",\"energy_bars\",\"energy_bars_ke\",\"energy_bars_ke_lbl\",\"energy_bars_pe\",\"energy_bars_pe_lbl\",\"energy_bars_tot\",\"energy_bars_tot_lbl\",\"energy_bars_ylab\",\"energy_vel\",\"energy_c1\",\"fadein_energy_c1\",\"fadeout_energy_c1\",\"energy_c2\",\"fadein_energy_c2\",\"fadeout_energy_c2\",\"energy_c3\",\"fadein_energy_c3\",\"fadeout_energy_c3\"],\"changed\":[],\"summary\":\"energy conservation: E = 392.4 J, v = 19.81 m/s at the ground\",\"warnings\":[],\"data\":{\"total_energy\":392.4,\"pe_start\":392"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*g*h",
+    "vars": {
+     "m": 2,
+     "g": 9.81,
+     "h": 20
+    }
+   },
+   "r": "392.40000000000003"
+  },
+  "check ok: E = m g h = 392.40000000000003",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(2*g*h)",
+    "vars": {
+     "g": 9.81,
+     "h": 20
+    }
+   },
+   "r": "19.809088823063014"
+  },
+  "check ok: v = sqrt(2 g h) = 19.809088823063014",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*v^2/2",
+    "vars": {
+     "m": 2,
+     "v": 19.809089
+    }
+   },
+   "r": "392.400007009921"
+  },
+  "check ok: KE at impact = E = 392.400007009921",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(2*h/g)",
+    "vars": {
+     "h": 20,
+     "g": 9.81
+    }
+   },
+   "r": "2.019275109384609"
+  },
+  "check ok: t = sqrt(2h/g) = 2.019275109384609",
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_vel_label",
+    "start": 6.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_energy_vel_label\"],\"changed\":[\"energy_vel_label\"],\"summary\":\"fade out `energy_vel_label` at 6.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_vel_label\",\"start\":6.6,\"end\":7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_title",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_title\"],\"changed\":[\"energy_title\"],\"summary\":\"fade out `energy_title` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_title\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_world",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_world\"],\"changed\":[\"energy_world\"],\"summary\":\"fade out `energy_world` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_world\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_world_ground",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_world_ground\"],\"changed\":[\"energy_world_ground\"],\"summary\":\"fade out `energy_world_ground` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_world_ground\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_world_xlab",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_world_xlab\"],\"changed\":[\"energy_world_xlab\"],\"summary\":\"fade out `energy_world_xlab` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_world_xlab\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_world_ylab",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_world_ylab\"],\"changed\":[\"energy_world_ylab\"],\"summary\":\"fade out `energy_world_ylab` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_world_ylab\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_ball",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_ball\"],\"changed\":[\"energy_ball\"],\"summary\":\"fade out `energy_ball` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_ball\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_bars",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_bars\"],\"changed\":[\"energy_bars\"],\"summary\":\"fade out `energy_bars` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_bars\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_bars_ke",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_bars_ke\"],\"changed\":[\"energy_bars_ke\"],\"summary\":\"fade out `energy_bars_ke` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_bars_ke\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_bars_ke_lbl",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_bars_ke_lbl\"],\"changed\":[\"energy_bars_ke_lbl\"],\"summary\":\"fade out `energy_bars_ke_lbl` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_bars_ke_lbl\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_bars_pe",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_bars_pe\"],\"changed\":[\"energy_bars_pe\"],\"summary\":\"fade out `energy_bars_pe` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_bars_pe\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_bars_pe_lbl",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_bars_pe_lbl\"],\"changed\":[\"energy_bars_pe_lbl\"],\"summary\":\"fade out `energy_bars_pe_lbl` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_bars_pe_lbl\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_bars_tot",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_bars_tot\"],\"changed\":[\"energy_bars_tot\"],\"summary\":\"fade out `energy_bars_tot` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_bars_tot\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_bars_tot_lbl",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_bars_tot_lbl\"],\"changed\":[\"energy_bars_tot_lbl\"],\"summary\":\"fade out `energy_bars_tot_lbl` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_bars_tot_lbl\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_bars_ylab",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_bars_ylab\"],\"changed\":[\"energy_bars_ylab\"],\"summary\":\"fade out `energy_bars_ylab` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_bars_ylab\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "energy_vel",
+    "start": 10.384,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_energy_vel\"],\"changed\":[\"energy_vel\"],\"summary\":\"fade out `energy_vel` at 10.384s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_energy_vel\",\"start\":10.384,\"end\":10.884}}"
+  },
+  {
+   "tool": "recipe_energy_conservation",
+   "args": {
+    "mass": 2,
+    "height": 20,
+    "v0": 10,
+    "g": 9.81,
+    "id": "up",
+    "title": "Thrown up at 10 m/s",
+    "start": 10.884
+   },
+   "r": "{\"created\":[\"up_title\",\"fadein_up_title\",\"up_world\",\"up_world_ground\",\"up_world_xlab\",\"up_world_ylab\",\"up_ball\",\"up_bars\",\"up_bars_ke\",\"up_bars_ke_lbl\",\"up_bars_pe\",\"up_bars_pe_lbl\",\"up_bars_tot\",\"up_bars_tot_lbl\",\"up_bars_ylab\",\"up_vel\",\"up_c1\",\"fadein_up_c1\",\"fadeout_up_c1\",\"up_c2\",\"fadein_up_c2\",\"fadeout_up_c2\",\"up_c3\",\"fadein_up_c3\",\"fadeout_up_c3\"],\"changed\":[],\"summary\":\"energy conservation: E = 492.4 J, v = 22.19 m/s at the ground\",\"warnings\":[],\"data\":{\"total_energy\":492.4,\"pe_start\":392.4,\"ke_start\":100,\"impact_speed\":22.190088,\"ke_impact\":492.4,\"flight_time\":3.281355,\"max_height\":25."
+  },
+  "{\"total_energy\":492.4,\"pe_start\":392.4,\"ke_start\":100,\"impact_speed\":22.190088,\"ke_impact\":492.4,\"flight_time\":3.281355,\"max_height\":25.09684,\"motion_end\":17.184,\"prefix\":\"up\",\"world\":\"up_world\",\"start\":10.884,\"end\":22.201,\"objects\":[\"up_title\",\"fadein_up_title\",\"up_world\",\"up_world_ground\",\"up_world_xlab\",\"up_world_ylab\",\"up_ball\",\"up_bars\",\"up_bars_ke\",\"up_bars_ke_lbl\",\"up_bars_pe\",\"up_bars_pe_l",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*g*h+m*v0^2/2",
+    "vars": {
+     "m": 2,
+     "g": 9.81,
+     "h": 20,
+     "v0": 10
+    }
+   },
+   "r": "492.40000000000003"
+  },
+  "check ok: E = m g h + m v0^2/2 = 492.40000000000003",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(v0^2+2*g*h)",
+    "vars": {
+     "v0": 10,
+     "g": 9.81,
+     "h": 20
+    }
+   },
+   "r": "22.190087877248256"
+  },
+  "check ok: v = sqrt(v0^2 + 2 g h) = 22.190087877248256",
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_vel_label",
+    "start": 17.484,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_up_vel_label\"],\"changed\":[\"up_vel_label\"],\"summary\":\"fade out `up_vel_label` at 17.484s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_vel_label\",\"start\":17.484,\"end\":17.884}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_title",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_title\"],\"changed\":[\"up_title\"],\"summary\":\"fade out `up_title` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_title\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_world",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_world\"],\"changed\":[\"up_world\"],\"summary\":\"fade out `up_world` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_world\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_world_ground",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_world_ground\"],\"changed\":[\"up_world_ground\"],\"summary\":\"fade out `up_world_ground` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_world_ground\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_world_xlab",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_world_xlab\"],\"changed\":[\"up_world_xlab\"],\"summary\":\"fade out `up_world_xlab` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_world_xlab\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_world_ylab",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_world_ylab\"],\"changed\":[\"up_world_ylab\"],\"summary\":\"fade out `up_world_ylab` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_world_ylab\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_ball",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_ball\"],\"changed\":[\"up_ball\"],\"summary\":\"fade out `up_ball` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_ball\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_bars",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_bars\"],\"changed\":[\"up_bars\"],\"summary\":\"fade out `up_bars` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_bars\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_bars_ke",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_bars_ke\"],\"changed\":[\"up_bars_ke\"],\"summary\":\"fade out `up_bars_ke` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_bars_ke\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_bars_ke_lbl",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_bars_ke_lbl\"],\"changed\":[\"up_bars_ke_lbl\"],\"summary\":\"fade out `up_bars_ke_lbl` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_bars_ke_lbl\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_bars_pe",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_bars_pe\"],\"changed\":[\"up_bars_pe\"],\"summary\":\"fade out `up_bars_pe` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_bars_pe\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_bars_pe_lbl",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_bars_pe_lbl\"],\"changed\":[\"up_bars_pe_lbl\"],\"summary\":\"fade out `up_bars_pe_lbl` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_bars_pe_lbl\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_bars_tot",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_bars_tot\"],\"changed\":[\"up_bars_tot\"],\"summary\":\"fade out `up_bars_tot` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_bars_tot\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_bars_tot_lbl",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_bars_tot_lbl\"],\"changed\":[\"up_bars_tot_lbl\"],\"summary\":\"fade out `up_bars_tot_lbl` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_bars_tot_lbl\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_bars_ylab",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_bars_ylab\"],\"changed\":[\"up_bars_ylab\"],\"summary\":\"fade out `up_bars_ylab` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_bars_ylab\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "up_vel",
+    "start": 22.001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_up_vel\"],\"changed\":[\"up_vel\"],\"summary\":\"fade out `up_vel` at 22.001s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_up_vel\",\"start\":22.001,\"end\":22.501}}"
+  },
+  {
+   "tool": "recipe_energy_conservation",
+   "args": {
+    "mass": 4,
+    "height": 20,
+    "g": 9.81,
+    "id": "heavy",
+    "title": "Double the mass: speed unchanged",
+    "start": 22.501
+   },
+   "r": "{\"created\":[\"heavy_title\",\"fadein_heavy_title\",\"heavy_world\",\"heavy_world_ground\",\"heavy_world_xlab\",\"heavy_world_ylab\",\"heavy_ball\",\"heavy_bars\",\"heavy_bars_ke\",\"heavy_bars_ke_lbl\",\"heavy_bars_pe\",\"heavy_bars_pe_lbl\",\"heavy_bars_tot\",\"heavy_bars_tot_lbl\",\"heavy_bars_ylab\",\"heavy_vel\",\"heavy_c1\",\"fadein_heavy_c1\",\"fadeout_heavy_c1\",\"heavy_c2\",\"fadein_heavy_c2\",\"fadeout_heavy_c2\",\"heavy_c3\",\"fadein_heavy_c3\",\"fadeout_heavy_c3\"],\"changed\":[],\"summary\":\"energy conservation: E = 784.8 J, v = 19.81 m/s at the ground\",\"warnings\":[],\"data\":{\"total_energy\":784.8,\"pe_start\":784.8,\"ke_start\":0,\"impact_s"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*g*h",
+    "vars": {
+     "m": 4,
+     "g": 9.81,
+     "h": 20
+    }
+   },
+   "r": "784.8000000000001"
+  },
+  "check ok: E (4 kg) = 784.8000000000001",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(2*g*h)",
+    "vars": {
+     "g": 9.81,
+     "h": 20
+    }
+   },
+   "r": "19.809088823063014"
+  },
+  "check ok: v independent of m = 19.809088823063014",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`energy_title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Energy conservation\\\", 34.1s, 63 objects, 101 actions, 4 vars\",\"warnings\":[],\"data\":{\"title\":\"Energy conservation\",\"duration\":34.1,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"energy_t\":0,\"up_t\":0,\"heavy_t\":0},\"objects\":[{\"id\":\"energy_title\",\"kind\":\"text\",\"name\":\"Energy conservation: KE + PE\"},{\"id\":\"energy_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"energy_world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"energy_world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"energy_world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"energy_ball_shap"
+  },
+  "duration: 34.1s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-s07"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-s07` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-s07.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/s07.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s07.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1023,\"encoded_frames\":1023,\"duration\":34.1,\"scene_duration\":34.1,\"size_bytes\":1772392,\"elapsed_s\":7.1}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s07.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1023,\"encoded_frames\":1023,\"duration\":34.1,\"scene_duration\":34.1,\"size_bytes\":1772392,\"elapsed_s\":7.1}",
+  "done"
+ ]
+}

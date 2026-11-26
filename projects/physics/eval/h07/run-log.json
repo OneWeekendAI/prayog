@@ -1,0 +1,348 @@
+{
+ "checks": [
+  {
+   "what": "v = f lambda",
+   "expr": "f*lam",
+   "vars": {
+    "f": 0.5,
+    "lam": 4
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  },
+  {
+   "what": "T = 1/f",
+   "expr": "1/f",
+   "vars": {
+    "f": 0.5
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  },
+  {
+   "what": "v = lambda / T",
+   "expr": "lam/T",
+   "vars": {
+    "lam": 4,
+    "T": 2
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  },
+  {
+   "what": "omega = 2 pi f",
+   "expr": "2*pi*f",
+   "vars": {
+    "f": 0.5
+   },
+   "cas": 3.141592653589793,
+   "tool": 3.141593,
+   "ok": true
+  },
+  {
+   "what": "k = 2 pi / lambda",
+   "expr": "2*pi/lam",
+   "vars": {
+    "lam": 4
+   },
+   "cas": 1.5707963267948966,
+   "tool": 1.570796,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Wave speed",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Wave speed\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Wave speed: v = f λ"
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Wave speed: v = f λ\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0.5}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_max": 12,
+    "y_min": -1.6,
+    "y_max": 1.6,
+    "rect": [
+     80,
+     90,
+     1120,
+     400
+    ],
+    "scale_bar": false,
+    "start": 0.3
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..12 m, y -1.6..1.6 m, g = 9.81 m/s^2, 93.3 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (93.3 px/m horizontally, 125.0 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,12],\"y_range\":[-1.6,1.6],\"rect\":[80,90,1120,400],\"px_per_m\":[93.3333,125],\"g\":9.81,\"start\":0.3,\"end\":1.5}}"
+  },
+  {
+   "tool": "phys_wave",
+   "args": {
+    "id": "wv",
+    "mode": "travelling",
+    "amplitude": 0.8,
+    "wavelength": 4,
+    "frequency": 0.5,
+    "periods": 4.5,
+    "time_scale": 3.2,
+    "start": 0.5
+   },
+   "r": "{\"created\":[\"wv_w1\",\"wv_guide\",\"wv_particle\",\"wv_info\"],\"changed\":[],\"summary\":\"travelling wave `wv`: v = f*lambda = 2.0 m/s, T = 2.0 s\",\"warnings\":[],\"data\":{\"id\":\"wv\",\"mode\":\"travelling\",\"time\":\"wv_t\",\"speed\":2,\"period\":2,\"frequency\":0.5,\"wavelength\":4,\"wave_number\":1.570796,\"omega\":3.141593,\"amplitude\":0.8,\"y_expr\":\"(0.8)*sin(1.570796*x-(3.141593)*wv_t)\",\"start\":0.5,\"motion_starts\":1.3,\"end\":30.1,\"time_scale\":3.2,\"particle_x\":5,\"particle_max_speed\":2.513274}}"
+  },
+  "{\"id\":\"wv\",\"mode\":\"travelling\",\"time\":\"wv_t\",\"speed\":2,\"period\":2,\"frequency\":0.5,\"wavelength\":4,\"wave_number\":1.570796,\"omega\":3.141593,\"amplitude\":0.8,\"y_expr\":\"(0.8)*sin(1.570796*x-(3.141593)*wv_t)\",\"start\":0.5,\"motion_starts\":1.3,\"end\":30.1,\"time_scale\":3.2,\"particle_x\":5,\"particle_max_speed\":2.513274}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "f*lam",
+    "vars": {
+     "f": 0.5,
+     "lam": 4
+    }
+   },
+   "r": "2"
+  },
+  "check ok: v = f lambda = 2",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/f",
+    "vars": {
+     "f": 0.5
+    }
+   },
+   "r": "2"
+  },
+  "check ok: T = 1/f = 2",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "lam/T",
+    "vars": {
+     "lam": 4,
+     "T": 2
+    }
+   },
+   "r": "2"
+  },
+  "check ok: v = lambda / T = 2",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*pi*f",
+    "vars": {
+     "f": 0.5
+    }
+   },
+   "r": "3.141592653589793"
+  },
+  "check ok: omega = 2 pi f = 3.141592653589793",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*pi/lam",
+    "vars": {
+     "lam": 4
+    }
+   },
+   "r": "1.5707963267948966"
+  },
+  "check ok: k = 2 pi / lambda = 1.5707963267948966",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A wave: wavelength λ = 4 m, frequency f = 0.5 Hz, amplitude 0.8 m."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A wave: wavelength λ = 4 m, fr\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.6,\"end\":1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":7,\"end\":7.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Watch one particle: it only moves up and down, once every T = 1/f = 2 s."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Watch one particle: it only mo\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 7.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 7.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":7.2,\"end\":7.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 14,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 14s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":14,\"end\":14.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "In one period the pattern moves one wavelength: v = λ/T = f λ."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"In one period the pattern move\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 14.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 14.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":14.2,\"end\":14.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 21,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 21s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":21,\"end\":21.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "v = 0.5 × 4 = 2 m/s. Doubling f halves λ at the same speed."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"v = 0.5 × 4 = 2 m/s. Doubling \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 21.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 21.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":21.2,\"end\":21.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 30.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 30.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":30.6,\"end\":31}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Wave speed\\\", 32s, 13 objects, 18 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Wave speed\",\"duration\":32,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"wv_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Wave speed: v = f λ\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"wv_w1\",\"kind\":\"graph\",\"name\":\"travelling wave\"},{\"id\":\"wv_guide\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"i"
+  },
+  "duration: 32s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "name": "physics-eval-h07"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-h07` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-h07.json)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/h07.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/h07.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":960,\"encoded_frames\":960,\"duration\":32,\"scene_duration\":32,\"size_bytes\":6501343,\"elapsed_s\":3.8}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/h07.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":960,\"encoded_frames\":960,\"duration\":32,\"scene_duration\":32,\"size_bytes\":6501343,\"elapsed_s\":3.8}",
+  "done"
+ ]
+}

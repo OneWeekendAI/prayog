@@ -1,0 +1,628 @@
+{
+  "version": "0.1",
+  "title": "Mass on a spring",
+  "duration": 28.3,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.81,
+    "sp_t": 0.0
+  },
+  "objects": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "Mass on a spring: T = 2π√(m/k)",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        0.0,
+        12.0,
+        2.0
+      ],
+      "y_range": [
+        0.0,
+        2.4,
+        0.5
+      ],
+      "rect": [
+        80.0,
+        90.0,
+        1120.0,
+        224.0
+      ],
+      "show": true,
+      "clip": true,
+      "tick_format": "decimal"
+    },
+    {
+      "id": "world_ground",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "12",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 5.0
+    },
+    {
+      "id": "world_xlab",
+      "type": "text",
+      "text": "x (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "12",
+        "-0.685714"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "world_ylab",
+      "type": "text",
+      "text": "y (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.18",
+        "2.496"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "sp_wall",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0.4",
+        "0"
+      ],
+      "to": [
+        "0.4",
+        "0.88"
+      ],
+      "color": "#a1887f",
+      "width": 6.0
+    },
+    {
+      "id": "sp_spring",
+      "label": "spring",
+      "type": "polyline",
+      "on": "world",
+      "points": [
+        [
+          "0.4",
+          "0.24"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.058824",
+          "0.408"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.117647",
+          "0.072"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.176471",
+          "0.408"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.235294",
+          "0.072"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.294118",
+          "0.408"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.352941",
+          "0.072"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.411765",
+          "0.408"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.470588",
+          "0.072"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.529412",
+          "0.408"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.588235",
+          "0.072"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.647059",
+          "0.408"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.705882",
+          "0.072"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.764706",
+          "0.408"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.823529",
+          "0.072"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.882353",
+          "0.408"
+        ],
+        [
+          "0.4+((((3.6)+(1)*cos(4*sp_t))-0.4)-0.4)*0.941176",
+          "0.072"
+        ],
+        [
+          "((3.6)+(1)*cos(4*sp_t))-0.4",
+          "0.24"
+        ]
+      ],
+      "closed": false,
+      "color": "#c9ced6",
+      "width": 3
+    },
+    {
+      "id": "sp_eq",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "3.6",
+        "-0.2"
+      ],
+      "to": [
+        "3.6",
+        "0.98"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        6,
+        6
+      ]
+    },
+    {
+      "id": "sp_eq_lbl",
+      "type": "text",
+      "text": "equilibrium",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "3.6",
+        "1.194286"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "sp_shape",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ffd166",
+      "width": 3,
+      "fill": "#ffd166",
+      "fill_opacity": 0.35,
+      "points": [
+        [
+          "-0.4",
+          "-0.24"
+        ],
+        [
+          "0.4",
+          "-0.24"
+        ],
+        [
+          "0.4",
+          "0.24"
+        ],
+        [
+          "-0.4",
+          "0.24"
+        ]
+      ]
+    },
+    {
+      "id": "sp_label",
+      "type": "text",
+      "text": "m = 0.5 kg",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "max(0,0.725338-(((3.6)+(1)*cos(4*sp_t))-0))",
+        "0.432857"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "sp",
+      "label": "block sp",
+      "type": "group",
+      "children": [
+        "sp_shape",
+        "sp_label"
+      ],
+      "transform": {
+        "translate": [
+          "(93.333333)*((3.6)+(1)*cos(4*sp_t))",
+          "-22.4"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "sp_graph",
+      "label": "x(t) graph",
+      "type": "axes",
+      "x_range": [
+        0,
+        9.424778,
+        2.0
+      ],
+      "y_range": [
+        -1.3,
+        1.3,
+        1.0
+      ],
+      "rect": [
+        80.0,
+        400.0,
+        1120.0,
+        220.0
+      ],
+      "show": true,
+      "tick_format": "decimal"
+    },
+    {
+      "id": "sp_xt",
+      "label": "x(t)",
+      "type": "graph",
+      "on": "sp_graph",
+      "expr": "(1)*cos(4*x)",
+      "x_range": [
+        0,
+        "sp_t"
+      ],
+      "color": "#ffd166",
+      "width": 3
+    },
+    {
+      "id": "sp_xt_dot",
+      "type": "point",
+      "on": "sp_graph",
+      "x": "sp_t",
+      "y": "(1)*cos(4*sp_t)",
+      "radius": 6,
+      "color": "#ffd166"
+    },
+    {
+      "id": "sp_graph_xlab",
+      "type": "text",
+      "text": "t (s)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "right",
+      "on": "sp_graph",
+      "at": [
+        "9.424778",
+        "-1.3"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "sp_graph_ylab",
+      "type": "text",
+      "text": "x - x_eq (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "left",
+      "on": "sp_graph",
+      "at": [
+        "0.094248",
+        "1.404"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "text": "A 0.5 kg block on a spring (k = 8 N/m) is pulled 1 m and released.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "text": "The restoring force F = -kx gives T = 2π√(m/k) = 1.57 s.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "text": "Amplitude does not change T. Fastest at the centre: v_max = Aω = 4.0 m/s.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c4",
+      "type": "text",
+      "text": "Stiffer spring: shorter T. Heavier block: longer T.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_title",
+      "action": "fade_in",
+      "target": "title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world",
+      "action": "create",
+      "target": "world",
+      "start": 0.3,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ground",
+      "action": "create",
+      "target": "world_ground",
+      "start": 0.3,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_xlab",
+      "action": "create",
+      "target": "world_xlab",
+      "start": 0.7,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ylab",
+      "action": "create",
+      "target": "world_ylab",
+      "start": 0.7,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_sp_wall",
+      "action": "create",
+      "target": "sp_wall",
+      "start": 0.4,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_sp_spring",
+      "action": "create",
+      "target": "sp_spring",
+      "start": 0.4,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_sp_eq",
+      "action": "create",
+      "target": "sp_eq",
+      "start": 0.4,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_sp_eq_lbl",
+      "action": "create",
+      "target": "sp_eq_lbl",
+      "start": 0.4,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_sp",
+      "action": "fade_in",
+      "target": "sp",
+      "start": 0.4,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_sp_graph",
+      "action": "create",
+      "target": "sp_graph",
+      "start": 0.4,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_sp_xt",
+      "action": "fade_in",
+      "target": "sp_xt",
+      "start": 1.2,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_sp_xt_dot",
+      "action": "fade_in",
+      "target": "sp_xt_dot",
+      "start": 1.2,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_sp_graph_xlab",
+      "action": "create",
+      "target": "sp_graph_xlab",
+      "start": 0.4,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_sp_graph_ylab",
+      "action": "create",
+      "target": "sp_graph_ylab",
+      "start": 0.4,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_sp_t",
+      "action": "tween",
+      "tracker": "sp_t",
+      "from": 0.0,
+      "to": 9.424778,
+      "start": 1.2,
+      "duration": 25.2,
+      "ease": "linear"
+    },
+    {
+      "id": "fadein_c1",
+      "action": "fade_in",
+      "target": "c1",
+      "start": 0.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c1",
+      "action": "fade_out",
+      "target": "c1",
+      "start": 7.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c2",
+      "action": "fade_in",
+      "target": "c2",
+      "start": 7.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c2",
+      "action": "fade_out",
+      "target": "c2",
+      "start": 14.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c3",
+      "action": "fade_in",
+      "target": "c3",
+      "start": 14.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c3",
+      "action": "fade_out",
+      "target": "c3",
+      "start": 21.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c4",
+      "action": "fade_in",
+      "target": "c4",
+      "start": 21.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c4",
+      "action": "fade_out",
+      "target": "c4",
+      "start": 26.9,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "secondary"
+}
