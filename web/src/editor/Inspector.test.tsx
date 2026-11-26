@@ -27,7 +27,7 @@ const fieldKeys = (c: HTMLElement) => new Set([...c.querySelectorAll("[data-fiel
 
 describe("Inspector generated from the real schema JSON", () => {
   it("schema covers every object and action kind", () => {
-    expect(Object.keys(schema.objects).sort()).toEqual(["axes", "derivative_graph", "graph", "group", "math", "parametric", "point", "polygon", "polyline", "right_angle", "segment", "tangent", "text", "trace"]);
+    expect(Object.keys(schema.objects).sort()).toEqual(["axes", "derivative_graph", "field", "graph", "group", "math", "parametric", "point", "polygon", "polyline", "right_angle", "segment", "tangent", "text", "trace"]);
     expect(Object.keys(schema.actions).sort()).toEqual(["create", "fade_in", "fade_out", "recolor", "tween"]);
   });
 
@@ -156,5 +156,40 @@ describe("Inspector generated from the real schema JSON", () => {
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     toggle.click();
     expect((store.state.scene.objects.find((o) => o.id === "m") as SceneObj).display).toBe(false);
+  });
+  it("number_list widget adds, edits and removes values", () => {
+    const { store, container } = mount({ ...base, objects: [{ id: "f", type: "field" }] });
+    store.select({ type: "object", id: "f" });
+    const get = () => (store.state.scene.objects.find((o) => o.id === "f") as SceneObj).levels;
+    expect(container.querySelector('[data-field="levels"]')).not.toBeNull();
+    (container.querySelector('[data-field="levels"] button') as HTMLButtonElement).click();
+    expect(get()).toEqual([0]);
+    const input = container.querySelector('[data-field="levels"] [data-number="0"] input') as HTMLInputElement;
+    input.value = "2.5";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    input.dispatchEvent(new Event("blur", { bubbles: true }));
+    expect(get()).toEqual([2.5]);
+    (container.querySelector('[aria-label^="Remove Contour levels 1"]') as HTMLButtonElement).click();
+    expect(get() ?? []).toEqual([]);
+  });
+
+  it("point_list widget adds, edits and removes points", () => {
+    const { store, container } = mount({ ...base, objects: [{ id: "f", type: "field" }] });
+    store.select({ type: "object", id: "f" });
+    const get = () => (store.state.scene.objects.find((o) => o.id === "f") as SceneObj).gradient_at;
+    (container.querySelector('[data-field="gradient_at"] button') as HTMLButtonElement).click();
+    expect(get()).toEqual([[0, 0]]);
+    const y = container.querySelector('[data-field="gradient_at"] [data-point="0"] input:nth-of-type(1)') as HTMLInputElement;
+    const inputs = container.querySelectorAll('[data-field="gradient_at"] [data-point="0"] input');
+    const yi = inputs[1] as HTMLInputElement;
+    expect(y).not.toBeNull();
+    yi.value = "3";
+    yi.dispatchEvent(new Event("input", { bubbles: true }));
+    yi.dispatchEvent(new Event("change", { bubbles: true }));
+    yi.dispatchEvent(new Event("blur", { bubbles: true }));
+    expect(get()).toEqual([[0, 3]]);
+    (container.querySelector('[aria-label="Remove point 1"]') as HTMLButtonElement).click();
+    expect(get() ?? []).toEqual([]);
   });
 });

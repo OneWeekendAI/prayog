@@ -310,6 +310,53 @@ export function FieldControl(props: {
             props.onChange(names.length ? names : optional() ? undefined : []);
           }} />
       </Match>
+      <Match when={d().kind === "number_list"}>
+        {(() => {
+          // list of numbers with add/remove; an empty list is written back as absent when optional
+          const list = (): number[] => (Array.isArray(props.value) ? (props.value as number[]) : []);
+          const write = (a: number[]) => props.onChange(a.length === 0 && optional() ? undefined : a);
+          return (
+            <div class="ui-field" data-field={d().key}>
+              <span class="ui-label">{d().label}</span>
+              <For each={list()}>
+                {(n, i) => (
+                  <div class="ui-row" data-number={i()}>
+                    <NumberField label={`${d().label} ${i() + 1}`} value={n} step={d().step} onChange={(v) => write(list().map((x, k) => (k === i() ? v ?? 0 : x)))} />
+                    <IconButton class="fixed" icon="trash" label={`Remove ${d().label} ${i() + 1}`} size="sm" onClick={() => write(list().filter((_, k) => k !== i()))} />
+                  </div>
+                )}
+              </For>
+              <Button size="sm" icon="plus" onClick={() => write([...list(), list().length ? list()[list().length - 1] + 1 : 0])}>Add value</Button>
+              <Show when={props.error}><span class="ui-error" role="alert">{props.error}</span></Show>
+              <Show when={d().hint && !props.error}><span class="ui-hint">{d().hint}</span></Show>
+            </div>
+          );
+        })()}
+      </Match>
+      <Match when={d().kind === "point_list"}>
+        {(() => {
+          const list = (): number[][] => (Array.isArray(props.value) ? (props.value as number[][]) : []);
+          const write = (a: number[][]) => props.onChange(a.length === 0 && optional() ? undefined : a);
+          const setAt = (i: number, j: number, v: number | undefined) => write(list().map((p, k) => (k === i ? [j === 0 ? v ?? 0 : p[0] ?? 0, j === 1 ? v ?? 0 : p[1] ?? 0] : p)));
+          return (
+            <div class="ui-field" data-field={d().key}>
+              <span class="ui-label">{d().label}</span>
+              <For each={list()}>
+                {(p, i) => (
+                  <div class="ui-row" data-point={i()}>
+                    <NumberField label={`Point ${i() + 1} X`} value={p[0]} onChange={(v) => setAt(i(), 0, v)} />
+                    <NumberField label={`Point ${i() + 1} Y`} value={p[1]} onChange={(v) => setAt(i(), 1, v)} />
+                    <IconButton class="fixed" icon="trash" label={`Remove point ${i() + 1}`} size="sm" onClick={() => write(list().filter((_, k) => k !== i()))} />
+                  </div>
+                )}
+              </For>
+              <Button size="sm" icon="plus" onClick={() => write([...list(), [0, 0]])}>Add point</Button>
+              <Show when={props.error}><span class="ui-error" role="alert">{props.error}</span></Show>
+              <Show when={d().hint && !props.error}><span class="ui-hint">{d().hint}</span></Show>
+            </div>
+          );
+        })()}
+      </Match>
       <Match when={d().kind === "color"}>
         <ColorField {...common()} value={props.value as string | undefined} allowEmpty={optional()} onChange={props.onChange} />
       </Match>
