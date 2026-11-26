@@ -1,0 +1,20 @@
+{
+  "id": "u01",
+  "topic": "Matrices as linear transformations and the determinant",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 51.9,
+  "workarounds": 3,
+  "visual_score": 4,
+  "vs_first_run": "better: grid_transform morph on a larger left plot with a live det readout and a k-slider that collapses the plane onto a line; all first-run beats kept (title, question, columns, grid, area=2, det formula, general det, det=0).",
+  "gaps": [
+    {"severity": "medium", "tool": "lesson_storyboard", "summary": "make_lesson prompt says steps may use anim_highlight/anim_pulse, but both (and grid_transform, layout_axes, text_math, text_value, ui_slider) are rejected as tier 2 inside steps; objects must be created beforehand with append:true and revealed by fade_in (workarounds 1-2)."},
+    {"severity": "low", "tool": "text_value", "summary": "no colour argument (only style.color); inconsistent with text_math."},
+    {"severity": "low", "tool": "grid_transform", "summary": "basis arrows use fixed green/red colours and the grid and original grid are both bright cyan at t=0; no colour args for e1/e2, so matching Ae1/Ae2 text colours is approximate."},
+    {"severity": "low", "tool": "ui_slider", "summary": "'at' is the left end of the track, not the centre; a centred position pushed it off canvas."},
+    {"severity": "low", "tool": "toolsets_enable", "summary": "argument is 'names', not 'toolsets'; with --all it is unnecessary."}
+  ],
+  "notes": "Caption text is small relative to the frame; first 9 s are static grid before the morph. cas verified det=2, Ae2=(1,2), shoelace area 2, det [[1,1],[k,2]]=2-k, solve k=2, det singular=0, expand ad-bc. Contact sheet looked at 2 rounds."
+}
