@@ -387,7 +387,12 @@ fn newton_second_law(s: &mut Session, a: NewtonArgs) -> Result<Outcome> {
     let acc = net / a.mass;
     let (v, dist) = (acc * time, 0.5 * acc * time * time);
     let x0 = 1.0;
-    let x_max = ceil_to(x0 + dist + 3.0, 2.0).max(10.0);
+    // After `time` seconds the push stops (force arrow and a arrow fade) and the block coasts: at constant
+    // velocity, or, with friction, slowing down at mu*g. The motion never ends while a force arrow is shown.
+    let d_fric = mu * g;
+    let coast = if d_fric > 1e-9 { (v / d_fric).min(2.0) } else { 2.0 };
+    let coast_dist = v * coast - 0.5 * d_fric * coast * coast;
+    let x_max = ceil_to(x0 + dist + coast_dist + 2.5, 2.0).max(10.0);
     let y_max = (x_max / 4.0).max(3.0);
     let size = r4(0.05 * x_max);
     let slow = 2.5;
@@ -395,27 +400,34 @@ fn newton_second_law(s: &mut Session, a: NewtonArgs) -> Result<Outcome> {
     r.title(&a.title, "Newton's second law")?;
     r.world(json!({"x_max": x_max, "y_max": y_max, "g": g}))?;
     let (wid, bid, tr) = (r.wid(), r.id("blk"), r.id("t"));
-    let xe = format!("{}+0.5*{}*{tr}^2", fmt(x0, 4), fmt(acc, 6));
+    // tracker u runs 0 .. time + coast; the position is 1/2 a u^2 while pushed, then coasts from s = u - time
+    let cs = format!("min({tr},{})", fmt(time, 6));
+    let xe = format!("{}+0.5*{}*{cs}^2+{}*max(0,{tr}-{})-0.5*{}*max(0,{tr}-{})^2", fmt(x0, 4), fmt(acc, 6), fmt(v, 6), fmt(time, 6), fmt(d_fric, 6), fmt(time, 6));
     let t_body = r.at(0.9);
     r.s.edit(|d| ensure_tracker(d, &tr, 0.0))?;
     r.call("phys_body", json!({"id": bid, "world": wid, "kind": "block", "x": xe, "y": r4(size * 0.3), "size": size, "label": format!("m = {} kg", fmt(a.mass, 2)), "start": t_body}))?;
     let t_move = r.at(1.8);
+    let t_off = r3(t_move + time * slow);
+    let t_end = r3(t_move + (time + coast) * slow);
     let (ks, ka) = (r4(0.07 * x_max / a.force), r4(0.07 * x_max / acc));
     let fid = r.id("force");
-    r.call("phys_vector", json!({"id": fid, "world": wid, "body": bid, "vx": a.force, "vy": 0, "kind": "force", "label": format!("F = {} N", fmt(a.force, 1)), "scale": ks, "start": t_body + 0.4}))?;
+    r.call("phys_vector", json!({"id": fid, "world": wid, "body": bid, "vx": a.force, "vy": 0, "kind": "force", "label": format!("F = {} N", fmt(a.force, 1)), "scale": ks, "start": t_body + 0.4, "until": t_off}))?;
     if fr > 1e-9 {
+        // friction acts for the whole motion; it fades when the block comes to rest (or the clip ends)
         let fr_id = r.id("fric");
-        r.call("phys_vector", json!({"id": fr_id, "world": wid, "body": bid, "vx": -fr, "vy": 0, "kind": "force", "label": format!("f = {} N", fmt(fr, 1)), "scale": ks, "start": t_body + 0.4}))?;
+        r.call("phys_vector", json!({"id": fr_id, "world": wid, "body": bid, "vx": -fr, "vy": 0, "kind": "force", "label": format!("f = {} N", fmt(fr, 1)), "scale": ks, "start": t_body + 0.4, "until": t_end}))?;
     }
     let aid = r.id("acc");
-    r.call("phys_vector", json!({"id": aid, "world": wid, "at": [xe, r4(size * 0.3 + 0.9 * size + 0.4)], "vx": acc, "vy": 0, "kind": "acceleration", "label": format!("a = {} m/s²", fmt(acc, 2)), "scale": ka, "start": t_move - 0.4, "until": r3(t_move + time * slow)}))?;
-    r.s.edit(|d| tween(d, &tr, 0.0, time, t_move, time * slow))?;
+    r.call("phys_vector", json!({"id": aid, "world": wid, "at": [xe, r4(size * 0.3 + 0.9 * size + 0.4)], "vx": acc, "vy": 0, "kind": "acceleration", "label": format!("a = {} m/s²", fmt(acc, 2)), "scale": ka, "start": t_move - 0.4, "until": t_off}))?;
+    r.s.edit(|d| tween(d, &tr, 0.0, time + coast, t_move, (time + coast) * slow))?;
     r.caption(&format!("{} N pushes a {} kg block.", fmt(a.force, 1), fmt(a.mass, 2)), r.t0 + 0.3, 0.0)?;
     let c2 = if fr > 1e-9 { format!("F_net = F − f = {} N, a = F_net/m = {} m/s².", fmt(net, 1), fmt(acc, 2)) } else { format!("F = ma, so a = F/m = {} m/s².", fmt(acc, 2)) };
     r.caption(&c2, t_move - 0.5, 0.0)?;
-    r.caption(&format!("After {} s: v = {} m/s, s = {} m.", fmt(time, 1), fmt(v, 1), fmt(dist, 1)), t_move + time * slow - 1.5, t_move + time * slow + 1.0)?;
-    r.end = r.end.max(t_move + time * slow + 0.8);
-    let data = json!({"net_force": r6(net), "acceleration": r6(acc), "friction": r6(fr), "velocity": r6(v), "distance": r6(dist), "time": time, "mass": a.mass, "force": a.force, "motion_end": r3(t_move + time * slow)});
+    r.caption(&format!("After {} s: v = {} m/s, s = {} m.", fmt(time, 1), fmt(v, 1), fmt(dist, 1)), t_off - 2.4, t_off)?;
+    let c4 = if fr > 1e-9 { format!("Force removed: only friction acts, so the block slows (a = −{} m/s²).", fmt(d_fric, 2)) } else { format!("Force removed: a = 0, block coasts at {} m/s.", fmt(v, 1)) };
+    r.caption(&c4, t_off, t_end - 0.2)?;
+    r.end = r.end.max(t_end + 0.5);
+    let data = json!({"net_force": r6(net), "acceleration": r6(acc), "friction": r6(fr), "velocity": r6(v), "distance": r6(dist), "time": time, "mass": a.mass, "force": a.force, "force_removed": t_off, "motion_end": t_end});
     r.finish(&format!("F = ma: a = {} m/s^2", fmt(acc, 3)), data)
 }
 

@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Newton's second law",
-  "duration": 9.3,
+  "duration": 13.1,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -31,13 +31,13 @@
       "type": "axes",
       "x_range": [
         0.0,
-        14.0,
-        2.0
+        34.0,
+        5.0
       ],
       "y_range": [
         0.0,
-        3.5,
-        0.5
+        8.5,
+        1.0
       ],
       "rect": [
         80.0,
@@ -58,7 +58,7 @@
         "0"
       ],
       "to": [
-        "14",
+        "34",
         "0"
       ],
       "color": "#a1887f",
@@ -70,11 +70,11 @@
       "on": "n2_world",
       "from": [
         "0",
-        "-0.8"
+        "-1.942857"
       ],
       "to": [
-        "2",
-        "-0.8"
+        "5",
+        "-1.942857"
       ],
       "color": "#c9ced6",
       "width": 4.0
@@ -82,7 +82,7 @@
     {
       "id": "n2_world_scale_lbl",
       "type": "text",
-      "text": "2 m",
+      "text": "5 m",
       "pos": [
         0,
         0
@@ -91,8 +91,8 @@
       "align": "left",
       "on": "n2_world",
       "at": [
-        "2.175",
-        "-0.8"
+        "5.425",
+        "-1.942857"
       ],
       "color": "#c9ced6"
     },
@@ -108,8 +108,8 @@
       "align": "right",
       "on": "n2_world",
       "at": [
-        "14",
-        "-0.8"
+        "34",
+        "-1.942857"
       ],
       "color": "#c9ced6"
     },
@@ -125,8 +125,8 @@
       "align": "left",
       "on": "n2_world",
       "at": [
-        "0.21",
-        "3.64"
+        "0.51",
+        "8.84"
       ],
       "color": "#c9ced6"
     },
@@ -141,20 +141,20 @@
       "fill_opacity": 0.35,
       "points": [
         [
-          "-0.35",
-          "-0.21"
+          "-0.85",
+          "-0.51"
         ],
         [
-          "0.35",
-          "-0.21"
+          "0.85",
+          "-0.51"
         ],
         [
-          "0.35",
-          "0.21"
+          "0.85",
+          "0.51"
         ],
         [
-          "-0.35",
-          "0.21"
+          "-0.85",
+          "0.51"
         ]
       ]
     },
@@ -171,7 +171,7 @@
       "on": "n2_world",
       "at": [
         "0",
-        "0.435"
+        "1.056429"
       ],
       "color": "#e8eaed"
     },
@@ -185,7 +185,7 @@
       ],
       "transform": {
         "translate": [
-          "(80)*(1+0.5*5*n2_t^2)",
+          "(32.941176)*(1+0.5*5*min(n2_t,2)^2+10*max(0,n2_t-2)-0.5*0*max(0,n2_t-2)^2)",
           "-16.8"
         ],
         "origin": [
@@ -203,7 +203,7 @@
         "0"
       ],
       "to": [
-        "0.98",
+        "2.38",
         "0"
       ],
       "color": "#ff8a65",
@@ -222,8 +222,8 @@
       "align": "center",
       "on": "n2_world",
       "at": [
-        "sign(0.98)*(max(abs(0.98),0.35)+0.678241)",
-        "sign(0)*max(abs(0),0.21)+(15*sign(0)-7)*0.0125"
+        "sign(2.38)*(max(abs(2.38),0.85)+1.647157)",
+        "sign(0)*max(abs(0),0.51)+(15*sign(0)-7)*0.030357"
       ],
       "color": "#ff8a65"
     },
@@ -237,7 +237,7 @@
       ],
       "transform": {
         "translate": [
-          "(80)*(1+0.5*5*n2_t^2)",
+          "(32.941176)*(1+0.5*5*min(n2_t,2)^2+10*max(0,n2_t-2)-0.5*0*max(0,n2_t-2)^2)",
           "-16.8"
         ],
         "origin": [
@@ -255,7 +255,7 @@
         "0"
       ],
       "to": [
-        "0.98",
+        "2.38",
         "0"
       ],
       "color": "#81c784",
@@ -274,8 +274,8 @@
       "align": "center",
       "on": "n2_world",
       "at": [
-        "sign(0.98)*(max(abs(0.98),0)+0.800098)",
-        "sign(0)*max(abs(0),0)+(15*sign(0)-7)*0.0125"
+        "sign(2.38)*(max(abs(2.38),0)+1.943094)",
+        "sign(0)*max(abs(0),0)+(15*sign(0)-7)*0.030357"
       ],
       "color": "#81c784"
     },
@@ -289,8 +289,8 @@
       ],
       "transform": {
         "translate": [
-          "(80)*(1+0.5*5*n2_t^2)",
-          "-99.2"
+          "(32.941176)*(1+0.5*5*min(n2_t,2)^2+10*max(0,n2_t-2)-0.5*0*max(0,n2_t-2)^2)",
+          "-80.376471"
         ],
         "origin": [
           "0",
@@ -328,6 +328,19 @@
       "id": "n2_c3",
       "type": "text",
       "text": "After 2 s: v = 10 m/s, s = 10 m.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "n2_c4",
+      "type": "text",
+      "text": "Force removed: a = 0, block coasts at 10 m/s.",
       "pos": [
         640.0,
         680.0
@@ -412,6 +425,14 @@
       "ease": "smooth"
     },
     {
+      "id": "fade_out_n2_force",
+      "action": "fade_out",
+      "target": "n2_force",
+      "start": 6.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
       "id": "fade_in_n2_acc",
       "action": "fade_in",
       "target": "n2_acc",
@@ -432,9 +453,9 @@
       "action": "tween",
       "tracker": "n2_t",
       "from": 0.0,
-      "to": 2.0,
+      "to": 4.0,
       "start": 1.8,
-      "duration": 5.0,
+      "duration": 10.0,
       "ease": "linear"
     },
     {
@@ -482,6 +503,22 @@
       "action": "fade_out",
       "target": "n2_c3",
       "start": 7.917,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_n2_c4",
+      "action": "fade_in",
+      "target": "n2_c4",
+      "start": 8.367,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_n2_c4",
+      "action": "fade_out",
+      "target": "n2_c4",
+      "start": 11.717,
       "duration": 0.4,
       "ease": "smooth"
     }

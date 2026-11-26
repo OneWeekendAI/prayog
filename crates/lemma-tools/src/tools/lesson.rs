@@ -137,6 +137,11 @@ fn short(text: &str, max: usize) -> String {
     }
 }
 
+/// Toolsets whose tools a storyboard beat may use as `recipe`: the topic recipes and the physics recipes.
+fn is_recipe_set(toolset: &str) -> bool {
+    toolset == "recipes" || toolset == "physics_recipes"
+}
+
 fn recipe_tool(name: &str) -> String {
     let n = name.trim();
     format!("recipe_{}", n.strip_prefix("recipe_").unwrap_or(n))
@@ -318,8 +323,8 @@ fn validate_storyboard(a: &StoryboardArgs) -> Result<Vec<String>> {
         }
         if let Some(r) = &b.recipe {
             let tool = recipe_tool(&r.name);
-            let def = find_tool(&tool).filter(|d| d.toolset == "recipes").ok_or_else(|| {
-                let names: Vec<String> = crate::registry::registry().iter().filter(|d| d.toolset == "recipes").map(|d| d.name.trim_start_matches("recipe_").to_string()).collect();
+            let def = find_tool(&tool).filter(|d| is_recipe_set(d.toolset)).ok_or_else(|| {
+                let names: Vec<String> = crate::registry::registry().iter().filter(|d| is_recipe_set(d.toolset)).map(|d| d.name.trim_start_matches("recipe_").to_string()).collect();
                 at(format!("no recipe `{}` (have: {})", r.name, names.join(", ")))
             })?;
             let args = match &r.args {
@@ -429,12 +434,17 @@ fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Vec<String>) 
                 Some(v @ Value::Object(_)) => v.clone(),
                 _ => json!({}),
             };
+            // physics recipes size their own world: they take no region (`at`, `size`) and no `speed`
+            let physics = find_tool(&recipe_tool(&r.name)).is_some_and(|d| d.toolset == "physics_recipes");
             for (k, v) in [("id", json!(format!("{pfx}{n}"))), ("at", json!(region_at)), ("size", json!(region_size)), ("title", json!(heading)), ("start", json!(r3(start)))] {
+                if physics && (k == "at" || k == "size") {
+                    continue;
+                }
                 if args.get(k).is_none() {
                     args[k] = v;
                 }
             }
-            if pace != 1.0 && args.get("speed").is_none() {
+            if pace != 1.0 && !physics && args.get("speed").is_none() {
                 args["speed"] = json!(pace);
             }
             let o = call_nested(s, ME, &recipe_tool(&r.name), args).map_err(fail)?;

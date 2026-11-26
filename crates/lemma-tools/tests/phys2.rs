@@ -216,6 +216,16 @@ fn p2b_newton_second_law() {
     close(num(&o, "acceleration"), 5.0, 1e-9, "a");
     close(num(&o, "velocity"), 10.0, 1e-9, "v");
     close(num(&o, "distance"), 10.0, 1e-9, "s");
+    // the force is removed (its arrow fades) before the block stops: the block keeps moving after the arrows are gone
+    let (s2, o) = recipe("recipe_newton_second_law", json!({"mass": 2, "force": 10}));
+    let (off, end) = (num(&o, "force_removed"), num(&o, "motion_end"));
+    assert!(end > off + 1.0, "block must coast after the force is removed: {off} .. {end}");
+    let sc = s2.scene();
+    let tl = sc["timeline"].as_array().unwrap();
+    let fade_end = |t: &str| tl.iter().filter(|a| a["target"] == t && a["action"] == "fade_out").map(|a| a["start"].as_f64().unwrap()).fold(f64::MAX, f64::min);
+    assert!(fade_end("n2_force") <= off + 0.01, "F arrow outlives the push");
+    assert!(fade_end("n2_acc") <= off + 0.01, "a arrow outlives the push");
+    assert!(o.data["end"].as_f64().unwrap() - end <= 1.5, "tail too long: end {} motion_end {end}", o.data["end"]);
     let (_, o) = recipe("recipe_newton_second_law", json!({"mass": 4, "force": 20, "mu": 0.25, "time": 2}));
     close(num(&o, "net_force"), 20.0 - 0.25 * 4.0 * 9.81, 1e-9, "Fnet");
     let mut s = all_on();
@@ -292,8 +302,13 @@ fn p2d_missing_units_values() {
     let mut ok = world_scene(json!({}));
     caption(&mut ok, "c", "The ball moves 12 m at 9.8 m/s, so T = 2π√(L/g) = 2 s.");
     assert!(!has(&mut ok, "missing_units"), "{:?}", issues(&mut ok));
+    // captions are prose and not checked, even with bare numbers
+    caption(&mut ok, "c2", "The ball moves 12 far, 9.8 each second.");
+    assert!(!has(&mut ok, "missing_units"), "{:?}", issues(&mut ok));
+    // value labels are checked
     let mut bad = world_scene(json!({}));
-    caption(&mut bad, "c", "The ball moves 12 far, 9.8 each second.");
+    run(&mut bad, "text_add", json!({"id": "c", "text": "The ball moves 12 far, 9.8 each second.", "at": [640, 300]}));
+    run(&mut bad, "anim_fade_in", json!({"target": "c", "start": 0.2, "duration": 0.4}));
     let iss = issues(&mut bad);
     let m = iss.iter().find(|i| i["code"] == "missing_units").unwrap_or_else(|| panic!("no missing_units in {iss:?}"));
     assert_eq!(m["ids"], json!(["c"]));
@@ -348,4 +363,22 @@ fn p2d_body_off_world() {
     let m = iss.iter().find(|i| i["code"] == "body_off_world").unwrap_or_else(|| panic!("no body_off_world in {iss:?}"));
     assert_eq!(m["ids"], json!(["b", "world"]));
     assert!(m["message"].as_str().unwrap().contains("right edge"), "{m}");
+}
+
+#[test]
+fn p2f_storyboard_uses_physics_recipes() {
+    let mut s = all_on();
+    let beats = json!([
+        {"caption": "A push gives the block an acceleration.", "recipe": {"name": "newton_second_law", "args": {"mass": 2, "force": 10}}},
+        {"caption": "A ball flies in an arc.", "recipe": {"name": "recipe_projectile_range", "args": {"speed": 20, "angle": 45}}}
+    ]);
+    run(&mut s, "lesson_storyboard", json!({"title": "Forces and flight", "beats": beats, "pace": 1.2}));
+    valid(&s);
+    let ids: Vec<String> = s.scene()["objects"].as_array().unwrap().iter().filter_map(|o| o["id"].as_str().map(String::from)).collect();
+    assert!(ids.iter().any(|i| i.ends_with("_blk")) && ids.iter().any(|i| i.ends_with("_ball")), "{ids:?}");
+    let iss: Vec<Value> = issues(&mut s).into_iter().filter(|i| i["severity"] == "error" || i["code"] == "missing_units").collect();
+    assert!(iss.is_empty(), "{iss:#?}");
+    // an unknown name lists both sets
+    let e = call(&mut all_on(), "lesson_storyboard", json!({"title": "x", "beats": [{"caption": "c.", "recipe": {"name": "nope"}}]})).unwrap_err();
+    assert!(e.0.contains("newton_second_law"), "{}", e.0);
 }

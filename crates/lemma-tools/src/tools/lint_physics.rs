@@ -1,6 +1,6 @@
 //! Physics lints for `lint_scene`, active only in scenes that contain physics objects (a `phys_world`, a body or a
 //! vector made by the physics tools):
-//! - `missing_units`: a visible physics axes without unit labels, or a number in a caption or label without a unit.
+//! - `missing_units`: a visible physics axes without unit labels, or a number in a value label (not a caption or title) without a unit.
 //! - `unlabelled_vector`: an arrow drawn on a physics frame that has no label.
 //! - `body_off_world`: a body whose centre leaves its world's frame while it is visible.
 use super::lint::Issue;
@@ -103,9 +103,10 @@ pub fn physics_issues(cp: &Compiled, scene: &Value, times: &[f64]) -> Vec<Issue>
             issues.push(Issue { severity: "warning", code: "missing_units", ids: vec![id.into()], message: format!("axes `{id}` has {with_unit} unit label(s) but needs {min}: write the units on the axes, e.g. {what}") });
         }
     }
-    // ---- missing_units: numbers in captions and labels
+    // ---- missing_units: numbers in value labels (captions and titles are exempt)
     for o in objs.iter().filter(|o| kind_of(o) == "text") {
-        if o.get("role").and_then(Value::as_str) == Some("title") {
+        // captions and titles are prose: only value labels (axes, vector, body labels) are checked
+        if matches!(o.get("role").and_then(Value::as_str), Some("title") | Some("caption")) {
             continue;
         }
         let Some(text) = o.get("text").and_then(Value::as_str) else { continue };
