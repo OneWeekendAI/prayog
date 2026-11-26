@@ -1,0 +1,31 @@
+# Math review fix tracker (started 2026-11-27)
+
+Source reviews: [math-docs-review.md](math-docs-review.md), [math-code-review.md](math-code-review.md).
+Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspace --all-targets -- -D warnings` green, push to main after each.
+
+## Quick fixes
+- [ ] F1 Storyboard steps accept tier-2 tools (lesson.rs:339, follow timeline_beat's rule)
+- [ ] F2 Expression parser depth + length cap (lemma-core expr.rs) — no stack overflow from MCP input
+- [ ] F3 push_arrowed panic on empty/NaN segment (motion.rs:361)
+- [ ] F4 IR upper bounds on duration / aspect / size (ir.rs:429-432)
+- [ ] F5 Docs refresh: README (tool count, crates, save command), docs/README index, roadmap 08 + 11 status, taylor GAPS fixed marks
+
+## Infrastructure
+- [ ] F6 CI: GitHub Actions for test, clippy, wasm build (Playwright if cheap)
+
+## Performance / code health
+- [ ] F7 Cache static graph samples in Compiled (motion.rs:745/783)
+- [ ] F8 Editor: avoid per-paint JSON.parse / per-edit stringify when Advanced closed (Editor.tsx)
+- [ ] F9 One `require_object` helper for "no object" errors
+- [ ] F10 Split giant functions (Compiled::gen, lesson.rs)
+
+## Lesson quality
+- [ ] Q1 lesson_retime dead-time fix; lint: mid-fade empty frames, lone glyphs, text over curves
+- [ ] Q2 Curriculum quality pass (target avg visual 4; primary topics first)
+
+## Missing features
+- [ ] M6 packaging (cargo-dist binaries, .mcpb, npx lemma-mcp, gallery)
+- [ ] Voice-over / TTS
+- [ ] Equation morph (AST diff)
+- [ ] GIF export
+- [ ] Interactive player (sliders, beat navigation)
