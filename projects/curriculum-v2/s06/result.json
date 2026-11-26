@@ -1,0 +1,19 @@
+{
+  "id": "s06",
+  "topic": "Arithmetic and geometric series",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 50.3,
+  "workarounds": 2,
+  "visual_score": 4,
+  "vs_first_run": "better: TeX throughout, typeset captions, colour-matched staircase/rectangle and hop number line, clean lint; first run scored 4, this is a firmer 4",
+  "gaps": [
+    {"severity": "medium", "tool": "number_line_jump", "summary": "label_size is not honoured for $...$ labels; hop labels (1/2, 1/4, 1/8, 1/16) render tiny and the 1/16 hop is cluttered"},
+    {"severity": "low", "tool": "layout_number_line", "summary": "tick labels stay small (0, 0.25, ...) even with audience=secondary on a 1100 px line"},
+    {"severity": "low", "tool": "lesson_autofix", "summary": "text_overlap fix between two stacked text_math objects bounced them back and forth and left an overlap; had to move them by hand"},
+    {"severity": "low", "tool": "shape_rect", "summary": "no grid/staircase helper: 30 rectangles built in a loop plus groups for row reveal"}
+  ],
+  "notes": "50 s, 1280x720. Staircase n(n+1)/2 shown as two coloured staircases filling an n by (n+1) rectangle, then halving series with number_line_jump to 1, partial sums S_n=1-1/2^n, recap with a/(1-r). cas: equivalent, evaluate, expand, solve, constants. Workarounds: manual y-repositioning of stacked formulas after autofix; manual per-cell rect loop for the staircase. Slider/contour/etc. not used (no fit)."
+}
