@@ -1,0 +1,20 @@
+{
+  "id": "m01",
+  "topic": "Negative numbers: adding and subtracting",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 33.9,
+  "workarounds": 3,
+  "visual_score": 3,
+  "vs_first_run": "better: custom number line with curved hop arrows, TeX in captions, a second example (-4-(-6)), but still plain and sparse",
+  "gaps": [
+    {"severity": "medium", "tool": "lesson_storyboard", "summary": "Steps must be tier 1, so anim_highlight cannot be used in beats; highlights added afterwards with start after:<object id>"},
+    {"severity": "medium", "tool": "number_line_jump", "summary": "Jump label is a separate object never revealed by anim_draw of the arc; lint flags never_revealed until fade_in is added by hand"},
+    {"severity": "low", "tool": "lesson_retime", "summary": "Retime leaves a dead_time gap; needed a second lesson_autofix after it to get lint clean"},
+    {"severity": "low", "tool": "lint_scene", "summary": "Does not flag a first frame that has a heading but an empty picture (t=0 sheet frame is blank except title)"},
+    {"severity": "low", "tool": "number_line_jump", "summary": "Below-line label +(-5) sits close to the equation; no collision avoidance between jump labels and free math"}
+  ],
+  "notes": "Used scene audience middle, $..$ in captions and titles, number_line_jump, TeX with \\id parts, cas evaluate/equivalent/solve/expand (12 checks). Not used: pi ticks, columns addition, diagrams (no fit). Rounds: 2 sheets looked at; fixed label overlap, enlarged type, stretched pacing from 28.7 to 33.9 s. Plan assumed 'diagram' toolset exists (it does not); one cd-chain shell command was used by mistake."
+}
