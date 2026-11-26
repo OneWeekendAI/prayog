@@ -1,0 +1,2021 @@
+{
+  "version": "0.1",
+  "title": "Area between curves, solved by u-substitution",
+  "duration": 33.6,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "wait_clock": 0
+  },
+  "objects": [
+    {
+      "id": "canvas",
+      "label": "Canvas frame (invisible)",
+      "type": "axes",
+      "x_range": [
+        -1280.0,
+        2560.0,
+        100
+      ],
+      "y_range": [
+        -1440.0,
+        720.0,
+        100
+      ],
+      "rect": [
+        -1280.0,
+        -720.0,
+        3840.0,
+        2160.0
+      ],
+      "show": false
+    },
+    {
+      "id": "card_title",
+      "type": "text",
+      "text": "Area between curves, solved by u-substitution",
+      "pos": [
+        640.0,
+        308.1
+      ],
+      "size": 60.0,
+      "align": "center",
+      "max_width": 1152.0
+    },
+    {
+      "id": "l1_title",
+      "type": "text",
+      "text": "The question",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "How much area lies between the curve and the line for 0 ≤ x ≤ 1?",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "q",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        330.0
+      ],
+      "size": 50.0,
+      "tex": "\\text{Area between } \\color{#58c4dd}{2x\\sqrt{x^2+1}} \\text{ and } \\color{#ffd166}{2x},\\ 0\\le x\\le 1",
+      "display": true
+    },
+    {
+      "id": "ax",
+      "type": "axes",
+      "x_range": [
+        0.0,
+        1.2,
+        0.2
+      ],
+      "y_range": [
+        0.0,
+        3.0,
+        1.0
+      ],
+      "rect": [
+        70.0,
+        120.0,
+        520.0,
+        460.0
+      ],
+      "show": true
+    },
+    {
+      "id": "axX",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        610.0,
+        578.0
+      ],
+      "size": 28.0,
+      "tex": "x",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "axY",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        90.0,
+        100.0
+      ],
+      "size": 28.0,
+      "tex": "y",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "gT",
+      "type": "graph",
+      "on": "ax",
+      "expr": "2*x*sqrt(x^2+1)",
+      "color": "#58c4dd",
+      "width": 5.0
+    },
+    {
+      "id": "gB",
+      "type": "graph",
+      "on": "ax",
+      "expr": "2*x",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "reg",
+      "type": "polygon",
+      "on": "ax",
+      "points": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0.008333",
+          "0.016667"
+        ],
+        [
+          "0.016667",
+          "0.033339"
+        ],
+        [
+          "0.025",
+          "0.050016"
+        ],
+        [
+          "0.033333",
+          "0.066703"
+        ],
+        [
+          "0.041667",
+          "0.083406"
+        ],
+        [
+          "0.05",
+          "0.100125"
+        ],
+        [
+          "0.058333",
+          "0.116864"
+        ],
+        [
+          "0.066667",
+          "0.13363"
+        ],
+        [
+          "0.075",
+          "0.150421"
+        ],
+        [
+          "0.083333",
+          "0.167244"
+        ],
+        [
+          "0.091667",
+          "0.184103"
+        ],
+        [
+          "0.1",
+          "0.200998"
+        ],
+        [
+          "0.108333",
+          "0.217934"
+        ],
+        [
+          "0.116667",
+          "0.234917"
+        ],
+        [
+          "0.125",
+          "0.251946"
+        ],
+        [
+          "0.133333",
+          "0.269026"
+        ],
+        [
+          "0.141667",
+          "0.286163"
+        ],
+        [
+          "0.15",
+          "0.303356"
+        ],
+        [
+          "0.158333",
+          "0.320611"
+        ],
+        [
+          "0.166667",
+          "0.337932"
+        ],
+        [
+          "0.175",
+          "0.355319"
+        ],
+        [
+          "0.183333",
+          "0.372777"
+        ],
+        [
+          "0.191667",
+          "0.390312"
+        ],
+        [
+          "0.2",
+          "0.407922"
+        ],
+        [
+          "0.208333",
+          "0.425612"
+        ],
+        [
+          "0.216667",
+          "0.443389"
+        ],
+        [
+          "0.225",
+          "0.46125"
+        ],
+        [
+          "0.233333",
+          "0.479201"
+        ],
+        [
+          "0.241667",
+          "0.497248"
+        ],
+        [
+          "0.25",
+          "0.515388"
+        ],
+        [
+          "0.258333",
+          "0.533628"
+        ],
+        [
+          "0.266667",
+          "0.551971"
+        ],
+        [
+          "0.275",
+          "0.570418"
+        ],
+        [
+          "0.283333",
+          "0.588972"
+        ],
+        [
+          "0.291667",
+          "0.60764"
+        ],
+        [
+          "0.3",
+          "0.626418"
+        ],
+        [
+          "0.308333",
+          "0.645314"
+        ],
+        [
+          "0.316667",
+          "0.66433"
+        ],
+        [
+          "0.325",
+          "0.683467"
+        ],
+        [
+          "0.333333",
+          "0.702728"
+        ],
+        [
+          "0.341667",
+          "0.722118"
+        ],
+        [
+          "0.35",
+          "0.741637"
+        ],
+        [
+          "0.358333",
+          "0.761288"
+        ],
+        [
+          "0.366667",
+          "0.781076"
+        ],
+        [
+          "0.375",
+          "0.801"
+        ],
+        [
+          "0.383333",
+          "0.821065"
+        ],
+        [
+          "0.391667",
+          "0.841274"
+        ],
+        [
+          "0.4",
+          "0.861626"
+        ],
+        [
+          "0.408333",
+          "0.882126"
+        ],
+        [
+          "0.416667",
+          "0.902779"
+        ],
+        [
+          "0.425",
+          "0.923581"
+        ],
+        [
+          "0.433333",
+          "0.944538"
+        ],
+        [
+          "0.441667",
+          "0.965654"
+        ],
+        [
+          "0.45",
+          "0.986927"
+        ],
+        [
+          "0.458333",
+          "1.008361"
+        ],
+        [
+          "0.466667",
+          "1.029962"
+        ],
+        [
+          "0.475",
+          "1.051726"
+        ],
+        [
+          "0.483333",
+          "1.073657"
+        ],
+        [
+          "0.491667",
+          "1.095761"
+        ],
+        [
+          "0.5",
+          "1.118034"
+        ],
+        [
+          "0.508333",
+          "1.140481"
+        ],
+        [
+          "0.516667",
+          "1.163107"
+        ],
+        [
+          "0.525",
+          "1.185907"
+        ],
+        [
+          "0.533333",
+          "1.208888"
+        ],
+        [
+          "0.541667",
+          "1.232053"
+        ],
+        [
+          "0.55",
+          "1.255398"
+        ],
+        [
+          "0.558333",
+          "1.278929"
+        ],
+        [
+          "0.566667",
+          "1.30265"
+        ],
+        [
+          "0.575",
+          "1.326556"
+        ],
+        [
+          "0.583333",
+          "1.350653"
+        ],
+        [
+          "0.591667",
+          "1.374945"
+        ],
+        [
+          "0.6",
+          "1.399428"
+        ],
+        [
+          "0.608333",
+          "1.424107"
+        ],
+        [
+          "0.616667",
+          "1.448985"
+        ],
+        [
+          "0.625",
+          "1.47406"
+        ],
+        [
+          "0.633333",
+          "1.499334"
+        ],
+        [
+          "0.641667",
+          "1.524813"
+        ],
+        [
+          "0.65",
+          "1.550492"
+        ],
+        [
+          "0.658333",
+          "1.576375"
+        ],
+        [
+          "0.666667",
+          "1.602468"
+        ],
+        [
+          "0.675",
+          "1.628765"
+        ],
+        [
+          "0.683333",
+          "1.655271"
+        ],
+        [
+          "0.691667",
+          "1.68199"
+        ],
+        [
+          "0.7",
+          "1.708918"
+        ],
+        [
+          "0.708333",
+          "1.736058"
+        ],
+        [
+          "0.716667",
+          "1.763415"
+        ],
+        [
+          "0.725",
+          "1.790985"
+        ],
+        [
+          "0.733333",
+          "1.818771"
+        ],
+        [
+          "0.741667",
+          "1.846778"
+        ],
+        [
+          "0.75",
+          "1.875"
+        ],
+        [
+          "0.758333",
+          "1.903442"
+        ],
+        [
+          "0.766667",
+          "1.932109"
+        ],
+        [
+          "0.775",
+          "1.960995"
+        ],
+        [
+          "0.783333",
+          "1.990104"
+        ],
+        [
+          "0.791667",
+          "2.019441"
+        ],
+        [
+          "0.8",
+          "2.049"
+        ],
+        [
+          "0.808333",
+          "2.078785"
+        ],
+        [
+          "0.816667",
+          "2.108801"
+        ],
+        [
+          "0.825",
+          "2.139042"
+        ],
+        [
+          "0.833333",
+          "2.169513"
+        ],
+        [
+          "0.841667",
+          "2.200217"
+        ],
+        [
+          "0.85",
+          "2.231149"
+        ],
+        [
+          "0.858333",
+          "2.262313"
+        ],
+        [
+          "0.866667",
+          "2.293714"
+        ],
+        [
+          "0.875",
+          "2.325344"
+        ],
+        [
+          "0.883333",
+          "2.35721"
+        ],
+        [
+          "0.891667",
+          "2.389315"
+        ],
+        [
+          "0.9",
+          "2.421652"
+        ],
+        [
+          "0.908333",
+          "2.454227"
+        ],
+        [
+          "0.916667",
+          "2.487043"
+        ],
+        [
+          "0.925",
+          "2.520095"
+        ],
+        [
+          "0.933333",
+          "2.553385"
+        ],
+        [
+          "0.941667",
+          "2.58692"
+        ],
+        [
+          "0.95",
+          "2.620692"
+        ],
+        [
+          "0.958333",
+          "2.654705"
+        ],
+        [
+          "0.966667",
+          "2.688965"
+        ],
+        [
+          "0.975",
+          "2.723463"
+        ],
+        [
+          "0.983333",
+          "2.758205"
+        ],
+        [
+          "0.991667",
+          "2.793196"
+        ],
+        [
+          "1",
+          "2.828427"
+        ],
+        [
+          "1",
+          "2"
+        ],
+        [
+          "0.991667",
+          "1.983334"
+        ],
+        [
+          "0.983333",
+          "1.966666"
+        ],
+        [
+          "0.975",
+          "1.95"
+        ],
+        [
+          "0.966667",
+          "1.933334"
+        ],
+        [
+          "0.958333",
+          "1.916666"
+        ],
+        [
+          "0.95",
+          "1.9"
+        ],
+        [
+          "0.941667",
+          "1.883334"
+        ],
+        [
+          "0.933333",
+          "1.866666"
+        ],
+        [
+          "0.925",
+          "1.85"
+        ],
+        [
+          "0.916667",
+          "1.833334"
+        ],
+        [
+          "0.908333",
+          "1.816666"
+        ],
+        [
+          "0.9",
+          "1.8"
+        ],
+        [
+          "0.891667",
+          "1.783334"
+        ],
+        [
+          "0.883333",
+          "1.766666"
+        ],
+        [
+          "0.875",
+          "1.75"
+        ],
+        [
+          "0.866667",
+          "1.733334"
+        ],
+        [
+          "0.858333",
+          "1.716666"
+        ],
+        [
+          "0.85",
+          "1.7"
+        ],
+        [
+          "0.841667",
+          "1.683334"
+        ],
+        [
+          "0.833333",
+          "1.666666"
+        ],
+        [
+          "0.825",
+          "1.65"
+        ],
+        [
+          "0.816667",
+          "1.633334"
+        ],
+        [
+          "0.808333",
+          "1.616666"
+        ],
+        [
+          "0.8",
+          "1.6"
+        ],
+        [
+          "0.791667",
+          "1.583334"
+        ],
+        [
+          "0.783333",
+          "1.566666"
+        ],
+        [
+          "0.775",
+          "1.55"
+        ],
+        [
+          "0.766667",
+          "1.533334"
+        ],
+        [
+          "0.758333",
+          "1.516666"
+        ],
+        [
+          "0.75",
+          "1.5"
+        ],
+        [
+          "0.741667",
+          "1.483334"
+        ],
+        [
+          "0.733333",
+          "1.466666"
+        ],
+        [
+          "0.725",
+          "1.45"
+        ],
+        [
+          "0.716667",
+          "1.433334"
+        ],
+        [
+          "0.708333",
+          "1.416666"
+        ],
+        [
+          "0.7",
+          "1.4"
+        ],
+        [
+          "0.691667",
+          "1.383334"
+        ],
+        [
+          "0.683333",
+          "1.366666"
+        ],
+        [
+          "0.675",
+          "1.35"
+        ],
+        [
+          "0.666667",
+          "1.333334"
+        ],
+        [
+          "0.658333",
+          "1.316666"
+        ],
+        [
+          "0.65",
+          "1.3"
+        ],
+        [
+          "0.641667",
+          "1.283334"
+        ],
+        [
+          "0.633333",
+          "1.266666"
+        ],
+        [
+          "0.625",
+          "1.25"
+        ],
+        [
+          "0.616667",
+          "1.233334"
+        ],
+        [
+          "0.608333",
+          "1.216666"
+        ],
+        [
+          "0.6",
+          "1.2"
+        ],
+        [
+          "0.591667",
+          "1.183334"
+        ],
+        [
+          "0.583333",
+          "1.166666"
+        ],
+        [
+          "0.575",
+          "1.15"
+        ],
+        [
+          "0.566667",
+          "1.133334"
+        ],
+        [
+          "0.558333",
+          "1.116666"
+        ],
+        [
+          "0.55",
+          "1.1"
+        ],
+        [
+          "0.541667",
+          "1.083334"
+        ],
+        [
+          "0.533333",
+          "1.066666"
+        ],
+        [
+          "0.525",
+          "1.05"
+        ],
+        [
+          "0.516667",
+          "1.033334"
+        ],
+        [
+          "0.508333",
+          "1.016666"
+        ],
+        [
+          "0.5",
+          "1"
+        ],
+        [
+          "0.491667",
+          "0.983334"
+        ],
+        [
+          "0.483333",
+          "0.966666"
+        ],
+        [
+          "0.475",
+          "0.95"
+        ],
+        [
+          "0.466667",
+          "0.933334"
+        ],
+        [
+          "0.458333",
+          "0.916666"
+        ],
+        [
+          "0.45",
+          "0.9"
+        ],
+        [
+          "0.441667",
+          "0.883334"
+        ],
+        [
+          "0.433333",
+          "0.866666"
+        ],
+        [
+          "0.425",
+          "0.85"
+        ],
+        [
+          "0.416667",
+          "0.833334"
+        ],
+        [
+          "0.408333",
+          "0.816666"
+        ],
+        [
+          "0.4",
+          "0.8"
+        ],
+        [
+          "0.391667",
+          "0.783334"
+        ],
+        [
+          "0.383333",
+          "0.766666"
+        ],
+        [
+          "0.375",
+          "0.75"
+        ],
+        [
+          "0.366667",
+          "0.733334"
+        ],
+        [
+          "0.358333",
+          "0.716666"
+        ],
+        [
+          "0.35",
+          "0.7"
+        ],
+        [
+          "0.341667",
+          "0.683334"
+        ],
+        [
+          "0.333333",
+          "0.666666"
+        ],
+        [
+          "0.325",
+          "0.65"
+        ],
+        [
+          "0.316667",
+          "0.633334"
+        ],
+        [
+          "0.308333",
+          "0.616666"
+        ],
+        [
+          "0.3",
+          "0.6"
+        ],
+        [
+          "0.291667",
+          "0.583334"
+        ],
+        [
+          "0.283333",
+          "0.566666"
+        ],
+        [
+          "0.275",
+          "0.55"
+        ],
+        [
+          "0.266667",
+          "0.533334"
+        ],
+        [
+          "0.258333",
+          "0.516666"
+        ],
+        [
+          "0.25",
+          "0.5"
+        ],
+        [
+          "0.241667",
+          "0.483334"
+        ],
+        [
+          "0.233333",
+          "0.466666"
+        ],
+        [
+          "0.225",
+          "0.45"
+        ],
+        [
+          "0.216667",
+          "0.433334"
+        ],
+        [
+          "0.208333",
+          "0.416666"
+        ],
+        [
+          "0.2",
+          "0.4"
+        ],
+        [
+          "0.191667",
+          "0.383334"
+        ],
+        [
+          "0.183333",
+          "0.366666"
+        ],
+        [
+          "0.175",
+          "0.35"
+        ],
+        [
+          "0.166667",
+          "0.333334"
+        ],
+        [
+          "0.158333",
+          "0.316666"
+        ],
+        [
+          "0.15",
+          "0.3"
+        ],
+        [
+          "0.141667",
+          "0.283334"
+        ],
+        [
+          "0.133333",
+          "0.266666"
+        ],
+        [
+          "0.125",
+          "0.25"
+        ],
+        [
+          "0.116667",
+          "0.233334"
+        ],
+        [
+          "0.108333",
+          "0.216666"
+        ],
+        [
+          "0.1",
+          "0.2"
+        ],
+        [
+          "0.091667",
+          "0.183334"
+        ],
+        [
+          "0.083333",
+          "0.166666"
+        ],
+        [
+          "0.075",
+          "0.15"
+        ],
+        [
+          "0.066667",
+          "0.133334"
+        ],
+        [
+          "0.058333",
+          "0.116666"
+        ],
+        [
+          "0.05",
+          "0.1"
+        ],
+        [
+          "0.041667",
+          "0.083334"
+        ],
+        [
+          "0.033333",
+          "0.066666"
+        ],
+        [
+          "0.025",
+          "0.05"
+        ],
+        [
+          "0.016667",
+          "0.033334"
+        ],
+        [
+          "0.008333",
+          "0.016666"
+        ],
+        [
+          "0",
+          "0"
+        ]
+      ],
+      "closed": true,
+      "color": "#ba68c8",
+      "width": 0.0,
+      "fill": "#ba68c8",
+      "fill_opacity": 0.5
+    },
+    {
+      "id": "v1",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "1",
+        "0"
+      ],
+      "to": [
+        "1",
+        "3"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "lT",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        250.0,
+        150.0
+      ],
+      "size": 30.0,
+      "tex": "\\color{#58c4dd}{y=2x\\sqrt{x^2+1}}",
+      "display": true
+    },
+    {
+      "id": "lB",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        480.0,
+        470.0
+      ],
+      "size": 30.0,
+      "tex": "\\color{#ffd166}{y=2x}",
+      "display": true
+    },
+    {
+      "id": "lA",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        400.0,
+        410.0
+      ],
+      "size": 36.0,
+      "tex": "\\color{#ba68c8}{A}",
+      "display": true
+    },
+    {
+      "id": "a0",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        925.0,
+        250.0
+      ],
+      "size": 38.0,
+      "tex": "A = \\int_0^1 \\left(\\color{#58c4dd}{2x\\sqrt{x^2+1}} - \\color{#ffd166}{2x}\\right)\\,dx",
+      "display": true
+    },
+    {
+      "id": "a1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        925.0,
+        350.0
+      ],
+      "size": 38.0,
+      "tex": "= \\id{i1}{\\int_0^1 2x\\sqrt{x^2+1}\\,dx} - \\id{i2}{\\int_0^1 2x\\,dx}",
+      "display": true
+    },
+    {
+      "id": "s0",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        925.0,
+        210.0
+      ],
+      "size": 40.0,
+      "tex": "\\color{#ff8a65}{u = x^2+1} \\quad\\Rightarrow\\quad du = 2x\\,dx",
+      "display": true
+    },
+    {
+      "id": "s1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        925.0,
+        300.0
+      ],
+      "size": 36.0,
+      "tex": "x=0 \\mapsto u=1, \\qquad x=1 \\mapsto u=2",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "s2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        925.0,
+        410.0
+      ],
+      "size": 40.0,
+      "tex": "\\int_0^1 \\id{p1}{\\sqrt{x^2+1}}\\,\\id{p2}{2x\\,dx} = \\int_1^2 \\id{q1}{\\sqrt{u}}\\,\\id{q2}{du}",
+      "display": true
+    },
+    {
+      "id": "e0",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        925.0,
+        220.0
+      ],
+      "size": 40.0,
+      "tex": "\\int_1^2 \\sqrt{u}\\,du = \\left[\\tfrac{2}{3}u^{3/2}\\right]_1^2",
+      "display": true
+    },
+    {
+      "id": "e1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        925.0,
+        320.0
+      ],
+      "size": 40.0,
+      "tex": "= \\tfrac{2}{3}\\left(2\\sqrt{2} - 1\\right)",
+      "display": true
+    },
+    {
+      "id": "e2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        925.0,
+        430.0
+      ],
+      "size": 40.0,
+      "tex": "\\int_0^1 2x\\,dx = \\left[x^2\\right]_0^1 = 1",
+      "display": true
+    },
+    {
+      "id": "f0",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        925.0,
+        250.0
+      ],
+      "size": 44.0,
+      "tex": "A = \\tfrac{2}{3}\\left(2\\sqrt{2}-1\\right) - 1",
+      "display": true
+    },
+    {
+      "id": "f1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        925.0,
+        370.0
+      ],
+      "size": 50.0,
+      "tex": "= \\color{#83e377}{\\dfrac{4\\sqrt{2}-5}{3} \\approx 0.219}",
+      "display": true
+    },
+    {
+      "id": "B2_caption",
+      "type": "text",
+      "text": "Draw both curves and shade the region between them.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "Area between curves is the integral of top minus bottom.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "Substitute u = x² + 1, so du = 2x dx. The limits become 1 and 2.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B5_caption",
+      "type": "text",
+      "text": "Now it is a power rule: the antiderivative of √u is (2/3)u^(3/2). The line integrates to 1.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B6_caption",
+      "type": "text",
+      "text": "Subtract: A = (4√2 − 5)/3, about 0.219.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "hl1",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "375.51001",
+          "-376.200012"
+        ],
+        [
+          "421.070008",
+          "-376.200012"
+        ],
+        [
+          "421.070008",
+          "-420"
+        ],
+        [
+          "375.51001",
+          "-420"
+        ]
+      ],
+      "closed": true,
+      "color": "#ba68c8",
+      "width": 3.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_card_title",
+      "action": "fade_in",
+      "target": "card_title",
+      "start": 0.0,
+      "duration": 0.8,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "wait",
+      "action": "tween",
+      "tracker": "wait_clock",
+      "from": 0,
+      "to": 0,
+      "start": 0.8,
+      "duration": 1.4,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadeout_card_title",
+      "action": "fade_out",
+      "target": "card_title",
+      "start": 2.2,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 2.4,
+      "duration": 0.452713,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_l1_title",
+      "action": "fade_in",
+      "target": "l1_title",
+      "start": 2.4,
+      "duration": 0.67907,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_q",
+      "action": "create",
+      "target": "q",
+      "start": 2.739535,
+      "duration": 2.037209,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 7.266667,
+      "duration": 0.452713,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_l1_title",
+      "action": "fade_out",
+      "target": "l1_title",
+      "start": 7.266667,
+      "duration": 0.67907,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadeout_q",
+      "action": "fade_out",
+      "target": "q",
+      "start": 7.266667,
+      "duration": 0.67907,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_B2_caption",
+      "action": "fade_in",
+      "target": "B2_caption",
+      "start": 7.945736,
+      "duration": 0.266667,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_q_2",
+      "action": "fade_out",
+      "target": "q",
+      "start": 7.945736,
+      "duration": 0.333333,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_ax",
+      "action": "create",
+      "target": "ax",
+      "start": 8.212403,
+      "duration": 0.533333,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_axX",
+      "action": "fade_in",
+      "target": "axX",
+      "start": 8.545736,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_axY",
+      "action": "fade_in",
+      "target": "axY",
+      "start": 8.545736,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_gT",
+      "action": "create",
+      "target": "gT",
+      "start": 8.745736,
+      "duration": 0.8,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_lT",
+      "action": "fade_in",
+      "target": "lT",
+      "start": 9.27907,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "draw_gB",
+      "action": "create",
+      "target": "gB",
+      "start": 9.27907,
+      "duration": 0.666667,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_lB",
+      "action": "fade_in",
+      "target": "lB",
+      "start": 9.812403,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_reg",
+      "action": "fade_in",
+      "target": "reg",
+      "start": 10.212403,
+      "duration": 0.6,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_v1",
+      "action": "fade_in",
+      "target": "v1",
+      "start": 10.212403,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_lA",
+      "action": "fade_in",
+      "target": "lA",
+      "start": 10.47907,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_B2_caption",
+      "action": "fade_out",
+      "target": "B2_caption",
+      "start": 11.945736,
+      "duration": 0.266667,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 12.212403,
+      "duration": 0.284153,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_a0",
+      "action": "create",
+      "target": "a0",
+      "start": 12.425518,
+      "duration": 1.420765,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_a1",
+      "action": "create",
+      "target": "a1",
+      "start": 14.059398,
+      "duration": 1.420765,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 16.545736,
+      "duration": 0.284153,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 16.829889,
+      "duration": 0.216296,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_a0",
+      "action": "fade_out",
+      "target": "a0",
+      "start": 16.829889,
+      "duration": 0.27037,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_a1",
+      "action": "fade_out",
+      "target": "a1",
+      "start": 16.829889,
+      "duration": 0.27037,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_s0",
+      "action": "create",
+      "target": "s0",
+      "start": 17.154334,
+      "duration": 0.865185,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_s1",
+      "action": "create",
+      "target": "s1",
+      "start": 18.127667,
+      "duration": 0.757037,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_s2",
+      "action": "create",
+      "target": "s2",
+      "start": 18.992852,
+      "duration": 1.081481,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_s2",
+      "action": "recolor",
+      "target": "s2",
+      "from": "#e8eaed",
+      "to": "#ff8a65",
+      "parts": [
+        "p1"
+      ],
+      "start": 20.182482,
+      "duration": 0.135185,
+      "ease": "smooth",
+      "tags": [
+        "highlight_s2",
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_s2_2",
+      "action": "recolor",
+      "target": "s2",
+      "from": "#ff8a65",
+      "to": "#e8eaed",
+      "parts": [
+        "p1"
+      ],
+      "start": 20.642112,
+      "duration": 0.189259,
+      "ease": "smooth",
+      "tags": [
+        "highlight_s2",
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_s2_3",
+      "action": "recolor",
+      "target": "s2",
+      "from": "#e8eaed",
+      "to": "#ffd166",
+      "parts": [
+        "p2"
+      ],
+      "start": 20.452852,
+      "duration": 0.135185,
+      "ease": "smooth",
+      "tags": [
+        "highlight_s2_2",
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_s2_4",
+      "action": "recolor",
+      "target": "s2",
+      "from": "#ffd166",
+      "to": "#e8eaed",
+      "parts": [
+        "p2"
+      ],
+      "start": 20.912482,
+      "duration": 0.189259,
+      "ease": "smooth",
+      "tags": [
+        "highlight_s2_2",
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 21.696556,
+      "duration": 0.216296,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_B5_caption",
+      "action": "fade_in",
+      "target": "B5_caption",
+      "start": 21.912852,
+      "duration": 0.333333,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_s0",
+      "action": "fade_out",
+      "target": "s0",
+      "start": 21.912852,
+      "duration": 0.416667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_s1",
+      "action": "fade_out",
+      "target": "s1",
+      "start": 21.912852,
+      "duration": 0.416667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_s2",
+      "action": "fade_out",
+      "target": "s2",
+      "start": 21.912852,
+      "duration": 0.416667,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_e0",
+      "action": "create",
+      "target": "e0",
+      "start": 22.412852,
+      "duration": 1.5,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_e1",
+      "action": "create",
+      "target": "e1",
+      "start": 24.079519,
+      "duration": 1.333333,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_e2",
+      "action": "create",
+      "target": "e2",
+      "start": 25.579519,
+      "duration": 1.5,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_B5_caption",
+      "action": "fade_out",
+      "target": "B5_caption",
+      "start": 28.579519,
+      "duration": 0.333333,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_B6_caption",
+      "action": "fade_in",
+      "target": "B6_caption",
+      "start": 28.912852,
+      "duration": 0.2,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_e0",
+      "action": "fade_out",
+      "target": "e0",
+      "start": 28.912852,
+      "duration": 0.25,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_e1",
+      "action": "fade_out",
+      "target": "e1",
+      "start": 28.912852,
+      "duration": 0.25,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_e2",
+      "action": "fade_out",
+      "target": "e2",
+      "start": 28.912852,
+      "duration": 0.25,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_f0",
+      "action": "create",
+      "target": "f0",
+      "start": 29.262852,
+      "duration": 0.9,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_f1",
+      "action": "create",
+      "target": "f1",
+      "start": 30.312852,
+      "duration": 1.0,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_hl1",
+      "action": "create",
+      "target": "hl1",
+      "start": 31.312852,
+      "duration": 0.15,
+      "ease": "smooth",
+      "tags": [
+        "highlight_lA",
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_hl1",
+      "action": "fade_out",
+      "target": "hl1",
+      "start": 31.762852,
+      "duration": 0.15,
+      "ease": "smooth",
+      "tags": [
+        "highlight_lA",
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_B6_caption",
+      "action": "fade_out",
+      "target": "B6_caption",
+      "start": 32.412852,
+      "duration": 0.2,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    }
+  ]
+}
