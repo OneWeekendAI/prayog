@@ -64,3 +64,36 @@ fn r1_flat_ground_push_also_slides_at_the_stated_scale() {
     assert!((drawn / ppm - dist).abs() < 0.03 * dist.max(1.0), "drawn {drawn} px = {} m, readout says {dist} m", drawn / ppm);
     assert!(drawn > 128.0 && b.0 > a.0, "block should move right: {a:?} -> {b:?}");
 }
+
+// ---------------------------------------------------------------- R5
+
+fn lint_clean(s: &mut Session) {
+    let o = run(s, "lint_scene", json!({}));
+    let iss = o.data.get("issues").and_then(Value::as_array).cloned().unwrap_or_default();
+    assert!(iss.is_empty(), "not lint clean: {iss:#?}");
+}
+
+#[test]
+fn r5_projectile_range_accepts_angle_zero_with_a_height() {
+    let mut s = all_on();
+    let o = run(&mut s, "recipe_projectile_range", json!({"speed": 12, "angle": 0, "height": 20, "id": "pr"}));
+    let flight = (2.0f64 * 20.0 / 9.81).sqrt();
+    assert!((num(&o, "flight_time") - flight).abs() < 1e-3 * flight, "flight {}", num(&o, "flight_time"));
+    assert!((num(&o, "range") - 12.0 * flight).abs() < 1e-2, "range {}", num(&o, "range"));
+    assert!((num(&o, "peak_height") - 20.0).abs() < 1e-6);
+    assert!(scene(&s).validate().is_empty());
+    lint_clean(&mut s);
+}
+
+#[test]
+fn r5_angle_zero_from_the_ground_is_a_clear_error() {
+    for h in [json!(null), json!(0)] {
+        let mut s = all_on();
+        let args = if h.is_null() { json!({"speed": 12, "angle": 0}) } else { json!({"speed": 12, "angle": 0, "height": h}) };
+        let e = call(&mut s, "recipe_projectile_range", args).err().expect("must fail").to_string();
+        assert!(e.contains("height"), "unhelpful error: {e}");
+    }
+    let mut s = all_on();
+    assert!(call(&mut s, "recipe_projectile_range", json!({"speed": 12, "angle": 90})).is_err());
+    assert!(call(&mut s, "recipe_projectile_range", json!({"speed": 12, "angle": -5, "height": 3})).is_err());
+}

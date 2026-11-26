@@ -342,13 +342,16 @@ rargs!(
 
 fn projectile_range(s: &mut Session, a: ProjArgs) -> Result<Outcome> {
     positive(a.speed, "speed")?;
-    if !(a.angle > 0.0 && a.angle < 90.0) {
-        return Err(ToolError("angle must be between 0 and 90 degrees".into()));
+    if !(a.angle >= 0.0 && a.angle < 90.0) {
+        return Err(ToolError("angle must be from 0 (horizontal launch, needs height > 0) up to 90 degrees (exclusive)".into()));
     }
     let (g, h) = (a.g.unwrap_or(9.81), a.height.unwrap_or(0.0));
     positive(g, "g")?;
     if h < 0.0 {
         return Err(ToolError("height must not be negative".into()));
+    }
+    if a.angle == 0.0 && h <= 0.0 {
+        return Err(ToolError("a horizontal launch (angle 0) needs height > 0: from the ground it would not fly".into()));
     }
     let th = a.angle.to_radians();
     let (vx, vy0) = (a.speed * th.cos(), a.speed * th.sin());
@@ -369,9 +372,12 @@ fn projectile_range(s: &mut Session, a: ProjArgs) -> Result<Outcome> {
     r.call("phys_vector", json!({"id": gid, "world": wid, "body": bid, "vx": 0, "vy": -g, "kind": "force", "label": "mg", "scale": r4(0.03 * x_max / g), "start": fs, "until": r3(end - 0.8)}))?;
     let t_peak = fs + d["time_to_peak"].as_f64().unwrap_or(0.0) * slow;
     let hs = if h > 0.0 { format!(" from {} m up", fmt(h, 1)) } else { String::new() };
-    r.caption(&format!("Launched at {} m/s, {}° above horizontal{hs}.", fmt(a.speed, 1), fmt(a.angle, 1)), r.t0 + 0.3, 0.0)?;
+    let dir = if a.angle > 0.0 { format!("{}° above horizontal", fmt(a.angle, 1)) } else { "horizontally".to_string() };
+    r.caption(&format!("Launched at {} m/s, {dir}{hs}.", fmt(a.speed, 1)), r.t0 + 0.3, 0.0)?;
     r.caption(&format!("Gravity pulls down: v_y falls {} m/s each second.", fmt(g, 1)), fs - 0.1, 0.0)?;
-    r.caption(&format!("Peak: v_y = 0, H = {} m.", fmt(peak, 1)), t_peak, 0.0)?;
+    if a.angle > 0.0 {
+        r.caption(&format!("Peak: v_y = 0, H = {} m.", fmt(peak, 1)), t_peak, 0.0)?;
+    }
     r.caption(&format!("Range R = {} m.", fmt(range, 1)), end - 0.15, end + 1.0)?;
     r.end = r.end.max(end + 0.8);
     let data = json!({"range": d["range"], "peak_height": d["peak_height"], "flight_time": d["flight_time"], "time_to_peak": d["time_to_peak"], "impact_speed": d["impact_speed"], "speed": a.speed, "angle": a.angle, "g": g, "height": h, "motion_end": end});
