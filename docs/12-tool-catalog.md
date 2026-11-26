@@ -74,6 +74,8 @@ Each one gets ui_schema descriptors, so the editor gains its UI automatically.
 
 **timeline** (composition): `timeline_list`, `timeline_retime`, `timeline_remove`, `timeline_sequence` (steps back to back, with a gap), `timeline_parallel`, `timeline_stagger` (same action over many targets with a lag), `timeline_insert_time` (shift everything after t), `timeline_beat` (caption + steps; duration ≥ reading time).
 
+**linear** (tier 2): `grid_transform` (the plane's grid mapped by a 2x2 matrix; entries may be expressions; `t` morphs I + t(A - I), so tween that tracker 0 to 1; basis vectors, unit-square image, `eigen_lines` for the real eigenvector spans), `ui_slider` (display-only slider: track, knob that follows a tracker linearly, live "name = value" label; sizes follow the audience).
+
 **graph**: `graph_function`, `graph_parametric`, `graph_polar`, `graph_derivative`, `graph_point_on`, `graph_tangent`, `graph_secant`, `graph_trace`, `graph_vline` / `graph_hline`, `graph_area` (under a curve or between two; bounds may be variables), `graph_riemann` (n rectangles; left/right/mid), `graph_slope_triangle`, `graph_intersections` (numeric; marks points), `graph_asymptote` (dashed), `graph_slope_field` (segments of y' = dy(x, y) plus an optional RK4 solution curve; one object), `graph_contour` (marching-squares contour lines at levels or a count, optional labels and gradient arrows; one object), `graph_implicit` (one level of `lhs = rhs`).
 
 **math**: `math_check_steps` (a chain of equal expressions, verified by the CAS), `math_roots`, `math_extrema`, `math_table_of_values`.
