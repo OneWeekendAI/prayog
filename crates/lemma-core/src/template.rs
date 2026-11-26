@@ -16,6 +16,21 @@ pub fn parse(s: &str) -> Result<Vec<Part>, String> {
     let mut i = 0;
     while i < cs.len() {
         match cs[i] {
+            // `\$` and `$...$` pass through untouched: braces inside inline math are TeX, not templates
+            '\\' if cs.get(i + 1) == Some(&'$') => {
+                lit.push_str("\\$");
+                i += 2;
+            }
+            '$' => match crate::rich::close(&cs, i) {
+                Some(j) => {
+                    lit.extend(cs[i..=j].iter());
+                    i = j + 1;
+                }
+                None => {
+                    lit.push('$');
+                    i += 1;
+                }
+            },
             '{' if cs.get(i + 1) == Some(&'{') => {
                 lit.push('{');
                 i += 2;
@@ -146,6 +161,8 @@ mod tests {
         assert_eq!(render("{b:.2f}", &ev), "0.00");
         assert_eq!(render("{{x}} {a:.0f}", &ev), "{x} 1");
         assert_eq!(render("plain", &ev), "plain");
+        assert_eq!(render(r"$\frac{k}{t}$ at {a:.1f}", &ev), r"$\frac{k}{t}$ at 1.2");
+        assert_eq!(render(r"a \$ {a:.0f} $e^{kt}$", &ev), r"a \$ 1 $e^{kt}$");
         assert_eq!(render("{zz}", &ev), "?");
     }
 

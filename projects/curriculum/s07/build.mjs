@@ -102,7 +102,7 @@ try {
   await beat("B1", "A test for a disease comes back positive. How likely is it that you are really sick?", [
     wr("q", 0.2, 1.6), fi("f1", 2.0), fi("f2", 3.0), fi("f3", 4.0),
   ], { min_duration: 6 });
-  await beat("B2", "Draw a tree. First branch: sick with probability 0.01, healthy with 0.99.", [
+  await beat("B2", "Draw a tree. First branch: sick with probability $\\frac{1}{100}$, healthy with $\\frac{99}{100}$.", [
     fo("q", 0), fo("f1", 0), fo("f2", 0), fo("f3", 0),
     fi("root", 0.6), dr("eS", 0.8), dr("eH", 0.8), fi("nS", 1.2), fi("nH", 1.2), fi("pS", 1.4), fi("pH", 1.4),
   ], { min_duration: 5.5 });
@@ -119,10 +119,10 @@ try {
     fo("root", 0), ...["eS", "eH", "eSp", "eSn", "eHp", "eHn", "nS", "nH", "nSp", "nSn", "nHp", "nHn", "pS", "pH", "pSp", "pSn", "pHp", "pHn", "jSn", "jHn", "jSp", "jHp"].map((i) => fo(i, 0)),
     wr("b1", 0.8, 2.2),
   ], { min_duration: 6.5 });
-  await beat("B6", "0.009 out of 0.108 is only 1 in 12, about 8%. Most positives are false alarms.", [
+  await beat("B6", "$\\frac{0.009}{0.108} = \\frac{1}{12}$, about 8%. Most positives are false alarms.", [
     wr("b2", 0.2, 2.2), { tool: "anim_pulse", args: { target: "b2" }, at: 2.8 },
   ], { min_duration: 6 });
-  await beat("B7", "This is conditional probability: P(A given B) = P(A and B) / P(B). That is Bayes' idea.", [
+  await beat("B7", "This is conditional probability: $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$. That is Bayes' idea.", [
     wr("b3", 0.2, 2),
   ], { min_duration: 6 });
 

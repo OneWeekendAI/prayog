@@ -28,3 +28,10 @@ Notes (T1): crate `crates/lemma-typeset` (parser.rs, ast.rs, layout.rs, font.rs)
 
 ## Next M5 item (out of scope here)
 - Equation step morph (AST-diff transform).
+
+## T4 - TeX pass (curriculum scorecard gap #6)
+- [x] Inline math in text: `$...$` in captions, titles and any text object is typeset with lemma-typeset at the text size on the text baseline (`lemma-core/src/rich.rs`); a math segment is one unbreakable word when wrapping, `\$` is a literal dollar, `{...}` inside `$...$` is never a text template, bad TeX is a validate error, `export_vtt` reads math as plain text (`n(n+1)/2`, `P(A|B)`). Emitted as `Item::Text` runs plus `Item::Shape`s, so lemma-raster and the web renderer need no change.
+- [x] TeX: `\big \Big \bigg \Bigg` (+ l/r/m), `\phantom \hphantom \vphantom`, `\iff \implies \impliedby \Longrightarrow \Longleftrightarrow`. The subset font has no U+27FA/U+27F8, so the long double arrows map to the short glyphs (U+21D4, U+21D0). Golden sheet regenerated (56 equations).
+- [x] `align_on`: a line without the token is a continuation line and starts under the right-hand side; it is an error only when no line has the token.
+- [x] `anim_write` `mode`: `term` (default; whole top-level atoms, whole fractions, scripts, `\text` words), `glyph` (old behaviour; engine default for a bare `create` action), `fade`. Stored as `mode` on the `create` action. `anim_draw` stays glyph by glyph.
+- Tests: `crates/lemma-typeset/tests/tex_pass.rs` (3), `crates/lemma-tools/tests/p15.rs` (6), unit tests in `rich.rs` and `template.rs`. p11 `align_on_errors_name_the_line` changed with the spec (a missing token is now a continuation line).

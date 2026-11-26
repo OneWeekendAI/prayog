@@ -57,6 +57,10 @@ const EQUATIONS: &[&str] = &[
     r"\int_a^b f'(x)\,dx=f(b)-f(a)",
     r"\left.\frac{dy}{dx}\right|_{x=0}",
     r"\mathrm{d}x\ \text{vs}\ dx,\ \operatorname{rank}(A)",
+    r"\bigl(\frac{a}{b}\bigr)\ \Bigl[\frac{a}{b}\Bigr]\ \biggl\{\frac{a}{b}\biggr\}\ \Biggl|\frac{a}{b}\Biggr|",
+    r"\big| x \big|\ \Big\langle u,v \Big\rangle\ \bigg/ \Bigg\|",
+    r"x\phantom{yyy}z\quad x\hphantom{yyy}z\quad\frac{\vphantom{\frac{a}{b}}1}{2}",
+    r"A \iff B,\ A \implies B,\ A \impliedby B,\ A \Longrightarrow B,\ A \Longleftrightarrow B",
 ];
 
 fn fill_shape(pm: &mut Pixmap, shape: &lemma_typeset::Shape, ox: f32, oy: f32, px: f32) {

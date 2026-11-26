@@ -121,10 +121,10 @@ shape_args!(
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        tool!("text_add", "text", 1, "Add text at a point (canvas or axes space). Hidden until animated; reveal:true adds a typewriter reveal.", TextAddArgs, r#"{"text":"Hello","at":[640,360],"size":32}"#, text_add),
+        tool!("text_add", "text", 1, "Add text at a point (canvas or axes space). Hidden until animated; reveal:true adds a typewriter reveal. `$...$` segments are typeset as inline math at the text size.", TextAddArgs, r#"{"text":"Hello","at":[640,360],"size":32}"#, text_add),
         tool!("text_math", "text", 1, "Typeset TeX math (fractions, scripts, roots, sums, matrices ...) as a `math` object: one filled shape per glyph. anim_write / anim_draw reveal it glyph by glyph; label parts with \\id{name}{...} and target them with anim_highlight / anim_recolor `parts`. Bad TeX is an error with the position.", TextMathArgs, r#"{"tex":"\\frac{\\id{num}{a}}{b}=x^2","at":[640,360],"size":56}"#, text_math),
         tool!("text_title", "text", 1, "The scene title: large text at the top centre.", TextTitleArgs, r#"{"text":"Pythagoras' theorem"}"#, text_title),
-        tool!("text_caption", "text", 1, "A caption (role caption, exported as a subtitle): bottom centre.", TextCaptionArgs, r#"{"text":"The squares on the legs add up to the square on the hypotenuse."}"#, text_caption),
+        tool!("text_caption", "text", 1, "A caption (role caption, exported as a subtitle): bottom centre. Inline math goes between dollars, e.g. \"the sum is $\\frac{n(n+1)}{2}$\" (typeset on the text baseline, wraps as a unit; `\\$` is a literal dollar; export_vtt writes it as n(n+1)/2). Braces inside $...$ are TeX, not a template.", TextCaptionArgs, r#"{"text":"The squares on the legs add up to the square on the hypotenuse."}"#, text_caption),
         tool!("text_value", "text", 1, "Text with live numbers from variables, e.g. \"a = {a:.2f}\". Any expression works inside the braces, e.g. \"{x^3/6 - x^2 + x:.2f}\".", TextValueArgs, r#"{"template":"x = {x:.1f}","at":[640,100]}"#, text_value),
         tool!("text_label", "text", 1, "A label attached to an object's anchor point, on a side with an offset (placed once: it does not follow later moves).", TextLabelArgs, r#"{"target":"tri1","text":"A","anchor":"vertex:0","side":"left"}"#, text_label),
     ]

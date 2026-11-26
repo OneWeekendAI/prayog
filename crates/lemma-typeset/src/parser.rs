@@ -436,6 +436,32 @@ impl Parser {
                 let close = self.read_delim("\\right")?;
                 Ok(PNode::new(NodeKind::Delimited { open, close }, vec![row(items)]))
             }
+            "big" | "Big" | "bigg" | "Bigg" | "bigl" | "Bigl" | "biggl" | "Biggl" | "bigr" | "Bigr" | "biggr" | "Biggr" | "bigm" | "Bigm" | "biggm" | "Biggm" => {
+                let (base, side) = match n.strip_suffix(['l', 'r', 'm']) {
+                    Some(b) if b.ends_with("big") || b.ends_with("bigg") || b.ends_with("Big") || b.ends_with("Bigg") => (b, n.chars().last()),
+                    _ => (n, None),
+                };
+                let level = match base {
+                    "big" => 1,
+                    "Big" => 2,
+                    "bigg" => 3,
+                    _ => 4,
+                };
+                let class = match side {
+                    Some('l') => Class::Open,
+                    Some('r') => Class::Close,
+                    Some('m') => Class::Rel,
+                    _ => Class::Ord,
+                };
+                match self.read_delim(&format!("\\{n}"))? {
+                    Some(ch) => Ok(PNode::leaf(NodeKind::BigDelim { ch, level, class })),
+                    None => Ok(row(Vec::new())),
+                }
+            }
+            "phantom" | "hphantom" | "vphantom" => {
+                let a = self.parse_arg()?;
+                Ok(PNode::new(NodeKind::Phantom { h: n != "vphantom", v: n != "hphantom" }, vec![a]))
+            }
             "right" => self.err("\\right without a matching \\left", at),
             "middle" => {
                 if self.in_left == 0 {
@@ -829,8 +855,11 @@ fn symbol(n: &str) -> Option<(char, Class)> {
         "leftrightarrow" => ('\u{2194}', Rel),
         "Rightarrow" => ('\u{21D2}', Rel),
         "Leftarrow" => ('\u{21D0}', Rel),
-        "Leftrightarrow" | "iff" => ('\u{21D4}', Rel),
-        "implies" => ('\u{27F9}', Rel),
+        "Leftrightarrow" | "Longleftrightarrow" | "iff" => ('\u{21D4}', Rel),
+        "Longrightarrow" | "implies" => ('\u{27F9}', Rel),
+        "Longleftarrow" | "impliedby" => ('\u{21D0}', Rel),
+        "longleftarrow" => ('\u{2190}', Rel),
+        "longleftrightarrow" => ('\u{2194}', Rel),
         "mapsto" => ('\u{21A6}', Rel),
         "longrightarrow" => ('\u{27F6}', Rel),
         "uparrow" => ('\u{2191}', Rel),

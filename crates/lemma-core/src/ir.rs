@@ -296,7 +296,12 @@ pub struct Action {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case")]
 pub enum ActionKind {
-    Create { target: String },
+    /// `mode` (math targets): "glyph" (default) reveals shape by shape, "term" whole top-level terms, "fade" fades terms in one after another.
+    Create {
+        target: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        mode: Option<String>,
+    },
     FadeIn { target: String },
     FadeOut { target: String },
     Tween { tracker: String, from: f64, to: f64 },
@@ -511,6 +516,13 @@ impl Scene {
                     for e in crate::template::check(text, &trackers) {
                         errs.push(format!("text `{id}`: {e}"));
                     }
+                    for seg in crate::rich::segments(text) {
+                        if let crate::rich::Seg::Math(m) = seg {
+                            if let Err(e) = crate::math::check(&m) {
+                                errs.push(format!("text `{id}`: inline math `${m}$`: {e}"));
+                            }
+                        }
+                    }
                     match (on, at) {
                     (None, None) => {}
                     (Some(on), Some(at)) => {
@@ -628,7 +640,7 @@ impl Scene {
                 errs.push(format!("timeline[{i}]: start and duration must be >= 0"));
             }
             match &a.kind {
-                ActionKind::Create { target }
+                ActionKind::Create { target, .. }
                 | ActionKind::FadeIn { target }
                 | ActionKind::FadeOut { target } => {
                     if self.object(target).is_none() {

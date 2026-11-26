@@ -111,9 +111,18 @@ pub fn char_width(c: char, size: f32) -> f32 {
     w as f32 * size / UNITS
 }
 
-/// Width of a single line of text at `size`.
-pub fn text_width(text: &str, size: f32) -> f32 {
+/// Width of a single line of plain text at `size` (no `$math$` handling).
+pub fn plain_width(text: &str, size: f32) -> f32 {
     text.chars().map(|c| char_width(c, size)).sum()
+}
+
+/// Width of a single line of text at `size`; `$...$` segments count at their typeset width.
+pub fn text_width(text: &str, size: f32) -> f32 {
+    if text.contains('$') {
+        crate::rich::width(text, size)
+    } else {
+        plain_width(text, size)
+    }
 }
 
 /// Wrap `text` to `max_width` scene units: greedy word wrap, hard breaks at `\n`, over-long words split by character.
@@ -124,6 +133,7 @@ pub fn wrap_offsets(text: &str, size: f32, max_width: f32) -> Vec<(String, usize
     let mut base = 0usize;
     for para in text.split('\n') {
         let chars: Vec<char> = para.chars().collect();
+        let in_math = crate::rich::math_flags(&chars);
         // words with their char offsets within the paragraph
         let mut words: Vec<(String, usize)> = vec![];
         let mut i = 0;
@@ -133,7 +143,7 @@ pub fn wrap_offsets(text: &str, size: f32, max_width: f32) -> Vec<(String, usize
                 continue;
             }
             let st = i;
-            while i < chars.len() && chars[i] != ' ' {
+            while i < chars.len() && (chars[i] != ' ' || in_math[i]) {
                 i += 1;
             }
             words.push((chars[st..i].iter().collect(), st));
@@ -152,7 +162,8 @@ pub fn wrap_offsets(text: &str, size: f32, max_width: f32) -> Vec<(String, usize
             if !line.is_empty() {
                 out.push((std::mem::take(&mut line), base + line_off));
             }
-            if fits(&w) {
+            if fits(&w) || w.contains('$') {
+                // a `$math$` word is never split
                 line = w;
                 line_off = off;
             } else {

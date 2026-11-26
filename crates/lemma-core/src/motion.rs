@@ -57,9 +57,26 @@ fn is_stroke(k: &Kind) -> bool {
 
 fn has_actions(scene: &Scene, obj: &Object) -> bool {
     scene.timeline.iter().any(|a| match &a.kind {
-        ActionKind::Create { target } | ActionKind::FadeIn { target } | ActionKind::FadeOut { target } => *target == obj.id,
+        ActionKind::Create { target, .. } | ActionKind::FadeIn { target } | ActionKind::FadeOut { target } => *target == obj.id,
         _ => false,
     })
+}
+
+/// Reveal mode of the latest `create` action on a math object at `t` (default glyph by glyph).
+fn create_mode(scene: &Scene, obj: &Object, t: f64) -> crate::math::Reveal {
+    let mut best: Option<(&crate::ir::Action, &Option<String>)> = None;
+    for a in &scene.timeline {
+        if let ActionKind::Create { target, mode } = &a.kind {
+            if *target == obj.id && a.start <= t && best.is_none_or(|b| a.start >= b.0.start) {
+                best = Some((a, mode));
+            }
+        }
+    }
+    match best.and_then(|b| b.1.as_deref()) {
+        Some("term") => crate::math::Reveal::Term,
+        Some("fade") => crate::math::Reveal::Fade,
+        _ => crate::math::Reveal::Glyph,
+    }
 }
 
 /// (opacity, reveal) of an object at t from its own actions, or None while hidden.
@@ -67,7 +84,7 @@ fn visibility(scene: &Scene, obj: &Object, t: f64) -> Option<(f32, f64)> {
     let mut best: Option<&crate::ir::Action> = None;
     for a in &scene.timeline {
         let target = match &a.kind {
-            ActionKind::Create { target } | ActionKind::FadeIn { target } | ActionKind::FadeOut { target } => target,
+            ActionKind::Create { target, .. } | ActionKind::FadeIn { target } | ActionKind::FadeOut { target } => target,
             _ => continue,
         };
         if *target == obj.id && a.start <= t && best.is_none_or(|b| a.start >= b.start) {
@@ -865,7 +882,7 @@ impl Cx<'_> {
                 let place = crate::math::Place { anchor: p, size: *size, align: align.as_deref().unwrap_or("left") };
                 let empty = std::collections::BTreeMap::new();
                 let over = self.part_colours(obj, &lay);
-                out.extend(crate::math::items(&lay, &place, &col("#e8eaed"), node_colors.as_ref().unwrap_or(&empty), &over, op, rv));
+                out.extend(crate::math::items(&lay, &place, &col("#e8eaed"), node_colors.as_ref().unwrap_or(&empty), &over, op, rv, create_mode(&self.cp.scene, obj, self.t)));
             }
             Kind::Text { text, pos, size, align, on, at, max_width, .. } => {
                 let p = match (on, at) {
@@ -888,11 +905,17 @@ impl Cx<'_> {
                     Some(k)
                 };
                 let align = align.clone().unwrap_or_else(|| "left".into());
-                let line = |text: String, y: f32, shown: Option<u32>| Item::Text {
-                    id: String::new(), pos: [p[0], y], text, size: *size, color: col("#e8eaed"), align: align.clone(), opacity: op, rotate: 0.0, shown,
+                let rich_text = shown_text.contains('$');
+                let line = |text: String, y: f32, shown: Option<u32>| -> Vec<Item> {
+                    if rich_text {
+                        return crate::rich::line_items(&text, [p[0], y], *size, &col("#e8eaed"), &align, op, shown.map(|k| k as usize));
+                    }
+                    vec![Item::Text {
+                        id: String::new(), pos: [p[0], y], text, size: *size, color: col("#e8eaed"), align: align.clone(), opacity: op, rotate: 0.0, shown,
+                    }]
                 };
                 match max_width.filter(|w| *w > 0.0) {
-                    None if !shown_text.contains('\n') => out.push(line(shown_text, p[1], shown)),
+                    None if !shown_text.contains('\n') => out.extend(line(shown_text, p[1], shown)),
                     mw => {
                         // wrapped: one item per line; `shown` counts characters of the whole text
                         let lh = *size * crate::text::LINE_HEIGHT;
@@ -910,7 +933,7 @@ impl Cx<'_> {
                                 }
                             };
                             if n > 0 {
-                                out.push(line(txt, p[1] + lh * i as f32, sh));
+                                out.extend(line(txt, p[1] + lh * i as f32, sh));
                             }
                         }
                     }
