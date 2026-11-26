@@ -21,6 +21,6 @@ await lesson("projectile", async ({ call, check, caption, log }) => {
   // every caption is shown for at least what it needs to read, so nothing has to be stretched afterwards
   await caption("c1", `A ball is launched at ${v} m/s, ${angle}° above horizontal.`, 0.3, 3.7);
   await caption("c2", `Gravity pulls down: v_y falls ${g.toFixed(1)} m/s every second.`, d.flight_starts - 0.1, tPeak);
-  await caption("c3", `Peak: v_y = 0, H = ${d.peak_height.toFixed(1)} m.`, tPeak + 0.2, tPeak + 2.2);
-  await caption("c4", `Range R = ${d.range.toFixed(1)} m, after ${d.flight_time.toFixed(2)} s.`, tPeak + 2.3, d.end + 0.05);
+  await caption("c3", `Peak: v_y = 0, H = ${d.peak_height.toFixed(1)} m.`, tPeak + 0.2, d.end - 0.25);
+  await caption("c4", `Range R = ${d.range.toFixed(1)} m.`, d.end - 0.15, d.end + 1.4); // the range is only stated once the ball has landed
 });

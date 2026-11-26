@@ -247,8 +247,10 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             let tip = [v[0] * k, v[1] * k];
             put(d, seg_obj(&aid, &ax, ["0".into(), "0".into()], [n(tip[0]), n(tip[1])], col, 5.0, true));
             let mag = (tip[0] * tip[0] + tip[1] * tip[1]).sqrt().max(1e-9);
-            let (lx, ly) = (tip[0] + tip[0] / mag * 14.0, tip[1] + tip[1] / mag * 22.0);
-            put(d, text_obj(&lid, &ax, label, [n(lx), n(ly)], 22.0, col, if tip[0] < -20.0 { "right" } else if tip[0] > 20.0 { "left" } else { "center" }));
+            // short arrows: the label still starts outside the block (its corners reach 45 px from the centre)
+            let reach = mag.max(48.0);
+            let (lx, ly) = (tip[0] / mag * (reach + 14.0), tip[1] / mag * (reach + 22.0));
+            put(d, text_obj(&lid, &ax, label, [n(lx), n(ly)], 22.0, col, if lx < -20.0 { "right" } else if lx > 20.0 { "left" } else { "center" }));
             reveal(d, &aid, t, 0.5, false);
             reveal(d, &lid, t + 0.2, 0.4, false);
             created.extend([aid, lid]);

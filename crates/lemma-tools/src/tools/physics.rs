@@ -478,6 +478,26 @@ pub struct VecSpec {
     pub components: bool,
     pub start: f64,
     pub until: Option<f64>,
+    /// Half extent `[x, y]` in metres of the body the arrow starts from: the label keeps clear of it.
+    pub clear: [f64; 2],
+}
+
+/// Half extent in metres of a body group's shape (for label clearance); `[0, 0]` when unknown.
+pub fn body_half_extent(d: &Doc, body: &str, w: &World) -> [f64; 2] {
+    let Some(o) = find_object(&d.scene, body) else { return [0.0, 0.0] };
+    let Some(shape) = o.get("children").and_then(Value::as_array).and_then(|c| c.first()).and_then(Value::as_str).and_then(|id| find_object(&d.scene, id)) else { return [0.0, 0.0] };
+    if let Some(r) = shape.get("radius").and_then(Value::as_f64) {
+        return [r / w.sx, r / w.sy];
+    }
+    let mut m = [0.0f64; 2];
+    for p in shape.get("points").and_then(Value::as_array).into_iter().flatten() {
+        for i in 0..2 {
+            if let Some(v) = p.get(i).and_then(Value::as_str).and_then(as_num) {
+                m[i] = m[i].max(v.abs());
+            }
+        }
+    }
+    m
 }
 
 /// Build a vector group (arrow, label, optional components). `translate` is the tail position in px.
@@ -494,8 +514,12 @@ pub fn build_vector(d: &mut Doc, v: &VecSpec) -> Result<()> {
     fresh_check(d, &lid)?;
     // label a little beyond the tip, on the side the arrow points
     let w = get_world(d, &v.world)?;
-    let off = |t: &str, sign_of: &str, px: f64, per: f64| -> String { format!("({t})+sign({sign_of})*{}", n(px / per)) };
-    put(d, text_obj(&lid, &v.world, &v.label, [off(&tx, &tx, 16.0, w.sx), off(&ty, &ty, 18.0, w.sy)], 22.0, &v.color, "center"));
+    // The label sits just beyond the tip, and never closer to the tail than the body's edge plus the label itself.
+    let half_w = lemma_core::text::text_width(&v.label, 22.0) as f64 / 2.0;
+    let lx = format!("sign({tx})*(max(abs({tx}),{})+{})", n(v.clear[0] + half_w / w.sx), n(8.0 / w.sx));
+    // text is drawn above its baseline: 8 px above an up-pointing tip, 22 px below a down-pointing one, centred on a horizontal arrow
+    let ly = format!("sign({ty})*max(abs({ty}),{})+(15*sign({ty})-7)*{}", n(v.clear[1]), n(1.0 / w.sy));
+    put(d, text_obj(&lid, &v.world, &v.label, [lx, ly], 22.0, &v.color, "center"));
     kids.push(lid);
     if v.components {
         for (suffix, to) in [("x", [tx.clone(), "0".to_string()]), ("y", ["0".to_string(), ty.clone()])] {
@@ -563,7 +587,8 @@ fn phys_vector(s: &mut Session, a: VectorArgs) -> Result<Outcome> {
                 }
             }
         }
-        build_vector(d, &VecSpec { id: id.clone(), world: wid.clone(), translate, vx, vy, color: col.to_string(), label: a.label.clone().unwrap_or_else(|| deflabel.to_string()), scale, components: a.components.unwrap_or(false), start, until })
+        let clear = a.body.as_deref().map_or([0.0, 0.0], |b| body_half_extent(d, b, &w));
+        build_vector(d, &VecSpec { id: id.clone(), world: wid.clone(), translate, vx, vy, color: col.to_string(), label: a.label.clone().unwrap_or_else(|| deflabel.to_string()), scale, components: a.components.unwrap_or(false), start, until, clear })
     })?;
     Ok(Outcome::new(format!("{kind} vector `{id}`")).created(vec![id]).data(info))
 }
