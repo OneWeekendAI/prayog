@@ -1,5 +1,7 @@
 # Curriculum scorecard (2026-11-26)
 
+> Superseded by [curriculum-v2/SCORECARD.md](../curriculum-v2/SCORECARD.md). The suggested fix order below was carried out (pacing, layout, primitives, CAS, `scene_save`).
+
 32 topics from primary school to university (docs/14-eval-topics.md), each built as a 30-56 s video by a fresh Sonnet agent acting as a user's assistant, using only the MCP tools (make_lesson prompt, lint, autofix, retime, cas checks, contact sheet, MP4 export). Batch coordinators reviewed every contact sheet and lowered inflated scores; the main session spot-checked u01.
 
 ## Result

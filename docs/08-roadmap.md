@@ -1,5 +1,7 @@
 # 08 - Roadmap
 
+> **Status (2026-11-27).** The launch path is now MCP-first ([11](11-mcp-first-launch.md)), which superseded the original Phases 0-2 below. Phase 0 is mostly built (Rust core, IR, easing and keyframes, `frame(t)`, Canvas2D renderer, player, sample scenes). Not built: WebGL2/lyon renderer (dropped, Canvas2D and a native tiny-skia rasteriser are used), golden-frame harness for the samples, 60 fps benchmark, CI. Phase 1: the editor, own Rust math layout and MP4 export (native, not WebCodecs) are built; the DSL and CodeMirror editor are not (MCP tools replaced them for v1), and the AST-diff equation morph is not done. Phase 2 (in-app AI) is deferred to "Phase B" in doc 11. Phases 3 and 4 not started, though a native MP4 export and a native MCP binary exist.
+
 Five phases. Each ends with a check that can fail, so "done" is not a feeling. Durations are rough estimates. Decisions D1-D12 are in [10-decisions](10-decisions.md).
 
 | Phase | Name | Time |
@@ -82,18 +84,18 @@ Five phases. Each ends with a check that can fail, so "done" is not a feeling. D
 ## First two weeks checklist
 
 **Week 1**
-- [ ] Create Cargo workspace and Vite app; CI with tests and size check
-- [ ] Run spike: WebGPU/WebGL2 path rendering of 5k Bezier segments
-- [ ] Write IR schema v0 with serde and a JSON schema export
-- [ ] Implement easing functions and keyframe track evaluation, with property tests
-- [ ] Implement `frame(t)` returning a draw list for Axes and FunctionGraph
-- [ ] Canvas2D renderer consuming the draw list (first pixels)
+- [x] Create Cargo workspace and Vite app (CI with tests and size check: not done, no `.github`)
+- [ ] (not done) Run spike: WebGPU/WebGL2 path rendering of 5k Bezier segments
+- [x] Write IR schema v0 with serde (JSON schema export: not checked)
+- [x] Implement easing functions and keyframe track evaluation, with property tests
+- [x] Implement `frame(t)` returning a draw list for Axes and FunctionGraph
+- [x] Canvas2D renderer consuming the draw list (first pixels)
 
 **Week 2**
-- [ ] Add Point, Line, Label and animations Create, Fade, Tween, Move
-- [ ] WebGL2 renderer with `lyon` tessellation
-- [ ] Player: play, pause, scrub, speed
-- [ ] Golden-frame test harness with tolerance compare
-- [ ] Hand-write 3 sample IR lessons
-- [ ] 60 fps benchmark scene and recorded baseline
+- [x] Add Point, Line, Label and animations Create, Fade, Tween, Move
+- [ ] (dropped) WebGL2 renderer with `lyon` tessellation
+- [x] Player: play, pause, scrub (speed: not checked)
+- [ ] (not done) Golden-frame test harness with tolerance compare
+- [x] Hand-write 3 sample IR lessons (6 samples in `web/src/scenes`)
+- [ ] (not done) 60 fps benchmark scene and recorded baseline
 - [ ] Review phase 0 check; adjust phase 1 plan (math layout work starts in Phase 1, see D1)

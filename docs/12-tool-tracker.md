@@ -128,7 +128,7 @@ Branch `prim-fields`, tests `crates/lemma-tools/tests/p16.rs`, numerics `lemma-c
 - `graph_contour(axes, f, levels | count, density?, labels?, gradient_arrows?{at})`: marching squares (default 120 cells, ambiguous cells resolved by the centre value), segments stitched into paths. `count` picks evenly spaced levels strictly between min and max of f on the axes at the variables' starting values (levels are then fixed numbers). `labels:true` adds text objects `<id>_l<k>` at the middle of the longest path of each level. `gradient_arrows` are numeric (central difference), 46 px long, perpendicular to the contour in math coordinates (not necessarily on screen when the axes scale is not 1:1).
 - `graph_implicit(axes, eq)`: `lhs = rhs` becomes contour of `(lhs)-(rhs)` at level 0 (default 200 cells).
 - Colour: `style.color` applies to the whole object; unset, the lines are blue and the solution curve / gradient arrows yellow. Fills are ignored.
-- Editor: new descriptor field kinds `number_list` and `point_list` (`ui_schema`, `web/src/editor/schema.ts` type only); the Inspector has no widget for them yet.
+- Editor: new descriptor field kinds `number_list` and `point_list` (`ui_schema`, `web/src/editor/schema.ts` type only); the Inspector widgets were added later (commit 7494778).
 
 ### Diagram primitives (done)
 Branch `prim-diagrams`, tests `crates/lemma-tools/tests/p18.rs` (10 tests; 9 fail without the tools), source `crates/lemma-tools/src/tools/diagram.rs`, picture `docs/img/prim-diagrams.png`. Replaces the hand-built tree (curriculum s07) and number-line hops (p01).

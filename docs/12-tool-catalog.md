@@ -43,7 +43,7 @@ Each one gets ui_schema descriptors, so the editor gains its UI automatically.
 | `undo` / `redo` | Session history |
 | `toolsets_list` / `toolsets_enable` / `toolsets_disable` | Show or hide compartments |
 | `help` | Usage and an example for any tool or compartment |
-| `validate_scene`, `render_frame`, `render_contact_sheet`, `display_list`, `cas`, `scene_schema`, `save_scene`, `list_scenes` | Existing tools; they now default to the session scene |
+| `validate_scene`, `render_frame`, `render_contact_sheet`, `display_list`, `cas`, `scene_schema`, `scene_save`, `scene_open`, `scene_list` (legacy: `save_scene`, `list_scenes`) | Existing tools; they now default to the session scene |
 
 ### Tier 1 - Atomic, one object or action each
 

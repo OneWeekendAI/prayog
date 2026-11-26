@@ -46,4 +46,4 @@ Existing coverage: `recipe_*` = a topic recipe exists; `project` = a full lesson
 
 31 new topics to build, 3 already done.
 
-Results: `projects/curriculum/<id>/` (build.mjs, scene.json, contact-sheet.png, result.json; MP4s go to the gitignored exports/curriculum/) and the scorecard in `projects/curriculum/SCORECARD.md`. (The first 17 results were written under a folder named `eval`; it was renamed because a Claude Code safety check blocks shell commands containing that word.)
+Current results: [curriculum-v2/SCORECARD.md](../projects/curriculum-v2/SCORECARD.md) (v1: `projects/curriculum/SCORECARD.md`). Results: `projects/curriculum/<id>/` (build.mjs, scene.json, contact-sheet.png, result.json; MP4s go to the gitignored exports/curriculum/) and the scorecard in `projects/curriculum/SCORECARD.md`. (The first 17 results were written under a folder named `eval`; it was renamed because a Claude Code safety check blocks shell commands containing that word.)

@@ -1,6 +1,6 @@
 # Lemma
 
-Prototype (v0.2) of a math animation platform. A scene (JSON IR) is turned into frames by a Rust engine (`frame(scene, t)` is a pure function). The same engine runs as WASM in a SolidJS editor and natively in a local MCP server that an LLM can drive. Samples: "Derivative of sin" and "Pythagoras' theorem".
+Prototype (v0.2) of a math animation platform. A scene (JSON IR) is turned into frames by a Rust engine (`frame(scene, t)` is a pure function). The same engine runs as WASM in a SolidJS editor and natively in a local MCP server that an LLM can drive. Built-in samples live in `web/src/scenes` (derivative of sin, Pythagoras, engine features, Fourier, FTC, Taylor); `scene_list` shows them.
 
 ## How it works today
 
@@ -33,15 +33,15 @@ flowchart LR
     end
 
     subgraph Native["Local / native"]
-        MCP["lemma-mcp<br/>stdio MCP server, 151 tools"]
+        MCP["lemma-mcp<br/>stdio MCP server, 189 tools"]
         RASTER["lemma-raster<br/>display list → PNG (tiny-skia)"]
         MCP --> RASTER
     end
 
-    LLM(["LLM / Claude Code"]) <-->|validate · cas · render_frame ·<br/>contact sheet · save_scene| MCP
+    LLM(["LLM / Claude Code"]) <-->|validate · cas · render_frame ·<br/>contact sheet · scene_save| MCP
     Core --> WASM
     Core --> MCP
-    MCP -->|save_scene| SCENES
+    MCP -->|scene_save as_sample| SCENES
     USER(["User"]) <--> EDITOR
 ```
 
@@ -50,10 +50,10 @@ There is no AI-generation step yet. Today an LLM authors scenes through the MCP 
 ## Run
 
 ```
-./scripts/build-wasm.sh && cd web && npm i && npm run dev
+./scripts/build-wasm.sh && cd web && npm install && npm run dev
 ```
 
-Needs Rust with the `wasm32-unknown-unknown` target and `wasm-pack` (or `wasm-bindgen-cli`), plus Node.
+Needs Rust with the `wasm32-unknown-unknown` target and `wasm-pack` (or `wasm-bindgen-cli`), plus Node. `npm run build` type-checks and builds the app; `npm test` runs vitest.
 
 ### Live preview
 
@@ -65,6 +65,10 @@ In an MCP session, enable `output`, run `cd web && npm run build` once, then cal
 ```
 cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs && (cd web && npm install && npm run build)
 ```
+
+## Status
+
+MCP-first launch (see [docs/11](docs/11-mcp-first-launch.md)): M1-M4 done, M5 done except the equation step morph, M6 (packaging) not started. Live preview, native MP4 export and TeX math are built. Curriculum eval: 32 of 32 topics pass, average visual score 3.31 of 5 (target 4); see [projects/curriculum-v2/SCORECARD.md](projects/curriculum-v2/SCORECARD.md).
 
 ## Driving Lemma from an LLM (MCP)
 
@@ -80,13 +84,14 @@ Tools:
 - `render_contact_sheet(scene_json, frames=6, width=960)`: one labelled PNG grid of evenly spaced frames.
 - `display_list(scene_json, t)`: the JSON display list, for precise checks.
 - `cas(op, expr, var="x", other?, vars?)`: `derivative`, `simplify`, `evaluate`, `equivalent` (numeric spot-check at ~20 points).
-- `save_scene(name, scene_json)`: validate, then write `web/src/scenes/<name>.json` (the web player lists it); `list_scenes()`.
+- `scene_save(path?, as_sample?)`: validate, then write the session scene to `path` (default `projects/<title-slug>/scene.json`; only `as_sample: true` writes `web/src/scenes`). `scene_open(path | name)` loads one; `scene_list()` lists the built-in samples.
+- `save_scene(name, scene_json)` and `list_scenes()` are legacy: they still exist and write `web/src/scenes/<name>.json`.
 
 Every tool taking `scene_json` also accepts `scene_name` (a file in `web/src/scenes`). Check: `node scripts/mcp-smoke.mjs` after a release build.
 
 ### Toolsets and quickstart
 
-The server also exposes the tool layer (`crates/lemma-tools`): 151 tools in 16 toolsets. Only `core` (21 tools) is listed at start; `toolsets_enable([...])` adds more and sends `tools/list_changed` (or start with `--all`). Toolsets: core, object, style, number, shape, text, layout, group, anim, timeline, graph, math, geometry, recipes (12 topic recipes), lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`), output (4: `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`). See [docs/12-tool-catalog.md](docs/12-tool-catalog.md).
+The server also exposes the tool layer (`crates/lemma-tools`): 189 tools (checked by the registry test in `crates/lemma-tools/tests/tools.rs`), 25 of them physics tools. Only `core` is listed at start; `toolsets_enable([...])` adds more and sends `tools/list_changed` (or start with `--all`). Run `toolsets_list` for the current toolsets and counts. They include core, object, style, number, shape, text, layout, group, anim, timeline, graph, math, geometry, recipes (topic recipes), lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`), output (4: `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`). See [docs/12-tool-catalog.md](docs/12-tool-catalog.md).
 
 ```
 toolsets_enable({"names":["shape","text","anim","timeline","graph","layout","number","recipes","lesson","output"]})
@@ -101,11 +106,14 @@ export_vtt({}) ; export_contact_sheet({"frames":12,"path":"docs/img/my-lesson.pn
 ## Layout
 
 - `crates/lemma-core`: IR, tiny CAS (parse, eval, derivative), motion, display list. No wasm deps.
+- `crates/lemma-tools`: the tool layer (registry, session with undo, toolsets, lint, autofix, recipes, lesson and output tools, physics tools).
+- `crates/lemma-typeset`: TeX-subset math typesetting (OpenType MATH layout to glyph paths).
 - `crates/lemma-raster`: native-only DisplayList to PNG.
-- `crates/lemma-mcp`: the MCP server binary.
+- `crates/lemma-mcp`: the MCP server binary (stdio, live preview, native MP4 export).
 - `crates/lemma-wasm`: wasm-bindgen wrapper (`Engine`).
 - `web/`: Vite + TypeScript + SolidJS player; the side panel edits the scene JSON live.
-- `scripts/`: wasm build and Node smoke test.
+- `scripts/`: wasm build, Node smoke tests, tool-compose scripts.
+- `projects/`: lessons built through MCP, with per-lesson `GAPS.md` and the curriculum scorecards.
 
 Display lists cross the wasm boundary as JSON for now; a binary path is future work.
 

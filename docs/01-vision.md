@@ -39,7 +39,7 @@ Supporting rules:
 ## Non-goals for v0
 
 - 3D surfaces and solids. The IR is designed so a 3D node type can be added later, but v0 is 2D only.
-- Native desktop and mobile apps. Web first; Tauri and wgpu come in Phase 4.
+- Native desktop and mobile apps. (The MCP-first pivot, see [11](11-mcp-first-launch.md), already ships a native MCP binary and MP4 export.) Web first; Tauri and wgpu come in Phase 4.
 - Offline generation with a local model.
 - Heavy CAS features (Pyodide + SymPy). Possible later as a lazy-loaded plugin.
 - Vision-model layout review. Optional later.

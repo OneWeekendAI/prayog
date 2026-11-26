@@ -58,4 +58,11 @@ Core covers Prompt through IR. Motion is the pure function. Stage is the rendere
 | [09-risks-and-open-questions.md](09-risks-and-open-questions.md) | Risks, mitigations, spikes; open questions now settled |
 | [10-decisions.md](10-decisions.md) | Decision log D1-D12 that settles the open questions |
 | [11-mcp-first-launch.md](11-mcp-first-launch.md) | MCP-first launch plan: milestones M1-M6, then drag-and-drop | 
+| [12-tool-catalog.md](12-tool-catalog.md) | Tool catalog: tiers, toolsets, every tool |
+| [12-tool-tracker.md](12-tool-tracker.md) | Tracker and handovers for the tool layer (P1-P6, M2, M3, passes) |
+| [13-typeset-tracker.md](13-typeset-tracker.md) | Tracker for the Rust math typesetting (M5 T1-T3) |
+| [14-eval-topics.md](14-eval-topics.md) | The 32-topic eval set, primary school to university |
 | [15-physics-plan.md](15-physics-plan.md) | Physics toolset plan (branch `physics`); progress in [16-physics-tracker.md](16-physics-tracker.md) |
+| [16-physics-tracker.md](16-physics-tracker.md) | Physics tracker (phases and handovers) |
+| [17-physics-eval-topics.md](17-physics-eval-topics.md) | Physics eval topics |
+| [review/](review/TRACKER.md) | Math code and docs reviews ([docs](review/math-docs-review.md), [code](review/math-code-review.md)) and the fix tracker |

@@ -2,6 +2,15 @@
 
 Decided 2026-11-25. The first public version of Lemma is **driven by the user's own AI assistant through MCP** (Claude Desktop, Claude Code, Cursor, any MCP client). The in-app editor is for reviewing and tweaking. A drag-and-drop builder and an in-app AI come later.
 
+> **Status (2026-11-27).** This plan replaced the original Phases 0-2 of [08-roadmap](08-roadmap.md).
+> - M1 authoring tools: done (`lemma-tools`; see [12-tool-tracker](12-tool-tracker.md) P2-P6).
+> - M2 quality tools, prompts, resources: done (`lint_scene`, `lesson_autofix`, `make_lesson`; tracker "M2 (done)").
+> - M3 live preview: done (`open_preview`, `preview_status`; tracker "M3 (done)").
+> - M4 native export: done (`export_video` MP4, `export_png`, `export_vtt`, contact sheet; GIF not checked).
+> - M5 typesetting and primitives: done ([13-typeset-tracker](13-typeset-tracker.md), diagram and field primitives) except the AST-diff equation step morph.
+> - M6 packaging and launch: not started (no cargo-dist, `.mcpb` or `npx` package, no public gallery). The eval gate is met: 32 of 32 topics pass ([14-eval-topics](14-eval-topics.md), [curriculum-v2 scorecard](../projects/curriculum-v2/SCORECARD.md)); the quality target (average visual 4 of 5) is not (3.31).
+> - Phase B (in-app AI, drag-and-drop, TTS) not started.
+
 ## Why MCP first
 - **Zero AI cost for us.** The user's assistant does the thinking; we ship the engine and the tools. This fits "lightweight, no server".
 - **Fast to market.** The engine, the MCP server and the editor already exist.
@@ -41,7 +50,7 @@ Decided 2026-11-25. The first public version of Lemma is **driven by the user's 
 - Prebuilt binaries via GitHub Releases (macOS, Windows, Linux), built by `cargo-dist`.
 - A one-click Claude Desktop extension (`.mcpb`), plus `npx lemma-mcp` for other clients.
 - README quickstart per client; a gallery of 10 example videos made only through MCP.
-- **Eval set**: 20 topics (algebra, geometry, calculus). We measure how many reach lint-clean, math-verified and exported with no human edits. Launch gate: ≥ 80%.
+- **Eval set**: originally 20 topics, now 32 (see [14-eval-topics](14-eval-topics.md)). We measure how many reach lint-clean, math-verified and exported with no human edits. Launch gate: ≥ 80%.
 
 ## Later (Phase B)
 - Drag-and-drop builder: a primitive palette, dropping onto the canvas, direct-manipulation handles (move points, resize axes), snapping.
