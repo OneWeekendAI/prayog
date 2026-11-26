@@ -1,0 +1,1070 @@
+{
+  "version": "0.1",
+  "title": "Conditional probability and Bayes",
+  "duration": 43.4,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "wait_clock": 0
+  },
+  "objects": [
+    {
+      "id": "canvas",
+      "label": "Canvas frame (invisible)",
+      "type": "axes",
+      "x_range": [
+        -1280.0,
+        2560.0,
+        100
+      ],
+      "y_range": [
+        -1440.0,
+        720.0,
+        100
+      ],
+      "rect": [
+        -1280.0,
+        -720.0,
+        3840.0,
+        2160.0
+      ],
+      "show": false
+    },
+    {
+      "id": "card_title",
+      "type": "text",
+      "text": "Conditional probability and Bayes",
+      "pos": [
+        640.0,
+        345.6
+      ],
+      "size": 60.0,
+      "align": "center",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "A medical test says positive. How likely is it that you are really ill?",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "q",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        320.0
+      ],
+      "size": 90.0,
+      "tex": "P(\\text{ill}\\mid\\text{positive}) = \\;?",
+      "display": true
+    },
+    {
+      "id": "tree",
+      "type": "group",
+      "children": [
+        "tree_e1",
+        "tree_e1_1",
+        "tree_e1_2",
+        "tree_e2",
+        "tree_e2_1",
+        "tree_e2_2",
+        "tree_n0",
+        "tree_n1",
+        "tree_n1_1",
+        "tree_n1_2",
+        "tree_n2",
+        "tree_n2_1",
+        "tree_n2_2",
+        "tree_t0",
+        "tree_t1",
+        "tree_p1",
+        "tree_t1_1",
+        "tree_p1_1",
+        "tree_x1_1",
+        "tree_t1_2",
+        "tree_p1_2",
+        "tree_x1_2",
+        "tree_t2",
+        "tree_p2",
+        "tree_t2_1",
+        "tree_p2_1",
+        "tree_x2_1",
+        "tree_t2_2",
+        "tree_p2_2",
+        "tree_x2_2"
+      ]
+    },
+    {
+      "id": "tree_e1",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "140",
+        "-360"
+      ],
+      "to": [
+        "330",
+        "-193.333333"
+      ]
+    },
+    {
+      "id": "tree_e1_1",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "330",
+        "-193.333333"
+      ],
+      "to": [
+        "520",
+        "-110"
+      ]
+    },
+    {
+      "id": "tree_e1_2",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "330",
+        "-193.333333"
+      ],
+      "to": [
+        "520",
+        "-276.666667"
+      ]
+    },
+    {
+      "id": "tree_e2",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "140",
+        "-360"
+      ],
+      "to": [
+        "330",
+        "-526.666667"
+      ]
+    },
+    {
+      "id": "tree_e2_1",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "330",
+        "-526.666667"
+      ],
+      "to": [
+        "520",
+        "-443.333333"
+      ]
+    },
+    {
+      "id": "tree_e2_2",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "330",
+        "-526.666667"
+      ],
+      "to": [
+        "520",
+        "-610"
+      ]
+    },
+    {
+      "id": "tree_n0",
+      "type": "point",
+      "on": "canvas",
+      "x": "140",
+      "y": "-360",
+      "radius": 6.0
+    },
+    {
+      "id": "tree_n1",
+      "type": "point",
+      "on": "canvas",
+      "x": "330",
+      "y": "-193.333333",
+      "radius": 6.0
+    },
+    {
+      "id": "tree_n1_1",
+      "type": "point",
+      "on": "canvas",
+      "x": "520",
+      "y": "-110",
+      "radius": 6.0
+    },
+    {
+      "id": "tree_n1_2",
+      "type": "point",
+      "on": "canvas",
+      "x": "520",
+      "y": "-276.666667",
+      "radius": 6.0
+    },
+    {
+      "id": "tree_n2",
+      "type": "point",
+      "on": "canvas",
+      "x": "330",
+      "y": "-526.666667",
+      "radius": 6.0
+    },
+    {
+      "id": "tree_n2_1",
+      "type": "point",
+      "on": "canvas",
+      "x": "520",
+      "y": "-443.333333",
+      "radius": 6.0
+    },
+    {
+      "id": "tree_n2_2",
+      "type": "point",
+      "on": "canvas",
+      "x": "520",
+      "y": "-610",
+      "radius": 6.0
+    },
+    {
+      "id": "tree_t0",
+      "type": "text",
+      "text": "All",
+      "pos": [
+        124.0,
+        374.0
+      ],
+      "size": 40.0,
+      "align": "right"
+    },
+    {
+      "id": "tree_t1",
+      "type": "text",
+      "text": "Ill",
+      "pos": [
+        320.0,
+        179.33333333333331
+      ],
+      "size": 40.0,
+      "align": "right"
+    },
+    {
+      "id": "tree_p1",
+      "type": "text",
+      "text": "1/100",
+      "pos": [
+        235.0,
+        264.66666666666663
+      ],
+      "size": 34.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "tree_t1_1",
+      "type": "text",
+      "text": "Positive",
+      "pos": [
+        536.0,
+        124.0
+      ],
+      "size": 40.0,
+      "align": "left"
+    },
+    {
+      "id": "tree_p1_1",
+      "type": "text",
+      "text": "9/10",
+      "pos": [
+        425.0,
+        139.66666666666666
+      ],
+      "size": 34.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "tree_x1_1",
+      "type": "text",
+      "text": "= 0.009",
+      "pos": [
+        741.6,
+        124.0
+      ],
+      "size": 40.0,
+      "align": "left",
+      "color": "#81c784"
+    },
+    {
+      "id": "tree_t1_2",
+      "type": "text",
+      "text": "Negative",
+      "pos": [
+        536.0,
+        290.66666666666663
+      ],
+      "size": 40.0,
+      "align": "left"
+    },
+    {
+      "id": "tree_p1_2",
+      "type": "text",
+      "text": "1/10",
+      "pos": [
+        425.0,
+        279.0
+      ],
+      "size": 34.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "tree_x1_2",
+      "type": "text",
+      "text": "= 0.001",
+      "pos": [
+        741.6,
+        290.66666666666663
+      ],
+      "size": 40.0,
+      "align": "left",
+      "color": "#81c784"
+    },
+    {
+      "id": "tree_t2",
+      "type": "text",
+      "text": "Healthy",
+      "pos": [
+        320.0,
+        568.6666666666666
+      ],
+      "size": 40.0,
+      "align": "right"
+    },
+    {
+      "id": "tree_p2",
+      "type": "text",
+      "text": "99/100",
+      "pos": [
+        235.0,
+        487.3333333333333
+      ],
+      "size": 34.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "tree_t2_1",
+      "type": "text",
+      "text": "Positive",
+      "pos": [
+        536.0,
+        457.3333333333333
+      ],
+      "size": 40.0,
+      "align": "left"
+    },
+    {
+      "id": "tree_p2_1",
+      "type": "text",
+      "text": "1/10",
+      "pos": [
+        425.0,
+        473.0
+      ],
+      "size": 34.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "tree_x2_1",
+      "type": "text",
+      "text": "= 0.099",
+      "pos": [
+        741.6,
+        457.3333333333333
+      ],
+      "size": 40.0,
+      "align": "left",
+      "color": "#81c784"
+    },
+    {
+      "id": "tree_t2_2",
+      "type": "text",
+      "text": "Negative",
+      "pos": [
+        536.0,
+        624.0
+      ],
+      "size": 40.0,
+      "align": "left",
+      "transform": {
+        "translate": [
+          "0",
+          "-15.4"
+        ]
+      }
+    },
+    {
+      "id": "tree_p2_2",
+      "type": "text",
+      "text": "9/10",
+      "pos": [
+        425.0,
+        612.3333333333333
+      ],
+      "size": 34.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "tree_x2_2",
+      "type": "text",
+      "text": "= 0.891",
+      "pos": [
+        741.6,
+        624.0
+      ],
+      "size": 40.0,
+      "align": "left",
+      "color": "#81c784",
+      "transform": {
+        "translate": [
+          "0",
+          "-15.4"
+        ]
+      }
+    },
+    {
+      "id": "e1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1110.0,
+        190.0
+      ],
+      "size": 46.0,
+      "tex": "\\color{#58c4dd}{\\frac1{100}\\cdot\\frac9{10}} = 0.009",
+      "display": true
+    },
+    {
+      "id": "e2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1110.0,
+        330.0
+      ],
+      "size": 46.0,
+      "tex": "\\color{#ffb74d}{\\frac{99}{100}\\cdot\\frac1{10}} = 0.099",
+      "display": true
+    },
+    {
+      "id": "bay",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1110.0,
+        190.0
+      ],
+      "size": 38.0,
+      "tex": "P(\\text{ill}\\mid +) = \\frac{0.009}{0.009+0.099}",
+      "display": true,
+      "transform": {
+        "translate": [
+          "-36.859985",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "ans",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1110.0,
+        330.0
+      ],
+      "size": 64.0,
+      "tex": "= \\frac1{12}\\approx 8\\%",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "gen",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        300.0
+      ],
+      "size": 80.0,
+      "tex": "P(A\\mid B)=\\frac{P(A\\text{ and }B)}{P(B)}",
+      "display": true
+    },
+    {
+      "id": "gen2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        480.0
+      ],
+      "size": 80.0,
+      "tex": "P(A\\mid B)=\\frac{P(B\\mid A)\\,P(A)}{P(B)}",
+      "display": true,
+      "color": "#ffd166"
+    },
+    {
+      "id": "B2_caption",
+      "type": "text",
+      "text": "Say $1$ in $100$ people is ill. The test spots $9$ in $10$ ill people, but also flags $1$ in $10$ healthy ones.",
+      "pos": [
+        640.0,
+        645.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B3_caption",
+      "type": "text",
+      "text": "Ill and positive: multiply along the branches, $\\frac1{100}\\cdot\\frac9{10}=0.009$.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B4_caption",
+      "type": "text",
+      "text": "Healthy but positive: $\\frac{99}{100}\\cdot\\frac1{10}=0.099$. Far more people!",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B5_caption",
+      "type": "text",
+      "text": "Among positives, the ill share is $\\frac{0.009}{0.009+0.099}=\\frac1{12}$, only about $8\\%$.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "B6_caption",
+      "type": "text",
+      "text": "In general, $P(A\\mid B)$ is the chance of $A$ once we know $B$. Bayes flips it around.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_card_title",
+      "action": "fade_in",
+      "target": "card_title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "wait",
+      "action": "tween",
+      "tracker": "wait_clock",
+      "from": 0,
+      "to": 0,
+      "start": 0.0,
+      "duration": 1.4,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadeout_card_title",
+      "action": "fade_out",
+      "target": "card_title",
+      "start": 1.4,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 1.6,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_q",
+      "action": "create",
+      "target": "q",
+      "mode": "term",
+      "start": 1.933333,
+      "duration": 1.555556,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 6.933333,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_q",
+      "action": "fade_out",
+      "target": "q",
+      "start": 6.933333,
+      "duration": 0.666667,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_B2_caption",
+      "action": "fade_in",
+      "target": "B2_caption",
+      "start": 7.6,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_q_2",
+      "action": "fade_out",
+      "target": "q",
+      "start": 7.6,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_tree",
+      "action": "fade_in",
+      "target": "tree",
+      "start": 7.8,
+      "duration": 1.0,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadeout_B2_caption",
+      "action": "fade_out",
+      "target": "B2_caption",
+      "start": 15.6,
+      "duration": 0.4,
+      "ease": "smooth",
+      "tags": [
+        "B2"
+      ]
+    },
+    {
+      "id": "fadein_B3_caption",
+      "action": "fade_in",
+      "target": "B3_caption",
+      "start": 16.0,
+      "duration": 0.404444,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "recolor_tree_n0",
+      "action": "recolor",
+      "target": "tree_n0",
+      "from": "#e8eaed",
+      "to": "#58c4dd",
+      "start": 16.202222,
+      "duration": 0.606667,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "recolor_tree_n1",
+      "action": "recolor",
+      "target": "tree_n1",
+      "from": "#e8eaed",
+      "to": "#58c4dd",
+      "start": 16.202222,
+      "duration": 0.606667,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "recolor_tree_n1_1",
+      "action": "recolor",
+      "target": "tree_n1_1",
+      "from": "#e8eaed",
+      "to": "#58c4dd",
+      "start": 16.202222,
+      "duration": 0.606667,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "recolor_tree_e1",
+      "action": "recolor",
+      "target": "tree_e1",
+      "from": "#e8eaed",
+      "to": "#58c4dd",
+      "start": 16.202222,
+      "duration": 0.606667,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "recolor_tree_e1_1",
+      "action": "recolor",
+      "target": "tree_e1_1",
+      "from": "#e8eaed",
+      "to": "#58c4dd",
+      "start": 16.202222,
+      "duration": 0.606667,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "draw_e1",
+      "action": "create",
+      "target": "e1",
+      "mode": "term",
+      "start": 16.606667,
+      "duration": 1.415556,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadeout_B3_caption",
+      "action": "fade_out",
+      "target": "B3_caption",
+      "start": 22.066667,
+      "duration": 0.404444,
+      "ease": "smooth",
+      "tags": [
+        "B3"
+      ]
+    },
+    {
+      "id": "fadein_B4_caption",
+      "action": "fade_in",
+      "target": "B4_caption",
+      "start": 22.471111,
+      "duration": 0.382222,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_tree_n0_2",
+      "action": "recolor",
+      "target": "tree_n0",
+      "from": "#58c4dd",
+      "to": "#ffb74d",
+      "start": 22.662222,
+      "duration": 0.573333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_tree_n2",
+      "action": "recolor",
+      "target": "tree_n2",
+      "from": "#e8eaed",
+      "to": "#ffb74d",
+      "start": 22.662222,
+      "duration": 0.573333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_tree_n2_1",
+      "action": "recolor",
+      "target": "tree_n2_1",
+      "from": "#e8eaed",
+      "to": "#ffb74d",
+      "start": 22.662222,
+      "duration": 0.573333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_tree_e2",
+      "action": "recolor",
+      "target": "tree_e2",
+      "from": "#e8eaed",
+      "to": "#ffb74d",
+      "start": 22.662222,
+      "duration": 0.573333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "recolor_tree_e2_1",
+      "action": "recolor",
+      "target": "tree_e2_1",
+      "from": "#e8eaed",
+      "to": "#ffb74d",
+      "start": 22.662222,
+      "duration": 0.573333,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "draw_e2",
+      "action": "create",
+      "target": "e2",
+      "mode": "term",
+      "start": 23.044444,
+      "duration": 1.337778,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadeout_B4_caption",
+      "action": "fade_out",
+      "target": "B4_caption",
+      "start": 28.204444,
+      "duration": 0.382222,
+      "ease": "smooth",
+      "tags": [
+        "B4"
+      ]
+    },
+    {
+      "id": "fadein_B5_caption",
+      "action": "fade_in",
+      "target": "B5_caption",
+      "start": 28.586667,
+      "duration": 0.388349,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_e1",
+      "action": "fade_out",
+      "target": "e1",
+      "start": 28.586667,
+      "duration": 0.388349,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_e2",
+      "action": "fade_out",
+      "target": "e2",
+      "start": 28.586667,
+      "duration": 0.388349,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_bay",
+      "action": "create",
+      "target": "bay",
+      "mode": "term",
+      "start": 29.169191,
+      "duration": 1.553398,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "draw_ans",
+      "action": "create",
+      "target": "ans",
+      "mode": "term",
+      "start": 31.110938,
+      "duration": 1.165048,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadeout_B5_caption",
+      "action": "fade_out",
+      "target": "B5_caption",
+      "start": 35.253657,
+      "duration": 0.388349,
+      "ease": "smooth",
+      "tags": [
+        "B5"
+      ]
+    },
+    {
+      "id": "fadein_B6_caption",
+      "action": "fade_in",
+      "target": "B6_caption",
+      "start": 35.642006,
+      "duration": 0.387755,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_tree",
+      "action": "fade_out",
+      "target": "tree",
+      "start": 35.642006,
+      "duration": 0.484694,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_bay",
+      "action": "fade_out",
+      "target": "bay",
+      "start": 35.642006,
+      "duration": 0.484694,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_ans",
+      "action": "fade_out",
+      "target": "ans",
+      "start": 35.642006,
+      "duration": 0.484694,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_gen",
+      "action": "create",
+      "target": "gen",
+      "mode": "term",
+      "start": 36.223638,
+      "duration": 1.55102,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "draw_gen2",
+      "action": "create",
+      "target": "gen2",
+      "mode": "term",
+      "start": 38.550169,
+      "duration": 1.744898,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    },
+    {
+      "id": "fadeout_B6_caption",
+      "action": "fade_out",
+      "target": "B6_caption",
+      "start": 41.975016,
+      "duration": 0.387755,
+      "ease": "smooth",
+      "tags": [
+        "B6"
+      ]
+    }
+  ],
+  "audience": "secondary"
+}

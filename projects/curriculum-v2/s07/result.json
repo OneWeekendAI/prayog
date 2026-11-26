@@ -1,0 +1,18 @@
+{
+  "id": "s07",
+  "topic": "Conditional probability and Bayes",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 43.4,
+  "workarounds": 2,
+  "visual_score": 3,
+  "vs_first_run": "better: a real labelled probability tree with highlighted paths and the disease-test answer 1/12, but the tree is smallish and the right half is sparse.",
+  "gaps": [
+    {"severity": "medium", "tool": "anim_fade_in / diagram_tree", "summary": "anim_fade_in target must be a single string, so the tree's levels cannot be revealed with one call; per-level reveal needed one step per id, and fading in those ids did not show the tree at all (only the group id 'tree' worked), so staged level-by-level reveal was dropped."},
+    {"severity": "low", "tool": "diagram_tree", "summary": "Root label 'Everyone' wraps mid-word at the root (fixed by using 'All'); leaf products and fraction labels sit close to the caption and to side panels, so the tree needs manual width and position tuning."},
+    {"severity": "low", "tool": "lint_scene", "summary": "A brief near-empty transition frame (about 7.5 s, between the question fading out and the tree fading in) is not flagged by lint."}
+  ],
+  "notes": "Tree: 1% ill, test positive 90% if ill, 10% false positive if healthy. Leaf products 0.009, 0.001, 0.099, 0.891; P(ill|+) = 0.009/(0.009+0.099) = 1/12, about 8%. Verified with cas (evaluate, equivalent, expand, solve, constants). Used the audience setting, $...$ captions, TeX, diagram_tree with leaf_products and path recolour. Workarounds: (1) per-id anim steps and group-level fade instead of level reveal; (2) a shorter root label plus tuned tree width and position. ffprobe: 1280x720, 43.4 s."
+}
