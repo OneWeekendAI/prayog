@@ -1,0 +1,37 @@
+{
+  "id": "s04",
+  "topic": "Unit circle and sine/cosine graphs",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 34.7,
+  "workarounds": 2,
+  "visual_score": 4,
+  "builder_visual_score": 4,
+  "coordinator_note": "Point runs round the circle with a dashed link tracing sine, then cosine, both waves filling the frame; live θ/sin/cos readouts. Polish: frame 0 bare axes, cos²+sin²=1 is asserted as text not shown, identities write in with brief partial fragments, recap left side sparse. Audit fix: cosine leg shown during 'orange leg is cosine'; caption reworded to say the axis is at a smaller scale.",
+  "vs_v2": "better (slightly) — v2 (4) spent ~8s on title/text cards; v3 starts drawing at once and the recap no longer overlaps the circle.",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "text_math",
+      "summary": "\\color{role} not used; hex colours inside TeX kept for safety"
+    },
+    {
+      "severity": "low",
+      "tool": "cas",
+      "summary": "op constants unavailable; evaluate needs vars"
+    },
+    {
+      "severity": "low",
+      "tool": "lesson_storyboard",
+      "summary": "needs append:true when scene objects pre-built, otherwise objects are missing"
+    },
+    {
+      "severity": "low",
+      "tool": "lint_scene",
+      "summary": "no lint for equation text overlapping a dimmed (not faded) circle in the recap"
+    }
+  ],
+  "notes": "Opening now draws circle and wave axes immediately (no text-only title). Workarounds: link connector written in ax2 units; hex colours in TeX. Minor: first frame shows only circle axes; cos dot appears just before its curve; small circle tick labels; recap has only the two waves plus identities."
+}

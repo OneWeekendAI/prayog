@@ -1,0 +1,37 @@
+{
+  "id": "m04",
+  "topic": "Angle sum of a triangle (tear corners onto a line, 180 degrees)",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 35.4,
+  "workarounds": 4,
+  "visual_score": 4,
+  "builder_visual_score": 4,
+  "coordinator_note": "After rework: corners visibly fly off (ghost wedges stay) and pack into a semicircle on a line, a second obtuse triangle repeats it, and the missing-angle beat pulses '?' into 70 on a triangle; equations fade in whole. Polish: wedges/semicircle still small with empty space around, title holds ~3s, bare triangle at ~29s before marks.",
+  "vs_v2": "better: v2 had partial write-ons and one triangle; v3 shows tearing in motion, two shapes and a visual missing-angle beat",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "lesson_storyboard",
+      "summary": "Every object created in a beat's steps is auto-faded out at the beat end, which blanks the final frame and kills cross-beat persistence. Worked around by removing those fade-outs with timeline_remove after the storyboard."
+    },
+    {
+      "severity": "medium",
+      "tool": "recipe_angle_sum_triangle",
+      "summary": "Recipe is half-frame with small wedges and a fixed equation, so I dropped it and drew my own triangle, ghost wedges, sector movers (anim_rotate + anim_move) and a segment."
+    },
+    {
+      "severity": "low",
+      "tool": "shape_line",
+      "summary": "shape_line is infinite (spans the whole frame); shape_segment is needed for a finite baseline."
+    },
+    {
+      "severity": "low",
+      "tool": "lesson_retime",
+      "summary": "Retime shrank the build from 48.8 s to 35.4 s, so the tear animation runs fast; there is no minimum beat length option."
+    }
+  ],
+  "notes": "Rework pass. cas: 6 checks (evaluate x4, equivalent, solve). One storyboard: title card; tear beat (triangle 50/60/70 with faint ghost wedges and labels left on the corners, three sector copies rotate and move onto a line at the right); straight-line beat (semicircle moves to centre above one big equation 50+60+70=180, pulse, highlight); different-triangle beat (100/30/50, same tear); every-triangle beat (semicircle centred above the general rule); missing-angle beat (triangle with 50, 60 and ?, equation 50+60+?=180, pulse on ?, then 180-(50+60)=70 and 70 replaces ? with pulse). All equations created hidden and revealed whole with fade-in (no anim_write, so no partial glyphs). Lint clean after autofix/retime/autofix. Exported 1280x720 mp4, final frame keeps the last equation. Workarounds: (1) removed auto beat-end fade-outs; (2) own geometry instead of the recipe; (3) segment instead of line; (4) per-object rotate+move instead of rearrange. Remaining weak: wedges still modest in size, brisk pacing after retime, two equation-plus-semicircle beats look alike."
+}

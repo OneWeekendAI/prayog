@@ -1,0 +1,32 @@
+{
+  "id": "u04",
+  "topic": "Proof by induction: dominoes and the sum of the first n odd numbers = n^2",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 46.9,
+  "workarounds": 2,
+  "visual_score": 4,
+  "builder_visual_score": 3.8,
+  "coordinator_note": "After one revision: the dominoes tip in a clean leaning chain, P(k) labels pulse in turn, L-layers fill a full-height 5x5 square, and the inductive L is labelled k+k+1 with a distinct corner. Minor: the first ~8s of dominoes are static, the outline square is mostly empty early in the build, and the closing pulse briefly distorts cells.",
+  "vs_v2": "better: v2's dominoes fell flat and the inductive L was unexplained; v3 has a believable domino chain and shows 2k+1 as k+k+1.",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "anim_pulse",
+      "summary": "Pulse scales a cell about its centre, so pulsing grid cells overlaps neighbours; dropped it for the layer build and use staggered fade-ins."
+    },
+    {
+      "severity": "medium",
+      "tool": "lesson_autofix",
+      "summary": "off_canvas autofix shifts the last domino by a fixed offset instead of accounting for its fall; spacing had to be tuned by hand."
+    },
+    {
+      "severity": "low",
+      "tool": "grid_of_squares",
+      "summary": "Per-cell colouring of L layers not possible with a single grid object; used individual shape_rect cells as in v2."
+    }
+  ],
+  "notes": "Workarounds: shape_rect cells instead of grid_of_squares; hand-tuned domino spacing. cas verified odd sums 1..5, layer size 5^2-4^2, 2(k+1)-1=2k+1, expand (k+1)^2, k^2+(2k+1)=(k+1)^2. Lint clean after autofix/retime. Revision: tilt 23 deg with spacing tuned so each domino rests on the next; pulse on blk removed because autofix displaced it (used blkl)."
+}

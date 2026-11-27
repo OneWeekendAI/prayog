@@ -1,0 +1,37 @@
+{
+  "id": "h06",
+  "topic": "Differential equations: exponential growth and slope fields",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 61.8,
+  "workarounds": 2,
+  "visual_score": 4,
+  "builder_visual_score": 3.5,
+  "coordinator_note": "Strong middle and end: the slope field fills in, the solution family follows it, a dot rides one curve with a live slope readout, and a k slider flips growth to decay. Weak: the first ~16s are a title card, text-only question frames and empty axes, and the field jumps between half and full width.",
+  "vs_v2": "better (slightly): nearly the same structure as v2 plus a ride-along tangent beat; the opening is still plain.",
+  "gaps": [
+    {
+      "severity": "low",
+      "tool": "graph_slope_field",
+      "summary": "Single style per field; no colour by slope sign; dashed row drawn over the t-axis at y=0"
+    },
+    {
+      "severity": "low",
+      "tool": "lesson_autofix",
+      "summary": "Caption/curve overlap was not fixed by autofix; had to shrink axes manually"
+    },
+    {
+      "severity": "low",
+      "tool": "text_value",
+      "summary": "No colour/size wrap control; long readout wraps, so shortened template"
+    },
+    {
+      "severity": "low",
+      "tool": "graph_tangent",
+      "summary": "Lint flags tangent overhanging axes edge at range start; start var moved inward"
+    }
+  ],
+  "notes": "v2 structure kept (question, field, curves, derivative check, y(0)=C, slider k flip) plus a new ride-along beat: dot and tangent travel on a curve with live y and slope readout. Axes enlarged. Workarounds: manual axes resize; tangent start inset. Weak spots: opening question frame sparse, stale 'one curve for each C' label stays during ride beat, y(0)=C/growth text tight. No new primitives fit."
+}

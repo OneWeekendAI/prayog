@@ -1,0 +1,2354 @@
+{
+ "checks": [
+  {
+   "e": "cos(x)^2 + sin(x)^2",
+   "o": "1",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 1.1e-16)"
+  },
+  {
+   "e": "sin(a+b)",
+   "o": "sin(a)*cos(b)+cos(a)*sin(b)",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 1.2e-16)"
+  },
+  {
+   "e": "cos(a+b)",
+   "o": "cos(a)*cos(b)-sin(a)*sin(b)",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 1.4e-16)"
+  },
+  {
+   "expr": "cos(0.9)^2 + sin(0.9)^2",
+   "v": 1,
+   "y": 1
+  },
+  {
+   "expr": "sin(0.5+0.7)",
+   "v": 0.9320390859672263,
+   "y": 0.9320390859672263
+  },
+  {
+   "expr": "sin(0.5)*cos(0.7)+cos(0.5)*sin(0.7)",
+   "v": 0.9320390859672264,
+   "y": 0.9320390859672263
+  },
+  {
+   "expr": "cos(0.5)*cos(0.7)-sin(0.5)*sin(0.7)",
+   "v": 0.36235775447667373,
+   "y": 0.3623577544766736
+  },
+  {
+   "expr": "cos(0.5)*cos(0.7)-sin(0.5)*sin(0.7)-(cos(0.7)*cos(0.5)-sin(0.5)*sin(0.7))",
+   "v": 0,
+   "y": 0
+  },
+  {
+   "op": "expand",
+   "s": "cos(x)^2 + 2*cos(x)*sin(x) + sin(x)^2"
+  }
+ ],
+ "runLog": [
+  {
+   "name": "help",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), object (6), style (3), number (3), shape (21), text (9), layout (12), group (5), anim (16), timeline (8), graph (19), linear (2), primitives (4), math (4), geometry (14), recipes (12), lesson (3), physics (13), physics_recipes (12), output (6). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (12)\",\"group (5)\",\"anim (16)\",\"timeline (8)\",\"graph (19)\",\"linear (2)\",\"primitives (4)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"physics (13)\",\"physics_recipes (12)\",\"output (6)\"]}}"
+  },
+  {
+   "name": "toolsets_list",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, core, geometry, graph, group, layout, lesson, linear, math, number, object, output, physics, physics_recipes, primitives, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"style_set\",\"style_copy\",\"palette_set\"]},{\"name\":\"number\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"var_add\",\"var_set\",\"var_list\"]},{\"name\":\"shape\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"shape_point"
+  },
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "linear"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_new",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Untitled\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_settings",
+   "args": {
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"updated audience\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "cos(x)^2 + sin(x)^2",
+    "other": "1"
+   },
+   "r": "equivalent at 20 random points (max relative error 1.1e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "sin(a+b)",
+    "other": "sin(a)*cos(b)+cos(a)*sin(b)"
+   },
+   "r": "equivalent at 20 random points (max relative error 1.2e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "cos(a+b)",
+    "other": "cos(a)*cos(b)-sin(a)*sin(b)"
+   },
+   "r": "equivalent at 20 random points (max relative error 1.4e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "cos(0.9)^2 + sin(0.9)^2",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(0.5+0.7)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "0.9320390859672263"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(0.5)*cos(0.7)+cos(0.5)*sin(0.7)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "0.9320390859672264"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "cos(0.5)*cos(0.7)-sin(0.5)*sin(0.7)",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "0.36235775447667373"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "cos(0.5)*cos(0.7)-sin(0.5)*sin(0.7)-(cos(0.7)*cos(0.5)-sin(0.5)*sin(0.7))",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "0"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "expand",
+    "expr": "(cos(x)+sin(x))^2"
+   },
+   "r": "cos(x)^2 + 2*cos(x)*sin(x) + sin(x)^2"
+  },
+  "cas checks ok 9",
+  {
+   "name": "var_add",
+   "args": {
+    "name": "T",
+    "value": 0.9
+   },
+   "r": "{\"created\":[\"T\"],\"changed\":[],\"summary\":\"added variable T = 0.9\",\"warnings\":[]}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "S",
+    "value": 0
+   },
+   "r": "{\"created\":[\"S\"],\"changed\":[],\"summary\":\"added variable S = 0\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "ax",
+    "x_range": [
+     -1.25,
+     1.6,
+     0.5
+    ],
+    "y_range": [
+     -1.25,
+     1.25,
+     0.5
+    ],
+    "rect": [
+     15,
+     70,
+     558.6,
+     490
+    ],
+    "tick_format": "decimal",
+    "tick_label_size": 22
+   },
+   "r": "{\"created\":[\"ax\"],\"changed\":[],\"summary\":\"visible axes `ax`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_circle",
+   "args": {
+    "id": "circ",
+    "space": "ax",
+    "center": [
+     0,
+     0
+    ],
+    "radius": 1,
+    "style": {
+     "color": "muted",
+     "width": 4
+    }
+   },
+   "r": "{\"created\":[\"circ\"],\"changed\":[],\"summary\":\"circle `circ`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_polygon",
+   "args": {
+    "id": "sqc",
+    "space": "ax",
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      "cos(T)",
+      0
+     ],
+     [
+      "cos(T)",
+      "-cos(T)"
+     ],
+     [
+      0,
+      "-cos(T)"
+     ]
+    ],
+    "style": {
+     "color": "warn",
+     "fill": "warn",
+     "fill_opacity": 0.45,
+     "width": 4
+    }
+   },
+   "r": "{\"created\":[\"sqc\"],\"changed\":[],\"summary\":\"polygon `sqc` with 4 corners\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_polygon",
+   "args": {
+    "id": "sqs",
+    "space": "ax",
+    "points": [
+     [
+      "cos(T)",
+      0
+     ],
+     [
+      "cos(T)+sin(T)",
+      0
+     ],
+     [
+      "cos(T)+sin(T)",
+      "sin(T)"
+     ],
+     [
+      "cos(T)",
+      "sin(T)"
+     ]
+    ],
+    "style": {
+     "color": "a",
+     "fill": "a",
+     "fill_opacity": 0.45,
+     "width": 4
+    }
+   },
+   "r": "{\"created\":[\"sqs\"],\"changed\":[],\"summary\":\"polygon `sqs` with 4 corners\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_parametric",
+   "args": {
+    "id": "arc",
+    "on": "ax",
+    "x": "0.3*cos(s)",
+    "y": "0.3*sin(s)",
+    "s_range": [
+     0,
+     "T"
+    ],
+    "style": {
+     "color": "accent",
+     "width": 6
+    }
+   },
+   "r": "{\"created\":[\"arc\"],\"changed\":[],\"summary\":\"parametric curve `arc`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "rad",
+    "space": "ax",
+    "from": [
+     0,
+     0
+    ],
+    "to": [
+     "cos(T)",
+     "sin(T)"
+    ],
+    "style": {
+     "color": "primary",
+     "width": 6
+    }
+   },
+   "r": "{\"created\":[\"rad\"],\"changed\":[],\"summary\":\"segment `rad`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "hgt",
+    "space": "ax",
+    "from": [
+     "cos(T)",
+     0
+    ],
+    "to": [
+     "cos(T)",
+     "sin(T)"
+    ],
+    "style": {
+     "color": "a",
+     "width": 8
+    }
+   },
+   "r": "{\"created\":[\"hgt\"],\"changed\":[],\"summary\":\"segment `hgt`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "wid",
+    "space": "ax",
+    "from": [
+     0,
+     0
+    ],
+    "to": [
+     "cos(T)",
+     0
+    ],
+    "style": {
+     "color": "warn",
+     "width": 8
+    }
+   },
+   "r": "{\"created\":[\"wid\"],\"changed\":[],\"summary\":\"segment `wid`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "P",
+    "space": "ax",
+    "at": [
+     "cos(T)",
+     "sin(T)"
+    ],
+    "radius": 12,
+    "style": {
+     "color": "accent",
+     "fill": "accent"
+    }
+   },
+   "r": "{\"created\":[\"P\"],\"changed\":[],\"summary\":\"point `P` at (cos(T), sin(T))\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lh",
+    "tex": "\\color{#e8eaed}{1}",
+    "at": [
+     311,
+     213
+    ],
+    "size": 44
+   },
+   "r": "{\"created\":[\"lh\"],\"changed\":[],\"summary\":\"math `lh`: \\\\color{#e8eaed}{1}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "ls",
+    "tex": "\\color{#58c4dd}{\\sin\\theta}",
+    "at": [
+     441,
+     164
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"ls\"],\"changed\":[],\"summary\":\"math `ls`: \\\\color{#58c4dd}{\\\\sin\\\\theta}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lc",
+    "tex": "\\color{#ff8a65}{\\cos\\theta}",
+    "at": [
+     321,
+     288
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"lc\"],\"changed\":[],\"summary\":\"math `lc`: \\\\color{#ff8a65}{\\\\cos\\\\theta}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lt",
+    "tex": "\\color{#ffd166}{\\theta}",
+    "at": [
+     358,
+     282
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"lt\"],\"changed\":[],\"summary\":\"math `lt`: \\\\color{#ffd166}{\\\\theta}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "q",
+    "tex": "\\color{#ff8a65}{\\cos^2\\theta} + \\color{#58c4dd}{\\sin^2\\theta} = ?",
+    "at": [
+     940,
+     330
+    ],
+    "size": 72
+   },
+   "r": "{\"created\":[\"q\"],\"changed\":[],\"summary\":\"math `q`: \\\\color{#ff8a65}{\\\\cos^2\\\\theta} + \\\\color{#\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lgc",
+    "tex": "\\color{#ff8a65}{\\cos^2\\theta}",
+    "at": [
+     720,
+     100
+    ],
+    "size": 44
+   },
+   "r": "{\"created\":[\"lgc\"],\"changed\":[],\"summary\":\"math `lgc`: \\\\color{#ff8a65}{\\\\cos^2\\\\theta}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lgs",
+    "tex": "\\color{#58c4dd}{\\sin^2\\theta}",
+    "at": [
+     1160,
+     100
+    ],
+    "size": 44
+   },
+   "r": "{\"created\":[\"lgs\"],\"changed\":[],\"summary\":\"math `lgs`: \\\\color{#58c4dd}{\\\\sin^2\\\\theta}\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_polygon",
+   "args": {
+    "id": "barc",
+    "space": "canvas",
+    "points": [
+     [
+      640,
+      135
+     ],
+     [
+      "640+600*cos(T)^2",
+      135
+     ],
+     [
+      "640+600*cos(T)^2",
+      215
+     ],
+     [
+      640,
+      215
+     ]
+    ],
+    "style": {
+     "color": "warn",
+     "fill": "warn",
+     "fill_opacity": 0.7,
+     "width": 3
+    }
+   },
+   "r": "{\"created\":[\"barc\"],\"changed\":[],\"summary\":\"polygon `barc` with 4 corners\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_polygon",
+   "args": {
+    "id": "bars",
+    "space": "canvas",
+    "points": [
+     [
+      "640+600*cos(T)^2",
+      135
+     ],
+     [
+      1240,
+      135
+     ],
+     [
+      1240,
+      215
+     ],
+     [
+      "640+600*cos(T)^2",
+      215
+     ]
+    ],
+    "style": {
+     "color": "a",
+     "fill": "a",
+     "fill_opacity": 0.7,
+     "width": 3
+    }
+   },
+   "r": "{\"created\":[\"bars\"],\"changed\":[],\"summary\":\"polygon `bars` with 4 corners\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "one",
+    "space": "canvas",
+    "from": [
+     640,
+     245
+    ],
+    "to": [
+     1240,
+     245
+    ],
+    "style": {
+     "color": "primary",
+     "width": 4
+    }
+   },
+   "r": "{\"created\":[\"one\"],\"changed\":[],\"summary\":\"segment `one`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "onet",
+    "tex": "\\text{whole bar} = 1",
+    "at": [
+     940,
+     280
+    ],
+    "size": 38,
+    "color": "muted"
+   },
+   "r": "{\"created\":[\"onet\"],\"changed\":[],\"summary\":\"math `onet`: \\\\text{whole bar} = 1\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "cv",
+    "template": "cos²θ = {cos(T)^2:.2f}",
+    "at": [
+     790,
+     345
+    ],
+    "size": 40,
+    "style": {
+     "color": "warn"
+    }
+   },
+   "r": "{\"created\":[\"cv\"],\"changed\":[],\"summary\":\"live text `cv`: \\\"cos²θ = {cos(T)^2:.2f}\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "sv",
+    "template": "sin²θ = {sin(T)^2:.2f}",
+    "at": [
+     1090,
+     345
+    ],
+    "size": 40,
+    "style": {
+     "color": "a"
+    }
+   },
+   "r": "{\"created\":[\"sv\"],\"changed\":[],\"summary\":\"live text `sv`: \\\"sin²θ = {sin(T)^2:.2f}\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "sq",
+    "template": "sum = {cos(T)^2+sin(T)^2:.2f}",
+    "at": [
+     940,
+     410
+    ],
+    "size": 48,
+    "style": {
+     "color": "accent"
+    }
+   },
+   "r": "{\"created\":[\"sq\"],\"changed\":[],\"summary\":\"live text `sq`: \\\"sum = {cos(T)^2+sin(T)^2:.2f}\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "pb",
+    "tex": "\\color{#ff8a65}{\\cos^2\\theta} + \\color{#58c4dd}{\\sin^2\\theta} = \\color{#e8eaed}{1^2}",
+    "at": [
+     940,
+     500
+    ],
+    "size": 56
+   },
+   "r": "{\"created\":[\"pb\"],\"changed\":[],\"summary\":\"math `pb`: \\\\color{#ff8a65}{\\\\cos^2\\\\theta} + \\\\color{#\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "pc",
+    "tex": "\\cos^2\\theta + \\sin^2\\theta = 1",
+    "at": [
+     940,
+     580
+    ],
+    "size": 64,
+    "color": "accent"
+   },
+   "r": "{\"created\":[\"pc\"],\"changed\":[],\"summary\":\"math `pc`: \\\\cos^2\\\\theta + \\\\sin^2\\\\theta = 1\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "ax2",
+    "x_range": [
+     -0.2,
+     1.1,
+     0.5
+    ],
+    "y_range": [
+     -0.15,
+     1.15,
+     0.5
+    ],
+    "rect": [
+     15,
+     50,
+     560,
+     560
+    ],
+    "tick_format": "decimal",
+    "tick_label_size": 22
+   },
+   "r": "{\"created\":[\"ax2\"],\"changed\":[],\"summary\":\"visible axes `ax2`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_parametric",
+   "args": {
+    "id": "c2",
+    "on": "ax2",
+    "x": "cos(s)",
+    "y": "sin(s)",
+    "s_range": [
+     0,
+     1.5
+    ],
+    "style": {
+     "color": "muted",
+     "width": 4
+    }
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"parametric curve `c2`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_parametric",
+   "args": {
+    "id": "aA",
+    "on": "ax2",
+    "x": "0.25*cos(s)",
+    "y": "0.25*sin(s)",
+    "s_range": [
+     0,
+     0.5
+    ],
+    "style": {
+     "color": "accent",
+     "width": 6
+    }
+   },
+   "r": "{\"created\":[\"aA\"],\"changed\":[],\"summary\":\"parametric curve `aA`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_parametric",
+   "args": {
+    "id": "aB",
+    "on": "ax2",
+    "x": "0.4*cos(s)",
+    "y": "0.4*sin(s)",
+    "s_range": [
+     0.5,
+     1.2
+    ],
+    "style": {
+     "color": "d",
+     "width": 6
+    }
+   },
+   "r": "{\"created\":[\"aB\"],\"changed\":[],\"summary\":\"parametric curve `aB`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "rA",
+    "space": "ax2",
+    "from": [
+     0,
+     0
+    ],
+    "to": [
+     0.9653408180794101,
+     0.5273680924646234
+    ],
+    "style": {
+     "color": "muted",
+     "width": 3,
+     "dash": [
+      8,
+      6
+     ]
+    }
+   },
+   "r": "{\"created\":[\"rA\"],\"changed\":[],\"summary\":\"segment `rA`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "rQ",
+    "space": "ax2",
+    "from": [
+     0,
+     0
+    ],
+    "to": [
+     0.36235775447667373,
+     0.9320390859672264
+    ],
+    "style": {
+     "color": "primary",
+     "width": 6
+    }
+   },
+   "r": "{\"created\":[\"rQ\"],\"changed\":[],\"summary\":\"segment `rQ`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "QP",
+    "space": "ax2",
+    "at": [
+     0.36235775447667373,
+     0.9320390859672264
+    ],
+    "radius": 12,
+    "style": {
+     "color": "accent",
+     "fill": "accent"
+    }
+   },
+   "r": "{\"created\":[\"QP\"],\"changed\":[],\"summary\":\"point `QP` at (0.362358, 0.932039)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "tA",
+    "tex": "\\color{#ffd166}{\\alpha}",
+    "at": [
+     235,
+     520
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"tA\"],\"changed\":[],\"summary\":\"math `tA`: \\\\color{#ffd166}{\\\\alpha}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "tB",
+    "tex": "\\color{#ba68c8}{\\beta}",
+    "at": [
+     230,
+     360
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"tB\"],\"changed\":[],\"summary\":\"math `tB`: \\\\color{#ba68c8}{\\\\beta}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "tQ",
+    "tex": "Q",
+    "at": [
+     287,
+     122
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"tQ\"],\"changed\":[],\"summary\":\"math `tQ`: Q\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "sF",
+    "space": "ax2",
+    "from": [
+     0,
+     0
+    ],
+    "to": [
+     0.6712121661589577,
+     0.3666848775860826
+    ],
+    "style": {
+     "color": "warn",
+     "width": 8
+    }
+   },
+   "r": "{\"created\":[\"sF\"],\"changed\":[],\"summary\":\"segment `sF`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "sQ",
+    "space": "ax2",
+    "from": [
+     0.6712121661589577,
+     0.3666848775860826
+    ],
+    "to": [
+     0.36235775447667373,
+     0.9320390859672264
+    ],
+    "style": {
+     "color": "a",
+     "width": 8
+    }
+   },
+   "r": "{\"created\":[\"sQ\"],\"changed\":[],\"summary\":\"segment `sQ`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "tF",
+    "tex": "\\color{#ff8a65}{\\cos\\beta}",
+    "at": [
+     304,
+     476
+    ],
+    "size": 32
+   },
+   "r": "{\"created\":[\"tF\"],\"changed\":[],\"summary\":\"math `tF`: \\\\color{#ff8a65}{\\\\cos\\\\beta}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "tS",
+    "tex": "\\color{#58c4dd}{\\sin\\beta}",
+    "at": [
+     369,
+     241
+    ],
+    "size": 32
+   },
+   "r": "{\"created\":[\"tS\"],\"changed\":[],\"summary\":\"math `tS`: \\\\color{#58c4dd}{\\\\sin\\\\beta}\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_polygon",
+   "args": {
+    "id": "tri1",
+    "space": "ax2",
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      0.6712121661589577,
+      0.3666848775860826
+     ],
+     [
+      0.6712121661589577,
+      0
+     ]
+    ],
+    "style": {
+     "color": "warn",
+     "fill": "warn",
+     "fill_opacity": 0.28,
+     "width": 2
+    }
+   },
+   "r": "{\"created\":[\"tri1\"],\"changed\":[],\"summary\":\"polygon `tri1` with 3 corners\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_polygon",
+   "args": {
+    "id": "tri2",
+    "space": "ax2",
+    "points": [
+     [
+      0.6712121661589577,
+      0.3666848775860826
+     ],
+     [
+      0.36235775447667373,
+      0.9320390859672264
+     ],
+     [
+      0.36235775447667373,
+      0.3666848775860826
+     ]
+    ],
+    "style": {
+     "color": "a",
+     "fill": "a",
+     "fill_opacity": 0.28,
+     "width": 2
+    }
+   },
+   "r": "{\"created\":[\"tri2\"],\"changed\":[],\"summary\":\"polygon `tri2` with 3 corners\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "gf",
+    "space": "ax2",
+    "from": [
+     0.6712121661589577,
+     0
+    ],
+    "to": [
+     0.6712121661589577,
+     0.3666848775860826
+    ],
+    "style": {
+     "color": "warn",
+     "width": 9
+    }
+   },
+   "r": "{\"created\":[\"gf\"],\"changed\":[],\"summary\":\"segment `gf`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "gf2",
+    "space": "ax2",
+    "from": [
+     "0.6712121661589577-S*0.308854411682284",
+     0
+    ],
+    "to": [
+     "0.6712121661589577-S*0.308854411682284",
+     0.3666848775860826
+    ],
+    "style": {
+     "color": "warn",
+     "width": 9
+    }
+   },
+   "r": "{\"created\":[\"gf2\"],\"changed\":[],\"summary\":\"segment `gf2`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "rq",
+    "space": "ax2",
+    "from": [
+     0.36235775447667373,
+     0.3666848775860826
+    ],
+    "to": [
+     0.36235775447667373,
+     0.9320390859672264
+    ],
+    "style": {
+     "color": "a",
+     "width": 9
+    }
+   },
+   "r": "{\"created\":[\"rq\"],\"changed\":[],\"summary\":\"segment `rq`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "fr",
+    "space": "ax2",
+    "from": [
+     0.6712121661589577,
+     0.3666848775860826
+    ],
+    "to": [
+     0.36235775447667373,
+     0.3666848775860826
+    ],
+    "style": {
+     "color": "d",
+     "width": 7
+    }
+   },
+   "r": "{\"created\":[\"fr\"],\"changed\":[],\"summary\":\"segment `fr`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "gx",
+    "space": "ax2",
+    "from": [
+     0,
+     0
+    ],
+    "to": [
+     0.6712121661589577,
+     0
+    ],
+    "style": {
+     "color": "warn",
+     "width": 9
+    }
+   },
+   "r": "{\"created\":[\"gx\"],\"changed\":[],\"summary\":\"segment `gx`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_segment",
+   "args": {
+    "id": "gb",
+    "space": "ax2",
+    "from": [
+     0.6712121661589577,
+     0
+    ],
+    "to": [
+     0.36235775447667373,
+     0
+    ],
+    "style": {
+     "color": "d",
+     "width": 9
+    }
+   },
+   "r": "{\"created\":[\"gb\"],\"changed\":[],\"summary\":\"segment `gb`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "r1",
+    "tex": "\\color{#ffd166}{\\alpha}\\text{ then }\\color{#ba68c8}{\\beta}\\text{: turn by }\\alpha+\\beta",
+    "at": [
+     940,
+     150
+    ],
+    "size": 46
+   },
+   "r": "{\"created\":[\"r1\"],\"changed\":[],\"summary\":\"math `r1`: \\\\color{#ffd166}{\\\\alpha}\\\\text{ then }\\\\col\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "r2",
+    "tex": "\\color{#ff8a65}{\\cos\\beta}\\text{ along the }\\alpha\\text{ ray}",
+    "at": [
+     940,
+     250
+    ],
+    "size": 46
+   },
+   "r": "{\"created\":[\"r2\"],\"changed\":[],\"summary\":\"math `r2`: \\\\color{#ff8a65}{\\\\cos\\\\beta}\\\\text{ along t\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "r3",
+    "tex": "\\color{#58c4dd}{\\sin\\beta}\\text{ at a right angle}",
+    "at": [
+     940,
+     340
+    ],
+    "size": 46
+   },
+   "r": "{\"created\":[\"r3\"],\"changed\":[],\"summary\":\"math `r3`: \\\\color{#58c4dd}{\\\\sin\\\\beta}\\\\text{ at a ri\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "h1",
+    "tex": "\\color{#ff8a65}{\\text{rise }\\sin\\alpha\\cos\\beta}",
+    "at": [
+     940,
+     190
+    ],
+    "size": 50
+   },
+   "r": "{\"created\":[\"h1\"],\"changed\":[],\"summary\":\"math `h1`: \\\\color{#ff8a65}{\\\\text{rise }\\\\sin\\\\alpha\\\\c\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "h2",
+    "tex": "\\color{#58c4dd}{\\text{rise }\\cos\\alpha\\sin\\beta}",
+    "at": [
+     940,
+     290
+    ],
+    "size": 50
+   },
+   "r": "{\"created\":[\"h2\"],\"changed\":[],\"summary\":\"math `h2`: \\\\color{#58c4dd}{\\\\text{rise }\\\\cos\\\\alpha\\\\s\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "hs",
+    "tex": "\\text{height of }Q = \\sin(\\alpha+\\beta)",
+    "at": [
+     940,
+     400
+    ],
+    "size": 46
+   },
+   "r": "{\"created\":[\"hs\"],\"changed\":[],\"summary\":\"math `hs`: \\\\text{height of }Q = \\\\sin(\\\\alpha+\\\\beta)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "sa",
+    "tex": "\\sin(\\alpha+\\beta) = \\color{#ff8a65}{\\sin\\alpha\\cos\\beta} + \\color{#58c4dd}{\\cos\\alpha\\sin\\beta}",
+    "at": [
+     940,
+     500
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"sa\"],\"changed\":[],\"summary\":\"math `sa`: \\\\sin(\\\\alpha+\\\\beta) = \\\\color{#ff8a65}{\\\\si\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "k1",
+    "tex": "\\color{#ff8a65}{\\text{across }\\cos\\alpha\\cos\\beta}",
+    "at": [
+     940,
+     190
+    ],
+    "size": 50
+   },
+   "r": "{\"created\":[\"k1\"],\"changed\":[],\"summary\":\"math `k1`: \\\\color{#ff8a65}{\\\\text{across }\\\\cos\\\\alpha\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "k2",
+    "tex": "\\color{#ba68c8}{\\text{back }\\sin\\alpha\\sin\\beta}",
+    "at": [
+     940,
+     290
+    ],
+    "size": 50
+   },
+   "r": "{\"created\":[\"k2\"],\"changed\":[],\"summary\":\"math `k2`: \\\\color{#ba68c8}{\\\\text{back }\\\\sin\\\\alpha\\\\s\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "kc",
+    "tex": "\\text{width of }Q = \\cos(\\alpha+\\beta)",
+    "at": [
+     940,
+     400
+    ],
+    "size": 46
+   },
+   "r": "{\"created\":[\"kc\"],\"changed\":[],\"summary\":\"math `kc`: \\\\text{width of }Q = \\\\cos(\\\\alpha+\\\\beta)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "ca",
+    "tex": "\\cos(\\alpha+\\beta) = \\color{#ff8a65}{\\cos\\alpha\\cos\\beta} - \\color{#ba68c8}{\\sin\\alpha\\sin\\beta}",
+    "at": [
+     940,
+     500
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"ca\"],\"changed\":[],\"summary\":\"math `ca`: \\\\cos(\\\\alpha+\\\\beta) = \\\\color{#ff8a65}{\\\\co\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_equation",
+   "args": {
+    "id": "fin",
+    "tex": true,
+    "at": [
+     940,
+     330
+    ],
+    "size": 40,
+    "line_height": 110,
+    "lines": [
+     "\\color{#ff8a65}{\\cos^2\\theta} + \\color{#58c4dd}{\\sin^2\\theta} = 1",
+     "\\sin(\\alpha+\\beta) = \\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta",
+     "\\cos(\\alpha+\\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta"
+    ]
+   },
+   "r": "{\"created\":[\"fin\",\"fin.l0\",\"fin.l1\",\"fin.l2\"],\"changed\":[],\"summary\":\"equation `fin` with 3 lines (fin.l0..fin.l2)\",\"warnings\":[]}"
+  },
+  {
+   "name": "lesson_storyboard",
+   "args": {
+    "title": "Two trig identities",
+    "audience": "secondary",
+    "recap": false,
+    "show_titles": false,
+    "title_card": false,
+    "append": true,
+    "beats": [
+     {
+      "caption": "Walk a point round a circle of radius 1. Its right triangle always has hypotenuse 1.",
+      "steps": [
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "q",
+         "duration": 0.4
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_draw",
+        "args": {
+         "target": "ax",
+         "duration": 0.9
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_draw",
+        "args": {
+         "target": "circ",
+         "duration": 1.2
+        },
+        "at": 0.6
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "rad",
+         "duration": 0.6
+        },
+        "at": 1.8
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "P",
+         "duration": 0.4
+        },
+        "at": 1.8
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "wid",
+         "duration": 0.6
+        },
+        "at": 2.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "hgt",
+         "duration": 0.6
+        },
+        "at": 2.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "arc",
+         "duration": 0.6
+        },
+        "at": 2.4
+       },
+       {
+        "tool": "anim_tween_var",
+        "args": {
+         "var": "T",
+         "to": 0.45,
+         "duration": 1.3,
+         "ease": "smooth"
+        },
+        "at": 2.6
+       },
+       {
+        "tool": "anim_tween_var",
+        "args": {
+         "var": "T",
+         "to": 0.9,
+         "duration": 1.3,
+         "ease": "smooth"
+        },
+        "at": 4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "lh",
+         "duration": 0.6
+        },
+        "at": 3.2
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "lc",
+         "duration": 0.6
+        },
+        "at": 5.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "ls",
+         "duration": 0.6
+        },
+        "at": 5.6
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "lt",
+         "duration": 0.6
+        },
+        "at": 5.8
+       }
+      ]
+     },
+     {
+      "caption": "Build a square on each leg. As the point moves, one square grows while the other shrinks.",
+      "steps": [
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "q",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "ls",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "lc",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "lt",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "lh",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "sqc",
+         "duration": 0.8
+        },
+        "at": 0.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "sqs",
+         "duration": 0.8
+        },
+        "at": 1
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "lgc",
+         "duration": 0.6
+        },
+        "at": 1.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "lgs",
+         "duration": 0.6
+        },
+        "at": 1.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "barc",
+         "duration": 0.6
+        },
+        "at": 1.6
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "bars",
+         "duration": 0.6
+        },
+        "at": 1.6
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "cv",
+         "duration": 0.6
+        },
+        "at": 2
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "sv",
+         "duration": 0.6
+        },
+        "at": 2
+       },
+       {
+        "tool": "anim_tween_var",
+        "args": {
+         "var": "T",
+         "to": 0.2,
+         "duration": 1.8,
+         "ease": "smooth"
+        },
+        "at": 2.6
+       },
+       {
+        "tool": "anim_tween_var",
+        "args": {
+         "var": "T",
+         "to": 1.35,
+         "duration": 2.6,
+         "ease": "smooth"
+        },
+        "at": 4.6
+       },
+       {
+        "tool": "anim_tween_var",
+        "args": {
+         "var": "T",
+         "to": 0.9,
+         "duration": 1.4,
+         "ease": "smooth"
+        },
+        "at": 7.4
+       }
+      ]
+     },
+     {
+      "caption": "The two areas always fill one whole bar: the sum stays $1$.",
+      "steps": [
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "one",
+         "duration": 0.6
+        },
+        "at": 0.2
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "onet",
+         "duration": 0.6
+        },
+        "at": 0.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "sq",
+         "duration": 0.6
+        },
+        "at": 1
+       },
+       {
+        "tool": "anim_tween_var",
+        "args": {
+         "var": "T",
+         "to": 0.35,
+         "duration": 1.6,
+         "ease": "smooth"
+        },
+        "at": 1.6
+       },
+       {
+        "tool": "anim_tween_var",
+        "args": {
+         "var": "T",
+         "to": 1.2,
+         "duration": 2,
+         "ease": "smooth"
+        },
+        "at": 3.4
+       },
+       {
+        "tool": "anim_tween_var",
+        "args": {
+         "var": "T",
+         "to": 0.9,
+         "duration": 1.2,
+         "ease": "smooth"
+        },
+        "at": 5.6
+       }
+      ]
+     },
+     {
+      "caption": "That is Pythagoras: legs squared add to the hypotenuse squared, so $\\cos^2\\theta+\\sin^2\\theta=1$.",
+      "steps": [
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "pb",
+         "duration": 1
+        },
+        "at": 0.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "pc",
+         "duration": 1
+        },
+        "at": 2.6
+       }
+      ]
+     },
+     {
+      "caption": "Now turn by $\\alpha$, then by $\\beta$. How high does the point $Q$ end up?",
+      "steps": [
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "rad",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "hgt",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "wid",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "P",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "arc",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "lh",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "ls",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "lc",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "lt",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "sqc",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "sqs",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "barc",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "bars",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "lgc",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "lgs",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "one",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "onet",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "cv",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "sv",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "sq",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "pb",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "pc",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "ax",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "circ",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_draw",
+        "args": {
+         "target": "ax2",
+         "duration": 0.8
+        },
+        "at": 0.3
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "c2",
+         "duration": 0.8
+        },
+        "at": 0.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "aA",
+         "duration": 0.8
+        },
+        "at": 0.7
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "tA",
+         "duration": 0.6
+        },
+        "at": 0.9
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "rA",
+         "duration": 0.6
+        },
+        "at": 0.9
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "aB",
+         "duration": 0.8
+        },
+        "at": 1.8
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "tB",
+         "duration": 0.6
+        },
+        "at": 2
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "rQ",
+         "duration": 0.6
+        },
+        "at": 2
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "QP",
+         "duration": 0.4
+        },
+        "at": 2.2
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "tQ",
+         "duration": 0.6
+        },
+        "at": 2.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "r1",
+         "duration": 0.8
+        },
+        "at": 1.2
+       }
+      ]
+     },
+     {
+      "caption": "Walk $\\cos\\beta$ along the $\\alpha$ ray, then $\\sin\\beta$ at a right angle. That reaches $Q$.",
+      "steps": [
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "sF",
+         "duration": 0.6
+        },
+        "at": 0.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "tF",
+         "duration": 0.6
+        },
+        "at": 0.6
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "r2",
+         "duration": 0.6
+        },
+        "at": 0.6
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "sQ",
+         "duration": 0.6
+        },
+        "at": 1.8
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "tS",
+         "duration": 0.6
+        },
+        "at": 2
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "r3",
+         "duration": 0.6
+        },
+        "at": 2
+       }
+      ]
+     },
+     {
+      "caption": "Cut out two small right triangles. Each one has the angle $\\alpha$, so each rises by a height we know.",
+      "steps": [
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "r1",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "r2",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "r3",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "tri1",
+         "duration": 0.8
+        },
+        "at": 0.6
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "gf",
+         "duration": 0.6
+        },
+        "at": 1
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "h1",
+         "duration": 0.6
+        },
+        "at": 1.2
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "tri2",
+         "duration": 0.8
+        },
+        "at": 2.8
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "fr",
+         "duration": 0.6
+        },
+        "at": 3.2
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "rq",
+         "duration": 0.6
+        },
+        "at": 3.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "h2",
+         "duration": 0.6
+        },
+        "at": 3.6
+       }
+      ]
+     },
+     {
+      "caption": "Slide the orange rise under the blue one. Stacked, they reach exactly the height of $Q$.",
+      "steps": [
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "gf2",
+         "duration": 0.3
+        },
+        "at": 0.2
+       },
+       {
+        "tool": "anim_tween_var",
+        "args": {
+         "var": "S",
+         "to": 1,
+         "duration": 1.6,
+         "ease": "smooth"
+        },
+        "at": 0.6
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "hs",
+         "duration": 0.6
+        },
+        "at": 2.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "sa",
+         "duration": 1
+        },
+        "at": 3.4
+       }
+      ]
+     },
+     {
+      "caption": "The widths work the same way: go across by $\\cos\\alpha\\cos\\beta$, then back by $\\sin\\alpha\\sin\\beta$.",
+      "steps": [
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "h1",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "h2",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "hs",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "sa",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "gf2",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "tri1",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "tri2",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "gf",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "rq",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "fr",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "gx",
+         "duration": 0.6
+        },
+        "at": 0.6
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "k1",
+         "duration": 0.6
+        },
+        "at": 0.8
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "gb",
+         "duration": 0.6
+        },
+        "at": 2
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "k2",
+         "duration": 0.6
+        },
+        "at": 2.2
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "kc",
+         "duration": 0.6
+        },
+        "at": 3.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "ca",
+         "duration": 1
+        },
+        "at": 4.4
+       }
+      ]
+     },
+     {
+      "caption": "Recap: the squares on the legs sum to $1$, and stacked triangles give the addition formulas.",
+      "steps": [
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "k1",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "k2",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "kc",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "ca",
+         "duration": 0.5
+        },
+        "at": 0
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "tri1",
+         "duration": 0.6
+        },
+        "at": 0.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "tri2",
+         "duration": 0.6
+        },
+        "at": 0.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "gf",
+         "duration": 0.6
+        },
+        "at": 0.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "rq",
+         "duration": 0.6
+        },
+        "at": 0.4
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "fr",
+         "duration": 0.6
+        },
+        "at": 0.4
+       },
+       {
+        "tool": "anim_write",
+        "args": {
+         "target": "fin",
+         "duration": 2.4
+        },
+        "at": 0.6
+       }
+      ]
+     }
+    ]
+   },
+   "r": "{\"created\":[\"beat1_caption\",\"fadein_beat1_caption\",\"fadein_q\",\"draw_ax\",\"draw_circ\",\"fadein_rad\",\"fadein_P\",\"fadein_wid\",\"fadein_hgt\",\"fadein_arc\",\"tween_T\",\"tween_T_2\",\"fadein_lh\",\"fadein_lc\",\"fadein_ls\",\"fadein_lt\",\"fadeout_beat1_caption\",\"beat2_caption\",\"fadein_beat2_caption\",\"fadeout_q\",\"fadeout_ls\",\"fadeout_lc\",\"fadeout_lt\",\"fadeout_lh\",\"fadein_sqc\",\"fadein_sqs\",\"fadein_lgc\",\"fadein_lgs\",\"fadein_barc\",\"fadein_bars\",\"fadein_cv\",\"fadein_sv\",\"tween_T_3\",\"tween_T_4\",\"tween_T_5\",\"fadeout_beat2_caption\",\"beat3_caption\",\"fadein_beat3_caption\",\"fadein_one\",\"fadein_onet\",\"fadein_sq\",\"tween_T_6\",\"tween_T_7\",\"tween_T_8\",\"fadeout_beat3_caption\",\"beat4_caption\",\"fadein_beat4_caption\",\"fadein_pb\",\"fadein_pc\",\"fadeout_beat4_caption\",\"beat5_caption\",\"fadein_beat5_caption\",\"fadeout_rad\",\"fadeout_hgt\",\"fadeout_wid\",\"fadeout_P\",\"fadeout_arc\",\"fadeout_lh_2\",\"fadeout_ls_2\",\"fadeout_lc_2\",\"fadeout_lt_2\",\"fadeout_sqc\",\"fadeout_sqs\",\"fadeout_barc\",\"fadeout_bars\",\"fadeout_lgc\",\"fadeout_lgs\",\"fadeout_one\","
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_over_curve\",\"ids\":[\"lc\",\"arc\"],\"message\":\"text `lc` sits on the curve `arc` at t=5.7s: move the text clear of the line (an offset beside the curve, or give it a background)\"},{\"severity\":\"warning\",\"code\":\"text_over_curve\",\"ids\":[\"tS\",\"c2\"],\"message\":\"text `tS` sits on the curve `c2` at t=38.7s: move the text clear of the line (an offset beside the curve, or give it a background)\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"lc\",\"lt\"],\"message\":\"text of `lc` and `lt` overlap at t=6.2s\"}]}}"
+  },
+  "lint before autofix: 3 issue(s): [?] text `lc` sits on the curve `arc` at t=5.7s: move the text clear of the line (an offset beside the curve, or give it a background) | [?] text `tS` sits on the curve `c2` at t=38.7s: move the text clear of the line (an offset beside the curve, or give it a background) | [?] text of `lc` and `lt` overlap at t=6.2s",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_over_curve\",\"ids\":[\"lc\",\"arc\"],\"what\":\"moved `lc` by (0, -36) off the curve `arc`\"},{\"code\":\"text_over_curve\",\"ids\":[\"tS\",\"c2\"],\"what\":\"moved `tS` by (0, 24) off the curve `c2`\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 2 issue(s); lint is clean {\"clean\":true,\"fixed\":[{\"code\":\"text_over_curve\",\"ids\":[\"lc\",\"arc\"],\"what\":\"moved `lc` by (0, -36) off the curve `arc`\"},{\"code\":\"text_over_curve\",\"ids\":[\"tS\",\"c2\"],\"what\":\"moved `tS` by (0, 24) off the curve `c2`\"}],\"remaining\":[],\"rounds\":1}",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 12
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 10 beat(s) to 12.0 chars/s: 141 action(s) moved, 71.3s to 76.2s\",\"warnings\":[],\"data\":{\"chars_per_sec\":12,\"beats\":[{\"caption\":\"Walk a point round a circle of radius 1. Its righ…\",\"shown_before\":6.7,\"shown_after\":7.6,\"factor\":1.134},{\"caption\":\"Build a square on each leg. As the point moves, o…\",\"shown_before\":9.1,\"shown_after\":8.017,\"factor\":0.881},{\"caption\":\"The two areas always fill one whole bar: the sum…\",\"shown_before\":7.1,\"shown_after\":5.517,\"factor\":0.777},{\"caption\":\"That is Pythagoras: legs squared add to the hypot…\",\"shown_before\":6.5,\"shown_after\":8.683,\"factor\":1.336},{\"caption\":\"Now turn by $\\\\alpha$, then by $\\\\beta$. How high d…\",\"shown_before\":5,\"shown_after\":6.767,\"factor\":1.353},{\"caption\":\"Walk $\\\\cos\\\\beta$ along the $\\\\alpha$ ray, then $\\\\s…\",\"shown_before\":6.2,\"shown_after\":8.35,\"factor\":1.347},{\"caption\":\"Cut out two small right triangles. Each one has t…\",\"shown_before\":6.8,\"shown_after\":9.1,\"factor\":1.338},{\"captio"
+  },
+  "retime: retimed 10 beat(s) to 12.0 chars/s: 141 action(s) moved, 71.3s to 76.2s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix2: clean",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Untitled\\\", 76.2s, 73 objects, 142 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Untitled\",\"duration\":76.2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"T\":0.9,\"S\":0},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"ax\",\"kind\":\"axes\",\"name\":\"Axes 2\"},{\"id\":\"circ\",\"kind\":\"parametric\",\"name\":\"Parametric curve\"},{\"id\":\"sqc\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"sqs\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"arc\",\"kind\":\"parametric\",\"name\":\"Parametric curve\"},{\"id\":\"rad\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"hgt\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"wid\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"P\",\"kind\":\"point\",\"name\":\"Point on Axes 2\"},{\"id\":\"lh\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#e8eaed}{1}\"},{\"id\":\"ls\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#58c4dd}{\\\\sin\\\\theta}\"},{\"id\":\"lc\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#ff8a65}{\\\\cos\\\\theta}\"},{\"id\":\"lt\",\"kind\":\"math\",\"name\":\"M"
+  },
+  "duration: 76.2s",
+  {
+   "name": "scene_save",
+   "args": {
+    "path": "projects/curriculum-v3/s05/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/curriculum-v3/s05/scene.json` (/Users/ritwiksingh/Desktop/extra/maths/projects/curriculum-v3/s05/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/projects/curriculum-v3/s05/scene.json\"}}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/curriculum-v3/s05.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/s05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":2286,\"encoded_frames\":2286,\"duration\":76.2,\"scene_duration\":76.2,\"size_bytes\":7178095,\"elapsed_s\":17.75}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/s05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":2286,\"encoded_frames\":2286,\"duration\":76.2,\"scene_duration\":76.2,\"size_bytes\":7178095,\"elapsed_s\":17.75}",
+  "done true"
+ ]
+}

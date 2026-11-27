@@ -1,0 +1,32 @@
+{
+  "id": "p04",
+  "topic": "Area and perimeter of rectangles and triangles",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 42.1,
+  "workarounds": 1,
+  "visual_score": 4,
+  "builder_visual_score": 4,
+  "coordinator_note": "Perimeter traced side by side; triangle cut along the diagonal, lifted, flipped and laid on its twin: the half-rectangle idea moves. Polish: blank t=0 frame, messy Area/Perimeter title crossfade at ~11s, faint stray highlight boxes at ~7s, right panel is mostly heading text.",
+  "vs_v2": "better: v2 coloured a static split rectangle; v3 physically moves the half to prove it matches",
+  "gaps": [
+    {
+      "severity": "low",
+      "tool": "lesson_storyboard",
+      "summary": "rearrange rejected as a step; used per-object anim_move/anim_rotate instead"
+    },
+    {
+      "severity": "low",
+      "tool": "anim_highlight",
+      "summary": "min duration 0.6 s and palette roles only (no 'acc'); cell-by-cell count highlight is a thin outline flash, weak as a counter"
+    },
+    {
+      "severity": "low",
+      "tool": "lesson_storyboard",
+      "summary": "first frame (t=0) is blank before the grid fades in; a stronger opening would need a title or pre-visible object"
+    }
+  ],
+  "notes": "CAS confirms 4*3=12, 4+3+4+3=14, 1/2*4*3=6, 3+4+5=12, 3-4-5. Intuition: grid_of_squares counted cell by cell, perimeter traced side by side, triangle half lifted, flipped and laid on the other half. Workaround: per-object anim_move for rearrange. Weak spots: area count highlight subtle; right panel text-only."
+}

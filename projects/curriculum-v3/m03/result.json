@@ -1,0 +1,37 @@
+{
+  "id": "m03",
+  "topic": "Solving linear equations: balance steps for 3x + 5 = 20",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 37.4,
+  "workarounds": 4,
+  "visual_score": 4,
+  "builder_visual_score": 4,
+  "coordinator_note": "Real balance with x-boxes, 5 unit counters and 5-blocks; counters and one 5-block leave both pans, then 3 groups pulse and reduce to x vs 5 while the scale stays level, plus a function-box check. Polish: pan items small, partial write-ons ('3x +' at 3s, '3x = 1' at 14s), equation missing ~19.5s and ~26s, sparse function-box ending.",
+  "vs_v2": "better: v2's scale was two static labelled boxes; v3 physically removes weights and splits groups",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "balance_scale",
+      "summary": "Max 12 items per pan, so 20 had to be four weight-5 blocks. Group fade_in does not reveal pan items (each item needs its own fade_in). No size control: enlarged with anim_scale on the group."
+    },
+    {
+      "severity": "low",
+      "tool": "balance_scale",
+      "summary": "Items inside pans are tiny (about 25 px); removing items does not re-pack the pan; no built-in grouping animation for the divide-by-3 step (used pulses)."
+    },
+    {
+      "severity": "low",
+      "tool": "lesson_storyboard",
+      "summary": "Title card cannot be the first beat when objects are built first without a blank/empty-caption beat; used append:true with title_card:true instead."
+    },
+    {
+      "severity": "low",
+      "tool": "function_box",
+      "summary": "animate:false parts are visible from t=0 and had to be faded in by hand."
+    }
+  ],
+  "notes": "cas: 9 checks (solve x3, evaluate 20-5, 15/3, 3*5+5, 4*5, equivalences). Single large equation at top transformed per step (fade write); balance_scale 3 x-boxes + 5 units vs four 5-blocks, -5 labels, tween vars keep beam level; divide step pulses pairs then keeps one group; function_box check 5 -> 20. Lint clean after autofix/retime. Exported 1280x720 30fps mp4. Weak spots: small pan items, brief equation-less frame at ~19.5s, title overlaps scale during first fade."
+}

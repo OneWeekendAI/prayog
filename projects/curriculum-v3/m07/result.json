@@ -1,0 +1,37 @@
+{
+  "id": "m07",
+  "topic": "Slope and y = mx + b",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 49.1,
+  "workarounds": 2,
+  "visual_score": 4,
+  "builder_visual_score": 3.5,
+  "coordinator_note": "Larger axes, line tilts/shifts live with sliders and a live y=..x+.. readout; new 'hit the dot (2,3)' beat makes m and b work together. Polish: near-empty opening frame, stray highlight box on the intercept, right panel stacks 5 items, recap is text-only.",
+  "vs_v2": "better \u2014 v2 had a small half-frame graph and no applied beat; v3 fills more of the frame and adds hit-the-dot (v2 3).",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "lint_scene/lesson_storyboard",
+      "summary": "Captions overlap axes tick labels every beat; lesson_autofix has to shift them (workaround: autofix pass). Left 3 early beats still leave the right panel sparse."
+    },
+    {
+      "severity": "medium",
+      "tool": "graph_point_on",
+      "summary": "Follows the line, so a fixed target dot needed a hand-computed pixel shape_circle (workaround)."
+    },
+    {
+      "severity": "low",
+      "tool": "anim_highlight",
+      "summary": "Leaves a small stray outline box on the target after highlighting a point; dropped it on the target dot."
+    },
+    {
+      "severity": "low",
+      "tool": "lesson_storyboard",
+      "summary": "Beat 1 and recap start with near-empty frames while the first element writes."
+    }
+  ],
+  "notes": "29 cas calls. Larger equal-scale axes (64px/unit), live equation text_value, new Hit-the-dot beat with m and b tweened together, recap with worked check. Lint clean after autofix/retime/autofix. 1280x720 mp4 49.1 s."
+}

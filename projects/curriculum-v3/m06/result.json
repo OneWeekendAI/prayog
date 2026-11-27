@@ -1,0 +1,32 @@
+{
+  "id": "m06",
+  "topic": "Pythagoras' theorem (squares on sides, four-triangle rearrangement proof)",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 61.7,
+  "workarounds": 3,
+  "visual_score": 4,
+  "builder_visual_score": 3.5,
+  "coordinator_note": "Tiles slide into c^2 and the four triangles visibly slide/turn into two rectangles — motion carries the proof. Polish: opening triangle small with half-empty frames, diagrams sit left/small, one mid-turn triangle looks awkward, closing beat is text-only. Audit fix: a^2 is blue throughout, triangles orange.",
+  "vs_v2": "better — v2's proof beats were static cross-fades; v3 moves the tiles and triangles (v2 3).",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "recipes (pythagoras)",
+      "summary": "Recipe ignores at/size passed through the storyboard: content stays small and left of centre, and its late caption overlaps the a^2 square tiles for one beat; it also runs about 25 s."
+    },
+    {
+      "severity": "medium",
+      "tool": "lesson_storyboard",
+      "summary": "rearrange is rejected inside storyboard steps (tier 2); pieces moved with anim_move + anim_rotate per piece instead."
+    },
+    {
+      "severity": "low",
+      "tool": "rearrange",
+      "summary": "Target centre is the bounding-box centre; two pieces sharing a rectangle get the same target, so a turn+move plan must be computed by hand."
+    }
+  ],
+  "notes": "9 cas checks (equivalent x3, evaluate x5, solve). Proof: four triangles slide from a pile into the (a+b) square, tilted c^2 appears, then triangles turn and slide into two rectangles revealing a^2 and b^2 (matching plan computed in build.mjs). Workarounds: anim_move/rotate for rearrangement; hand-made final beat; second autofix after retime."
+}

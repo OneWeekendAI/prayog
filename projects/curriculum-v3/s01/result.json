@@ -1,0 +1,32 @@
+{
+  "id": "s01",
+  "topic": "Quadratics: completing the square and roots",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 50.3,
+  "workarounds": 2,
+  "visual_score": 4,
+  "builder_visual_score": 3.5,
+  "coordinator_note": "Real intuition: x^2+6x as square plus two 3x strips wrapped round, missing 9-corner filled, then vertex/roots on the parabola and the formula. Polish: algebra-tile beats are small and left-heavy, near-empty frames at ~2s and ~28s (axes fading in), right column gets crowded in the formula beat.",
+  "vs_v2": "better \u2014 v2 was pure symbol pushing then a graph; v3 shows the square being completed geometrically (v2 3).",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "lesson_storyboard",
+      "summary": "Storyboard replaces the scene, so objects must be created after the first call and the rest appended; the first call cannot reference pre-built objects"
+    },
+    {
+      "severity": "low",
+      "tool": "anim_highlight",
+      "summary": "Highlight box on a rect that was moved by anim_move used a stale bounding box, so pulse was used instead"
+    },
+    {
+      "severity": "low",
+      "tool": "text_math",
+      "summary": "\\; spacing renders as a literal semicolon; use backslash-space"
+    }
+  ],
+  "notes": "Geometric completing the square (square + two strips, anim_move/anim_rotate, missing 3x3 corner), then graph vertex/roots and quadratic formula. 18 cas checks. Workarounds: anim_move instead of rearrange in storyboard, text_math objects built after first storyboard call. Weak spots: geometry sits in left half with empty top-right while it plays; graph beats have a small axis."
+}

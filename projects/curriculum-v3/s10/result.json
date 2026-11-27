@@ -1,0 +1,32 @@
+{
+ "id": "s10",
+ "topic": "Binomial theorem and Pascal's triangle",
+ "pass": true,
+ "lint_clean": true,
+ "cas_checked": true,
+ "exported": true,
+ "duration_s": 49.8,
+ "workarounds": 2,
+ "visual_score": 4,
+ "builder_visual_score": 4,
+ "coordinator_note": "Clearly good: parent arrows feed each child, row sums build, (a+b)^2 area grid shows the two ab pieces, triangle rows light up against each expansion, recap keeps the triangle. Minor: sparse 0s frame, ghost '(a+' fragments mid-write, small area-grid labels, (a+b)^3..5 beats are formula-only.",
+ "vs_v2": "better: animated Pascal rule, area model and live row highlighting vs v2's static triangle then text-only expansions",
+ "gaps": [
+  {
+   "severity": "low",
+   "tool": "text_math",
+   "summary": "\\; renders as a literal semicolon; \\quad works"
+  },
+  {
+   "severity": "low",
+   "tool": "lesson_storyboard/rearrange",
+   "summary": "Compacting the triangle needed per-number anim_move + anim_scale; no group-scale for 21 text objects"
+  },
+  {
+   "severity": "low",
+   "tool": "lint lone_glyph",
+   "summary": "Opening single '1' needed a row label at t=0 to pass; frame 0 is still sparse"
+  }
+ ],
+ "notes": "Rows build with two arrows feeding each child, then the triangle shrinks left while an area model (grid_of_squares) for (a+b)^2 and expansions n=3,4,5 appear on the right with matching row lit. Recap keeps triangle beside the formula. Weak: sparse t=0, small captions, mid gap between triangle and panel."
+}

@@ -1,0 +1,32 @@
+{
+  "id": "s05",
+  "topic": "Trig identities: sin^2+cos^2=1 and the addition formula",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 76.2,
+  "workarounds": 3,
+  "visual_score": 4,
+  "builder_visual_score": 4,
+  "coordinator_note": "Leg squares grow/shrink as the point moves with an area bar that always fills to 1 \u2014 a real visual proof; addition formula built on a zoomed quarter-circle with the two rise triangles slid and stacked to Q. Polish: frame 0 is question-only, right column sparse in addition beats, recap is formulas beside a static figure.",
+  "vs_v2": "better \u2014 v2 asserted cos\u00b2+sin\u00b2=1 via Pythagoras text and showed the addition formula small; v3 shows both as moving geometry (v2 3).",
+  "gaps": [
+    {
+      "severity": "low",
+      "tool": "anim_move",
+      "summary": "Moving a segment by an offset in an axes space did not show reliably; replaced by a tween variable driving the segment endpoints"
+    },
+    {
+      "severity": "low",
+      "tool": "shape_polygon",
+      "summary": "No colour role 'text'; used 'primary'. Polygon coords accept variable expressions, which made live area squares and bars possible"
+    },
+    {
+      "severity": "low",
+      "tool": "lesson_storyboard",
+      "summary": "Frame 0 is always near-empty (only the question appears); the right half is sparse during the addition beats"
+    }
+  ],
+  "notes": "Part 1: live squares on the legs plus a fixed-length area bar showing cos^2+sin^2=1. Part 2: larger zoomed axes, stacked-triangle picture built step by step for sin and cos of a sum, recap keeps the figure. Workarounds: separate zoom axes ax2, tween var S for the slide, hex colours inside TeX."
+}

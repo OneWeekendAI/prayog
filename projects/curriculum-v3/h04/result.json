@@ -1,0 +1,32 @@
+{
+  "id": "h04",
+  "topic": "Optimisation with derivatives",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 39.5,
+  "workarounds": 2,
+  "visual_score": 4,
+  "builder_visual_score": 4,
+  "coordinator_note": "After one revision: sheet corners grow with x while a live dot and then the V(x) curve with a sliding tangent track volume; labels x and 12-2x restored, derivation beside the sheet. Minor: t=0 is title-only, the dot leaves no trace before the curve appears, and the graph is dropped during the derivation.",
+  "vs_v2": "better: v2 was a static sheet plus curve; v3 links the changing box to the graph with moving corners and a live tangent.",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "group_create",
+      "summary": "A group made after its members have their own fade_in steps stays hidden; had to drop the group and fade members individually"
+    },
+    {
+      "severity": "low",
+      "tool": "var_add",
+      "summary": "Name x is reserved; error only appears on call (used s)"
+    },
+    {
+      "severity": "low",
+      "tool": "lint_scene",
+      "summary": "Issue entries have no rule field, so logs show [?]"
+    }
+  ],
+  "notes": "Live sheet: corner polygons use expression vertices on var s, tweened with anim_tween_var; dot, tangent and slope readout follow s on the graph. Beats: cut corners, fold/slide x, plot V, tangent flattens, V'=12(x-2)(x-6), x=2 gives 8x8x2=128. CAS: expand, derivative equivalence (expanded and factored), solve, V(2), V(6), slopes, V''(2)<0. Workarounds: individual fades instead of group; expression-vertex polygons instead of a sized rect. Not used: grid_of_squares, rearrange, balance_scale, function_box (no natural fit). Revised per coordinator: axes and a live dot from the start, x and 12-2x labels, V(x) built from the labels, derivation on the right with the sheet kept, dims spaced, title at t=0. Weak spots: t=0 frame is title only; x label is static beside the sheet; no 3D fold."
+}

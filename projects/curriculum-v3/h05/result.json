@@ -1,0 +1,27 @@
+{
+  "id": "h05",
+  "topic": "Integration by substitution and area between curves",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 39.9,
+  "workarounds": 1,
+  "visual_score": 4,
+  "builder_visual_score": 4,
+  "coordinator_note": "After one revision: area sweeps in with a tweened bound, and the substitution is shown as two equal areas (under 2x*sqrt(x^2+1) on [0,1] and sqrt(u) on [1,2], both 1.219). Minor: t=0 is bare axes (autofix blank_start), the right panel is cramped during substitution, and the last 15s are formula-led.",
+  "vs_v2": "better (slightly): same layout as v2, plus an animated sweep and a visual same-area substitution beat.",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "lesson_autofix",
+      "summary": "t=0.00 frame still bare axes despite 0.01s fade-ins (blank_start autofix); title appears from ~0.1s"
+    },
+    {
+      "severity": "low",
+      "tool": "anim_write",
+      "summary": "mid-write frames show partial formulas when sampled"
+    }
+  ],
+  "notes": "Revision: area under 2x*sqrt(x^2+1) (1.219) swept beside area under sqrt(u) from 1 to 2 on a second axes (same area, simpler shape); title card; pulses on shaded region at the end. CAS adds I1~1.219. Workaround: manual layout. MP4 exports/curriculum-v3/h05.mp4 720p 30fps."
+}

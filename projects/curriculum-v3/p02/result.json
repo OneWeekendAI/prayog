@@ -1,0 +1,37 @@
+{
+  "id": "p02",
+  "topic": "Multiplication as area (arrays)",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 36.7,
+  "workarounds": 2,
+  "visual_score": 4,
+  "builder_visual_score": 3.5,
+  "coordinator_note": "After rework: one equation at a time, rows pull apart for 4+4+4, a real quarter-turn with re-labelled braces (4 rows / 3 in each row), fade-written equations. Polish left: blank opening frame, grid only ~1/3 of frame with empty right side.",
+  "vs_v2": "better: v2 stacked 4 equations beside a small static grid; v3 moves the grid to carry repeated addition and commutativity",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "lesson_storyboard",
+      "summary": "rearrange is rejected as a storyboard step (tier 2); rows and numbers moved with per-object anim_move instead (workaround 1)."
+    },
+    {
+      "severity": "medium",
+      "tool": "lesson_storyboard",
+      "summary": "append:true needed when objects are built first (workaround 2)."
+    },
+    {
+      "severity": "low",
+      "tool": "grid_of_squares",
+      "summary": "Its row_labels/col_labels were not used because they are not storyboard-revealable with braces; braces and labels built by hand. Grid cell ids need manual fade-ins to avoid an empty t=0 frame."
+    },
+    {
+      "severity": "low",
+      "tool": "anim_write",
+      "summary": "mode fade removes lone glyphs; a half-faded '3x4' still shows briefly while the final equation fades in."
+    }
+  ],
+  "notes": "Rework pass: single current equation (4+4+4 -> 3x4 -> 4x3 -> 3x4=4x3) at the right, written with mode fade; braces re-labelled after the quarter turn ('4 rows', '3 in each row') and restored on the turn back. Grid cell 140 (about 1.1x, capped because the rotated 4x3 must fit the frame vertically). Lint clean after autofix/retime; CAS 4 evaluates + 4 equivalent. Skipped optional 2x6 beat."
+}

@@ -1,0 +1,32 @@
+{
+ "id": "h02",
+ "topic": "Derivative as slope of the tangent",
+ "pass": true,
+ "lint_clean": true,
+ "cas_checked": true,
+ "exported": true,
+ "duration_s": 19.3,
+ "workarounds": 1,
+ "visual_score": 3.5,
+ "builder_visual_score": 3.8,
+ "coordinator_note": "Better after one revision: secant with shrinking \u0394y/\u0394x triangle and live slope settling on 0.5403; tangent rides sin with dashed connector to f'. Held below 4: 3 s text-only intro, near-empty cross-fade at ~7.6s, recap static ~6s of a 19s lesson, f' curve shown whole rather than traced, labels touch curves. Short (19s).",
+ "vs_v2": "better: live secant slope readout and connector make the limit visible; v2 reused a half-frame recipe and text-only ending",
+ "gaps": [
+  {
+   "severity": "low",
+   "tool": "graph_vline",
+   "summary": "No cross-axes connector; used two aligned dashed vlines on stacked axes"
+  },
+  {
+   "severity": "low",
+   "tool": "layout_axes",
+   "summary": "Pi tick labels sit on the curve in the full-width plots"
+  },
+  {
+   "severity": "low",
+   "tool": "lint_scene",
+   "summary": "Wide equation text flagged off-edge; autofix repositioned it"
+  }
+ ],
+ "notes": "Recipe dropped. Beats: intro, secant->tangent with slope triangle and live slope readout (h from 2 to 0.01), tangent riding with traced f' and dashed connector plus pulses at flat points, recap with formula beside curve and tangent. All CAS checks kept."
+}

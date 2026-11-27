@@ -1,0 +1,32 @@
+{
+  "id": "u01",
+  "topic": "Matrices as linear transformations and the determinant",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 50.1,
+  "workarounds": 2,
+  "visual_score": 4,
+  "builder_visual_score": 4,
+  "coordinator_note": "Solid: the grid shears under A, the unit square becomes a parallelogram with a live area readout, and a k slider collapses the plane to a line as det goes to 0. Weak: the first ~15s are a static grid while the columns are explained, and the closing beat is static text. Audit fix: e2 image/label/column 2 now use the red the tool draws (bad).",
+  "vs_v2": "same (slightly better): nearly identical to v2, but frame 0 now shows the grid and title instead of a title card.",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "lesson_storyboard",
+      "summary": "tier-2 creators (layout_axes, grid_transform, text_math, text_value, ui_slider) still cannot sit inside steps; all objects created up front and revealed by fade_in."
+    },
+    {
+      "severity": "low",
+      "tool": "lesson_autofix",
+      "summary": "off_canvas autofix wrapped a wide text_value into two lines and moved a det formula 296 units up instead of shrinking; fixed by shortening text and size manually."
+    },
+    {
+      "severity": "low",
+      "tool": "grid_transform",
+      "summary": "no motion until beat 3 (~15 s of static grid while columns are explained); no way to animate basis arrows per beat."
+    }
+  ],
+  "notes": "Frame 0 shows grid plus title. Plot is ~700x560 px on the left; right column has matrix, Ae1/Ae2, live area readout, det formula, k slider collapsing the plane. Weak spot: first ~15 s are static. cas verified det=2, Ae1/Ae2 entries, shoelace area 2, det [[1,1],[k,2]]=2-k, k=2 root, singular det 0, ad-bc."
+}

@@ -1,0 +1,47 @@
+{
+  "id": "p03",
+  "topic": "Equivalent fractions and comparing",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 79.8,
+  "workarounds": 5,
+  "visual_score": 4,
+  "builder_visual_score": 3.5,
+  "coordinator_note": "After rework: title card, wide bars with a shared line, 12-square grids, a counter-weighted balance (8 vs 9 dots) and a \u00d72 machine with a bar check. Polish left: 'Which is bigger?' touches the grid tops, captions crowd the fraction labels (~45-52s, ~76s), machine/mini-bar labels small, scale tilt subtle, 80s is long.",
+  "vs_v2": "better: v2 was the same stacked bars throughout; v3 adds area grids, a weighing beat and a check bar",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "lesson_storyboard",
+      "summary": "Cannot host function_box/timeline animations inside a beat; function_box actions are timed outside beats, so retime disturbs them. Built the machine after retime and appended a timeline_beat."
+    },
+    {
+      "severity": "medium",
+      "tool": "lint_scene",
+      "summary": "anim_pulse on a text object later reported a false chain/cmp text overlap with an already faded-out object; dropped the pulse."
+    },
+    {
+      "severity": "low",
+      "tool": "grid_of_squares",
+      "summary": "Only square cells, so a 1xN fraction bar of equal total width is not possible; bars are shape_rect groups."
+    },
+    {
+      "severity": "medium",
+      "tool": "balance_scale",
+      "summary": "No size control and the tilt for 8 vs 9 is small; used unit weights plus my own large labels"
+    },
+    {
+      "severity": "low",
+      "tool": "function_box",
+      "summary": "Rule text on the box stays small and the box cannot be sized; added a large separate label"
+    },
+    {
+      "severity": "low",
+      "tool": "text_math",
+      "summary": "Anchor of fraction text is offset from its y, so label placement needed trial and error"
+    }
+  ],
+  "notes": "Rework pass: title card via a first non-append storyboard, wider bars, labels under grids, scale with unit weights and big labels, machine with big rule label plus final same-length bar check. Remaining weak spots: machine frame is sparse, mini-bar labels small, scale tilt subtle, 80 s is long."
+}

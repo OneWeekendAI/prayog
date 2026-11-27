@@ -1,0 +1,1911 @@
+{
+  "version": "0.1",
+  "title": "Slope and y = mx + b",
+  "duration": 49.1,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "m": 1.0,
+    "b": 0.0,
+    "wait_clock": 0
+  },
+  "objects": [
+    {
+      "id": "canvas",
+      "label": "Canvas frame (invisible)",
+      "type": "axes",
+      "x_range": [
+        -1280.0,
+        2560.0,
+        100
+      ],
+      "y_range": [
+        -1440.0,
+        720.0,
+        100
+      ],
+      "rect": [
+        -1280.0,
+        -720.0,
+        3840.0,
+        2160.0
+      ],
+      "show": false
+    },
+    {
+      "id": "ax",
+      "type": "axes",
+      "x_range": [
+        -3.0,
+        8.0,
+        1.0
+      ],
+      "y_range": [
+        -4.0,
+        4.0,
+        1.0
+      ],
+      "rect": [
+        40.0,
+        95.0,
+        704.0,
+        512.0
+      ],
+      "show": true
+    },
+    {
+      "id": "ln",
+      "type": "graph",
+      "on": "ax",
+      "expr": "m*x+b",
+      "color": "#58c4dd",
+      "width": 7.0
+    },
+    {
+      "id": "tri",
+      "type": "polygon",
+      "on": "ax",
+      "points": [
+        [
+          "0.5",
+          "m*(0.5) + b"
+        ],
+        [
+          "1.5",
+          "m*(0.5) + b"
+        ],
+        [
+          "1.5",
+          "m*(1.5) + b"
+        ]
+      ],
+      "closed": true,
+      "color": "#ff8a65",
+      "width": 5.0,
+      "fill": "#ff8a65",
+      "fill_opacity": 0.30000001192092896
+    },
+    {
+      "id": "ic",
+      "type": "point",
+      "on": "ax",
+      "graph": "ln",
+      "x": "0",
+      "radius": 12.0,
+      "color": "#81c784"
+    },
+    {
+      "id": "tp",
+      "type": "group",
+      "children": [
+        "tp_fill",
+        "tp_edge"
+      ]
+    },
+    {
+      "id": "tp_fill",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "373",
+          "-159"
+        ],
+        [
+          "372.950531",
+          "-157.866975"
+        ],
+        [
+          "372.802501",
+          "-156.742574"
+        ],
+        [
+          "372.557036",
+          "-155.635352"
+        ],
+        [
+          "372.216004",
+          "-154.553738"
+        ],
+        [
+          "371.782001",
+          "-153.505963"
+        ],
+        [
+          "371.25833",
+          "-152.5"
+        ],
+        [
+          "370.648977",
+          "-151.543506"
+        ],
+        [
+          "369.958578",
+          "-150.643761"
+        ],
+        [
+          "369.192388",
+          "-149.807612"
+        ],
+        [
+          "368.356239",
+          "-149.041422"
+        ],
+        [
+          "367.456494",
+          "-148.351023"
+        ],
+        [
+          "366.5",
+          "-147.74167"
+        ],
+        [
+          "365.494037",
+          "-147.217999"
+        ],
+        [
+          "364.446262",
+          "-146.783996"
+        ],
+        [
+          "363.364648",
+          "-146.442964"
+        ],
+        [
+          "362.257426",
+          "-146.197499"
+        ],
+        [
+          "361.133025",
+          "-146.049469"
+        ],
+        [
+          "360",
+          "-146"
+        ],
+        [
+          "358.866975",
+          "-146.049469"
+        ],
+        [
+          "357.742574",
+          "-146.197499"
+        ],
+        [
+          "356.635352",
+          "-146.442964"
+        ],
+        [
+          "355.553738",
+          "-146.783996"
+        ],
+        [
+          "354.505963",
+          "-147.217999"
+        ],
+        [
+          "353.5",
+          "-147.74167"
+        ],
+        [
+          "352.543506",
+          "-148.351023"
+        ],
+        [
+          "351.643761",
+          "-149.041422"
+        ],
+        [
+          "350.807612",
+          "-149.807612"
+        ],
+        [
+          "350.041422",
+          "-150.643761"
+        ],
+        [
+          "349.351023",
+          "-151.543506"
+        ],
+        [
+          "348.74167",
+          "-152.5"
+        ],
+        [
+          "348.217999",
+          "-153.505963"
+        ],
+        [
+          "347.783996",
+          "-154.553738"
+        ],
+        [
+          "347.442964",
+          "-155.635352"
+        ],
+        [
+          "347.197499",
+          "-156.742574"
+        ],
+        [
+          "347.049469",
+          "-157.866975"
+        ],
+        [
+          "347",
+          "-159"
+        ],
+        [
+          "347.049469",
+          "-160.133025"
+        ],
+        [
+          "347.197499",
+          "-161.257426"
+        ],
+        [
+          "347.442964",
+          "-162.364648"
+        ],
+        [
+          "347.783996",
+          "-163.446262"
+        ],
+        [
+          "348.217999",
+          "-164.494037"
+        ],
+        [
+          "348.74167",
+          "-165.5"
+        ],
+        [
+          "349.351023",
+          "-166.456494"
+        ],
+        [
+          "350.041422",
+          "-167.356239"
+        ],
+        [
+          "350.807612",
+          "-168.192388"
+        ],
+        [
+          "351.643761",
+          "-168.958578"
+        ],
+        [
+          "352.543506",
+          "-169.648977"
+        ],
+        [
+          "353.5",
+          "-170.25833"
+        ],
+        [
+          "354.505963",
+          "-170.782001"
+        ],
+        [
+          "355.553738",
+          "-171.216004"
+        ],
+        [
+          "356.635352",
+          "-171.557036"
+        ],
+        [
+          "357.742574",
+          "-171.802501"
+        ],
+        [
+          "358.866975",
+          "-171.950531"
+        ],
+        [
+          "360",
+          "-172"
+        ],
+        [
+          "361.133025",
+          "-171.950531"
+        ],
+        [
+          "362.257426",
+          "-171.802501"
+        ],
+        [
+          "363.364648",
+          "-171.557036"
+        ],
+        [
+          "364.446262",
+          "-171.216004"
+        ],
+        [
+          "365.494037",
+          "-170.782001"
+        ],
+        [
+          "366.5",
+          "-170.25833"
+        ],
+        [
+          "367.456494",
+          "-169.648977"
+        ],
+        [
+          "368.356239",
+          "-168.958578"
+        ],
+        [
+          "369.192388",
+          "-168.192388"
+        ],
+        [
+          "369.958578",
+          "-167.356239"
+        ],
+        [
+          "370.648977",
+          "-166.456494"
+        ],
+        [
+          "371.25833",
+          "-165.5"
+        ],
+        [
+          "371.782001",
+          "-164.494037"
+        ],
+        [
+          "372.216004",
+          "-163.446262"
+        ],
+        [
+          "372.557036",
+          "-162.364648"
+        ],
+        [
+          "372.802501",
+          "-161.257426"
+        ],
+        [
+          "372.950531",
+          "-160.133025"
+        ],
+        [
+          "373",
+          "-159"
+        ]
+      ],
+      "closed": true,
+      "width": 0.0,
+      "fill": "#ff8a65",
+      "fill_opacity": 0.8999999761581421
+    },
+    {
+      "id": "tp_edge",
+      "type": "parametric",
+      "on": "canvas",
+      "x": "360+13*cos(s)",
+      "y": "-159+13*sin(s)",
+      "s_range": [
+        0.0,
+        6.283185307
+      ],
+      "color": "#ff8a65",
+      "width": 3.0
+    },
+    {
+      "id": "eqP",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        150.0
+      ],
+      "size": 76.0,
+      "tex": "y = \\color{#ffd166}{m}x + \\color{#81c784}{b}",
+      "display": true
+    },
+    {
+      "id": "runT",
+      "type": "text",
+      "text": "run = 1  (steps right)",
+      "pos": [
+        1010.0,
+        250.0
+      ],
+      "size": 36.0,
+      "align": "center",
+      "color": "#ff8a65"
+    },
+    {
+      "id": "riseT",
+      "type": "text",
+      "text": "rise = {1*m:.1f}  (steps up)",
+      "pos": [
+        1010.0,
+        305.0
+      ],
+      "size": 36.0,
+      "align": "center",
+      "color": "#ff8a65"
+    },
+    {
+      "id": "mdef",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        420.0
+      ],
+      "size": 72.0,
+      "tex": "\\color{#ffd166}{m} = \\frac{\\text{rise}}{\\text{run}}",
+      "display": true
+    },
+    {
+      "id": "bdef",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        250.0
+      ],
+      "size": 44.0,
+      "tex": "\\color{#81c784}{b} = \\text{height at } x = 0",
+      "display": true
+    },
+    {
+      "id": "live",
+      "type": "text",
+      "text": "y = {m:.1f}x + {b:.1f}",
+      "pos": [
+        1010.0,
+        360.0
+      ],
+      "size": 44.0,
+      "align": "center",
+      "color": "#c9ced6"
+    },
+    {
+      "id": "goal",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        250.0
+      ],
+      "size": 48.0,
+      "tex": "\\text{hit the dot } (2,\\,3)",
+      "display": true,
+      "color": "#ff8a65"
+    },
+    {
+      "id": "sm",
+      "type": "group",
+      "children": [
+        "sm_track",
+        "sm_knob",
+        "sm_label"
+      ]
+    },
+    {
+      "id": "sm_track",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "830",
+        "-480"
+      ],
+      "to": [
+        "1190",
+        "-480"
+      ],
+      "color": "#c9ced6",
+      "width": 4.666666507720947
+    },
+    {
+      "id": "sm_knob",
+      "type": "point",
+      "on": "canvas",
+      "x": "830+(90)*((m)-(-2))",
+      "y": "-480",
+      "radius": 14.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "sm_label",
+      "type": "text",
+      "text": "m = {m:.2f}",
+      "pos": [
+        830.0,
+        452.0
+      ],
+      "size": 34.0,
+      "align": "left",
+      "color": "#e8eaed"
+    },
+    {
+      "id": "sb",
+      "type": "group",
+      "children": [
+        "sb_track",
+        "sb_knob",
+        "sb_label"
+      ]
+    },
+    {
+      "id": "sb_track",
+      "type": "segment",
+      "on": "canvas",
+      "from": [
+        "830",
+        "-580"
+      ],
+      "to": [
+        "1190",
+        "-580"
+      ],
+      "color": "#c9ced6",
+      "width": 4.666666507720947
+    },
+    {
+      "id": "sb_knob",
+      "type": "point",
+      "on": "canvas",
+      "x": "830+(90)*((b)-(-2))",
+      "y": "-580",
+      "radius": 14.0,
+      "color": "#81c784"
+    },
+    {
+      "id": "sb_label",
+      "type": "text",
+      "text": "b = {b:.2f}",
+      "pos": [
+        830.0,
+        552.0
+      ],
+      "size": 34.0,
+      "align": "left",
+      "color": "#e8eaed"
+    },
+    {
+      "id": "recap",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        250.0
+      ],
+      "size": 110.0,
+      "tex": "y = \\color{#ffd166}{m}x + \\color{#81c784}{b}",
+      "display": true
+    },
+    {
+      "id": "recap2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        440.0
+      ],
+      "size": 60.0,
+      "tex": "\\color{#ffd166}{m} = \\frac{\\text{rise}}{\\text{run}} \\qquad \\color{#81c784}{b} = \\text{start height}",
+      "display": true
+    },
+    {
+      "id": "recap3",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        640.0,
+        560.0
+      ],
+      "size": 44.0,
+      "tex": "y = 1\\cdot x + 1 \\ \\text{passes through } (2,\\,3)",
+      "display": true,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "card_title",
+      "type": "text",
+      "text": "Slope and y = mx + b",
+      "pos": [
+        640.0,
+        345.6
+      ],
+      "size": 60.0,
+      "align": "center",
+      "max_width": 1152.0
+    },
+    {
+      "id": "l1_title",
+      "type": "text",
+      "text": "A line, two numbers",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "Every straight line is $y = mx + b$. Two numbers, $m$ and $b$, decide where it goes.",
+      "pos": [
+        640.0,
+        640.0
+      ],
+      "size": 32.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0,
+      "transform": {
+        "translate": [
+          "0",
+          "18"
+        ]
+      }
+    },
+    {
+      "id": "l2_title",
+      "type": "text",
+      "text": "Slope: rise over run",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat2_caption",
+      "type": "text",
+      "text": "The slope $m$ is rise over run: go right by the run, then see how far the line climbs.",
+      "pos": [
+        640.0,
+        640.0
+      ],
+      "size": 32.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0,
+      "transform": {
+        "translate": [
+          "0",
+          "18"
+        ]
+      }
+    },
+    {
+      "id": "hl1",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "251.5",
+          "-242.5"
+        ],
+        [
+          "340.5",
+          "-242.5"
+        ],
+        [
+          "340.5",
+          "-331.5"
+        ],
+        [
+          "251.5",
+          "-331.5"
+        ]
+      ],
+      "closed": true,
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "l3_title",
+      "type": "text",
+      "text": "Slide m",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat3_caption",
+      "type": "text",
+      "text": "Slide $m$: a bigger $m$ climbs faster. A negative $m$ goes downhill.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 32.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "l4_title",
+      "type": "text",
+      "text": "Slide b",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat4_caption",
+      "type": "text",
+      "text": "$b$ is where the line crosses the $y$ axis. Slide $b$ and the whole line moves up or down.",
+      "pos": [
+        640.0,
+        640.0
+      ],
+      "size": 32.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0,
+      "transform": {
+        "translate": [
+          "0",
+          "18"
+        ]
+      }
+    },
+    {
+      "id": "hl2",
+      "type": "polygon",
+      "on": "canvas",
+      "points": [
+        [
+          "210",
+          "-329"
+        ],
+        [
+          "254",
+          "-329"
+        ],
+        [
+          "254",
+          "-373"
+        ],
+        [
+          "210",
+          "-373"
+        ]
+      ],
+      "closed": true,
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "l5_title",
+      "type": "text",
+      "text": "Hit the dot",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat5_caption",
+      "type": "text",
+      "text": "Now use both: tune $m$ and $b$ until the line passes through the dot at $(2, 3)$.",
+      "pos": [
+        640.0,
+        640.0
+      ],
+      "size": 32.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0,
+      "transform": {
+        "translate": [
+          "0",
+          "18"
+        ]
+      }
+    },
+    {
+      "id": "l6_title",
+      "type": "text",
+      "text": "So",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat6_caption",
+      "type": "text",
+      "text": "So $y = mx + b$: $m$ is the slope, rise over run, and $b$ is the starting height.",
+      "pos": [
+        640.0,
+        640.0
+      ],
+      "size": 32.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0,
+      "transform": {
+        "translate": [
+          "0",
+          "18"
+        ]
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_card_title",
+      "action": "fade_in",
+      "target": "card_title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "wait",
+      "action": "tween",
+      "tracker": "wait_clock",
+      "from": 0,
+      "to": 0,
+      "start": 0.0,
+      "duration": 1.4,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadeout_card_title",
+      "action": "fade_out",
+      "target": "card_title",
+      "start": 1.4,
+      "duration": 0.5,
+      "ease": "smooth",
+      "tags": [
+        "card"
+      ]
+    },
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 1.6,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_l1_title",
+      "action": "fade_in",
+      "target": "l1_title",
+      "start": 1.6,
+      "duration": 0.814286,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_eqP",
+      "action": "fade_in",
+      "target": "eqP",
+      "start": 1.871429,
+      "duration": 1.085714,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_ax",
+      "action": "create",
+      "target": "ax",
+      "start": 2.685714,
+      "duration": 1.085714,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "draw_ln",
+      "action": "create",
+      "target": "ln",
+      "start": 3.5,
+      "duration": 1.357143,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_live",
+      "action": "fade_in",
+      "target": "live",
+      "start": 4.857143,
+      "duration": 0.814286,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "tween_m",
+      "action": "tween",
+      "tracker": "m",
+      "from": 1.0,
+      "to": 1.5,
+      "start": 5.671429,
+      "duration": 1.357143,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "tween_m_2",
+      "action": "tween",
+      "tracker": "m",
+      "from": 1.5,
+      "to": 1.0,
+      "start": 7.3,
+      "duration": 1.357143,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 9.2,
+      "duration": 0.542857,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_l1_title",
+      "action": "fade_out",
+      "target": "l1_title",
+      "start": 9.2,
+      "duration": 0.814286,
+      "ease": "smooth",
+      "tags": [
+        "out1"
+      ]
+    },
+    {
+      "id": "fadein_beat2_caption",
+      "action": "fade_in",
+      "target": "beat2_caption",
+      "start": 9.742857,
+      "duration": 0.535632,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_l2_title",
+      "action": "fade_in",
+      "target": "l2_title",
+      "start": 9.742857,
+      "duration": 0.803448,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadeout_live",
+      "action": "fade_out",
+      "target": "live",
+      "start": 9.742857,
+      "duration": 0.66954,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_tri",
+      "action": "fade_in",
+      "target": "tri",
+      "start": 10.010673,
+      "duration": 1.071264,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_runT",
+      "action": "fade_in",
+      "target": "runT",
+      "start": 10.546305,
+      "duration": 0.803448,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_riseT",
+      "action": "fade_in",
+      "target": "riseT",
+      "start": 11.081938,
+      "duration": 0.803448,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_mdef",
+      "action": "create",
+      "target": "mdef",
+      "mode": "auto",
+      "start": 11.61757,
+      "duration": 1.606897,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_hl1",
+      "action": "create",
+      "target": "hl1",
+      "start": 13.492282,
+      "duration": 0.401724,
+      "ease": "smooth",
+      "tags": [
+        "highlight_tri",
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadeout_hl1",
+      "action": "fade_out",
+      "target": "hl1",
+      "start": 14.161823,
+      "duration": 0.401724,
+      "ease": "smooth",
+      "tags": [
+        "highlight_tri",
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadeout_beat2_caption",
+      "action": "fade_out",
+      "target": "beat2_caption",
+      "start": 16.27619,
+      "duration": 0.535632,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadeout_l2_title",
+      "action": "fade_out",
+      "target": "l2_title",
+      "start": 16.27619,
+      "duration": 0.803448,
+      "ease": "smooth",
+      "tags": [
+        "out2"
+      ]
+    },
+    {
+      "id": "fadeout_hl1_2",
+      "action": "fade_out",
+      "target": "hl1",
+      "start": 16.27619,
+      "duration": 0.803448,
+      "ease": "smooth",
+      "tags": [
+        "out2"
+      ]
+    },
+    {
+      "id": "fadein_beat3_caption",
+      "action": "fade_in",
+      "target": "beat3_caption",
+      "start": 16.811822,
+      "duration": 0.397884,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_l3_title",
+      "action": "fade_in",
+      "target": "l3_title",
+      "start": 16.811822,
+      "duration": 0.596825,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadeout_mdef",
+      "action": "fade_out",
+      "target": "mdef",
+      "start": 16.811822,
+      "duration": 0.497354,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_live_2",
+      "action": "fade_in",
+      "target": "live",
+      "start": 17.110235,
+      "duration": 0.596825,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_sm_track",
+      "action": "fade_in",
+      "target": "sm_track",
+      "start": 17.010764,
+      "duration": 0.596825,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_sm_knob",
+      "action": "fade_in",
+      "target": "sm_knob",
+      "start": 17.010764,
+      "duration": 0.596825,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_sm_label",
+      "action": "fade_in",
+      "target": "sm_label",
+      "start": 17.010764,
+      "duration": 0.596825,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "tween_m_3",
+      "action": "tween",
+      "tracker": "m",
+      "from": 1.0,
+      "to": 2.0,
+      "start": 17.607589,
+      "duration": 1.193651,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "tween_m_4",
+      "action": "tween",
+      "tracker": "m",
+      "from": 2.0,
+      "to": 0.5,
+      "start": 19.199124,
+      "duration": 1.193651,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "tween_m_5",
+      "action": "tween",
+      "tracker": "m",
+      "from": 0.5,
+      "to": 0.0,
+      "start": 20.591716,
+      "duration": 0.795767,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "tween_m_6",
+      "action": "tween",
+      "tracker": "m",
+      "from": 0.0,
+      "to": -1.0,
+      "start": 21.586425,
+      "duration": 1.193651,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadeout_beat3_caption",
+      "action": "fade_out",
+      "target": "beat3_caption",
+      "start": 23.078489,
+      "duration": 0.397884,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadeout_l3_title",
+      "action": "fade_out",
+      "target": "l3_title",
+      "start": 23.078489,
+      "duration": 0.596825,
+      "ease": "smooth",
+      "tags": [
+        "out3"
+      ]
+    },
+    {
+      "id": "fadein_beat4_caption",
+      "action": "fade_in",
+      "target": "beat4_caption",
+      "start": 23.476372,
+      "duration": 0.531148,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_l4_title",
+      "action": "fade_in",
+      "target": "l4_title",
+      "start": 23.476372,
+      "duration": 0.796721,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_runT",
+      "action": "fade_out",
+      "target": "runT",
+      "start": 23.476372,
+      "duration": 0.663934,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_riseT",
+      "action": "fade_out",
+      "target": "riseT",
+      "start": 23.476372,
+      "duration": 0.663934,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_tri",
+      "action": "fade_out",
+      "target": "tri",
+      "start": 23.476372,
+      "duration": 0.663934,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_ic",
+      "action": "fade_in",
+      "target": "ic",
+      "start": 23.741946,
+      "duration": 0.796721,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "draw_bdef",
+      "action": "create",
+      "target": "bdef",
+      "mode": "auto",
+      "start": 24.00752,
+      "duration": 1.593443,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "draw_hl2",
+      "action": "create",
+      "target": "hl2",
+      "start": 25.600962,
+      "duration": 0.398361,
+      "ease": "smooth",
+      "tags": [
+        "highlight_ic",
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_hl2",
+      "action": "fade_out",
+      "target": "hl2",
+      "start": 26.264897,
+      "duration": 0.398361,
+      "ease": "smooth",
+      "tags": [
+        "highlight_ic",
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_sb_track",
+      "action": "fade_in",
+      "target": "sb_track",
+      "start": 24.00752,
+      "duration": 0.796721,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_sb_knob",
+      "action": "fade_in",
+      "target": "sb_knob",
+      "start": 24.00752,
+      "duration": 0.796721,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_sb_label",
+      "action": "fade_in",
+      "target": "sb_label",
+      "start": 24.00752,
+      "duration": 0.796721,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "tween_b",
+      "action": "tween",
+      "tracker": "b",
+      "from": 0.0,
+      "to": 2.0,
+      "start": 25.335389,
+      "duration": 1.593443,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "tween_b_2",
+      "action": "tween",
+      "tracker": "b",
+      "from": 2.0,
+      "to": -1.0,
+      "start": 27.459979,
+      "duration": 1.859016,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "tween_b_3",
+      "action": "tween",
+      "tracker": "b",
+      "from": -1.0,
+      "to": 1.0,
+      "start": 29.584569,
+      "duration": 1.593443,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_beat4_caption",
+      "action": "fade_out",
+      "target": "beat4_caption",
+      "start": 31.576372,
+      "duration": 0.531148,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_l4_title",
+      "action": "fade_out",
+      "target": "l4_title",
+      "start": 31.576372,
+      "duration": 0.796721,
+      "ease": "smooth",
+      "tags": [
+        "out4"
+      ]
+    },
+    {
+      "id": "fadeout_hl2_2",
+      "action": "fade_out",
+      "target": "hl2",
+      "start": 31.576372,
+      "duration": 0.796721,
+      "ease": "smooth",
+      "tags": [
+        "out4"
+      ]
+    },
+    {
+      "id": "fadein_beat5_caption",
+      "action": "fade_in",
+      "target": "beat5_caption",
+      "start": 32.10752,
+      "duration": 0.515789,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_l5_title",
+      "action": "fade_in",
+      "target": "l5_title",
+      "start": 32.10752,
+      "duration": 0.773684,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadeout_bdef",
+      "action": "fade_out",
+      "target": "bdef",
+      "start": 32.10752,
+      "duration": 0.644737,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "draw_goal",
+      "action": "create",
+      "target": "goal",
+      "mode": "auto",
+      "start": 32.494362,
+      "duration": 1.289474,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_tp",
+      "action": "fade_in",
+      "target": "tp",
+      "start": 32.494362,
+      "duration": 0.773684,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "tween_m_7",
+      "action": "tween",
+      "tracker": "m",
+      "from": -1.0,
+      "to": 2.0,
+      "start": 33.912783,
+      "duration": 1.289474,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "tween_b_4",
+      "action": "tween",
+      "tracker": "b",
+      "from": 1.0,
+      "to": 0.0,
+      "start": 33.912783,
+      "duration": 1.289474,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "tween_m_8",
+      "action": "tween",
+      "tracker": "m",
+      "from": 2.0,
+      "to": 0.5,
+      "start": 35.718046,
+      "duration": 1.289474,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "tween_b_5",
+      "action": "tween",
+      "tracker": "b",
+      "from": 0.0,
+      "to": 2.0,
+      "start": 35.718046,
+      "duration": 1.289474,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "tween_m_9",
+      "action": "tween",
+      "tracker": "m",
+      "from": 0.5,
+      "to": 1.0,
+      "start": 37.523309,
+      "duration": 1.547368,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "tween_b_6",
+      "action": "tween",
+      "tracker": "b",
+      "from": 2.0,
+      "to": 1.0,
+      "start": 37.523309,
+      "duration": 1.547368,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadeout_beat5_caption",
+      "action": "fade_out",
+      "target": "beat5_caption",
+      "start": 39.45752,
+      "duration": 0.515789,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadeout_l5_title",
+      "action": "fade_out",
+      "target": "l5_title",
+      "start": 39.45752,
+      "duration": 0.773684,
+      "ease": "smooth",
+      "tags": [
+        "out5"
+      ]
+    },
+    {
+      "id": "fadein_beat6_caption",
+      "action": "fade_in",
+      "target": "beat6_caption",
+      "start": 39.973309,
+      "duration": 0.515789,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadein_l6_title",
+      "action": "fade_in",
+      "target": "l6_title",
+      "start": 39.973309,
+      "duration": 0.773684,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_ax",
+      "action": "fade_out",
+      "target": "ax",
+      "start": 39.973309,
+      "duration": 0.644737,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_ln",
+      "action": "fade_out",
+      "target": "ln",
+      "start": 39.973309,
+      "duration": 0.644737,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_ic",
+      "action": "fade_out",
+      "target": "ic",
+      "start": 39.973309,
+      "duration": 0.644737,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_tp",
+      "action": "fade_out",
+      "target": "tp",
+      "start": 39.973309,
+      "duration": 0.644737,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_eqP",
+      "action": "fade_out",
+      "target": "eqP",
+      "start": 39.973309,
+      "duration": 0.644737,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_goal",
+      "action": "fade_out",
+      "target": "goal",
+      "start": 39.973309,
+      "duration": 0.644737,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_live_2",
+      "action": "fade_out",
+      "target": "live",
+      "start": 39.973309,
+      "duration": 0.644737,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_sm_track",
+      "action": "fade_out",
+      "target": "sm_track",
+      "start": 39.973309,
+      "duration": 0.644737,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_sm_knob",
+      "action": "fade_out",
+      "target": "sm_knob",
+      "start": 39.973309,
+      "duration": 0.644737,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_sm_label",
+      "action": "fade_out",
+      "target": "sm_label",
+      "start": 39.973309,
+      "duration": 0.644737,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_sb_track",
+      "action": "fade_out",
+      "target": "sb_track",
+      "start": 39.973309,
+      "duration": 0.644737,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_sb_knob",
+      "action": "fade_out",
+      "target": "sb_knob",
+      "start": 39.973309,
+      "duration": 0.644737,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_sb_label",
+      "action": "fade_out",
+      "target": "sb_label",
+      "start": 39.973309,
+      "duration": 0.644737,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "draw_recap",
+      "action": "create",
+      "target": "recap",
+      "mode": "auto",
+      "start": 40.746993,
+      "duration": 1.805263,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "draw_recap2",
+      "action": "create",
+      "target": "recap2",
+      "mode": "auto",
+      "start": 42.810151,
+      "duration": 2.063158,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "draw_recap3",
+      "action": "create",
+      "target": "recap3",
+      "mode": "auto",
+      "start": 45.131204,
+      "duration": 1.805263,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_beat6_caption",
+      "action": "fade_out",
+      "target": "beat6_caption",
+      "start": 47.323309,
+      "duration": 0.515789,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_l6_title",
+      "action": "fade_out",
+      "target": "l6_title",
+      "start": 47.323309,
+      "duration": 0.773684,
+      "ease": "smooth",
+      "tags": [
+        "out6"
+      ]
+    }
+  ],
+  "audience": "middle"
+}

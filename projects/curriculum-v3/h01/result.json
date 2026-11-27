@@ -1,0 +1,27 @@
+{
+  "id": "h01",
+  "topic": "Limits: approach from both sides, sin x / x",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 26.1,
+  "workarounds": 3,
+  "visual_score": 4,
+  "builder_visual_score": 4,
+  "coordinator_note": "Clearly good after one revision: points slide in from both sides at full width with live x/f readouts and 0/0 -> 1 tag; squeeze beat has three points pinching at x=0. Minor: recap holds static ~10s, hole drawn filled not open, stacked lim labels a bit tight, 3.4s formula-only intro. Audit fix: squeeze starts at u=1.8 so all three dots are in range.",
+  "vs_v2": "better: live two-sided readouts and moving squeeze replace v2's static table and 10s of text-only cards",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "recipe_limit_approach",
+      "summary": "size/at ignored and inset/table overlap; replaced by own full-width approach with var tween + text_value readouts"
+    },
+    {
+      "severity": "low",
+      "tool": "lesson_retime",
+      "summary": "retime shortens tween beats; brief axes-only frame when a new axes fades in with its curves"
+    }
+  ],
+  "notes": "Rebuilt without the recipe: question card, full-width approach with sliding points and live readouts, squeeze with three moving points, recap with graph, open hole and formulas beside. CAS checks as before."
+}

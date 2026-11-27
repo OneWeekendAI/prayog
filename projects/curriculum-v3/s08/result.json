@@ -1,0 +1,27 @@
+{
+ "id": "s08",
+ "topic": "Mean, variance and the normal curve",
+ "pass": true,
+ "lint_clean": true,
+ "cas_checked": true,
+ "exported": true,
+ "duration_s": 55.5,
+ "workarounds": 2,
+ "visual_score": 4,
+ "builder_visual_score": 4,
+ "coordinator_note": "Batch C: deviation squares sliding into a row, histogram under the bell. | Audit fix: caption reworded (squares drawn smaller to fit); true-scale squares would overlap. (score restored by main session after rebuild overwrote result.json)",
+ "vs_v2": "same: deviation squares slide into a row and a histogram sits under the bell (v2 also 4)",
+ "gaps": [
+  {
+   "severity": "medium",
+   "tool": "lesson_storyboard",
+   "summary": "Scene objects must be created after the storyboard call (it resets the scene); undocumented."
+  },
+  {
+   "severity": "low",
+   "tool": "cas",
+   "summary": "No erf/integral; 68/95 areas checked via Simpson over cas evaluate."
+  }
+ ],
+ "notes": "Workarounds: q created in storyboard steps; Simpson areas. New: squares-of-deviation beat, anim_pulse."
+}

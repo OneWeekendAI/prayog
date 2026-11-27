@@ -1,0 +1,1742 @@
+{
+  "version": "0.1",
+  "title": "Partial derivatives and the gradient",
+  "duration": 41.9,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "th": 0.9553,
+    "sc_gm": 1.0
+  },
+  "objects": [
+    {
+      "id": "ax",
+      "type": "axes",
+      "x_range": [
+        -3.6,
+        3.6,
+        1.0
+      ],
+      "y_range": [
+        -3.3,
+        3.3,
+        1.0
+      ],
+      "rect": [
+        20.0,
+        30.0,
+        700.0,
+        640.0
+      ],
+      "show": true,
+      "tick_format": "int"
+    },
+    {
+      "id": "ct",
+      "type": "field",
+      "on": "ax",
+      "mode": "contour",
+      "expr": "x^2+2*y^2",
+      "levels": [
+        1.0,
+        3.0,
+        6.0,
+        9.0
+      ],
+      "color": "#8a93a3",
+      "width": 3.0
+    },
+    {
+      "id": "cP",
+      "type": "field",
+      "on": "ax",
+      "mode": "contour",
+      "expr": "(x^2+2*y^2)-(3)",
+      "levels": [
+        0.0
+      ],
+      "density": 200,
+      "color": "#ffffff",
+      "width": 4.0
+    },
+    {
+      "id": "P",
+      "type": "point",
+      "on": "ax",
+      "x": "1.7321*cos(th)",
+      "y": "1.2247*sin(th)",
+      "radius": 10.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "gm",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "1.7321*cos(th)",
+        "1.2247*sin(th)"
+      ],
+      "to": [
+        "2.598*cos(th)",
+        "2.4495*sin(th)"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 8.0,
+      "transform": {
+        "scale": "sc_gm"
+      }
+    },
+    {
+      "id": "tan",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "1.7321*cos(th)+2.598*sin(th)",
+        "1.2247*sin(th)-1.837*cos(th)"
+      ],
+      "to": [
+        "1.7321*cos(th)-2.598*sin(th)",
+        "1.2247*sin(th)+1.837*cos(th)"
+      ],
+      "color": "#ff8a65",
+      "width": 4.0,
+      "dash": [
+        10.0,
+        8.0
+      ]
+    },
+    {
+      "id": "ax1",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "1",
+        "1"
+      ],
+      "to": [
+        "1.5",
+        "1"
+      ],
+      "arrow": "end",
+      "color": "#58c4dd",
+      "width": 7.0
+    },
+    {
+      "id": "ay1",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "1",
+        "1"
+      ],
+      "to": [
+        "1",
+        "2"
+      ],
+      "arrow": "end",
+      "color": "#83e377",
+      "width": 7.0
+    },
+    {
+      "id": "Pl",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        495.0,
+        290.0
+      ],
+      "size": 40.0,
+      "tex": "P",
+      "display": true
+    },
+    {
+      "id": "ga0",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-1.2772033804994292",
+        "0.827270066193873"
+      ],
+      "to": [
+        "-1.7880847326992009",
+        "1.4890861191489717"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp0",
+      "type": "point",
+      "on": "ax",
+      "x": "-1.2772033804994292",
+      "y": "0.827270066193873",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ga1",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-1.132143961379064",
+        "-0.926889974784742"
+      ],
+      "to": [
+        "-1.5850015459306896",
+        "-1.668401954612536"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp1",
+      "type": "point",
+      "on": "ax",
+      "x": "-1.132143961379064",
+      "y": "-0.926889974784742",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ga2",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "1.2274520548608308",
+        "-0.8641068953022895"
+      ],
+      "to": [
+        "1.718432876805163",
+        "-1.5553924115441211"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp2",
+      "type": "point",
+      "on": "ax",
+      "x": "1.2274520548608308",
+      "y": "-0.8641068953022895",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ga3",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "2.1496294837958514",
+        "0.8303893913085537"
+      ],
+      "to": [
+        "3.009481277314192",
+        "1.4947009043553967"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp3",
+      "type": "point",
+      "on": "ax",
+      "x": "2.1496294837958514",
+      "y": "0.8303893913085537",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ga4",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-1.019347407613893",
+        "1.574949342453724"
+      ],
+      "to": [
+        "-1.4270863706594503",
+        "2.8349088164167036"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp4",
+      "type": "point",
+      "on": "ax",
+      "x": "-1.019347407613893",
+      "y": "1.574949342453724",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ga5",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-1.7781637330932012",
+        "-1.1912459314331467"
+      ],
+      "to": [
+        "-2.489429226330482",
+        "-2.144242676579664"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp5",
+      "type": "point",
+      "on": "ax",
+      "x": "-1.7781637330932012",
+      "y": "-1.1912459314331467",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ga6",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "1.1476267806731917",
+        "-1.5301883498905755"
+      ],
+      "to": [
+        "1.606677492942468",
+        "-2.754339029803036"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp6",
+      "type": "point",
+      "on": "ax",
+      "x": "1.1476267806731917",
+      "y": "-1.5301883498905755",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ga7",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "2.866009467376818",
+        "0.6268930263236493"
+      ],
+      "to": [
+        "4.012413254327545",
+        "1.1284074473825687"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp7",
+      "type": "point",
+      "on": "ax",
+      "x": "2.866009467376818",
+      "y": "0.6268930263236493",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ga8",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-2.403430846640801",
+        "1.2695511343414807"
+      ],
+      "to": [
+        "-3.364803185297122",
+        "2.2851920418146654"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp8",
+      "type": "point",
+      "on": "ax",
+      "x": "-2.403430846640801",
+      "y": "1.2695511343414807",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ga9",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-2.544300095131224",
+        "-1.1239521844623204"
+      ],
+      "to": [
+        "-3.562020133183714",
+        "-2.0231139320321767"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp9",
+      "type": "point",
+      "on": "ax",
+      "x": "-2.544300095131224",
+      "y": "-1.1239521844623204",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ga10",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "2.782435292232108",
+        "-0.7931121750866096"
+      ],
+      "to": [
+        "3.8954094091249503",
+        "-1.4276019151558974"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp10",
+      "type": "point",
+      "on": "ax",
+      "x": "2.782435292232108",
+      "y": "-0.7931121750866096",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ga11",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "0.6967067093471654",
+        "0.507247356400526"
+      ],
+      "to": [
+        "0.9753893930860316",
+        "0.9130452415209468"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp11",
+      "type": "point",
+      "on": "ax",
+      "x": "0.6967067093471654",
+      "y": "0.507247356400526",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ga12",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-0.7259323042001402",
+        "-0.4863241150296144"
+      ],
+      "to": [
+        "-1.0163052258801963",
+        "-0.8753834070533059"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp12",
+      "type": "point",
+      "on": "ax",
+      "x": "-0.7259323042001402",
+      "y": "-0.4863241150296144",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ga13",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "1.6975251076211884",
+        "0.24331924399405028"
+      ],
+      "to": [
+        "2.376535150669664",
+        "0.43797463918929047"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp13",
+      "type": "point",
+      "on": "ax",
+      "x": "1.6975251076211884",
+      "y": "0.24331924399405028",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ga14",
+      "type": "segment",
+      "on": "ax",
+      "from": [
+        "-1.7290972726070932",
+        "-0.07149343278480574"
+      ],
+      "to": [
+        "-2.4207361816499304",
+        "-0.12868817901265034"
+      ],
+      "arrow": "end",
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "gp14",
+      "type": "point",
+      "on": "ax",
+      "x": "-1.7290972726070932",
+      "y": "-0.07149343278480574",
+      "radius": 5.0,
+      "color": "#ffffff"
+    },
+    {
+      "id": "ttl",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        60.0
+      ],
+      "size": 36.0,
+      "tex": "\\text{Partial derivatives \\& the gradient}",
+      "display": true
+    },
+    {
+      "id": "fdef",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        180.0
+      ],
+      "size": 52.0,
+      "tex": "f(x,y)=x^2+2y^2",
+      "display": true
+    },
+    {
+      "id": "p1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        330.0
+      ],
+      "size": 56.0,
+      "tex": "\\color{#58c4dd}{\\frac{\\partial f}{\\partial x}}=2x",
+      "display": true
+    },
+    {
+      "id": "p2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        470.0
+      ],
+      "size": 56.0,
+      "tex": "\\color{#83e377}{\\frac{\\partial f}{\\partial y}}=4y",
+      "display": true
+    },
+    {
+      "id": "pv1",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        330.0
+      ],
+      "size": 52.0,
+      "tex": "\\color{#58c4dd}{\\frac{\\partial f}{\\partial x}}(P)=2",
+      "display": true
+    },
+    {
+      "id": "pv2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        460.0
+      ],
+      "size": 52.0,
+      "tex": "\\color{#83e377}{\\frac{\\partial f}{\\partial y}}(P)=4",
+      "display": true
+    },
+    {
+      "id": "gr",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        590.0
+      ],
+      "size": 52.0,
+      "tex": "\\color{#ffd166}{\\nabla f}(P)=(\\color{#58c4dd}{2},\\ \\color{#83e377}{4})",
+      "display": true
+    },
+    {
+      "id": "dot",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        360.0
+      ],
+      "size": 40.0,
+      "tex": "\\color{#ffd166}{\\nabla f}\\cdot\\color{#ff8a65}{\\mathbf{t}}=2(-2)+4(1)=0",
+      "display": true
+    },
+    {
+      "id": "perp",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        500.0
+      ],
+      "size": 56.0,
+      "tex": "\\color{#ffd166}{\\nabla f}\\perp\\text{contour}",
+      "display": true
+    },
+    {
+      "id": "recap",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        360.0
+      ],
+      "size": 50.0,
+      "tex": "\\nabla f=\\left(\\frac{\\partial f}{\\partial x},\\ \\frac{\\partial f}{\\partial y}\\right)",
+      "display": true
+    },
+    {
+      "id": "recap2",
+      "type": "math",
+      "align": "center",
+      "pos": [
+        1010.0,
+        500.0
+      ],
+      "size": 40.0,
+      "tex": "\\text{points uphill,}\\ \\perp\\ \\text{contours}",
+      "display": true,
+      "color": "#81c784"
+    },
+    {
+      "id": "beat1_caption",
+      "type": "text",
+      "text": "Contours join points of equal height. Standing at $P$, which way is uphill?",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat2_caption",
+      "type": "text",
+      "text": "A partial derivative moves one variable and holds the other fixed.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat3_caption",
+      "type": "text",
+      "text": "At $P$: slope $2$ along $x$, slope $4$ along $y$. Together they give the gradient.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat4_caption",
+      "type": "text",
+      "text": "Slide $P$ round the contour: the gradient arrow stays perpendicular to it.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat5_caption",
+      "type": "text",
+      "text": "Gradient arrows at many points: always across the contours, never along them.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat6_caption",
+      "type": "text",
+      "text": "Check: the dot product with the tangent $\\mathbf{t}=(-2,1)$ is zero.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "beat7_caption",
+      "type": "text",
+      "text": "The gradient collects the partial derivatives and points straight uphill.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_beat1_caption",
+      "action": "fade_in",
+      "target": "beat1_caption",
+      "start": 0.0,
+      "duration": 0.329412,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_ax",
+      "action": "fade_in",
+      "target": "ax",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_ct",
+      "action": "fade_in",
+      "target": "ct",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_cP",
+      "action": "fade_in",
+      "target": "cP",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_P",
+      "action": "fade_in",
+      "target": "P",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_gm",
+      "action": "fade_in",
+      "target": "gm",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_ttl",
+      "action": "fade_in",
+      "target": "ttl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_fdef",
+      "action": "fade_in",
+      "target": "fdef",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "tween_th",
+      "action": "tween",
+      "tracker": "th",
+      "from": 0.9553,
+      "to": 2.3,
+      "start": 0.411765,
+      "duration": 2.470588,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "tween_th_2",
+      "action": "tween",
+      "tracker": "th",
+      "from": 2.3,
+      "to": 0.9553,
+      "start": 2.882353,
+      "duration": 2.470588,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadeout_beat1_caption",
+      "action": "fade_out",
+      "target": "beat1_caption",
+      "start": 5.6,
+      "duration": 0.329412,
+      "ease": "smooth",
+      "tags": [
+        "beat1"
+      ]
+    },
+    {
+      "id": "fadein_beat2_caption",
+      "action": "fade_in",
+      "target": "beat2_caption",
+      "start": 5.929412,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_p1",
+      "action": "create",
+      "target": "p1",
+      "mode": "auto",
+      "start": 5.929412,
+      "duration": 1.111111,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_Pl",
+      "action": "fade_in",
+      "target": "Pl",
+      "start": 5.929412,
+      "duration": 0.666667,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_ax1",
+      "action": "fade_in",
+      "target": "ax1",
+      "start": 5.929412,
+      "duration": 0.666667,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "draw_p2",
+      "action": "create",
+      "target": "p2",
+      "mode": "auto",
+      "start": 5.929412,
+      "duration": 1.111111,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_ay1",
+      "action": "fade_in",
+      "target": "ay1",
+      "start": 5.929412,
+      "duration": 0.666667,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadeout_beat2_caption",
+      "action": "fade_out",
+      "target": "beat2_caption",
+      "start": 10.929412,
+      "duration": 0.444444,
+      "ease": "smooth",
+      "tags": [
+        "beat2"
+      ]
+    },
+    {
+      "id": "fadein_beat3_caption",
+      "action": "fade_in",
+      "target": "beat3_caption",
+      "start": 11.373856,
+      "duration": 0.441212,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadeout_p1",
+      "action": "fade_out",
+      "target": "p1",
+      "start": 11.373856,
+      "duration": 0.661818,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadeout_p2",
+      "action": "fade_out",
+      "target": "p2",
+      "start": 11.373856,
+      "duration": 0.661818,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "draw_pv1",
+      "action": "create",
+      "target": "pv1",
+      "mode": "auto",
+      "start": 11.373856,
+      "duration": 1.10303,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "draw_pv2",
+      "action": "create",
+      "target": "pv2",
+      "mode": "auto",
+      "start": 11.373856,
+      "duration": 1.10303,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "scale_gm",
+      "action": "tween",
+      "tracker": "sc_gm",
+      "from": 1.0,
+      "to": 1.25,
+      "start": 11.373856,
+      "duration": 0.330909,
+      "ease": "smooth",
+      "tags": [
+        "pulse_gm",
+        "beat3"
+      ]
+    },
+    {
+      "id": "scale_gm_2",
+      "action": "tween",
+      "tracker": "sc_gm",
+      "from": 1.25,
+      "to": 1.0,
+      "start": 11.704765,
+      "duration": 0.330909,
+      "ease": "smooth",
+      "tags": [
+        "pulse_gm",
+        "beat3"
+      ]
+    },
+    {
+      "id": "draw_gr",
+      "action": "create",
+      "target": "gr",
+      "mode": "auto",
+      "start": 11.373856,
+      "duration": 1.10303,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadeout_beat3_caption",
+      "action": "fade_out",
+      "target": "beat3_caption",
+      "start": 17.440523,
+      "duration": 0.441212,
+      "ease": "smooth",
+      "tags": [
+        "beat3"
+      ]
+    },
+    {
+      "id": "fadein_beat4_caption",
+      "action": "fade_in",
+      "target": "beat4_caption",
+      "start": 17.881735,
+      "duration": 0.237993,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_Pl",
+      "action": "fade_out",
+      "target": "Pl",
+      "start": 17.881735,
+      "duration": 0.356989,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_pv1",
+      "action": "fade_out",
+      "target": "pv1",
+      "start": 17.881735,
+      "duration": 0.356989,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_pv2",
+      "action": "fade_out",
+      "target": "pv2",
+      "start": 17.881735,
+      "duration": 0.356989,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_gr",
+      "action": "fade_out",
+      "target": "gr",
+      "start": 17.881735,
+      "duration": 0.356989,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_ax1",
+      "action": "fade_out",
+      "target": "ax1",
+      "start": 17.881735,
+      "duration": 0.356989,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_ay1",
+      "action": "fade_out",
+      "target": "ay1",
+      "start": 17.881735,
+      "duration": 0.356989,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_tan",
+      "action": "fade_in",
+      "target": "tan",
+      "start": 17.881735,
+      "duration": 0.356989,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "tween_th_3",
+      "action": "tween",
+      "tracker": "th",
+      "from": 0.9553,
+      "to": 4.2,
+      "start": 18.476717,
+      "duration": 2.97491,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "tween_th_4",
+      "action": "tween",
+      "tracker": "th",
+      "from": 4.2,
+      "to": 0.9553,
+      "start": 21.451627,
+      "duration": 1.784946,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadeout_beat4_caption",
+      "action": "fade_out",
+      "target": "beat4_caption",
+      "start": 23.415068,
+      "duration": 0.237993,
+      "ease": "smooth",
+      "tags": [
+        "beat4"
+      ]
+    },
+    {
+      "id": "fadein_beat5_caption",
+      "action": "fade_in",
+      "target": "beat5_caption",
+      "start": 23.653061,
+      "duration": 0.246595,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp0",
+      "action": "fade_in",
+      "target": "gp0",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga0",
+      "action": "fade_in",
+      "target": "ga0",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp1",
+      "action": "fade_in",
+      "target": "gp1",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga1",
+      "action": "fade_in",
+      "target": "ga1",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp2",
+      "action": "fade_in",
+      "target": "gp2",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga2",
+      "action": "fade_in",
+      "target": "ga2",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp3",
+      "action": "fade_in",
+      "target": "gp3",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga3",
+      "action": "fade_in",
+      "target": "ga3",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp4",
+      "action": "fade_in",
+      "target": "gp4",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga4",
+      "action": "fade_in",
+      "target": "ga4",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp5",
+      "action": "fade_in",
+      "target": "gp5",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga5",
+      "action": "fade_in",
+      "target": "ga5",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp6",
+      "action": "fade_in",
+      "target": "gp6",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga6",
+      "action": "fade_in",
+      "target": "ga6",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp7",
+      "action": "fade_in",
+      "target": "gp7",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga7",
+      "action": "fade_in",
+      "target": "ga7",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp8",
+      "action": "fade_in",
+      "target": "gp8",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga8",
+      "action": "fade_in",
+      "target": "ga8",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp9",
+      "action": "fade_in",
+      "target": "gp9",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga9",
+      "action": "fade_in",
+      "target": "ga9",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp10",
+      "action": "fade_in",
+      "target": "gp10",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga10",
+      "action": "fade_in",
+      "target": "ga10",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp11",
+      "action": "fade_in",
+      "target": "gp11",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga11",
+      "action": "fade_in",
+      "target": "ga11",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp12",
+      "action": "fade_in",
+      "target": "gp12",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga12",
+      "action": "fade_in",
+      "target": "ga12",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp13",
+      "action": "fade_in",
+      "target": "gp13",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga13",
+      "action": "fade_in",
+      "target": "ga13",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_gp14",
+      "action": "fade_in",
+      "target": "gp14",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_ga14",
+      "action": "fade_in",
+      "target": "ga14",
+      "start": 23.653061,
+      "duration": 0.369892,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "tween_th_5",
+      "action": "tween",
+      "tracker": "th",
+      "from": 0.9553,
+      "to": 4.0,
+      "start": 25.502524,
+      "duration": 2.157706,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "tween_th_6",
+      "action": "tween",
+      "tracker": "th",
+      "from": 4.0,
+      "to": 0.9553,
+      "start": 27.66023,
+      "duration": 1.541219,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "scale_gm_3",
+      "action": "tween",
+      "tracker": "sc_gm",
+      "from": 1.0,
+      "to": 1.25,
+      "start": 23.653061,
+      "duration": 0.184946,
+      "ease": "smooth",
+      "tags": [
+        "pulse_gm_2",
+        "beat5"
+      ]
+    },
+    {
+      "id": "scale_gm_4",
+      "action": "tween",
+      "tracker": "sc_gm",
+      "from": 1.25,
+      "to": 1.0,
+      "start": 23.838007,
+      "duration": 0.184946,
+      "ease": "smooth",
+      "tags": [
+        "pulse_gm_2",
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadeout_beat5_caption",
+      "action": "fade_out",
+      "target": "beat5_caption",
+      "start": 29.386394,
+      "duration": 0.246595,
+      "ease": "smooth",
+      "tags": [
+        "beat5"
+      ]
+    },
+    {
+      "id": "fadein_beat6_caption",
+      "action": "fade_in",
+      "target": "beat6_caption",
+      "start": 29.632989,
+      "duration": 0.446377,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "draw_dot",
+      "action": "create",
+      "target": "dot",
+      "mode": "auto",
+      "start": 29.632989,
+      "duration": 1.58129,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "draw_perp",
+      "action": "create",
+      "target": "perp",
+      "mode": "auto",
+      "start": 29.632989,
+      "duration": 1.115942,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadeout_beat6_caption",
+      "action": "fade_out",
+      "target": "beat6_caption",
+      "start": 34.766323,
+      "duration": 0.446377,
+      "ease": "smooth",
+      "tags": [
+        "beat6"
+      ]
+    },
+    {
+      "id": "fadein_beat7_caption",
+      "action": "fade_in",
+      "target": "beat7_caption",
+      "start": 35.2127,
+      "duration": 0.263454,
+      "ease": "smooth",
+      "tags": [
+        "beat7"
+      ]
+    },
+    {
+      "id": "fadeout_dot",
+      "action": "fade_out",
+      "target": "dot",
+      "start": 35.2127,
+      "duration": 0.395181,
+      "ease": "smooth",
+      "tags": [
+        "beat7"
+      ]
+    },
+    {
+      "id": "fadeout_perp",
+      "action": "fade_out",
+      "target": "perp",
+      "start": 35.2127,
+      "duration": 0.395181,
+      "ease": "smooth",
+      "tags": [
+        "beat7"
+      ]
+    },
+    {
+      "id": "draw_recap",
+      "action": "create",
+      "target": "recap",
+      "mode": "auto",
+      "start": 35.2127,
+      "duration": 0.87796,
+      "ease": "smooth",
+      "tags": [
+        "beat7"
+      ]
+    },
+    {
+      "id": "draw_recap2",
+      "action": "create",
+      "target": "recap2",
+      "mode": "auto",
+      "start": 35.2127,
+      "duration": 1.207277,
+      "ease": "smooth",
+      "tags": [
+        "beat7"
+      ]
+    },
+    {
+      "id": "tween_th_7",
+      "action": "tween",
+      "tracker": "th",
+      "from": 0.9553,
+      "to": 3.4,
+      "start": 35.871334,
+      "duration": 2.634538,
+      "ease": "smooth",
+      "tags": [
+        "beat7"
+      ]
+    },
+    {
+      "id": "tween_th_8",
+      "action": "tween",
+      "tracker": "th",
+      "from": 3.4,
+      "to": 0.9553,
+      "start": 38.505872,
+      "duration": 1.975904,
+      "ease": "smooth",
+      "tags": [
+        "beat7"
+      ]
+    },
+    {
+      "id": "fadeout_beat7_caption",
+      "action": "fade_out",
+      "target": "beat7_caption",
+      "start": 40.679366,
+      "duration": 0.263454,
+      "ease": "smooth",
+      "tags": [
+        "beat7"
+      ]
+    }
+  ],
+  "audience": "university"
+}

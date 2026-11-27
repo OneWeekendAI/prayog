@@ -1,0 +1,32 @@
+{
+ "id": "s09",
+ "topic": "Vectors: addition and scalar multiples",
+ "pass": true,
+ "lint_clean": true,
+ "cas_checked": true,
+ "exported": true,
+ "duration_s": 44.8,
+ "workarounds": 2,
+ "visual_score": 4,
+ "builder_visual_score": 4,
+ "coordinator_note": "Clearly good after one revision: grid + dashed component legs make (3+2,1+3) visible, u slides onto v's tip (commutativity), ghost family 2w, w/2, -w on one line, recap keeps both diagrams. Minor: empty axes at 0s and ~25s, faint 'u+' ghost at ~39s, small recap diagrams.",
+ "vs_v2": "better: component legs, commutativity and scaled ghost family add real intuition; v2 was half-frame with a text-only recap",
+ "gaps": [
+  {
+   "severity": "low",
+   "tool": "layout_axes",
+   "summary": "rect is [x,y,w,h], not corners; easy to misread (cost one build round)."
+  },
+  {
+   "severity": "low",
+   "tool": "anim_pulse",
+   "summary": "Pulse on long vectors/axis-hugging segments triggers off-frame lint; replaced by other cues."
+  },
+  {
+   "severity": "low",
+   "tool": "lesson_storyboard",
+   "summary": "Replaces the scene and drops vars; build uses scene_new + timeline_beat instead."
+  }
+ ],
+ "notes": "Revision pass: addition on a 0..6 x 0..5 axes with faint grid (~65% width); dashed component legs; v slides tip to tail, then u slides onto v's tip (commutativity); scaling axes with ghost copies at k=2, 1/2, -1 and k=-1 label with room; recap shows two small diagrams above the two equations. 15 CAS checks pass. Lint clean after autofix and retime. Workarounds: no storyboard; grid built from faint segments. Weak: t=0 frame shows only axes (appears immediately), brief mid-transition frames at beat changes."
+}

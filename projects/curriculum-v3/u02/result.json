@@ -1,0 +1,32 @@
+{
+  "id": "u02",
+  "topic": "Eigenvectors and eigenvalues",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 43.4,
+  "workarounds": 2,
+  "visual_score": 4,
+  "builder_visual_score": 4,
+  "coordinator_note": "Right idea, shown by motion: a ring of 16 arrows is transformed, most are knocked off their lines, and the two eigen directions slide along dashed spans and stretch by 3 and 2, with a replay. Polish: at t=0 the arrows are tiny and crowded at the origin, the shaded parallelogram adds clutter, the right panel is sparse, and the last ~10s are static. | Main session fix: green eigenvector arrows were at -22.5deg (k=15/7) instead of the (1,-1) eigen-direction; corrected to k=14/6 and rebuilt. Score held at 4. Audit fix: pulse ar6/ar14 for the eigen directions.",
+  "vs_v2": "better: v2 showed three vectors with title and text-only cards at both ends; v3 transforms many vectors, so the eigen directions stand out by contrast.",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "lesson_storyboard",
+      "summary": "Pre-created objects are never_revealed unless faded in; needed a zero-duration fade_in at t=0 for 44 ids (grid_transform sub-objects included) so frame 0 shows the figure"
+    },
+    {
+      "severity": "low",
+      "tool": "grid_transform",
+      "summary": "No way to draw many transformed vectors natively; 16 shape_arrows with t-expression tips built by hand"
+    },
+    {
+      "severity": "low",
+      "tool": "lesson_autofix",
+      "summary": "Nudged e1 down 42px to avoid def overlap; fine but unrequested"
+    }
+  ],
+  "notes": "Axes about 50% width, full height. 16 arrows (ring), 2 eigen directions colored and thick, rest grey; tween t forward, replay, final replay. CAS: Av1, Av2, Aw, tip interpolation equivalence, char poly expand/solve, trace/det. Weak spots: arrows small near origin at t=0, right panel somewhat sparse in lower half."
+}

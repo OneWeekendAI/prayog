@@ -1,0 +1,32 @@
+{
+  "id": "m02",
+  "topic": "Ratio and percentages: bar model, 30% of 80",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 43.2,
+  "workarounds": 3,
+  "visual_score": 4,
+  "builder_visual_score": 4,
+  "coordinator_note": "Adds a 100-square where 3 rows of ten light up (30/100 = 3/10) before the 80-bar, 3x8 and check. Polish: '30 out of 100' crowds the fraction stack (~9-16s), half-drawn bar at ~18s, end beats drop the bar so the check floats alone.",
+  "vs_v2": "better (same score): the hundred-square gives 'percent = out of 100' a picture; v2 opened on a bare equation, but v2 kept the bar through the check",
+  "gaps": [
+    {
+      "severity": "low",
+      "tool": "grid_of_squares",
+      "summary": "Cannot animate a subset of cells; shaded rows built as separate 1x10 grids over a faint base grid."
+    },
+    {
+      "severity": "low",
+      "tool": "anim_pulse",
+      "summary": "Pulse on a grid row scales it visibly past the hundred square edge."
+    },
+    {
+      "severity": "low",
+      "tool": "bar model",
+      "summary": "Still no bar-model recipe; 10 rects + texts + braces by hand. Bar beats leave a band of empty space between bar and scale."
+    }
+  ],
+  "notes": "cas: 9 checks. New: grid_of_squares hundred square (30 shaded), anim_pulse/anim_move-free storyboard, mode fade writes, append:true. Workarounds: (1) shaded rows as separate grids; (2) append:true with title card first; (3) anim_highlight added after storyboard (answer part). Lint clean after autofix/retime."
+}

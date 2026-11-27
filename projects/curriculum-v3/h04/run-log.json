@@ -1,0 +1,989 @@
+{
+ "runLog": [
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "recipes",
+     "output"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "expand",
+    "expr": "x*(12-2*x)^2"
+   },
+   "r": "4*x^3 - 48*x^2 + 144*x"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "4*x^3 - 48*x^2 + 144*x",
+    "other": "4*x^3-48*x^2+144*x"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "derivative",
+    "expr": "x*(12-2*x)^2"
+   },
+   "r": "(12 - 2*x)^2 + x*(-4*(12 - 2*x))"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "(12 - 2*x)^2 + x*(-4*(12 - 2*x))",
+    "other": "12*x^2-96*x+144"
+   },
+   "r": "equivalent at 20 random points (max relative error 3.8e-15)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "(12 - 2*x)^2 + x*(-4*(12 - 2*x))",
+    "other": "12*(x-2)*(x-6)"
+   },
+   "r": "equivalent at 20 random points (max relative error 6.5e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "solve",
+    "expr": "12*x^2-96*x+144 = 0",
+    "var": "x",
+    "lo": 0,
+    "hi": 6
+   },
+   "r": "x = 2, x = 6"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "x*(12-2*x)^2",
+    "vars": {
+     "x": 2
+    }
+   },
+   "r": "128"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(12-2*x)^2*x",
+    "vars": {
+     "x": 2
+    }
+   },
+   "r": "128"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "x*(12-2*x)^2",
+    "vars": {
+     "x": 6
+    }
+   },
+   "r": "0"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "12*x^2-96*x+144",
+    "vars": {
+     "x": 4
+    }
+   },
+   "r": "-48"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "12*(x-2)*(x-6)",
+    "vars": {
+     "x": 1
+    }
+   },
+   "r": "60"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "24*x-96",
+    "vars": {
+     "x": 2
+    }
+   },
+   "r": "-48"
+  },
+  "CAS ok",
+  {
+   "name": "scene_new",
+   "args": {
+    "title": "Optimisation with derivatives"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Optimisation with derivatives\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_settings",
+   "args": {
+    "audience": "higher"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"updated audience\",\"warnings\":[]}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "s",
+    "value": 1
+   },
+   "r": "{\"created\":[\"s\"],\"changed\":[],\"summary\":\"added variable s = 1\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_rect",
+   "args": {
+    "id": "sheet",
+    "at": [
+     290,
+     315
+    ],
+    "width": 432,
+    "height": 432,
+    "style": {
+     "color": "#58c4dd",
+     "fill": "#58c4dd",
+     "fill_opacity": 0.18,
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"sheet\"],\"changed\":[],\"summary\":\"rectangle `sheet` 432 x 432\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_polygon",
+   "args": {
+    "id": "k0",
+    "points": [
+     [
+      74,
+      99
+     ],
+     [
+      "74+36*s",
+      99
+     ],
+     [
+      "74+36*s",
+      "99+36*s"
+     ],
+     [
+      74,
+      "99+36*s"
+     ]
+    ],
+    "style": {
+     "color": "#ffb74d",
+     "fill": "#ffb74d",
+     "fill_opacity": 0.6,
+     "width": 3,
+     "dash": "dashed"
+    }
+   },
+   "r": "{\"created\":[\"k0\"],\"changed\":[],\"summary\":\"polygon `k0` with 4 corners\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_polygon",
+   "args": {
+    "id": "k1",
+    "points": [
+     [
+      506,
+      99
+     ],
+     [
+      "506-36*s",
+      99
+     ],
+     [
+      "506-36*s",
+      "99+36*s"
+     ],
+     [
+      506,
+      "99+36*s"
+     ]
+    ],
+    "style": {
+     "color": "#ffb74d",
+     "fill": "#ffb74d",
+     "fill_opacity": 0.6,
+     "width": 3,
+     "dash": "dashed"
+    }
+   },
+   "r": "{\"created\":[\"k1\"],\"changed\":[],\"summary\":\"polygon `k1` with 4 corners\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_polygon",
+   "args": {
+    "id": "k2",
+    "points": [
+     [
+      506,
+      531
+     ],
+     [
+      "506-36*s",
+      531
+     ],
+     [
+      "506-36*s",
+      "531-36*s"
+     ],
+     [
+      506,
+      "531-36*s"
+     ]
+    ],
+    "style": {
+     "color": "#ffb74d",
+     "fill": "#ffb74d",
+     "fill_opacity": 0.6,
+     "width": 3,
+     "dash": "dashed"
+    }
+   },
+   "r": "{\"created\":[\"k2\"],\"changed\":[],\"summary\":\"polygon `k2` with 4 corners\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_polygon",
+   "args": {
+    "id": "k3",
+    "points": [
+     [
+      74,
+      531
+     ],
+     [
+      "74+36*s",
+      531
+     ],
+     [
+      "74+36*s",
+      "531-36*s"
+     ],
+     [
+      74,
+      "531-36*s"
+     ]
+    ],
+    "style": {
+     "color": "#ffb74d",
+     "fill": "#ffb74d",
+     "fill_opacity": 0.6,
+     "width": 3,
+     "dash": "dashed"
+    }
+   },
+   "r": "{\"created\":[\"k3\"],\"changed\":[],\"summary\":\"polygon `k3` with 4 corners\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "l12",
+    "tex": "12",
+    "at": [
+     290,
+     75
+    ],
+    "size": 38
+   },
+   "r": "{\"created\":[\"l12\"],\"changed\":[],\"summary\":\"math `l12`: 12\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lx",
+    "tex": "\\color{#ffb74d}{x}",
+    "at": [
+     48,
+     139
+    ],
+    "size": 34
+   },
+   "r": "{\"created\":[\"lx\"],\"changed\":[],\"summary\":\"math `lx`: \\\\color{#ffb74d}{x}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lb",
+    "tex": "\\color{#58c4dd}{12-2x}",
+    "at": [
+     290,
+     575
+    ],
+    "size": 42
+   },
+   "r": "{\"created\":[\"lb\"],\"changed\":[],\"summary\":\"math `lb`: \\\\color{#58c4dd}{12-2x}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_add",
+   "args": {
+    "id": "head",
+    "text": "Optimisation: the biggest open box",
+    "at": [
+     630,
+     34
+    ],
+    "size": 34
+   },
+   "r": "{\"created\":[\"head\"],\"changed\":[],\"summary\":\"text `head`: \\\"Optimisation: the biggest open\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "rd",
+    "template": "x = {s:.1f}     V = {s*(12-2*s)^2:.0f}",
+    "at": [
+     290,
+     619
+    ],
+    "size": 38
+   },
+   "r": "{\"created\":[\"rd\"],\"changed\":[],\"summary\":\"live text `rd`: \\\"x = {s:.1f}     V = {s*(12-2*s\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "ax",
+    "x_range": [
+     0,
+     6,
+     1
+    ],
+    "y_range": [
+     0,
+     160,
+     40
+    ],
+    "rect": [
+     590,
+     60,
+     650,
+     520
+    ],
+    "tick_format": "int"
+   },
+   "r": "{\"created\":[\"ax\"],\"changed\":[],\"summary\":\"visible axes `ax`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "gv",
+    "on": "ax",
+    "expr": "x*(12-2*x)^2",
+    "style": {
+     "color": "#58c4dd",
+     "width": 6
+    }
+   },
+   "r": "{\"created\":[\"gv\"],\"changed\":[],\"summary\":\"graph y = x*(12-2*x)^2 `gv`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_point_on",
+   "args": {
+    "id": "dot",
+    "graph": "gv",
+    "x": "s",
+    "radius": 10,
+    "style": {
+     "color": "#ffd166",
+     "fill": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"dot\"],\"changed\":[],\"summary\":\"point on `gv` `dot`\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "graph_tangent",
+   "args": {
+    "id": "tg",
+    "graph": "gv",
+    "x": "s",
+    "length": 220,
+    "style": {
+     "color": "#ffd166",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"tg\"],\"changed\":[],\"summary\":\"tangent to `gv` `tg`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "vlab",
+    "tex": "V(x)=\\color{#ffb74d}{x}\\color{#58c4dd}{(12-2x)^2}",
+    "at": [
+     1030,
+     110
+    ],
+    "size": 50
+   },
+   "r": "{\"created\":[\"vlab\"],\"changed\":[],\"summary\":\"math `vlab`: V(x)=\\\\color{#ffb74d}{x}\\\\color{#58c4dd}{(\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "slope",
+    "template": "slope V' = {12*(s-2)*(s-6):.0f}",
+    "at": [
+     1085,
+     195
+    ],
+    "size": 38
+   },
+   "r": "{\"created\":[\"slope\"],\"changed\":[],\"summary\":\"live text `slope`: \\\"slope V' = {12*(s-2)*(s-6):.0f\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_equation",
+   "args": {
+    "id": "dform",
+    "tex": true,
+    "at": [
+     920,
+     230
+    ],
+    "size": 52,
+    "line_height": 120,
+    "lines": [
+     "V'(x)=12x^2-96x+144",
+     "=12(x-2)(x-6)"
+    ],
+    "align_on": "="
+   },
+   "r": "{\"created\":[\"dform\",\"dform.l0\",\"dform.l1\"],\"changed\":[],\"summary\":\"equation `dform` with 2 lines (dform.l0..dform.l1)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_equation",
+   "args": {
+    "id": "sol",
+    "tex": true,
+    "at": [
+     920,
+     470
+    ],
+    "size": 60,
+    "line_height": 100,
+    "lines": [
+     "x=\\color{#ffd166}{2}\\ \\text{or}\\ x=6",
+     "V(\\color{#ffd166}{2})=\\color{#ffd166}{128}"
+    ],
+    "align_on": "="
+   },
+   "r": "{\"created\":[\"sol\",\"sol.l0\",\"sol.l1\"],\"changed\":[],\"summary\":\"equation `sol` with 2 lines (sol.l0..sol.l1)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "dims",
+    "tex": "8\\times 8\\times \\color{#ffb74d}{2}=\\color{#ffd166}{128}\\ \\text{cm}^3",
+    "at": [
+     290,
+     619
+    ],
+    "size": 42
+   },
+   "r": "{\"created\":[\"dims\"],\"changed\":[],\"summary\":\"math `dims`: 8\\\\times 8\\\\times \\\\color{#ffb74d}{2}=\\\\colo\",\"warnings\":[]}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "S1",
+    "start": 0,
+    "caption": "Cut a square of side $x$ from each corner of a 12 cm sheet.",
+    "min_duration": 5,
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "head",
+       "duration": 0.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "sheet",
+       "duration": 0.6
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "l12",
+       "duration": 0.5
+      },
+      "at": 0.3
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "k0",
+       "duration": 0.4
+      },
+      "at": 0.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "k1",
+       "duration": 0.4
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "k2",
+       "duration": 0.4
+      },
+      "at": 1.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "k3",
+       "duration": 0.4
+      },
+      "at": 1.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "rd",
+       "duration": 0.5
+      },
+      "at": 1.9
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lx",
+       "duration": 0.5
+      },
+      "at": 1.9
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "ax",
+       "duration": 0.8
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "k0"
+      },
+      "at": 2.6
+     }
+    ]
+   },
+   "r": "{\"created\":[\"S1_caption\",\"fadein_S1_caption\",\"fadein_head\",\"fadein_sheet\",\"fadein_l12\",\"fadein_k0\",\"fadein_k1\",\"fadein_k2\",\"fadein_k3\",\"fadein_rd\",\"fadein_lx\",\"fadein_ax\",\"scale_k0\",\"sc_k0\",\"scale_k0_2\",\"fadeout_S1_caption\"],\"changed\":[\"head\",\"sheet\",\"l12\",\"k0\",\"k1\",\"k2\",\"k3\",\"rd\",\"lx\",\"ax\"],\"summary\":\"beat `S1` from 0s to 5s: \\\"Cut a square of side $x$ from each corner of a 12 cm sheet.\\\"\",\"warnings\":[],\"data\":{\"action\":\"S1\",\"start\":0,\"end\":5.4,\"beat_end\":5}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "S2",
+    "start": "end",
+    "caption": "Fold up the sides to make a box. Bigger corners give a taller box, but a smaller base.",
+    "min_duration": 8,
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "dot",
+       "duration": 0.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "s",
+       "to": 4,
+       "duration": 3.2
+      },
+      "at": 0.3
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "s",
+       "to": 0.5,
+       "duration": 3
+      },
+      "at": 3.8
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "s",
+       "to": 2,
+       "duration": 1
+      },
+      "at": 7
+     }
+    ]
+   },
+   "r": "{\"created\":[\"S2_caption\",\"fadein_S2_caption\",\"fadein_dot\",\"tween_s\",\"tween_s_2\",\"tween_s_3\",\"fadeout_S2_caption\"],\"changed\":[\"dot\",\"s\"],\"summary\":\"beat `S2` from 5.4s to 13.7s: \\\"Fold up the sides to make a box. Bigger corners give a taller box, but a smaller base.\\\"\",\"warnings\":[],\"data\":{\"action\":\"S2\",\"start\":5.4,\"end\":14.1,\"beat_end\":13.7}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "S2b",
+    "start": "end",
+    "caption": "Height $x$, base side $12-2x$: so the volume is $V(x)=x(12-2x)^2$.",
+    "min_duration": 6,
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lb",
+       "duration": 0.6
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "lx"
+      },
+      "at": 0.8
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "lb"
+      },
+      "at": 1.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "vlab",
+       "duration": 0.9
+      },
+      "at": 2.4
+     }
+    ]
+   },
+   "r": "{\"created\":[\"S2b_caption\",\"fadein_S2b_caption\",\"fadein_lb\",\"scale_lx\",\"sc_lx\",\"scale_lx_2\",\"scale_lb\",\"sc_lb\",\"scale_lb_2\",\"fadein_vlab\",\"fadeout_S2b_caption\"],\"changed\":[\"lb\",\"lx\",\"vlab\"],\"summary\":\"beat `S2b` from 14.1s to 20.1s: \\\"Height $x$, base side $12-2x$: so the volume is $V(x)=x(12-2x)^2$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"S2b\",\"start\":14.1,\"end\":20.5,\"beat_end\":20.1}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "S3",
+    "start": "end",
+    "caption": "Plot the volume as $x$ slides: it rises, peaks, then falls back to zero.",
+    "min_duration": 10,
+    "steps": [
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "gv",
+       "duration": 2
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "dot",
+       "duration": 0.4
+      },
+      "at": 1.4
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "s",
+       "to": 0.1,
+       "duration": 0.3
+      },
+      "at": 1.4
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "s",
+       "to": 5.5,
+       "duration": 5
+      },
+      "at": 2
+     }
+    ]
+   },
+   "r": "{\"created\":[\"S3_caption\",\"fadein_S3_caption\",\"draw_gv\",\"fadein_dot_2\",\"tween_s_4\",\"tween_s_5\",\"fadeout_S3_caption\"],\"changed\":[\"gv\",\"dot\",\"s\"],\"summary\":\"beat `S3` from 20.5s to 30.5s: \\\"Plot the volume as $x$ slides: it rises, peaks, then falls back to zero.\\\"\",\"warnings\":[],\"data\":{\"action\":\"S3\",\"start\":20.5,\"end\":30.9,\"beat_end\":30.5}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "S4",
+    "start": "end",
+    "caption": "Slide back: the tangent flattens at the peak, so $V'(x)=0$.",
+    "min_duration": 11,
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "tg",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "slope",
+       "duration": 0.5
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "s",
+       "to": 2,
+       "duration": 7
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "dot",
+       "factor": 1.8
+      },
+      "at": 8.2
+     },
+     {
+      "tool": "anim_highlight",
+      "args": {
+       "target": "slope",
+       "style": "box",
+       "color": "#ffd166"
+      },
+      "at": 8.4
+     }
+    ]
+   },
+   "r": "{\"created\":[\"S4_caption\",\"fadein_S4_caption\",\"fadein_tg\",\"fadein_slope\",\"tween_s_6\",\"scale_dot\",\"sc_dot\",\"scale_dot_2\",\"hl1\",\"draw_hl1\",\"fadeout_hl1\",\"fadeout_S4_caption\"],\"changed\":[\"tg\",\"slope\",\"s\",\"dot\"],\"summary\":\"beat `S4` from 30.9s to 41.9s: \\\"Slide back: the tangent flattens at the peak, so $V'(x)=0$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"S4\",\"start\":30.9,\"end\":42.3,\"beat_end\":41.9}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "S5",
+    "start": "end",
+    "caption": "Differentiate and factor: $V'(x)=12(x-2)(x-6)$ is zero at $x=2$ or $x=6$.",
+    "min_duration": 8,
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ax",
+       "duration": 0.6
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "gv",
+       "duration": 0.6
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "dot",
+       "duration": 0.6
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "tg",
+       "duration": 0.6
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "vlab",
+       "duration": 0.6
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "slope",
+       "duration": 0.6
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "dform",
+       "duration": 2.5
+      },
+      "at": 0.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "sol",
+       "duration": 0.8
+      },
+      "at": 4
+     }
+    ]
+   },
+   "r": "{\"created\":[\"S5_caption\",\"fadein_S5_caption\",\"fadeout_ax\",\"fadeout_gv\",\"fadeout_dot\",\"fadeout_tg\",\"fadeout_vlab\",\"fadeout_slope\",\"draw_dform\",\"fadein_sol\",\"fadeout_S5_caption\"],\"changed\":[\"ax\",\"gv\",\"dot\",\"tg\",\"vlab\",\"slope\",\"dform\",\"sol\"],\"summary\":\"beat `S5` from 42.3s to 50.3s: \\\"Differentiate and factor: $V'(x)=12(x-2)(x-6)$ is zero at $x=2$ or $x=6$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"S5\",\"start\":42.3,\"end\":50.7,\"beat_end\":50.3}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "S6",
+    "start": "end",
+    "caption": "$x=6$ gives no box at all, so $x=2$ is the maximum.",
+    "min_duration": 8,
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "rd",
+       "duration": 0.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "dims",
+       "duration": 0.8
+      },
+      "at": 0.5
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "dims",
+       "factor": 1.2
+      },
+      "at": 1.8
+     },
+     {
+      "tool": "anim_highlight",
+      "args": {
+       "target": "sol",
+       "style": "box",
+       "color": "#ffd166"
+      },
+      "at": 2.4
+     }
+    ]
+   },
+   "r": "{\"created\":[\"S6_caption\",\"fadein_S6_caption\",\"fadeout_rd\",\"fadein_dims\",\"scale_dims\",\"sc_dims\",\"scale_dims_2\",\"hl2\",\"draw_hl2\",\"fadeout_hl2\",\"fadeout_S6_caption\"],\"changed\":[\"rd\",\"dims\"],\"summary\":\"beat `S6` from 50.7s to 58.7s: \\\"$x=6$ gives no box at all, so $x=2$ is the maximum.\\\"\",\"warnings\":[],\"data\":{\"action\":\"S6\",\"start\":50.7,\"end\":59.1,\"beat_end\":58.7}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"4 issue(s): 0 error(s), 4 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":4,\"issues\":[{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 18.5s to 20.1s (1.6s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 27.5s to 30.5s (3.0s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix "
+  },
+  "lint before autofix: 4 issue(s): [?] dead time from 18.5s to 20.1s (1.6s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 27.5s to 30.5s (3.0s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 47.2s to 50.3s (3.1s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 54.3s to 58.1s (3.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (54.3s to 58.7s shortened by 3.6s; 47.2s to 50.3s shortened by 2.3s; 27.5s to 30.5s shortened by 2.2s; 18.5s to 20.1s shortened by 0.8s)\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`head` appears at once at t=0\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 2 issue(s); lint is clean",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 7 beat(s) to 15.0 chars/s: 62 action(s) moved, 51.2s to 39.5s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"Cut a square of side $x$ from each corner of a 12…\",\"shown_before\":5,\"shown_after\":4.533,\"factor\":0.907},{\"caption\":\"Fold up the sides to make a box. Bigger corners g…\",\"shown_before\":8.3,\"shown_after\":6.333,\"factor\":0.763},{\"caption\":\"Height $x$, base side $12-2x$: so the volume is $…\",\"shown_before\":5.2,\"shown_after\":5,\"factor\":0.962},{\"caption\":\"Plot the volume as $x$ slides: it rises, peaks, t…\",\"shown_before\":7.8,\"shown_"
+  },
+  "retime: retimed 7 beat(s) to 15.0 chars/s: 62 action(s) moved, 51.2s to 39.5s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Optimisation with derivatives\\\", 39.5s, 33 objects, 63 actions, 6 vars\",\"warnings\":[],\"data\":{\"title\":\"Optimisation with derivatives\",\"duration\":39.5,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"s\":1,\"sc_k0\":1,\"sc_lx\":1,\"sc_lb\":1,\"sc_dot\":1,\"sc_dims\":1},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"sheet\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"k0\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"k1\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"k2\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":"
+  },
+  "duration: 39.5s",
+  {
+   "name": "scene_save",
+   "args": {
+    "path": "projects/curriculum-v3/h04/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/curriculum-v3/h04/scene.json` (/Users/ritwiksingh/Desktop/extra/maths/projects/curriculum-v3/h04/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/projects/curriculum-v3/h04/scene.json\"}}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/curriculum-v3/h04.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/h04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1185,\"encoded_frames\":1185,\"duration\":39.5,\"scene_duration\":39.5,\"size_bytes\":4385013,\"elapsed_s\":9.47}"
+  },
+  "video: /Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/h04.mp4 1280x720 1185 frames, 39.5s",
+  "done"
+ ]
+}

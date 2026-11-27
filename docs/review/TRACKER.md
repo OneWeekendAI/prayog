@@ -26,7 +26,7 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
   - [x] Q2b Inline $math$ in captions at caption size in sans face; `\\color{role}`; number_line_jump label_size for TeX labels
   - [x] Q2c Rebuild 5 fixed-layout recipes (angle sum, circle area, Pythagoras, limit, derivative slope) on layout rules
   - [x] Q2d New primitives: grid_of_squares, rearrange, balance_scale, function_box
-  - [ ] Q2e Rebuild 32 curriculum topics from scratch (v3) and rescore; target avg visual >= 4
+  - [x] Q2e Rebuild 32 curriculum topics from scratch (v3) and rescore; target avg visual >= 4 — done: avg 3.31 → 3.83, 24/32 at 4, target not met (see projects/curriculum-v3/SCORECARD.md)
 
 ## Missing features
 - [ ] M6 packaging (cargo-dist binaries, .mcpb, npx lemma-mcp, gallery)
@@ -40,3 +40,11 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
 - [x] Q1b lesson_autofix fixers for empty_frame, lone_glyph, text_over_curve (8/2/5 hits on curriculum-v2)
 - [x] F5c Taylor GAPS #4 (re-test), #5 (per-beat id on lesson_storyboard), #6 (`-0` returned)
 - [x] Q2b2 `\color{role}` should resolve custom palette_set roles, not only the default palette
+
+## Q3 tool fixes from the curriculum-v3 gaps (105 gaps, 78 workarounds)
+- [ ] Q3a Storyboard steps accept rearrange, function_box, balance_scale and tier-2 creators (layout_axes, grid_transform, text_math, text_value, ui_slider); lesson/output/recipe tools still rejected
+- [ ] Q3b Storyboard keeps pre-built objects and vars (no scene reset / append dance); pre-built objects visible from t=0 (no near-empty frame 0); per-beat `persist` so figures aren't auto-faded at beat end
+- [ ] Q3c Consecutive anim_tween_var steps in a beat run in sequence
+- [ ] Q3d balance_scale / function_box: size control, hidden until revealed, larger labels, >12 pan items, function_box chaining
+- [ ] Q3e Autofix off_canvas shrinks instead of jumping/wrapping; caption-over-curve fix
+- [ ] Q3f A check that drawn geometry matches the stated maths (v3 audit found 9 such errors that CAS + lint + coordinators missed)

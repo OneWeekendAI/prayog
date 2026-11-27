@@ -1,0 +1,32 @@
+{
+  "id": "u03",
+  "topic": "Partial derivatives and the gradient",
+  "pass": true,
+  "lint_clean": true,
+  "cas_checked": true,
+  "exported": true,
+  "duration_s": 41.9,
+  "workarounds": 2,
+  "visual_score": 4,
+  "builder_visual_score": 3.5,
+  "coordinator_note": "Motion-led: P slides round a contour with the gradient arrow staying perpendicular to a live tangent, then a field of gradient arrows and a dot-product check. Flaws: the partial-derivative arrows at P are small, the field arrows spill off the axes on the left, the right column is empty for ~8s, and some frames are crowded.",
+  "vs_v2": "better: v2 opened with ~8s of text-only cards and static contours; v3 shows the figure from frame 0 and the sliding-P beat carries the perpendicularity idea.",
+  "gaps": [
+    {
+      "severity": "medium",
+      "tool": "lesson_storyboard",
+      "summary": "Consecutive anim_tween_var steps in one beat start in parallel (second from=first's start value); needed explicit 'at' offsets"
+    },
+    {
+      "severity": "low",
+      "tool": "lesson_storyboard",
+      "summary": "Tier-2 creators cannot sit in steps; objects pre-created, base ids faded in at t=0 (workaround)"
+    },
+    {
+      "severity": "low",
+      "tool": "graph_contour",
+      "summary": "Gradient arrows cannot be revealed separately; hand-built with shape_arrow. Right column is sparse during motion beats; static field arrows cannot be driven by a var without per-arrow expressions"
+    }
+  ],
+  "notes": "Frame 0 shows figure, moving gradient arrow and title. P moves along f=3 via var th and expression-driven point/arrow/tangent; sweeps in beats 1, 4, 5, 7 (ends on motion). CAS: f_x, f_y, values at P, f(P)=3, point on contour, grad.tangent=0 for all s, |grad|=sqrt20. Weak spots: right column empty for ~6s in beats 4-5, field arrows overflow the axes left edge, tick labels small."
+}
