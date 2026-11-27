@@ -2,6 +2,7 @@ pub mod build;
 pub mod cas;
 pub mod core;
 pub mod group;
+pub mod icon;
 pub mod layout;
 pub mod layout_plus;
 pub mod diagram;

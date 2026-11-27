@@ -88,6 +88,7 @@ pub fn registry() -> &'static [ToolDef] {
         v.extend(crate::tools::layout_plus::defs());
         v.extend(crate::tools::diagram::defs());
         v.extend(crate::tools::group::defs());
+        v.extend(crate::tools::icon::defs());
         v.extend(crate::tools::anim::defs());
         v.extend(crate::tools::anim_plus::defs());
         v.extend(crate::tools::timeline::defs());

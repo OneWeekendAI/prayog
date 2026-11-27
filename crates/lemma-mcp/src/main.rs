@@ -22,6 +22,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 mod export;
+mod icons;
 mod narrate;
 mod tts;
 mod preview;
@@ -280,6 +281,7 @@ struct Lemma {
 impl Lemma {
     fn new(all: bool) -> Self {
         let mut s = lemma_tools::Session::new(Box::new(FsIo));
+        s.icons = Box::new(icons::FsIconHost::new(repo_root()));
         if all {
             s.enabled = lemma_tools::toolsets().iter().map(|t| t.0.to_string()).collect();
         }

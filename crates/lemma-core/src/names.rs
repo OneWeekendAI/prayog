@@ -57,6 +57,8 @@ fn name_depth(scene: &Scene, id: &str, depth: u32) -> String {
         Kind::Trace { graph, .. } => format!("Trace of {}", n(graph)),
         Kind::Polygon { points, .. } => format!("Polygon ({} points)", points.len()),
         Kind::Segment { .. } => "Line segment".into(),
+        Kind::Icon { source: Some(src), .. } => format!("Icon: {}", src.rsplit(':').next().unwrap_or(src).trim_end_matches(".svg")),
+        Kind::Icon { .. } => "Icon".into(),
         Kind::Group { children } => format!("Group ({} objects)", children.len()),
         Kind::Parametric { .. } => "Parametric curve".into(),
         Kind::Polyline { points, .. } => format!("Polyline ({} points)", points.len()),

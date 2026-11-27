@@ -433,6 +433,48 @@ pub fn apply(items: Vec<Item>, spec: &StyleSpec, polygon: bool, point: bool) -> 
     out
 }
 
+/// Apply a style to an icon's shapes (`Item::Shape`). Border and gradient go on filled shapes only, a shadow on any;
+/// the extrusion is the shape's silhouette repeated along the depth direction in the side shade (strokes included),
+/// all of it behind all fronts. The top highlight and corner radius do not apply to icons.
+pub fn apply_shapes(items: Vec<Item>, spec: &StyleSpec) -> Vec<Item> {
+    let r = resolve(spec);
+    let mut back: Vec<Item> = Vec::new();
+    let mut front: Vec<Item> = Vec::with_capacity(items.len());
+    for it in items {
+        let Item::Shape { id, node, d, fill, opacity, stroke, evenodd, .. } = it else {
+            front.push(it);
+            continue;
+        };
+        let base = crate::icon::base_colour(&fill, &stroke);
+        let filled = !crate::display::no_fill(&fill);
+        let mut shadow_on_shape = true;
+        if let Some((depth, ang, side)) = r.extrude {
+            shadow_on_shape = false;
+            let a = ang.to_radians();
+            let u = [a.cos(), -a.sin()];
+            let n = ((depth / 1.5).ceil() as usize).clamp(1, 48);
+            for i in (1..=n).rev() {
+                let q = depth * i as f32 / n as f32;
+                let off = [u[0] * q, u[1] * q];
+                back.push(Item::Shape {
+                    id: id.clone(),
+                    node,
+                    d: crate::display::map_path(&d, |p| [p[0] + off[0], p[1] + off[1]]),
+                    fill: if filled { shade(&fill, side) } else { fill.clone() },
+                    opacity,
+                    stroke: stroke.as_ref().map(|s| crate::display::ShapeStroke { color: shade(&s.color, side), ..s.clone() }),
+                    evenodd,
+                    fx: if i == n { fx_for(&r, &base, false, false, true) } else { None },
+                });
+            }
+        }
+        let fx = fx_for(&r, &base, filled, filled, shadow_on_shape);
+        front.push(Item::Shape { id, node, d, fill, opacity, stroke, evenodd, fx });
+    }
+    back.extend(front);
+    back
+}
+
 #[allow(clippy::too_many_arguments)]
 fn push_extrusion(out: &mut Vec<Item>, pts: &[[f32; 2]], fill: &str, op: f32, depth: f32, ang: f32, side: f32, r: &Resolved) {
     let a = ang.to_radians();

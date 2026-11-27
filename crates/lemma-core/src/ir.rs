@@ -350,6 +350,32 @@ pub enum Kind {
         #[serde(default)]
         gradient_at: Vec<[f64; 2]>,
     },
+    /// An imported SVG icon: self-contained path data (scenes render offline), centred at `pos`, its longest side `size` px.
+    /// `color` (the object colour) fills `currentColor` paths; `stroke_color` overrides it for strokes.
+    Icon {
+        paths: Vec<IconPath>,
+        /// `[x, y, w, h]` of the coordinate system `paths` are in.
+        view_box: [f32; 4],
+        /// Centre in scene px (expressions over trackers).
+        pos: [String; 2],
+        /// Length of the longest side in px (expression over trackers).
+        size: String,
+        /// Radians, counter-clockwise on screen like `transform.rotate`; about the icon centre.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        rotate: Option<String>,
+        /// Stroke colour for `currentColor` strokes (default: the object colour).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stroke_color: Option<String>,
+        /// Multiplies every stroke width (default 1).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stroke_scale: Option<f32>,
+        /// Where it came from, e.g. `lucide:heart` or `file:rocket.svg` (metadata only).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        source: Option<String>,
+        /// Licence of the source (metadata only), e.g. `ISC`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        licence: Option<String>,
+    },
     /// Right-angle marker at `at`; `dir1`/`dir2` are the directions (math coords) of the two arms.
     RightAngle {
         on: String,
@@ -359,6 +385,39 @@ pub enum Kind {
         /// arm length in scene px
         size: f32,
     },
+}
+
+/// One path of an icon, in `view_box` units. Colours are `#rrggbb` or `currentColor`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct IconPath {
+    /// Absolute path data using only M L Q C Z.
+    pub d: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fill: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stroke: Option<String>,
+    #[serde(default, skip_serializing_if = "is_zero_f32")]
+    pub stroke_width: f32,
+    /// `butt` | `round` | `square`
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cap: Option<String>,
+    /// `miter` | `round` | `bevel`
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub join: Option<String>,
+    #[serde(default = "d_one", skip_serializing_if = "is_one_f32")]
+    pub opacity: f32,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub evenodd: bool,
+}
+
+fn d_one() -> f32 {
+    1.0
+}
+fn is_one_f32(v: &f32) -> bool {
+    *v == 1.0
+}
+fn is_zero_f32(v: &f32) -> bool {
+    *v == 0.0
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -729,6 +788,44 @@ impl Scene {
                     }
                     if fill_opacity.is_some_and(|v| !(0.0..=1.0).contains(&v)) {
                         errs.push(format!("polygon `{id}`: fill_opacity must be between 0 and 1"));
+                    }
+                }
+                Kind::Icon { paths, view_box, pos, size, rotate, stroke_color, stroke_scale, .. } => {
+                    if paths.is_empty() {
+                        errs.push(format!("icon `{id}`: needs at least one path"));
+                    }
+                    for (i, p) in paths.iter().enumerate() {
+                        if crate::display::parse_path(&p.d).is_none_or(|v| v.is_empty()) {
+                            errs.push(format!("icon `{id}` path {}: path data must use only absolute M L Q C Z", i + 1));
+                        }
+                        if p.fill.is_none() && p.stroke.is_none() {
+                            errs.push(format!("icon `{id}` path {}: needs a fill or a stroke", i + 1));
+                        }
+                        for c in p.fill.iter().chain(p.stroke.iter()) {
+                            if c != "currentColor" && parse_hex_color(c).is_none() {
+                                errs.push(format!("icon `{id}` path {}: colour must be #rrggbb or currentColor, got `{c}`", i + 1));
+                            }
+                        }
+                        if !(p.stroke_width.is_finite() && p.stroke_width >= 0.0 && (0.0..=1.0).contains(&p.opacity)) {
+                            errs.push(format!("icon `{id}` path {}: stroke_width must be >= 0 and opacity within 0..1", i + 1));
+                        }
+                        if p.cap.as_deref().is_some_and(|c| !matches!(c, "butt" | "round" | "square")) || p.join.as_deref().is_some_and(|c| !matches!(c, "miter" | "round" | "bevel")) {
+                            errs.push(format!("icon `{id}` path {}: cap is butt|round|square, join is miter|round|bevel", i + 1));
+                        }
+                    }
+                    if !(view_box.iter().all(|v| v.is_finite()) && view_box[2] > 0.0 && view_box[3] > 0.0) {
+                        errs.push(format!("icon `{id}`: view_box must be [x, y, w, h] with w, h > 0"));
+                    }
+                    pt_expr(&format!("icon `{id}` pos"), pos, &mut errs);
+                    tracker_expr(&format!("icon `{id}` size"), size, &mut errs);
+                    if let Some(r) = rotate {
+                        tracker_expr(&format!("icon `{id}` rotate"), r, &mut errs);
+                    }
+                    if stroke_color.as_deref().is_some_and(|c| parse_hex_color(c).is_none()) {
+                        errs.push(format!("icon `{id}`: stroke_color must be a hex colour like #ff8800"));
+                    }
+                    if stroke_scale.is_some_and(|k| !(k.is_finite() && k > 0.0)) {
+                        errs.push(format!("icon `{id}`: stroke_scale must be > 0"));
                     }
                 }
                 Kind::Segment { on, from, to, .. } => {

@@ -197,13 +197,14 @@ fn apply_style(m: &mut Map<String, Value>, style: &StyleArgs, pal: &Palette, war
     for (k, v) in style.to_fields(pal)? {
         let ok = match k {
             "fill" | "fill_opacity" => kind == "polygon",
-            "width" | "dash" => !matches!(kind.as_str(), "text" | "point" | "group" | "axes"),
+            "width" | "dash" => !matches!(kind.as_str(), "text" | "point" | "group" | "axes" | "icon"),
             _ => true,
         };
         if ok {
             if v.is_null() { m.shift_remove(k); } else { m.insert(k.into(), v); }
-        } else if matches!(k, "fill" | "fill_opacity") {
-            warns.push(format!("style.{k} has no effect on a {kind}"));
+        } else if matches!(k, "fill" | "fill_opacity") || (kind == "icon" && matches!(k, "width" | "dash")) {
+            let alt = if kind == "icon" { " (use stroke_scale for outline thickness)" } else { "" };
+            warns.push(format!("style.{k} has no effect on a {kind}{alt}"));
         }
     }
     Ok(())

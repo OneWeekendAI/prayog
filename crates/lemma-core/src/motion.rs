@@ -57,6 +57,11 @@ fn is_stroke(k: &Kind) -> bool {
     )
 }
 
+/// Kinds that `create` reveals progressively (drawn outline, typed text...) rather than fading in.
+fn reveals(k: &Kind) -> bool {
+    is_stroke(k) || matches!(k, Kind::Text { .. } | Kind::Math { .. } | Kind::Icon { .. })
+}
+
 fn has_actions(scene: &Scene, obj: &Object) -> bool {
     scene.timeline.iter().any(|a| match &a.kind {
         ActionKind::Create { target, .. } | ActionKind::FadeIn { target } | ActionKind::FadeOut { target } => *target == obj.id,
@@ -98,7 +103,7 @@ fn visibility(scene: &Scene, obj: &Object, t: f64) -> Option<(f32, f64)> {
     let p = a.ease.apply(progress(t, a.start, a.duration));
     Some(match &a.kind {
         ActionKind::Create { .. } => {
-            if is_stroke(&obj.kind) || matches!(obj.kind, Kind::Text { .. } | Kind::Math { .. }) {
+            if reveals(&obj.kind) {
                 (1.0, p)
             } else {
                 (p as f32, 1.0)
@@ -308,6 +313,11 @@ impl Compiled {
                     template::exprs(text).iter().for_each(|e| add(e, &mut exprs));
                 }
                 Kind::Math { at, .. } => at.iter().flatten().for_each(|e| add(e, &mut exprs)),
+                Kind::Icon { pos, size, rotate, .. } => {
+                    pos.iter().for_each(|e| add(e, &mut exprs));
+                    add(size, &mut exprs);
+                    rotate.iter().for_each(|e| add(e, &mut exprs));
+                }
                 Kind::Polygon { points, .. } => points.iter().flatten().for_each(|e| add(e, &mut exprs)),
                 Kind::Segment { from, to, .. } => from.iter().chain(to).for_each(|e| add(e, &mut exprs)),
                 Kind::Parametric { x, y, s_range, .. } => {
@@ -467,7 +477,12 @@ impl Xf {
                 *c = self.map(*c);
                 *r *= self.k;
             }
-            Item::Shape { d, .. } => *d = crate::display::map_path(d, |p| self.map(p)),
+            Item::Shape { d, stroke, .. } => {
+                *d = crate::display::map_path(d, |p| self.map(p));
+                if let Some(st) = stroke {
+                    st.width *= self.k;
+                }
+            }
             Item::Text { pos, size, rotate, .. } => {
                 *pos = self.map(*pos);
                 *size *= self.k;
@@ -558,7 +573,7 @@ impl Cx<'_> {
         }
         let (pop, prv) = self.vis(scene.object(pid)?, depth + 1)?;
         let (oc, rc) = own;
-        Some(if is_stroke(&obj.kind) || matches!(obj.kind, Kind::Text { .. } | Kind::Math { .. }) {
+        Some(if reveals(&obj.kind) {
             (oc * pop, rc * prv)
         } else {
             (oc * pop * prv as f32, rc)
@@ -675,7 +690,12 @@ impl Cx<'_> {
             }
         }
         if let Some(sp) = self.style_of(obj) {
-            if !matches!(obj.kind, Kind::Group { .. } | Kind::Text { .. } | Kind::Math { .. }) {
+            if matches!(obj.kind, Kind::Icon { .. }) {
+                items = crate::style::apply_shapes(items, &sp);
+                for it in &mut items {
+                    it.set_id(&obj.id);
+                }
+            } else if !matches!(obj.kind, Kind::Group { .. } | Kind::Text { .. } | Kind::Math { .. }) {
                 let polygon = matches!(obj.kind, Kind::Polygon { .. });
                 let point = matches!(obj.kind, Kind::Point { .. });
                 items = crate::style::apply(items, &sp, polygon, point);
@@ -777,6 +797,7 @@ impl Cx<'_> {
             Kind::Polyline { on, points, closed, arrow } => self.gen_polyline(&g, on, points, closed, arrow),
             Kind::Field { on, mode, expr, levels, density, length, solution, gradient_at } => self.gen_field(&g, on, mode, expr, levels, density, length, solution, gradient_at),
             Kind::RightAngle { on, at, dir1, dir2, size } => self.gen_right_angle(&g, on, at, dir1, dir2, size),
+            Kind::Icon { paths, view_box, pos, size, rotate, stroke_color, stroke_scale, .. } => self.gen_icon(&g, paths, view_box, pos, size, rotate, stroke_color, stroke_scale),
             Kind::Math { tex, pos, size, align, on, at, display, node_colors } => self.gen_math(&g, tex, pos, size, align, on, at, display, node_colors),
             Kind::Text { text, pos, size, align, on, at, max_width, .. } => self.gen_text(&g, text, pos, size, align, on, at, max_width),
         }
@@ -1323,7 +1344,7 @@ impl Cx<'_> {
                 }
             }
             let d = crate::math::shape_path_aff(&a.kind, [c[0] + kx * (xs - cs[0]), c[1] + ky * (pa[1] - cs[1])], [kx * ss, ky * ss]);
-            out.push(Item::Shape { id: String::new(), node: id(a.node), d, fill: lerp_color(&fs[si], &fd[di], qf as f64), opacity: g.op });
+            out.push(Item::Shape { id: String::new(), node: id(a.node), d, fill: lerp_color(&fs[si], &fd[di], qf as f64), opacity: g.op, stroke: None, evenodd: false, fx: None });
         }
         for &si in &seg.plan.outs {
             let a = &ls.shapes[si];
@@ -1333,7 +1354,7 @@ impl Cx<'_> {
             }
             let (cs, k) = (centre(a, xs, pa[1], ss), 1.0 - 0.4 * pout);
             let d = crate::math::shape_path_aff(&a.kind, [cs[0] + k * (xs - cs[0]), cs[1] + k * (pa[1] - cs[1])], [k * ss, k * ss]);
-            out.push(Item::Shape { id: String::new(), node: id(a.node), d, fill: fs[si].clone(), opacity: o });
+            out.push(Item::Shape { id: String::new(), node: id(a.node), d, fill: fs[si].clone(), opacity: o, stroke: None, evenodd: false, fx: None });
         }
         for &di in &seg.plan.ins {
             let b = &ld.shapes[di];
@@ -1343,9 +1364,31 @@ impl Cx<'_> {
             }
             let (cd, k) = (centre(b, xd, pb[1], sd), 0.6 + 0.4 * pin);
             let d = crate::math::shape_path_aff(&b.kind, [cd[0] + k * (xd - cd[0]), cd[1] + k * (pb[1] - cd[1])], [k * sd, k * sd]);
-            out.push(Item::Shape { id: String::new(), node: id(b.node), d, fill: fd[di].clone(), opacity: o });
+            out.push(Item::Shape { id: String::new(), node: id(b.node), d, fill: fd[di].clone(), opacity: o, stroke: None, evenodd: false, fx: None });
         }
         out
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn gen_icon(&self, g: &Gen, paths: &[crate::ir::IconPath], view_box: &[f32; 4], pos: &[String; 2], size: &str, rotate: &Option<String>, stroke_color: &Option<String>, stroke_scale: &Option<f32>) -> DisplayList {
+        let (Some(x), Some(y), Some(sz)) = (self.ev(&pos[0]), self.ev(&pos[1]), self.ev(size)) else { return Vec::new() };
+        let rot = rotate.as_deref().and_then(|r| self.ev(r)).unwrap_or(0.0);
+        if sz <= 0.0 {
+            return Vec::new();
+        }
+        crate::icon::items(&crate::icon::Params {
+            paths,
+            view_box: *view_box,
+            centre: [x as f32, y as f32],
+            size: sz as f32,
+            rot: rot as f32,
+            color: g.obj.color.clone().unwrap_or_else(|| "#e8eaed".into()),
+            stroke_color: stroke_color.clone(),
+            recolor: g.st.rc.clone(),
+            stroke_scale: stroke_scale.unwrap_or(1.0),
+            opacity: g.op,
+            reveal: g.rv,
+        })
     }
 
     #[allow(clippy::too_many_arguments)]

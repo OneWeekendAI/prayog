@@ -106,6 +106,8 @@ pub struct Session {
     /// Name the scene was last opened or saved under.
     pub name: Option<String>,
     pub io: Box<dyn SceneIo>,
+    /// Icon files, cache and network (`icon_add`, `icon_search`); the host plugs in its own.
+    pub icons: Box<dyn crate::icons::IconHost>,
     /// Tool being run (labels history entries).
     pub current_tool: String,
     /// Bumped on every change to the document (edit, replace, undo, redo, rollback). Hosts watch it to push live previews.
@@ -129,6 +131,7 @@ impl Session {
             enabled: ["core".to_string()].into_iter().collect(),
             name: None,
             io,
+            icons: Box::new(crate::icons::NullIconHost),
             current_tool: String::new(),
             revision: 0,
         }

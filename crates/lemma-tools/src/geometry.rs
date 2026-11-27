@@ -73,15 +73,18 @@ pub fn placed_at(cp: &Compiled, t: f64) -> Vec<Placed> {
             Item::Text { id, pos, text, size, align, opacity, .. } => {
                 out.push(Placed { id, rect: text_rect(pos, &text, size, &align), opacity, is_text: true });
             }
-            Item::Shape { id, d, opacity, .. } => {
+            Item::Shape { id, d, opacity, stroke, .. } => {
                 let Some(b) = lemma_core::display::path_bbox(&d) else { continue };
-                let r = Rect { x0: b[0] as f64, y0: b[1] as f64, x1: b[2] as f64, y1: b[3] as f64 };
+                let h = stroke.as_ref().map_or(0.0, |s| s.width as f64 / 2.0);
+                let r = Rect { x0: b[0] as f64 - h, y0: b[1] as f64 - h, x1: b[2] as f64 + h, y1: b[3] as f64 + h };
+                // an icon is a picture, not text, though it is built from the same shape items as a formula
+                let is_icon = cp.scene.object(&id).is_some_and(|o| matches!(o.kind, lemma_core::ir::Kind::Icon { .. }));
                 match math.iter_mut().find(|p| p.id == id) {
                     Some(p) => {
                         p.rect = p.rect.union(&r);
                         p.opacity = p.opacity.max(opacity);
                     }
-                    None => math.push(Placed { id, rect: r, opacity, is_text: true }),
+                    None => math.push(Placed { id, rect: r, opacity, is_text: !is_icon }),
                 }
             }
             _ => {}
@@ -150,9 +153,10 @@ pub fn object_boxes(scene: &serde_json::Value) -> crate::outcome::Result<std::co
                 (id, Rect { x0: x - r, y0: y - r, x1: x + r, y1: y + r })
             }
             Item::Text { id, pos, text, size, align, .. } => (id, text_rect(*pos, text, *size, align)),
-            Item::Shape { id, d, .. } => {
+            Item::Shape { id, d, stroke, .. } => {
                 let Some(b) = lemma_core::display::path_bbox(d) else { continue };
-                (id, Rect { x0: b[0] as f64, y0: b[1] as f64, x1: b[2] as f64, y1: b[3] as f64 })
+                let h = stroke.as_ref().map_or(0.0, |s| s.width as f64 / 2.0);
+                (id, Rect { x0: b[0] as f64 - h, y0: b[1] as f64 - h, x1: b[2] as f64 + h, y1: b[3] as f64 + h })
             }
         };
         if id.is_empty() {

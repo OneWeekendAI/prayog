@@ -308,14 +308,17 @@ fn geo_of(frame: &Frame, id: &str, thr: f64) -> Option<Geo> {
                     shaft = vec![p64(*pos)];
                 }
             }
-            Item::Shape { fill, opacity, d, .. } => {
+            Item::Shape { fill, opacity, d, stroke, .. } => {
                 let op = *opacity as f64;
                 if op <= thr {
                     continue;
                 }
                 any = true;
                 max_op = max_op.max(op);
-                g.colors.push(fill.clone());
+                match stroke {
+                    Some(st) if lemma_core::display::no_fill(fill) => g.colors.push(st.color.clone()),
+                    _ => g.colors.push(fill.clone()),
+                }
                 if let Some(b) = lemma_core::display::path_bbox(d) {
                     let c = [(b[0] as f64 + b[2] as f64) / 2.0, (b[1] as f64 + b[3] as f64) / 2.0];
                     g.pts.push(c);

@@ -334,7 +334,7 @@ pub fn items(lay: &Layout, place: &Place, base: &str, node_colors: &BTreeMap<Str
         .zip(mult)
         .zip(fills)
         .filter_map(|((sh, m), f)| m.map(|m| (sh, m, f)))
-        .map(|(sh, m, fill)| Item::Shape { id: String::new(), node: sh.node.0, d: shape_path(&sh.kind, x0, place.anchor[1], place.size), fill, opacity: opacity * m })
+        .map(|(sh, m, fill)| Item::Shape { id: String::new(), node: sh.node.0, d: shape_path(&sh.kind, x0, place.anchor[1], place.size), fill, opacity: opacity * m, stroke: None, evenodd: false, fx: None })
         .collect()
 }
 

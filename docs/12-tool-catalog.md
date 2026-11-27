@@ -49,6 +49,8 @@ Each one gets ui_schema descriptors, so the editor gains its UI automatically.
 
 **object** (generic): `object_delete`, `object_duplicate`, `object_rename`, `object_set` (any field), `object_find` (by kind/label/region), `object_inspect`.
 
+**icon**: `icon_add` (an SVG as one object: `svg` text, a `.svg` `file`, or an Iconify `name` like `lucide:heart`, fetched once and cached; takes `style`), `icon_search` (Iconify names).
+
 **style**: `style_set` (on many ids; also the 2.5D look: `style` is a preset name `"raised"` (flat, soft, raised, extruded, glass, `none` removes it) or fields preset, border, gradient, shadow, extrude, corner_radius, highlight, where an object merges into the existing look and `null` clears; every creator takes the same `style`), `style_copy`, `palette_set` (theme roles).
 
 **number** (variables): `var_add`, `var_set`, `var_list`.

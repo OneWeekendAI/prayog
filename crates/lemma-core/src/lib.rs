@@ -4,6 +4,7 @@ pub mod axes;
 pub mod display;
 pub mod expr;
 pub mod field;
+pub mod icon;
 pub mod ir;
 pub mod math;
 pub mod morph;

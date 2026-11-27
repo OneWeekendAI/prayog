@@ -23,7 +23,7 @@ Performance is out of scope for now. Docs / getting-started come after both targ
 - [x] V1c E2E: restyle 3 real lessons (e.g. Pythagoras, circle area, a balance-scale one), export MP4, check frames in browser vs native look the same.
 
 ### V2 - Icons
-- [ ] V2a Core: `icon` object (path data, view box, position, size, fill/stroke colour, stroke width, rotation, style effects from V1). `Shape` items gain stroke. Create/FadeIn/Tween/Recolor/Morph-safe. `usvg` import (file or SVG string) in tools; MCP `icon_add` (file path, SVG text, or Iconify name fetched once and cached into the scene).
+- [x] V2a Core: `icon` object (path data, view box, position, size, fill/stroke colour, stroke width, rotation, style effects from V1). `Shape` items gain stroke. Create/FadeIn/Tween/Recolor/Morph-safe. `usvg` import (file or SVG string) in tools; MCP `icon_add` (file path, SVG text, or Iconify name fetched once and cached into the scene).
 - [ ] V2b Editor: icon picker in the kit (search Iconify, upload .svg), placed icon edited through the Inspector.
 - [ ] V2c E2E: a lesson using 4+ icons from 2 libraries plus an uploaded SVG, with 2.5D styles, exported MP4 + GIF.
 
@@ -34,5 +34,8 @@ Performance is out of scope for now. Docs / getting-started come after both targ
 - [ ] R4 Publish blockers list for the user: repo is private (the npx launcher downloads from GitHub releases, so it must be public or hosted elsewhere), macOS signing needs an Apple Developer certificate, STIX font licence check.
 - [ ] R5 (user OK required) Publish.
 
+V2a notes: crate `lemma-icons` (usvg, wasm-safe) -> `icon` object (stored paths, `pos`/`size`/`rotate` are tracker expressions, so Tween works) -> `Item::Shape` with optional `stroke`/`evenodd`/`fx`. Create draws outlines then fades fills; style: border/gradient on filled shapes, shadow on any, extrude = stepped silhouette copies, no highlight/corner radius. Tools `icon_add` (svg | file | Iconify name, cached in `LEMMA_ROOT/.cache/icons`) and `icon_search` in toolset `icon`; the host trait `IconHost` keeps lemma-tools IO-free. Lint: `tiny_icon`, `off_canvas`. Showcase: `projects/v2a-icons`.
+
 ## Log
 - 2026-11-27: user: build V1+V2 first; R2-R5 wait until building is done. R1 already committed (1faf70e).
+- V2a open: gradient/border no-op on outline-only icons; recolor replaces every colour of a multicolour icon.

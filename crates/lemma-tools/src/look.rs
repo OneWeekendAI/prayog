@@ -168,6 +168,7 @@ pub fn relevance_warnings(kind: &str, id: &str, look: &Map<String, Value>) -> Ve
             None => true,
             Some("shadow") => k != "shadow" && k != "preset",
             Some("full") if kind == "point" => k == "corner_radius",
+            Some("icon") => matches!(k.as_str(), "corner_radius" | "highlight"),
             _ => false,
         };
         if useless {

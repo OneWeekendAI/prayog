@@ -62,7 +62,30 @@ pub enum Item {
         d: String,
         fill: String,
         opacity: f32,
+        /// Outline drawn over the fill (icons); absent = fill only. `fill` of `none` or empty = stroke only.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stroke: Option<ShapeStroke>,
+        /// Fill rule: even-odd instead of non-zero.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        evenodd: bool,
+        /// Renderer-side effects (border, gradient fill, drop shadow), set by an object's `style`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fx: Option<Fx>,
     },
+}
+
+/// Stroke of an `Item::Shape`: colour, width (scene px), `cap` (`butt` | `round` | `square`), `join` (`miter` | `round` | `bevel`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ShapeStroke {
+    pub color: String,
+    pub width: f32,
+    pub cap: String,
+    pub join: String,
+}
+
+/// True when a shape's `fill` means "not filled".
+pub fn no_fill(fill: &str) -> bool {
+    fill.is_empty() || fill == "none"
 }
 
 /// Effects a renderer applies to a filled item. Colours are explicit; opacities multiply the item's.
@@ -132,7 +155,20 @@ impl std::fmt::Debug for Item {
             Item::Text { id, pos, text, size, color, align, opacity, rotate, shown } => {
                 f.debug_struct("Text").field("id", id).field("pos", pos).field("text", text).field("size", size).field("color", color).field("align", align).field("opacity", opacity).field("rotate", rotate).field("shown", shown).finish()
             }
-            Item::Shape { id, node, d, fill, opacity } => f.debug_struct("Shape").field("id", id).field("node", node).field("d", d).field("fill", fill).field("opacity", opacity).finish(),
+            Item::Shape { id, node, d, fill, opacity, stroke, evenodd, fx } => {
+                let mut s = f.debug_struct("Shape");
+                s.field("id", id).field("node", node).field("d", d).field("fill", fill).field("opacity", opacity);
+                if stroke.is_some() {
+                    s.field("stroke", stroke);
+                }
+                if *evenodd {
+                    s.field("evenodd", evenodd);
+                }
+                if fx.is_some() {
+                    s.field("fx", fx);
+                }
+                s.finish()
+            }
         }
     }
 }

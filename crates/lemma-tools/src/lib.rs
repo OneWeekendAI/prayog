@@ -1,6 +1,7 @@
 //! Lemma tool layer: `(Session, args) -> Outcome`. Pure Rust, no IO beyond the `SceneIo` trait,
 //! so it compiles for wasm32 as well as native.
 pub mod geometry;
+pub mod icons;
 pub mod io;
 pub mod look;
 pub mod outcome;

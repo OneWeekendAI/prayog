@@ -81,6 +81,7 @@ pub fn prefix_for(kind: &str) -> &'static str {
         "polyline" => "pl",
         "parametric" => "par",
         "group" => "grp",
+        "icon" => "icon",
         _ => "obj",
     }
 }

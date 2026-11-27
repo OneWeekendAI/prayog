@@ -8,10 +8,18 @@ export interface Fx {
   shadow?: { dx: number; dy: number; blur: number; color: string; opacity: number };
 }
 
+/** Outline of a shape item (icons): `fill` of "none" or "" makes the shape stroke-only. */
+export interface ShapeStroke {
+  color: string;
+  width: number;
+  cap: string;
+  join: string;
+}
+
 export type Item =
   | { type: "path"; id?: string; points: [number, number][]; stroke: string; width: number; opacity: number; closed: boolean; fill?: string; fill_opacity?: number; dash?: [number, number]; fx?: Fx }
   | { type: "circle"; id?: string; c: [number, number]; r: number; fill: string; opacity: number; fx?: Fx }
-  | { type: "shape"; id?: string; node: number; d: string; fill: string; opacity: number }
+  | { type: "shape"; id?: string; node: number; d: string; fill: string; opacity: number; stroke?: ShapeStroke; evenodd?: boolean; fx?: Fx }
   | { type: "text"; id?: string; pos: [number, number]; text: string; size: number; color: string; align: string; opacity: number; rotate?: number; shown?: number };
 
 /** Path2D per path-data string: a math display list repeats the same glyph outlines every frame. */
@@ -67,7 +75,7 @@ export function makeGradient(ctx: Ctx2D, g: NonNullable<Fx["gradient"]>, b: [num
 }
 
 /** Fill (solid or gradient) the current path with its shadow, then draw its border. `alpha` is the fill alpha. */
-function fillFx(ctx: Ctx2D, fill: string, fx: Fx | undefined, box: [number, number, number, number], alpha: number, path?: Path2D) {
+function fillFx(ctx: Ctx2D, fill: string, fx: Fx | undefined, box: [number, number, number, number], alpha: number, path?: Path2D, rule: CanvasFillRule = "nonzero") {
   ctx.globalAlpha = clamp01(alpha);
   ctx.fillStyle = fx?.gradient && fx.gradient.stops.length >= 2 ? makeGradient(ctx, fx.gradient, box) : fill;
   const sh = fx?.shadow;
@@ -78,7 +86,7 @@ function fillFx(ctx: Ctx2D, fill: string, fx: Fx | undefined, box: [number, numb
     ctx.shadowOffsetY = sh.dy * k;
     ctx.shadowBlur = sh.blur * k;
   }
-  if (path) ctx.fill(path);
+  if (path) ctx.fill(path, rule);
   else ctx.fill();
   if (sh) {
     ctx.shadowColor = "rgba(0,0,0,0)";
@@ -89,7 +97,8 @@ function fillFx(ctx: Ctx2D, fill: string, fx: Fx | undefined, box: [number, numb
   if (fx?.border && fx.border.width > 0) {
     ctx.strokeStyle = fx.border.color;
     ctx.lineWidth = fx.border.width;
-    ctx.stroke();
+    if (path) ctx.stroke(path);
+    else ctx.stroke();
   }
 }
 
@@ -159,8 +168,40 @@ export function drawScene(ctx: Ctx2D, items: Item[], meta: Meta, w: number, h: n
         if (it.dash) ctx.setLineDash([]);
       }
     } else if (it.type === "shape") {
-      ctx.fillStyle = it.fill;
-      ctx.fill(pathFor(it.d));
+      const p = pathFor(it.d);
+      const filled = !!it.fill && it.fill !== "none";
+      const rule: CanvasFillRule = it.evenodd ? "evenodd" : "nonzero";
+      if (filled && (it.fx || it.evenodd)) {
+        fillFx(ctx, it.fill, it.fx, shapeBox(it.d) ?? [0, 0, 0, 0], it.opacity, p, rule);
+        ctx.globalAlpha = clamp01(it.opacity);
+      } else if (filled) {
+        ctx.fillStyle = it.fill;
+        ctx.fill(p);
+      }
+      const st = it.stroke;
+      if (st && st.width > 0 && !(filled && it.fx?.border)) {
+        ctx.strokeStyle = st.color;
+        ctx.lineWidth = st.width;
+        ctx.lineCap = st.cap as CanvasLineCap;
+        ctx.lineJoin = st.join as CanvasLineJoin;
+        const sh = !filled ? it.fx?.shadow : undefined;
+        if (sh && sh.opacity > 0) {
+          const k = ctx.getTransform().a;
+          ctx.shadowColor = rgba(sh.color, sh.opacity);
+          ctx.shadowOffsetX = sh.dx * k;
+          ctx.shadowOffsetY = sh.dy * k;
+          ctx.shadowBlur = sh.blur * k;
+        }
+        ctx.stroke(p);
+        if (sh) {
+          ctx.shadowColor = "rgba(0,0,0,0)";
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 0;
+        }
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+      }
     } else if (it.type === "circle") {
       ctx.beginPath();
       ctx.arc(it.c[0], it.c[1], it.r, 0, Math.PI * 2);

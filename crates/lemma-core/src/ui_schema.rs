@@ -58,7 +58,7 @@ impl Field {
     }
 }
 
-pub const OBJECT_KINDS: &[&str] = &["axes", "graph", "derivative_graph", "point", "tangent", "trace", "text", "math", "polygon", "segment", "right_angle", "group", "parametric", "polyline", "field"];
+pub const OBJECT_KINDS: &[&str] = &["axes", "graph", "derivative_graph", "point", "tangent", "trace", "text", "math", "polygon", "segment", "right_angle", "group", "parametric", "polyline", "field", "icon"];
 pub const ACTION_KINDS: &[&str] = &["create", "fade_in", "fade_out", "tween", "recolor", "style_tween"];
 
 fn obj_common(extra: Vec<Field>) -> Vec<Field> {
@@ -112,13 +112,14 @@ pub fn object_label(kind: &str) -> &'static str {
         "parametric" => "Parametric curve",
         "polyline" => "Polyline",
         "field" => "Slope field / contour",
+        "icon" => "Icon",
         _ => "Object",
     }
 }
 
 pub fn object_fields(kind: &str) -> Option<Vec<Field>> {
     let mut v = object_fields_base(kind)?;
-    if !matches!(kind, "point" | "text" | "group") {
+    if !matches!(kind, "point" | "text" | "group" | "icon") {
         v.push(dash());
     }
     Some(v)
@@ -225,6 +226,19 @@ fn object_fields_base(kind: &str) -> Option<Vec<Field>> {
             f("solution", "Solution through (x0, y0)", "pair").def(json!([0, 1])).opt().hint("Slope field only: draws the solution curve through this point"),
             f("gradient_at", "Gradient arrows at", "point_list").def(json!([])).hint("Contour only: arrows along the gradient at these points"),
         ]),
+        "icon" => {
+            obj_common(vec![
+                f("pos", "Centre", "expr2").def(json!(["640", "360"])).hint("Canvas pixels: numbers or value names, so the icon can move"),
+                f("size", "Size (px)", "expr").def(json!("96")).hint("Length of the longest side. A number or a value name, so it can grow"),
+                f("rotate", "Turn", "expr").opt().def(json!("0")).hint("Radians, anticlockwise, about the icon's centre. A number or a value name"),
+                f("stroke_color", "Outline colour", "color").opt().hint("For outline icons: leave empty to use the colour above"),
+                f("stroke_scale", "Outline thickness", "number").lim(0.2, 4.0, 0.1).opt().def(json!(1)).hint("Multiplies the icon's own line width"),
+                f("source", "Source", "text").opt().adv().hint("Where the icon came from, for example lucide:heart"),
+                f("licence", "Licence", "text").opt().adv(),
+                f("paths", "Icon shapes", "icon_data").adv().def(json!([{"d": "M0 0L1 1", "stroke": "currentColor", "stroke_width": 1}])).hint("The imported drawing; set by the icon picker, not edited by hand"),
+                f("view_box", "Icon view box", "icon_data").adv().def(json!([0, 0, 24, 24])),
+            ])
+        }
         "right_angle" => obj_common(vec![
             on(),
             f("at", "Corner (x, y)", "expr2").def(json!(["0", "0"])),
@@ -242,6 +256,7 @@ pub fn style_support(kind: &str) -> Option<&'static str> {
     match kind {
         "polygon" | "point" => Some("full"),
         "group" => Some("group"),
+        "icon" => Some("icon"),
         "text" | "math" => None,
         _ if OBJECT_KINDS.contains(&kind) => Some("shadow"),
         _ => None,
@@ -278,12 +293,14 @@ pub fn style_fields(kind: &str) -> Option<Vec<Field>> {
     v.push(f("extrude.depth", "Depth", "number").lim(0.0, 80.0, 1.0).opt().adv().scales().hint("How far the solid back face sticks out"));
     v.push(f("extrude.angle", "Depth direction", "number").lim(0.0, 360.0, 5.0).opt().adv().hint("Degrees anticlockwise: 45 is up and right"));
     v.push(f("extrude.side_shade", "Side brightness", "number").lim(0.0, 1.0, 0.05).opt().adv());
-    if support != "shadow" && kind != "point" {
+    if support != "shadow" && support != "icon" && kind != "point" {
         v.push(f("corner_radius", "Corner radius", "number").lim(0.0, 60.0, 1.0).opt().adv().scales());
     }
-    v.push(f("highlight.opacity", "Highlight strength", "number").lim(0.0, 1.0, 0.05).opt().adv());
-    v.push(f("highlight.width", "Highlight width", "number").lim(0.0, 12.0, 0.5).opt().adv().scales());
-    v.push(f("highlight.color", "Highlight colour", "color").opt().adv());
+    if support != "icon" {
+        v.push(f("highlight.opacity", "Highlight strength", "number").lim(0.0, 1.0, 0.05).opt().adv());
+        v.push(f("highlight.width", "Highlight width", "number").lim(0.0, 12.0, 0.5).opt().adv().scales());
+        v.push(f("highlight.color", "Highlight colour", "color").opt().adv());
+    }
     Some(v)
 }
 
@@ -420,6 +437,7 @@ mod tests {
             Kind::Parametric { .. } => "parametric",
             Kind::Polyline { .. } => "polyline",
             Kind::Field { .. } => "field",
+            Kind::Icon { .. } => "icon",
         }
     }
     fn act_tag(k: &ActionKind) -> &'static str {

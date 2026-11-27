@@ -12,6 +12,8 @@ use std::collections::{BTreeMap, HashSet};
 
 /// Smallest readable text, in scene units on a 720-unit short side.
 pub const MIN_TEXT: f64 = 18.0;
+/// Smallest readable icon (longest side, at 720 px of canvas height).
+pub const MIN_ICON: f64 = 16.0;
 /// Reading speed for captions.
 pub const CHARS_PER_SEC: f64 = 15.0;
 pub const MIN_CAPTION_SECS: f64 = 1.5;
@@ -172,6 +174,15 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
                 issues.push(Issue { severity: "warning", code: "tiny_text", ids: vec![obj_id(o).into()], message: format!("text `{}` has size {size}, below the readable minimum of {min_text:.0}", obj_id(o)) });
             } else if size < aud_min - 1e-6 {
                 issues.push(Issue { severity: "warning", code: "text_too_small_for_audience", ids: vec![obj_id(o).into()], message: format!("text `{}` has size {size}, below the minimum of {aud_min:.0} for a {audience} audience", obj_id(o)) });
+            }
+        } else if kind_of(o) == "icon" {
+            // an icon under ~16 px (at 720 px of canvas height) is a smudge; the size may be an expression over the trackers' start values
+            let min_icon = MIN_ICON * vw.min(vh) / 720.0;
+            let src = o.get("size").and_then(Value::as_str).unwrap_or("0");
+            let vars: Vec<(&str, f64)> = scene.get("trackers").and_then(Value::as_object).map(|m| m.iter().filter_map(|(k, v)| v.as_f64().map(|x| (k.as_str(), x))).collect()).unwrap_or_default();
+            let size = lemma_core::expr::Expr::parse(src).ok().and_then(|e| e.eval(&vars).ok()).unwrap_or(f64::INFINITY);
+            if size < min_icon {
+                issues.push(Issue { severity: "warning", code: "tiny_icon", ids: vec![obj_id(o).into()], message: format!("icon `{}` is {size:.0} units across, below the readable minimum of {min_icon:.0}", obj_id(o)) });
             }
         } else if kind_of(o) == "axes" && o.get("show") != Some(&json!(false)) {
             if let Some(size) = o.get("tick_label_size").and_then(Value::as_f64) {

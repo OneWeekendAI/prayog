@@ -237,6 +237,11 @@ fn gradient_paint(g: &lemma_core::display::Gradient, path: &tiny_skia::Path, alp
 /// Fill (solid or gradient) a closed shape, with its shadow underneath and border on top.
 #[allow(clippy::too_many_arguments)]
 fn draw_filled(pm: &mut Pixmap, path: &tiny_skia::Path, fill: &str, alpha: f32, fx: Option<&Fx>, s: f32, tf: Transform) {
+    draw_filled_rule(pm, path, fill, alpha, fx, s, tf, FillRule::Winding);
+}
+
+#[allow(clippy::too_many_arguments)]
+fn draw_filled_rule(pm: &mut Pixmap, path: &tiny_skia::Path, fill: &str, alpha: f32, fx: Option<&Fx>, s: f32, tf: Transform, rule: FillRule) {
     if let Some(sh) = fx.and_then(|f| f.shadow.as_ref()) {
         draw_shadow(pm, path, None, sh, alpha, s);
     }
@@ -244,7 +249,7 @@ fn draw_filled(pm: &mut Pixmap, path: &tiny_skia::Path, fill: &str, alpha: f32, 
         Some(p) => p,
         None => paint(fill, alpha),
     };
-    pm.fill_path(path, &p, FillRule::Winding, tf, None);
+    pm.fill_path(path, &p, rule, tf, None);
     if let Some(b) = fx.and_then(|f| f.border.as_ref()) {
         let st = Stroke { width: b.width, line_cap: LineCap::Round, line_join: LineJoin::Round, ..Stroke::default() };
         pm.stroke_path(path, &paint(&b.color, alpha), &st, tf, None);
@@ -307,9 +312,31 @@ pub fn render(dl: &DisplayList, vw: f32, vh: f32, background: &str, width: u32) 
                     draw_filled(&mut pm, &path, fill, *opacity, fx.as_ref(), s, tf);
                 }
             }
-            Item::Shape { d, fill, opacity, .. } => {
-                if let Some(path) = shape_path(d) {
-                    pm.fill_path(&path, &paint(fill, *opacity), FillRule::Winding, tf, None);
+            Item::Shape { d, fill, opacity, stroke, evenodd, fx, .. } => {
+                let Some(path) = shape_path(d) else { continue };
+                let filled = !lemma_core::display::no_fill(fill);
+                let fx = fx.as_ref();
+                let rule = if *evenodd { FillRule::EvenOdd } else { FillRule::Winding };
+                if filled {
+                    draw_filled_rule(&mut pm, &path, fill, *opacity, fx, s, tf, rule);
+                } else if let (Some(sh), Some(st)) = (fx.and_then(|f| f.shadow.as_ref()), stroke) {
+                    draw_shadow(&mut pm, &path, Some(st.width), sh, *opacity, s);
+                }
+                if let Some(st) = stroke {
+                    if st.width > 0.0 && !(filled && fx.is_some_and(|f| f.border.is_some())) {
+                        let cap = match st.cap.as_str() {
+                            "round" => LineCap::Round,
+                            "square" => LineCap::Square,
+                            _ => LineCap::Butt,
+                        };
+                        let join = match st.join.as_str() {
+                            "round" => LineJoin::Round,
+                            "bevel" => LineJoin::Bevel,
+                            _ => LineJoin::Miter,
+                        };
+                        let sk = Stroke { width: st.width, line_cap: cap, line_join: join, ..Stroke::default() };
+                        pm.stroke_path(&path, &paint(&st.color, *opacity), &sk, tf, None);
+                    }
                 }
             }
             Item::Text { pos, text, size, color, align, opacity, rotate, shown, .. } => {

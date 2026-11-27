@@ -215,6 +215,13 @@ export function FieldControl(props: {
           <Show when={d().hint}><span class="ui-hint">{d().hint}</span></Show>
         </div>
       </Match>
+      <Match when={d().kind === "icon_data"}>
+        {/* the imported drawing is data, not a form: show what it holds (the icon picker, V2b, replaces it) */}
+        <div class="ui-field" data-field={d().key}>
+          <span class="ui-label">{d().label}</span>
+          <span class="ui-hint">{Array.isArray(props.value) ? (d().key === "paths" ? `${props.value.length} shape(s) imported from SVG` : props.value.join(" ")) : "not set"}</span>
+        </div>
+      </Match>
       <Match when={d().kind === "object_refs"}>
         {(() => {
           const list = (): string[] => (Array.isArray(props.value) ? (props.value as string[]) : []);

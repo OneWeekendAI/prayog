@@ -30,7 +30,7 @@ fn shapes(s: &Session, id: &str, t: f64) -> Vec<(u32, String, String)> {
     frame(&scene(s), t)
         .into_iter()
         .filter_map(|i| match i {
-            Item::Shape { id: sid, node, fill, d, opacity } if sid == id && opacity > 0.0 => Some((node, fill, d)),
+            Item::Shape { id: sid, node, fill, d, opacity, .. } if sid == id && opacity > 0.0 => Some((node, fill, d)),
             _ => None,
         })
         .collect()

@@ -16,7 +16,7 @@ type Sh<'a> = (&'a str, u32, &'a str, &'a str, f32);
 fn shapes(dl: &[Item]) -> Vec<Sh<'_>> {
     dl.iter()
         .filter_map(|i| match i {
-            Item::Shape { id, node, d, fill, opacity } => Some((id.as_str(), *node, d.as_str(), fill.as_str(), *opacity)),
+            Item::Shape { id, node, d, fill, opacity, .. } => Some((id.as_str(), *node, d.as_str(), fill.as_str(), *opacity)),
             _ => None,
         })
         .collect()
