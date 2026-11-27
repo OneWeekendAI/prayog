@@ -217,8 +217,9 @@ fn run_host_inner(session: &mut lemma_tools::Session, name: &str, args: Value) -
         "export_video" => {
             let a: ExportVideoArgs = parse_args(args).map_err(e)?;
             let cp = load(session, &None, &None)?;
-            let path = export::resolve_path(&repo_root(), &a.path, &export::slug(&cp.scene.title), "mp4")?;
-            let report = export::export_video(&cp, &a, &path)?;
+            let ext = if a.format.as_deref().is_some_and(|f| f.eq_ignore_ascii_case("gif")) { "gif" } else { "mp4" };
+            let path = export::resolve_path(&repo_root(), &a.path, &export::slug(&cp.scene.title), ext)?;
+            let report = if ext == "gif" { export::export_gif(&cp, &a, &path)? } else { export::export_video(&cp, &a, &path)? };
             ok_text(report.to_string())
         }
         other => return Err(format!("unknown tool `{other}`")),

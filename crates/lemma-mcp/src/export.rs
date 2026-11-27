@@ -1,4 +1,4 @@
-//! Output tools: PNG, contact sheet, WebVTT and native MP4 (lemma-raster frames -> openh264 -> `mp4` muxer).
+//! Output tools: PNG, contact sheet, WebVTT, GIF (gif + color_quant) and native MP4 (lemma-raster frames -> openh264 -> `mp4` muxer).
 //! No browser and no system ffmpeg: everything is Rust, with the OpenH264 C++ source built by the crate.
 use bytes::Bytes;
 use lemma_core::{frame_compiled, Compiled};
@@ -167,7 +167,7 @@ impl Sink {
 pub fn export_video(cp: &Compiled, a: &ExportVideoArgs, path: &Path) -> Result<Value, String> {
     let started = Instant::now();
     if a.format.as_deref().is_some_and(|f| !f.eq_ignore_ascii_case("mp4")) {
-        return Err(format!("format `{}` is not supported (mp4 only)", a.format.as_deref().unwrap_or("")));
+        return Err(format!("format `{}` is not supported (mp4 or gif)", a.format.as_deref().unwrap_or("")));
     }
     let fps = a.fps.unwrap_or(30);
     if ![24, 30, 60].contains(&fps) {
@@ -270,6 +270,178 @@ pub fn export_video(cp: &Compiled, a: &ExportVideoArgs, path: &Path) -> Result<V
     }))
 }
 
+/// GIF frame budget and rough size budget (bytes, estimated before rendering).
+const GIF_MAX_FRAMES: u64 = 1500;
+const GIF_MAX_BYTES: u64 = 50_000_000;
+
+fn render_rgba(cp: &Compiled, t: f64, width: u32, height: u32) -> Result<Vec<u8>, String> {
+    let dl = frame_compiled(cp, t);
+    let pm = lemma_raster::render(&dl, cp.scene.viewport.w, cp.scene.viewport.h, &cp.scene.background, width)?;
+    if pm.width() != width || pm.height() < height {
+        return Err(format!("renderer produced {}x{}, wanted {width}x{height}", pm.width(), pm.height()));
+    }
+    Ok(pm.data()[..(width * height * 4) as usize].to_vec())
+}
+
+/// Map RGBA pixels to palette indices, optionally with Floyd-Steinberg error diffusion.
+fn quantize(nq: &color_quant::NeuQuant, pal: &[u8], rgba: &[u8], w: usize, dither: bool) -> Vec<u8> {
+    let n = rgba.len() / 4;
+    if !dither {
+        let mut cache = std::collections::HashMap::<u32, u8>::new();
+        return rgba
+            .chunks_exact(4)
+            .map(|p| *cache.entry(u32::from_le_bytes([p[0], p[1], p[2], 255])).or_insert_with(|| nq.index_of(&[p[0], p[1], p[2], 255]) as u8))
+            .collect();
+    }
+    let h = n / w;
+    let mut err = vec![[0f32; 3]; n];
+    let mut out = vec![0u8; n];
+    for y in 0..h {
+        for x in 0..w {
+            let i = y * w + x;
+            let mut c = [0u8; 3];
+            for k in 0..3 {
+                c[k] = (rgba[i * 4 + k] as f32 + err[i][k]).round().clamp(0.0, 255.0) as u8;
+            }
+            let idx = nq.index_of(&[c[0], c[1], c[2], 255]);
+            out[i] = idx as u8;
+            for k in 0..3 {
+                let e = rgba[i * 4 + k] as f32 + err[i][k] - pal[idx * 3 + k] as f32;
+                let mut put = |dx: isize, dy: usize, f: f32| {
+                    let nx = x as isize + dx;
+                    if nx >= 0 && (nx as usize) < w && y + dy < h {
+                        err[(y + dy) * w + nx as usize][k] += e * f;
+                    }
+                };
+                put(1, 0, 7.0 / 16.0);
+                put(-1, 1, 3.0 / 16.0);
+                put(0, 1, 5.0 / 16.0);
+                put(1, 1, 1.0 / 16.0);
+            }
+        }
+    }
+    out
+}
+
+/// Render `cp` (optionally only `from..to`) to an animated GIF at `path`: one global 256-colour palette
+/// (NeuQuant over a sample of frames), delays from the fps, identical consecutive frames merged.
+pub fn export_gif(cp: &Compiled, a: &ExportVideoArgs, path: &Path) -> Result<Value, String> {
+    use gif::{Encoder as GifEncoder, Frame, Repeat};
+    let started = Instant::now();
+    let fps = a.fps.unwrap_or(15);
+    if !(1..=50).contains(&fps) {
+        return Err(format!("gif fps {fps} must be between 1 and 50"));
+    }
+    if a.preset.is_some() {
+        return Err("gif takes `width`, not `preset`".into());
+    }
+    let width = (a.width.unwrap_or(640)).clamp(0, 3840);
+    if width < 16 {
+        return Err(format!("width {width} must be between 16 and 3840"));
+    }
+    let (vw, vh) = (cp.scene.viewport.w as f64, cp.scene.viewport.h as f64);
+    let hf = (vh * width as f64 / vw).round();
+    if !hf.is_finite() || hf < 1.0 || hf > lemma_raster::MAX_DIM as f64 {
+        return Err(format!("frame height {hf} outside 1..={} px", lemma_raster::MAX_DIM));
+    }
+    let (w, h) = (width, hf as u32);
+    let duration = cp.scene.duration;
+    let from = a.from.unwrap_or(0.0);
+    let to = a.to.unwrap_or(duration);
+    if !from.is_finite() || !to.is_finite() || from < 0.0 || to > duration + 1e-9 || to <= from {
+        return Err(format!("time range {from}..{to} s must satisfy 0 <= from < to <= scene duration {duration} s"));
+    }
+    let clip = to - from;
+    let frames = ((clip * fps as f64).ceil() as u64).max(1);
+    let est = w as u64 * h as u64 * frames / 4;
+    if frames > GIF_MAX_FRAMES || est > GIF_MAX_BYTES {
+        return Err(format!(
+            "gif would have {frames} frames (about {} MB); the limit is {GIF_MAX_FRAMES} frames / {} MB. Lower fps or width, or pick a shorter clip with from/to",
+            est / 1_000_000,
+            GIF_MAX_BYTES / 1_000_000
+        ));
+    }
+    let time = |k: u64| (from + k as f64 / fps as f64).min(to);
+    // palette from up to 12 evenly spaced frames
+    let nsamp = frames.min(12);
+    let samples: Vec<Vec<u8>> = (0..nsamp)
+        .into_par_iter()
+        .map(|s| render_rgba(cp, time(if nsamp == 1 { 0 } else { s * (frames - 1) / (nsamp - 1) }), w, h))
+        .collect::<Result<_, _>>()?;
+    let all: Vec<u8> = samples.concat();
+    drop(samples);
+    let nq = color_quant::NeuQuant::new(10, 256, &all);
+    drop(all);
+    let pal = nq.color_map_rgb();
+    let dither = a.dither.unwrap_or(false);
+
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
+    }
+    let file = std::fs::File::create(path).map_err(|e| format!("cannot create {}: {e}", path.display()))?;
+    let mut enc = GifEncoder::new(BufWriter::new(file), w as u16, h as u16, &pal).map_err(|e| format!("gif: {e}"))?;
+    enc.set_repeat(match a.loop_count.unwrap_or(0) {
+        0 => Repeat::Infinite,
+        n => Repeat::Finite(n),
+    })
+    .map_err(|e| format!("gif: {e}"))?;
+    // delay of frame k = centisecond boundary of k+1 minus that of k, so the total tracks the clip length
+    let cs = |k: u64| (k as f64 * 100.0 / fps as f64).round() as u64;
+    let mut pending: Option<(Vec<u8>, u64)> = None; // (indices, accumulated delay in cs)
+    let mut written = 0u64;
+    let write = |enc: &mut GifEncoder<BufWriter<std::fs::File>>, idx: Vec<u8>, delay: u64| -> Result<(), String> {
+        let mut f = Frame::from_indexed_pixels(w as u16, h as u16, idx, None);
+        f.delay = delay.min(u16::MAX as u64) as u16;
+        enc.write_frame(&f).map_err(|e| format!("gif: {e}"))
+    };
+    let batch = (rayon::current_num_threads() * 2).max(4) as u64;
+    let mut i = 0;
+    while i < frames {
+        let end = (i + batch).min(frames);
+        let made: Vec<Vec<u8>> = (i..end)
+            .into_par_iter()
+            .map(|k| render_rgba(cp, time(k), w, h).map(|rgba| quantize(&nq, &pal, &rgba, w as usize, dither)))
+            .collect::<Result<_, _>>()?;
+        for (j, idx) in made.into_iter().enumerate() {
+            let k = i + j as u64;
+            let d = cs(k + 1) - cs(k);
+            match pending.take() {
+                Some((p, acc)) if p == idx => pending = Some((p, acc + d)),
+                Some((p, acc)) => {
+                    write(&mut enc, p, acc)?;
+                    written += 1;
+                    pending = Some((idx, d));
+                }
+                None => pending = Some((idx, d)),
+            }
+        }
+        i = end;
+    }
+    if let Some((p, acc)) = pending {
+        write(&mut enc, p, acc)?;
+        written += 1;
+    }
+    drop(enc);
+    let size = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
+    Ok(json!({
+        "path": path.display().to_string(),
+        "format": "gif",
+        "width": w,
+        "height": h,
+        "fps": fps,
+        "from": from,
+        "to": to,
+        "frames": frames,
+        "encoded_frames": written,
+        "merged_frames": frames - written,
+        "duration": cs(frames) as f64 / 100.0,
+        "loop": a.loop_count.unwrap_or(0),
+        "dither": dither,
+        "size_bytes": size,
+        "elapsed_s": (started.elapsed().as_secs_f64() * 100.0).round() / 100.0,
+    }))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -280,6 +452,10 @@ mod tests {
             "objects":[{"id":"t","type":"text","text":"hello","pos":[320,180],"size":48,"align":"center"}],
             "timeline":[{"action":"fade_in","target":"t","start":0.2,"duration":0.8}]}"##;
         Compiled::new(Scene::from_json(json).unwrap())
+    }
+
+    fn args0() -> ExportVideoArgs {
+        ExportVideoArgs { format: None, width: None, preset: None, fps: None, path: None, from: None, to: None, loop_count: None, dither: None }
     }
 
     fn find(buf: &[u8], tag: &[u8; 4]) -> Option<usize> {
@@ -293,7 +469,7 @@ mod tests {
     fn writes_a_valid_h264_mp4_with_the_right_frame_count_and_duration() {
         let dir = std::env::temp_dir().join(format!("lemma-export-test-{}", std::process::id()));
         let path = dir.join("tiny.mp4");
-        let args = ExportVideoArgs { format: Some("mp4".into()), width: Some(320), preset: None, fps: Some(24), path: None };
+        let args = ExportVideoArgs { format: Some("mp4".into()), width: Some(320), fps: Some(24), ..args0() };
         let r = export_video(&scene(), &args, &path).unwrap();
         assert_eq!(r["frames"], 36);
         assert_eq!((r["width"].as_u64(), r["height"].as_u64()), (Some(320), Some(180)));
@@ -308,9 +484,59 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    fn decode(path: &Path) -> (gif::Repeat, u16, u16, Vec<u16>) {
+        let mut o = gif::DecodeOptions::new();
+        o.set_color_output(gif::ColorOutput::Indexed);
+        let mut d = o.read_info(std::fs::File::open(path).unwrap()).unwrap();
+        let (w, h) = (d.width(), d.height());
+        let mut delays = vec![];
+        while let Some(f) = d.read_next_frame().unwrap() {
+            delays.push(f.delay);
+        }
+        (d.repeat(), w, h, delays)
+    }
+
+    fn tmp(name: &str) -> PathBuf {
+        std::env::temp_dir().join(format!("lemma-gif-test-{}", std::process::id())).join(name)
+    }
+
+    #[test]
+    fn gif_has_frames_size_loop_and_delays_and_merges_static_holds() {
+        let path = tmp("a.gif");
+        let args = ExportVideoArgs { format: Some("gif".into()), width: Some(320), fps: Some(10), ..args0() };
+        let r = export_gif(&scene(), &args, &path).unwrap();
+        assert_eq!(r["frames"], 15);
+        let (rep, w, h, delays) = decode(&path);
+        assert_eq!((w, h), (320, 180));
+        assert!(matches!(rep, gif::Repeat::Infinite));
+        // static tail (after the fade) and static head are merged into fewer frames
+        assert!((delays.len() as u64) < 15 && delays.len() as u64 == r["encoded_frames"].as_u64().unwrap());
+        let total: u32 = delays.iter().map(|d| *d as u32).sum();
+        assert_eq!(total, 150, "delays sum to 1.5 s");
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    #[test]
+    fn gif_range_loop_dither_and_budget() {
+        let path = tmp("b.gif");
+        let args = ExportVideoArgs { format: Some("gif".into()), width: Some(200), fps: Some(10), from: Some(0.5), to: Some(1.0), loop_count: Some(3), dither: Some(true), ..args0() };
+        let r = export_gif(&scene(), &args, &path).unwrap();
+        assert_eq!(r["frames"], 5);
+        let (rep, _, _, delays) = decode(&path);
+        assert!(matches!(rep, gif::Repeat::Finite(3)));
+        assert_eq!(delays.iter().map(|d| *d as u32).sum::<u32>(), 50);
+        let bad = ExportVideoArgs { width: Some(200), fps: Some(50), ..args0() };
+        let big = Compiled::new(lemma_core::Scene::from_json(r##"{"version":"0.1","title":"Long","duration":60,"background":"#000000","viewport":{"w":640,"h":360},"trackers":{},"objects":[],"timeline":[]}"##).unwrap());
+        let e = export_gif(&big, &bad, &path).unwrap_err();
+        assert!(e.contains("frames") && e.contains("from/to"), "{e}");
+        assert!(export_gif(&scene(), &ExportVideoArgs { from: Some(1.0), to: Some(0.5), ..args0() }, &path).is_err());
+        assert!(export_gif(&scene(), &ExportVideoArgs { to: Some(9.0), ..args0() }, &path).is_err());
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
     #[test]
     fn dims_paths_and_slugs() {
-        let a = |w, p: Option<&str>| ExportVideoArgs { format: None, width: w, preset: p.map(String::from), fps: None, path: None };
+        let a = |w, p: Option<&str>| ExportVideoArgs { width: w, preset: p.map(String::from), ..args0() };
         assert_eq!(video_dims(1280.0, 720.0, &a(None, None)).unwrap(), (1280, 720));
         assert_eq!(video_dims(1280.0, 720.0, &a(None, Some("1080p"))).unwrap(), (1920, 1080));
         assert_eq!(video_dims(720.0, 1280.0, &a(None, Some("720p"))).unwrap(), (720, 1280));

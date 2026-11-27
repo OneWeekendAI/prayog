@@ -32,7 +32,7 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
 - [ ] M6 packaging (cargo-dist binaries, .mcpb, npx lemma-mcp, gallery)
 - [ ] Voice-over / TTS
 - [ ] Equation morph (AST diff)
-- [ ] GIF export
+- [x] GIF export
 - [ ] Interactive player (sliders, beat navigation)
 
 ## Follow-ups found while fixing

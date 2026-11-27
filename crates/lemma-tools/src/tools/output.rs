@@ -40,16 +40,25 @@ pub struct ExportVttArgs {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ExportVideoArgs {
-    /// Only "mp4" (H.264) for now.
+    /// "mp4" (H.264, default) or "gif".
     pub format: Option<String>,
     /// Output width in pixels (even; 160 to 3840). Give this or `preset`.
     pub width: Option<u32>,
     /// "720p" (default) or "1080p": the short side of the frame.
     pub preset: Option<String>,
-    /// 24, 30 (default) or 60.
+    /// mp4: 24, 30 (default) or 60. gif: 1 to 50 (default 15).
     pub fps: Option<u32>,
-    /// File to write, relative to the repo (default exports/<scene title>.mp4, which is gitignored). Must end in .mp4.
+    /// File to write, relative to the repo (default exports/<scene title>.mp4 or .gif, which is gitignored). Must end in the format's extension.
     pub path: Option<String>,
+    /// Start of the clip in seconds (default 0). Format gif only.
+    pub from: Option<f64>,
+    /// End of the clip in seconds (default the scene end). Format gif only.
+    pub to: Option<f64>,
+    /// GIF loop count: 0 or absent = loop forever, n = play n extra times.
+    #[serde(rename = "loop")]
+    pub loop_count: Option<u16>,
+    /// GIF only: Floyd-Steinberg dithering (default false; smoother gradients, larger file).
+    pub dither: Option<bool>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -70,7 +79,7 @@ pub fn defs() -> Vec<ToolDef> {
         host_tool!("export_png", "output", 5, "Render the session scene at time t to a PNG file (and show it). Default path exports/<title>-t<t>.png.", ExportPngArgs, r#"{"t":4,"width":1280}"#),
         host_tool!("export_contact_sheet", "output", 5, "Render N evenly spaced frames as one labelled PNG grid file (and show it). Default path exports/<title>-sheet.png.", ExportSheetArgs, r#"{"frames":8,"width":1600,"path":"docs/img/my-lesson.png"}"#),
         host_tool!("export_vtt", "output", 5, "Write the caption texts as a WebVTT subtitle file: one cue per caption, from when it appears to when it fades out. Default path exports/<title>.vtt.", ExportVttArgs, r#"{}"#),
-        host_tool!("export_video", "output", 5, "Render the session scene to an H.264 MP4, natively (no browser, no ffmpeg): frames are rendered in parallel, encoded with openh264 and muxed in Rust. Returns path, duration, frame count, size and elapsed time. Default path exports/<title>.mp4.", ExportVideoArgs, r#"{"preset":"720p","fps":30}"#),
+        host_tool!("export_video", "output", 5, "Render the session scene to an H.264 MP4 (default) or a GIF, natively (no browser, no ffmpeg): frames are rendered in parallel, then encoded with openh264 or, for format gif, with a global 256-colour palette (width default 640, fps default 15, optional from/to clip, loop, dither; identical consecutive frames are merged; refuses more than 1500 frames or about 50 MB, so lower fps/width or give from/to). Returns path, duration, frame count, size and elapsed time. Default path exports/<title>.mp4 or .gif.", ExportVideoArgs, r#"{"preset":"720p","fps":30}"#),
     ]
 }
 
