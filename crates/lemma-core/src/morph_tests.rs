@@ -58,7 +58,7 @@ fn x_plus_3_equals_7_to_x_equals_7_minus_3() {
     assert_eq!(p.outs.iter().map(|&i| ch(&la, i)).collect::<String>(), "+");
     assert_eq!(p.ins.iter().map(|&i| ch(&lb, i)).collect::<String>(), "\u{2212}");
     // the 3 moves right, and with an arc it goes over the top of the straight path
-    let line = morph_scene(a, r#""to_tex":"x=7-3""#);
+    let line = morph_scene(a, r#""to_tex":"x=7-3","path":"line""#);
     let arc = morph_scene(a, r#""to_tex":"x=7-3","path":"arc""#);
     let three_s = p.pairs.iter().find(|&&(s, _)| ch(&la, s) == '3').unwrap().0;
     let node = la.shapes[three_s].node.0;

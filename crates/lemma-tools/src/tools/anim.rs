@@ -368,7 +368,7 @@ anim_args!(
         to_tex: Option<String>,
         /// Alternatively an existing math object whose TeX and placement `target` morphs into (leave it hidden: it needs no reveal).
         to: Option<String>,
-        /// line (default) or arc: matched pieces swing over the top when moving right and underneath when moving left, nice for swapping sides of an equation.
+        /// auto (default) or arc: a piece whose straight way would cross another detours above the formula (rightwards on a low lane, leftwards on a higher one); line: always straight.
         path: Option<String>,
         /// Forced matches `{source: target}`: each an `\\id` label or a TeX fragment present in that formula (e.g. {"3": "3", "+": "-"}). Applied before automatic matching.
         map: Option<std::collections::BTreeMap<String, String>>,
@@ -395,7 +395,7 @@ pub fn defs() -> Vec<ToolDef> {
         tool!("anim_rotate", "anim", 1, "Rotate any object by an angle in degrees (counter-clockwise), about its centre or a point.", RotateArgs, r#"{"target":"tri","angle":90}"#, anim_rotate),
         tool!("anim_scale", "anim", 1, "Scale any object by a factor, about its centre or a point.", ScaleArgs, r#"{"target":"circ","factor":1.5}"#, anim_scale),
         tool!("anim_recolor", "anim", 1, "Change an object's colour smoothly (palette role or hex). With `parts` on a math object only those labelled parts change.", RecolorArgs, r#"{"target":"sq1","to":"warn"}"#, anim_recolor),
-        tool!("anim_morph_math", "anim", 1, "Equation morph for algebra steps: a math object turns into new TeX (`to_tex`) or into another math object (`to`). Pieces are matched by `\\id{name}{...}` tags present on both sides, then identical sub-expressions (largest first, in reading order), then identical glyphs by nearest position; matched pieces glide (path line or arc) and resize, unmatched ones fade out or in; `map` forces matches. Default 1.2 s. Example: x+3=7 to x=7-3 with path arc.", MorphMathArgs, r#"{"target":"eq1","to_tex":"x=7-3","path":"arc"}"#, anim_morph_math),
+        tool!("anim_morph_math", "anim", 1, "Equation morph for algebra steps: a math object turns into new TeX (`to_tex`) or into another math object (`to`). Pieces are matched by `\\id{name}{...}` tags present on both sides, then identical sub-expressions (largest first, in reading order), then identical glyphs by nearest position; matched pieces glide and resize (default: a piece whose straight way would cross another detours over the top, staged so leavers fade first and newcomers fade in last; path \"line\" forces straight paths), unmatched ones fade out or in; `map` forces matches. Default 1.2 s. Example: x+3=7 to x=7-3 with path arc.", MorphMathArgs, r#"{"target":"eq1","to_tex":"x=7-3","path":"arc"}"#, anim_morph_math),
         tool!("anim_wait", "anim", 1, "Hold still for some seconds; later steps started with \"end\" or \"after:<id>\" wait for it.", WaitArgs, r#"{"seconds":1.5}"#, anim_wait),
     ]
 }

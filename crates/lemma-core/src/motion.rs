@@ -1208,15 +1208,17 @@ impl Cx<'_> {
                 let peak = top - 0.8 * em - m.half[1];
                 c[1] -= lift * (m.cs[1].max(m.cd[1]) - peak).max(0.0);
             } else {
-                let peak = bot + 0.8 * em + m.half[1];
-                c[1] += lift * (peak - m.cs[1].min(m.cd[1])).max(0.0);
+                // leftwards movers take a second, higher lane above the formula (never underneath, where a passing
+                // glyph reads as a subscript or a denominator)
+                let peak = top - 1.9 * em - m.half[1];
+                c[1] -= lift * (m.cs[1].max(m.cd[1]) - peak).max(0.0);
             }
             c
         };
         let mut modes = vec![0i8; mvs.len()];
         if seg.arc && seg.stage {
-            // a piece takes the high road only where its straight way would run through another piece (over when moving right,
-            // under when moving left; the rightwards ones are settled first, so the others see where they went)
+            // a piece takes a high road only where its straight way would run through another piece (rightwards on a lane just
+            // above the formula, leftwards on a higher lane; the rightwards ones are settled first, so the others see where they went)
             let hit = |i: usize, modes: &[i8]| -> bool {
                 (0..=24).any(|k| {
                     let q = k as f32 / 24.0;

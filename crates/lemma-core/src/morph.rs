@@ -336,7 +336,7 @@ pub fn segments(scene: &Scene) -> (HashMap<String, Vec<Seg>>, Vec<String>) {
                     continue;
                 }
             };
-            segs.push(Seg { start: a.start, duration: a.duration, ease: a.ease, arc: path.as_deref() == Some("arc"), stage: stage.unwrap_or(true), from: cur.clone(), to: next.clone(), plan, noop });
+            segs.push(Seg { start: a.start, duration: a.duration, ease: a.ease, arc: path.as_deref() != Some("line"), stage: stage.unwrap_or(true), from: cur.clone(), to: next.clone(), plan, noop });
             cur = next;
         }
         if !segs.is_empty() {
