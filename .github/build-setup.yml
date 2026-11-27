@@ -1,0 +1,27 @@
+# Extra steps cargo-dist runs before building each release target (see dist-workspace.toml: github-build-setup).
+# Builds the web app so the release archive can ship it next to the binary for the live preview.
+- name: Install nasm (openh264 assembly) on Linux x86_64
+  if: runner.os == 'Linux' && runner.arch == 'X64'
+  run: sudo apt-get update && sudo apt-get install -y nasm
+- name: Install nasm (openh264 assembly) on Windows
+  if: runner.os == 'Windows'
+  run: choco install nasm -y --no-progress && echo "C:\Program Files\NASM" >> $env:GITHUB_PATH
+- name: Install nasm (openh264 assembly) on macOS x86_64
+  if: runner.os == 'macOS' && runner.arch == 'X64'
+  run: brew install nasm
+- name: Set up Node
+  uses: actions/setup-node@v5
+  with:
+    node-version: 22
+- name: Build the web app for the release archive
+  shell: bash
+  run: |
+    rustup target add wasm32-unknown-unknown
+    v=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')
+    cargo install --locked wasm-bindgen-cli --version "$v"
+    scripts/build-wasm.sh
+    (cd web && npm ci && npm run build)
+    mkdir -p release-assets
+    rm -rf release-assets/web
+    cp -R web/dist release-assets/web
+    rm -rf release-assets/web/ffmpeg

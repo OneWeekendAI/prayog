@@ -1,0 +1,21 @@
+[workspace]
+members = ["cargo:."]
+
+# Config for 'dist'
+[dist]
+# The preferred dist version to use in CI (Cargo.toml SemVer syntax)
+cargo-dist-version = "0.34.0"
+# CI backends to support
+ci = "github"
+# No installer scripts: users get the archives, the .mcpb bundle or `npx lemma-mcp`.
+installers = []
+# Target platforms to build apps for (Rust target-triple syntax)
+targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
+# Releases run only on version tags; pull requests do not trigger it.
+pr-run-mode = "skip"
+# Web app (built by .github/build-setup.yml) ships next to the binary, found by the preview server.
+include = ["release-assets/web"]
+github-build-setup = "../build-setup.yml"
+checksum = "sha256"
+unix-archive = ".tar.gz"
+windows-archive = ".zip"

@@ -49,7 +49,18 @@ struct AppState {
 pub fn web_dist() -> PathBuf {
     match std::env::var("LEMMA_WEB_DIST") {
         Ok(p) if !p.is_empty() => PathBuf::from(p),
-        _ => Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web/dist"),
+        _ => {
+            // Release archives ship the built web app next to the binary (web/ or ../share/lemma/web); a source checkout uses web/dist.
+            if let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.to_path_buf())) {
+                for rel in ["web", "../share/lemma/web", "../web"] {
+                    let c = dir.join(rel);
+                    if c.join("index.html").is_file() {
+                        return c;
+                    }
+                }
+            }
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web/dist")
+        }
     }
 }
 

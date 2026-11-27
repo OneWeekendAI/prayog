@@ -10,7 +10,9 @@ const bin = join(root, "target/release/lemma-mcp");
 const demoPath = join(root, "web/src/scenes/derivative-of-sin.json");
 const demo = readFileSync(demoPath, "utf8");
 
-const child = spawn(bin, [], { cwd: root, stdio: ["pipe", "pipe", "inherit"] });
+// LEMMA_SMOKE_LAUNCHER=<path to bin/lemma-mcp.js> runs the same checks through the npx launcher (packaging/npm/lemma-mcp).
+const launcher = process.env.LEMMA_SMOKE_LAUNCHER;
+const child = launcher ? spawn(process.execPath, [launcher], { cwd: root, stdio: ["pipe", "pipe", "inherit"] }) : spawn(bin, [], { cwd: root, stdio: ["pipe", "pipe", "inherit"] });
 let buf = "";
 let nextId = 1;
 const pending = new Map();

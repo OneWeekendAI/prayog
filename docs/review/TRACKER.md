@@ -29,7 +29,7 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
   - [x] Q2e Rebuild 32 curriculum topics from scratch (v3) and rescore; target avg visual >= 4 — done: avg 3.31 → 3.83, 24/32 at 4, target not met (see projects/curriculum-v3/SCORECARD.md)
 
 ## Missing features
-- [ ] M6 packaging (cargo-dist binaries, .mcpb, npx lemma-mcp, gallery)
+- [x] M6 packaging (cargo-dist binaries, .mcpb, npx lemma-mcp, gallery) — set up, not published (see RELEASING.md)
 - [x] Voice-over / TTS: `narrate`, `narration_set`, `export_video` `narration: true`, player audio sync
 - [x] Equation morph (AST diff): `anim_morph_math` (Q4a)
 - [x] GIF export

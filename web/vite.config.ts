@@ -4,6 +4,8 @@ import solid from "vite-plugin-solid";
 
 export default defineConfig({
   plugins: [solid()],
+  // relative asset URLs so the built pages work from any sub-path (GitHub Pages gallery, release archive, preview server)
+  base: "./",
   build: {
     target: "es2022",
     // two pages: the editor (index.html) and the embeddable player (player.html)

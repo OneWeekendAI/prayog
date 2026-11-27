@@ -1,0 +1,48 @@
+name: Deploy gallery
+
+# Manual only: nothing deploys on push. Run it from the Actions tab once the gallery looks right locally
+# (node scripts/build-gallery.mjs). GitHub Pages must be set to "GitHub Actions" in the repo settings.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build wasm, web app and the MCP binary (for GIF clips)
+        run: |
+          v=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')
+          cargo install --locked wasm-bindgen-cli --version "$v"
+          scripts/build-wasm.sh
+          (cd web && npm ci && npm run build)
+          cargo build --release --locked -p lemma-mcp
+      - run: sudo apt-get install -y imagemagick
+      - run: node scripts/build-gallery.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/gallery
+      - id: deployment
+        uses: actions/deploy-pages@v4

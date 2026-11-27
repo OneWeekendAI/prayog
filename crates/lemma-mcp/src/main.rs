@@ -44,7 +44,15 @@ fn repo_root() -> PathBuf {
             }
         }
     }
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+    let built = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    if built.join("web/src/scenes").is_dir() {
+        return built;
+    }
+    // Installed standalone (no checkout): keep the user's work in ~/Lemma rather than a path that only exists on the build machine.
+    match std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")) {
+        Some(h) => PathBuf::from(h).join("Lemma"),
+        None => built,
+    }
 }
 
 fn scenes_dir() -> PathBuf {

@@ -49,6 +49,24 @@ flowchart LR
 
 There is no AI-generation step yet. Today an LLM authors scenes through the MCP tools, and a person edits them in the editor. See [docs/](docs/README.md) for the full design.
 
+## Install
+
+Pick one. The MCP server runs locally over stdio; your assistant drives it.
+
+**npx (any MCP client).** Needs Node 18+. The launcher downloads the matching release binary on first run, checks its SHA-256 and caches it in `~/.cache/lemma-mcp`.
+
+```json
+{ "mcpServers": { "lemma": { "command": "npx", "args": ["-y", "lemma-mcp"] } } }
+```
+
+**Claude Desktop (.mcpb).** Download `lemma-mcp-<version>-<platform>-<arch>.mcpb` from the latest GitHub release and open it (or drag it into Claude Desktop, Settings, Extensions). It asks for a workspace folder (default `~/Lemma`) and optional OpenAI / ElevenLabs keys for cloud narration.
+
+**Binaries.** Each release has `lemma-mcp-<target>.tar.gz` (`.zip` on Windows) for macOS (arm64, x86_64), Linux (x86_64, arm64) and Windows (x86_64), with a `.sha256` beside it. Unpack it, keep the `web/` folder next to the binary (the live preview serves it), and point your client at the `lemma-mcp` path.
+
+**From source.** `cargo build --release -p lemma-mcp` (add `cd web && npm ci && npm run build` for the live preview), then use `target/release/lemma-mcp`.
+
+Scenes and exports go under `LEMMA_ROOT` (default `~/Lemma` for an installed binary, the checkout when run from one).
+
 ## Run
 
 ```
