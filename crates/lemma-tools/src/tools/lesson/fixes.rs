@@ -23,7 +23,26 @@ pub(super) fn rect_at(cp: &Compiled, t: f64, ids: &[String], min_opacity: f32) -
 
 pub(super) fn move_obj(s: &mut Session, id: &str, dx: f64, dy: f64) -> Result<()> {
     let cur = require_object(s.scene(), id)?.clone();
-    let t = transform_moved(&cur, dx, dy)?;
+    let t = match transform_moved(&cur, dx, dy) {
+        Ok(t) => t,
+        // an animated translate (`mx_obj` driven by a tween): add the shift to the expression, whatever its motion
+        Err(e) => {
+            let mut t = cur.get("transform").cloned().unwrap_or_else(|| json!({}));
+            let comps = t.get("translate").and_then(Value::as_array).cloned().ok_or(e)?;
+            let shifted: Vec<Value> = [dx, dy]
+                .iter()
+                .enumerate()
+                .map(|(i, d)| match comps.get(i) {
+                    Some(Value::String(x)) if x.trim().parse::<f64>().is_err() => json!(format!("({x}) + ({})", crate::tools::build::n(*d))),
+                    Some(Value::String(x)) => json!(crate::tools::build::n(x.trim().parse::<f64>().unwrap_or(0.0) + d)),
+                    Some(Value::Number(x)) => json!(crate::tools::build::n(x.as_f64().unwrap_or(0.0) + d)),
+                    _ => json!(crate::tools::build::n(*d)),
+                })
+                .collect();
+            t["translate"] = json!(shifted);
+            t
+        }
+    };
     nested_set(s, "lesson_autofix", id, json!({"transform": t}))?;
     Ok(())
 }
@@ -126,6 +145,9 @@ pub(super) fn anchored_text(scene: &Value, id: &str) -> Option<String> {
     o.get("on").and_then(Value::as_str).map(|on| format!("`{id}` is placed in the coordinates of axes `{on}`"))
 }
 
+/// The most one autofix move may displace an object, as a share of the frame side: beyond it the issue is reported.
+pub(super) const MAX_MOVE: f64 = 0.15;
+
 pub(super) fn fix_overlap(s: &mut Session, a: &str, b: &str) -> Result<Fix> {
     let scene = s.scene().clone();
     let pinned: Vec<(String, String)> = [a, b].iter().filter_map(|i| anchored_text(&scene, i).map(|w| (i.to_string(), w))).collect();
@@ -136,47 +158,81 @@ pub(super) fn fix_overlap(s: &mut Session, a: &str, b: &str) -> Result<Fix> {
     let Ok(typed) = check_scene(&scene) else { return Ok(Fix::Stuck("the scene is invalid".into())) };
     let (vw, vh) = viewport(&scene);
     let cp = Compiled::new(typed);
+    // per sampled time at which the text is on screen: the boxes of `a`, `b` and every other visible text
+    struct Snap {
+        a: Option<Rect>,
+        b: Option<Rect>,
+        others: Vec<Rect>,
+        hit: bool,
+    }
     let (ia, ib) = (vec![a.to_string()], vec![b.to_string()]);
-    let mut found = None;
+    let mut snaps: Vec<Snap> = vec![];
     for tm in sample_times(&cp.scene) {
-        if let (Some(ra), Some(rb)) = (rect_at(&cp, tm, &ia, 0.5), rect_at(&cp, tm, &ib, 0.5)) {
-            let small = ra.area().min(rb.area());
-            if small > 0.0 && ra.intersection_area(&rb) > 0.15 * small {
-                found = Some((ra, rb));
-                break;
+        let (ra, rb) = (rect_at(&cp, tm, &ia, 0.5), rect_at(&cp, tm, &ib, 0.5));
+        if ra.is_none() && rb.is_none() {
+            continue;
+        }
+        let hit = matches!((ra, rb), (Some(x), Some(y)) if x.area().min(y.area()) > 0.0 && x.intersection_area(&y) > 0.15 * x.area().min(y.area()));
+        let others: Vec<Rect> = placed_at(&cp, tm).iter().filter(|p| p.is_text && p.opacity >= 0.5 && !p.id.is_empty() && p.id != a && p.id != b).map(|p| p.rect).collect();
+        snaps.push(Snap { a: ra, b: rb, others, hit });
+    }
+    // an overlap that never shows on screen (the two are not visible together) is nothing to fix
+    if !snaps.iter().any(|sn| sn.hit) {
+        return Ok(Fix::Gone);
+    }
+    // (moving id, dx, dy): the smallest shift in each direction that clears the partner at every moment they overlap
+    let mut cands: Vec<(String, f64, f64)> = vec![];
+    for (mv, other_is_b) in [(a, true), (b, false)] {
+        if pinned.iter().any(|(p, _)| p == mv) {
+            continue;
+        }
+        for (ux, uy) in [(0.0, -1.0), (0.0, 1.0), (-1.0, 0.0), (1.0, 0.0)] {
+            let mut need = 0.0f64;
+            for sn in snaps.iter().filter(|sn| sn.hit) {
+                let (m, o) = if other_is_b { (sn.a.unwrap(), sn.b.unwrap()) } else { (sn.b.unwrap(), sn.a.unwrap()) };
+                let d = match (ux as i32, uy as i32) {
+                    (0, -1) => m.y1 - o.y0,
+                    (0, 1) => o.y1 - m.y0,
+                    (-1, 0) => m.x1 - o.x0,
+                    _ => o.x1 - m.x0,
+                } + MARGIN;
+                need = need.max(d);
             }
+            cands.push((mv.to_string(), ux * need, uy * need));
         }
     }
-    let Some((ra, rb)) = found else { return Ok(Fix::Gone) };
-    // (id, dx, dy, resulting rect)
-    let mut cands: Vec<(String, f64, f64)> = vec![];
-    let ((up_id, up), (dn_id, dn)) = if ra.center()[1] <= rb.center()[1] { ((a, ra), (b, rb)) } else { ((b, rb), (a, ra)) };
-    let dy = up.y1 - dn.y0 + MARGIN;
-    cands.push((dn_id.to_string(), 0.0, dy));
-    cands.push((up_id.to_string(), 0.0, -dy));
-    let ((l_id, l), (r_id, r)) = if ra.center()[0] <= rb.center()[0] { ((a, ra), (b, rb)) } else { ((b, rb), (a, ra)) };
-    let dx = l.x1 - r.x0 + MARGIN;
-    cands.push((r_id.to_string(), dx, 0.0));
-    cands.push((l_id.to_string(), -dx, 0.0));
-    // captions stay where they are when anything else can move
-    cands.sort_by_key(|(id, _, _)| is_caption(&scene, id));
-    // a label attached to another object never moves: the free text it collides with does
-    cands.retain(|(id, _, _)| !pinned.iter().any(|(p, _)| p == id));
     let mut why = if pinned.is_empty() {
         String::from("no free place on the canvas")
     } else {
         format!("{}; it stays attached, so move the other text, the object or its label by hand", pinned.iter().map(|(_, w)| w.as_str()).collect::<Vec<_>>().join(" and "))
     };
+    // the smallest displacement first; captions stay where they are when anything else can move
+    cands.sort_by(|x, y| is_caption(&scene, &x.0).cmp(&is_caption(&scene, &y.0)).then((x.1.abs() + x.2.abs()).partial_cmp(&(y.1.abs() + y.2.abs())).unwrap_or(std::cmp::Ordering::Equal)));
+    let mut too_far = false;
     for (id, dx, dy) in cands {
-        let r = if id == a { ra } else { rb };
-        let (x0, y0, x1, y1) = (r.x0 + dx, r.y0 + dy, r.x1 + dx, r.y1 + dy);
-        if x0 < MARGIN || y0 < MARGIN || x1 > vw - MARGIN || y1 > vh - MARGIN {
+        if dx.abs() > MAX_MOVE * vw || dy.abs() > MAX_MOVE * vh {
+            too_far = true;
+            continue;
+        }
+        let mine_is_a = id == a;
+        let ok = snaps.iter().all(|sn| {
+            let (mine, partner) = if mine_is_a { (sn.a, sn.b) } else { (sn.b, sn.a) };
+            let Some(m) = mine else { return true };
+            let r = Rect { x0: m.x0 + dx, y0: m.y0 + dy, x1: m.x1 + dx, y1: m.y1 + dy };
+            r.x0 >= MARGIN && r.y0 >= MARGIN && r.x1 <= vw - MARGIN && r.y1 <= vh - MARGIN
+                && partner.is_none_or(|p| r.intersection_area(&p) <= 0.05 * r.area().min(p.area()))
+                && sn.others.iter().all(|o| r.intersection_area(o) <= 0.05 * r.area().min(o.area()) || m.intersection_area(o) > 0.05 * m.area().min(o.area()))
+        });
+        if !ok {
             continue;
         }
         match move_obj(s, &id, dx, dy) {
             Ok(()) => return Ok(Fix::Fixed(format!("moved `{id}` by ({dx:.0}, {dy:.0}) so `{a}` and `{b}` no longer overlap"))),
             Err(e) => why = e.0,
         }
+    }
+    if too_far && why == "no free place on the canvas" {
+        why = format!("separating them would move a text more than {:.0}% of the frame; rearrange `{a}` and `{b}` by hand", MAX_MOVE * 100.0);
     }
     Ok(Fix::Stuck(why))
 }
@@ -239,11 +295,51 @@ pub(super) fn anchored(scene: &Value, ids: &[String]) -> Option<String> {
     None
 }
 
+/// How far (in canvas units) `ids` stick out of the safe area over the object's whole motion: the union of every
+/// sampled box (dense, so a falling or sliding object is covered) and the single worst box, `None` when nothing is out.
+fn motion_extent(scene: &Value, ids: &[String], vw: f64, vh: f64) -> Option<(Rect, Rect)> {
+    let typed = check_scene(scene).ok()?;
+    let cp = Compiled::new(typed);
+    let d = cp.scene.duration.max(0.0);
+    let step = (d / 200.0).max(0.05);
+    let mut times = sample_times(&cp.scene);
+    let mut t = 0.0;
+    while t <= d + 1e-9 {
+        times.push(t);
+        t += step;
+    }
+    let mut worst: Option<(f64, Rect)> = None;
+    let mut union: Option<Rect> = None;
+    for tm in times {
+        if let Some(r) = rect_at(&cp, tm, ids, 0.05) {
+            union = Some(union.map_or(r, |u| u.union(&r)));
+            let over = (-r.x0).max(r.x1 - vw).max(-r.y0).max(r.y1 - vh);
+            if over > 2.0 && worst.as_ref().is_none_or(|w| over > w.0) {
+                worst = Some((over, r));
+            }
+        }
+    }
+    Some((union?, worst?.1))
+}
+
+/// The smallest translation that brings `r` inside the margins (zero on an axis that already fits).
+fn nudge_into(r: &Rect, vw: f64, vh: f64) -> (f64, f64) {
+    let dx = if r.x0 < MARGIN { MARGIN - r.x0 } else if r.x1 > vw - MARGIN { vw - MARGIN - r.x1 } else { 0.0 };
+    let dy = if r.y0 < MARGIN { MARGIN - r.y0 } else if r.y1 > vh - MARGIN { vh - MARGIN - r.y1 } else { 0.0 };
+    (dx, dy)
+}
+
+/// A nudge up to this share of the shorter canvas side is preferred to shrinking the text.
+const NUDGE_OK: f64 = 0.06;
+
 pub(super) fn fix_off_canvas(s: &mut Session, id: &str) -> Result<Fix> {
     let scene = s.scene().clone();
     let Some(o) = find_object(&scene, id) else { return Ok(Fix::Gone) };
-    let Ok(typed) = check_scene(&scene) else { return Ok(Fix::Stuck("the scene is invalid".into())) };
+    if check_scene(&scene).is_err() {
+        return Ok(Fix::Stuck("the scene is invalid".into()));
+    }
     let (vw, vh) = viewport(&scene);
+    let is_text = matches!(kind_of(o), "text" | "math");
     // what to move: the text itself, otherwise the whole group it belongs to
     let mut target = id.to_string();
     if kind_of(o) != "text" {
@@ -256,36 +352,68 @@ pub(super) fn fix_off_canvas(s: &mut Session, id: &str) -> Result<Fix> {
         return Ok(Fix::Stuck(format!("`{id}` is a {tk}: moving it alone would break its link to the axes; resize the figure instead")));
     }
     let ids = descendants(&scene, &target);
-    if let Some(why) = anchored(&scene, &ids) {
-        return Ok(Fix::Stuck(format!("{why}: moving it would detach it from what it follows; resize or move the figure it belongs to (axes rect or ranges), or make it smaller")));
+    let own = vec![id.to_string()];
+    let measure = |sc: &Value, who: &[String]| motion_extent(sc, who, vw, vh);
+    if measure(&scene, &ids).is_none() {
+        return Ok(Fix::Gone);
     }
-    let cp = Compiled::new(typed);
-    let mut worst: Option<(f64, Rect)> = None;
-    for tm in sample_times(&cp.scene) {
-        if let Some(r) = rect_at(&cp, tm, &ids, 0.05) {
-            let over = (-r.x0).max(r.x1 - vw).max(-r.y0).max(r.y1 - vh);
-            if over > 2.0 && worst.as_ref().is_none_or(|w| over > w.0) {
-                worst = Some((over, r));
+    let mut did: Vec<String> = vec![];
+    // 1. text and formulas shrink first (down to a floor), only as much as needed to get by with a small nudge
+    if is_text {
+        let size = o.get("size").and_then(Value::as_f64).unwrap_or(28.0);
+        let aud = scene.get("audience").and_then(Value::as_str);
+        let aud_min = (lemma_core::audience::sizes(aud).min_text as f64 * vw.min(vh) / 720.0).ceil();
+        let floor = (0.7 * size).max(aud_min).min(size);
+        let fits = |sc: &Value| -> bool {
+            let Some((u, w)) = measure(sc, &own) else { return true };
+            let safe = |r: &Rect| r.x1 - r.x0 <= vw - 2.0 * MARGIN && r.y1 - r.y0 <= vh - 2.0 * MARGIN;
+            let r = if safe(&u) { u } else { w };
+            let (dx, dy) = nudge_into(&r, vw, vh);
+            safe(&r) && dx.abs().max(dy.abs()) <= NUDGE_OK * vw.min(vh)
+        };
+        let mut cur = size;
+        let mut sc = scene.clone();
+        while cur > floor + 0.01 && !fits(&sc) {
+            cur = (cur * 0.95).max(floor);
+            if nested_set(s, "lesson_autofix", id, json!({"size": r6(cur)})).is_err() {
+                break;
             }
+            sc = s.scene().clone();
+        }
+        if cur < size - 0.01 {
+            did.push(format!("`{id}` shrunk from size {size:.0} to {cur:.1}"));
         }
     }
-    let Some((_, r)) = worst else { return Ok(Fix::Gone) };
-    // text sticking out sideways: wrap it (set or shrink `max_width`) before moving anything
-    if tk == "text" && (r.x0 < MARGIN || r.x1 > vw - MARGIN) {
+    let scene = s.scene().clone();
+    let Some((union, worst)) = measure(&scene, &ids) else {
+        return Ok(if did.is_empty() { Fix::Gone } else { Fix::Fixed(did.join("; ")) });
+    };
+    // 2. still wider than the safe area: wrap plain caption text as a last resort
+    let r = if union.x1 - union.x0 <= vw - 2.0 * MARGIN && union.y1 - union.y0 <= vh - 2.0 * MARGIN { union } else { worst };
+    if tk == "text" && (r.x1 - r.x0) > vw - 2.0 * MARGIN && find_object(&scene, &target).is_some_and(|t| matches!(t.get("role").and_then(Value::as_str), None | Some("caption"))) {
         if let Some(fix) = wrap_text_in(s, &target, &r, vw)? {
             return Ok(fix);
         }
     }
+    if let Some(why) = anchored(&scene, &ids) {
+        return Ok(Fix::Stuck(format!("{why}: moving it would detach it from what it follows; resize or move the figure it belongs to (axes rect or ranges), or make it smaller")));
+    }
     if let Some(why) = anchored_text(&scene, &target) {
-        return Ok(Fix::Stuck(format!("{why} and runs off the canvas; it stays attached, so move the object it labels or shorten the label")));
+        return Ok(if did.is_empty() { Fix::Stuck(format!("{why} and runs off the canvas; it stays attached, so move the object it labels or shorten the label")) } else { Fix::Fixed(did.join("; ")) });
     }
     if r.x1 - r.x0 > vw - 2.0 * MARGIN || r.y1 - r.y0 > vh - 2.0 * MARGIN {
         return Ok(Fix::Stuck(format!("`{target}` is larger than the canvas ({:.0} x {:.0}); shorten the text or make it smaller", r.x1 - r.x0, r.y1 - r.y0)));
     }
-    let dx = if r.x0 < MARGIN { MARGIN - r.x0 } else if r.x1 > vw - MARGIN { vw - MARGIN - r.x1 } else { 0.0 };
-    let dy = if r.y0 < MARGIN { MARGIN - r.y0 } else if r.y1 > vh - MARGIN { vh - MARGIN - r.y1 } else { 0.0 };
+    // 3. the smallest nudge back inside, over the whole motion
+    let (dx, dy) = nudge_into(&r, vw, vh);
+    if dx.abs() < 0.5 && dy.abs() < 0.5 {
+        return Ok(if did.is_empty() { Fix::Gone } else { Fix::Fixed(did.join("; ")) });
+    }
     match move_obj(s, &target, dx, dy) {
-        Ok(()) => Ok(Fix::Fixed(format!("moved `{target}` by ({dx:.0}, {dy:.0}) back onto the canvas"))),
+        Ok(()) => {
+            did.push(format!("moved `{target}` by ({dx:.0}, {dy:.0}) back onto the canvas"));
+            Ok(Fix::Fixed(did.join("; ")))
+        }
         Err(e) => Ok(Fix::Stuck(e.0)),
     }
 }

@@ -536,7 +536,7 @@ fn portrait_storyboard_with_long_text_has_no_overflow_after_autofix() {
 fn autofix_wraps_wide_text_before_moving_it() {
     let mut s = all_on();
     run(&mut s, "scene_new", json!({"title": "Wide"}));
-    run(&mut s, "text_add", json!({"text": "This sentence is much too wide to fit on one line of the canvas at this size, so it must wrap.", "at": [640, 300], "size": 40, "id": "wide"}));
+    run(&mut s, "text_add", json!({"text": "This sentence is much too wide to fit on one line of the canvas at this size, even once shrunk to its floor, so it must wrap onto several lines.", "at": [640, 300], "size": 40, "id": "wide"}));
     run(&mut s, "anim_fade_in", json!({"target": "wide", "start": 0.0}));
     let o = run(&mut s, "lesson_autofix", json!({}));
     assert_eq!(o.data["clean"], json!(true), "{}", o.data);
