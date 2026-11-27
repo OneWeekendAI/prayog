@@ -124,8 +124,13 @@ pub fn eval_at(f: &str, x: f64) -> Option<f64> {
 
 /// A readable step size and outward-rounded bounds `[lo, hi, step]` for an axis covering lo..hi.
 pub fn nice_axis(lo: f64, hi: f64) -> [f64; 3] {
+    nice_axis_n(lo, hi, 6.0)
+}
+
+/// As `nice_axis`, aiming for about `n` ticks (fewer on a short axis, so tick labels do not crowd each other).
+pub fn nice_axis_n(lo: f64, hi: f64, n: f64) -> [f64; 3] {
     let span = (hi - lo).max(1e-9);
-    let raw = span / 6.0;
+    let raw = span / n.max(2.0);
     let mag = 10f64.powf(raw.log10().floor());
     let step = [1.0, 2.0, 2.5, 5.0, 10.0].iter().map(|m| m * mag).find(|s| *s >= raw).unwrap_or(10.0 * mag);
     [(lo / step).floor() * step, (hi / step).ceil() * step, step]
@@ -190,6 +195,30 @@ impl<'a> Rb<'a> {
 
     pub fn id(&self, name: &str) -> String {
         format!("{}_{name}", self.p)
+    }
+
+    /// The scene's audience sizes.
+    pub fn sizes(&self) -> lemma_core::audience::Sizes {
+        super::text::audience_sizes(self.s.scene())
+    }
+
+    /// A text size of at least `base` that is also readable for the scene's audience.
+    pub fn fs(&self, base: f64) -> f64 {
+        base.max(self.sizes().min_text as f64)
+    }
+
+    /// The recipe region with its bottom lifted clear of the tallest of the beat `captions` (a long caption at a large
+    /// audience size wraps and grows upwards), so a caption never lies on the picture.
+    pub fn clear_reg(&self, captions: &[&str]) -> Reg {
+        let size = self.sizes().caption as f64;
+        let (vw, vh) = (self.s.scene().pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0), self.s.scene().pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0));
+        let mw = vw * 0.9;
+        let lines = captions.iter().map(|c| lemma_core::text::line_count(c, size as f32, Some(mw as f32)).max(1)).max().unwrap_or(1) as f64;
+        let top = vh - 40.0 - (lines - 1.0) * size * lemma_core::text::LINE_HEIGHT as f64 - 0.8 * size;
+        let mut r = self.reg;
+        let bottom = r.b().min(top - 14.0);
+        r.h = (bottom - r.y).max(200.0);
+        r
     }
 
     /// Scale a duration by the pace.

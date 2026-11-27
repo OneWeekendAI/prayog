@@ -72,8 +72,8 @@ pub fn defs() -> Vec<ToolDef> {
         tool!("recipe_number_line_arithmetic", "recipes", 4, "a ± b on a number line: a start dot, one hop (curved arrow) per unit while a dot slides, then the equation. Returns {group, beats, objects}.", NumberLineArithmeticArgs, r#"{"a":3,"b":4,"op":"+"}"#, number_line_arithmetic),
         tool!("recipe_fraction_compare", "recipes", 4, "Two or three fractions shown as bars or pies of equal size, then the comparison (< = >). Returns {group, beats, objects}.", FractionCompareArgs, r#"{"fractions":[[3,4],[2,3]],"kind":"bars"}"#, fraction_compare),
         tool!("recipe_linear_equation", "recipes", 4, "Solve a·x + b = c: each move (subtract b, divide by a) is highlighted on both sides and verified with math_check_steps; ends with a substitution check. Returns {group, beats, objects}.", LinearEquationArgs, r#"{"a":2,"b":3,"c":11}"#, linear_equation),
-        tool!("recipe_angle_sum_triangle", "recipes", 4, "A triangle with its angles marked, then the three angles lined up side by side on a straight line: they sum to 180 degrees. Returns {group, beats, objects}.", AngleSumTriangleArgs, r#"{"alpha":50,"beta":60}"#, angle_sum_triangle),
-        tool!("recipe_limit_approach", "recipes", 4, "A limit x → a: two points slide in from the left and the right, a dashed line marks the limit L, and a table of values follows. Returns {group, beats, objects} and L.", LimitApproachArgs, r#"{"f":"(x^2-1)/(x-1)","a":1}"#, limit_approach),
+        tool!("recipe_angle_sum_triangle", "recipes", 4, "A triangle with its angles marked; the three corners are torn off and fitted together on a straight line: they sum to 180 degrees. Returns {group, beats, objects}.", AngleSumTriangleArgs, r#"{"alpha":50,"beta":60}"#, angle_sum_triangle),
+        tool!("recipe_limit_approach", "recipes", 4, "A limit x → a: two points slide in from the left and the right, a zoom window magnifies the neighbourhood of a, a dashed line marks the limit L, and a table of values follows. Returns {group, beats, objects} and L.", LimitApproachArgs, r#"{"f":"(x^2-1)/(x-1)","a":1}"#, limit_approach),
         tool!("recipe_area_of_circle", "recipes", 4, "A circle is cut into slices that rotate and slide into a near-rectangle of width πr and height r, so area = πr². Returns {group, beats, objects}.", AreaOfCircleArgs, r#"{"slices":16}"#, area_of_circle),
     ]
 }
@@ -83,8 +83,7 @@ fn fnum(v: f64) -> String {
 }
 
 /// A hidden frame whose units are canvas pixels with y UP, covering the recipe region. Returns its id.
-fn pixel_frame(b: &mut Rb) -> Result<String> {
-    let r = b.reg;
+fn pixel_frame(b: &mut Rb, r: Reg) -> Result<String> {
     b.make("layout_axes", "fr", json!({"x_range": [0, r.w, 100], "y_range": [0, r.h, 100], "rect": [r.x, r.y, r.w, r.h], "show": false, "label": "Recipe frame (invisible)"}))
 }
 
@@ -233,7 +232,8 @@ fn fraction_compare_in(s: &mut Session, a: FractionCompareArgs) -> Result<Outcom
             decs.push(b.text(&format!("v{i}"), &format!("{:.3}", vals[i]), [x0 + bw + 70.0, y + bh / 2.0 + 10.0], 30.0, "muted", "center")?);
         }
     } else {
-        let frame = pixel_frame(&mut b)?;
+        let reg = b.reg;
+        let frame = pixel_frame(&mut b, reg)?;
         let rad = (r.h * 0.30).min(r.w / n as f64 * 0.34);
         let cy = r.h * 0.60;
         for (i, f) in fr.iter().enumerate() {
@@ -424,8 +424,8 @@ fn angle_sum_triangle(s: &mut Session, a: AngleSumTriangleArgs) -> Result<Outcom
     s.batch("recipe_angle_sum_triangle", |s| angle_sum_triangle_in(s, a))
 }
 
-// index also drives the time offset.
-#[allow(clippy::needless_range_loop)]
+const ANGLE_SUM_CAPTIONS: [&str; 4] = ["Take any triangle.", "Mark its three angles.", "Tear off the corners and fit them together at a point.", "They make a straight line: the angles add up to 180°."];
+
 fn angle_sum_triangle_in(s: &mut Session, a: AngleSumTriangleArgs) -> Result<Outcome> {
     let (al, be) = (a.alpha.unwrap_or(50.0), a.beta.unwrap_or(60.0));
     let ga = 180.0 - al - be;
@@ -434,16 +434,17 @@ fn angle_sum_triangle_in(s: &mut Session, a: AngleSumTriangleArgs) -> Result<Out
     }
     let mut b = Rb::new(s, "recipe_angle_sum_triangle", &a.base(), "as", "a", "b")?;
     b.title(&a.title, "The angles of a triangle add up to 180°")?;
-    let r = b.reg;
-    let fr = pixel_frame(&mut b)?;
+    let r = b.clear_reg(&ANGLE_SUM_CAPTIONS);
+    let fr = pixel_frame(&mut b, r)?;
     // triangle ABC in pixel units (y up): A bottom-left, B bottom-right, angles al, be at A, B
     let (ra, rb_) = (al.to_radians(), be.to_radians());
-    let base = 1.0;
-    let ac = base * rb_.sin() / (ra + rb_).sin();
+    let ac = rb_.sin() / (ra + rb_).sin();
     let c_unit = [ac * ra.cos(), ac * ra.sin()];
-    let k = (r.w * 0.40 / base.max(c_unit[0].abs().max(1.0))).min(r.h * 0.62 / c_unit[1]);
-    let pa = [r.w * 0.06, r.h * 0.18];
-    let pb = [pa[0] + base * k, pa[1]];
+    let (xmin, xmax) = (0f64.min(c_unit[0]), 1f64.max(c_unit[0]));
+    // the triangle takes the left part of the frame, as big as it will go; the straight line goes right
+    let k = (r.w * 0.56 / (xmax - xmin)).min(r.h * 0.92 / c_unit[1]);
+    let pa = [r.w * 0.03 - xmin * k, r.h * 0.04];
+    let pb = [pa[0] + k, pa[1]];
     let pc = [pa[0] + c_unit[0] * k, pa[1] + c_unit[1] * k];
     let fmt_pt = |p: [f64; 2]| json!([r3(p[0]), r3(p[1])]);
     let tri = b.make("shape_polygon", "tri", json!({"points": [fmt_pt(pa), fmt_pt(pb), fmt_pt(pc)], "space": fr, "style": {"color": "primary", "width": 3, "fill": "primary", "fill_opacity": 0.06}}))?;
@@ -456,13 +457,13 @@ fn angle_sum_triangle_in(s: &mut Session, a: AngleSumTriangleArgs) -> Result<Out
     if (measured[0] - al).abs() > 0.05 || (measured[1] - be).abs() > 0.05 || (measured[2] - ga).abs() > 0.05 {
         return Err(ToolError(format!("internal check failed: measured angles {measured:?} differ from {al}, {be}, {ga}")));
     }
-    let rw = (k * 0.22).clamp(34.0, 70.0);
+    let edges = [k, ac * k, k * ra.sin() / (ra + rb_).sin()];
+    let rw = (0.34 * edges.iter().cloned().fold(f64::MAX, f64::min)).clamp(40.0, 150.0);
     // angle at each vertex: start and end direction (degrees, counter-clockwise)
-    let ang_c0 = 180.0 + al;
-    let ang_c1 = 360.0 - be;
-    let wedges = [("A", pa, 0.0, al, "a"), ("B", pb, 180.0 - be, 180.0, "b"), ("C", pc, ang_c0, ang_c1, "c")];
+    let wedges = [("A", pa, 0.0, al, "a"), ("B", pb, 180.0 - be, 180.0, "b"), ("C", pc, 180.0 + al, 360.0 - be, "c")];
     let vals = [al, be, ga];
     let sym = ["α", "β", "γ"];
+    let lsz = b.fs(28.0);
     let mut corner = vec![];
     let mut corner_lab = vec![];
     for (i, (nm, p, a0, a1, col)) in wedges.iter().enumerate() {
@@ -471,52 +472,49 @@ fn angle_sum_triangle_in(s: &mut Session, a: AngleSumTriangleArgs) -> Result<Out
         let mid = ((a0 + a1) / 2.0).to_radians();
         // keep the whole label box outside the wedge's arc: distance along the bisector = arc radius + gap + the box's reach in that direction
         let txt = format!("{}°", fnum(vals[i]));
-        let (tw, th) = (lemma_core::text::text_width(&txt, 26.0) as f64, 26.0);
+        let (tw, th) = (lemma_core::text::text_width(&txt, lsz as f32) as f64, lsz);
         let dist = rw + 10.0 + (mid.cos().abs() * tw + mid.sin().abs() * th) / 2.0;
         let lp = [p[0] + dist * mid.cos(), p[1] + dist * mid.sin()];
-        corner_lab.push(b.make("text_add", &format!("c{nm}"), json!({"text": txt, "at": fmt_pt([lp[0], lp[1] - 8.0]), "space": fr, "size": 26, "align": "center", "style": {"color": col}}))?);
+        corner_lab.push(b.make("text_add", &format!("c{nm}"), json!({"text": txt, "at": fmt_pt([lp[0], lp[1] - lsz * 0.3]), "space": fr, "size": lsz, "align": "center", "style": {"color": col}}))?);
     }
-    // the straight line with the three angles side by side
-    let o = [r.w * 0.78, r.h * 0.40];
-    let ro = (r.w * 0.16).min(r.h * 0.34);
-    let line = b.make("shape_segment", "line", json!({"from": fmt_pt([o[0] - ro * 1.25, o[1]]), "to": fmt_pt([o[0] + ro * 1.25, o[1]]), "space": fr, "style": {"color": "primary", "width": 3}}))?;
+    // the straight line the torn-off corners land on, with the three angles side by side
+    let o = [r.w * 0.80, r.h - rw - 8.0];
+    let line = b.make("shape_segment", "line", json!({"from": fmt_pt([o[0] - rw * 1.2, o[1]]), "to": fmt_pt([o[0] + rw * 1.2, o[1]]), "space": fr, "style": {"color": "primary", "width": 3}}))?;
     let splits = [0.0, al, al + be, 180.0];
-    let mut line_w = vec![];
     let mut line_lab = vec![];
     for i in 0..3 {
-        let col = ["a", "b", "c"][i];
-        let id = b.make("shape_sector", &format!("s{i}"), json!({"center": fmt_pt(o), "radius": r3(ro), "from_angle": splits[i], "to_angle": splits[i + 1], "space": fr, "style": {"color": col, "fill": col, "fill_opacity": 0.55}}))?;
-        line_w.push(id);
         let mid = ((splits[i] + splits[i + 1]) / 2.0).to_radians();
-        let lp = [o[0] + ro * 0.6 * mid.cos(), o[1] + ro * 0.6 * mid.sin() - 8.0];
-        line_lab.push(b.make("text_add", &format!("sl{i}"), json!({"text": sym[i], "at": fmt_pt(lp), "space": fr, "size": 30, "align": "center", "style": {"color": col}}))?);
+        let lp = [o[0] + rw * 0.62 * mid.cos(), o[1] + rw * 0.62 * mid.sin() - lsz * 0.35];
+        let (ssz, scol) = (b.fs(30.0), ["a", "b", "c"][i]);
+        line_lab.push(b.make("text_add", &format!("sl{i}"), json!({"text": sym[i], "at": fmt_pt(lp), "space": fr, "size": ssz, "align": "center", "style": {"color": scol}}))?);
     }
-    let f1 = fnum(al);
-    let eq = b.make("text_equation", "eq", json!({"parts": [format!("{f1}°"), "+", format!("{}°", fnum(be)), "+", format!("{}°", fnum(ga)), "=", "180°"], "at": [r.x + r.w * 0.76, r.b() - 52.0], "size": 40, "colors": ["a", "primary", "b", "primary", "c", "primary", "accent"]}))?;
+    let eq_size = b.fs(38.0);
+    let eq = b.make("text_equation", "eq", json!({"parts": [format!("{}°", fnum(al)), "+", format!("{}°", fnum(be)), "+", format!("{}°", fnum(ga)), "=", "180°"], "at": [r.x + o[0], r.b() - o[1] + eq_size * 1.6], "size": eq_size, "colors": ["a", "primary", "b", "primary", "c", "primary", "accent"]}))?;
 
     let mut steps = b.title_steps();
     steps.push(b.st("anim_draw", json!({"target": tri, "duration": 1.6}), 0.3));
-    b.beat("Take any triangle.", steps, 3.0)?;
+    b.beat(ANGLE_SUM_CAPTIONS[0], steps, 3.0)?;
 
     let mut steps = vec![];
     for i in 0..3 {
         steps.push(b.st("anim_fade_in", json!({"target": corner[i], "duration": 0.6}), 0.3 + 0.7 * i as f64));
         steps.push(b.st("anim_fade_in", json!({"target": corner_lab[i], "duration": 0.6}), 0.6 + 0.7 * i as f64));
     }
-    b.beat("Mark its three angles.", steps, 3.5)?;
+    b.beat(ANGLE_SUM_CAPTIONS[1], steps, 3.5)?;
 
-    let mut steps = vec![b.st("anim_draw", json!({"target": line, "duration": 0.8}), 0.2)];
-    for i in 0..3 {
-        steps.push(b.st("anim_fade_in", json!({"target": line_w[i], "duration": 0.7}), 1.2 + 1.3 * i as f64));
-        steps.push(b.st("anim_fade_in", json!({"target": line_lab[i], "duration": 0.5}), 1.6 + 1.3 * i as f64));
+    // each corner turns about its own vertex until it points the way it will lie on the line, then slides there
+    let mut steps = vec![b.st("anim_draw", json!({"target": line, "duration": 0.8}), 0.1)];
+    for (i, (_, p, a0, _, _)) in wedges.iter().enumerate() {
+        let at = 1.0 + 1.6 * i as f64;
+        let rot = angle_of(splits[i] - a0);
+        steps.push(b.st("anim_fade_out", json!({"target": corner_lab[i], "duration": 0.3}), 0.4));
+        steps.push(b.st("anim_rotate", json!({"target": corner[i], "angle": r3(rot), "about": fmt_pt(*p), "space": fr, "duration": 1.3}), at));
+        steps.push(b.st("anim_move", json!({"target": corner[i], "by": fmt_pt([o[0] - p[0], o[1] - p[1]]), "space": fr, "duration": 1.3}), at));
+        steps.push(b.st("anim_fade_in", json!({"target": line_lab[i], "duration": 0.5}), at + 1.1));
     }
-    b.beat("Place the three angles side by side along a straight line.", steps, 6.0)?;
-    for i in 0..3 {
-        let t = b.abs(1.2 + 1.3 * i as f64);
-        b.call("anim_pulse", json!({"target": corner[i], "start": t, "duration": 0.6}))?;
-    }
+    b.beat(ANGLE_SUM_CAPTIONS[2], steps, 6.8)?;
     let steps = vec![b.st("anim_fade_in", json!({"target": eq, "duration": 0.8}), 0.3)];
-    b.beat("They fill the line exactly: the angles add up to 180°.", steps, 4.0)?;
+    b.beat(ANGLE_SUM_CAPTIONS[3], steps, 4.0)?;
     b.finish("angle sum of a triangle", json!({"angles": [al, be, ga], "sum": al + be + ga}))
 }
 
@@ -558,28 +556,46 @@ fn limit_approach_in(s: &mut Session, a: LimitApproachArgs) -> Result<Outcome> {
     }
     let span = xr[1] - xr[0];
     let d0 = (span / 5.0).min(1.5);
+    // the zoom window: half-width w around a, and the y range the function covers there
+    let w = d0 * 0.5;
+    let yz = y_axis_for(&[&f], x0 - w, x0 + w, false, false)?;
     let mut b = Rb::new(s, "recipe_limit_approach", &a.base(), "li", "a", "accent")?;
     let acc = b.acc.clone();
     let col = b.col.clone();
     b.title(&a.title, &format!("The limit of f(x) as x → {}", fnum(x0)))?;
-    let r = b.reg;
-    let rect = [r.x + 55.0, r.y + 6.0, r.w * 0.60 - 60.0, r.h - 40.0];
+    let cap4 = if defined_at { format!("Both sides agree: f(x) approaches {lim_t} as x approaches {}.", fnum(x0)) } else { format!("Both sides agree: f(x) approaches {lim_t}, even though f({}) is undefined.", fnum(x0)) };
+    let caps = [format!("What does f(x) do as x gets close to {}?", fnum(x0)), "Come in from the left and from the right.".to_string(), "Zoom in: f(x) closes in on one value, L.".to_string(), cap4];
+    let cap_refs: Vec<&str> = caps.iter().map(String::as_str).collect();
+    let r = b.clear_reg(&cap_refs);
+    let lim_r = (lim * 1e6).round() / 1e6;
+    // the graph on the left; the zoom window and then the table of values in the right-hand column
+    let rect = [r.x + 55.0, r.y + 6.0, r.w * 0.58 - 60.0, r.h - 30.0];
     let xa = nice_axis(xr[0], xr[1]);
     let ax = b.make("layout_axes", "ax", json!({"x_range": [xr[0], xr[1], xa[2]], "y_range": ya, "rect": rect, "label": "Axes"}))?;
+    let zrect = [r.x + r.w * 0.665, r.y + 10.0, r.w * 0.32, r.h * 0.64];
+    let (zlo, zhi) = (x0 - w, x0 + w);
+    let zxa = nice_axis(zlo, zhi);
+    let axz = b.make("layout_axes", "axz", json!({"x_range": [zxa[0], zxa[1], zxa[2]], "y_range": yz, "rect": zrect, "label": "Zoom axes"}))?;
     let d = b.var("d", d0)?;
     let gf = b.make("graph_function", "f", json!({"on": ax, "expr": f, "style": {"color": col, "width": 4}}))?;
+    let gz = b.make("graph_function", "fz", json!({"on": axz, "expr": f, "style": {"color": col, "width": 4}}))?;
     let vl = b.make("graph_vline", "va", json!({"on": ax, "x": x0, "style": {"color": "muted"}}))?;
-    let hl = b.make("graph_hline", "hl", json!({"on": ax, "y": (lim * 1e6).round() / 1e6, "style": {"color": acc}}))?;
+    let vlz = b.make("graph_vline", "vaz", json!({"on": axz, "x": x0, "style": {"color": "muted"}}))?;
+    let hl = b.make("graph_hline", "hl", json!({"on": ax, "y": lim_r, "style": {"color": acc}}))?;
+    let hlz = b.make("graph_hline", "hlz", json!({"on": axz, "y": lim_r, "style": {"color": acc}}))?;
     let xl = format!("{}-{d}", fnum(x0));
     let xrr = format!("{}+{d}", fnum(x0));
     let pl = b.make("graph_point_on", "pl", json!({"graph": gf, "x": xl, "style": {"color": "b"}}))?;
     let pr = b.make("graph_point_on", "pr", json!({"graph": gf, "x": xrr, "style": {"color": "c"}}))?;
-    let vl1 = b.make("graph_vline", "vl", json!({"on": ax, "x": xl, "style": {"color": "b", "opacity": 0.6}}))?;
-    let vr1 = b.make("graph_vline", "vr", json!({"on": ax, "x": xrr, "style": {"color": "c", "opacity": 0.6}}))?;
-    let dtext = b.make("text_value", "dtext", json!({"template": format!("distance from {} = {{{d}:.2f}}", fnum(x0)), "at": [rect[0] + rect[2] - 10.0, rect[1] + 26.0], "size": 26, "align": "right", "style": {"color": "muted"}}))?;
+    let plz = b.make("graph_point_on", "plz", json!({"graph": gz, "x": xl, "style": {"color": "b"}}))?;
+    let prz = b.make("graph_point_on", "prz", json!({"graph": gz, "x": xrr, "style": {"color": "c"}}))?;
+    let zbox = b.make("shape_rect", "zbox", json!({"at": [x0, r3((yz[0] + yz[1]) / 2.0)], "width": 2.0 * w, "height": r3(yz[1] - yz[0]), "anchor": "center", "space": ax, "style": {"color": acc, "width": 2, "dash": "dashed"}}))?;
+    let dsz = b.fs(26.0);
+    let dtext = b.make("text_value", "dtext", json!({"template": format!("distance from {} = {{{d}:.2f}}", fnum(x0)), "at": [zrect[0] + zrect[2] / 2.0, zrect[1] + zrect[3] + dsz * 2.7], "size": dsz, "align": "center", "style": {"color": "muted"}}))?;
     let hole_r = span * 0.012;
-    let hole = b.make("shape_circle", "hole", json!({"center": [x0, (lim * 1e6).round() / 1e6], "radius": r3(hole_r), "space": ax, "style": {"color": acc, "width": 3, "fill": "#0f1117", "fill_opacity": 1}}))?;
-    let ltext = b.text("ltext", &format!("limit L = {lim_t}"), [rect[0] + rect[2] - 10.0, rect[1] + rect[3] - 18.0], 28.0, &acc, "right")?;
+    let hole = b.make("shape_circle", "hole", json!({"center": [x0, lim_r], "radius": r3(hole_r), "space": ax, "style": {"color": acc, "width": 3, "fill": "#0f1117", "fill_opacity": 1}}))?;
+    let zhole = if defined_at { None } else { Some(b.make("shape_circle", "zhole", json!({"center": [x0, lim_r], "radius": r3(w * 0.05), "space": axz, "style": {"color": acc, "width": 3, "fill": "#0f1117", "fill_opacity": 1}}))?) };
+    let ltext = b.text("ltext", &format!("limit L = {lim_t}"), [rect[0] + rect[2] - 10.0, rect[1] + rect[3] - 18.0], b.fs(28.0), &acc, "right")?;
     // table of values
     let deltas = [0.5, 0.1, 0.01];
     let mut rows: Vec<Vec<String>> = vec![vec!["x".into(), "f(x)".into()]];
@@ -593,30 +609,51 @@ fn limit_approach_in(s: &mut Session, a: LimitApproachArgs) -> Result<Outcome> {
         let x = x0 + dl;
         rows.push(vec![fnum(x), eval_at(&f, x).map_or("undefined".into(), fmt_y)]);
     }
-    let tx = r.x + r.w * 0.82;
-    let tbl = b.make("text_table", "tbl", json!({"rows": rows, "at": [tx, r.cy() + 10.0], "col_width": 125, "row_height": 44, "size": 24}))?;
+    let tsz = b.fs(26.0);
+    let row_h = (r.h / 8.0).min(52.0);
+    let tbl = b.make("text_table", "tbl", json!({"rows": rows, "at": [r.x + r.w * 0.825, r.cy()], "col_width": r3(r.w * 0.17), "row_height": r3(row_h), "size": tsz}))?;
 
     let mut steps = b.title_steps();
     steps.push(b.st("anim_draw", json!({"target": ax, "duration": 1.0}), 0.3));
     steps.push(b.st("anim_draw", json!({"target": gf, "duration": 2.0}), 1.0));
     steps.push(b.st("anim_draw", json!({"target": vl, "duration": 0.8}), 3.0));
-    b.beat(&format!("What does f(x) do as x gets close to {}?", fnum(x0)), steps, 4.5)?;
+    b.beat(&caps[0], steps, 4.5)?;
 
     let mut steps = vec![];
-    for id in [&pl, &pr, &vl1, &vr1, &dtext] {
+    for id in [&pl, &pr] {
         steps.push(b.st("anim_fade_in", json!({"target": id, "duration": 0.5}), 0.0));
     }
-    steps.push(b.st("anim_tween_var", json!({"var": d, "from": r3(d0), "to": 0.02, "duration": 5.0}), 0.8));
-    steps.push(b.st("anim_draw", json!({"target": hl, "duration": 0.8}), 5.8));
-    b.beat("Come in from the left and from the right: the heights close in on one value.", steps, 7.5)?;
+    steps.push(b.st("anim_tween_var", json!({"var": d, "from": r3(d0), "to": r3(w * 0.9), "duration": 3.5}), 0.8));
+    steps.push(b.st("anim_draw", json!({"target": hl, "duration": 0.8}), 3.6));
+    b.beat(&caps[1], steps, 5.0)?;
+
+    // zoom: a box on the graph, its magnified view in the right-hand column, and the points keep closing in there
+    let mut steps = vec![b.st("anim_draw", json!({"target": zbox, "duration": 0.8}), 0.2), b.st("anim_draw", json!({"target": axz, "duration": 0.8}), 0.6)];
+    for id in [&gz, &vlz] {
+        steps.push(b.st("anim_draw", json!({"target": id, "duration": 1.0}), 1.1));
+    }
+    steps.push(b.st("anim_draw", json!({"target": hlz, "duration": 0.6}), 1.6));
+    for id in [&plz, &prz, &dtext] {
+        steps.push(b.st("anim_fade_in", json!({"target": id, "duration": 0.5}), 2.0));
+    }
+    steps.push(b.st("anim_tween_var", json!({"var": d, "from": r3(w * 0.9), "to": 0.02, "duration": 4.5}), 2.4));
+    if let Some(z) = &zhole {
+        steps.push(b.st("anim_fade_in", json!({"target": z, "duration": 0.6}), 6.4));
+    }
+    b.beat(&caps[2], steps, 7.4)?;
 
     let mut steps = vec![];
-    steps.push(b.st("anim_fade_in", json!({"target": hole, "duration": 0.6}), 0.2));
-    steps.push(b.st("anim_fade_in", json!({"target": ltext, "duration": 0.6}), 0.5));
-    steps.push(b.st("anim_fade_in", json!({"target": tbl, "duration": 1.0}), 1.2));
-    let cap = if defined_at { format!("Both sides agree: f(x) approaches {lim_t} as x approaches {}.", fnum(x0)) } else { format!("Both sides agree: f(x) approaches {lim_t}, even though f({}) is undefined.", fnum(x0)) };
-    b.beat(&cap, steps, 6.0)?;
-    let at = b.abs(1.4);
+    for id in [&axz, &gz, &vlz, &hlz, &plz, &prz, &dtext, &zbox] {
+        steps.push(b.st("anim_fade_out", json!({"target": id, "duration": 0.5}), 0.0));
+    }
+    if let Some(z) = &zhole {
+        steps.push(b.st("anim_fade_out", json!({"target": z, "duration": 0.5}), 0.0));
+    }
+    steps.push(b.st("anim_fade_in", json!({"target": hole, "duration": 0.6}), 0.4));
+    steps.push(b.st("anim_fade_in", json!({"target": ltext, "duration": 0.6}), 0.7));
+    steps.push(b.st("anim_fade_in", json!({"target": tbl, "duration": 1.0}), 0.8));
+    b.beat(&caps[3], steps, 6.0)?;
+    let at = b.abs(1.8);
     b.call("anim_highlight", json!({"target": ltext, "style": "box", "start": at, "duration": 1.2}))?;
     b.finish("limit approach", json!({"f": f, "a": x0, "limit": lim, "defined_at_a": defined_at}))
 }
@@ -635,15 +672,21 @@ fn area_of_circle_in(s: &mut Session, a: AreaOfCircleArgs) -> Result<Outcome> {
     let mut b = Rb::new(s, "recipe_area_of_circle", &a.base(), "ac", "a", "b")?;
     let (col, acc) = (b.col.clone(), b.acc.clone());
     b.title(&a.title, "The area of a circle")?;
-    let r = b.reg;
-    let fr = pixel_frame(&mut b)?;
-    let rad = (r.h * 0.30).min(r.w * 0.13);
-    let c0 = [r.w * 0.21, r.h * 0.56];
+    let caps = ["A circle of radius r. What is its area?".to_string(), format!("Cut it into {n} equal slices."), "Turn every other slice upside down and slot them together.".to_string(), "A near-rectangle: width half the circumference, height r.".to_string(), "Area = width × height = πr × r = πr².".to_string()];
+    let cap_refs: Vec<&str> = caps.iter().map(String::as_str).collect();
+    let r = b.clear_reg(&cap_refs);
+    let fr = pixel_frame(&mut b, r)?;
     let theta = 360.0 / n as f64;
-    let chord = rad * theta.to_radians();
+    let unit_chord = theta.to_radians();
+    let eq_size = b.fs(52.0);
+    // the circle on the left, the near-rectangle on the right, the equation underneath: both as big as the frame allows
+    let row_units = (n as f64 / 2.0 + 0.5) * unit_chord;
+    let rad = ((r.h - 4.0 - (1.3 * eq_size + 14.0)) / 2.0).min((r.w * 0.97 - 70.0) / (2.0 + 0.35 + row_units));
+    let chord = rad * unit_chord;
     let row_w = (n as f64 / 2.0 + 0.5) * chord;
-    let x_row = r.w * 0.46;
-    let y_b = r.h * 0.42;
+    let c0 = [r.w * 0.015 + rad, r.h - 4.0 - rad];
+    let x_row = c0[0] + rad + 0.35 * rad;
+    let y_b = c0[1] - rad / 2.0;
     let fmt_pt = |p: [f64; 2]| json!([r3(p[0]), r3(p[1])]);
     let ring = b.make("shape_circle", "ring", json!({"center": fmt_pt(c0), "radius": r3(rad), "space": fr, "style": {"color": "primary", "width": 3}}))?;
     let mut slices = vec![];
@@ -652,26 +695,26 @@ fn area_of_circle_in(s: &mut Session, a: AreaOfCircleArgs) -> Result<Outcome> {
         let id = b.make("shape_sector", &format!("s{i}"), json!({"center": fmt_pt(c0), "radius": r3(rad), "from_angle": r3(90.0 + i as f64 * theta), "to_angle": r3(90.0 + (i as f64 + 1.0) * theta), "space": fr, "style": {"color": c, "fill": c, "fill_opacity": 0.6, "width": 1.5}}))?;
         slices.push(id);
     }
-    let rlabel = b.text("rl", "r", [r.x + c0[0] + rad * 0.5, r.y + r.h - c0[1] + 10.0], 30.0, "primary", "center")?;
+    let rsz = b.fs(30.0);
     let rline = b.make("shape_segment", "rline", json!({"from": fmt_pt(c0), "to": fmt_pt([c0[0] + rad, c0[1]]), "space": fr, "style": {"color": "primary", "width": 2}}))?;
+    let rlabel = b.text("rl", "r", [r.x + c0[0] + rad * 0.5, r.y + r.h - c0[1] + rsz * 1.15], rsz, "primary", "center")?;
     let width_x = x_row + row_w;
-    let wbrace = b.make("shape_brace", "wb", json!({"from": fmt_pt([x_row, y_b - 14.0]), "to": fmt_pt([width_x - chord * 0.0, y_b - 14.0]), "text": "πr (half the circumference)", "space": fr, "depth": 18, "style": {"color": "accent"}}))?;
+    let wbrace = b.make("shape_brace", "wb", json!({"from": fmt_pt([x_row, y_b - 14.0]), "to": fmt_pt([width_x, y_b - 14.0]), "text": "πr (half the circumference)", "space": fr, "depth": 18, "style": {"color": "accent"}}))?;
     let hbrace = b.make("shape_brace", "hb", json!({"from": fmt_pt([width_x + 14.0, y_b]), "to": fmt_pt([width_x + 14.0, y_b + rad]), "text": "r", "space": fr, "depth": 18, "style": {"color": "accent"}}))?;
-    let eq = b.make("text_equation", "eq", json!({"parts": ["A", "=", "πr", "×", "r", "=", "πr²"], "at": [r.x + r.w * 0.5, r.y + r.h - r.h * 0.10 + 10.0], "size": 56, "colors": ["accent", "primary", acc, "primary", col, "primary", "accent"]}))?;
+    let eq = b.make("text_equation", "eq", json!({"parts": ["A", "=", "πr", "×", "r", "=", "πr²"], "at": [r.x + r.w * 0.5, r.b() - 0.62 * eq_size], "size": eq_size, "colors": ["accent", "primary", acc, "primary", col, "primary", "accent"]}))?;
 
     let mut steps = b.title_steps();
     steps.push(b.st("anim_draw", json!({"target": ring, "duration": 1.2}), 0.3));
     steps.push(b.st("anim_draw", json!({"target": rline, "duration": 0.6}), 1.4));
     steps.push(b.st("anim_fade_in", json!({"target": rlabel, "duration": 0.5}), 1.7));
-    b.beat("A circle of radius r. What is its area?", steps, 3.5)?;
+    b.beat(&caps[0], steps, 3.5)?;
 
     let mut steps = vec![];
     for (i, sl) in slices.iter().enumerate() {
         steps.push(b.st("anim_fade_in", json!({"target": sl, "duration": 0.4}), 0.2 + 0.1 * i as f64));
     }
     let cut_end = 0.2 + 0.1 * n as f64;
-    steps.push(b.st("anim_fade_out", json!({"target": rline, "duration": 0.4}), 0.2));
-    b.beat(&format!("Cut it into {n} equal slices."), steps, cut_end + 1.5)?;
+    b.beat(&caps[1], steps, cut_end + 1.5)?;
 
     // each slice turns about the circle's centre, then slides into the row, alternately pointing up and down
     let mut steps = vec![];
@@ -690,17 +733,15 @@ fn area_of_circle_in(s: &mut Session, a: AreaOfCircleArgs) -> Result<Outcome> {
         steps.push(b.st("anim_move", json!({"target": sl, "by": fmt_pt([target[0] - c0[0], target[1] - c0[1]]), "space": fr, "duration": 1.8}), at));
     }
     let end = 0.3 + 0.18 * n as f64 + 1.8;
-    steps.push(b.st("anim_fade_out", json!({"target": ring, "duration": 0.6}), 0.2));
-    steps.push(b.st("anim_fade_out", json!({"target": rlabel, "duration": 0.6}), 0.2));
-    b.beat("Turn every other slice upside down and slot them together.", steps, end + 0.5)?;
+    b.beat(&caps[2], steps, end + 0.5)?;
 
     let mut steps = vec![];
     steps.push(b.st("anim_fade_in", json!({"target": wbrace, "duration": 0.8}), 0.2));
     steps.push(b.st("anim_fade_in", json!({"target": hbrace, "duration": 0.8}), 1.2));
-    b.beat("The pieces make a near-rectangle: width half the circumference, height r.", steps, 4.5)?;
+    b.beat(&caps[3], steps, 4.5)?;
 
     let steps = vec![b.st("anim_fade_in", json!({"target": eq, "duration": 0.9}), 0.3)];
-    b.beat("Area = width × height = πr × r = πr².", steps, 4.0)?;
+    b.beat(&caps[4], steps, 4.0)?;
     let at = b.abs(1.4);
     b.call("anim_highlight", json!({"target": eq, "style": "box", "start": at, "duration": 1.2}))?;
     b.finish("area of a circle", json!({"slices": n, "area_formula": "pi*r^2"}))

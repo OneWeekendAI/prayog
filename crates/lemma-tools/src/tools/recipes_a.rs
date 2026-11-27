@@ -80,7 +80,7 @@ recipe_args!(
 pub fn defs() -> Vec<ToolDef> {
     vec![
         tool!("recipe_derivative_slope", "recipes", 4, "A 20 s segment: a function, a secant that closes in on the tangent, then the tangent slides along while its slope traces the derivative on a second axes. Returns {group, beats, objects}.", DerivativeSlopeArgs, r#"{"f":"sin(x)","x_range":[-6.3,6.3]}"#, derivative_slope),
-        tool!("recipe_pythagoras", "recipes", 4, "A right triangle with a square on each side (areas labelled), then a² + b² = c² with numbers. Returns {group, beats, objects}.", PythagorasArgs, r#"{"a":3,"b":4}"#, pythagoras),
+        tool!("recipe_pythagoras", "recipes", 4, "A right triangle with a square on each side (areas labelled); for whole-number triples the unit tiles of the small squares slide into the big one. Then a² + b² = c² with numbers. Returns {group, beats, objects}.", PythagorasArgs, r#"{"a":3,"b":4}"#, pythagoras),
         tool!("recipe_unit_circle", "recipes", 4, "The unit circle with a point driven by an angle variable: its height and width are sin and cos, traced as waves on a second axes. Returns {group, beats, objects}.", UnitCircleArgs, r#"{"pause_at":45}"#, unit_circle),
         tool!("recipe_riemann_convergence", "recipes", 4, "Riemann rectangles under a curve; n steps up (4, 8, 16, 32 by default) while a side list shows each sum approaching the exact integral. Returns {group, beats, objects}.", RiemannConvergenceArgs, r#"{"f":"0.5*x^2+1","interval":[0,3]}"#, riemann_convergence),
         tool!("recipe_function_transform", "recipes", 4, "g(x) = a·f(b(x − c)) + d: the graph is shifted, then stretched, one parameter at a time, with live parameter read-outs. Returns {group, beats, objects}.", FunctionTransformArgs, r#"{"f":"x^2","x_range":[-4,4],"c":2,"d":1}"#, function_transform),
@@ -138,10 +138,15 @@ fn derivative_slope_in(s: &mut Session, a: DerivativeSlopeArgs) -> Result<Outcom
     let mut b = Rb::new(s, "recipe_derivative_slope", &a.base(), "ds", "a", "accent")?;
     let (col, acc) = (b.col.clone(), b.acc.clone());
     b.title(&a.title, "The derivative is the slope of the tangent")?;
-    let r = b.reg;
+    let caps = [format!("Here is the function f(x) = {f}."), "A secant joins two points. As the gap h shrinks it becomes the tangent.".to_string(), "Slide the point along: the slope of the tangent is traced below.".to_string(), format!("The slope curve is the derivative: f'(x) = {df}.")];
+    let cap_refs: Vec<&str> = caps.iter().map(String::as_str).collect();
+    let r = b.clear_reg(&cap_refs);
+    // the function on top (it carries the secant demo, so it gets the taller axes), the slope curve below, both full width
     let (rx, rw) = (r.x + 55.0, r.w - 75.0);
-    let top = [rx, r.y + 4.0, rw, r.h * 0.46];
-    let bot = [rx, r.y + r.h * 0.55, rw, r.h * 0.40];
+    let top = [rx, r.y + 4.0, rw, r.h * 0.51];
+    let bot = [rx, r.y + r.h * 0.62, rw, r.h * 0.35];
+    // one tick per ~46 px so the tick labels of a short axis do not run into each other
+    let (ya, yb) = (nice_axis_n(ya[0], ya[1], top[3] / 46.0), nice_axis_n(yb[0], yb[1], bot[3] / 46.0));
     let xa = nice_axis(xr[0], xr[1]);
     let ax1 = b.make("layout_axes", "ax1", json!({"x_range": [xr[0], xr[1], xa[2]], "y_range": ya, "rect": top, "label": "Function axes"}))?;
     let ax2 = b.make("layout_axes", "ax2", json!({"x_range": [xr[0], xr[1], xa[2]], "y_range": yb, "rect": bot, "label": "Slope axes"}))?;
@@ -149,7 +154,9 @@ fn derivative_slope_in(s: &mut Session, a: DerivativeSlopeArgs) -> Result<Outcom
     let m = 135.0 * (xr[1] - xr[0]) / rw;
     let (t_lo, t_hi) = (r3(xr[0] + m), r3(xr[1] - m));
     let t = b.var("t", t_lo)?;
-    let h = b.var("h", 2.0)?;
+    // the secant's far point and its extension stay inside the axes
+    let h0 = r3(2.0f64.min(0.6 * (xr[1] - x0)));
+    let h = b.var("h", h0)?;
     let gf = b.make("graph_function", "f", json!({"on": ax1, "expr": f, "style": {"color": col, "width": 4}}))?;
     let gd = b.make("graph_derivative", "df", json!({"of": gf, "on": ax2, "style": {"color": "warn", "opacity": 0.35, "dash": "dashed"}}))?;
     let lab1 = b.text("lab1", &format!("f(x) = {f}"), [top[0] + top[2] - 10.0, top[1] + 24.0], 24.0, &col, "right")?;
@@ -158,7 +165,7 @@ fn derivative_slope_in(s: &mut Session, a: DerivativeSlopeArgs) -> Result<Outcom
     let xq = format!("{}+{h}", fnum(x0));
     let p = b.make("graph_point_on", "p", json!({"graph": gf, "x": x0, "style": {"color": acc}}))?;
     let q = b.make("graph_point_on", "q", json!({"graph": gf, "x": xq, "style": {"color": "warn"}}))?;
-    let sec = b.make("graph_secant", "sec", json!({"graph": gf, "x1": x0, "x2": xq, "extend": 0.4, "style": {"color": "warn", "width": 3}}))?;
+    let sec = b.make("graph_secant", "sec", json!({"graph": gf, "x1": x0, "x2": xq, "extend": r3(0.4f64.min(0.15 * (xr[1] - x0))), "style": {"color": "warn", "width": 3}}))?;
     let tan0 = b.make("graph_tangent", "tan0", json!({"graph": gf, "x": x0, "length": 300, "style": {"color": acc, "width": 3}}))?;
     let hval = b.make("text_value", "hval", json!({"template": format!("gap h = {{{h}:.2f}}"), "at": [top[0] + 90.0, top[1] + top[3] - 14.0], "size": 24, "style": {"color": "warn"}}))?;
     // sliding tangent
@@ -172,15 +179,15 @@ fn derivative_slope_in(s: &mut Session, a: DerivativeSlopeArgs) -> Result<Outcom
     steps.push(b.st("anim_draw", json!({"target": ax2, "duration": 1.0}), 0.6));
     steps.push(b.st("anim_draw", json!({"target": gf, "duration": 2.0}), 1.2));
     steps.push(b.st("anim_fade_in", json!({"target": lab1, "duration": 0.6}), 2.6));
-    b.beat(&format!("Here is the function f(x) = {f}."), steps, 4.0)?;
+    b.beat(&caps[0], steps, 4.0)?;
 
     let mut steps = vec![];
     for id in [&p, &q, &sec, &hval] {
         steps.push(b.st("anim_fade_in", json!({"target": id, "duration": 0.5}), 0.0));
     }
-    steps.push(b.st("anim_tween_var", json!({"var": h, "from": 2.0, "to": 0.02, "duration": 4.5}), 0.8));
+    steps.push(b.st("anim_tween_var", json!({"var": h, "from": h0, "to": 0.02, "duration": 4.5}), 0.8));
     steps.push(b.st("anim_fade_in", json!({"target": tan0, "duration": 0.6}), 5.4));
-    b.beat("A secant joins two points. As the gap h shrinks it becomes the tangent.", steps, 6.5)?;
+    b.beat(&caps[1], steps, 6.5)?;
 
     let mut steps = vec![];
     for id in [&q, &sec, &hval, &tan0, &p] {
@@ -191,11 +198,11 @@ fn derivative_slope_in(s: &mut Session, a: DerivativeSlopeArgs) -> Result<Outcom
     }
     steps.push(b.st("anim_draw", json!({"target": slope, "duration": 0.1}), 0.9));
     steps.push(b.st("anim_tween_var", json!({"var": t, "from": t_lo, "to": t_hi, "duration": 7.0, "ease": "linear"}), 1.2));
-    b.beat("Slide the point along: the slope of the tangent is traced on the lower axes.", steps, 8.5)?;
+    b.beat(&caps[2], steps, 8.5)?;
 
     let at = b.abs(0.3);
     b.call("anim_highlight", json!({"target": lab2, "style": "box", "start": at, "duration": 1.2}))?;
-    b.beat(&format!("The slope curve is the derivative: f'(x) = {df}."), vec![], 3.0)?;
+    b.beat(&caps[3], vec![], 3.0)?;
     b.finish("derivative as slope", json!({"f": f, "derivative": df}))
 }
 
@@ -203,6 +210,12 @@ fn derivative_slope_in(s: &mut Session, a: DerivativeSlopeArgs) -> Result<Outcom
 
 fn pythagoras(s: &mut Session, a: PythagorasArgs) -> Result<Outcome> {
     s.batch("recipe_pythagoras", |s| pythagoras_in(s, a))
+}
+
+/// Square tiles are shown only for whole-number triples that stay readable: a² + b² = c² unit cells.
+fn tiles_for(la: f64, lb: f64, lc: f64) -> bool {
+    let whole = |v: f64| (v - v.round()).abs() < 1e-9;
+    whole(la) && whole(lb) && whole(lc) && la <= 8.0 && lb <= 8.0 && la * la + lb * lb <= 100.0 + 1e-9
 }
 
 fn pythagoras_in(s: &mut Session, a: PythagorasArgs) -> Result<Outcome> {
@@ -214,12 +227,14 @@ fn pythagoras_in(s: &mut Session, a: PythagorasArgs) -> Result<Outcome> {
         return Err(ToolError("the legs differ by more than 6 to 1: the small square would be too tiny to read; pick closer lengths".into()));
     }
     let lc = (la * la + lb * lb).sqrt();
+    let tiles = tiles_for(la, lb, lc);
     let mut b = Rb::new(s, "recipe_pythagoras", &a.base(), "py", "a", "accent")?;
     b.title(&a.title, "Pythagoras' theorem")?;
-    let r = b.reg;
-    // figure: right angle at B, leg AB = a (horizontal), leg BC = b (vertical), hypotenuse CA = c
-    let (fw, fh) = (r.w * 0.6, r.h);
-    let ppu = (fw / (la + 2.0 * lb)).min(fh / (lb + 2.0 * la)).min(80.0);
+    let caps = ["A right triangle: legs a and b, hypotenuse c.", "Build a square on each leg: areas a² and b².", "And a square on the hypotenuse: its area is c².", if tiles { "Slide the tiles of both small squares into the big one." } else { "The small squares together equal the big one." }, "So a² + b² = c²."];
+    let r = b.clear_reg(&caps);
+    // figure: right angle at B, leg AB = a (horizontal), leg BC = b (vertical), hypotenuse CA = c; it fills the left 60%
+    let (fw, fh) = (r.w * 0.60, r.h);
+    let ppu = (fw / (la + 2.0 * lb)).min(fh / (lb + 2.0 * la));
     let (fcx, fcy) = (r.x + fw / 2.0, r.cy());
     let bx = fcx - (la / 2.0) * ppu;
     let by = fcy + (lb / 2.0) * ppu;
@@ -233,24 +248,67 @@ fn pythagoras_in(s: &mut Session, a: PythagorasArgs) -> Result<Outcome> {
     // children: AB (colour a), BC (b), CA (c); the last created is the group
     let kids = sq.created[..3].to_vec();
     let (sq_a, sq_b, sq_c) = (kids[0].clone(), kids[1].clone(), kids[2].clone());
-    // side letters inside the triangle, area labels in the squares
+    let cols = ["a", "b", "c"];
     let centroid = [(pa[0] + pb[0] + pc[0]) / 3.0, (pa[1] + pb[1] + pc[1]) / 3.0];
+    let mid = |p: [f64; 2], q: [f64; 2]| [(p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0];
+    // unit tiles of the leg squares and their slots in the hypotenuse square (whole-number triples only)
+    let mut tile_ids: Vec<String> = vec![];
+    let mut tile_moves: Vec<([f64; 2], f64)> = vec![];
+    if tiles {
+        let (na, nb, nc) = (la.round() as usize, lb.round() as usize, lc.round() as usize);
+        let hyp = [(pa[0] - pc[0]) / (lc * ppu), (pa[1] - pc[1]) / (lc * ppu)];
+        let mut nrm = [-hyp[1], hyp[0]];
+        if (mid(pc, pa)[0] - centroid[0]) * nrm[0] + (mid(pc, pa)[1] - centroid[1]) * nrm[1] < 0.0 {
+            nrm = [-nrm[0], -nrm[1]];
+        }
+        // the angle a cell turns to sit in the hypotenuse square: the grid's turn, modulo a quarter turn
+        let up = |v: [f64; 2]| (-v[1]).atan2(v[0]).to_degrees();
+        let turn = {
+            let mut d = (up(hyp) - 0.0) % 90.0;
+            if d > 45.0 {
+                d -= 90.0;
+            }
+            if d <= -45.0 {
+                d += 90.0;
+            }
+            d
+        };
+        let slot = |k: usize| -> [f64; 2] {
+            let (i, j) = ((k % nc) as f64 + 0.5, (k / nc) as f64 + 0.5);
+            [pc[0] + (i * hyp[0] + j * nrm[0]) * ppu, pc[1] + (i * hyp[1] + j * nrm[1]) * ppu]
+        };
+        let mut cells: Vec<([f64; 2], usize)> = vec![];
+        for j in 0..na {
+            for i in 0..na {
+                cells.push(([pb[0] + (i as f64 + 0.5) * ppu, pb[1] + (j as f64 + 0.5) * ppu], 0));
+            }
+        }
+        for j in 0..nb {
+            for i in 0..nb {
+                cells.push(([pb[0] - (j as f64 + 0.5) * ppu, pb[1] - (i as f64 + 0.5) * ppu], 1));
+            }
+        }
+        for (k, (c, which)) in cells.iter().enumerate() {
+            let h = ppu / 2.0;
+            let pts = [[c[0] - h, c[1] - h], [c[0] + h, c[1] - h], [c[0] + h, c[1] + h], [c[0] - h, c[1] + h]].map(|p| [r3(p[0]), r3(p[1])]);
+            let col = cols[*which];
+            let id = b.make("shape_polygon", &format!("t{k}"), json!({"points": pts, "style": {"color": col, "width": 1.5, "fill": col, "fill_opacity": 0.35}}))?;
+            let to = slot(k);
+            tile_ids.push(id);
+            tile_moves.push(([to[0] - c[0], to[1] - c[1]], turn));
+        }
+    }
+    // side letters inside the triangle, area labels in the squares
     let inward = |m: [f64; 2], k: f64| -> [f64; 2] {
         let d = [centroid[0] - m[0], centroid[1] - m[1]];
         let l = d[0].hypot(d[1]).max(1e-9);
         [m[0] + d[0] / l * k, m[1] + d[1] / l * k]
     };
-    let mid = |p: [f64; 2], q: [f64; 2]| [(p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0];
-    let big = ppu * la.min(lb) > 100.0;
-    let (ka, kb, kc) = ("a", "b", "c");
-    let cols = ["a", "b", "c"];
-    let _ = (ka, kb, kc);
-    let la_pos = inward(mid(pa, pb), 18.0);
-    let lb_pos = inward(mid(pb, pc), 18.0);
-    let lc_pos = inward(mid(pc, pa), 18.0);
-    let side_a = b.text("la", "a", [la_pos[0], la_pos[1] + 8.0], 28.0, cols[0], "center")?;
-    let side_b = b.text("lb", "b", [lb_pos[0], lb_pos[1] + 8.0], 28.0, cols[1], "center")?;
-    let side_c = b.text("lc", "c", [lc_pos[0], lc_pos[1] + 8.0], 28.0, cols[2], "center")?;
+    let (la_pos, lb_pos, lc_pos) = (inward(mid(pa, pb), 16.0), inward(mid(pb, pc), 16.0), inward(mid(pc, pa), 16.0));
+    let ssz = b.fs(28.0);
+    let side_a = b.text("la", "a", [la_pos[0], la_pos[1] + ssz * 0.3], ssz, cols[0], "center")?;
+    let side_b = b.text("lb", "b", [lb_pos[0], lb_pos[1] + ssz * 0.3], ssz, cols[1], "center")?;
+    let side_c = b.text("lc", "c", [lc_pos[0], lc_pos[1] + ssz * 0.3], ssz, cols[2], "center")?;
     // square centres: midpoint of side pushed outward by half the side
     let out = |p: [f64; 2], q: [f64; 2]| -> [f64; 2] {
         let m = mid(p, q);
@@ -263,17 +321,19 @@ fn pythagoras_in(s: &mut Session, a: PythagorasArgs) -> Result<Outcome> {
         [m[0] + nrm[0] * sgn * side / 2.0, m[1] + nrm[1] * sgn * side / 2.0]
     };
     let (ca, cb, cc) = (out(pa, pb), out(pb, pc), out(pc, pa));
-    let fs = |sq: f64| if big || sq * ppu * ppu > 6000.0 { 28.0 } else { 22.0 };
+    let fs = |sq: f64| b.fs(if sq * ppu * ppu > 6000.0 { 28.0 } else { 24.0 });
     let (a2, b2, c2) = (la * la, lb * lb, lc * lc);
-    let area_a = b.text("aa", &format!("a² = {}", fnum(a2)), [ca[0], ca[1] + 9.0], fs(a2), cols[0], "center")?;
-    let area_b = b.text("ab", &format!("b² = {}", fnum(b2)), [cb[0], cb[1] + 9.0], fs(b2), cols[1], "center")?;
-    let area_c = b.text("ac", &format!("c² = {}", fnum(c2)), [cc[0], cc[1] + 9.0], fs(c2), cols[2], "center")?;
-    // equation panel
+    let (fa, fb, fc) = (fs(a2), fs(b2), fs(c2));
+    let area_a = b.text("aa", &format!("a² = {}", fnum(a2)), [ca[0], ca[1] + fa * 0.33], fa, cols[0], "center")?;
+    let area_b = b.text("ab", &format!("b² = {}", fnum(b2)), [cb[0], cb[1] + fb * 0.33], fb, cols[1], "center")?;
+    let area_c = b.text("ac", &format!("c² = {}", fnum(c2)), [cc[0], cc[1] + fc * 0.33], fc, cols[2], "center")?;
+    // equation panel on the right
     let px = r.x + r.w * 0.80;
-    let eq1 = b.make("text_equation", "eq1", json!({"parts": ["a²", "+", "b²", "=", "c²"], "at": [px, r.cy() - 70.0], "size": 50, "colors": [cols[0], "primary", cols[1], "primary", cols[2]]}))?;
-    let eq2 = b.make("text_equation", "eq2", json!({"parts": [fnum(a2), "+", fnum(b2), "=", fnum(c2)], "at": [px, r.cy() + 20.0], "size": 50, "colors": [cols[0], "primary", cols[1], "primary", cols[2]]}))?;
+    let esz = b.fs(54.0);
+    let eq1 = b.make("text_equation", "eq1", json!({"parts": ["a²", "+", "b²", "=", "c²"], "at": [px, r.cy() - esz * 1.5], "size": esz, "colors": [cols[0], "primary", cols[1], "primary", cols[2]]}))?;
+    let eq2 = b.make("text_equation", "eq2", json!({"parts": [fnum(a2), "+", fnum(b2), "=", fnum(c2)], "at": [px, r.cy()], "size": esz, "colors": [cols[0], "primary", cols[1], "primary", cols[2]]}))?;
     let cval = if (lc - lc.round()).abs() < 1e-9 { format!("c = {}", fnum(lc)) } else { format!("c ≈ {}", fnum((lc * 1000.0).round() / 1000.0)) };
-    let ctext = b.text("cval", &cval, [px, r.cy() + 110.0], 44.0, cols[2], "center")?;
+    let ctext = b.text("cval", &cval, [px, r.cy() + esz * 1.7], esz * 0.85, cols[2], "center")?;
 
     let mut steps = b.title_steps();
     steps.push(b.st("anim_draw", json!({"target": tri, "duration": 1.5}), 0.3));
@@ -281,7 +341,7 @@ fn pythagoras_in(s: &mut Session, a: PythagorasArgs) -> Result<Outcome> {
     for (i, t) in [&side_a, &side_b, &side_c].iter().enumerate() {
         steps.push(b.st("anim_fade_in", json!({"target": t, "duration": 0.5}), 1.8 + 0.3 * i as f64));
     }
-    b.beat("A right triangle has legs a and b and a longest side c, the hypotenuse.", steps, 4.0)?;
+    b.beat(caps[0], steps, 4.0)?;
 
     let mut steps = vec![];
     for (i, (sqid, lab)) in [(&sq_a, &area_a), (&sq_b, &area_b)].iter().enumerate() {
@@ -289,23 +349,48 @@ fn pythagoras_in(s: &mut Session, a: PythagorasArgs) -> Result<Outcome> {
         steps.push(b.st("anim_draw", json!({"target": sqid, "duration": 1.0}), at));
         steps.push(b.st("anim_fade_in", json!({"target": lab, "duration": 0.6}), at + 0.8));
     }
-    b.beat("Build a square on each leg. Their areas are a² and b².", steps, 4.6)?;
+    if tiles {
+        let na = (la.round() as usize).pow(2);
+        for (k, t) in tile_ids.iter().enumerate() {
+            let at = if k < na { 1.0 } else { 3.0 };
+            steps.push(b.st("anim_fade_in", json!({"target": t, "duration": 0.6}), at));
+        }
+    }
+    b.beat(caps[1], steps, 4.6)?;
 
     let mut steps = vec![];
     steps.push(b.st("anim_draw", json!({"target": sq_c, "duration": 1.2}), 0.2));
     steps.push(b.st("anim_fade_in", json!({"target": area_c, "duration": 0.6}), 1.2));
-    b.beat("And a square on the hypotenuse: its area is c².", steps, 3.2)?;
+    b.beat(caps[2], steps, 3.2)?;
+
+    // the area moves: every unit tile of a² and b² turns with the hypotenuse square's grid and slides in
+    let mut steps = vec![];
+    if tiles {
+        let n = tile_ids.len() as f64;
+        for (k, t) in tile_ids.iter().enumerate() {
+            let at = 0.3 + 2.2 * k as f64 / n;
+            let (by_, turn) = tile_moves[k];
+            steps.push(b.st("anim_rotate", json!({"target": t, "angle": r3(turn), "duration": 1.6}), at));
+            steps.push(b.st("anim_move", json!({"target": t, "by": [r3(by_[0]), r3(by_[1])], "duration": 1.6}), at));
+        }
+    } else {
+        for (k, id) in [&sq_a, &sq_b].iter().enumerate() {
+            steps.push(b.st("anim_pulse", json!({"target": id, "duration": 0.6}), 0.3 + 0.8 * k as f64));
+        }
+        steps.push(b.st("anim_pulse", json!({"target": sq_c, "duration": 0.7}), 1.8));
+    }
+    b.beat(caps[3], steps, if tiles { 4.6 } else { 3.4 })?;
 
     let mut steps = vec![];
     steps.push(b.st("anim_fade_in", json!({"target": eq1, "duration": 0.8}), 0.2));
-    steps.push(b.st("anim_fade_in", json!({"target": eq2, "duration": 0.8}), 2.0));
-    steps.push(b.st("anim_fade_in", json!({"target": ctext, "duration": 0.8}), 3.6));
-    b.beat("The two small squares together have exactly the area of the big one: a² + b² = c².", steps, 5.5)?;
+    steps.push(b.st("anim_fade_in", json!({"target": eq2, "duration": 0.8}), 1.4));
+    steps.push(b.st("anim_fade_in", json!({"target": ctext, "duration": 0.8}), 2.6));
+    b.beat(caps[4], steps, 4.5)?;
     for (k, id) in [&sq_a, &sq_b].iter().enumerate() {
         let at = b.abs(0.4 + 0.5 * k as f64);
         b.call("anim_pulse", json!({"target": id, "start": at, "duration": 0.6}))?;
     }
-    let at = b.abs(1.6);
+    let at = b.abs(1.4);
     b.call("anim_pulse", json!({"target": sq_c, "start": at, "duration": 0.7}))?;
     b.finish("Pythagoras", json!({"legs": [la, lb], "hypotenuse": (lc * 1e6).round() / 1e6, "areas": [a2, b2, c2]}))
 }
