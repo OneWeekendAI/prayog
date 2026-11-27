@@ -18,7 +18,7 @@ Performance is out of scope for now. Docs / getting-started come after both targ
 ## Tracker
 
 ### V1 - 2.5D styles
-- [ ] V1a Core + renderers: `style` on shape-like objects (polygon, circle/point, segment, graph area, group children where sensible): border (colour, width), gradient fill (linear angle / radial, 2-3 stops), drop shadow (dx, dy, blur, colour, opacity), extrude (depth, angle, side shade), corner radius (polygon), top highlight; presets. Display-list fields + Canvas2D + tiny-skia. Tests: round trip, goldens unchanged, new showcase scene golden, raster pixel checks for each effect.
+- [x] V1a Core + renderers: `style` on shape-like objects (polygon, circle/point, segment, graph area, group children where sensible): border (colour, width), gradient fill (linear angle / radial, 2-3 stops), drop shadow (dx, dy, blur, colour, opacity), extrude (depth, angle, side shade), corner radius (polygon), top highlight; presets. Display-list fields + Canvas2D + tiny-skia. Tests: round trip, goldens unchanged, new showcase scene golden, raster pixel checks for each effect.
 - [ ] V1b Authoring: ui_schema descriptors -> Inspector "Style" section (preset dropdown + advanced); MCP: `style` accepted by creators + a `style_set` tool; Tween/Recolor can animate numeric style values (shadow, extrude depth) and colours.
 - [ ] V1c E2E: restyle 3 real lessons (e.g. Pythagoras, circle area, a balance-scale one), export MP4, check frames in browser vs native look the same.
 
@@ -28,10 +28,11 @@ Performance is out of scope for now. Docs / getting-started come after both targ
 - [ ] V2c E2E: a lesson using 4+ icons from 2 libraries plus an uploaded SVG, with 2.5D styles, exported MP4 + GIF.
 
 ### R - Release readiness (no publishing)
-- [ ] R1 Rename npm launcher to `lemma-math-mcp` (packaging, README, manifest, RELEASING).
+- [x] R1 Rename npm launcher to `lemma-math-mcp` (packaging, README, manifest, RELEASING).
 - [ ] R2 Standalone editor from the installed binary (`lemma-mcp editor` or equivalent): full editor + export without an AI client.
 - [ ] R3 Local release dry run: cargo-dist build (host), `.mcpb`, `npm pack` launcher; install into a clean temp dir with a fresh LEMMA_ROOT; MCP smoke + export a video; editor opens.
 - [ ] R4 Publish blockers list for the user: repo is private (the npx launcher downloads from GitHub releases, so it must be public or hosted elsewhere), macOS signing needs an Apple Developer certificate, STIX font licence check.
 - [ ] R5 (user OK required) Publish.
 
 ## Log
+- 2026-11-27: user: build V1+V2 first; R2-R5 wait until building is done. R1 already committed (1faf70e).

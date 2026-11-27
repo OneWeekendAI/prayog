@@ -247,7 +247,7 @@ fn reveal(segs: Vec<Vec<[f32; 2]>>, frac: f64) -> Vec<Vec<[f32; 2]>> {
 
 fn push_paths(out: &mut DisplayList, segs: Vec<Vec<[f32; 2]>>, color: &str, width: f32, opacity: f32) {
     for points in segs {
-        out.push(Item::Path { id: String::new(), points, stroke: color.into(), width, opacity, closed: false, fill: None, fill_opacity: None, dash: None });
+        out.push(Item::Path { id: String::new(), points, stroke: color.into(), width, opacity, closed: false, fill: None, fill_opacity: None, dash: None, fx: None });
     }
 }
 
@@ -430,7 +430,7 @@ fn push_arrowed(out: &mut DisplayList, mut segs: Vec<Vec<[f32; 2]>>, color: &str
     }
     push_paths(out, segs, color, width, opacity);
     for h in heads {
-        out.push(Item::Path { id: String::new(), points: h, stroke: color.into(), width: 0.0, opacity, closed: true, fill: Some(color.into()), fill_opacity: Some(opacity), dash: None });
+        out.push(Item::Path { id: String::new(), points: h, stroke: color.into(), width: 0.0, opacity, closed: true, fill: Some(color.into()), fill_opacity: Some(opacity), dash: None, fx: None });
     }
 }
 
@@ -643,7 +643,7 @@ impl Cx<'_> {
     /// and reveal (used to find a stable bounding box).
     fn world(&self, obj: &Object, full: bool, depth: u32) -> Vec<Item> {
         let mut items = self.local(obj, full, depth);
-        if obj.dash.is_none() && obj.opacity.is_none() && obj.transform.is_none() {
+        if obj.dash.is_none() && obj.opacity.is_none() && obj.transform.is_none() && obj.style.is_none() {
             return items;
         }
         if let Some(d) = obj.dash {
@@ -672,6 +672,16 @@ impl Cx<'_> {
         if let Some(tf) = &obj.transform {
             if let Some(xf) = self.xf(tf, obj, &items, full, depth) {
                 items.iter_mut().for_each(|it| xf.item(it));
+            }
+        }
+        if let Some(sp) = &obj.style {
+            if !matches!(obj.kind, Kind::Group { .. }) {
+                let polygon = matches!(obj.kind, Kind::Polygon { .. });
+                let point = matches!(obj.kind, Kind::Point { .. });
+                items = crate::style::apply(items, sp, polygon, point);
+                for it in &mut items {
+                    it.set_id(&obj.id);
+                }
             }
         }
         items
@@ -754,7 +764,7 @@ impl Cx<'_> {
                     let p = fr.map(x, ay);
                     out.push(Item::Path { id: String::new(),
                         points: vec![[p[0], p[1] - 5.0], [p[0], p[1] + 5.0]],
-                        stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None, dash: None,
+                        stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None, dash: None, fx: None,
                     });
                     out.push(Item::Text { id: String::new(),
                         pos: [p[0], p[1] + 10.0 + ts * 0.9], text: crate::axes::label(x, m), size: ts,
@@ -768,7 +778,7 @@ impl Cx<'_> {
                     let p = fr.map(ax, y);
                     out.push(Item::Path { id: String::new(),
                         points: vec![[p[0] - 5.0, p[1]], [p[0] + 5.0, p[1]]],
-                        stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None, dash: None,
+                        stroke: c.clone(), width: 1.5, opacity: o2, closed: false, fill: None, fill_opacity: None, dash: None, fx: None,
                     });
                     if y.abs() > 1e-9 {
                         out.push(Item::Text { id: String::new(),
@@ -822,7 +832,7 @@ impl Cx<'_> {
             _ => None,
         };
         let Some(py) = py.filter(|v| v.is_finite() && *v >= fr.yr[0] && *v <= fr.yr[1]) else { return out };
-        out.push(Item::Circle { id: String::new(), c: fr.map(px, py), r: radius.unwrap_or(6.0), fill: col("#ffd166"), opacity: op });
+        out.push(Item::Circle { id: String::new(), c: fr.map(px, py), r: radius.unwrap_or(6.0), fill: col("#ffd166"), opacity: op, fx: None });
         out
     }
 
@@ -897,7 +907,7 @@ impl Cx<'_> {
             let fp = if clipped { crate::axes::clip_polygon(&pts, bx) } else { pts.clone() };
             if fp.len() >= 3 {
                 out.push(Item::Path { id: String::new(), points: fp, stroke: stroke.clone(), width: 0.0,
-                    opacity: op, closed: true, fill: Some(f.clone()), fill_opacity: Some(fo), dash: None });
+                    opacity: op, closed: true, fill: Some(f.clone()), fill_opacity: Some(fo), dash: None, fx: None });
             }
         }
         let mut ring = pts;
@@ -908,7 +918,7 @@ impl Cx<'_> {
             push_paths(&mut out, reveal(crate::axes::clip_polyline(&ring, bx), rv), &stroke, wid(3.0), op);
         } else if rv >= 1.0 && *closed {
             ring.pop();
-            out.push(Item::Path { id: String::new(), points: ring, stroke, width: wid(3.0), opacity: op, closed: true, fill: None, fill_opacity: None, dash: None });
+            out.push(Item::Path { id: String::new(), points: ring, stroke, width: wid(3.0), opacity: op, closed: true, fill: None, fill_opacity: None, dash: None, fx: None });
         } else {
             push_paths(&mut out, reveal(vec![ring], rv), &stroke, wid(3.0), op);
         }
@@ -997,7 +1007,7 @@ impl Cx<'_> {
         let stroke = col("#e8eaed");
         if *closed {
             if rv >= 1.0 {
-                out.push(Item::Path { id: String::new(), points: ring, stroke, width: wid(3.0), opacity: op, closed: true, fill: None, fill_opacity: None, dash: None });
+                out.push(Item::Path { id: String::new(), points: ring, stroke, width: wid(3.0), opacity: op, closed: true, fill: None, fill_opacity: None, dash: None, fx: None });
             } else {
                 ring.push(ring[0]);
                 push_paths(&mut out, reveal(vec![ring], rv), &stroke, wid(3.0), op);
@@ -1808,7 +1818,7 @@ mod tests {
     fn group_validation() {
         let mut s = scene(ENG);
         s.objects.push(crate::ir::Object {
-            id: "g2".into(), label: None, color: None, width: None, dash: None, opacity: None, transform: None, helper: None, anchored_to: None,
+            id: "g2".into(), label: None, color: None, width: None, dash: None, opacity: None, transform: None, helper: None, anchored_to: None, style: None,
             kind: Kind::Group { children: vec!["dot".into()] },
         });
         assert!(s.validate().iter().any(|e| e.contains("more than one group")), "{:?}", s.validate());

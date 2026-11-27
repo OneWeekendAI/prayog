@@ -1,9 +1,16 @@
 // Canvas2D renderer for the engine's display list.
 import { SCENE_FONT_STACK } from "./font";
 
+/** 2.5D effects on a filled item (see crates/lemma-core/src/display.rs). Colours are explicit. */
+export interface Fx {
+  border?: { color: string; width: number };
+  gradient?: { kind: string; angle: number; stops: { at: number; color: string }[] };
+  shadow?: { dx: number; dy: number; blur: number; color: string; opacity: number };
+}
+
 export type Item =
-  | { type: "path"; id?: string; points: [number, number][]; stroke: string; width: number; opacity: number; closed: boolean; fill?: string; fill_opacity?: number; dash?: [number, number] }
-  | { type: "circle"; id?: string; c: [number, number]; r: number; fill: string; opacity: number }
+  | { type: "path"; id?: string; points: [number, number][]; stroke: string; width: number; opacity: number; closed: boolean; fill?: string; fill_opacity?: number; dash?: [number, number]; fx?: Fx }
+  | { type: "circle"; id?: string; c: [number, number]; r: number; fill: string; opacity: number; fx?: Fx }
   | { type: "shape"; id?: string; node: number; d: string; fill: string; opacity: number }
   | { type: "text"; id?: string; pos: [number, number]; text: string; size: number; color: string; align: string; opacity: number; rotate?: number; shown?: number };
 
@@ -29,6 +36,61 @@ export function shapeBox(d: string): [number, number, number, number] | null {
     y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]);
   }
   return [x0, y0, x1, y1];
+}
+
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+/** `#rgb` / `#rrggbb` / `#rrggbbaa` to an rgba() string with alpha multiplied by `k`. */
+export function rgba(color: string, k = 1): string {
+  const h = color.trim().replace(/^#/, "");
+  const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+  if (!/^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(full)) return color;
+  const n = (i: number) => parseInt(full.slice(i, i + 2), 16);
+  const a = full.length === 8 ? n(6) / 255 : 1;
+  return `rgba(${n(0)},${n(2)},${n(4)},${+(a * clamp01(k)).toFixed(4)})`;
+}
+
+/** Gradient over the item's bounding box [x0, y0, x1, y1]: same geometry as the native rasteriser. */
+export function makeGradient(ctx: Ctx2D, g: NonNullable<Fx["gradient"]>, b: [number, number, number, number]): CanvasGradient {
+  const [cx, cy, w, h] = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2, b[2] - b[0], b[3] - b[1]];
+  let grad: CanvasGradient;
+  if (g.kind === "radial") {
+    grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(0.01, Math.hypot(w, h) / 2));
+  } else {
+    const t = (g.angle * Math.PI) / 180;
+    const [ux, uy] = [Math.cos(t), Math.sin(t)];
+    const half = Math.max(0.01, (w / 2) * Math.abs(ux) + (h / 2) * Math.abs(uy));
+    grad = ctx.createLinearGradient(cx - ux * half, cy - uy * half, cx + ux * half, cy + uy * half);
+  }
+  for (const st of g.stops) grad.addColorStop(clamp01(st.at), st.color);
+  return grad;
+}
+
+/** Fill (solid or gradient) the current path with its shadow, then draw its border. `alpha` is the fill alpha. */
+function fillFx(ctx: Ctx2D, fill: string, fx: Fx | undefined, box: [number, number, number, number], alpha: number, path?: Path2D) {
+  ctx.globalAlpha = clamp01(alpha);
+  ctx.fillStyle = fx?.gradient && fx.gradient.stops.length >= 2 ? makeGradient(ctx, fx.gradient, box) : fill;
+  const sh = fx?.shadow;
+  if (sh && sh.opacity > 0) {
+    const k = ctx.getTransform().a; // shadow offsets and blur are in device pixels
+    ctx.shadowColor = rgba(sh.color, sh.opacity);
+    ctx.shadowOffsetX = sh.dx * k;
+    ctx.shadowOffsetY = sh.dy * k;
+    ctx.shadowBlur = sh.blur * k;
+  }
+  if (path) ctx.fill(path);
+  else ctx.fill();
+  if (sh) {
+    ctx.shadowColor = "rgba(0,0,0,0)";
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+  }
+  if (fx?.border && fx.border.width > 0) {
+    ctx.strokeStyle = fx.border.color;
+    ctx.lineWidth = fx.border.width;
+    ctx.stroke();
+  }
 }
 
 export interface Meta {
@@ -68,17 +130,32 @@ export function drawScene(ctx: Ctx2D, items: Item[], meta: Meta, w: number, h: n
       ctx.moveTo(it.points[0][0], it.points[0][1]);
       for (let i = 1; i < it.points.length; i++) ctx.lineTo(it.points[i][0], it.points[i][1]);
       if (it.closed) ctx.closePath();
+      const fx = it.fx;
       if (it.fill) {
-        ctx.globalAlpha = Math.max(0, Math.min(1, it.fill_opacity ?? it.opacity));
-        ctx.fillStyle = it.fill;
-        ctx.fill();
-        ctx.globalAlpha = Math.max(0, Math.min(1, it.opacity));
+        const xs = it.points.map((p) => p[0]), ys = it.points.map((p) => p[1]);
+        fillFx(ctx, it.fill, fx, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], it.fill_opacity ?? it.opacity);
+        ctx.globalAlpha = clamp01(it.opacity);
       }
-      if (it.width > 0) {
+      // a border replaces the item's own stroke on filled shapes
+      if (it.width > 0 && !(it.fill && fx?.border)) {
         ctx.strokeStyle = it.stroke;
         ctx.lineWidth = it.width;
         if (it.dash) ctx.setLineDash(it.dash);
+        const sh = !it.fill ? fx?.shadow : undefined;
+        if (sh && sh.opacity > 0) {
+          const k = ctx.getTransform().a;
+          ctx.shadowColor = rgba(sh.color, sh.opacity);
+          ctx.shadowOffsetX = sh.dx * k;
+          ctx.shadowOffsetY = sh.dy * k;
+          ctx.shadowBlur = sh.blur * k;
+        }
         ctx.stroke();
+        if (sh) {
+          ctx.shadowColor = "rgba(0,0,0,0)";
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 0;
+        }
         if (it.dash) ctx.setLineDash([]);
       }
     } else if (it.type === "shape") {
@@ -87,8 +164,7 @@ export function drawScene(ctx: Ctx2D, items: Item[], meta: Meta, w: number, h: n
     } else if (it.type === "circle") {
       ctx.beginPath();
       ctx.arc(it.c[0], it.c[1], it.r, 0, Math.PI * 2);
-      ctx.fillStyle = it.fill;
-      ctx.fill();
+      fillFx(ctx, it.fill, it.fx, [it.c[0] - it.r, it.c[1] - it.r, it.c[0] + it.r, it.c[1] + it.r], it.opacity);
     } else {
       ctx.font = `${it.size}px ${SCENE_FONT_STACK}`;
       ctx.fillStyle = it.color;

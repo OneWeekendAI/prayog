@@ -116,6 +116,9 @@ pub struct Object {
     /// never moves it away from that object.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub anchored_to: Option<String>,
+    /// 2.5D effects (preset, border, gradient, shadow, extrude, corner radius, highlight). See `style`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub style: Option<crate::style::StyleSpec>,
     #[serde(flatten)]
     pub kind: Kind,
 }
@@ -530,6 +533,11 @@ impl Scene {
         for o in &self.objects {
             if !seen.insert(o.id.as_str()) {
                 errs.push(format!("duplicate object id `{}`", o.id));
+            }
+            if let Some(p) = o.style.as_ref().and_then(|s| s.preset.as_ref()) {
+                if !crate::style::PRESETS.contains(&p.as_str()) {
+                    errs.push(format!("object `{}`: style preset must be one of {}, got `{p}`", o.id, crate::style::PRESETS.join(", ")));
+                }
             }
         }
         let trackers: Vec<String> = self.trackers.keys().cloned().collect();

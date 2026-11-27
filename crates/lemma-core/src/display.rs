@@ -1,7 +1,10 @@
 use serde::{Deserialize, Serialize};
 
 /// One drawable primitive in scene pixel space (viewport units, y down).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+///
+/// `Debug` is hand-written so that an absent `fx` prints exactly as before the 2.5D effects existed
+/// (the golden frame digests hash the `Debug` text).
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Item {
     Path {
@@ -20,6 +23,9 @@ pub enum Item {
         /// Dash pattern `[on, off]` in scene px along the stroke.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         dash: Option<[f32; 2]>,
+        /// Renderer-side effects (border, gradient fill, drop shadow).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fx: Option<Fx>,
     },
     Circle {
         #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -28,6 +34,8 @@ pub enum Item {
         r: f32,
         fill: String,
         opacity: f32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        fx: Option<Fx>,
     },
     Text {
         #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -55,6 +63,78 @@ pub enum Item {
         fill: String,
         opacity: f32,
     },
+}
+
+/// Effects a renderer applies to a filled item. Colours are explicit; opacities multiply the item's.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+pub struct Fx {
+    /// Outline drawn over the fill (replaces the item's own stroke).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub border: Option<Border>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gradient: Option<Gradient>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub shadow: Option<Shadow>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Border {
+    pub color: String,
+    pub width: f32,
+}
+
+/// Gradient fill over the item's bounding box. `kind` is `linear` or `radial`.
+/// Linear: `angle` in degrees, 0 = left to right, 90 = top to bottom; stop 0 is at the start of the
+/// bounding box projection. Radial: stop 0 at the box centre, stop 1 at the half diagonal.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Gradient {
+    pub kind: String,
+    #[serde(default)]
+    pub angle: f32,
+    pub stops: Vec<GradStop>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct GradStop {
+    pub at: f32,
+    pub color: String,
+}
+
+/// Drop shadow of the item's silhouette: offset (px), gaussian-like blur radius (px), colour, opacity.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Shadow {
+    pub dx: f32,
+    pub dy: f32,
+    pub blur: f32,
+    pub color: String,
+    pub opacity: f32,
+}
+
+impl std::fmt::Debug for Item {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Item::Path { id, points, stroke, width, opacity, closed, fill, fill_opacity, dash, fx } => {
+                let mut d = f.debug_struct("Path");
+                d.field("id", id).field("points", points).field("stroke", stroke).field("width", width).field("opacity", opacity).field("closed", closed).field("fill", fill).field("fill_opacity", fill_opacity).field("dash", dash);
+                if fx.is_some() {
+                    d.field("fx", fx);
+                }
+                d.finish()
+            }
+            Item::Circle { id, c, r, fill, opacity, fx } => {
+                let mut d = f.debug_struct("Circle");
+                d.field("id", id).field("c", c).field("r", r).field("fill", fill).field("opacity", opacity);
+                if fx.is_some() {
+                    d.field("fx", fx);
+                }
+                d.finish()
+            }
+            Item::Text { id, pos, text, size, color, align, opacity, rotate, shown } => {
+                f.debug_struct("Text").field("id", id).field("pos", pos).field("text", text).field("size", size).field("color", color).field("align", align).field("opacity", opacity).field("rotate", rotate).field("shown", shown).finish()
+            }
+            Item::Shape { id, node, d, fill, opacity } => f.debug_struct("Shape").field("id", id).field("node", node).field("d", d).field("fill", fill).field("opacity", opacity).finish(),
+        }
+    }
 }
 
 fn is_zero(v: &f32) -> bool {

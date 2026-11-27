@@ -8,6 +8,7 @@ pub mod ir;
 pub mod math;
 pub mod morph;
 pub mod motion;
+pub mod style;
 pub mod ui_schema;
 
 pub use display::{DisplayList, Item};

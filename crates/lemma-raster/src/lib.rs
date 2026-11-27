@@ -1,9 +1,11 @@
 //! Native rasteriser: `DisplayList` -> RGBA pixmap -> PNG. Not used by lemma-wasm.
 use fontdue::{Font, FontSettings};
+use lemma_core::display::{Fx, Shadow};
 use lemma_core::{DisplayList, Item};
 use std::sync::OnceLock;
 use tiny_skia::{
-    Color, FillRule, FilterQuality, LineCap, LineJoin, Paint, PathBuilder, Pixmap, PixmapPaint, Stroke, StrokeDash, Transform,
+    Color, FillRule, FilterQuality, GradientStop, LineCap, LineJoin, LinearGradient, Paint, PathBuilder, Pixmap, PixmapPaint, Point, RadialGradient,
+    SpreadMode, Stroke, StrokeDash, Transform,
 };
 
 pub use tiny_skia::Pixmap as Image;
@@ -133,6 +135,122 @@ fn shape_path(d: &str) -> Option<tiny_skia::Path> {
     pb.finish()
 }
 
+
+/// In-place separable box blur of one pass with radius `r` (window 2r+1, zero outside), RGBA premultiplied.
+/// Integer arithmetic only, so the result is identical on every platform.
+fn box_blur_pass(data: &mut [u8], w: usize, h: usize, r: usize, horizontal: bool) {
+    let win = (2 * r + 1) as u32;
+    let (outer, inner) = if horizontal { (h, w) } else { (w, h) };
+    let idx = |o: usize, i: usize, k: usize| if horizontal { (o * w + i) * 4 + k } else { (i * w + o) * 4 + k };
+    let mut line = vec![0u8; inner];
+    for o in 0..outer {
+        for k in 0..4 {
+            for (i, v) in line.iter_mut().enumerate() {
+                *v = data[idx(o, i, k)];
+            }
+            let mut sum: u32 = (0..=r.min(inner - 1)).map(|i| line[i] as u32).sum();
+            for i in 0..inner {
+                data[idx(o, i, k)] = ((sum + win / 2) / win) as u8;
+                let add = i + r + 1;
+                if add < inner {
+                    sum += line[add] as u32;
+                }
+                if i >= r {
+                    sum -= line[i - r] as u32;
+                }
+            }
+        }
+    }
+}
+
+/// Approximate a gaussian of standard deviation `sigma` px with three box blur passes.
+pub fn box_blur(pm: &mut Pixmap, sigma: f32) {
+    if sigma <= 0.0 {
+        return;
+    }
+    let bw = (4.0 * sigma * sigma + 1.0).sqrt();
+    let r = (((bw - 1.0) / 2.0).round() as usize).max(1);
+    let (w, h) = (pm.width() as usize, pm.height() as usize);
+    for _ in 0..3 {
+        box_blur_pass(pm.data_mut(), w, h, r, true);
+        box_blur_pass(pm.data_mut(), w, h, r, false);
+    }
+}
+
+/// Draw the blurred, offset silhouette of `path` (filled, or stroked when `stroke_w` is given).
+fn draw_shadow(pm: &mut Pixmap, path: &tiny_skia::Path, stroke_w: Option<f32>, sh: &Shadow, alpha: f32, s: f32) {
+    let a = sh.opacity.clamp(0.0, 1.0) * alpha.clamp(0.0, 1.0);
+    if a <= 0.0 {
+        return;
+    }
+    let b = path.bounds();
+    let grow = stroke_w.unwrap_or(0.0) / 2.0;
+    let sigma = sh.blur * s / 2.0;
+    let pad = (sigma * 3.0).ceil() + 2.0;
+    let (x0, y0) = (b.left() * s - grow * s - pad, b.top() * s - grow * s - pad);
+    let (x0, y0) = (x0.floor(), y0.floor());
+    let (tw, th) = (((b.right() - b.left() + 2.0 * grow) * s + 2.0 * pad).ceil() + 2.0, ((b.bottom() - b.top() + 2.0 * grow) * s + 2.0 * pad).ceil() + 2.0);
+    if !(tw.is_finite() && th.is_finite()) || tw > MAX_DIM as f32 * 2.0 || th > MAX_DIM as f32 * 2.0 {
+        return;
+    }
+    let Some(mut tmp) = Pixmap::new(tw as u32, th as u32) else { return };
+    let tf = Transform::from_scale(s, s).post_translate(-x0, -y0);
+    let p = paint(&sh.color, 1.0);
+    match stroke_w {
+        None => tmp.fill_path(path, &p, FillRule::Winding, tf, None),
+        Some(w) => tmp.stroke_path(path, &p, &Stroke { width: w, line_cap: LineCap::Round, line_join: LineJoin::Round, ..Stroke::default() }, tf, None),
+    }
+    box_blur(&mut tmp, sigma);
+    let pp = PixmapPaint { opacity: a, ..PixmapPaint::default() };
+    pm.draw_pixmap((x0 + sh.dx * s).round() as i32, (y0 + sh.dy * s).round() as i32, tmp.as_ref(), &pp, Transform::identity(), None);
+}
+
+/// A gradient shader over the path's bounding box (scene space); `alpha` scales every stop.
+fn gradient_paint(g: &lemma_core::display::Gradient, path: &tiny_skia::Path, alpha: f32) -> Option<Paint<'static>> {
+    let b = path.bounds();
+    let (cx, cy, w, h) = ((b.left() + b.right()) / 2.0, (b.top() + b.bottom()) / 2.0, b.right() - b.left(), b.bottom() - b.top());
+    let stops: Vec<GradientStop> = g
+        .stops
+        .iter()
+        .map(|st| {
+            let c = parse_color(&st.color);
+            let a = (c[3] as f32 / 255.0) * alpha.clamp(0.0, 1.0);
+            GradientStop::new(st.at.clamp(0.0, 1.0), Color::from_rgba8(c[0], c[1], c[2], (a * 255.0).round() as u8))
+        })
+        .collect();
+    if stops.len() < 2 {
+        return None;
+    }
+    let shader = if g.kind == "radial" {
+        let r = (w * w + h * h).sqrt() / 2.0;
+        RadialGradient::new(Point::from_xy(cx, cy), Point::from_xy(cx, cy), r.max(0.01), stops, SpreadMode::Pad, Transform::identity())?
+    } else {
+        let t = g.angle.to_radians();
+        let (ux, uy) = (t.cos(), t.sin());
+        let half = (w / 2.0) * ux.abs() + (h / 2.0) * uy.abs();
+        let half = half.max(0.01);
+        LinearGradient::new(Point::from_xy(cx - ux * half, cy - uy * half), Point::from_xy(cx + ux * half, cy + uy * half), stops, SpreadMode::Pad, Transform::identity())?
+    };
+    Some(Paint { shader, anti_alias: true, ..Paint::default() })
+}
+
+/// Fill (solid or gradient) a closed shape, with its shadow underneath and border on top.
+#[allow(clippy::too_many_arguments)]
+fn draw_filled(pm: &mut Pixmap, path: &tiny_skia::Path, fill: &str, alpha: f32, fx: Option<&Fx>, s: f32, tf: Transform) {
+    if let Some(sh) = fx.and_then(|f| f.shadow.as_ref()) {
+        draw_shadow(pm, path, None, sh, alpha, s);
+    }
+    let p = match fx.and_then(|f| f.gradient.as_ref()).and_then(|g| gradient_paint(g, path, alpha)) {
+        Some(p) => p,
+        None => paint(fill, alpha),
+    };
+    pm.fill_path(path, &p, FillRule::Winding, tf, None);
+    if let Some(b) = fx.and_then(|f| f.border.as_ref()) {
+        let st = Stroke { width: b.width, line_cap: LineCap::Round, line_join: LineJoin::Round, ..Stroke::default() };
+        pm.stroke_path(path, &paint(&b.color, alpha), &st, tf, None);
+    }
+}
+
 /// Maximum raster width or height in pixels (8K).
 pub const MAX_DIM: u32 = 7680;
 
@@ -153,7 +271,7 @@ pub fn render(dl: &DisplayList, vw: f32, vh: f32, background: &str, width: u32) 
     let tf = Transform::from_scale(s, s);
     for it in dl {
         match it {
-            Item::Path { points, stroke, width: lw, opacity, closed, fill, fill_opacity, dash, .. } => {
+            Item::Path { points, stroke, width: lw, opacity, closed, fill, fill_opacity, dash, fx, .. } => {
                 if points.len() < 2 {
                     continue;
                 }
@@ -166,10 +284,16 @@ pub fn render(dl: &DisplayList, vw: f32, vh: f32, background: &str, width: u32) 
                     pb.close();
                 }
                 let Some(path) = pb.finish() else { continue };
+                let fx = fx.as_ref();
+                let has_border = fx.is_some_and(|f| f.border.is_some());
                 if let Some(f) = fill {
-                    pm.fill_path(&path, &paint(f, fill_opacity.unwrap_or(*opacity)), FillRule::Winding, tf, None);
+                    draw_filled(&mut pm, &path, f, fill_opacity.unwrap_or(*opacity), fx, s, tf);
+                } else if let Some(sh) = fx.and_then(|f| f.shadow.as_ref()) {
+                    if *lw > 0.0 {
+                        draw_shadow(&mut pm, &path, Some(*lw), sh, *opacity, s);
+                    }
                 }
-                if *lw <= 0.0 {
+                if *lw <= 0.0 || (fill.is_some() && has_border) {
                     continue;
                 }
                 let mut st = Stroke { width: *lw, line_cap: LineCap::Round, line_join: LineJoin::Round, ..Stroke::default() };
@@ -178,9 +302,9 @@ pub fn render(dl: &DisplayList, vw: f32, vh: f32, background: &str, width: u32) 
                 }
                 pm.stroke_path(&path, &paint(stroke, *opacity), &st, tf, None);
             }
-            Item::Circle { c, r, fill, opacity, .. } => {
+            Item::Circle { c, r, fill, opacity, fx, .. } => {
                 if let Some(path) = PathBuilder::from_circle(c[0], c[1], *r) {
-                    pm.fill_path(&path, &paint(fill, *opacity), FillRule::Winding, tf, None);
+                    draw_filled(&mut pm, &path, fill, *opacity, fx.as_ref(), s, tf);
                 }
             }
             Item::Shape { d, fill, opacity, .. } => {
@@ -229,7 +353,7 @@ mod tests {
     #[test]
     fn renders_png_with_text() {
         let dl = vec![
-            Item::Circle { id: String::new(), c: [50.0, 50.0], r: 20.0, fill: "#ff0000".into(), opacity: 1.0 },
+            Item::Circle { id: String::new(), c: [50.0, 50.0], r: 20.0, fill: "#ff0000".into(), opacity: 1.0, fx: None },
             Item::Text { id: String::new(), pos: [10.0, 90.0], text: "hi".into(), size: 20.0, color: "#fff".into(), align: "left".into(), opacity: 1.0, rotate: 0.0, shown: None },
         ];
         let pm = render(&dl, 100.0, 100.0, "#000", 200).unwrap();
