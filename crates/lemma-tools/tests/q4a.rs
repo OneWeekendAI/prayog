@@ -90,3 +90,17 @@ fn works_as_a_storyboard_step() {
     run(&mut s, "lesson_retime", json!({"wpm": 60}));
     assert!(!morphs(&s).is_empty());
 }
+
+#[test]
+fn layout_boxes_of_a_morphing_equation_cover_the_target_tex() {
+    // a short start and a long end: the box must reach the end of the long one, before and after the morph is drawn
+    let j = json!({"version":"0.1","duration":5,"objects":[{"id":"eq","type":"math","tex":"x","pos":[100,200],"size":64}],
+        "timeline":[{"action":"morph","target":"eq","to_tex":"x+3=7-3+10","start":1,"duration":1}]});
+    let b = lemma_tools::geometry::object_boxes(&j).unwrap();
+    let wide = json!({"version":"0.1","duration":5,"objects":[{"id":"eq","type":"math","tex":"x+3=7-3+10","pos":[100,200],"size":64}],"timeline":[]});
+    let w = lemma_tools::geometry::object_boxes(&wide).unwrap();
+    assert!(b["eq"].x1 >= w["eq"].x1 - 0.5, "box ends at {} but the target TeX reaches {}", b["eq"].x1, w["eq"].x1);
+    let sc = lemma_core::ir::Scene::from_json(&j.to_string()).unwrap();
+    let m = lemma_core::math_bbox(&sc, "eq").unwrap();
+    assert!(m[2] >= w["eq"].x1 as f32 - 0.5, "math_bbox ends at {}", m[2]);
+}

@@ -112,13 +112,18 @@ pub fn sample_times(scene: &lemma_core::Scene) -> Vec<f64> {
 /// Layout tools need this: objects are hidden until animated, but must still be measurable.
 pub fn full_display(scene: &serde_json::Value) -> crate::outcome::Result<Vec<Item>> {
     use lemma_core::ir::{Action, ActionKind, Ease};
-    let mut typed = crate::session::check_scene(scene).map_err(|e| crate::outcome::ToolError(format!("scene is invalid:\n- {}", e.join("\n- "))))?;
-    typed.timeline.retain(|a| matches!(a.kind, ActionKind::Tween { .. }));
-    let ids: Vec<String> = typed.objects.iter().map(|o| o.id.clone()).collect();
-    for id in ids {
-        typed.timeline.push(Action { kind: ActionKind::FadeIn { target: id }, start: 0.0, duration: 0.0, ease: Ease::Linear });
+    let typed = crate::session::check_scene(scene).map_err(|e| crate::outcome::ToolError(format!("scene is invalid:\n- {}", e.join("\n- "))))?;
+    // a morphing equation is measured as written AND as it ends up after each morph step (boxes are unioned per object)
+    let mut items = Vec::new();
+    for mut v in lemma_core::morph_variants(&typed) {
+        v.timeline.retain(|a| matches!(a.kind, ActionKind::Tween { .. }));
+        let ids: Vec<String> = v.objects.iter().map(|o| o.id.clone()).collect();
+        for id in ids {
+            v.timeline.push(Action { kind: ActionKind::FadeIn { target: id }, start: 0.0, duration: 0.0, ease: Ease::Linear });
+        }
+        items.extend(frame_compiled(&Compiled::new(v), 0.0));
     }
-    Ok(frame_compiled(&Compiled::new(typed), 0.0))
+    Ok(items)
 }
 
 /// Drawn box of every object (a group's box is the union of its descendants'), keyed by id.

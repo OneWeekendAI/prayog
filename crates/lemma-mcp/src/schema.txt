@@ -38,5 +38,5 @@ Timeline actions: {action, target, start (s), duration (s), ease?: "smooth" (def
 - fade_in / fade_out: opacity. The latest-started action on an object wins.
 - tween: {action:"tween", tracker, from, to, start, duration, ease?} animates a tracker; points, tangents, traces, graphs, parametrics and every expression follow it. The value is held after the tween ends.
 - recolor: {action:"recolor", target, from, to (#hex), start, duration}: the colour blends over time, then holds.
-- morph: {action:"morph", target (math), to_tex | to (another math object), path? line|arc, map? {src: dst}, start, duration}: the formula turns into the new TeX (afterwards the object shows it); matched pieces glide, the rest fades. Built by anim_morph_math.
+- morph: {action:"morph", target (math), to_tex | to (another math object), path? line|arc, map? {src: dst}, stage? (default true: fade-out, travel, fade-in in turn; false: all at once), start, duration}: the formula turns into the new TeX (afterwards the object shows it); matched pieces glide, the rest fades. Built by anim_morph_math.
 Defaults: graph #58c4dd, derivative_graph/trace #ff8a65, point/tangent #ffd166, axes #8b93a1, text #e8eaed.

@@ -1165,9 +1165,80 @@ impl Cx<'_> {
         let pf = p as f32;
         let centre = |sh: &lemma_typeset::Shape, x0: f32, y0: f32, s: f32| [x0 + (sh.bbox[0] + sh.bbox[2]) / 2.0 * s, y0 + (sh.bbox[1] + sh.bbox[3]) / 2.0 * s];
         let id = |node: lemma_typeset::NodeId| node.0;
-        for &(si, di) in &seg.plan.pairs {
+        let ramp = |x: f32, a: f32, b: f32| ((x - a) / (b - a)).clamp(0.0, 1.0);
+        let smooth = |u: f32| u * u * (3.0 - 2.0 * u);
+        // phases: (progress of the leavers, of the travellers, of the newcomers)
+        let (pout, pmove, pin) = if seg.stage { (ramp(pf, 0.0, 0.3), ramp(pf, 0.2, 0.8), ramp(pf, 0.75, 1.0)) } else { (ramp(pf, 0.0, 0.6), pf, ramp(pf, 0.4, 1.0)) };
+        // vertical extent of both formulas, for arcs that clear them
+        let (mut top, mut bot) = (f32::MAX, f32::MIN);
+        for (l, x, s) in [(&ls, pa[1], ss), (&ld, pb[1], sd)] {
+            for sh in &l.shapes {
+                top = top.min(x + sh.bbox[1] * s);
+                bot = bot.max(x + sh.bbox[3] * s);
+            }
+        }
+        let em = ss.max(sd);
+        let qf = pmove;
+        // every travelling pair: start centre, end centre, size
+        struct Mv {
+            cs: [f32; 2],
+            cd: [f32; 2],
+            half: [f32; 2],
+        }
+        let mvs: Vec<Mv> = seg
+            .plan
+            .pairs
+            .iter()
+            .map(|&(si, di)| {
+                let (a, b) = (&ls.shapes[si], &ld.shapes[di]);
+                let ext = |sh: &lemma_typeset::Shape, k: f32| [(sh.bbox[2] - sh.bbox[0]) * k / 2.0, (sh.bbox[3] - sh.bbox[1]) * k / 2.0];
+                let (ea, eb) = (ext(a, ss), ext(b, sd));
+                Mv { cs: centre(a, xs, pa[1], ss), cd: centre(b, xd, pb[1], sd), half: [ea[0].max(eb[0]), ea[1].max(eb[1])] }
+            })
+            .collect();
+        // where a pair is at travel progress q: mode 0 straight, +1 over the top of the formula, -1 underneath it
+        let at = |m: &Mv, q: f32, mode: i8| -> [f32; 2] {
+            if mode == 0 {
+                return [m.cs[0] + (m.cd[0] - m.cs[0]) * q, m.cs[1] + (m.cd[1] - m.cs[1]) * q];
+            }
+            let sx = smooth(ramp(q, 0.2, 0.8));
+            let lift = smooth(ramp(q.min(1.0 - q), 0.0, 0.25));
+            let mut c = [m.cs[0] + (m.cd[0] - m.cs[0]) * sx, m.cs[1] + (m.cd[1] - m.cs[1]) * sx];
+            if mode > 0 {
+                let peak = top - 0.8 * em - m.half[1];
+                c[1] -= lift * (m.cs[1].max(m.cd[1]) - peak).max(0.0);
+            } else {
+                let peak = bot + 0.8 * em + m.half[1];
+                c[1] += lift * (peak - m.cs[1].min(m.cd[1])).max(0.0);
+            }
+            c
+        };
+        let mut modes = vec![0i8; mvs.len()];
+        if seg.arc && seg.stage {
+            // a piece takes the high road only where its straight way would run through another piece (over when moving right,
+            // under when moving left; the rightwards ones are settled first, so the others see where they went)
+            let hit = |i: usize, modes: &[i8]| -> bool {
+                (0..=24).any(|k| {
+                    let q = k as f32 / 24.0;
+                    let ci = at(&mvs[i], q, modes[i]);
+                    (0..mvs.len()).filter(|&j| j != i).any(|j| {
+                        let cj = at(&mvs[j], q, modes[j]);
+                        (ci[0] - cj[0]).abs() < 0.9 * (mvs[i].half[0] + mvs[j].half[0]) && (ci[1] - cj[1]).abs() < 0.9 * (mvs[i].half[1] + mvs[j].half[1])
+                    })
+                })
+            };
+            for dir in [1i8, -1] {
+                for i in 0..mvs.len() {
+                    let dx = mvs[i].cd[0] - mvs[i].cs[0];
+                    if dx * dir as f32 > 0.0 && (dx.hypot(mvs[i].cd[1] - mvs[i].cs[1])) > 0.5 * em && hit(i, &modes) {
+                        modes[i] = dir;
+                    }
+                }
+            }
+        }
+        for (n, &(si, di)) in seg.plan.pairs.iter().enumerate() {
             let (a, b) = (&ls.shapes[si], &ld.shapes[di]);
-            let (cs, cd) = (centre(a, xs, pa[1], ss), centre(b, xd, pb[1], sd));
+            let (cs, cd) = (mvs[n].cs, mvs[n].cd);
             let (sw, sh) = ((a.bbox[2] - a.bbox[0]) * ss, (a.bbox[3] - a.bbox[1]) * ss);
             let (dw, dh) = ((b.bbox[2] - b.bbox[0]) * sd, (b.bbox[3] - b.bbox[1]) * sd);
             let ratio = |d: f32, s: f32| if s > 1e-4 && d > 1e-4 { d / s } else { sd / ss };
@@ -1178,38 +1249,38 @@ impl Cx<'_> {
                     (k, k)
                 }
             };
-            let (kx, ky) = (1.0 + (kx - 1.0) * pf, 1.0 + (ky - 1.0) * pf);
-            let mut c = [cs[0] + (cd[0] - cs[0]) * pf, cs[1] + (cd[1] - cs[1]) * pf];
-            if seg.arc {
+            let (kx, ky) = (1.0 + (kx - 1.0) * qf, 1.0 + (ky - 1.0) * qf);
+            let (dx, dy) = (cd[0] - cs[0], cd[1] - cs[1]);
+            let mut c = at(&mvs[n], qf, modes[n]);
+            if seg.arc && !seg.stage {
                 // swing to the left of the direction of travel as drawn on screen: rightwards goes over the top, leftwards underneath
-                let (dx, dy) = (cd[0] - cs[0], cd[1] - cs[1]);
                 let len = dx.hypot(dy);
                 if len > 1e-3 {
-                    let h = 0.3 * len * (std::f32::consts::PI * pf).sin();
+                    let h = 0.3 * len * (std::f32::consts::PI * qf).sin();
                     c[0] += dy / len * h;
                     c[1] -= dx / len * h;
                 }
             }
             let d = crate::math::shape_path_aff(&a.kind, [c[0] + kx * (xs - cs[0]), c[1] + ky * (pa[1] - cs[1])], [kx * ss, ky * ss]);
-            out.push(Item::Shape { id: String::new(), node: id(a.node), d, fill: lerp_color(&fs[si], &fd[di], p), opacity: g.op });
+            out.push(Item::Shape { id: String::new(), node: id(a.node), d, fill: lerp_color(&fs[si], &fd[di], qf as f64), opacity: g.op });
         }
         for &si in &seg.plan.outs {
             let a = &ls.shapes[si];
-            let o = g.op * (1.0 - pf / 0.6).clamp(0.0, 1.0);
+            let o = g.op * (1.0 - pout);
             if o <= 0.0 {
                 continue;
             }
-            let (cs, k) = (centre(a, xs, pa[1], ss), 1.0 - 0.4 * pf);
+            let (cs, k) = (centre(a, xs, pa[1], ss), 1.0 - 0.4 * pout);
             let d = crate::math::shape_path_aff(&a.kind, [cs[0] + k * (xs - cs[0]), cs[1] + k * (pa[1] - cs[1])], [k * ss, k * ss]);
             out.push(Item::Shape { id: String::new(), node: id(a.node), d, fill: fs[si].clone(), opacity: o });
         }
         for &di in &seg.plan.ins {
             let b = &ld.shapes[di];
-            let o = g.op * ((pf - 0.4) / 0.6).clamp(0.0, 1.0);
+            let o = g.op * pin;
             if o <= 0.0 {
                 continue;
             }
-            let (cd, k) = (centre(b, xd, pb[1], sd), 0.6 + 0.4 * pf);
+            let (cd, k) = (centre(b, xd, pb[1], sd), 0.6 + 0.4 * pin);
             let d = crate::math::shape_path_aff(&b.kind, [cd[0] + k * (xd - cd[0]), cd[1] + k * (pb[1] - cd[1])], [k * sd, k * sd]);
             out.push(Item::Shape { id: String::new(), node: id(b.node), d, fill: fd[di].clone(), opacity: o });
         }
@@ -1290,11 +1361,36 @@ pub fn math_bbox(scene: &Scene, id: &str) -> Option<[f32; 4]> {
     if !matches!(obj.kind, Kind::Math { .. }) {
         return None;
     }
-    let cp = Compiled::new(scene.clone());
-    let tv = tracker_values(&cp.scene, 0.0);
-    let cx = Cx { cp: &cp, vars: tv.iter().map(|(k, v)| (k.as_str(), *v)).collect(), t: 0.0 };
-    let items = cx.world(obj, true, 0);
-    bbox(&items)
+    let boxes = morph_variants(scene).into_iter().filter_map(|sc| {
+        let o = sc.object(id)?.clone();
+        let cp = Compiled::new(sc);
+        let tv = tracker_values(&cp.scene, 0.0);
+        let cx = Cx { cp: &cp, vars: tv.iter().map(|(k, v)| (k.as_str(), *v)).collect(), t: 0.0 };
+        bbox(&cx.world(&o, true, 0))
+    });
+    boxes.reduce(|a, b| [a[0].min(b[0]), a[1].min(b[1]), a[2].max(b[2]), a[3].max(b[3])])
+}
+
+/// The scene as written, plus one variant per morph step in which every morphing math object already shows the TeX and placement
+/// it has after that step (its morph actions removed). Layout checks measure the union of these so they see the final equation too.
+pub fn morph_variants(scene: &Scene) -> Vec<Scene> {
+    let segs = crate::morph::segments(scene).0;
+    let mut out = vec![scene.clone()];
+    let steps = segs.values().map(Vec::len).max().unwrap_or(0);
+    for k in 0..steps {
+        let mut sc = scene.clone();
+        sc.timeline.retain(|a| !matches!(a.kind, ActionKind::Morph { .. }));
+        for (id, v) in &segs {
+            let st = &v[k.min(v.len() - 1)].to;
+            if let Some(o) = sc.objects.iter_mut().find(|o| &o.id == id) {
+                if let Kind::Math { tex, pos, size, align, on, at, display, node_colors } = &mut o.kind {
+                    (*tex, *pos, *size, *align, *on, *at, *display, *node_colors) = (st.tex.clone(), st.pos, st.size, st.align.clone(), st.on.clone(), st.at.clone(), st.display, st.node_colors.clone());
+                }
+            }
+        }
+        out.push(sc);
+    }
+    out
 }
 
 pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {

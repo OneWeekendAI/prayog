@@ -70,6 +70,8 @@ pub struct Seg {
     pub duration: f64,
     pub ease: Ease,
     pub arc: bool,
+    /// Staged (fade out, travel, fade in) rather than simultaneous.
+    pub stage: bool,
     pub from: MathState,
     pub to: MathState,
     pub plan: Plan,
@@ -318,7 +320,7 @@ pub fn segments(scene: &Scene) -> (HashMap<String, Vec<Seg>>, Vec<String>) {
         let mut segs = Vec::new();
         for i in idx {
             let a = &scene.timeline[i];
-            let ActionKind::Morph { to_tex, to, path, map, .. } = &a.kind else { continue };
+            let ActionKind::Morph { to_tex, to, path, map, stage, .. } = &a.kind else { continue };
             let next = match (to_tex, to) {
                 (Some(t), None) => Some(MathState { tex: t.clone(), ..cur.clone() }),
                 (None, Some(b)) => scene.object(b).and_then(|o| MathState::of(&o.kind)),
@@ -334,7 +336,7 @@ pub fn segments(scene: &Scene) -> (HashMap<String, Vec<Seg>>, Vec<String>) {
                     continue;
                 }
             };
-            segs.push(Seg { start: a.start, duration: a.duration, ease: a.ease, arc: path.as_deref() == Some("arc"), from: cur.clone(), to: next.clone(), plan, noop });
+            segs.push(Seg { start: a.start, duration: a.duration, ease: a.ease, arc: path.as_deref() == Some("arc"), stage: stage.unwrap_or(true), from: cur.clone(), to: next.clone(), plan, noop });
             cur = next;
         }
         if !segs.is_empty() {

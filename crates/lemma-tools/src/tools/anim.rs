@@ -372,6 +372,8 @@ anim_args!(
         path: Option<String>,
         /// Forced matches `{source: target}`: each an `\\id` label or a TeX fragment present in that formula (e.g. {"3": "3", "+": "-"}). Applied before automatic matching.
         map: Option<std::collections::BTreeMap<String, String>>,
+        /// Staged (default true): leftovers of the old formula fade out first, matched pieces then travel (arcs rise well clear of the formula), new pieces fade in last. false: everything at once.
+        stage: Option<bool>,
     }
 );
 anim_args!(
@@ -821,6 +823,9 @@ fn anim_morph_math(s: &mut Session, a: MorphMathArgs) -> Result<Outcome> {
         }
         if let Some(m) = &a.map {
             f["map"] = json!(m);
+        }
+        if let Some(st) = a.stage {
+            f["stage"] = json!(st);
         }
         let id = push_action(d, &tm, &format!("morph_{}", safe(&a.target)), f, None);
         Ok((id, tm))

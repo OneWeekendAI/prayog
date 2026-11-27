@@ -391,6 +391,10 @@ pub enum ActionKind {
         path: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         map: Option<std::collections::BTreeMap<String, String>>,
+        /// Staged morph (default true): unmatched source shapes fade out first, matched ones then travel (arcs clear the whole
+        /// expression), unmatched target shapes fade in last. `false` runs everything at once.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        stage: Option<bool>,
     },
 }
 
