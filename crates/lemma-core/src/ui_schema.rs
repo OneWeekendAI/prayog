@@ -39,15 +39,34 @@ pub struct Field {
     /// A number measured in canvas units (font size, radius...): scaled when the canvas shape changes.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub scales: bool,
+    /// An `expr` stored in radians but shown and typed in degrees while it is a plain number.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub degrees: bool,
+    /// Show the field only while this condition on the owning object holds.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub visible_if: Option<VisibleIf>,
 }
 
+/// Condition on one field of the object that owns a descriptor. `test`: `eq` / `ne` (against `value`),
+/// `set` (field present), `has_fill` (icon paths: some path is filled), `has_own_colour` (icon paths: some paint is not currentColor).
+#[derive(Debug, Clone, Serialize)]
+pub struct VisibleIf {
+    pub key: &'static str,
+    pub test: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub value: Option<Value>,
+}
+pub const VISIBLE_TESTS: &[&str] = &["eq", "ne", "set", "has_fill", "has_own_colour"];
+
 fn f(key: &'static str, label: &'static str, kind: &'static str) -> Field {
-    Field { key, label, kind, hint: None, default: None, min: None, max: None, step: None, options: None, ref_kinds: None, optional: false, advanced: false, scales: false }
+    Field { key, label, kind, hint: None, default: None, min: None, max: None, step: None, options: None, ref_kinds: None, optional: false, advanced: false, scales: false, degrees: false, visible_if: None }
 }
 impl Field {
     fn hint(mut self, h: &'static str) -> Self { self.hint = Some(h); self }
     fn def(mut self, v: Value) -> Self { self.default = Some(v); self }
     fn lim(mut self, min: f64, max: f64, step: f64) -> Self { self.min = Some(min); self.max = Some(max); self.step = Some(step); self }
+    fn degrees(mut self) -> Self { self.degrees = true; self }
+    fn when(mut self, key: &'static str, test: &'static str) -> Self { self.visible_if = Some(VisibleIf { key, test, value: None }); self }
     fn scales(mut self) -> Self { self.scales = true; self }
     fn adv(mut self) -> Self { self.advanced = true; self }
     fn opt(mut self) -> Self { self.optional = true; self }
@@ -230,10 +249,10 @@ fn object_fields_base(kind: &str) -> Option<Vec<Field>> {
             obj_common(vec![
                 f("pos", "Centre", "expr2").def(json!(["640", "360"])).hint("Canvas pixels: numbers or value names, so the icon can move"),
                 f("size", "Size (px)", "expr").def(json!("96")).hint("Length of the longest side. A number or a value name, so it can grow"),
-                f("rotate", "Turn", "expr").opt().def(json!("0")).hint("Radians, anticlockwise, about the icon's centre. A number or a value name"),
+                f("rotate", "Turn", "expr").opt().def(json!("0")).degrees().hint("Degrees, anticlockwise, about the icon's centre. A number, or a value name (which counts in radians)"),
                 f("stroke_color", "Outline colour", "color").opt().hint("For outline icons: leave empty to use the colour above"),
                 f("stroke_scale", "Outline thickness", "number").lim(0.2, 4.0, 0.1).opt().def(json!(1)).hint("Multiplies the icon's own line width"),
-                f("keep_colors", "Keep original colours", "bool").opt().def(json!(true)).hint("Multicolour icons: off paints every part with the colour above"),
+                f("keep_colors", "Keep original colours", "bool").opt().def(json!(true)).when("paths", "has_own_colour").hint("Off paints every part with the colour above"),
                 f("source", "Source", "text").opt().adv().hint("Where the icon came from, for example lucide:heart"),
                 f("licence", "Licence", "text").opt().adv(),
                 f("paths", "Icon shapes", "icon_data").adv().def(json!([{"d": "M0 0L1 1", "stroke": "currentColor", "stroke_width": 1}])).hint("The imported drawing; set by the icon picker, not edited by hand"),
@@ -283,13 +302,15 @@ pub fn style_fields(kind: &str) -> Option<Vec<Field>> {
         shadow(&mut v);
         return Some(v);
     }
-    v.push(f("border.width", "Border width", "number").lim(0.0, 12.0, 0.5).opt().adv().scales());
-    v.push(f("border.color", "Border colour", "color").opt().adv());
-    v.push(f("gradient.kind", "Gradient", "enum").opt().adv().options(&[("linear", "Linear"), ("radial", "Radial")]).hint("Leave empty for a plain fill"));
-    v.push(f("gradient.angle", "Gradient angle", "number").lim(0.0, 360.0, 5.0).opt().adv().hint("Degrees: 0 left to right, 90 top to bottom"));
-    v.push(f("gradient.stops.0", "Gradient colour 1", "color").opt().adv());
-    v.push(f("gradient.stops.1", "Gradient colour 2", "color").opt().adv());
-    v.push(f("gradient.stops.2", "Gradient colour 3", "color").opt().adv());
+    // gradient and border paint fills only: an outline-only icon has none, so they are hidden there
+    let fills = |fl: Field| if support == "icon" { fl.when("paths", "has_fill") } else { fl };
+    v.push(fills(f("border.width", "Border width", "number").lim(0.0, 12.0, 0.5).opt().adv().scales()));
+    v.push(fills(f("border.color", "Border colour", "color").opt().adv()));
+    v.push(fills(f("gradient.kind", "Gradient", "enum").opt().adv().options(&[("linear", "Linear"), ("radial", "Radial")]).hint("Leave empty for a plain fill")));
+    v.push(fills(f("gradient.angle", "Gradient angle", "number").lim(0.0, 360.0, 5.0).opt().adv().hint("Degrees: 0 left to right, 90 top to bottom")));
+    v.push(fills(f("gradient.stops.0", "Gradient colour 1", "color").opt().adv()));
+    v.push(fills(f("gradient.stops.1", "Gradient colour 2", "color").opt().adv()));
+    v.push(fills(f("gradient.stops.2", "Gradient colour 3", "color").opt().adv()));
     shadow(&mut v);
     v.push(f("extrude.depth", "Depth", "number").lim(0.0, 80.0, 1.0).opt().adv().scales().hint("How far the solid back face sticks out"));
     v.push(f("extrude.angle", "Depth direction", "number").lim(0.0, 360.0, 5.0).opt().adv().hint("Degrees anticlockwise: 45 is up and right"));
@@ -419,6 +440,26 @@ mod tests {
     use super::*;
     use crate::ir::{Action, ActionKind, Kind, Object};
     use std::collections::BTreeSet;
+
+    #[test]
+    fn visible_if_refers_to_real_fields_and_tests() {
+        for kind in OBJECT_KINDS {
+            let fields = object_fields(kind).unwrap();
+            let all: Vec<Field> = fields.iter().cloned().chain(style_fields(kind).unwrap_or_default()).collect();
+            for fl in &all {
+                if let Some(v) = &fl.visible_if {
+                    assert!(VISIBLE_TESTS.contains(&v.test), "{kind}.{}: unknown test {}", fl.key, v.test);
+                    assert!(fields.iter().any(|o| o.key == v.key), "{kind}.{}: no field {}", fl.key, v.key);
+                }
+            }
+        }
+        let icon = object_fields("icon").unwrap();
+        assert!(icon.iter().find(|x| x.key == "keep_colors").unwrap().visible_if.is_some());
+        assert!(icon.iter().find(|x| x.key == "rotate").unwrap().degrees);
+        let st = style_fields("icon").unwrap();
+        assert!(st.iter().find(|x| x.key == "gradient.kind").unwrap().visible_if.is_some());
+        assert!(st.iter().find(|x| x.key == "shadow.blur").unwrap().visible_if.is_none());
+    }
 
     /// Compile-time exhaustiveness: adding a Kind variant breaks this match.
     fn obj_tag(k: &Kind) -> &'static str {

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { realSchema, validate_expr } from "../test-wasm";
 import { Inspector } from "./Inspector";
 import { createEditorStore } from "./store";
-import { normalizeScene, type FieldDesc, type Scene, type SceneObj } from "./schema";
+import { fieldVisible, normalizeScene, type FieldDesc, type Scene, type SceneObj } from "./schema";
 
 const schema = realSchema();
 
@@ -48,16 +48,48 @@ describe("Inspector generated from the real schema JSON", () => {
       const { store, container } = mount({ ...base, objects: [obj] });
       store.select({ type: "object", id: "o1" });
       const keys = fieldKeys(container);
-      for (const f of desc.fields) expect(keys.has(f.key), `${kind}.${f.key}`).toBe(true);
+      for (const f of desc.fields) expect(keys.has(f.key), `${kind}.${f.key}`).toBe(fieldVisible(f, obj)); // hidden only by its visible_if
     });
 
     it(`renders optional fields of ${kind} even when absent`, () => {
       const { store, container } = mount({ ...base, objects: [{ id: "o1", type: kind }] });
       store.select({ type: "object", id: "o1" });
       const keys = fieldKeys(container);
-      for (const f of desc.fields) expect(keys.has(f.key), `${kind}.${f.key}`).toBe(true);
+      for (const f of desc.fields) expect(keys.has(f.key), `${kind}.${f.key}`).toBe(fieldVisible(f, { id: "o1", type: kind }));
     });
   }
+
+  it("icon: Turn is typed in degrees and stored in radians", () => {
+    const { store, container } = mount({ ...base, objects: [{ id: "i1", type: "icon", pos: ["1", "1"], size: "50", rotate: "1.5707963267948966", paths: [{ d: "M0 0L1 1", stroke: "currentColor", stroke_width: 1 }], view_box: [0, 0, 24, 24] }] });
+    store.select({ type: "object", id: "i1" });
+    const input = container.querySelector("[data-field='rotate'] input") as HTMLInputElement;
+    expect(input.value).toBe("90");
+    input.value = "180";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    input.blur();
+    expect(Number((store.state.scene.objects[0] as Record<string, unknown>).rotate)).toBeCloseTo(Math.PI, 6);
+  });
+
+  it("icon: keep-colours shows only for multicolour icons; gradient and border only with a filled path", () => {
+    const icon = (paths: unknown[]) => ({ id: "i1", type: "icon", pos: ["1", "1"], size: "50", paths, view_box: [0, 0, 24, 24] });
+    const keys = (paths: unknown[]) => {
+      const { store, container } = mount({ ...base, objects: [icon(paths)] });
+      store.select({ type: "object", id: "i1" });
+      return fieldKeys(container);
+    };
+    const outline = keys([{ d: "M0 0L1 1", stroke: "currentColor", stroke_width: 1 }]);
+    expect(outline.has("keep_colors")).toBe(false);
+    expect(outline.has("gradient.kind")).toBe(false);
+    expect(outline.has("border.width")).toBe(false);
+    expect(outline.has("shadow.blur")).toBe(true);
+    const multi = keys([{ d: "M0 0L1 1Z", fill: "#ff0000" }, { d: "M0 0L1 1", stroke: "currentColor", stroke_width: 1 }]);
+    expect(multi.has("keep_colors")).toBe(true);
+    expect(multi.has("gradient.kind")).toBe(true);
+    const mono = keys([{ d: "M0 0L1 1Z", fill: "currentColor" }]);
+    expect(mono.has("keep_colors")).toBe(false);
+    expect(mono.has("gradient.kind")).toBe(true);
+  });
 
   for (const [kind, desc] of Object.entries(schema.actions)) {
     it(`renders a field for every descriptor of action kind ${kind}`, () => {

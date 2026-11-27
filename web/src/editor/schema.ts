@@ -18,6 +18,40 @@ export interface FieldDesc {
   advanced?: boolean;
   /** Number in canvas units (font size, radius): scaled with the canvas. */
   scales?: boolean;
+  /** `expr` kept in radians but shown in degrees while it is a plain number. */
+  degrees?: boolean;
+  /** Shown only while this condition on the owning object holds (see `fieldVisible`). */
+  visible_if?: { key: string; test: string; value?: unknown };
+}
+
+/** Whether a descriptor is shown for an object's current data. */
+export function fieldVisible(f: FieldDesc, data: Record<string, unknown> | undefined): boolean {
+  const c = f.visible_if;
+  if (!c) return true;
+  const v = data?.[c.key];
+  const paths = (): { fill?: string; stroke?: string }[] => (Array.isArray(v) ? (v as { fill?: string; stroke?: string }[]) : []);
+  switch (c.test) {
+    case "eq": return JSON.stringify(v) === JSON.stringify(c.value);
+    case "ne": return JSON.stringify(v) !== JSON.stringify(c.value);
+    case "set": return v !== undefined && v !== null;
+    case "has_fill": return paths().some((p) => !!p.fill);
+    case "has_own_colour": return paths().some((p) => [p.fill, p.stroke].some((x) => !!x && x !== "currentColor"));
+    default: return true;
+  }
+}
+
+/** Radians (stored) to degrees (shown), rounded for display. */
+export const radToDeg = (r: number): number => Math.round(((r * 180) / Math.PI) * 1e4) / 1e4;
+export const degToRad = (d: number): number => (d * Math.PI) / 180;
+/** Stored expression to what the degrees box shows: plain numbers convert, expressions stay as written. */
+export function toDegreesText(s: string): string {
+  const n = Number(s);
+  return s.trim() !== "" && Number.isFinite(n) ? String(radToDeg(n)) : s;
+}
+/** What the user typed in the degrees box to the stored (radians) expression. */
+export function fromDegreesText(s: string): string {
+  const n = Number(s);
+  return s.trim() !== "" && Number.isFinite(n) ? String(Number(degToRad(n).toPrecision(10))) : s;
 }
 export interface KindDesc {
   label: string;

@@ -25,7 +25,7 @@ Performance is out of scope for now. Docs / getting-started come after both targ
 ### V2 - Icons
 - [x] V2a Core: `icon` object (path data, view box, position, size, fill/stroke colour, stroke width, rotation, style effects from V1). `Shape` items gain stroke. Create/FadeIn/Tween/Recolor/Morph-safe. `usvg` import (file or SVG string) in tools; MCP `icon_add` (file path, SVG text, or Iconify name fetched once and cached into the scene).
 - [x] V2b Editor: icon picker in the kit (search Iconify, upload .svg), placed icon edited through the Inspector.
-- [ ] V2c E2E: a lesson using 4+ icons from 2 libraries plus an uploaded SVG, with 2.5D styles, exported MP4 + GIF.
+- [x] V2c E2E: a lesson using 4+ icons from 2 libraries plus an uploaded SVG, with 2.5D styles, exported MP4 + GIF.
 
 ### R - Release readiness (no publishing)
 - [x] R1 Rename npm launcher to `lemma-math-mcp` (packaging, README, manifest, RELEASING).
@@ -39,3 +39,4 @@ V2a notes: crate `lemma-icons` (usvg, wasm-safe) -> `icon` object (stored paths,
 ## Log
 - 2026-11-27: user: build V1+V2 first; R2-R5 wait until building is done. R1 already committed (1faf70e).
 - V2a open: gradient/border no-op on outline-only icons; recolor replaces every colour of a multicolour icon.
+- V2c: Turn shown in degrees (IR radians); generic visible_if in ui_schema; gradient/border hidden on outline-only icons. Lesson projects/v2c-icons-lesson is a test lesson (labels cramped, coin vanishes without animation).

@@ -3,6 +3,7 @@ import {
   Button, ColorField, ExprField, Field, IconButton, NumberField, RangeField, Section, SegmentedControl, Select, Switch, TextField,
 } from "../ui";
 import { aspectOf, viewportForAspect } from "./layout";
+import { fieldVisible, fromDegreesText, toDegreesText } from "./schema";
 import type { FieldDesc, Scene, Schema } from "./schema";
 import type { EditorStore, FieldTarget } from "./store";
 import { displayNames } from "./names";
@@ -128,8 +129,8 @@ export function FieldControl(props: {
         </div>
       </Match>
       <Match when={d().kind === "expr"}>
-        <ExprField {...common()} value={(props.value as string | undefined) ?? ""} validate={(s) => (s || optional() ? (s ? props.validateExpr(s) : "") : "")}
-          onChange={(s) => props.onChange(s === "" && optional() ? undefined : s)} />
+        <ExprField {...common()} value={d().degrees ? toDegreesText(String(props.value ?? "")) : ((props.value as string | undefined) ?? "")} validate={(s) => (s || optional() ? (s ? props.validateExpr(s) : "") : "")}
+          onChange={(s) => props.onChange(s === "" && optional() ? undefined : d().degrees ? fromDegreesText(s) : s)} />
       </Match>
       <Match when={d().kind === "expr2"}>
         {(() => {
@@ -402,7 +403,7 @@ export function FieldControl(props: {
 
 function Form(props: InspectorProps & { fields: FieldDesc[]; target: FieldTarget; data: Rec; errs: Record<string, string> }) {
   return (
-    <For each={props.fields.filter((f) => props.advanced || !f.advanced)}>
+    <For each={props.fields.filter((f) => (props.advanced || !f.advanced) && fieldVisible(f, props.data))}>
       {(f) => (
         <FieldControl
           desc={f}
@@ -439,7 +440,7 @@ function StyleSection(props: InspectorProps & { obj: Rec; id: string; fields: Fi
   };
   const shown = () =>
     props.fields
-      .filter((f) => props.advanced || !f.advanced)
+      .filter((f) => (props.advanced || !f.advanced) && fieldVisible(f, props.obj))
       .map((f) => (f.key === "preset" ? { ...f, optional: false, options: [{ value: "", label: "None" }, ...(f.options ?? [])] } : f));
   return (
     <Section title="Style" defaultOpen>
