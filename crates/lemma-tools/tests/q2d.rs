@@ -254,7 +254,7 @@ fn balance_scale_errors() {
     let mut s = all_on();
     assert!(fail(&mut s, "balance_scale", json!({"left": ["banana"], "right": [1]})).contains("cannot read item"));
     assert!(fail(&mut s, "balance_scale", json!({"left": [2], "right": [2], "steps": [{"remove": {"left": 5}}]})).contains("nothing of that kind left"));
-    assert!(fail(&mut s, "balance_scale", json!({"left": [13], "right": [1]})).contains("at most"));
+    assert!(fail(&mut s, "balance_scale", json!({"left": [81], "right": [1]})).contains("at most"));
     // labelled boxes and an unknown with a given weight
     let o = run(&mut s, "balance_scale", json!({"left": [{"label": "m", "weight": 2.5, "count": 2}], "right": ["x"], "x_value": 5}));
     assert_eq!(o.data["level_at_start"], true);
@@ -273,7 +273,7 @@ fn balance_scale_default_lints_clean() {
 #[test]
 fn function_box_computes_outputs() {
     let mut s = all_on();
-    let o = run(&mut s, "function_box", json!({"expression": "2*x+1", "inputs": ["3", "-2", "0.5"], "id": "fb"}));
+    let o = run(&mut s, "function_box", json!({"expression": "2*x+1", "inputs": ["3", "-2", "0.5"], "id": "fb", "reveal": true}));
     assert!(s.typed().unwrap().validate().is_empty());
     assert_eq!(o.data["outputs"], json!(["7", "-3", "2"]));
     assert_eq!(o.data["output_values"], json!([7.0, -3.0, 2.0]));
@@ -288,7 +288,7 @@ fn function_box_computes_outputs() {
     let cp = Compiled::new(s.typed().unwrap());
     let seen = |id: &str, t: f64| placed_at(&cp, t).iter().any(|p| p.id == id && p.opacity > 0.3);
     assert!(!seen("fb_in0", 0.0) && !seen("fb_out0", 0.0));
-    assert!(seen("fb_in0", 0.8));
+    assert!(seen("fb_in0", 1.8), "the figure fades in over 0.8 s, then the input arrives");
     assert!(!seen("fb_in0", 3.5) || seen("fb_out0", 3.5));
     let end = o.data["end"].as_f64().unwrap();
     assert!(seen("fb_out2", end - 0.2));

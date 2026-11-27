@@ -144,8 +144,34 @@ pub struct ScaleStep {
     pub remove: Option<SideItems>,
     /// Items to add (they appear on the next free spot of the pan).
     pub add: Option<SideItems>,
+    /// Split one pan into equal groups: its items glide into `into` separate clusters (the divide step of 3x = 12). The count on that pan must divide evenly. Runs after `remove` and `add` of the same step; later removals keep the clusters.
+    pub group: Option<GroupSpec>,
     /// Seconds the items take to leave or arrive and the beam to settle (default 1).
     pub duration: Option<f64>,
+}
+
+/// Split a pan into equal groups.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct GroupSpec {
+    /// "left" or "right".
+    pub side: String,
+    /// Number of equal groups (2 or more); the items on that pan must divide evenly.
+    pub into: u32,
+}
+
+/// One machine of a chain.
+#[derive(Debug, Clone, Default, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ChainLink {
+    /// The rule as an expression of `var` (default "x"), e.g. "x+3".
+    pub expression: Option<String>,
+    /// The variable's name in the expression (default "x").
+    pub var: Option<String>,
+    /// TeX shown on the box (default: the expression typeset).
+    pub rule: Option<String>,
+    /// Explicit TeX outputs of this machine (one per input), instead of evaluating the expression.
+    pub outputs: Option<Vec<String>>,
 }
 
 shape_args!(
@@ -158,8 +184,14 @@ shape_args!(
         x_value: Option<f64>,
         /// Label of the unknown box (default "x").
         unknown: Option<String>,
-        /// The pivot of the beam on the canvas [x, y] (default [640, 250]).
+        /// The pivot of the beam on the canvas [x, y] (default: centred, about [640, 215]).
         at: Option<[f64; 2]>,
+        /// Size multiplier (default 1 = the default size, which fills about 85% of the frame width; items and labels scale with it).
+        scale: Option<f64>,
+        /// Overall width of the figure in pixels (overrides `scale`).
+        width: Option<f64>,
+        /// When the figure appears and its animation starts (seconds or a reference like "after:b1"; default: the end of the timeline). The figure is hidden until `reveal: true` shows it at this time, or you fade the group `<id>` in yourself.
+        start: Option<crate::types::Time>,
         /// Animated operations in order; the beam follows the weight difference as items come and go.
         steps: Option<Vec<ScaleStep>>,
         /// Seconds to rest before each step and after the last (default 0.9).
@@ -181,6 +213,18 @@ shape_args!(
         rule: Option<String>,
         /// Centre of the machine on the canvas [x, y] (default [640, 340]).
         at: Option<[f64; 2]>,
+        /// Size multiplier (default 1 = the default size, which fills the frame width; the box, rule text and values scale with it).
+        scale: Option<f64>,
+        /// Overall width of the figure in pixels (overrides `scale`).
+        width: Option<f64>,
+        /// When the figure appears and its animation starts (seconds or a reference like "after:b1"; default: the end of the timeline). The figure is hidden until `reveal: true` shows it at this time, or you fade the group `<id>` in yourself.
+        start: Option<crate::types::Time>,
+        /// Machines in series: every input goes through each in turn, the output of one is the input of the next. Replaces `expression`, `rule`, `var` and `outputs` (which describe a single machine).
+        chain: Option<Vec<ChainLink>>,
+        /// Id of an earlier function_box: this machine is built below it, and by default its inputs are that machine's outputs.
+        after: Option<String>,
+        /// Leave every output on the arrow (default false: an output fades when the next input enters).
+        keep_outputs: Option<bool>,
         /// Animate the inputs going in and the outputs coming out (default true).
         animate: Option<bool>,
         /// Seconds to rest on each result (default 1).
@@ -192,8 +236,8 @@ pub fn defs() -> Vec<ToolDef> {
     vec![
         tool!("grid_of_squares", "primitives", 2, "A rows x cols grid of unit squares (multiplication as area, arrays, fractions of a whole). Cells are `<id>_r<i>c<j>` (0-based), each row is a group `<id>_row<i>`, the whole is group `<id>`; optional highlighted sub-rectangle `<id>_hl`, per-cell fills and row/column labels. Returns the ids as `data.cells` (a rows x cols matrix) so later animations can target any cell or row. Sized to fill the frame by default.", GridOfSquaresArgs, r#"{"rows":3,"cols":4,"highlight":{"row":0,"col":0,"rows":3,"cols":2},"row_labels":["3"],"col_labels":["4"],"id":"area"}"#, grid_of_squares),
         tool!("rearrange", "primitives", 2, "Animate existing pieces (shapes, polygons, text, groups) to new places: explicit `targets` (centre + optional turn each) or a `layout` preset (row, stack, grid) centred at `at`, with a stagger between pieces. Built from anim_move and anim_rotate, so it continues from where the pieces are now. Use it to cut a shape into pieces and re-lay them (area, Pythagoras, angle sums).", RearrangeArgs, r#"{"pieces":["tri1","tri2","tri3"],"layout":"row","stagger":0.2}"#, rearrange),
-        tool!("balance_scale", "primitives", 2, "A two-pan balance scale. `left` and `right` hold unit weights (numbers), unknown boxes (\"x\", \"2x\") or labelled boxes {label, weight}; the beam tilts toward the heavier side by an expression of two weight variables `<id>_wl`, `<id>_wr`, so it follows any tween of them. `steps` animate removing or adding items (use `both` for equal operations: remove 3 from both sides and the beam stays level). Items are `<id>_L<k>` and `<id>_R<k>`; returns the weights and final balance in data.", BalanceScaleArgs, r#"{"left":["x",3],"right":[7],"steps":[{"remove":{"both":3}}],"id":"scale"}"#, balance_scale),
-        tool!("function_box", "primitives", 2, "A function machine: a box with the rule on it, an input arrow and an output arrow. Each input (TeX) slides in and fades into the box, the box pulses, and the output (computed from `expression` with the evaluator, or given in `outputs`) emerges and slides out. Returns the outputs in data. Parts: `<id>_box`, `<id>_rule`, `<id>_in_arrow`, `<id>_out_arrow`, values `<id>_in<k>`, `<id>_out<k>`.", FunctionBoxArgs, r#"{"expression":"2*x+1","inputs":["3"],"id":"machine"}"#, function_box),
+        tool!("balance_scale", "primitives", 2, "A two-pan balance scale. `left` and `right` hold unit weights (numbers), unknown boxes (\"x\", \"2x\") or labelled boxes {label, weight}; the beam tilts toward the heavier side by an expression of two weight variables `<id>_wl`, `<id>_wr`, so it follows any tween of them. `steps` animate removing or adding items (use `both` for equal operations: remove 3 from both sides and the beam stays level). Items are `<id>_L<k>` and `<id>_R<k>`. A step can also `group` a pan into n equal clusters (divide step). `scale` / `width` size it (default fills the frame); a pan takes up to 80 items (packed and shrunk to fit, re-packed after removals); the beam tilts visibly even for a difference of one. The figure is hidden until `reveal: true` (at `start`, default the end of the timeline) or until you fade the group in. Returns the weights and final balance in data.", BalanceScaleArgs, r#"{"left":["x",3],"right":[7],"steps":[{"remove":{"both":3}}],"id":"scale"}"#, balance_scale),
+        tool!("function_box", "primitives", 2, "A function machine: a box with the rule on it, an input arrow and an output arrow. Each input (TeX) slides in and fades into the box, the box pulses, and the output (computed from `expression` with the evaluator, or given in `outputs`) emerges and slides out. `chain` puts several machines in series (the output of one is the input of the next), `after` builds below an earlier machine and takes its outputs as inputs; an output fades when the next input enters unless `keep_outputs`; `scale` / `width` resize it (default fills the frame); hidden until `reveal: true` (at `start`) or until you fade the group in. Returns the outputs in data. Parts: `<id>_box`, `<id>_rule`, `<id>_in_arrow`, `<id>_out_arrow`, values `<id>_in<k>`, `<id>_out<k>`.", FunctionBoxArgs, r#"{"expression":"2*x+1","inputs":["3"],"id":"machine"}"#, function_box),
     ]
 }
 
@@ -518,8 +562,129 @@ const BEAM_L: f64 = 300.0;
 const HANG: f64 = 190.0;
 const PAN_W: f64 = 130.0;
 const SLOT: f64 = 50.0;
-const PER_ROW: usize = 4;
-const MAX_ITEMS: usize = 12;
+const MAX_ITEMS: usize = 80;
+const DEFAULT_SCALE: f64 = 1.25;
+/// Figure width at scale 1: the two pans at the beam ends.
+const FIG_W: f64 = 2.0 * (BEAM_L + PAN_W + 8.0);
+
+/// How many items fit in each row of a pan with item pitch `p` (rows widen toward the dish, because the strings meet at the beam).
+fn row_caps(k: f64, p: f64) -> Vec<usize> {
+    let mut caps = vec![];
+    loop {
+        let top = 4.0 * k + (caps.len() + 1) as f64 * p;
+        let cap = (260.0 * k * (1.0 - top / (1.2 * HANG * k)) / p).floor();
+        if cap < 1.0 || caps.len() >= 40 {
+            return caps;
+        }
+        caps.push(cap as usize);
+    }
+}
+
+/// The pitch (distance between item centres) so that `n` items fit one pan, and every planned grouping fits too.
+fn pack_pitch(k: f64, n: usize, groups: &[(usize, usize)]) -> Option<f64> {
+    let (wp, hp) = (236.0 * k, 150.0 * k);
+    let mut p = SLOT * k;
+    while p >= 12.0 * k {
+        let mut ok = row_caps(k, p).iter().sum::<usize>() >= n;
+        let rows = (hp / p).floor().max(1.0);
+        for &(m, into) in groups {
+            let cc = ((wp / into as f64 - 0.25 * p) / p).floor();
+            ok &= cc >= 1.0 && (((m / into) as f64) / cc).ceil() <= rows;
+        }
+        if ok {
+            return Some(p);
+        }
+        p -= 0.5 * k;
+    }
+    None
+}
+
+/// Where items sit on one pan.
+struct Pack {
+    p: f64,
+    wp: f64,
+    caps: Vec<usize>,
+    cx: [f64; 2],
+    floor_y: f64,
+}
+
+impl Pack {
+    /// Slot centres of the present tokens of `side`: flat rows (centred), or clusters when any token has a group.
+    fn slots(&self, side: usize, present: &[bool], cl: &[Option<usize>], cols_c: usize) -> Vec<Option<[f64; 2]>> {
+        let mut out = vec![None; present.len()];
+        let cx = self.cx[side];
+        let mut put = |members: &[usize], centre: f64, caps: &[usize]| {
+            let (mut i, mut row) = (0, 0);
+            while i < members.len() {
+                let cap = caps.get(row).or(caps.last()).copied().unwrap_or(1).max(1);
+                let cnt = cap.min(members.len() - i);
+                for c in 0..cnt {
+                    out[members[i + c]] = Some([centre - (cnt as f64 - 1.0) * self.p / 2.0 + c as f64 * self.p, self.floor_y - 0.5 * self.p - row as f64 * self.p]);
+                }
+                i += cnt;
+                row += 1;
+            }
+        };
+        if cl.iter().any(Option::is_some) {
+            let mut ids: Vec<usize> = (0..present.len()).filter(|&i| present[i]).filter_map(|i| cl[i]).collect();
+            ids.sort_unstable();
+            ids.dedup();
+            for (cr, cid) in ids.iter().enumerate() {
+                let members: Vec<usize> = (0..present.len()).filter(|&i| present[i] && cl[i] == Some(*cid)).collect();
+                put(&members, cx - self.wp / 2.0 + (cr as f64 + 0.5) * self.wp / ids.len() as f64, &[cols_c]);
+            }
+        } else {
+            let members: Vec<usize> = (0..present.len()).filter(|&i| present[i]).collect();
+            put(&members, cx, &self.caps);
+        }
+        out
+    }
+}
+
+/// A step planned in advance.
+struct StepPlan {
+    ops: Vec<Op>,
+    group: Option<(usize, usize)>,
+    dur: f64,
+}
+
+/// Run one nested animation tool at the cursor (unless it names its own start) and move the cursor to its end.
+fn seq(acc: &mut Acc, s: &mut Session, cur: &mut f64, tool: &str, mut args: Value) -> Result<(f64, f64)> {
+    if args.get("start").is_none() {
+        args["start"] = json!(r3(*cur));
+    }
+    let (st, en) = anim(acc, s, tool, args)?;
+    if en > *cur {
+        *cur = en;
+    }
+    Ok((st, en))
+}
+
+/// The time a figure appears: `start`, or the end of the timeline.
+fn figure_start(s: &Session, t: &Option<crate::types::Time>) -> Result<f64> {
+    match t {
+        Some(t) => Ok(r3(t.resolve(s.scene())?)),
+        None => Ok(r3(crate::tools::build::timeline_end(s.doc()))),
+    }
+}
+
+/// Fade the figure `base` in at the cursor (reveal: true), or keep it hidden until something reveals it.
+fn reveal_figure(acc: &mut Acc, s: &mut Session, base: &str, reveal: Option<bool>, cur: &mut f64) -> Result<()> {
+    if reveal == Some(true) {
+        seq(acc, s, cur, "anim_fade_in", json!({"target": base, "duration": 0.8}))?;
+    } else {
+        anim(acc, s, "anim_fade_out", json!({"target": base, "start": 0, "duration": 0}))?;
+    }
+    Ok(())
+}
+
+fn side_of(name: &str) -> Result<usize> {
+    match name {
+        "left" => Ok(0),
+        "right" => Ok(1),
+        o => Err(ToolError(format!("group side `{o}`: use \"left\" or \"right\""))),
+    }
+}
 
 fn balance_scale(s: &mut Session, a: BalanceScaleArgs) -> Result<Outcome> {
     let unknown = a.unknown.clone().unwrap_or_else(|| "x".into());
@@ -542,7 +707,10 @@ fn balance_scale(s: &mut Session, a: BalanceScaleArgs) -> Result<Outcome> {
     };
     // plan the steps: which tokens go on and off, in order
     let mut present: [Vec<bool>; 2] = [vec![true; initial[0]], vec![true; initial[1]]];
-    let mut plan: Vec<(Vec<Op>, f64)> = vec![];
+    let mut plan: Vec<StepPlan> = vec![];
+    let mut peak = initial;
+    let mut grouping: [Vec<(usize, usize)>; 2] = [vec![], vec![]];
+    let mut grouped = [false; 2];
     for (si, step) in a.steps.iter().flatten().enumerate() {
         let dur = step.duration.unwrap_or(1.0);
         if !(dur.is_finite() && dur > 0.0) {
@@ -559,12 +727,13 @@ fn balance_scale(s: &mut Session, a: BalanceScaleArgs) -> Result<Outcome> {
                 for it in items {
                     for tok in expand(it, &unknown)? {
                         if add {
-                            if sides[side].len() >= MAX_ITEMS {
-                                return Err(ToolError(format!("step {si}: a pan holds at most {MAX_ITEMS} items")));
+                            if grouped[side] {
+                                return Err(ToolError(format!("step {si}: the {} pan is split into groups, nothing can be added to it", if side == 0 { "left" } else { "right" })));
                             }
                             sides[side].push(tok);
                             present[side].push(true);
                             ops.push(Op { side, idx: sides[side].len() - 1, add: true });
+                            peak[side] = peak[side].max(present[side].iter().filter(|p| **p).count());
                         } else {
                             let found = (0..sides[side].len()).rev().find(|&k| present[side][k] && sides[side][k].kind == tok.kind && (tok.weight.is_nan() || (sides[side][k].weight - tok.weight).abs() < 1e-9 || tok.kind == Kind::Unit));
                             let k = found.ok_or_else(|| ToolError(format!("step {si}: nothing of that kind left on the {} pan to remove", if side == 0 { "left" } else { "right" })))?;
@@ -575,11 +744,22 @@ fn balance_scale(s: &mut Session, a: BalanceScaleArgs) -> Result<Outcome> {
                 }
             }
         }
-        plan.push((ops, dur));
+        let mut group = None;
+        if let Some(g) = &step.group {
+            let side = side_of(&g.side)?;
+            let (into, m) = (g.into as usize, present[side].iter().filter(|p| **p).count());
+            if into < 2 || m == 0 || m % into != 0 {
+                return Err(ToolError(format!("step {si}: cannot split {m} items on the {} pan into {into} equal groups", g.side)));
+            }
+            grouping[side].push((m, into));
+            grouped[side] = true;
+            group = Some((side, into));
+        }
+        plan.push(StepPlan { ops, group, dur });
     }
-    for (i, side) in sides.iter().enumerate() {
-        if side.len() > MAX_ITEMS {
-            return Err(ToolError(format!("the {} pan would hold {} items; at most {MAX_ITEMS}", if i == 0 { "left" } else { "right" }, side.len())));
+    for (i, p) in peak.iter().enumerate() {
+        if *p > MAX_ITEMS {
+            return Err(ToolError(format!("the {} pan would hold {p} items; at most {MAX_ITEMS}", if i == 0 { "left" } else { "right" })));
         }
     }
     for side in sides.iter_mut() {
@@ -591,67 +771,142 @@ fn balance_scale(s: &mut Session, a: BalanceScaleArgs) -> Result<Outcome> {
     if !(hold.is_finite() && hold >= 0.0) {
         return Err(ToolError(format!("hold {hold} must be seconds >= 0")));
     }
+    let k = match (a.width, a.scale) {
+        (Some(w), _) if w.is_finite() && w > 0.0 => w / FIG_W,
+        (Some(w), _) => return Err(ToolError(format!("width {w} must be a number of pixels > 0"))),
+        (None, Some(sc)) if sc.is_finite() && sc > 0.0 => DEFAULT_SCALE * sc,
+        (None, Some(sc)) => return Err(ToolError(format!("scale {sc} must be a number > 0"))),
+        (None, None) => DEFAULT_SCALE,
+    };
+    let k = k.clamp(0.2, 3.0);
     let c = a.common();
     let base = want_id(s, &c, "scale")?;
     let (wl, wr) = (format!("{base}_wl"), format!("{base}_wr"));
     let init_w = [0, 1].map(|k| sides[k].iter().take(initial[k]).map(|t| t.weight).sum::<f64>());
-    // beam turn (the sign convention of the transform is counter-clockwise on screen, so the beam gets minus this): the heavier side goes down, saturating at about 15 degrees
-    let tilt = format!("{}*atan(0.6*(({wr})-({wl})))", n(0.26 * 2.0 / std::f64::consts::PI));
-    let [px, py] = a.at.unwrap_or([viewport(s).0 / 2.0, 250.0]);
-    let dish_top = py + HANG;
-    let lab = 34.0;
+    // beam turn (the sign convention of the transform is counter-clockwise on screen, so the beam gets minus this): the heavier side goes down; even a difference of one unit turns it about 11 degrees, saturating at about 15
+    let tilt = format!("{}*atan(2.5*(({wr})-({wl})))", n(0.26 * 2.0 / std::f64::consts::PI));
+    let (vw, vh) = viewport(s);
+    let [px, py] = a.at.unwrap_or([vw / 2.0, (vh * 0.54 - 145.0 * k).max(60.0)]);
+    let (beam_l, hang, pan_w) = (BEAM_L * k, HANG * k, PAN_W * k);
+    let dish_top = py + hang;
+    // the item pitch, shared by both pans so they look alike
+    let most = peak[0].max(peak[1]).max(1);
+    let all_groups: Vec<(usize, usize)> = grouping.iter().flatten().copied().collect();
+    let p = pack_pitch(k, most, &all_groups).ok_or_else(|| ToolError(format!("{most} items (in the groups asked for) do not fit a pan: use fewer items or fewer groups")))?;
+    let pk = Pack { p, wp: 236.0 * k, caps: row_caps(k, p), cx: [px - beam_l, px + beam_l], floor_y: dish_top - 4.0 * k };
+    // simulate the layout: where every token starts, and which tokens shift after each step
+    let mut pres: [Vec<bool>; 2] = [vec![true; initial[0]], vec![true; initial[1]]];
+    let mut clus: [Vec<Option<usize>>; 2] = [vec![None; initial[0]], vec![None; initial[1]]];
+    let mut cols_c = [1usize; 2];
+    let mut cur_pos: [Vec<[f64; 2]>; 2] = [vec![[0.0; 2]; initial[0]], vec![[0.0; 2]; initial[1]]];
+    for side in 0..2 {
+        for (i, sl) in pk.slots(side, &pres[side], &clus[side], cols_c[side]).into_iter().enumerate() {
+            cur_pos[side][i] = sl.unwrap_or([0.0; 2]);
+        }
+    }
+    let mut init_pos = cur_pos.clone();
+    let mut moves: Vec<Vec<(usize, usize, [f64; 2])>> = vec![];
+    for sp in &plan {
+        let mut mv = vec![];
+        let mut fresh: Vec<(usize, usize)> = vec![];
+        for op in &sp.ops {
+            if op.add {
+                pres[op.side].push(true);
+                clus[op.side].push(None);
+                cur_pos[op.side].push([0.0; 2]);
+                init_pos[op.side].push([0.0; 2]);
+                fresh.push((op.side, op.idx));
+            } else {
+                pres[op.side][op.idx] = false;
+            }
+        }
+        if let Some((side, into)) = sp.group {
+            let m = pres[side].iter().filter(|p| **p).count();
+            let per = m / into;
+            let mut i = 0;
+            for t in 0..pres[side].len() {
+                if pres[side][t] {
+                    clus[side][t] = Some(i / per);
+                    i += 1;
+                }
+            }
+            cols_c[side] = (((pk.wp / into as f64 - 0.25 * p) / p).floor() as usize).max(1);
+        }
+        for side in 0..2 {
+            for (t, sl) in pk.slots(side, &pres[side], &clus[side], cols_c[side]).into_iter().enumerate() {
+                let Some(np) = sl else { continue };
+                if fresh.contains(&(side, t)) {
+                    init_pos[side][t] = np;
+                    cur_pos[side][t] = np;
+                } else if (np[0] - cur_pos[side][t][0]).abs() > 0.5 || (np[1] - cur_pos[side][t][1]).abs() > 0.5 {
+                    mv.push((side, t, np));
+                    cur_pos[side][t] = np;
+                }
+            }
+        }
+        moves.push(mv);
+    }
+    let lab = (0.7 * p).round();
+    let half = (0.46 * p).round();
 
     s.batch("balance_scale", |s| {
         let mut acc = Acc::new("balance_scale");
+        let mut cur = figure_start(s, &a.start)?;
         for (v, w) in [(&wl, init_w[0]), (&wr, init_w[1])] {
             let o = call_nested(s, "balance_scale", "var_add", json!({"name": v, "value": w}))?;
             acc.out.created.extend(o.created);
         }
         // stand
-        let base_y = dish_top + 28.0 + 82.0;
-        acc.make(s, "shape_polygon", format!("{base}_base"), json!({"points": [[px - 120.0, base_y], [px + 120.0, base_y], [px + 80.0, base_y - 30.0], [px - 80.0, base_y - 30.0]], "style": {"color": "muted", "width": 3, "fill": "muted", "fill_opacity": 0.35}}))?;
-        acc.make(s, "shape_polygon", format!("{base}_pillar"), json!({"points": [[px - 9.0, py], [px + 9.0, py], [px + 9.0, base_y - 30.0], [px - 9.0, base_y - 30.0]], "style": {"color": "muted", "width": 3, "fill": "muted", "fill_opacity": 0.35}}))?;
+        let base_y = dish_top + (28.0 + 82.0) * k;
+        let (hb, tp) = (120.0 * k, 80.0 * k);
+        acc.make(s, "shape_polygon", format!("{base}_base"), json!({"points": [[px - hb, base_y], [px + hb, base_y], [px + tp, base_y - 30.0 * k], [px - tp, base_y - 30.0 * k]], "style": {"color": "muted", "width": 3, "fill": "muted", "fill_opacity": 0.35}}))?;
+        acc.make(s, "shape_polygon", format!("{base}_pillar"), json!({"points": [[px - 9.0 * k, py], [px + 9.0 * k, py], [px + 9.0 * k, base_y - 30.0 * k], [px - 9.0 * k, base_y - 30.0 * k]], "style": {"color": "muted", "width": 3, "fill": "muted", "fill_opacity": 0.35}}))?;
         // beam with its two end knobs: one group that turns about the pivot
-        acc.make(s, "shape_polygon", format!("{base}_bar"), json!({"points": [[px - BEAM_L - 14.0, py - 9.0], [px + BEAM_L + 14.0, py - 9.0], [px + BEAM_L + 14.0, py + 9.0], [px - BEAM_L - 14.0, py + 9.0]], "style": {"color": "accent", "width": 3, "fill": "accent", "fill_opacity": 0.55}}))?;
+        let (bx, bt) = (beam_l + 14.0 * k, 9.0 * k);
+        acc.make(s, "shape_polygon", format!("{base}_bar"), json!({"points": [[px - bx, py - bt], [px + bx, py - bt], [px + bx, py + bt], [px - bx, py + bt]], "style": {"color": "accent", "width": 3, "fill": "accent", "fill_opacity": 0.55}}))?;
         let mut beam = vec![format!("{base}_bar")];
         for (nm, sx) in [("endl", -1.0), ("endr", 1.0)] {
-            acc.make(s, "shape_point", format!("{base}_{nm}"), json!({"at": [px + sx * BEAM_L, py], "radius": 9, "style": {"color": "accent"}}))?;
+            acc.make(s, "shape_point", format!("{base}_{nm}"), json!({"at": [px + sx * beam_l, py], "radius": 9.0 * k, "style": {"color": "accent"}}))?;
             beam.push(format!("{base}_{nm}"));
         }
         make_group(&mut acc, s, &format!("{base}_beam"), beam, None)?;
         // pans: strings, dish and their contents; they hang from the beam ends and stay level
         let mut pans = vec![];
         let mut tok_ids: [Vec<String>; 2] = [vec![], vec![]];
+        // a token that is taken off needs its own reveal, or it would stay hidden until its fade-out
+        let removed_at: std::collections::HashSet<(usize, usize)> = plan.iter().flat_map(|sp| sp.ops.iter().filter(|o| !o.add).map(|o| (o.side, o.idx))).collect();
+        let added_at: std::collections::HashSet<(usize, usize)> = plan.iter().flat_map(|sp| sp.ops.iter().filter(|o| o.add).map(|o| (o.side, o.idx))).collect();
+        let mut own_reveal: Vec<String> = vec![];
         for side in 0..2 {
-            let (tag, cxp) = if side == 0 { ("L", px - BEAM_L) } else { ("R", px + BEAM_L) };
+            let (tag, cxp) = if side == 0 { ("L", px - beam_l) } else { ("R", px + beam_l) };
             let mut parts = vec![];
-            for (k, sx) in [-1.0, 1.0].iter().enumerate() {
-                let id = format!("{base}_{tag}str{k}");
-                acc.make(s, "shape_segment", id.clone(), json!({"from": [cxp, py], "to": [cxp + sx * PAN_W, dish_top], "style": {"color": "muted", "width": 2.5}}))?;
+            for (kk, sx) in [-1.0, 1.0].iter().enumerate() {
+                let id = format!("{base}_{tag}str{kk}");
+                acc.make(s, "shape_segment", id.clone(), json!({"from": [cxp, py], "to": [cxp + sx * pan_w, dish_top], "style": {"color": "muted", "width": 2.5}}))?;
                 parts.push(id);
             }
             let dish = format!("{base}_{tag}dish");
-            acc.make(s, "shape_polygon", dish.clone(), json!({"points": [[cxp - PAN_W - 8.0, dish_top], [cxp + PAN_W + 8.0, dish_top], [cxp + PAN_W * 0.7, dish_top + 28.0], [cxp - PAN_W * 0.7, dish_top + 28.0]], "style": {"color": "a", "width": 3, "fill": "a", "fill_opacity": 0.3}}))?;
+            acc.make(s, "shape_polygon", dish.clone(), json!({"points": [[cxp - pan_w - 8.0 * k, dish_top], [cxp + pan_w + 8.0 * k, dish_top], [cxp + pan_w * 0.7, dish_top + 28.0 * k], [cxp - pan_w * 0.7, dish_top + 28.0 * k]], "style": {"color": "a", "width": 3, "fill": "a", "fill_opacity": 0.3}}))?;
             parts.push(dish);
-            for (k, t) in sides[side].iter().enumerate() {
-                let (col, row) = (k % PER_ROW, k / PER_ROW);
-                let sx = cxp - (PER_ROW as f64 - 1.0) * SLOT / 2.0 + col as f64 * SLOT;
-                let id = format!("{base}_{tag}{k}");
+            for (kk, t) in sides[side].iter().enumerate() {
+                let [sx, sy] = init_pos[side][kk];
+                let id = format!("{base}_{tag}{kk}");
                 match &t.kind {
                     Kind::Unit => {
-                        let sy = dish_top - 4.0 - 18.0 - row as f64 * SLOT;
-                        acc.make(s, "shape_point", id.clone(), json!({"at": [sx, sy], "radius": 18, "style": {"color": "warn"}}))?;
+                        acc.make(s, "shape_point", id.clone(), json!({"at": [sx, sy], "radius": (0.4 * p).round(), "style": {"color": "warn"}}))?;
                     }
                     Kind::Unknown | Kind::Boxed(_) => {
-                        let sy = dish_top - 4.0 - 23.0 - row as f64 * SLOT;
                         let (label, colr) = match &t.kind {
                             Kind::Boxed(l) => (l.clone(), "c"),
                             _ => (unknown.clone(), "good"),
                         };
-                        acc.make(s, "shape_rect", format!("{id}_b"), json!({"at": [sx, sy], "width": 44, "height": 44, "style": {"color": colr, "width": 3, "fill": colr, "fill_opacity": 0.4}}))?;
+                        acc.make(s, "shape_rect", format!("{id}_b"), json!({"at": [sx, sy], "width": 2.0 * half, "height": 2.0 * half, "style": {"color": colr, "width": 3, "fill": colr, "fill_opacity": 0.4}}))?;
                         acc.make(s, "text_math", format!("{id}_t"), json!({"tex": label, "at": [sx, sy], "size": lab, "style": {"color": "primary"}}))?;
                         make_group(&mut acc, s, &id, vec![format!("{id}_b"), format!("{id}_t")], None)?;
                     }
+                }
+                if removed_at.contains(&(side, kk)) && !added_at.contains(&(side, kk)) {
+                    own_reveal.push(id.clone());
                 }
                 parts.push(id.clone());
                 tok_ids[side].push(id);
@@ -660,10 +915,11 @@ fn balance_scale(s: &mut Session, a: BalanceScaleArgs) -> Result<Outcome> {
             make_group(&mut acc, s, &pid, parts, None)?;
             pans.push(pid);
         }
-        acc.make(s, "shape_point", format!("{base}_pivot"), json!({"at": [px, py], "radius": 13, "style": {"color": "primary"}}))?;
-        let mut all = vec![format!("{base}_base"), format!("{base}_pillar"), format!("{base}_beam"), pans[0].clone(), pans[1].clone(), format!("{base}_pivot")];
-        all.dedup();
-        make_group(&mut acc, s, &base, all, Some(&c))?;
+        acc.make(s, "shape_point", format!("{base}_pivot"), json!({"at": [px, py], "radius": 13.0 * k, "style": {"color": "primary"}}))?;
+        let all = vec![format!("{base}_base"), format!("{base}_pillar"), format!("{base}_beam"), pans[0].clone(), pans[1].clone(), format!("{base}_pivot")];
+        let mut gc = c.clone();
+        gc.reveal = None;
+        make_group(&mut acc, s, &base, all, Some(&gc))?;
         // the beam and pans follow the weights through transforms written as expressions
         let t = format!("({tilt})");
         s.edit(|d| {
@@ -673,60 +929,58 @@ fn balance_scale(s: &mut Session, a: BalanceScaleArgs) -> Result<Outcome> {
                 Ok(())
             };
             set(d, &format!("{base}_beam"), json!({"rotate": format!("-{t}"), "origin": [n(px), n(py)]}))?;
-            set(d, &pans[0], json!({"translate": [format!("{}*(1-cos{t})", n(BEAM_L)), format!("-{}*sin{t}", n(BEAM_L))]}))?;
-            set(d, &pans[1], json!({"translate": [format!("{}*(cos{t}-1)", n(BEAM_L)), format!("{}*sin{t}", n(BEAM_L))]}))
+            set(d, &pans[0], json!({"translate": [format!("{}*(1-cos{t})", n(beam_l)), format!("-{}*sin{t}", n(beam_l))]}))?;
+            set(d, &pans[1], json!({"translate": [format!("{}*(cos{t}-1)", n(beam_l)), format!("{}*sin{t}", n(beam_l))]}))
         })?;
-        // tokens added by steps stay hidden until their step
-        let mut end = 0.0f64;
+        // hidden until revealed; items that will leave are shown from the figure's own start
+        let own_at = if a.reveal == Some(true) { cur } else { 0.0 };
+        reveal_figure(&mut acc, s, &base, a.reveal, &mut cur)?;
+        for id in &own_reveal {
+            anim(&mut acc, s, "anim_fade_in", json!({"target": id, "start": own_at, "duration": 0}))?;
+        }
+        let mut end = cur;
         let mut cur_w = init_w;
-        let mut first_wait = true;
         let mut removed_ids: Vec<String> = vec![];
         let mut added_ids: Vec<String> = vec![];
-        for (ops, dur) in &plan {
-            let (_, e) = anim(&mut acc, s, "anim_wait", json!({"seconds": hold}))?;
-            let _ = first_wait;
-            first_wait = false;
-            let mut start: Option<f64> = None;
-            let mut put = |acc: &mut Acc, s: &mut Session, tool: &str, mut args: Value| -> Result<()> {
-                if let Some(st) = start {
-                    args["start"] = json!(st);
-                }
-                args["duration"] = json!(dur);
-                let (st, _) = anim(acc, s, tool, args)?;
-                start.get_or_insert(st);
-                Ok(())
-            };
+        for (si, sp) in plan.iter().enumerate() {
+            if hold > 0.0 {
+                seq(&mut acc, s, &mut cur, "anim_wait", json!({"seconds": hold}))?;
+            }
+            let (st, dur) = (cur, sp.dur);
             let mut next_w = cur_w;
-            for op in ops {
+            for op in &sp.ops {
                 let id = tok_ids[op.side][op.idx].clone();
                 let w = sides[op.side][op.idx].weight;
                 if op.add {
-                    put(&mut acc, s, "anim_fade_in", json!({"target": id}))?;
+                    anim(&mut acc, s, "anim_fade_in", json!({"target": id, "start": st, "duration": dur}))?;
                     next_w[op.side] += w;
                     added_ids.push(id);
                 } else {
-                    put(&mut acc, s, "anim_fade_out", json!({"target": id}))?;
+                    anim(&mut acc, s, "anim_fade_out", json!({"target": id, "start": st, "duration": dur}))?;
                     next_w[op.side] -= w;
                     removed_ids.push(id);
                 }
             }
-            for (k, v) in [&wl, &wr].into_iter().enumerate() {
-                if (next_w[k] - cur_w[k]).abs() > 1e-12 {
-                    put(&mut acc, s, "anim_tween_var", json!({"var": v, "to": next_w[k].max(0.0)}))?;
+            for (side, t, to) in &moves[si] {
+                anim(&mut acc, s, "anim_move", json!({"target": tok_ids[*side][*t], "to": to, "space": "canvas", "start": st, "duration": dur}))?;
+            }
+            for (kk, v) in [&wl, &wr].into_iter().enumerate() {
+                if (next_w[kk] - cur_w[kk]).abs() > 1e-12 {
+                    anim(&mut acc, s, "anim_tween_var", json!({"var": v, "to": next_w[kk].max(0.0), "start": st, "duration": dur}))?;
                 }
             }
             cur_w = next_w;
-            end = start.unwrap_or(e) + dur;
+            cur = st + dur;
+            end = end.max(cur);
         }
-        if !plan.is_empty() {
-            let (_, e) = anim(&mut acc, s, "anim_wait", json!({"seconds": hold}))?;
+        if !plan.is_empty() && hold > 0.0 {
+            let (_, e) = seq(&mut acc, s, &mut cur, "anim_wait", json!({"seconds": hold}))?;
             end = end.max(e);
         }
-        // tokens that appear later have no actions before their fade-in: they are hidden until then
         acc.out.summary = format!("balance scale `{base}`: left {} vs right {} (x = {}){}", n(init_w[0]), n(init_w[1]), n(x), if plan.is_empty() { String::new() } else { format!(", {} steps, ends level: {}", plan.len(), (cur_w[0] - cur_w[1]).abs() < 1e-9) });
         acc.out.data = json!({
             "group": base, "left_var": wl, "right_var": wr, "tilt_expr": tilt, "x_value": x,
-            "left": tok_ids[0], "right": tok_ids[1],
+            "left": tok_ids[0], "right": tok_ids[1], "item_pitch": r3(p), "scale": r3(k),
             "start_weights": init_w, "end_weights": cur_w, "level_at_start": (init_w[0] - init_w[1]).abs() < 1e-9, "level_at_end": (cur_w[0] - cur_w[1]).abs() < 1e-9,
             "removed": removed_ids, "added": added_ids, "end": r3(end),
         });
@@ -796,94 +1050,207 @@ fn num_tex(v: f64) -> String {
     }
 }
 
+/// A numeric reading of a TeX/number string (`3`, `-2`, `1/2`), if it has one.
+fn numeric(t: &str) -> Option<f64> {
+    t.trim().parse::<f64>().ok().or_else(|| Expr::parse(t.trim()).ok().and_then(|e| e.eval(&[]).ok())).filter(|v| v.is_finite())
+}
+
+/// Figure width at scale 1 for `m` machines in series: boxes, the gaps between them and the arrows at both ends.
+fn machines_width(m: usize) -> f64 {
+    m as f64 * 440.0 + (m as f64 - 1.0) * 260.0 + 2.0 * 340.0
+}
+
 fn function_box(s: &mut Session, a: FunctionBoxArgs) -> Result<Outcome> {
-    let var = a.var.clone().unwrap_or_else(|| "x".into());
-    let inputs = a.inputs.clone().unwrap_or_else(|| vec!["3".into()]);
+    let links: Vec<ChainLink> = match &a.chain {
+        Some(c) => {
+            if c.is_empty() || c.len() > 5 {
+                return Err("chain needs 1 to 5 machines".into());
+            }
+            if a.expression.is_some() || a.outputs.is_some() || a.rule.is_some() {
+                return Err("give either `chain` or `expression`/`rule`/`outputs` (one machine), not both".into());
+            }
+            c.clone()
+        }
+        None => vec![ChainLink { expression: a.expression.clone(), var: a.var.clone(), rule: a.rule.clone(), outputs: a.outputs.clone() }],
+    };
+    let m = links.len();
+    // an earlier machine to follow: its outputs become the default inputs and this machine goes below it
+    let prev = match &a.after {
+        None => None,
+        Some(pid) => {
+            let boxes = object_boxes(s.scene())?;
+            let (Some(whole), Some(first)) = (boxes.get(pid).copied(), boxes.get(&format!("{pid}_box")).copied()) else {
+                return Err(ToolError(format!("`{pid}` is not a function_box (no `{pid}_box` found)")));
+            };
+            let mut outs = vec![];
+            while let Some(o) = find_object(s.scene(), &format!("{pid}_out{}", outs.len())) {
+                outs.push(o.get("tex").and_then(Value::as_str).unwrap_or("").to_string());
+            }
+            Some((whole, ((first.y1 - first.y0 - 5.0) / 300.0).clamp(0.2, 3.0), outs))
+        }
+    };
+    let inputs = a.inputs.clone().or_else(|| prev.as_ref().map(|p| p.2.clone()).filter(|o| !o.is_empty())).unwrap_or_else(|| vec!["3".into()]);
     if inputs.is_empty() || inputs.len() > 6 {
         return Err("inputs needs 1 to 6 values".into());
     }
-    if a.expression.is_none() && a.outputs.is_none() {
-        return Err("give an `expression` (the outputs are computed) or explicit `outputs`".into());
-    }
-    if let Some(o) = &a.outputs {
-        if o.len() != inputs.len() {
-            return Err(ToolError(format!("outputs has {} entries for {} inputs", o.len(), inputs.len())));
+    // run every input through every machine: stages[k][0] is the input, stages[k][j + 1] the output of machine j
+    let mut stages: Vec<Vec<String>> = inputs.iter().map(|i| vec![i.clone()]).collect();
+    let mut vals: Vec<Option<f64>> = inputs.iter().map(|i| numeric(i)).collect();
+    let mut out_vals: Vec<Value> = vec![Value::Null; inputs.len()];
+    let mut rules: Vec<String> = vec![];
+    for link in &links {
+        if link.expression.is_none() && link.outputs.is_none() {
+            return Err("give an `expression` (the outputs are computed) or explicit `outputs`".into());
         }
-    }
-    let parsed = a.expression.as_deref().map(|e| Expr::parse(e).map_err(|m| ToolError(format!("expression `{e}`: {m}")))).transpose()?;
-    let mut outs: Vec<String> = vec![];
-    let mut out_vals: Vec<Value> = vec![];
-    for (k, inp) in inputs.iter().enumerate() {
-        if let Some(o) = a.outputs.as_ref().map(|o| o[k].clone()) {
-            outs.push(o);
-            out_vals.push(Value::Null);
-            continue;
+        if let Some(o) = &link.outputs {
+            if o.len() != inputs.len() {
+                return Err(ToolError(format!("outputs has {} entries for {} inputs", o.len(), inputs.len())));
+            }
         }
-        let val = inp.trim().parse::<f64>().ok().or_else(|| Expr::parse(inp.trim()).ok().and_then(|e| e.eval(&[]).ok()));
-        let (Some(v), Some(e)) = (val, &parsed) else {
-            return Err(ToolError(format!("input `{inp}` is not a number, so its output cannot be computed: give `outputs` too")));
-        };
-        let r = e.eval(&[(var.as_str(), v)]).map_err(|m| ToolError(format!("expression at {var} = {inp}: {m}")))?;
-        if !r.is_finite() {
-            return Err(ToolError(format!("the expression is not finite at {var} = {inp}")));
+        let var = link.var.clone().unwrap_or_else(|| "x".into());
+        let parsed = link.expression.as_deref().map(|e| Expr::parse(e).map_err(|m| ToolError(format!("expression `{e}`: {m}")))).transpose()?;
+        for k in 0..inputs.len() {
+            if let Some(o) = link.outputs.as_ref().map(|o| o[k].clone()) {
+                vals[k] = numeric(&o);
+                stages[k].push(o);
+                out_vals[k] = Value::Null;
+                continue;
+            }
+            let shown = stages[k].last().cloned().unwrap_or_default();
+            let (Some(v), Some(e)) = (vals[k], &parsed) else {
+                return Err(ToolError(format!("input `{shown}` is not a number, so its output cannot be computed: give `outputs` too")));
+            };
+            let r = e.eval(&[(var.as_str(), v)]).map_err(|m| ToolError(format!("expression at {var} = {shown}: {m}")))?;
+            if !r.is_finite() {
+                return Err(ToolError(format!("the expression is not finite at {var} = {shown}")));
+            }
+            vals[k] = Some(r);
+            stages[k].push(num_tex(r));
+            out_vals[k] = json!(r);
         }
-        outs.push(num_tex(r));
-        out_vals.push(json!(r));
+        rules.push(link.rule.clone().or_else(|| link.expression.as_deref().map(expr_tex)).unwrap_or_else(|| "f".into()));
     }
-    let rule = a.rule.clone().or_else(|| a.expression.as_deref().map(expr_tex)).unwrap_or_else(|| "f".into());
+    let outs: Vec<String> = stages.iter().map(|st| st.last().cloned().unwrap_or_default()).collect();
     let hold = a.hold.unwrap_or(1.0);
     if !(hold.is_finite() && hold >= 0.0) {
         return Err(ToolError(format!("hold {hold} must be seconds >= 0")));
     }
     let c = a.common();
     let base = want_id(s, &c, "fbox")?;
-    let (vw, _) = viewport(s);
-    let [cx, cy] = a.at.unwrap_or([vw / 2.0, 340.0]);
-    let (bw, bh, cut) = (340.0, 240.0, 32.0);
-    let (xl, xr) = (cx - bw / 2.0, cx + bw / 2.0);
+    let (vw, vh) = viewport(s);
+    let total1 = machines_width(m);
+    let kfit = prev.as_ref().map_or(1.0, |p| p.1).min(1200.0 / total1);
+    let k = match (a.width, a.scale) {
+        (Some(w), _) if w.is_finite() && w > 0.0 => w / total1,
+        (Some(w), _) => return Err(ToolError(format!("width {w} must be a number of pixels > 0"))),
+        (None, Some(sc)) if sc.is_finite() && sc > 0.0 => kfit * sc,
+        (None, Some(sc)) => return Err(ToolError(format!("scale {sc} must be a number > 0"))),
+        (None, None) => kfit,
+    }
+    .clamp(0.15, 3.0);
+    // a machine built below another one shrinks to stay inside the frame
+    let k = match (&prev, a.at) {
+        (Some((whole, _, _)), None) => k.min(((vh - 30.0 - whole.y1) / 324.0).max(0.15)),
+        _ => k,
+    };
+    let [cx, cy] = a.at.unwrap_or_else(|| match &prev {
+        Some((whole, _, _)) => [(whole.x0 + whole.x1) / 2.0, whole.y1 + 24.0 * k + 150.0 * k],
+        None => [vw / 2.0, vh * 340.0 / 720.0],
+    });
+    let (bw, bh, cut) = (440.0 * k, 300.0 * k, 36.0 * k);
+    let x0 = cx - total1 * k / 2.0;
+    let xl_of = |j: usize| x0 + (340.0 + j as f64 * 700.0) * k;
     let col = style_json(&c.style).get("color").cloned().unwrap_or(json!("a"));
-    let rule_size = (72.0 - (rule.chars().count() as f64 - 6.0).max(0.0) * 4.0).clamp(36.0, 72.0);
-    let vy = cy - 78.0;
-    let (in_x0, in_x1) = (xl - 300.0, xl + 12.0);
-    let (out_x0, out_x1) = (xr + 70.0, xr + 300.0);
+    let val_size = (80.0 * k).max(32.0);
+    let vy = cy - 78.0 * k;
+    let n_in = inputs.len();
+    let animate = a.animate != Some(false);
+    // without animation the values stand in a column, one pair per row
+    let row_y = |kk: usize| if animate { vy } else { vy - kk as f64 * 95.0 * k };
+    let keep = a.keep_outputs == Some(true);
+    let (in_x0, in_x1) = (xl_of(0) - 260.0 * k, xl_of(0) + 12.0 * k);
+    let xr_last = xl_of(m - 1) + bw;
+    let out_x0 = xr_last + 70.0 * k;
+    let out_end = |kk: usize| if keep && n_in > 1 { xr_last + 260.0 * k - kk as f64 * (190.0 * k / n_in as f64) } else { xr_last + 260.0 * k };
+    let arrow_w = (6.0 * k).max(3.0);
+    let sfx = |j: usize| if j == 0 { String::new() } else { j.to_string() };
 
     s.batch("function_box", |s| {
         let mut acc = Acc::new("function_box");
-        let (bx0, bx1, by0, by1) = (xl, xr, cy - bh / 2.0, cy + bh / 2.0);
-        acc.make(s, "shape_polygon", format!("{base}_box"), json!({"points": [[bx0 + cut, by0], [bx1 - cut, by0], [bx1, by0 + cut], [bx1, by1 - cut], [bx1 - cut, by1], [bx0 + cut, by1], [bx0, by1 - cut], [bx0, by0 + cut]], "style": {"color": col, "width": 5, "fill": col, "fill_opacity": 0.25}}))?;
-        acc.make(s, "text_math", format!("{base}_rule"), json!({"tex": rule, "at": [cx, cy], "size": rule_size, "style": {"color": "primary"}}))?;
-        make_group(&mut acc, s, &format!("{base}_machine"), vec![format!("{base}_box"), format!("{base}_rule")], None)?;
-        acc.make(s, "shape_arrow", format!("{base}_in_arrow"), json!({"from": [xl - 380.0, cy], "to": [xl - 8.0, cy], "style": {"color": "muted", "width": 6}}))?;
-        acc.make(s, "shape_arrow", format!("{base}_out_arrow"), json!({"from": [xr + 8.0, cy], "to": [xr + 380.0, cy], "style": {"color": "muted", "width": 6}}))?;
-        make_group(&mut acc, s, &base, vec![format!("{base}_machine"), format!("{base}_in_arrow"), format!("{base}_out_arrow")], Some(&c))?;
-        let animate = a.animate != Some(false);
-        let mut end = 0.0;
-        for (k, inp) in inputs.iter().enumerate() {
-            let (iid, oid) = (format!("{base}_in{k}"), format!("{base}_out{k}"));
-            acc.make(s, "text_math", iid.clone(), json!({"tex": inp, "at": [in_x0, vy], "size": 80, "group": base, "style": {"color": "accent"}}))?;
-            acc.make(s, "text_math", oid.clone(), json!({"tex": outs[k], "at": [out_x0, vy], "size": 80, "group": base, "style": {"color": "good"}}))?;
-            if !animate {
-                continue;
-            }
-            anim(&mut acc, s, "anim_fade_in", json!({"target": iid, "duration": 0.5}))?;
-            anim(&mut acc, s, "anim_wait", json!({"seconds": 0.3}))?;
-            let (st, _) = anim(&mut acc, s, "anim_move", json!({"target": iid, "to": [in_x1, vy], "duration": 1.0}))?;
-            anim(&mut acc, s, "anim_fade_out", json!({"target": iid, "start": st, "duration": 1.0}))?;
-            anim(&mut acc, s, "anim_scale", json!({"target": format!("{base}_machine"), "factor": 1.07, "duration": 0.25}))?;
-            anim(&mut acc, s, "anim_scale", json!({"target": format!("{base}_machine"), "factor": 1.0 / 1.07, "duration": 0.25}))?;
-            let (st, _) = anim(&mut acc, s, "anim_fade_in", json!({"target": oid, "duration": 0.4}))?;
-            anim(&mut acc, s, "anim_move", json!({"target": oid, "to": [out_x1, vy], "start": st, "duration": 1.0}))?;
-            let (_, e) = anim(&mut acc, s, "anim_wait", json!({"seconds": hold}))?;
-            end = e;
-            if k + 1 < inputs.len() {
-                let (_, e) = anim(&mut acc, s, "anim_fade_out", json!({"target": oid, "duration": 0.4}))?;
-                end = e;
+        let mut cur = figure_start(s, &a.start)?;
+        let mut parts = vec![];
+        for (j, rule) in rules.iter().enumerate() {
+            let (bx0, bx1, by0, by1) = (xl_of(j), xl_of(j) + bw, cy - bh / 2.0, cy + bh / 2.0);
+            let chars = rule.chars().count().max(1) as f64;
+            let rule_size = (625.0 * k / chars).min(90.0 * k).max(36.0 * k);
+            acc.make(s, "shape_polygon", format!("{base}_box{}", sfx(j)), json!({"points": [[bx0 + cut, by0], [bx1 - cut, by0], [bx1, by0 + cut], [bx1, by1 - cut], [bx1 - cut, by1], [bx0 + cut, by1], [bx0, by1 - cut], [bx0, by0 + cut]], "style": {"color": col, "width": 5, "fill": col, "fill_opacity": 0.25}}))?;
+            acc.make(s, "text_math", format!("{base}_rule{}", sfx(j)), json!({"tex": rule, "at": [(bx0 + bx1) / 2.0, cy], "size": rule_size.round(), "style": {"color": "primary"}}))?;
+            make_group(&mut acc, s, &format!("{base}_machine{}", sfx(j)), vec![format!("{base}_box{}", sfx(j)), format!("{base}_rule{}", sfx(j))], None)?;
+            parts.push(format!("{base}_machine{}", sfx(j)));
+        }
+        acc.make(s, "shape_arrow", format!("{base}_in_arrow"), json!({"from": [xl_of(0) - 340.0 * k, cy], "to": [xl_of(0) - 8.0 * k, cy], "style": {"color": "muted", "width": arrow_w}}))?;
+        acc.make(s, "shape_arrow", format!("{base}_out_arrow"), json!({"from": [xr_last + 8.0 * k, cy], "to": [xr_last + 340.0 * k, cy], "style": {"color": "muted", "width": arrow_w}}))?;
+        parts.push(format!("{base}_in_arrow"));
+        for j in 1..m {
+            acc.make(s, "shape_arrow", format!("{base}_link{j}"), json!({"from": [xl_of(j - 1) + bw + 8.0 * k, cy], "to": [xl_of(j) - 8.0 * k, cy], "style": {"color": "muted", "width": arrow_w}}))?;
+            parts.push(format!("{base}_link{j}"));
+        }
+        parts.push(format!("{base}_out_arrow"));
+        let mut gc = c.clone();
+        gc.reveal = None;
+        make_group(&mut acc, s, &base, parts, Some(&gc))?;
+        let mut end = cur;
+        for (kk, st) in stages.iter().enumerate() {
+            let (iid, oid) = (format!("{base}_in{kk}"), format!("{base}_out{kk}"));
+            let (iy, oy) = (row_y(kk), row_y(kk));
+            acc.make(s, "text_math", iid.clone(), json!({"tex": st[0], "at": [in_x0, iy], "size": val_size, "group": base, "style": {"color": "accent"}}))?;
+            let o_at = if animate { out_x0 } else { out_end(0) };
+            acc.make(s, "text_math", oid.clone(), json!({"tex": outs[kk], "at": [o_at, oy], "size": val_size, "group": base, "style": {"color": "good"}}))?;
+            if animate {
+                for j in 0..m - 1 {
+                    acc.make(s, "text_math", format!("{base}_mid{kk}_{j}"), json!({"tex": st[j + 1], "at": [xl_of(j) + bw + 70.0 * k, vy], "size": val_size, "group": base, "style": {"color": "warn"}}))?;
+                }
             }
         }
-        acc.out.summary = format!("function machine `{base}` with rule {rule}: {}", inputs.iter().zip(&outs).map(|(i, o)| format!("{i} -> {o}")).collect::<Vec<_>>().join(", "));
-        acc.out.data = json!({"group": base, "rule": rule, "inputs": inputs, "outputs": outs, "output_values": out_vals, "end": r3(end),
-            "machine": format!("{base}_machine"), "input_ids": (0..inputs.len()).map(|k| format!("{base}_in{k}")).collect::<Vec<_>>(), "output_ids": (0..inputs.len()).map(|k| format!("{base}_out{k}")).collect::<Vec<_>>()});
-        let _ = arr;
+        reveal_figure(&mut acc, s, &base, a.reveal, &mut cur)?;
+        end = end.max(cur);
+        if animate {
+            for kk in 0..n_in {
+                let (iid, oid) = (format!("{base}_in{kk}"), format!("{base}_out{kk}"));
+                // the previous output leaves as the next input enters
+                let t0 = cur;
+                if kk > 0 && !keep {
+                    anim(&mut acc, s, "anim_fade_out", json!({"target": format!("{base}_out{}", kk - 1), "start": t0, "duration": 0.4}))?;
+                }
+                seq(&mut acc, s, &mut cur, "anim_fade_in", json!({"target": iid, "duration": 0.5}))?;
+                seq(&mut acc, s, &mut cur, "anim_wait", json!({"seconds": 0.3}))?;
+                let (st, _) = seq(&mut acc, s, &mut cur, "anim_move", json!({"target": iid, "to": [in_x1, vy], "duration": 1.0}))?;
+                anim(&mut acc, s, "anim_fade_out", json!({"target": iid, "start": st, "duration": 1.0}))?;
+                for j in 0..m {
+                    let machine = format!("{base}_machine{}", sfx(j));
+                    seq(&mut acc, s, &mut cur, "anim_scale", json!({"target": machine, "factor": 1.07, "duration": 0.25}))?;
+                    seq(&mut acc, s, &mut cur, "anim_scale", json!({"target": machine, "factor": 1.0 / 1.07, "duration": 0.25}))?;
+                    if j + 1 < m {
+                        let mid_id = format!("{base}_mid{kk}_{j}");
+                        let st = cur;
+                        seq(&mut acc, s, &mut cur, "anim_fade_in", json!({"target": mid_id, "duration": 0.4}))?;
+                        seq(&mut acc, s, &mut cur, "anim_move", json!({"target": mid_id, "to": [xl_of(j + 1) + 12.0 * k, vy], "start": st, "duration": 1.0}))?;
+                        anim(&mut acc, s, "anim_fade_out", json!({"target": mid_id, "start": st + 0.6, "duration": 0.4}))?;
+                    }
+                }
+                let st = cur;
+                seq(&mut acc, s, &mut cur, "anim_fade_in", json!({"target": oid, "duration": 0.4}))?;
+                seq(&mut acc, s, &mut cur, "anim_move", json!({"target": oid, "to": [out_end(kk), vy], "start": st, "duration": 1.0}))?;
+                if hold > 0.0 {
+                    seq(&mut acc, s, &mut cur, "anim_wait", json!({"seconds": hold}))?;
+                }
+                end = end.max(cur);
+            }
+        }
+        acc.out.summary = format!("function machine `{base}` with rule {}: {}", rules.join(" then "), stages.iter().map(|st| st.join(" -> ")).collect::<Vec<_>>().join(", "));
+        acc.out.data = json!({"group": base, "rule": rules[0], "rules": rules, "inputs": inputs, "outputs": outs, "output_values": out_vals, "stages": stages, "end": r3(end), "scale": r3(k),
+            "machine": format!("{base}_machine"), "machines": (0..m).map(|j| format!("{base}_machine{}", sfx(j))).collect::<Vec<_>>(),
+            "input_ids": (0..n_in).map(|kk| format!("{base}_in{kk}")).collect::<Vec<_>>(), "output_ids": (0..n_in).map(|kk| format!("{base}_out{kk}")).collect::<Vec<_>>()});
         Ok(acc.out)
     })
 }
