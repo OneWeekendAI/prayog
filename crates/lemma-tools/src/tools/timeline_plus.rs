@@ -258,8 +258,23 @@ fn timeline_beat(s: &mut Session, a: BeatArgs) -> Result<Outcome> {
         acc.add(&cap);
         acc.add(&call_nested(s, "timeline_beat", "anim_fade_in", json!({"target": cap_id, "duration": 0.4, "start": r3(start)}))?);
         let mut steps_end = start;
+        // steps are parallel (each at `at`, default 0), except that a tween of a variable with no `at` and no
+        // `start` waits for the previous tween of the same variable in this beat, so values stay continuous
+        let mut var_free: std::collections::HashMap<String, f64> = Default::default();
         for st in &steps {
-            let o = run_step(s, "timeline_beat", st, start + st.at.unwrap_or(0.0))?;
+            let mut t0 = start + st.at.unwrap_or(0.0);
+            let tween_var = (st.tool == "anim_tween_var" && st.at.is_none())
+                .then(|| st.args.as_ref().filter(|a| a.get("start").is_none()).and_then(|a| a.get("var")).and_then(Value::as_str).map(String::from))
+                .flatten();
+            if let Some(v) = &tween_var {
+                t0 = t0.max(var_free.get(v).copied().unwrap_or(t0));
+            }
+            let o = run_step(s, "timeline_beat", st, t0)?;
+            if st.tool == "anim_tween_var" {
+                if let (Some(v), Some(e)) = (st.args.as_ref().and_then(|a| a.get("var")).and_then(Value::as_str), o.data.get("end").and_then(Value::as_f64)) {
+                    var_free.insert(v.to_string(), e);
+                }
+            }
             steps_end = steps_end.max(o.data.get("end").and_then(Value::as_f64).unwrap_or(start));
             acc.add(&o);
         }
