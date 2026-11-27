@@ -58,14 +58,14 @@ pub fn defs() -> Vec<ToolDef> {
 
 // ---------------------------------------------------------------- expression helpers
 
-fn style_json(st: &Option<StyleArgs>) -> Map<String, Value> {
+pub(crate) fn style_json(st: &Option<StyleArgs>) -> Map<String, Value> {
     match st.as_ref().map(serde_json::to_value) {
         Some(Ok(Value::Object(m))) => m.into_iter().filter(|(_, v)| !v.is_null()).collect(),
         _ => Map::new(),
     }
 }
 
-fn want_id(s: &Session, c: &Common, prefix: &str) -> Result<String> {
+pub(crate) fn want_id(s: &Session, c: &Common, prefix: &str) -> Result<String> {
     match &c.id {
         Some(i) => {
             check_id(i)?;
@@ -168,17 +168,17 @@ fn eigen(a: f64, b: f64, c: f64, d: f64) -> Vec<(f64, [f64; 2])> {
 }
 
 /// Collects what nested calls create, in order, so the parts can be grouped at the end.
-struct Acc {
-    caller: &'static str,
-    out: Outcome,
-    ids: Vec<String>,
+pub(crate) struct Acc {
+    pub caller: &'static str,
+    pub out: Outcome,
+    pub ids: Vec<String>,
 }
 
 impl Acc {
-    fn new(caller: &'static str) -> Self {
+    pub fn new(caller: &'static str) -> Self {
         Acc { caller, out: Outcome::default(), ids: vec![] }
     }
-    fn make(&mut self, s: &mut Session, tool: &str, id: String, mut args: Value) -> Result<()> {
+    pub fn make(&mut self, s: &mut Session, tool: &str, id: String, mut args: Value) -> Result<()> {
         args["id"] = json!(id);
         let o = call_nested(s, self.caller, tool, args)?;
         self.out.warnings.extend(o.warnings);
