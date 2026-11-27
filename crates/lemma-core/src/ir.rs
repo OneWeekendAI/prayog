@@ -369,6 +369,10 @@ pub enum Kind {
         /// Multiplies every stroke width (default 1).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         stroke_scale: Option<f32>,
+        /// Multicolour icons: `true` keeps every path's own colour even under a `recolor`; `false` paints all paths with
+        /// the object colour (flat). Absent = the colour only fills `currentColor` paths and `recolor` flattens.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        keep_colors: Option<bool>,
         /// Where it came from, e.g. `lucide:heart` or `file:rocket.svg` (metadata only).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         source: Option<String>,

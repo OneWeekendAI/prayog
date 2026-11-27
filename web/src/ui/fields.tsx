@@ -44,6 +44,8 @@ export interface TextFieldProps {
   name?: string;
   multiline?: boolean;
   disabled?: boolean;
+  /** Receives focus when a Dialog opens. */
+  autofocus?: boolean;
 }
 export function TextField(props: TextFieldProps) {
   const id = createUniqueId();
@@ -56,6 +58,7 @@ export function TextField(props: TextFieldProps) {
         value={props.value}
         placeholder={props.placeholder}
         disabled={props.disabled}
+        data-autofocus={props.autofocus ? "" : undefined}
         aria-invalid={props.error ? "true" : undefined}
         aria-describedby={describe(id, props)}
         onInput={(e) => props.onChange(e.currentTarget.value)}

@@ -6,11 +6,11 @@ import { displayNames } from "./names";
 import type { FieldErrors } from "./errors";
 
 const KIND_ICON: Record<string, IconName> = {
-  axes: "axes", graph: "graph", derivative_graph: "derivative", point: "point", tangent: "tangent", trace: "trace", text: "text", math: "text", polygon: "polygon", segment: "segment", right_angle: "right_angle",
+  axes: "axes", graph: "graph", derivative_graph: "derivative", point: "point", tangent: "tangent", trace: "trace", text: "text", math: "text", polygon: "polygon", segment: "segment", right_angle: "right_angle", icon: "icon",
 };
 export const kindIcon = (k: string): IconName => KIND_ICON[k] ?? "point";
 
-export function Outline(props: { store: EditorStore; schema: Schema; errors: FieldErrors; time: () => number }) {
+export function Outline(props: { store: EditorStore; schema: Schema; errors: FieldErrors; time: () => number; onAddIcon?: () => void }) {
   const s = props.store;
   const names = () => displayNames(s.state.scene);
   const nm = (id: string) => names()[id] ?? id;
@@ -23,7 +23,7 @@ export function Outline(props: { store: EditorStore; schema: Schema; errors: Fie
           icon="plus"
           size="sm"
           items={Object.entries(props.schema.objects).map(([id, k]) => ({ id, label: k.label, icon: kindIcon(id) }))}
-          onSelect={(kind) => s.addObject(props.schema, kind, +props.time().toFixed(2))}
+          onSelect={(kind) => (kind === "icon" && props.onAddIcon ? props.onAddIcon() : s.addObject(props.schema, kind, +props.time().toFixed(2)))}
         />
       </div>
       <ul class="outline-list">

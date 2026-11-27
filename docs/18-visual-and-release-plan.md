@@ -24,7 +24,7 @@ Performance is out of scope for now. Docs / getting-started come after both targ
 
 ### V2 - Icons
 - [x] V2a Core: `icon` object (path data, view box, position, size, fill/stroke colour, stroke width, rotation, style effects from V1). `Shape` items gain stroke. Create/FadeIn/Tween/Recolor/Morph-safe. `usvg` import (file or SVG string) in tools; MCP `icon_add` (file path, SVG text, or Iconify name fetched once and cached into the scene).
-- [ ] V2b Editor: icon picker in the kit (search Iconify, upload .svg), placed icon edited through the Inspector.
+- [x] V2b Editor: icon picker in the kit (search Iconify, upload .svg), placed icon edited through the Inspector.
 - [ ] V2c E2E: a lesson using 4+ icons from 2 libraries plus an uploaded SVG, with 2.5D styles, exported MP4 + GIF.
 
 ### R - Release readiness (no publishing)

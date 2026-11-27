@@ -138,3 +138,26 @@ pub fn object_names_json(json: &str) -> String {
 pub fn wrap_lines_json(text: &str, size: f32, max_width: f32) -> String {
     serde_json::to_string(&lemma_core::text::wrap(text, size, max_width)).unwrap_or_else(|_| "[]".into())
 }
+
+/// Import SVG text as an icon: `{"ok":true,"paths":[..],"view_box":[..],"warnings":[..],"multicolour":bool}` or
+/// `{"ok":false,"error":"..."}`. Pure parsing (no network, files or fonts).
+#[wasm_bindgen]
+pub fn import_svg(text: &str) -> String {
+    match lemma_icons::parse_svg(text) {
+        Ok(d) => {
+            let mut cols = std::collections::BTreeSet::new();
+            for p in &d.paths {
+                for c in [&p.fill, &p.stroke].into_iter().flatten() {
+                    if c != "currentColor" {
+                        cols.insert(c.clone());
+                    }
+                }
+            }
+            let mut v = serde_json::to_value(&d).unwrap_or_default();
+            v["ok"] = true.into();
+            v["multicolour"] = (!cols.is_empty()).into();
+            v.to_string()
+        }
+        Err(e) => serde_json::json!({ "ok": false, "error": e }).to_string(),
+    }
+}

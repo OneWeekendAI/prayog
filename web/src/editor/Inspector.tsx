@@ -18,6 +18,8 @@ export interface InspectorProps {
   validateExpr: (s: string) => string;
   /** Show the raw id and other advanced fields. */
   advanced?: boolean;
+  /** Open the icon picker to swap the drawing of this icon. */
+  onReplaceIcon?: (id: string) => void;
 }
 
 const empty = {};
@@ -494,6 +496,9 @@ export function Inspector(props: InspectorProps) {
         {(o) => (
           <>
             <Section title={`${props.schema.objects[o().type]?.label ?? o().type}`}>
+              <Show when={o().type === "icon" && props.onReplaceIcon}>
+                <Button size="sm" icon="icon" onClick={() => props.onReplaceIcon!(o().id)}>Replace icon...</Button>
+              </Show>
               <Form {...props} fields={props.schema.objects[o().type]?.fields ?? []} target={{ type: "object", id: o().id }}
                 data={o() as Rec} errs={props.errors.objects[o().id] ?? empty} />
             </Section>

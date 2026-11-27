@@ -1,8 +1,24 @@
 import { batch, createSignal } from "solid-js";
 import { createStore, reconcile, unwrap } from "solid-js/store";
+import { readPalette } from "../ui/fields";
 import { setPath } from "./stylePath";
 import { fitContent, type Viewport } from "./layout";
 import { looksLikeScene, normalizeScene, targetOf, type FieldDesc, type Scene, type SceneAction, type SceneObj, type Schema, type Selection } from "./schema";
+
+/** A drawing from `import_svg` plus where it came from. */
+export interface IconImport {
+  paths: Record<string, unknown>[];
+  view_box: [number, number, number, number];
+  multicolour: boolean;
+  source?: string;
+  licence?: string;
+}
+
+/** Colour for a new icon: the scene's accent role, else the first palette swatch. */
+function accentColour(d: Scene): string {
+  const p = d.palette as Record<string, string> | undefined;
+  return p?.accent ?? readPalette()[0];
+}
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 const REF_KEYS = ["on", "of", "graph", "target"];
@@ -153,7 +169,7 @@ export function createEditorStore(initial: Scene) {
     return true;
   }
 
-  function addObject(schema: Schema, kind: string, atTime = 0): string | undefined {
+  function addObject(schema: Schema, kind: string, atTime = 0, patch?: (o: SceneObj, d: Scene) => void): string | undefined {
     const desc = schema.objects[kind];
     if (!desc) return;
     let newId: string | undefined;
@@ -190,12 +206,43 @@ export function createEditorStore(initial: Scene) {
         if (tr && kind === "trace") o.x_to = tr;
       }
       if (kind === "graph" && !o.expr) o.expr = "sin(x)";
+      patch?.(o, d);
       d.objects.push(o);
       d.timeline.push({ action: "fade_in", target: o.id, start: atTime, duration: 0.6, ease: "smooth" });
       newId = o.id;
     });
     if (newId) select({ type: "object", id: newId });
     return newId;
+  }
+
+  /** Add an imported icon centred on the canvas, sized to the canvas, in the scene's accent colour (one undo step). */
+  function addIcon(schema: Schema, imp: IconImport, atTime = 0): string | undefined {
+    return addObject(schema, "icon", atTime, (o, d) => {
+      o.paths = clone(imp.paths);
+      o.view_box = [...imp.view_box];
+      o.pos = [String(Math.round(d.viewport.w / 2)), String(Math.round(d.viewport.h / 2))];
+      o.size = String(Math.round(Math.min(d.viewport.w, d.viewport.h) / 5));
+      o.color = accentColour(d);
+      if (imp.multicolour) o.keep_colors = true;
+      if (imp.source) o.source = imp.source;
+      if (imp.licence) o.licence = imp.licence;
+    });
+  }
+
+  /** Swap the drawing of an icon; position, size, rotation, colour, style and timeline stay. */
+  function replaceIcon(id: string, imp: IconImport) {
+    exec((d) => {
+      const o = d.objects.find((x) => x.id === id && x.type === "icon");
+      if (!o) return;
+      o.paths = clone(imp.paths);
+      o.view_box = [...imp.view_box];
+      if (imp.multicolour) o.keep_colors = true;
+      else delete o.keep_colors;
+      if (imp.source) o.source = imp.source;
+      else delete o.source;
+      if (imp.licence) o.licence = imp.licence;
+      else delete o.licence;
+    });
   }
 
   function duplicateObject(id: string) {
@@ -298,7 +345,7 @@ export function createEditorStore(initial: Scene) {
     state.scene.timeline.map((a, index) => ({ a, index })).filter((x) => targetOf(x.a) === id);
 
   return {
-    state, exec, undo, redo, select, toggleHidden, setField, setStyleField, setStylePreset, setViewport, fitToCanvas, renameObject, addObject, duplicateObject, deleteObject,
+    state, exec, undo, redo, select, toggleHidden, setField, setStyleField, setStylePreset, setViewport, fitToCanvas, renameObject, addObject, addIcon, replaceIcon, duplicateObject, deleteObject,
     addAction, addTween, deleteAction, setActionKind, setTracker, addTracker, renameTracker, replaceScene, actionsOf, breakCoalesce,
     canUndo: () => counts().undo > 0,
     canRedo: () => counts().redo > 0,

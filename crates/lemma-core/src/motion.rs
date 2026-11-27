@@ -797,7 +797,7 @@ impl Cx<'_> {
             Kind::Polyline { on, points, closed, arrow } => self.gen_polyline(&g, on, points, closed, arrow),
             Kind::Field { on, mode, expr, levels, density, length, solution, gradient_at } => self.gen_field(&g, on, mode, expr, levels, density, length, solution, gradient_at),
             Kind::RightAngle { on, at, dir1, dir2, size } => self.gen_right_angle(&g, on, at, dir1, dir2, size),
-            Kind::Icon { paths, view_box, pos, size, rotate, stroke_color, stroke_scale, .. } => self.gen_icon(&g, paths, view_box, pos, size, rotate, stroke_color, stroke_scale),
+            Kind::Icon { paths, view_box, pos, size, rotate, stroke_color, stroke_scale, keep_colors, .. } => self.gen_icon(&g, paths, view_box, pos, size, rotate, stroke_color, stroke_scale, *keep_colors),
             Kind::Math { tex, pos, size, align, on, at, display, node_colors } => self.gen_math(&g, tex, pos, size, align, on, at, display, node_colors),
             Kind::Text { text, pos, size, align, on, at, max_width, .. } => self.gen_text(&g, text, pos, size, align, on, at, max_width),
         }
@@ -1370,7 +1370,7 @@ impl Cx<'_> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn gen_icon(&self, g: &Gen, paths: &[crate::ir::IconPath], view_box: &[f32; 4], pos: &[String; 2], size: &str, rotate: &Option<String>, stroke_color: &Option<String>, stroke_scale: &Option<f32>) -> DisplayList {
+    fn gen_icon(&self, g: &Gen, paths: &[crate::ir::IconPath], view_box: &[f32; 4], pos: &[String; 2], size: &str, rotate: &Option<String>, stroke_color: &Option<String>, stroke_scale: &Option<f32>, keep_colors: Option<bool>) -> DisplayList {
         let (Some(x), Some(y), Some(sz)) = (self.ev(&pos[0]), self.ev(&pos[1]), self.ev(size)) else { return Vec::new() };
         let rot = rotate.as_deref().and_then(|r| self.ev(r)).unwrap_or(0.0);
         if sz <= 0.0 {
@@ -1386,6 +1386,7 @@ impl Cx<'_> {
             stroke_color: stroke_color.clone(),
             recolor: g.st.rc.clone(),
             stroke_scale: stroke_scale.unwrap_or(1.0),
+            keep_colors,
             opacity: g.op,
             reveal: g.rv,
         })

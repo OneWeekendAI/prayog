@@ -31,6 +31,9 @@ const PATHS = {
   zoomOut: () => <path d="M8.5 3a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM12.5 12.5L17 17M6.5 8.5h4" />,
   skipPrev: () => <path d="M5 4v12M16 4L7 10l9 6z" fill="currentColor" />,
   skipNext: () => <path d="M15 4v12M4 4l9 6-9 6z" fill="currentColor" />,
+  search: () => <path d="M8.5 3a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM12.5 12.5L17 17" />,
+  upload: () => <path d="M10 13V3M6 7l4-4 4 4M4 16h12" />,
+  icon: () => <path d="M10 3l2.2 4.5 4.8.7-3.5 3.4.8 4.9-4.3-2.3-4.3 2.3.8-4.9L3 8.2l4.8-.7z" />,
   check: () => <path d="M4 10l4 4 8-8" />,
 } satisfies Record<string, () => JSX.Element>;
 

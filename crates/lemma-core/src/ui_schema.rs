@@ -233,6 +233,7 @@ fn object_fields_base(kind: &str) -> Option<Vec<Field>> {
                 f("rotate", "Turn", "expr").opt().def(json!("0")).hint("Radians, anticlockwise, about the icon's centre. A number or a value name"),
                 f("stroke_color", "Outline colour", "color").opt().hint("For outline icons: leave empty to use the colour above"),
                 f("stroke_scale", "Outline thickness", "number").lim(0.2, 4.0, 0.1).opt().def(json!(1)).hint("Multiplies the icon's own line width"),
+                f("keep_colors", "Keep original colours", "bool").opt().def(json!(true)).hint("Multicolour icons: off paints every part with the colour above"),
                 f("source", "Source", "text").opt().adv().hint("Where the icon came from, for example lucide:heart"),
                 f("licence", "Licence", "text").opt().adv(),
                 f("paths", "Icon shapes", "icon_data").adv().def(json!([{"d": "M0 0L1 1", "stroke": "currentColor", "stroke_width": 1}])).hint("The imported drawing; set by the icon picker, not edited by hand"),

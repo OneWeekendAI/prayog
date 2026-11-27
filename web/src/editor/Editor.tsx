@@ -4,6 +4,7 @@ import { Button, IconButton, Select, Switch, Tabs, Toaster, toast, getTheme, set
 import { draw, hitTest, measureText, toScene, type Item, type Meta } from "../render";
 import { Engine, validate_expr, validate_json } from "../wasm";
 import { mapErrors } from "./errors";
+import { IconPicker } from "./IconPicker";
 import { Inspector } from "./Inspector";
 import { Outline } from "./Outline";
 import { Timeline } from "./Timeline";
@@ -51,6 +52,8 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
   const [advanced, setAdvanced] = createSignal(false);
   const [jsonText, setJsonText] = createSignal(store.json());
   const [jsonError, setJsonError] = createSignal("");
+  // null = closed; "add" or the id of the icon being replaced
+  const [picker, setPicker] = createSignal<null | { replace?: string }>(null);
   const [rightTab, setRightTab] = createSignal("props");
   const [rawErrors, setRawErrors] = createSignal<string[]>([]);
   const errors = createMemo(() => mapErrors(rawErrors(), scene()));
@@ -224,7 +227,7 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
         <Switch label="Advanced" checked={advanced()} onChange={setAdvanced} />
       </header>
       <aside class="left">
-        <Outline store={store} schema={props.schema} errors={errors()} time={time} />
+        <Outline store={store} schema={props.schema} errors={errors()} time={time} onAddIcon={() => setPicker({})} />
       </aside>
       <main class="centre">
         <div class="stage" ref={stage}>
@@ -243,7 +246,7 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
         </Show>
         <div class="right-body">
           <Show when={!advanced() || rightTab() === "props"}>
-            <Inspector store={store} schema={props.schema} errors={errors()} validateExpr={validate_expr} advanced={advanced()} />
+            <Inspector store={store} schema={props.schema} errors={errors()} validateExpr={validate_expr} advanced={advanced()} onReplaceIcon={(id) => setPicker({ replace: id })} />
           </Show>
         </div>
         <Show when={advanced()}>
@@ -261,6 +264,17 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
           <ExportDialog open={exportOpen()} onClose={() => setExportOpen(false)} scene={scene()} time={time()} hidden={[...store.state.hidden]} />
         </Suspense>
       </Show>
+      <IconPicker
+        open={picker() !== null}
+        replacing={!!picker()?.replace}
+        onClose={() => setPicker(null)}
+        onPick={(icon) => {
+          const p = picker();
+          if (p?.replace) store.replaceIcon(p.replace, icon);
+          else if (store.addIcon(props.schema, icon, +time().toFixed(2))) seek(time() + 0.6); // show it fully faded in
+          setPicker(null);
+        }}
+      />
       <Toaster />
     </div>
   );

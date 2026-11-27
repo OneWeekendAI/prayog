@@ -18,6 +18,8 @@ pub struct Params<'a> {
     /// A started `recolor`: replaces every path colour.
     pub recolor: Option<String>,
     pub stroke_scale: f32,
+    /// See `Kind::Icon::keep_colors`.
+    pub keep_colors: Option<bool>,
     pub opacity: f32,
     /// Reveal 0..1 (`create`).
     pub reveal: f64,
@@ -40,10 +42,13 @@ pub fn items(p: &Params) -> Vec<Item> {
         [p.centre[0] + cos * dx - sin * dy, p.centre[1] + sin * dx + cos * dy]
     };
     let colour = |c: &str, stroke: bool| -> String {
+        let own = c != "currentColor";
         if let Some(r) = &p.recolor {
-            return r.clone();
+            if !(own && p.keep_colors == Some(true)) {
+                return r.clone();
+            }
         }
-        if c == "currentColor" {
+        if c == "currentColor" || (own && p.keep_colors == Some(false)) {
             if stroke { p.stroke_color.clone().unwrap_or_else(|| p.color.clone()) } else { p.color.clone() }
         } else {
             c.to_string()
@@ -177,7 +182,7 @@ mod tests {
         vec![IconPath { d: "M0 0L10 0L10 10L0 10Z".into(), fill: Some("currentColor".into()), stroke: None, stroke_width: 0.0, cap: None, join: None, opacity: 1.0, evenodd: false }]
     }
     fn params(paths: &[IconPath], reveal: f64) -> Params<'_> {
-        Params { paths, view_box: [0.0, 0.0, 10.0, 10.0], centre: [100.0, 100.0], size: 20.0, rot: 0.0, color: "#ff0000".into(), stroke_color: None, recolor: None, stroke_scale: 1.0, opacity: 1.0, reveal }
+        Params { paths, view_box: [0.0, 0.0, 10.0, 10.0], centre: [100.0, 100.0], size: 20.0, rot: 0.0, color: "#ff0000".into(), stroke_color: None, recolor: None, stroke_scale: 1.0, keep_colors: None, opacity: 1.0, reveal }
     }
 
     #[test]

@@ -188,3 +188,16 @@ fn json_round_trip_and_validation() {
     let e = bad(r##"{"id":"i","type":"icon","view_box":[0,0,10,10],"pos":["1","q"],"size":"w","paths":[{"d":"M0 0L5 5","fill":"#fff"}]}"##);
     assert!(e.contains("unknown tracker `q`") && e.contains("unknown tracker `w`"), "{e}");
 }
+
+#[test]
+fn keep_colors_controls_recolor_and_flattening() {
+    let multi = r##"{"d":"M0 0L5 0L5 5Z","fill":"#00ff00"},{"d":"M5 5L10 5L10 10Z","fill":"currentColor"}"##;
+    let tl = format!(r##"{SHOW},{{"action":"recolor","target":"i","from":"#ff0000","to":"#0000ff","start":1,"duration":2}}"##);
+    let fills = |extra: &str, t: f64| {
+        let s = scene(multi, extra, &tl);
+        shapes(&s, t).iter().map(|i| parts(i).1.to_string()).collect::<Vec<_>>()
+    };
+    assert_eq!(fills(r#","keep_colors":true"#, 5.0), ["#00ff00", "#0000ff"]);
+    assert_eq!(fills(r#","keep_colors":false"#, 0.5), ["#ff0000", "#ff0000"]);
+    assert_eq!(fills("", 5.0), ["#0000ff", "#0000ff"]);
+}

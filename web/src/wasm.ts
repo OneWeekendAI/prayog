@@ -1,6 +1,6 @@
-import init, { Engine, validate_json, ui_schema_json, validate_expr } from "./wasm/lemma_wasm";
+import init, { Engine, validate_json, ui_schema_json, validate_expr, import_svg } from "./wasm/lemma_wasm";
 import type { Schema } from "./editor/schema";
 
-export { Engine, validate_json, validate_expr };
+export { Engine, validate_json, validate_expr, import_svg };
 export const loadWasm = () => init();
 export const getSchema = (): Schema => JSON.parse(ui_schema_json());

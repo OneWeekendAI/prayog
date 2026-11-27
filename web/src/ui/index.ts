@@ -14,3 +14,4 @@ export function setTheme(t: Theme) {
 export function getTheme(): Theme {
   return (document.documentElement.dataset.theme as Theme) || "dark";
 }
+export * from "./Picker";
