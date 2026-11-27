@@ -107,6 +107,54 @@ fn node_colour_map(lay: &Layout, node_colors: &BTreeMap<String, String>) -> Hash
     m
 }
 
+/// Theme colour roles (the default palette), usable as `\color{accent}` inside TeX.
+pub const ROLES: [(&str, &str); 12] = [
+    ("primary", "#e8eaed"),
+    ("accent", "#ffd166"),
+    ("warn", "#ff8a65"),
+    ("muted", "#c9ced6"),
+    ("good", "#81c784"),
+    ("bad", "#ef5350"),
+    ("a", "#58c4dd"),
+    ("b", "#81c784"),
+    ("c", "#ffb74d"),
+    ("d", "#ba68c8"),
+    ("e", "#4fc3f7"),
+    ("f", "#f06292"),
+];
+
+const NAMED: [(&str, &str); 16] = [
+    ("white", "#ffffff"),
+    ("black", "#000000"),
+    ("red", "#ff0000"),
+    ("green", "#00ff00"),
+    ("blue", "#0000ff"),
+    ("yellow", "#ffff00"),
+    ("cyan", "#00ffff"),
+    ("magenta", "#ff00ff"),
+    ("orange", "#ffa500"),
+    ("purple", "#800080"),
+    ("pink", "#ffc0cb"),
+    ("brown", "#a52a2a"),
+    ("gray", "#808080"),
+    ("grey", "#808080"),
+    ("teal", "#008080"),
+    ("lime", "#00ff00"),
+];
+
+/// A `\color` argument as a hex colour: theme role, named colour, or hex (`#rgb`, `#rrggbb`, `rrggbb`); anything else is kept as is.
+pub fn resolve_colour(name: &str) -> String {
+    let n = name.trim();
+    let l = n.to_lowercase();
+    if let Some((_, h)) = ROLES.iter().chain(NAMED.iter()).find(|(k, _)| *k == l) {
+        return h.to_string();
+    }
+    if matches!(l.len(), 3 | 6 | 8) && l.chars().all(|c| c.is_ascii_hexdigit()) && !n.starts_with('#') {
+        return format!("#{l}");
+    }
+    n.to_string()
+}
+
 /// Left x of the layout for an anchor and alignment (scene px).
 fn left_x(anchor_x: f32, width: f32, align: &str) -> f32 {
     match align {
@@ -281,7 +329,7 @@ pub fn items(lay: &Layout, place: &Place, base: &str, node_colors: &BTreeMap<Str
             id: String::new(),
             node: sh.node.0,
             d: shape_path(&sh.kind, x0, place.anchor[1], place.size),
-            fill: over.get(&sh.node).cloned().or_else(|| colours.get(&sh.node).cloned()).or_else(|| sh.color.clone()).unwrap_or_else(|| base.to_string()),
+            fill: over.get(&sh.node).cloned().or_else(|| colours.get(&sh.node).cloned()).or_else(|| sh.color.as_deref().map(resolve_colour)).unwrap_or_else(|| base.to_string()),
             opacity: opacity * m,
         })
         .collect()

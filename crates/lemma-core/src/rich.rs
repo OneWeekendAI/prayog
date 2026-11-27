@@ -84,7 +84,24 @@ pub fn math_flags(cs: &[char]) -> Vec<bool> {
 
 /// Width (scene px) of a math segment at text size `size`, or `None` when the TeX is invalid.
 pub fn math_width(tex: &str, size: f32) -> Option<f32> {
-    math::layout(tex, false).ok().map(|l| l.width * size)
+    math::layout(tex, false).ok().map(|l| l.width * size * x_height_scale())
+}
+
+/// x-height of the caption face (DejaVu Sans) in em.
+const TEXT_X_HEIGHT: f32 = 0.547;
+
+/// Factor that makes inline math (STIX Two Math, whose x-height is smaller) as tall as the
+/// surrounding caption text: caption x-height over math x-height.
+pub fn x_height_scale() -> f32 {
+    use std::sync::OnceLock;
+    static K: OnceLock<f32> = OnceLock::new();
+    *K.get_or_init(|| match math::layout("x", false) {
+        Ok(l) => {
+            let h = l.shapes.iter().map(|s| (s.bbox[3] - s.bbox[1]).abs()).fold(0.0_f32, f32::max);
+            if h > 0.05 { TEXT_X_HEIGHT / h } else { 1.0 }
+        }
+        Err(_) => 1.0,
+    })
 }
 
 /// Rendered width of a line that may contain math.
@@ -124,7 +141,7 @@ pub fn line_items(line: &str, pos: [f32; 2], size: f32, color: &str, align: &str
             Seg::Math(m) => match math::layout(m, false) {
                 Ok(lay) => {
                     if avail.is_none_or(|a| a >= src_len) {
-                        let place = math::Place { anchor: [x, pos[1]], size, align: "left" };
+                        let place = math::Place { anchor: [x, pos[1]], size: size * x_height_scale(), align: "left" };
                         out.extend(math::items(&lay, &place, color, &empty, &none, opacity, 1.0, math::Reveal::Glyph));
                     }
                 }
