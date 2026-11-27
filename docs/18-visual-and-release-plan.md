@@ -1,0 +1,37 @@
+# 18 - Visual upgrade (2.5D styles, icons) and release readiness
+
+Set 2026-11-27. Two targets: **V** = 2.5D styling + bring-your-own icons, **R** = a package a new user can install.
+Performance is out of scope for now. Docs / getting-started come after both targets.
+
+## Decisions
+- D1. Effects are optional fields; absent = today's output exactly. Existing golden digests must not change.
+- D2. Extrusion is geometry built in the core (extra side-face paths), so every renderer gets it for free.
+  Gradient, border, shadow are renderer features, implemented in BOTH web Canvas2D (`web/src/render.ts`) and native tiny-skia (`crates/lemma-raster`). Shadow blur in raster = own deterministic box blur.
+- D3. Presets (`flat`, `soft`, `raised`, `extruded`, `glass`) expand in the core to explicit values; users pick a preset, fine controls sit under Advanced (no JSON for users).
+- D4. Icons: `usvg` turns any SVG into path data. Scenes store the resolved path data, so lessons render offline. Sources: local `.svg` file or Iconify name (`lucide:heart`). Outline icons need stroke on `Shape` items.
+- D5. npm package name `lemma-math-mcp` (`lemma-mcp` belongs to an unrelated package). Binary keeps the name `lemma-mcp`.
+- D6. Nothing is published (npm, GitHub release, repo visibility) without the user's explicit OK.
+
+## Gate (every milestone, before commit to main)
+`cargo test --workspace --no-fail-fast` · `cargo clippy --workspace --all-targets -- -D warnings` · `scripts/build-wasm.sh` · `cd web && npm run build && npx vitest run`
+
+## Tracker
+
+### V1 - 2.5D styles
+- [ ] V1a Core + renderers: `style` on shape-like objects (polygon, circle/point, segment, graph area, group children where sensible): border (colour, width), gradient fill (linear angle / radial, 2-3 stops), drop shadow (dx, dy, blur, colour, opacity), extrude (depth, angle, side shade), corner radius (polygon), top highlight; presets. Display-list fields + Canvas2D + tiny-skia. Tests: round trip, goldens unchanged, new showcase scene golden, raster pixel checks for each effect.
+- [ ] V1b Authoring: ui_schema descriptors -> Inspector "Style" section (preset dropdown + advanced); MCP: `style` accepted by creators + a `style_set` tool; Tween/Recolor can animate numeric style values (shadow, extrude depth) and colours.
+- [ ] V1c E2E: restyle 3 real lessons (e.g. Pythagoras, circle area, a balance-scale one), export MP4, check frames in browser vs native look the same.
+
+### V2 - Icons
+- [ ] V2a Core: `icon` object (path data, view box, position, size, fill/stroke colour, stroke width, rotation, style effects from V1). `Shape` items gain stroke. Create/FadeIn/Tween/Recolor/Morph-safe. `usvg` import (file or SVG string) in tools; MCP `icon_add` (file path, SVG text, or Iconify name fetched once and cached into the scene).
+- [ ] V2b Editor: icon picker in the kit (search Iconify, upload .svg), placed icon edited through the Inspector.
+- [ ] V2c E2E: a lesson using 4+ icons from 2 libraries plus an uploaded SVG, with 2.5D styles, exported MP4 + GIF.
+
+### R - Release readiness (no publishing)
+- [ ] R1 Rename npm launcher to `lemma-math-mcp` (packaging, README, manifest, RELEASING).
+- [ ] R2 Standalone editor from the installed binary (`lemma-mcp editor` or equivalent): full editor + export without an AI client.
+- [ ] R3 Local release dry run: cargo-dist build (host), `.mcpb`, `npm pack` launcher; install into a clean temp dir with a fresh LEMMA_ROOT; MCP smoke + export a video; editor opens.
+- [ ] R4 Publish blockers list for the user: repo is private (the npx launcher downloads from GitHub releases, so it must be public or hosted elsewhere), macOS signing needs an Apple Developer certificate, STIX font licence check.
+- [ ] R5 (user OK required) Publish.
+
+## Log
