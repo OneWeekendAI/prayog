@@ -137,7 +137,7 @@ fn resample(x: &[f32], from: u32) -> Vec<i16> {
 }
 
 fn pcm_le_bytes(b: &[u8]) -> Vec<i16> {
-    b.chunks_exact(2).map(|c| i16::from_le_bytes([c[0], c[1]])).collect()
+    b.as_chunks::<2>().0.iter().map(|c| i16::from_le_bytes(*c)).collect()
 }
 
 struct Say {

@@ -289,7 +289,9 @@ fn quantize(nq: &color_quant::NeuQuant, pal: &[u8], rgba: &[u8], w: usize, dithe
     if !dither {
         let mut cache = std::collections::HashMap::<u32, u8>::new();
         return rgba
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|p| *cache.entry(u32::from_le_bytes([p[0], p[1], p[2], 255])).or_insert_with(|| nq.index_of(&[p[0], p[1], p[2], 255]) as u8))
             .collect();
     }
