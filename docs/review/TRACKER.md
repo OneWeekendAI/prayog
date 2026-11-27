@@ -33,7 +33,7 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
 - [ ] Voice-over / TTS
 - [x] Equation morph (AST diff): `anim_morph_math` (Q4a)
 - [x] GIF export
-- [ ] Interactive player (sliders, beat navigation)
+- [x] Interactive player (sliders, beat navigation)
 
 ## Follow-ups found while fixing
 - [x] F5b Docs-review items for docs 02, 03, 09, 13; docs-12 renumbering (catalog vs tracker share number 12)

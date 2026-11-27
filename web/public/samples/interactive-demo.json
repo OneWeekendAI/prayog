@@ -1,0 +1,286 @@
+{
+ "version": "0.1",
+ "title": "Interactive demo: y = a x\u00b2",
+ "duration": 18,
+ "background": "#0b0e14",
+ "viewport": {
+  "w": 1280,
+  "h": 720
+ },
+ "trackers": {
+  "a": 1
+ },
+ "objects": [
+  {
+   "id": "frame",
+   "type": "axes",
+   "x_range": [
+    0,
+    1280,
+    100
+   ],
+   "y_range": [
+    0,
+    720,
+    100
+   ],
+   "rect": [
+    0,
+    0,
+    1280,
+    720
+   ],
+   "show": false
+  },
+  {
+   "id": "title",
+   "type": "text",
+   "text": "How a changes y = a x\u00b2",
+   "pos": [
+    640,
+    64
+   ],
+   "size": 40,
+   "align": "center",
+   "role": "title"
+  },
+  {
+   "id": "ax",
+   "type": "axes",
+   "x_range": [
+    -3,
+    3,
+    1
+   ],
+   "y_range": [
+    -1,
+    9,
+    1
+   ],
+   "rect": [
+    80,
+    120,
+    740,
+    430
+   ]
+  },
+  {
+   "id": "curve",
+   "type": "graph",
+   "on": "ax",
+   "expr": "a*x^2",
+   "color": "#58c4dd",
+   "width": 5
+  },
+  {
+   "id": "sl_track",
+   "type": "segment",
+   "on": "frame",
+   "from": [
+    "880",
+    "120"
+   ],
+   "to": [
+    "1180",
+    "120"
+   ],
+   "color": "#888888",
+   "width": 6
+  },
+  {
+   "id": "sl_knob",
+   "type": "point",
+   "on": "frame",
+   "x": "880+300*(a-0.2)/2.8",
+   "y": "120",
+   "color": "#ffd166",
+   "radius": 12
+  },
+  {
+   "id": "sl_label",
+   "type": "text",
+   "text": "a = {a:.2f}",
+   "pos": [
+    880,
+    560
+   ],
+   "size": 30,
+   "align": "left"
+  },
+  {
+   "id": "sl",
+   "type": "group",
+   "children": [
+    "sl_track",
+    "sl_knob",
+    "sl_label"
+   ]
+  },
+  {
+   "id": "beat1_caption",
+   "type": "text",
+   "text": "A parabola y = a x\u00b2 opens upwards, and the number a sets how wide it is.",
+   "pos": [
+    640,
+    690
+   ],
+   "size": 28,
+   "align": "center",
+   "role": "caption",
+   "max_width": 1100
+  },
+  {
+   "id": "beat2_caption",
+   "type": "text",
+   "text": "Watch a grow from 1 to 2: the same curve gets steeper and narrower.",
+   "pos": [
+    640,
+    690
+   ],
+   "size": 28,
+   "align": "center",
+   "role": "caption",
+   "max_width": 1100
+  },
+  {
+   "id": "beat3_caption",
+   "type": "text",
+   "text": "Now your turn. Drag the slider to change a and watch the curve respond.",
+   "pos": [
+    640,
+    690
+   ],
+   "size": 28,
+   "align": "center",
+   "role": "caption",
+   "max_width": 1100
+  }
+ ],
+ "timeline": [
+  {
+   "action": "fade_in",
+   "target": "title",
+   "start": 0,
+   "duration": 0.6,
+   "ease": "smooth"
+  },
+  {
+   "action": "fade_in",
+   "target": "ax",
+   "start": 0.2,
+   "duration": 0.8,
+   "ease": "smooth"
+  },
+  {
+   "action": "fade_in",
+   "target": "curve",
+   "start": 0.5,
+   "duration": 1.0,
+   "ease": "smooth"
+  },
+  {
+   "action": "fade_in",
+   "target": "beat1_caption",
+   "start": 0.5,
+   "duration": 0.4,
+   "ease": "smooth",
+   "tags": [
+    "beat1"
+   ]
+  },
+  {
+   "action": "fade_out",
+   "target": "beat1_caption",
+   "start": 5.5,
+   "duration": 0.4,
+   "ease": "smooth",
+   "tags": [
+    "beat1"
+   ]
+  },
+  {
+   "action": "fade_in",
+   "target": "beat2_caption",
+   "start": 6,
+   "duration": 0.4,
+   "ease": "smooth",
+   "tags": [
+    "beat2"
+   ]
+  },
+  {
+   "action": "fade_out",
+   "target": "beat2_caption",
+   "start": 11.5,
+   "duration": 0.4,
+   "ease": "smooth",
+   "tags": [
+    "beat2"
+   ]
+  },
+  {
+   "action": "fade_in",
+   "target": "beat3_caption",
+   "start": 12,
+   "duration": 0.4,
+   "ease": "smooth",
+   "tags": [
+    "beat3"
+   ]
+  },
+  {
+   "action": "fade_out",
+   "target": "beat3_caption",
+   "start": 17.5,
+   "duration": 0.4,
+   "ease": "smooth",
+   "tags": [
+    "beat3"
+   ]
+  },
+  {
+   "action": "tween",
+   "tracker": "a",
+   "from": 1,
+   "to": 2,
+   "start": 7,
+   "duration": 3,
+   "ease": "smooth",
+   "tags": [
+    "beat2"
+   ]
+  },
+  {
+   "action": "tween",
+   "tracker": "a",
+   "from": 2,
+   "to": 1,
+   "start": 12,
+   "duration": 1.2,
+   "ease": "smooth",
+   "tags": [
+    "beat3"
+   ]
+  },
+  {
+   "action": "fade_in",
+   "target": "sl",
+   "start": 11.4,
+   "duration": 0.5,
+   "ease": "smooth",
+   "tags": [
+    "beat3"
+   ]
+  }
+ ],
+ "interactive": [
+  {
+   "var": "a",
+   "min": 0.2,
+   "max": 3,
+   "step": 0.05,
+   "label": "a",
+   "beat": "beat3"
+  }
+ ]
+}

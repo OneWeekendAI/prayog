@@ -37,6 +37,68 @@ impl Engine {
     pub fn frame_json(&self, t: f64) -> String {
         serde_json::to_string(&lemma_core::frame_compiled(&self.scene, t)).unwrap_or_else(|_| "[]".into())
     }
+
+    /// Frame at `t` with some trackers pinned: `overrides_json` is an object `{tracker: value}` (the player's
+    /// sliders). `{}` gives the same frame as `frame_json`.
+    pub fn frame_json_with(&self, t: f64, overrides_json: &str) -> String {
+        let ov = parse_overrides(overrides_json);
+        serde_json::to_string(&lemma_core::frame_compiled_with(&self.scene, t, &ov)).unwrap_or_else(|_| "[]".into())
+    }
+
+    /// JSON array `[{var,min,max,step?,label?,beat?}]` of the scene's interactive variables, plus each one's
+    /// timeline value at `t` is left to the caller (`frame_json`).
+    pub fn interactive_json(&self) -> String {
+        serde_json::to_string(&self.scene.scene.interactive).unwrap_or_else(|_| "[]".into())
+    }
+
+    /// Tracker values at `t` from the timeline alone, as `{name: value}`.
+    pub fn tracker_values_json(&self, t: f64) -> String {
+        let m: std::collections::BTreeMap<String, f64> = lemma_core::motion::tracker_values(&self.scene.scene, t).into_iter().collect();
+        serde_json::to_string(&m).unwrap_or_else(|_| "{}".into())
+    }
+}
+
+/// `{name: number}` -> pairs; anything else gives no overrides.
+pub fn parse_overrides(json: &str) -> Vec<(String, f64)> {
+    match serde_json::from_str::<std::collections::BTreeMap<String, f64>>(json) {
+        Ok(m) => m.into_iter().collect(),
+        Err(_) => Vec::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn engine() -> Engine {
+        Engine { scene: Compiled::new(Scene::from_json(SCENE).unwrap()) }
+    }
+
+    const SCENE: &str = r#"{"version":"0.1","duration":4,"trackers":{"k":0},
+      "objects":[{"id":"frame","type":"axes","x_range":[0,1280,100],"y_range":[0,720,100],"rect":[0,0,1280,720],"show":false},{"id":"p","type":"point","on":"frame","x":"100+50*k","y":"200","radius":5}],
+      "timeline":[{"action":"tween","tracker":"k","from":0,"to":2,"start":0,"duration":2},{"action":"fade_in","target":"p","start":0,"duration":0.1}],
+      "interactive":[{"var":"k","min":0,"max":4,"step":0.5}]}"#;
+
+    #[test]
+    fn override_changes_frame_and_empty_is_identical() {
+        let e = engine();
+        assert_eq!(e.frame_json(1.0), e.frame_json_with(1.0, "{}"));
+        assert_eq!(e.frame_json(1.0), e.frame_json_with(1.0, "garbage"));
+        let over = e.frame_json_with(1.0, r#"{"k":4}"#);
+        assert_ne!(e.frame_json(1.0), over);
+        assert_eq!(e.frame_json_with(0.5, r#"{"k":2}"#), e.frame_json(2.0));
+        assert_eq!(e.frame_json_with(1.0, r#"{"nope":9}"#), e.frame_json(1.0));
+        let _ = over;
+    }
+
+    #[test]
+    fn interactive_roundtrips_and_validates() {
+        let e = engine();
+        assert!(e.interactive_json().contains("\"var\":\"k\""));
+        assert_eq!(parse_overrides(r#"{"a":1.5}"#), vec![("a".to_string(), 1.5)]);
+        let bad = Scene::from_json(&SCENE.replace("\"var\":\"k\"", "\"var\":\"zz\"")).unwrap();
+        assert!(bad.validate().iter().any(|e| e.contains("interactive")));
+    }
 }
 
 /// JSON array of error strings; `[]` means valid.

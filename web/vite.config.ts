@@ -1,9 +1,14 @@
 import { defineConfig } from "vitest/config";
+import { fileURLToPath } from "node:url";
 import solid from "vite-plugin-solid";
 
 export default defineConfig({
   plugins: [solid()],
-  build: { target: "es2022" },
+  build: {
+    target: "es2022",
+    // two pages: the editor (index.html) and the embeddable player (player.html)
+    rollupOptions: { input: { main: fileURLToPath(new URL("index.html", import.meta.url)), player: fileURLToPath(new URL("player.html", import.meta.url)) } },
+  },
   worker: { format: "es" },
   // ffmpeg.wasm starts its own worker via new URL(..., import.meta.url); pre-bundling moves the file and breaks it in dev.
   optimizeDeps: { exclude: ["@ffmpeg/ffmpeg", "@ffmpeg/util"] },

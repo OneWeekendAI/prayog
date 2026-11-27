@@ -29,6 +29,8 @@ const PATHS = {
   download: () => <path d="M10 3v10M6 9l4 4 4-4M4 16h12" />,
   zoomIn: () => <path d="M8.5 3a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM12.5 12.5L17 17M6.5 8.5h4M8.5 6.5v4" />,
   zoomOut: () => <path d="M8.5 3a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM12.5 12.5L17 17M6.5 8.5h4" />,
+  skipPrev: () => <path d="M5 4v12M16 4L7 10l9 6z" fill="currentColor" />,
+  skipNext: () => <path d="M15 4v12M4 4l9 6-9 6z" fill="currentColor" />,
   check: () => <path d="M4 10l4 4 8-8" />,
 } satisfies Record<string, () => JSX.Element>;
 

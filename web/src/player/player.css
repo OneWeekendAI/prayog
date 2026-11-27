@@ -1,0 +1,19 @@
+.player { display: flex; flex-direction: column; height: 100%; background: var(--bg-app); color: var(--text); }
+.player-stage { flex: 1; min-height: 0; position: relative; background: #07080c; }
+.player-stage canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; }
+.player-caption { min-height: 2.6em; padding: var(--space-2) var(--space-4); text-align: center; color: var(--text); background: var(--bg-panel); }
+.player-controls { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); background: var(--bg-panel); border-top: 1px solid var(--border); }
+.player-track { position: relative; flex: 1; display: flex; align-items: center; height: 28px; }
+.player-track .scrub { width: 100%; accent-color: var(--accent); margin: 0; }
+.beat-marker { position: absolute; top: 2px; width: 4px; height: 8px; margin-left: -2px; padding: 0; border: 0; border-radius: 2px; background: var(--text-muted); cursor: pointer; }
+.beat-marker.active { background: var(--accent); }
+.beat-marker:hover { height: 12px; }
+.player-time { font-variant-numeric: tabular-nums; min-width: 110px; text-align: center; color: var(--text-muted); }
+.player-beats { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-4); background: var(--bg-panel); }
+.beat-chip { min-width: 28px; height: 28px; border-radius: 14px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); cursor: pointer; }
+.beat-chip.active { background: var(--accent); color: var(--bg-app); border-color: var(--accent); }
+.player-sliders { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); padding: var(--space-3) var(--space-4); background: var(--bg-panel); border-top: 1px solid var(--border); }
+.player-sliders.offered { box-shadow: inset 0 0 0 2px var(--accent); }
+.player-sliders .ui-slider { min-width: 280px; }
+.player-hint { color: var(--text-muted); }
+.player-error { padding: var(--space-5); color: var(--danger); }

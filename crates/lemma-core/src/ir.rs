@@ -52,6 +52,25 @@ pub struct Scene {
     /// Stated visual facts (`check_geometry`): opaque to the core, re-run by `lint_scene` as `geometry_check` issues.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub checks: Vec<serde_json::Value>,
+    /// Variables the interactive player lets the viewer drag (`player_interactive`). Older scenes lack it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub interactive: Vec<Interactive>,
+}
+
+/// One viewer-controlled variable: the player shows a slider that overrides the tracker's timeline value.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Interactive {
+    pub var: String,
+    pub min: f64,
+    pub max: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub step: Option<f64>,
+    /// Slider label (default: the variable name).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    /// Beat id (tag) at which the player pauses to offer the slider; absent = available at any time in explore mode.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub beat: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -473,6 +492,17 @@ impl Scene {
         if let Some(a) = &self.audience {
             if !crate::audience::AUDIENCES.contains(&a.as_str()) {
                 errs.push(format!("audience must be one of {}, got `{a}`", crate::audience::AUDIENCES.join(", ")));
+            }
+        }
+        for iv in &self.interactive {
+            if !self.trackers.contains_key(&iv.var) {
+                errs.push(format!("interactive: unknown tracker `{}`", iv.var));
+            }
+            if !(iv.min.is_finite() && iv.max.is_finite() && iv.min < iv.max) {
+                errs.push(format!("interactive `{}`: min must be less than max", iv.var));
+            }
+            if iv.step.is_some_and(|st| !(st.is_finite() && st > 0.0)) {
+                errs.push(format!("interactive `{}`: step must be positive", iv.var));
             }
         }
         let mut seen = HashSet::new();

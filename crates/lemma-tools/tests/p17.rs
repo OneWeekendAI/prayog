@@ -144,3 +144,24 @@ fn slider_rejects_unknown_var_and_bad_range() {
     run(&mut s, "var_add", json!({"name": "k", "value": 0.0}));
     assert!(call(&mut s, "ui_slider", json!({"var": "k", "min": 1, "max": 1, "at": [0, 0], "width": 100})).is_err());
 }
+
+#[test]
+fn interactive_slider_registers_a_player_control() {
+    let mut s = all_on();
+    run(&mut s, "var_add", json!({"name": "k", "value": 1}));
+    run(&mut s, "ui_slider", json!({"var": "k", "min": 0, "max": 10, "at": [100, 600], "width": 400, "id": "sl", "interactive": true, "step": 0.5, "beat": "beat2"}));
+    let iv = scene(&s).interactive.clone();
+    assert_eq!(iv.len(), 1);
+    assert_eq!((iv[0].var.as_str(), iv[0].min, iv[0].max, iv[0].step), ("k", 0.0, 10.0, Some(0.5)));
+    assert_eq!(iv[0].beat.as_deref(), Some("beat2"));
+    // a second call for the same variable replaces the entry; a plain slider adds none
+    run(&mut s, "ui_slider", json!({"var": "k", "min": 0, "max": 5, "at": [100, 500], "width": 400, "id": "sl2", "interactive": true}));
+    assert_eq!(scene(&s).interactive.len(), 1);
+    assert_eq!(scene(&s).interactive[0].max, 5.0);
+    assert!(scene(&s).validate().is_empty());
+    let mut p = all_on();
+    run(&mut p, "var_add", json!({"name": "k", "value": 1}));
+    run(&mut p, "ui_slider", json!({"var": "k", "min": 0, "max": 10, "at": [100, 600], "width": 400}));
+    assert!(scene(&p).interactive.is_empty());
+    assert!(call(&mut s, "ui_slider", json!({"var": "k", "min": 0, "max": 1, "at": [0, 0], "width": 10, "interactive": true, "step": -1})).is_err());
+}

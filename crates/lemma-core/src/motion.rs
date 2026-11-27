@@ -1396,7 +1396,20 @@ pub fn morph_variants(scene: &Scene) -> Vec<Scene> {
 }
 
 pub fn frame_compiled(cp: &Compiled, t: f64) -> DisplayList {
-    let tv = tracker_values(&cp.scene, t);
+    frame_compiled_with(cp, t, &[])
+}
+
+/// Like `frame_compiled`, but each `(tracker, value)` in `overrides` replaces that tracker's timeline value
+/// (the interactive player's sliders). Unknown names are ignored; an empty list is identical to `frame_compiled`.
+pub fn frame_compiled_with(cp: &Compiled, t: f64, overrides: &[(String, f64)]) -> DisplayList {
+    let mut tv = tracker_values(&cp.scene, t);
+    for (name, val) in overrides {
+        if let Some(slot) = tv.iter_mut().find(|(k, _)| k == name) {
+            if val.is_finite() {
+                slot.1 = *val;
+            }
+        }
+    }
     let cx = Cx { cp, vars: tv.iter().map(|(k, v)| (k.as_str(), *v)).collect(), t };
     let mut out: DisplayList = Vec::new();
     for obj in &cp.scene.objects {
@@ -1948,5 +1961,30 @@ mod tests {
         assert!(s.validate().is_empty(), "{:?}", s.validate());
         let p = path_pts(&frame(&s, 0.0), "g");
         assert!(p.iter().any(|q| (q[1] - 400.0).abs() < 0.1) && p.iter().any(|q| (q[1] - 600.0).abs() < 0.1));
+    }
+}
+
+#[cfg(test)]
+mod override_tests {
+    use super::*;
+
+    fn cp() -> Compiled {
+        let j = r#"{"version":"0.1","duration":4,"trackers":{"k":0},
+          "objects":[{"id":"frame","type":"axes","x_range":[0,1280,100],"y_range":[0,720,100],"rect":[0,0,1280,720],"show":false},
+                     {"id":"p","type":"point","on":"frame","x":"100+50*k","y":"200"}],
+          "timeline":[{"action":"tween","tracker":"k","from":0,"to":2,"start":0,"duration":2},{"action":"fade_in","target":"p","start":0,"duration":0.1}]}"#;
+        Compiled::new(Scene::from_json(j).unwrap())
+    }
+
+    #[test]
+    fn override_pins_a_tracker_and_empty_is_unchanged() {
+        let c = cp();
+        for t in [0.0, 0.5, 1.0, 3.0] {
+            assert_eq!(frame_compiled(&c, t), frame_compiled_with(&c, t, &[]));
+        }
+        let ov = frame_compiled_with(&c, 0.5, &[("k".into(), 2.0)]);
+        assert_eq!(ov, frame_compiled(&c, 2.5));
+        assert_ne!(ov, frame_compiled(&c, 0.5));
+        assert_eq!(frame_compiled_with(&c, 0.5, &[("nope".into(), 2.0), ("k".into(), f64::NAN)]), frame_compiled(&c, 0.5));
     }
 }

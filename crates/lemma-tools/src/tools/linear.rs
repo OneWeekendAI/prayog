@@ -46,13 +46,19 @@ shape_args!(
         width: f64,
         /// Text before the value (default the variable name): "name = 0.50".
         name: Option<String>,
+        /// Make it a real control in the interactive player: the viewer can drag it to override the variable (default false).
+        interactive: Option<bool>,
+        /// Interactive only: slider step (default (max - min) / 100).
+        step: Option<f64>,
+        /// Interactive only: beat id at which the player pauses to offer the slider (default: available any time in explore mode).
+        beat: Option<String>,
     }
 );
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
         tool!("grid_transform", "linear", 2, "The plane's grid mapped by a 2x2 matrix [[a,b],[c,d]] on axes: transformed grid lines (ids <id>_h<i>, <id>_v<i>, i = k + range), faint original grid (<id>_o_...), basis vectors e1, e2 to their images, and the unit square's image (a filled parallelogram). Matrix entries may be expressions over variables. With t (a variable) it draws I + t(A - I): tween that variable 0 to 1 to morph the grid. eigen_lines:true adds the real eigenvector lines (<id>_eig1, <id>_eig2) and returns the eigenvalues. Lines are clipped to visible axes.", GridTransformArgs, r#"{"axes":"ax1","matrix":[[1,1],[0,2]],"t":"t","eigen_lines":true,"id":"grid"}"#, grid_transform),
-        tool!("ui_slider", "linear", 2, "A visible slider on the canvas (display only): a track, a knob that follows the variable linearly between min and max (<id>_track, <id>_knob), and a live label \"name = value\" (<id>_label). Sizes follow the scene audience. Tween the variable to move the knob.", UiSliderArgs, r#"{"var":"t","min":0,"max":1,"at":[200,640],"width":360,"name":"t"}"#, ui_slider),
+        tool!("ui_slider", "linear", 2, "A visible slider on the canvas (display only): a track, a knob that follows the variable linearly between min and max (<id>_track, <id>_knob), and a live label \"name = value\" (<id>_label). Sizes follow the scene audience. Tween the variable to move the knob. With `interactive: true` the interactive player (web ?player=URL) also shows a real slider that the viewer drags to override the variable (optional `step`, `beat` = pause there); the on-canvas knob follows it.", UiSliderArgs, r#"{"var":"t","min":0,"max":1,"at":[200,640],"width":360,"name":"t"}"#, ui_slider),
     ]
 }
 
@@ -300,6 +306,9 @@ fn ui_slider(s: &mut Session, a: UiSliderArgs) -> Result<Outcome> {
     let radius = f64::from((sizes.value * 0.4).round());
     let c = a.common();
     let base = want_id(s, &c, "slider")?;
+    if a.step.is_some_and(|st| !(st.is_finite() && st > 0.0)) {
+        return Err("step must be positive".into());
+    }
     let [x0, y0] = a.at;
     let label = a.name.clone().unwrap_or_else(|| a.var.clone());
     let knob_x = format!("{}+({})*(({})-({}))", n(x0), n(a.width / (a.max - a.min)), a.var, n(a.min));
@@ -321,7 +330,23 @@ fn ui_slider(s: &mut Session, a: UiSliderArgs) -> Result<Outcome> {
         }
         let o = call_nested(s, "ui_slider", "group_create", g)?;
         acc.out.created.extend(o.created);
-        acc.out.summary = format!("slider for `{}` from {} to {} as group `{base}`", a.var, n(a.min), n(a.max));
+        if a.interactive == Some(true) {
+            let mut entry = json!({"var": a.var, "min": a.min, "max": a.max, "label": label});
+            if let Some(st) = a.step {
+                entry["step"] = json!(st);
+            }
+            if let Some(b) = &a.beat {
+                entry["beat"] = json!(b);
+            }
+            s.edit(|d| {
+                let list = d.scene.as_object_mut().ok_or("scene is not an object")?.entry("interactive").or_insert_with(|| json!([]));
+                let arr = list.as_array_mut().ok_or("interactive is not an array")?;
+                arr.retain(|e| e.get("var").and_then(Value::as_str) != Some(a.var.as_str()));
+                arr.push(entry);
+                Ok(())
+            })?;
+        }
+        acc.out.summary = format!("slider for `{}` from {} to {} as group `{base}`{}", a.var, n(a.min), n(a.max), if a.interactive == Some(true) { " (interactive in the player)" } else { "" });
         Ok(acc.out)
     })
 }

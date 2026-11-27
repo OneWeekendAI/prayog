@@ -12,7 +12,7 @@ pub mod ui_schema;
 
 pub use display::{DisplayList, Item};
 pub use ir::Scene;
-pub use motion::{frame, frame_compiled, math_bbox, morph_variants, Compiled};
+pub use motion::{frame, frame_compiled, frame_compiled_with, math_bbox, morph_variants, Compiled};
 pub mod names;
 pub mod template;
 pub mod rich;

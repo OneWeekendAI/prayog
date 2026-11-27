@@ -49,7 +49,7 @@ The math font (an OFL font, subset) is lazy-loaded after first paint so it stays
 | Scrub | Set `t` from the slider; render one frame; pure-time model makes it instant |
 | Speed | 0.25x to 2x; multiply clock delta; audio uses `playbackRate` with pitch preserved |
 | Beat navigation | Jump to beat start times; keyboard arrows |
-| Interactive pause | When paused, trackers marked `interactive` show a slider or draggable handle; dragging overrides the tracker and dependents recompute live |
+| Interactive pause (built: `web/player.html?scene=URL`, `wasm Engine.frame_json_with`) | When paused, trackers marked `interactive` show a slider or draggable handle; dragging overrides the tracker and dependents recompute live |
 | Captions | WebVTT cues from narration timings, shown as DOM text (selectable, translatable) |
 | Accessibility | Narration text as real text, reduced-motion option that cuts transitions, keyboard control |
 
