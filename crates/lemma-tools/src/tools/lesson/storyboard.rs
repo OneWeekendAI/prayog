@@ -4,7 +4,7 @@ use crate::tools::lint::CHARS_PER_SEC;
 use crate::tools::timeline_plus::{is_step_tool, Step};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::{call_nested, find_tool};
-use crate::scene::{action_target, arr, find_object, is_reveal, kind_of, obj_id};
+use crate::scene::{action_target, arr, find_object, is_reveal, kind_of, obj_id, refs_of};
 use crate::session::Session;
 use serde_json::{json, Value};
 use super::{end_of, is_caption, short, viewport, BeatSpec, BeatTitle, RecipeCall, StoryboardArgs};
@@ -42,6 +42,41 @@ pub(super) fn step_json(st: &Step) -> Value {
         v["at"] = json!(at);
     }
     v
+}
+
+/// The steps of a beat as tool calls. A creator step (a tool with a `reveal` argument) that does not say `reveal`
+/// shows what it creates at the step's time (`reveal: true`), unless a later step of the beat reveals that id itself
+/// (`anim_fade_in`, `anim_draw`, `anim_write`), the object is a helper, or it is invisible axes. `reveal: false` opts out.
+pub(super) fn prep_steps(steps: &[Step]) -> Vec<Value> {
+    let reveals = |id: &str| {
+        steps.iter().any(|o| {
+            matches!(o.tool.as_str(), "anim_fade_in" | "anim_draw" | "anim_write")
+                && match o.args.as_ref().and_then(|a| a.get("target")) {
+                    Some(Value::String(x)) => x == id,
+                    Some(Value::Array(xs)) => xs.iter().any(|x| x.as_str() == Some(id)),
+                    _ => false,
+                }
+        })
+    };
+    steps
+        .iter()
+        .map(|st| {
+            let mut v = step_json(st);
+            let creator = find_tool(&st.tool).is_some_and(|d| (d.schema)()["properties"].get("reveal").is_some());
+            if let (true, Some(args)) = (creator, v.get_mut("args").filter(|a| a.is_object())) {
+                let skip = args.get("reveal").is_some()
+                    || args.get("helper") == Some(&json!(true))
+                    || args.get("show") == Some(&json!(false))
+                    || args.get("id").and_then(Value::as_str).is_some_and(reveals);
+                if !skip {
+                    args["reveal"] = json!(true);
+                }
+            } else if creator && st.args.is_none() {
+                v["args"] = json!({"reveal": true});
+            }
+            v
+        })
+        .collect()
 }
 
 pub(super) fn note(created: &mut Vec<String>, o: &Outcome) {
@@ -204,12 +239,26 @@ pub(super) fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Ve
     let append = a.append == Some(true);
     let want_card = a.title_card.unwrap_or(!append);
     let want_recap = a.recap.unwrap_or(!append);
-    if !append {
+    let mut warnings = warnings;
+    // objects and variables built before the call are kept; only an empty scene is created afresh
+    let kept = !arr(s.scene(), "objects").is_empty() || !crate::scene::var_names(s.scene()).is_empty();
+    let existing: Vec<String> = arr(s.scene(), "objects").iter().map(|o| obj_id(o).to_string()).collect();
+    if !append && !kept {
         let mut args = json!({"title": title, "aspect": a.aspect.clone().unwrap_or_else(|| "16:9".into())});
         if let Some(au) = &a.audience {
             args["audience"] = json!(au);
         }
         note(&mut created, &call_nested(s, ME, "scene_new", args)?);
+    } else if !append {
+        call_nested(s, ME, "scene_settings", json!({"title": title}))?;
+        if a.aspect.is_some() || a.audience.is_some() {
+            warnings.push("`aspect` and `audience` are ignored: the scene already has objects, so it keeps its own".to_string());
+        }
+    }
+    for id in a.keep_hidden.iter().flatten() {
+        if !existing.contains(id) {
+            warnings.push(format!("`keep_hidden` names `{id}`, which does not exist before the storyboard"));
+        }
     }
     let (vw, vh) = viewport(s.scene());
     let c = Ctx {
@@ -231,12 +280,15 @@ pub(super) fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Ve
     let mut next_start = if want_card { (end_of(s.scene()) - CARD_OVERLAP).max(0.0) } else { c.t0 };
     // the previous beat's own caption (text, object id), for beats that repeat it
     let mut prev_cap: Option<(String, String)> = None;
+    let first_start = next_start;
+    // objects that stay on screen past their beat
+    let mut carried: Vec<String> = vec![];
     for (i, b) in a.beats.iter().enumerate() {
         let n = i + 1;
         let fail = |e: ToolError| ToolError(format!("beat {n} (\"{}\"): {e}", short(&b.caption, 30)));
         let start = next_start;
         let heading_opt = beat_heading(b, c.show_titles);
-        let steps: Vec<Value> = b.steps.iter().flatten().map(step_json).collect();
+        let steps: Vec<Value> = prep_steps(b.steps.as_deref().unwrap_or(&[]));
         let out = match &b.recipe {
             Some(r) => recipe_beat(s, &mut created, &c, b, r, n, start, heading_opt.clone().unwrap_or_default(), steps).map_err(fail)?,
             None => plain_beat(s, &mut created, &c, b, n, start, &heading_opt, steps, &prev_cap).map_err(fail)?,
@@ -244,8 +296,24 @@ pub(super) fn build_storyboard(s: &mut Session, a: &StoryboardArgs, warnings: Ve
         let end = end_of(s.scene());
         prev_cap = out.kept_cap.or_else(|| out.mine.iter().rev().find(|id| is_caption(s.scene(), id)).map(|id| (b.caption.trim().to_string(), id.clone())));
         spans.push(json!({"beat": n, "id": b.id, "caption": b.caption.trim(), "title": heading_opt, "kind": out.kind, "start": r3(start), "end": r3(end)}));
-        clear_stage(s, &mut created, &c, &out.mine, n, start, end).map_err(fail)?;
+        let persist = b.persist.or(a.persist).unwrap_or(false);
+        let title_id = format!("{}_title", b.id.clone().unwrap_or_else(|| format!("{}{n}", c.pfx)));
+        let kept_on = clear_stage(s, &mut created, &c, &out.mine, n, start, end, persist, &title_id).map_err(fail)?;
+        carried.extend(kept_on);
         next_start = end;
+    }
+
+    // existing objects that no beat reveals are on screen from the first beat on
+    if a.reveal_existing != Some(false) {
+        let shown = show_existing(s, &mut created, a, &existing, first_start)?;
+        carried.extend(shown);
+    }
+    // a recap needs a clear stage: what stayed on screen fades out as the last beat ends
+    if want_recap && !carried.is_empty() {
+        let at = r6((next_start - CAPTION_FADE).max(first_start));
+        let gone: Vec<Value> = carried.iter().map(|id| json!({"tool": "anim_fade_out", "args": {"target": id, "duration": FADE_OUT}})).collect();
+        let id = if c.pfx == "l" { "out_end".to_string() } else { format!("{}out_end", c.pfx) };
+        note(&mut created, &call_nested(s, ME, "timeline_parallel", json!({"steps": gone, "id": id, "start": at}))?);
     }
 
     if want_recap {
@@ -402,7 +470,8 @@ fn plain_beat(s: &mut Session, created: &mut Vec<String>, c: &Ctx, b: &BeatSpec,
 /// fades, so the next beat (which starts at `end`) fades in over the tail of this fade-out.
 /// A group built by a recipe has no reveal of its own (its children are revealed one by one) and the
 /// engine keeps an object hidden until its first action, so such a group is switched on at the beat start first.
-fn clear_stage(s: &mut Session, created: &mut Vec<String>, c: &Ctx, mine: &[String], n: usize, start: f64, end: f64) -> Result<()> {
+#[allow(clippy::too_many_arguments)]
+fn clear_stage(s: &mut Session, created: &mut Vec<String>, c: &Ctx, mine: &[String], n: usize, start: f64, end: f64, persist: bool, title_id: &str) -> Result<Vec<String>> {
     let pfx = &c.pfx;
     let scene = s.scene().clone();
     let revealed = |id: &str| arr(&scene, "timeline").iter().any(|a| action_target(a) == Some(id) && is_reveal(a));
@@ -414,6 +483,7 @@ fn clear_stage(s: &mut Session, created: &mut Vec<String>, c: &Ctx, mine: &[Stri
         })
         .collect();
     let mut gone: Vec<Value> = vec![];
+    let mut carried: Vec<String> = vec![];
     for id in top {
         let is_group = find_object(&scene, id).is_some_and(|o| kind_of(o) == "group");
         if !revealed(id) {
@@ -422,13 +492,39 @@ fn clear_stage(s: &mut Session, created: &mut Vec<String>, c: &Ctx, mine: &[Stri
             }
             note(created, &call_nested(s, ME, "anim_fade_in", json!({"target": id, "start": r6(start), "duration": 0.01}))?);
         }
+        if persist && id != title_id {
+            carried.push(id.clone());
+            continue;
+        }
         gone.push(json!({"tool": "anim_fade_out", "args": {"target": id, "duration": FADE_OUT}}));
     }
     if !gone.is_empty() {
         let o = call_nested(s, ME, "timeline_parallel", json!({"steps": gone, "id": if pfx == "l" { format!("out{n}") } else { format!("{pfx}out{n}") }, "start": r6((end - CAPTION_FADE).max(start))}))?;
         note(created, &o);
     }
-    Ok(())
+    Ok(carried)
+}
+
+/// Objects that existed before the storyboard, are not revealed by anything and are not meant to stay hidden fade in
+/// at `start` (at once when that is 0). Returns their ids (top level only: a group shows its children).
+fn show_existing(s: &mut Session, created: &mut Vec<String>, a: &StoryboardArgs, existing: &[String], start: f64) -> Result<Vec<String>> {
+    let scene = s.scene().clone();
+    let revealed = |id: &str| arr(&scene, "timeline").iter().any(|x| action_target(x) == Some(id) && is_reveal(x));
+    let mut shown = vec![];
+    for id in existing {
+        let Some(o) = find_object(&scene, id) else { continue };
+        let hidden_by_design = a.keep_hidden.iter().flatten().any(|h| h == id)
+            || o.get("helper") == Some(&json!(true))
+            || o.get("role").and_then(Value::as_str) == Some("caption")
+            || (kind_of(o) == "axes" && o.get("show") == Some(&json!(false)))
+            || (matches!(kind_of(o), "graph" | "derivative_graph") && arr(&scene, "objects").iter().any(|p| obj_id(p) != id && refs_of(p).iter().any(|r| r == id)));
+        if hidden_by_design || revealed(id) || owner_of(&scene, id).is_some() {
+            continue;
+        }
+        note(created, &call_nested(s, ME, "anim_fade_in", json!({"target": id, "start": r6(start), "duration": if start <= 0.0 { 0.0 } else { 0.3 }}))?);
+        shown.push(id.clone());
+    }
+    Ok(shown)
 }
 
 /// Recap: items appear one by one, each readable for its reading time; the recap lasts reading time + RECAP_PAD.

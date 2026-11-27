@@ -180,12 +180,13 @@ fn storyboard_beats_hand_over_within_a_third_of_a_second() {
 // ---------------------------------------------------------------- 3. append
 
 #[test]
-fn storyboard_replaces_the_scene_by_default() {
+fn storyboard_keeps_existing_objects_by_default() {
     let mut s = all_on();
     run(&mut s, "scene_new", json!({}));
     run(&mut s, "text_add", json!({"id": "mark", "text": "old", "at": [100, 100]}));
     run(&mut s, "lesson_storyboard", json!({"title": "T", "beats": [beat("Hi there.", json!([]))]}));
-    assert!(!has(&s, "mark"));
+    // Q3b: the old behaviour (reset unless append) is gone; pre-built objects stay
+    assert!(has(&s, "mark"));
 }
 
 #[test]

@@ -47,6 +47,8 @@ pub struct BeatSpec {
     pub recipe: Option<RecipeCall>,
     /// Tier-1 tool calls (creating tools, `anim_*`) played in this beat, wrapped in `timeline_beat` with the caption. After a recipe they play once the recipe ends.
     pub steps: Option<Vec<Step>>,
+    /// Keep the objects this beat creates on screen into the following beats (default: the storyboard's `persist`, else false = they fade out when the beat ends). The beat's heading and caption always fade. When a recap follows, persisted objects fade out as the last beat ends; without a recap they stay on the final frame.
+    pub persist: Option<bool>,
 }
 
 /// A beat's heading: its own text, or a switch (`false` hides it, `true` uses the caption).
@@ -74,10 +76,16 @@ pub struct StoryboardArgs {
     pub title_card: Option<bool>,
     /// Give every beat a heading (default true). false: no beat has a heading unless it sets its own `title` text; no "Intro" or caption-copy heading is ever invented.
     pub show_titles: Option<bool>,
-    /// Add to the current scene instead of replacing it (default false). The beats start after the current end of the timeline (or at `start`); steps may use objects that already exist, and objects made by earlier beats of the same call. With `append` the title card and the recap default to false (set `title_card: true` / `recap: true` to add them).
+    /// Objects and variables that already exist are always kept (a call on an empty scene builds a fresh one, as before; the scene keeps its size, so `aspect` and `audience` are ignored then). Existing objects that no beat step reveals are shown from the lesson's first beat (see `reveal_existing`, `keep_hidden`). `append: true` additionally starts the beats after the current end of the timeline (or at `start`) and makes the title card and the recap default to false (set `title_card: true` / `recap: true` to add them); without it the beats start at 0 s on top of any existing timeline.
     pub append: Option<bool>,
     /// Seconds where the first beat starts when `append` is true (default: the current end of the timeline).
     pub start: Option<f64>,
+    /// Default for every beat's `persist` (default false).
+    pub persist: Option<bool>,
+    /// Show objects that existed before the storyboard and that no step reveals, from the first beat on (default true; they fade out before the recap). false leaves them hidden.
+    pub reveal_existing: Option<bool>,
+    /// Ids of existing objects that stay hidden until a step reveals them (they are not shown at the start).
+    pub keep_hidden: Option<Vec<String>>,
     /// primary | middle | secondary (default) | higher | university: scales default caption, tick-label and value-text sizes (ignored with `append`: the scene keeps its own).
     pub audience: Option<String>,
 }
@@ -97,7 +105,7 @@ pub fn defs() -> Vec<ToolDef> {
             "lesson_storyboard",
             "lesson",
             5,
-            "Build a whole lesson in one call: a new scene (this REPLACES the current scene unless `append: true`, which adds the beats after the current end or at `start`) with a title card (visible from t=0, never a blank first frame), then each beat in order (1 to 12 beats; a recipe, or a caption with steps: any tier-1 or tier-2 tool that creates or animates objects, e.g. shape_*, text_math, layout_axes, grid_transform, rearrange, function_box, balance_scale, anim_*; not lesson_*, export or scene tools), then a recap. `recap: false` and `title_card: false` leave those out, so you can build a partial lesson and continue with `timeline_beat` (start \"end\" or \"after:<id>+s\"). `pace` speeds up or slows down recipes and the title card. A recipe beat plays the recipe's own captions first, then the beat's `caption` is shown as a closing caption (with any `steps` before it) while the recipe is still on screen, so the caption always appears in the video and in export_vtt. Recipes get a region that fits the canvas and fade out when their beat ends. Steps are validated before anything runs; any failure rolls the whole storyboard back (one undo step). Beats with the same caption as the one before keep one caption on screen (no fade out and in). A beat may carry an `id` for later edits. `title: false` on a beat, or `show_titles: false`, leaves out the heading. Returns the scene summary with each beat's time span.",
+            "Build a whole lesson in one call: a lesson built on the current scene: objects and variables that already exist are KEPT (an empty scene is created fresh; `append: true` also starts the beats after the current end or at `start`, with no title card or recap by default), existing objects that no step reveals are shown from the first beat on (`keep_hidden: [ids]` or `reveal_existing: false` leaves them hidden; they fade out before the recap), with a title card (visible from t=0, never a blank first frame), then each beat in order (1 to 12 beats; a recipe, or a caption with steps: any tier-1 or tier-2 tool that creates or animates objects, e.g. shape_*, text_math, layout_axes, grid_transform, rearrange, function_box, balance_scale, anim_*; not lesson_*, export or scene tools), then a recap. `recap: false` and `title_card: false` leave those out, so you can build a partial lesson and continue with `timeline_beat` (start \"end\" or \"after:<id>+s\"). `pace` speeds up or slows down recipes and the title card. A recipe beat plays the recipe's own captions first, then the beat's `caption` is shown as a closing caption (with any `steps` before it) while the recipe is still on screen, so the caption always appears in the video and in export_vtt. Recipes get a region that fits the canvas and fade out when their beat ends. What a beat creates fades out when the beat ends unless the beat (or the storyboard) sets `persist: true`: then it stays on screen into later beats (and on the final frame when there is no recap). Creator steps (shape_*, text_math, layout_axes, function_box ... any tool with a `reveal` argument) show what they create at the step's time by default; `reveal: false` opts out, and a later anim_fade_in / anim_draw / anim_write step on the same id replaces the automatic reveal. Steps are validated before anything runs; any failure rolls the whole storyboard back (one undo step). Beats with the same caption as the one before keep one caption on screen (no fade out and in). A beat may carry an `id` for later edits. `title: false` on a beat, or `show_titles: false`, leaves out the heading. Returns the scene summary with each beat's time span.",
             StoryboardArgs,
             r#"{"title":"What is a derivative?","beats":[{"caption":"The slope of a curve","recipe":{"name":"derivative_slope"}},{"caption":"Zooming in on a limit","recipe":{"name":"limit_approach"}}]}"#,
             lesson_storyboard
