@@ -30,7 +30,7 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
 
 ## Missing features
 - [ ] M6 packaging (cargo-dist binaries, .mcpb, npx lemma-mcp, gallery)
-- [ ] Voice-over / TTS
+- [x] Voice-over / TTS: `narrate`, `narration_set`, `export_video` `narration: true`, player audio sync
 - [x] Equation morph (AST diff): `anim_morph_math` (Q4a)
 - [x] GIF export
 - [x] Interactive player (sliders, beat navigation)

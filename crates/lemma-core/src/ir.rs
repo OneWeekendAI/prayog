@@ -55,6 +55,22 @@ pub struct Scene {
     /// Variables the interactive player lets the viewer drag (`player_interactive`). Older scenes lack it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub interactive: Vec<Interactive>,
+    /// Voice-over: one entry per narrated caption (`narrate`, or a beat's `narration` text). Older scenes lack it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub narration: Vec<Narration>,
+}
+
+/// The spoken line of one caption beat.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Narration {
+    /// Id of the caption text object this line belongs to.
+    pub caption: String,
+    /// Text to speak instead of the caption (absent = speak the caption, TeX turned into words).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    /// Length in seconds of the synthesized audio (set by `narrate`); the beat is never shorter.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duration: Option<f64>,
 }
 
 /// One viewer-controlled variable: the player shows a slider that overrides the tracker's timeline value.
@@ -492,6 +508,11 @@ impl Scene {
         if let Some(a) = &self.audience {
             if !crate::audience::AUDIENCES.contains(&a.as_str()) {
                 errs.push(format!("audience must be one of {}, got `{a}`", crate::audience::AUDIENCES.join(", ")));
+            }
+        }
+        for n in &self.narration {
+            if n.duration.is_some_and(|d| !(d.is_finite() && d >= 0.0)) {
+                errs.push(format!("narration `{}`: duration must be a non-negative number", n.caption));
             }
         }
         for iv in &self.interactive {

@@ -49,6 +49,8 @@ pub struct BeatSpec {
     pub steps: Option<Vec<Step>>,
     /// Keep the objects this beat creates on screen into the following beats (default: the storyboard's `persist`, else false = they fade out when the beat ends). The beat's heading and caption always fade. When a recap follows, persisted objects fade out as the last beat ends; without a recap they stay on the final frame.
     pub persist: Option<bool>,
+    /// Text to speak for this beat instead of the caption (`narrate`; TeX between $ is turned into words).
+    pub narration: Option<String>,
 }
 
 /// A beat's heading: its own text, or a switch (`false` hides it, `true` uses the caption).
@@ -97,6 +99,13 @@ pub struct RetimeArgs {
     pub chars_per_sec: Option<f64>,
     /// Speaking speed in words per minute (30 to 400; chars/s = wpm / 10, so 150 wpm = 15 chars/s). Give this or `chars_per_sec`.
     pub wpm: Option<f64>,
+    /// Only lengthen beats (never shorten one). Default false.
+    pub only_stretch: Option<bool>,
+}
+
+/// Lengthen every captioned beat that is shorter than its narration audio (what `narrate` runs after synthesis).
+pub fn stretch_to_narration(s: &mut crate::Session) -> crate::Result<()> {
+    retime::lesson_retime(s, RetimeArgs { chars_per_sec: Some(crate::tools::lint::CHARS_PER_SEC), wpm: None, only_stretch: Some(true) }).map(|_| ())
 }
 
 pub fn defs() -> Vec<ToolDef> {

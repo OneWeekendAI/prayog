@@ -59,6 +59,8 @@ pub struct ExportVideoArgs {
     pub loop_count: Option<u16>,
     /// GIF only: Floyd-Steinberg dithering (default false; smoother gradients, larger file).
     pub dither: Option<bool>,
+    /// mp4 only: add the voice-over made by `narrate`. The MP4 is written natively; if `ffmpeg` is on PATH the WAV is muxed in as AAC (one file with sound), else `<name>.mp4`, `<name>.wav` and `<name>.vtt` are left side by side and the result says so. Default false.
+    pub narration: Option<bool>,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -96,7 +98,11 @@ pub fn cues(scene: &Value) -> Vec<(f64, f64, String)> {
     for o in arr(scene, "objects").iter().filter(|o| kind_of(o) == "text" && o.get("role").and_then(Value::as_str) == Some("caption")) {
         let id = obj_id(o);
         let Some(start) = tl.iter().filter(|a| action_target(a) == Some(id) && is_reveal(a)).map(|a| action_span(a).0).reduce(f64::min) else { continue };
-        let end = tl.iter().filter(|a| action_target(a) == Some(id) && action_kind(a) == "fade_out" && action_span(a).0 >= start).map(|a| action_span(a).0).reduce(f64::min).unwrap_or(duration);
+        let mut end = tl.iter().filter(|a| action_target(a) == Some(id) && action_kind(a) == "fade_out" && action_span(a).0 >= start).map(|a| action_span(a).0).reduce(f64::min).unwrap_or(duration);
+        // a narrated caption is on the subtitle track while it is spoken (audio + pad), not for the whole hold
+        if let Some(need) = crate::tools::narration::need_secs(scene, id) {
+            end = end.min(start + need);
+        }
         let text = lemma_core::rich::plain(o.get("text").and_then(Value::as_str).unwrap_or("")).trim().to_string();
         if !text.is_empty() && end > start {
             out.push((start, end, text));

@@ -4,6 +4,7 @@ import PlayerApp from "./PlayerApp";
 import { loadSceneFont } from "../font";
 import { loadWasm, validate_json } from "../wasm";
 import { playerParams } from "./params";
+import { hasNarration, narrationUrlFor, type PlayableScene } from "./player";
 
 /** Standalone embeddable player: player.html?scene=<url>[&t=<seconds>][&autoplay=1]. No editor chrome. */
 const root = document.getElementById("root")!;
@@ -28,7 +29,8 @@ if (!p.scene) {
     const json = await r.text();
     const errs: string[] = JSON.parse(validate_json(json));
     if (errs.length) throw new Error(`the scene is not valid: ${errs[0]}`);
-    render(() => <PlayerApp json={json} autoplay={p.autoplay} start={p.start} />, root);
+    const audioUrl = p.narration || (hasNarration(JSON.parse(json) as PlayableScene) ? narrationUrlFor(p.scene) : undefined);
+    render(() => <PlayerApp json={json} autoplay={p.autoplay} start={p.start} audioUrl={audioUrl} />, root);
   } catch (e) {
     fail((e as Error).message);
   }

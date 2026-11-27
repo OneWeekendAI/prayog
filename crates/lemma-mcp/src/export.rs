@@ -455,7 +455,7 @@ mod tests {
     }
 
     fn args0() -> ExportVideoArgs {
-        ExportVideoArgs { format: None, width: None, preset: None, fps: None, path: None, from: None, to: None, loop_count: None, dither: None }
+        ExportVideoArgs { format: None, width: None, preset: None, fps: None, path: None, from: None, to: None, loop_count: None, dither: None, narration: None }
     }
 
     fn find(buf: &[u8], tag: &[u8; 4]) -> Option<usize> {

@@ -407,7 +407,7 @@ fn recipe_beat(s: &mut Session, created: &mut Vec<String>, c: &Ctx, b: &BeatSpec
         note(created, &o);
     }
     // the beat's own caption closes the beat, shown while the recipe's picture is still on screen
-    let o = call_nested(s, ME, "timeline_beat", json!({"caption": b.caption.trim(), "steps": [], "start": r3(end_of(s.scene())), "id": format!("{}_caption", b.id.clone().unwrap_or_else(|| format!("{pfx}{n}")))}))?;
+    let o = call_nested(s, ME, "timeline_beat", json!({"caption": b.caption.trim(), "steps": [], "start": r3(end_of(s.scene())), "id": format!("{}_caption", b.id.clone().unwrap_or_else(|| format!("{pfx}{n}"))), "narration": b.narration}))?;
     mine.extend(o.created.iter().cloned());
     note(created, &o);
     Ok(BeatOut { kind, mine, kept_cap: None })
@@ -444,7 +444,7 @@ fn plain_beat(s: &mut Session, created: &mut Vec<String>, c: &Ctx, b: &BeatSpec,
     }
     all.extend(steps);
     let o = call_nested(s, ME, "timeline_beat", {
-        let mut ta = json!({"caption": b.caption.trim(), "steps": all, "start": r3(start)});
+        let mut ta = json!({"caption": b.caption.trim(), "steps": all, "start": r3(start), "narration": b.narration});
         if let Some(id) = &b.id {
             ta["id"] = json!(id);
         }

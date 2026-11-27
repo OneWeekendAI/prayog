@@ -26,6 +26,7 @@ pub(super) fn lesson_retime(s: &mut Session, a: RetimeArgs) -> Result<Outcome> {
         let scene = s.scene().clone();
         let tl = arr(&scene, "timeline");
         let mut beats: Vec<(f64, f64, String, f64)> = vec![]; // (start, shown, text, factor)
+        let only_stretch = a.only_stretch == Some(true);
         for o in arr(&scene, "objects").iter().filter(|o| kind_of(o) == "text" && o.get("role").and_then(Value::as_str) == Some("caption")) {
             let id = obj_id(o);
             let Some(start) = tl.iter().filter(|x| action_target(x) == Some(id) && is_reveal(x)).map(|x| action_span(x).0).reduce(f64::min) else { continue };
@@ -33,7 +34,16 @@ pub(super) fn lesson_retime(s: &mut Session, a: RetimeArgs) -> Result<Outcome> {
             let text = o.get("text").and_then(Value::as_str).unwrap_or("").to_string();
             let want = (text.chars().count() as f64 / cps).max(MIN_CAPTION_SECS) + PAD;
             let shown = (fade - start).max(0.1);
-            beats.push((start, shown, text, (want / shown).clamp(0.5, 3.0)));
+            // a beat is never shorter than its audio (the 3x cap on stretching does not apply to it)
+            let audio = crate::tools::narration::need_secs(&scene, id).unwrap_or(0.0);
+            let mut factor = (want / shown).clamp(0.5, 3.0);
+            if only_stretch {
+                factor = factor.max(1.0);
+            }
+            if shown * factor + 1e-9 < audio {
+                factor = audio / shown;
+            }
+            beats.push((start, shown, text, factor));
         }
         beats.sort_by(|x, y| x.0.total_cmp(&y.0));
         if beats.is_empty() {

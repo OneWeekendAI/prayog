@@ -106,6 +106,14 @@ export_vtt({}) ; export_contact_sheet({"frames":12,"path":"docs/img/my-lesson.pn
 
 ![demo contact sheet](docs/img/demo-contact-sheet.png)
 
+## Voice-over (narration)
+
+`narrate` speaks each beat's caption (TeX between `$...$` becomes words: `\frac{a}{b}` is "a over b", `x^2` "x squared", `\pi` "pi", `=` "equals") or the beat's optional `narration` text, writes `exports/<title>.wav`, and lengthens any beat shorter than its audio, so a lesson never cuts the voice (`lesson_retime` respects it too). Then `export_video` with `narration: true` writes the MP4 natively and, when `ffmpeg` is on PATH, muxes the audio in as AAC; without ffmpeg you get `video.mp4`, `video.wav` and `video.vtt` side by side. The interactive player plays `<scene>.wav` next to the scene JSON (or `?narration=<url>`) in sync with play, pause, seek and beat jumps.
+
+Backends: `auto` (macOS `say`, else `espeak-ng`; if neither exists it errors with an install hint), `say`, `espeak-ng`, and the cloud backends `openai` and `elevenlabs`. `tone` makes silent audio of a length that follows the text, for tests.
+
+**Privacy.** Speech is made on your machine by default. The cloud backends are never chosen by `auto`: they run only when you pass `backend: "openai"` or `"elevenlabs"` and `OPENAI_API_KEY` / `ELEVENLABS_API_KEY` is set in the environment. Only then is the narration text sent to that service (through `curl`; the key is not put on a command line). Without the key nothing leaves your machine.
+
 ## Layout
 
 - `crates/lemma-core`: IR, tiny CAS (parse, eval, derivative), motion, display list. No wasm deps.

@@ -3,7 +3,7 @@ import { Button, IconButton, Slider } from "../ui";
 import { draw, type Item, type Meta } from "../render";
 import { Engine } from "../wasm";
 import {
-  beatIndexAt, beatsOf, captionAt, crossedPause, fmtTime, interactivesOf, nextBeatTime, overridesJson, pauseTimes, prevBeatTime,
+  beatIndexAt, beatsOf, syncAudio, captionAt, crossedPause, fmtTime, interactivesOf, nextBeatTime, overridesJson, pauseTimes, prevBeatTime,
   setOverride, shownValue, snapValue, type Overrides, type PlayableScene,
 } from "./player";
 import "./player.css";
@@ -15,6 +15,8 @@ export interface PlayerAppProps {
   autoplay?: boolean;
   /** Initial time in seconds. */
   start?: number;
+  /** URL of the narration WAV (made by `narrate`); played in sync with the scene. Absent or unloadable: silent. */
+  audioUrl?: string;
 }
 
 /** Interactive player: play/pause, scrubber with beat markers, beat navigation (buttons, arrow keys) and real
@@ -36,6 +38,16 @@ export default function PlayerApp(props: PlayerAppProps) {
   const [offered, setOffered] = createSignal(false); // paused at a slider's beat: nudge the viewer to drag it
   let last = 0;
   let raf = 0;
+  // voice-over: one <audio> element that follows the scene clock (play/pause, seeks, beat jumps)
+  let audio: HTMLAudioElement | undefined;
+  let audioOk = false;
+  const followAudio = () => {
+    if (!audio || !audioOk) return;
+    const c = syncAudio(time(), audio.currentTime, playing(), audio.duration);
+    if (c.seek !== undefined) audio.currentTime = c.seek;
+    if (c.play && audio.paused) void audio.play().catch(() => undefined);
+    else if (!c.play && !audio.paused) audio.pause();
+  };
 
   const beatIdx = createMemo(() => beatIndexAt(beats, time()));
   const caption = createMemo(() => captionAt(beats, time()));
@@ -57,6 +69,11 @@ export default function PlayerApp(props: PlayerAppProps) {
     time();
     overrides();
     paint();
+  });
+  createEffect(() => {
+    time();
+    playing();
+    followAudio();
   });
 
   const seek = (t: number) => {
@@ -112,6 +129,17 @@ export default function PlayerApp(props: PlayerAppProps) {
   };
 
   onMount(() => {
+    if (props.audioUrl) {
+      audio = new Audio(props.audioUrl);
+      audio.preload = "auto";
+      audio.addEventListener("loadedmetadata", () => {
+        audioOk = Number.isFinite(audio!.duration);
+        followAudio();
+      });
+      audio.addEventListener("error", () => {
+        audioOk = false; // no WAV next to the scene: play silently
+      });
+    }
     last = performance.now();
     raf = requestAnimationFrame(tick);
     const ro = new ResizeObserver(paint);
@@ -119,6 +147,7 @@ export default function PlayerApp(props: PlayerAppProps) {
     window.addEventListener("keydown", onKey);
     onCleanup(() => {
       cancelAnimationFrame(raf);
+      audio?.pause();
       ro.disconnect();
       window.removeEventListener("keydown", onKey);
       engine.free();

@@ -27,6 +27,8 @@ export interface PlayableScene {
   timeline: { action: string; target?: unknown; start: number; duration: number }[];
   trackers?: Record<string, number>;
   interactive?: Interactive[];
+  /** Voice-over lines (`narrate`): one per caption; `duration` is set once the audio was synthesized. */
+  narration?: { caption: string; text?: string; duration?: number }[];
 }
 
 /** Beats = the caption intervals of the scene (what lesson_storyboard / timeline_beat produce), in time order. */
@@ -113,3 +115,31 @@ export const overridesJson = (o: Overrides): string => JSON.stringify(o);
 export const shownValue = (name: string, o: Overrides, timeline: Record<string, number>): number => o[name] ?? timeline[name] ?? 0;
 
 export const fmtTime = (s: number) => `${s.toFixed(1)}s`;
+
+/** Does the scene have synthesized voice-over? Then the player looks for the audio next to the scene. */
+export const hasNarration = (scene: PlayableScene): boolean => (scene.narration ?? []).some((n) => Number.isFinite(n.duration) && (n.duration ?? 0) > 0);
+
+/** `lesson.json` -> `lesson.wav` (query string kept off, a name without .json just gets .wav). */
+export function narrationUrlFor(sceneUrl: string): string {
+  const [path] = sceneUrl.split(/[?#]/);
+  return path.replace(/\.json$/i, "") + ".wav";
+}
+
+/** Audio is allowed to drift this far from the scene clock (seconds) before it is re-seeked. */
+export const AUDIO_DRIFT = 0.25;
+
+export interface AudioCmd {
+  /** Seek the audio element to this time first (absent: leave it). */
+  seek?: number;
+  /** Whether the audio should be playing afterwards. */
+  play: boolean;
+}
+
+/** What to do with the audio element so it follows the scene clock `t` (the audio track is as long as the scene):
+ *  play only while the scene plays and the audio has not ended, jump when it drifts or after a seek. */
+export function syncAudio(t: number, audioT: number, playing: boolean, audioDuration: number, drift = AUDIO_DRIFT): AudioCmd {
+  const inside = t < audioDuration - 1e-3;
+  const cmd: AudioCmd = { play: playing && inside };
+  if (Math.abs(audioT - t) > (playing ? drift : 0.02)) cmd.seek = Math.min(Math.max(t, 0), Math.max(audioDuration - 1e-3, 0));
+  return cmd;
+}

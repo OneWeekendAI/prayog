@@ -22,6 +22,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 mod export;
+mod narrate;
+mod tts;
 mod preview;
 mod prompts;
 mod prompts_physics;
@@ -214,11 +216,22 @@ fn run_host_inner(session: &mut lemma_tools::Session, name: &str, args: Value) -
             export::write_file(&path, text.as_bytes())?;
             ok_text(serde_json::json!({"path": path.display().to_string(), "cues": cues, "size_bytes": text.len()}).to_string())
         }
+        "narrate" => {
+            let a: lemma_tools::tools::narration::NarrateArgs = parse_args(args).map_err(e)?;
+            let r = narrate::narrate(session, &repo_root(), &a, None)?;
+            ok_text(r.to_string())
+        }
         "export_video" => {
             let a: ExportVideoArgs = parse_args(args).map_err(e)?;
             let cp = load(session, &None, &None)?;
             let ext = if a.format.as_deref().is_some_and(|f| f.eq_ignore_ascii_case("gif")) { "gif" } else { "mp4" };
             let path = export::resolve_path(&repo_root(), &a.path, &export::slug(&cp.scene.title), ext)?;
+            if a.narration == Some(true) {
+                if ext == "gif" {
+                    return Err("narration: true needs format mp4 (a GIF has no sound)".into());
+                }
+                return Ok(ok_text(narrate::export_with_narration(&cp, session.scene(), &a, &path, None)?.to_string()));
+            }
             let report = if ext == "gif" { export::export_gif(&cp, &a, &path)? } else { export::export_video(&cp, &a, &path)? };
             ok_text(report.to_string())
         }

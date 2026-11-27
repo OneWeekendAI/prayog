@@ -67,7 +67,7 @@ pub fn dead_gaps_with(scene: &Value, clip_hold: bool, cps: f64) -> Vec<DeadGap> 
     for o in arr(scene, "objects").iter().filter(|o| kind_of(o) == "text") {
         let id = obj_id(o);
         let read = o.get("text").and_then(Value::as_str).map_or(0, |t| t.chars().count()) as f64 / cps;
-        let need = if o.get("role").and_then(Value::as_str) == Some("caption") { read.max(MIN_CAPTION_SECS) } else { read };
+        let need = if o.get("role").and_then(Value::as_str) == Some("caption") { read.max(MIN_CAPTION_SECS).max(crate::tools::narration::need_secs(scene, id).unwrap_or(0.0)) } else { read };
         for a in tl.iter().filter(|a| action_target(a) == Some(id) && is_reveal(a)) {
             let st = action_span(a).0;
             busy.push((st, st + need));
@@ -254,9 +254,9 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
                 .map(|a| action_span(a).0)
                 .reduce(f64::min)
                 .unwrap_or(duration);
-            let need = (text.chars().count() as f64 / CHARS_PER_SEC).max(MIN_CAPTION_SECS);
+            let need = (text.chars().count() as f64 / CHARS_PER_SEC).max(MIN_CAPTION_SECS).max(crate::tools::narration::need_secs(scene, id).unwrap_or(0.0));
             if end - start + 1e-6 < need {
-                issues.push(Issue { severity: "warning", code: "caption_too_short", ids: vec![id.into()], message: format!("caption `{id}` is shown for {:.1}s but needs {need:.1}s to read ({} chars)", (end - start).max(0.0), text.chars().count()) });
+                issues.push(Issue { severity: "warning", code: "caption_too_short", ids: vec![id.into()], message: format!("caption `{id}` is shown for {:.1}s but needs {need:.1}s to read or hear ({} chars)", (end - start).max(0.0), text.chars().count()) });
             }
         }
     }

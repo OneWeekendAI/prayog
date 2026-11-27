@@ -71,6 +71,8 @@ pub struct BeatArgs {
     pub min_duration: Option<f64>,
     /// Beat id (default beat1, beat2 ...). Works in "after:<id>".
     pub id: Option<String>,
+    /// Text to speak for this beat instead of the caption (`narrate`; TeX between $ is turned into words). Default: the caption.
+    pub narration: Option<String>,
 }
 
 pub fn defs() -> Vec<ToolDef> {
@@ -282,6 +284,9 @@ fn timeline_beat(s: &mut Session, a: BeatArgs) -> Result<Outcome> {
         let end = ((start + want) * 10.0).ceil() / 10.0;
         acc.add(&call_nested(s, "timeline_beat", "anim_fade_out", json!({"target": cap_id, "duration": 0.4, "start": r3(end)}))?);
         tag_actions_from(s, from, &tag)?;
+        if let Some(n) = a.narration.as_deref().map(str::trim).filter(|n| !n.is_empty()) {
+            crate::tools::narration::set_text(s, &cap_id, n)?;
+        }
         acc.start = Some(start);
         acc.end = Some(end + 0.4);
         let mut o = acc.outcome(format!("beat `{tag}` from {}s to {}s: \"{}\"", r3(start), r3(end), text), &tag);

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { initSync, Engine } from "../wasm/lemma_wasm";
 import { playerParams } from "./params";
 import {
-  beatIndexAt, beatsOf, captionAt, crossedPause, interactivesOf, nextBeatTime, overridesJson, pauseTimes, prevBeatTime, setOverride, shownValue, snapValue,
+  beatIndexAt, beatsOf, hasNarration, narrationUrlFor, syncAudio, captionAt, crossedPause, interactivesOf, nextBeatTime, overridesJson, pauseTimes, prevBeatTime, setOverride, shownValue, snapValue,
   type PlayableScene,
 } from "./player";
 
@@ -95,7 +95,35 @@ describe("override application", () => {
 
 describe("player page params", () => {
   it("reads scene, t and autoplay", () => {
-    expect(playerParams("?scene=/samples/x.json&t=4.5&autoplay=1")).toEqual({ scene: "/samples/x.json", start: 4.5, autoplay: true });
-    expect(playerParams("")).toEqual({ scene: "", start: 0, autoplay: false });
+    expect(playerParams("?scene=/samples/x.json&t=4.5&autoplay=1")).toEqual({ scene: "/samples/x.json", start: 4.5, autoplay: true, narration: "" });
+    expect(playerParams("")).toEqual({ scene: "", start: 0, autoplay: false, narration: "" });
+  });
+});
+
+describe("voice-over sync", () => {
+  it("finds narration and the WAV next to the scene", () => {
+    expect(hasNarration(scene)).toBe(false);
+    expect(hasNarration({ ...scene, narration: [{ caption: "beat1_caption" }] })).toBe(false);
+    expect(hasNarration({ ...scene, narration: [{ caption: "beat1_caption", duration: 3.2 }] })).toBe(true);
+    expect(narrationUrlFor("/lessons/m04/scene.json")).toBe("/lessons/m04/scene.wav");
+    expect(narrationUrlFor("https://x.org/a.json?v=2")).toBe("https://x.org/a.wav");
+    expect(playerParams("?scene=s.json&narration=/n.wav").narration).toBe("/n.wav");
+  });
+  it("plays while the scene plays and pauses with it", () => {
+    expect(syncAudio(3, 3, true, 20)).toEqual({ play: true });
+    expect(syncAudio(3, 3, false, 20)).toEqual({ play: false });
+  });
+  it("re-seeks after a jump or drift, and tolerates small drift while playing", () => {
+    expect(syncAudio(10, 3, true, 20)).toEqual({ play: true, seek: 10 });
+    expect(syncAudio(3.1, 3, true, 20)).toEqual({ play: true });
+    expect(syncAudio(3.6, 3, true, 20)).toEqual({ play: true, seek: 3.6 });
+    // paused seeks (scrubbing, beat buttons) land exactly
+    expect(syncAudio(7, 3, false, 20)).toEqual({ play: false, seek: 7 });
+    expect(syncAudio(7.005, 7, false, 20)).toEqual({ play: false });
+  });
+  it("stops at the end of the audio and never seeks past it", () => {
+    expect(syncAudio(20, 19.9, true, 20).play).toBe(false);
+    expect(syncAudio(25, 5, true, 20)).toEqual({ play: false, seek: 19.999 });
+    expect(syncAudio(-2, 5, false, 20)).toEqual({ play: false, seek: 0 });
   });
 });
