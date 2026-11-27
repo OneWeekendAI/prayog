@@ -49,6 +49,9 @@ pub struct Scene {
     /// these first and falls back to the default palette.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub palette: BTreeMap<String, String>,
+    /// Stated visual facts (`check_geometry`): opaque to the core, re-run by `lint_scene` as `geometry_check` issues.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub checks: Vec<serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

@@ -76,6 +76,7 @@ pub fn registry() -> &'static [ToolDef] {
         v.extend(crate::tools::core::defs());
         v.extend(crate::tools::legacy::defs());
         v.extend(crate::tools::lint::defs());
+        v.extend(crate::tools::check_geometry::defs());
         v.extend(crate::tools::object::defs());
         v.extend(crate::tools::style::defs());
         v.extend(crate::tools::number::defs());

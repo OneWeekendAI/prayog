@@ -92,7 +92,7 @@ fn start_of(s: &Session, t: &Option<Time>) -> Result<f64> {
 /// Toolsets a step may never call: the scene and help tools (`core`), lint, `output` (render and export),
 /// the `lesson_*` tools, and the `timeline` toolset (a step is not a place to nest or edit timelines).
 /// Tier 3+ tools (topic recipes, geometry constructions) are not steps either: a storyboard beat takes them as `recipe`.
-pub const STEP_DENIED_TOOLSETS: &[&str] = &["core", "legacy", "lint", "output", "lesson", "timeline"];
+pub const STEP_DENIED_TOOLSETS: &[&str] = &["core", "legacy", "lint", "check", "output", "lesson", "timeline"];
 
 /// Tools a beat, sequence, parallel group or stagger may run: any tool of tier 1 or 2 that creates or animates
 /// scene objects (shapes, text, layout, graphs, linear, primitives such as `rearrange`, `function_box` and

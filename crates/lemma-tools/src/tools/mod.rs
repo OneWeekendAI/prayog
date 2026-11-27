@@ -7,6 +7,7 @@ pub mod layout_plus;
 pub mod diagram;
 pub mod legacy;
 pub mod lint;
+pub mod check_geometry;
 pub mod lint_layout;
 pub mod lint_quality;
 pub mod lint_physics;

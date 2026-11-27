@@ -47,4 +47,4 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
 - [x] Q3c Consecutive anim_tween_var steps in a beat run in sequence
 - [x] Q3d balance_scale / function_box: size control, hidden until revealed, larger labels, >12 pan items, function_box chaining
 - [x] Q3e Autofix off_canvas shrinks instead of jumping/wrapping; caption-over-curve fix
-- [ ] Q3f A check that drawn geometry matches the stated maths (v3 audit found 9 such errors that CAS + lint + coordinators missed)
+- [x] Q3f A check that drawn geometry matches the stated maths (v3 audit found 9 such errors that CAS + lint + coordinators missed): `check_geometry` (check toolset, tier 2), checks stored in scene, re-run by lint_scene
