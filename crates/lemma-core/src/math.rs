@@ -143,9 +143,12 @@ const NAMED: [(&str, &str); 16] = [
 ];
 
 /// A `\color` argument as a hex colour: theme role, named colour, or hex (`#rgb`, `#rrggbb`, `rrggbb`); anything else is kept as is.
-pub fn resolve_colour(name: &str) -> String {
+pub fn resolve_colour(name: &str, palette: &BTreeMap<String, String>) -> String {
     let n = name.trim();
     let l = n.to_lowercase();
+    if let Some(h) = palette.get(&l) {
+        return h.clone();
+    }
     if let Some((_, h)) = ROLES.iter().chain(NAMED.iter()).find(|(k, _)| *k == l) {
         return h.to_string();
     }
@@ -277,7 +280,7 @@ pub fn term_groups(lay: &Layout) -> Vec<usize> {
 /// Shape items for a layout, in layout (reading) order. `reveal` in 0..=1 shows part of it (see [`Reveal`]).
 /// Colour: `over` (timed part recolours), `node_colors`, then the TeX `\color`, then `base`.
 #[allow(clippy::too_many_arguments)]
-pub fn items(lay: &Layout, place: &Place, base: &str, node_colors: &BTreeMap<String, String>, over: &HashMap<NodeId, String>, opacity: f32, reveal: f64, mode: Reveal) -> Vec<Item> {
+pub fn items(lay: &Layout, place: &Place, base: &str, node_colors: &BTreeMap<String, String>, over: &HashMap<NodeId, String>, palette: &BTreeMap<String, String>, opacity: f32, reveal: f64, mode: Reveal) -> Vec<Item> {
     let n = lay.shapes.len();
     // per shape opacity multiplier (None = hidden)
     let mult: Vec<Option<f32>> = if reveal >= 1.0 {
@@ -329,7 +332,7 @@ pub fn items(lay: &Layout, place: &Place, base: &str, node_colors: &BTreeMap<Str
             id: String::new(),
             node: sh.node.0,
             d: shape_path(&sh.kind, x0, place.anchor[1], place.size),
-            fill: over.get(&sh.node).cloned().or_else(|| colours.get(&sh.node).cloned()).or_else(|| sh.color.as_deref().map(resolve_colour)).unwrap_or_else(|| base.to_string()),
+            fill: over.get(&sh.node).cloned().or_else(|| colours.get(&sh.node).cloned()).or_else(|| sh.color.as_deref().map(|c| resolve_colour(c, palette))).unwrap_or_else(|| base.to_string()),
             opacity: opacity * m,
         })
         .collect()

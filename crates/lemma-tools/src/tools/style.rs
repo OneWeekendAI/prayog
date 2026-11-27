@@ -141,6 +141,14 @@ fn palette_set(s: &mut Session, a: PaletteSetArgs) -> Result<Outcome> {
         for (k, v) in &new_roles {
             d.palette.insert(k.clone(), v.clone());
         }
+        // the scene carries only a customised palette; the default stays implicit
+        if d.palette == default_palette() {
+            if let Some(o) = d.scene.as_object_mut() {
+                o.remove("palette");
+            }
+        } else {
+            d.scene["palette"] = json!(d.palette);
+        }
         if let Some(b) = &bg {
             d.scene["background"] = json!(b);
         }

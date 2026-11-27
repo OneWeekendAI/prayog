@@ -1120,7 +1120,7 @@ impl Cx<'_> {
         let place = crate::math::Place { anchor: p, size: *size, align: align.as_deref().unwrap_or("left") };
         let empty = std::collections::BTreeMap::new();
         let over = self.part_colours(obj, &lay);
-        out.extend(crate::math::items(&lay, &place, &col("#e8eaed"), node_colors.as_ref().unwrap_or(&empty), &over, op, rv, create_mode(&self.cp.scene, obj, self.t)));
+        out.extend(crate::math::items(&lay, &place, &col("#e8eaed"), node_colors.as_ref().unwrap_or(&empty), &over, &scene.palette, op, rv, create_mode(&self.cp.scene, obj, self.t)));
         out
     }
 
@@ -1156,7 +1156,7 @@ impl Cx<'_> {
         let rich_text = shown_text.contains('$');
         let line = |text: String, y: f32, shown: Option<u32>| -> Vec<Item> {
             if rich_text {
-                return crate::rich::line_items(&text, [p[0], y], *size, &col("#e8eaed"), &align, op, shown.map(|k| k as usize));
+                return crate::rich::line_items(&text, [p[0], y], *size, &col("#e8eaed"), &align, op, shown.map(|k| k as usize), &self.cp.scene.palette);
             }
             vec![Item::Text {
                 id: String::new(), pos: [p[0], y], text, size: *size, color: col("#e8eaed"), align: align.clone(), opacity: op, rotate: 0.0, shown,

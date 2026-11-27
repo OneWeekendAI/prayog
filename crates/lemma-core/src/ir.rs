@@ -45,6 +45,10 @@ pub struct Scene {
     /// Scales the default caption, tick-label and value-text sizes and the readable minimum.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub audience: Option<String>,
+    /// Custom theme colour roles (role name -> hex), set by `palette_set`; `\color{role}` in TeX reads
+    /// these first and falls back to the default palette.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub palette: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

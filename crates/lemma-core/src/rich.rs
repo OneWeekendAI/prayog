@@ -118,7 +118,7 @@ pub fn width(text: &str, size: f32) -> f32 {
 /// Display items for one line: text runs as `Item::Text`, math as shapes, on one baseline.
 /// `shown` counts source characters revealed from the start of the line (typewriter).
 #[allow(clippy::too_many_arguments)]
-pub fn line_items(line: &str, pos: [f32; 2], size: f32, color: &str, align: &str, opacity: f32, shown: Option<usize>) -> Vec<Item> {
+pub fn line_items(line: &str, pos: [f32; 2], size: f32, color: &str, align: &str, opacity: f32, shown: Option<usize>, palette: &std::collections::BTreeMap<String, String>) -> Vec<Item> {
     let segs = segments(line);
     let total = width(line, size);
     let mut x = match align {
@@ -142,7 +142,7 @@ pub fn line_items(line: &str, pos: [f32; 2], size: f32, color: &str, align: &str
                 Ok(lay) => {
                     if avail.is_none_or(|a| a >= src_len) {
                         let place = math::Place { anchor: [x, pos[1]], size: size * x_height_scale(), align: "left" };
-                        out.extend(math::items(&lay, &place, color, &empty, &none, opacity, 1.0, math::Reveal::Glyph));
+                        out.extend(math::items(&lay, &place, color, &empty, &none, palette, opacity, 1.0, math::Reveal::Glyph));
                     }
                 }
                 Err(_) => emit_text(&mut out, m, x, pos[1], size, color, opacity, avail),
