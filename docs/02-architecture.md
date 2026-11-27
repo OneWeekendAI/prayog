@@ -54,7 +54,7 @@ Planned module to actual:
 | `layout` (Cassowary) | Not built. Heuristic lint (`lint*.rs`) plus `lesson_autofix` replace it. |
 | `templates` (lesson retrieval) | Not built. `lemma-core` `template.rs` is only `{expr}` text templates. |
 | `timeline`, `keyframes`, `eval`, `params` | `lemma-core` `motion.rs` (`Compiled`, `frame`), `ir.rs` actions and trackers. |
-| `morph` (AST diff) | Not built. `anim_morph` is a polygon morph only. |
+| `morph` (AST diff) | Built as `anim_morph_math` (`morph` action, `lemma-core/src/morph.rs`); `anim_morph` is the polygon morph. |
 | `geom` (`kurbo`) | Not used; geometry is in `motion.rs` and `axes.rs`. |
 | `render` | Canvas2D (web) and `tiny-skia` (native). No WebGPU/WebGL2. |
 | `typeset` | `lemma-typeset`. |

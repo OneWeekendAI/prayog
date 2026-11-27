@@ -243,6 +243,7 @@ pub fn action_label(kind: &str) -> &'static str {
         "fade_out" => "Fade out",
         "tween" => "Animate value",
         "recolor" => "Change colour",
+        "morph" => "Morph formula",
         _ => "Action",
     }
 }
@@ -346,6 +347,7 @@ mod tests {
             ActionKind::FadeOut { .. } => "fade_out",
             ActionKind::Tween { .. } => "tween",
             ActionKind::Recolor { .. } => "recolor",
+            ActionKind::Morph { .. } => "morph",
         }
     }
 

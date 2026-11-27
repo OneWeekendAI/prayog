@@ -361,6 +361,20 @@ anim_args!(
     }
 );
 anim_args!(
+    MorphMathArgs {
+        /// The math object that morphs. It keeps its id: afterwards it shows the new TeX (or the placement of `to`), so later actions on it (fade out, recolor, another morph) follow on.
+        target: String,
+        /// New TeX for `target`, same placement (give this or `to`). Mark parts with `\\id{name}{...}` on both sides to pin what moves where.
+        to_tex: Option<String>,
+        /// Alternatively an existing math object whose TeX and placement `target` morphs into (leave it hidden: it needs no reveal).
+        to: Option<String>,
+        /// line (default) or arc: matched pieces swing over the top when moving right and underneath when moving left, nice for swapping sides of an equation.
+        path: Option<String>,
+        /// Forced matches `{source: target}`: each an `\\id` label or a TeX fragment present in that formula (e.g. {"3": "3", "+": "-"}). Applied before automatic matching.
+        map: Option<std::collections::BTreeMap<String, String>>,
+    }
+);
+anim_args!(
     WaitArgs {
         /// Seconds to hold (default 1). Anything started with "end" or "after:<id>" waits for it.
         seconds: Option<f64>,
@@ -379,6 +393,7 @@ pub fn defs() -> Vec<ToolDef> {
         tool!("anim_rotate", "anim", 1, "Rotate any object by an angle in degrees (counter-clockwise), about its centre or a point.", RotateArgs, r#"{"target":"tri","angle":90}"#, anim_rotate),
         tool!("anim_scale", "anim", 1, "Scale any object by a factor, about its centre or a point.", ScaleArgs, r#"{"target":"circ","factor":1.5}"#, anim_scale),
         tool!("anim_recolor", "anim", 1, "Change an object's colour smoothly (palette role or hex). With `parts` on a math object only those labelled parts change.", RecolorArgs, r#"{"target":"sq1","to":"warn"}"#, anim_recolor),
+        tool!("anim_morph_math", "anim", 1, "Equation morph for algebra steps: a math object turns into new TeX (`to_tex`) or into another math object (`to`). Pieces are matched by `\\id{name}{...}` tags present on both sides, then identical sub-expressions (largest first, in reading order), then identical glyphs by nearest position; matched pieces glide (path line or arc) and resize, unmatched ones fade out or in; `map` forces matches. Default 1.2 s. Example: x+3=7 to x=7-3 with path arc.", MorphMathArgs, r#"{"target":"eq1","to_tex":"x=7-3","path":"arc"}"#, anim_morph_math),
         tool!("anim_wait", "anim", 1, "Hold still for some seconds; later steps started with \"end\" or \"after:<id>\" wait for it.", WaitArgs, r#"{"seconds":1.5}"#, anim_wait),
     ]
 }
@@ -766,6 +781,51 @@ fn anim_recolor(s: &mut Session, a: RecolorArgs) -> Result<Outcome> {
         Ok((id, tm))
     })?;
     Ok(finish(format!("recolor `{}` to {} at {}s", a.target, to, tm.start), aid, Some(&a.target), &tm, vec![], vec![]))
+}
+
+fn anim_morph_math(s: &mut Session, a: MorphMathArgs) -> Result<Outcome> {
+    if a.to_tex.is_some() == a.to.is_some() {
+        return Err(ToolError("give exactly one of `to_tex` (new TeX for the same object) and `to` (another math object to morph into)".into()));
+    }
+    if let Some(p) = &a.path {
+        if !matches!(p.as_str(), "line" | "arc") {
+            return Err(ToolError(format!("path `{p}` must be line or arc")));
+        }
+    }
+    let mut warns = vec![];
+    let (aid, tm) = s.edit(|d| {
+        let obj = require_object(&d.scene, &a.target)?;
+        if kind_of(obj) != "math" {
+            return Err(ToolError(format!("`{}` is a {} object; anim_morph_math needs a math object (text_math)", a.target, kind_of(obj))));
+        }
+        let cur = obj.get("tex").and_then(Value::as_str).unwrap_or("").to_string();
+        if let Some(b) = &a.to {
+            let bo = require_object(&d.scene, b)?;
+            if kind_of(bo) != "math" || *b == a.target {
+                return Err(ToolError(format!("`to` must be another math object, `{b}` is not")));
+            }
+        }
+        if a.to_tex.as_deref() == Some(cur.as_str()) {
+            warns.push("to_tex equals the current TeX: nothing moves".to_string());
+        }
+        let tm = a.timing(d, 1.2)?;
+        let mut f = json!({"action": "morph", "target": a.target});
+        if let Some(t) = &a.to_tex {
+            f["to_tex"] = json!(t);
+        }
+        if let Some(b) = &a.to {
+            f["to"] = json!(b);
+        }
+        if let Some(p) = &a.path {
+            f["path"] = json!(p);
+        }
+        if let Some(m) = &a.map {
+            f["map"] = json!(m);
+        }
+        let id = push_action(d, &tm, &format!("morph_{}", safe(&a.target)), f, None);
+        Ok((id, tm))
+    })?;
+    Ok(finish(format!("morph `{}` at {}s for {}s", a.target, tm.start, tm.duration), aid, Some(&a.target), &tm, vec![], warns))
 }
 
 /// `#rrggbbaa` to `#rrggbb` (the engine's recolor takes opaque colours).

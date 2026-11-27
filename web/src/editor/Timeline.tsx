@@ -10,7 +10,7 @@ import { displayNames } from "./names";
 const SNAP = 0.05;
 const snap = (v: number) => Math.round(v / SNAP) * SNAP;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-const LABEL: Record<string, string> = { create: "Draw", fade_in: "Fade in", fade_out: "Fade out", tween: "Animate", recolor: "Colour" };
+const LABEL: Record<string, string> = { create: "Draw", fade_in: "Fade in", fade_out: "Fade out", tween: "Animate", recolor: "Colour", morph: "Morph" };
 
 const LABEL_W = 168;
 /** Empty space after the end so the last ruler label and bar are never clipped. */

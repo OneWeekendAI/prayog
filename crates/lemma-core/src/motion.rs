@@ -4,6 +4,7 @@ use crate::expr::Expr;
 use crate::ir::Bound;
 use crate::ir::{parse_hex_color, Arrow, Action, ActionKind, Kind, Object, Scene, Transform};
 use crate::template;
+use lemma_typeset::ShapeKind;
 use std::collections::HashMap;
 
 const SAMPLES: usize = 200;
@@ -259,6 +260,8 @@ pub struct Compiled {
     derivs: HashMap<String, Expr>,
     exprs: HashMap<String, Expr>,
     parent: HashMap<String, String>,
+    /// Equation morphs per math object, with the shape correspondence worked out once.
+    morphs: HashMap<String, Vec<crate::morph::Seg>>,
 }
 
 impl Compiled {
@@ -327,7 +330,8 @@ impl Compiled {
             }
         }
         let parent = scene.group_parents();
-        Compiled { scene, graphs, derivs, exprs, parent }
+        let morphs = crate::morph::segments(&scene).0;
+        Compiled { scene, graphs, derivs, exprs, parent, morphs }
     }
 
     pub fn graph(&self, id: &str) -> Option<&Expr> {
@@ -1100,27 +1104,115 @@ impl Cx<'_> {
 
     #[allow(clippy::too_many_arguments)]
     fn gen_math(&self, g: &Gen, tex: &str, pos: &[f64; 2], size: &f32, align: &Option<String>, on: &Option<String>, at: &Option<[String; 2]>, display: &bool, node_colors: &Option<std::collections::BTreeMap<String, String>>) -> DisplayList {
+        if let Some(segs) = self.cp.morphs.get(&g.obj.id) {
+            // the latest morph that has started decides; before the first one the object is as written
+            let cur = segs.iter().rposition(|s| s.start <= self.t);
+            let mut st = &segs[0].from;
+            if let Some(i) = cur {
+                let seg = &segs[i];
+                let p = progress(self.t, seg.start, seg.duration);
+                if p > 0.0 && p < 1.0 && !seg.noop {
+                    return self.math_morph(g, seg, seg.ease.apply(p));
+                }
+                st = if p > 0.0 { &seg.to } else { &seg.from };
+            }
+            return self.math_plain(g, &st.tex, &st.pos, &st.size, &st.align, &st.on, &st.at, &st.display, &st.node_colors);
+        }
+        self.math_plain(g, tex, pos, size, align, on, at, display, node_colors)
+    }
+
+    /// Scene-px anchor of a math placement; None when its frame is missing or its coordinates do not evaluate.
+    fn math_anchor(&self, pos: &[f64; 2], on: &Option<String>, at: &Option<[String; 2]>) -> Option<[f32; 2]> {
+        match (on, at) {
+            (Some(on), Some(at)) => {
+                let fr = frame_of(&self.cp.scene, on)?;
+                pt(&|s: &str| self.ev(s), &fr, at)
+            }
+            _ => Some([pos[0] as f32, pos[1] as f32]),
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn math_plain(&self, g: &Gen, tex: &str, pos: &[f64; 2], size: &f32, align: &Option<String>, on: &Option<String>, at: &Option<[String; 2]>, display: &bool, node_colors: &Option<std::collections::BTreeMap<String, String>>) -> DisplayList {
         let mut out: DisplayList = Vec::new();
         let obj = g.obj;
-        let op = g.op;
-        let rv = g.rv;
-        let cp = self.cp;
-        let scene = &cp.scene;
-        let ev = |s: &str| self.ev(s);
+        let scene = &self.cp.scene;
         let col = |d: &str| g.st.col(d);
-        let p = match (on, at) {
-            (Some(on), Some(at)) => {
-                let Some(fr) = frame_of(scene, on) else { return out };
-                let Some(p) = pt(&ev, &fr, at) else { return out };
-                p
-            }
-            _ => [pos[0] as f32, pos[1] as f32],
-        };
+        let Some(p) = self.math_anchor(pos, on, at) else { return out };
         let Ok(lay) = crate::math::layout(tex, *display) else { return out };
         let place = crate::math::Place { anchor: p, size: *size, align: align.as_deref().unwrap_or("left") };
         let empty = std::collections::BTreeMap::new();
         let over = self.part_colours(obj, &lay);
-        out.extend(crate::math::items(&lay, &place, &col("#e8eaed"), node_colors.as_ref().unwrap_or(&empty), &over, &scene.palette, op, rv, create_mode(&self.cp.scene, obj, self.t)));
+        out.extend(crate::math::items(&lay, &place, &col("#e8eaed"), node_colors.as_ref().unwrap_or(&empty), &over, &scene.palette, g.op, g.rv, create_mode(&self.cp.scene, obj, self.t)));
+        out
+    }
+
+    /// One frame inside an equation morph, `p` in 0..1 (already eased). Matched shapes move on a line or an arc and change size and
+    /// colour; unmatched source shapes shrink and fade in the first part, unmatched target shapes grow in after it.
+    fn math_morph(&self, g: &Gen, seg: &crate::morph::Seg, p: f64) -> DisplayList {
+        let mut out: DisplayList = Vec::new();
+        let (f, t) = (&seg.from, &seg.to);
+        let (Some(pa), Some(pb)) = (self.math_anchor(&f.pos, &f.on, &f.at), self.math_anchor(&t.pos, &t.on, &t.at)) else { return out };
+        let (Ok(ls), Ok(ld)) = (crate::math::layout(&f.tex, f.display), crate::math::layout(&t.tex, t.display)) else { return out };
+        let (ss, sd) = (f.size, t.size);
+        let xs = crate::math::left_x(pa[0], ls.width * ss, f.align.as_deref().unwrap_or("left"));
+        let xd = crate::math::left_x(pb[0], ld.width * sd, t.align.as_deref().unwrap_or("left"));
+        let empty = std::collections::BTreeMap::new();
+        let base = g.st.col("#e8eaed");
+        let palette = &self.cp.scene.palette;
+        let fs = crate::math::fills(&ls, &base, f.node_colors.as_ref().unwrap_or(&empty), &self.part_colours(g.obj, &ls), palette);
+        let fd = crate::math::fills(&ld, &base, t.node_colors.as_ref().unwrap_or(&empty), &self.part_colours(g.obj, &ld), palette);
+        let pf = p as f32;
+        let centre = |sh: &lemma_typeset::Shape, x0: f32, y0: f32, s: f32| [x0 + (sh.bbox[0] + sh.bbox[2]) / 2.0 * s, y0 + (sh.bbox[1] + sh.bbox[3]) / 2.0 * s];
+        let id = |node: lemma_typeset::NodeId| node.0;
+        for &(si, di) in &seg.plan.pairs {
+            let (a, b) = (&ls.shapes[si], &ld.shapes[di]);
+            let (cs, cd) = (centre(a, xs, pa[1], ss), centre(b, xd, pb[1], sd));
+            let (sw, sh) = ((a.bbox[2] - a.bbox[0]) * ss, (a.bbox[3] - a.bbox[1]) * ss);
+            let (dw, dh) = ((b.bbox[2] - b.bbox[0]) * sd, (b.bbox[3] - b.bbox[1]) * sd);
+            let ratio = |d: f32, s: f32| if s > 1e-4 && d > 1e-4 { d / s } else { sd / ss };
+            let (kx, ky) = match a.kind {
+                ShapeKind::Rule { .. } => (ratio(dw, sw), ratio(dh, sh)),
+                ShapeKind::Glyph { .. } => {
+                    let k = if sw >= sh { ratio(dw, sw) } else { ratio(dh, sh) };
+                    (k, k)
+                }
+            };
+            let (kx, ky) = (1.0 + (kx - 1.0) * pf, 1.0 + (ky - 1.0) * pf);
+            let mut c = [cs[0] + (cd[0] - cs[0]) * pf, cs[1] + (cd[1] - cs[1]) * pf];
+            if seg.arc {
+                // swing to the left of the direction of travel as drawn on screen: rightwards goes over the top, leftwards underneath
+                let (dx, dy) = (cd[0] - cs[0], cd[1] - cs[1]);
+                let len = dx.hypot(dy);
+                if len > 1e-3 {
+                    let h = 0.3 * len * (std::f32::consts::PI * pf).sin();
+                    c[0] += dy / len * h;
+                    c[1] -= dx / len * h;
+                }
+            }
+            let d = crate::math::shape_path_aff(&a.kind, [c[0] + kx * (xs - cs[0]), c[1] + ky * (pa[1] - cs[1])], [kx * ss, ky * ss]);
+            out.push(Item::Shape { id: String::new(), node: id(a.node), d, fill: lerp_color(&fs[si], &fd[di], p), opacity: g.op });
+        }
+        for &si in &seg.plan.outs {
+            let a = &ls.shapes[si];
+            let o = g.op * (1.0 - pf / 0.6).clamp(0.0, 1.0);
+            if o <= 0.0 {
+                continue;
+            }
+            let (cs, k) = (centre(a, xs, pa[1], ss), 1.0 - 0.4 * pf);
+            let d = crate::math::shape_path_aff(&a.kind, [cs[0] + k * (xs - cs[0]), cs[1] + k * (pa[1] - cs[1])], [k * ss, k * ss]);
+            out.push(Item::Shape { id: String::new(), node: id(a.node), d, fill: fs[si].clone(), opacity: o });
+        }
+        for &di in &seg.plan.ins {
+            let b = &ld.shapes[di];
+            let o = g.op * ((pf - 0.4) / 0.6).clamp(0.0, 1.0);
+            if o <= 0.0 {
+                continue;
+            }
+            let (cd, k) = (centre(b, xd, pb[1], sd), 0.6 + 0.4 * pf);
+            let d = crate::math::shape_path_aff(&b.kind, [cd[0] + k * (xd - cd[0]), cd[1] + k * (pb[1] - cd[1])], [k * sd, k * sd]);
+            out.push(Item::Shape { id: String::new(), node: id(b.node), d, fill: fd[di].clone(), opacity: o });
+        }
         out
     }
 

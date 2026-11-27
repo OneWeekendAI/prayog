@@ -378,6 +378,20 @@ pub enum ActionKind {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         parts: Option<Vec<String>>,
     },
+    /// Equation morph of a `math` target: from its current TeX into `to_tex` (the object then shows that TeX, same placement)
+    /// or into the TeX and placement of the math object `to`. Exactly one of the two. Matched shapes (see `morph`) travel
+    /// (`path`: "line" default or "arc"), the rest fades; `map` forces matches (`\id` label or TeX of the source -> of the target).
+    Morph {
+        target: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        to_tex: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        to: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        path: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        map: Option<std::collections::BTreeMap<String, String>>,
+    },
 }
 
 /// `#rgb` or `#rrggbb` to bytes.
@@ -768,8 +782,30 @@ impl Scene {
                         errs.push(format!("timeline[{i}]: unknown tracker `{tracker}`"));
                     }
                 }
+                ActionKind::Morph { target, to_tex, to, path, .. } => {
+                    if !self.object(target).is_some_and(|o| matches!(o.kind, Kind::Math { .. })) {
+                        errs.push(format!("timeline[{i}]: morph target `{target}` must be a math object"));
+                    }
+                    match (to_tex, to) {
+                        (Some(t), None) => {
+                            if let Err(e) = crate::math::check(t) {
+                                errs.push(format!("timeline[{i}]: morph to_tex: {e}"));
+                            }
+                        }
+                        (None, Some(b)) => {
+                            if b == target || !self.object(b).is_some_and(|o| matches!(o.kind, Kind::Math { .. })) {
+                                errs.push(format!("timeline[{i}]: morph `to` must be another math object, not `{b}`"));
+                            }
+                        }
+                        _ => errs.push(format!("timeline[{i}]: morph needs exactly one of `to_tex` and `to`")),
+                    }
+                    if path.as_deref().is_some_and(|p| !matches!(p, "line" | "arc")) {
+                        errs.push(format!("timeline[{i}]: morph path must be line or arc"));
+                    }
+                }
             }
         }
+        errs.extend(crate::morph::segments(self).1);
         errs
     }
 }

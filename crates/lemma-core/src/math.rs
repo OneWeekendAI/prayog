@@ -159,7 +159,7 @@ pub fn resolve_colour(name: &str, palette: &BTreeMap<String, String>) -> String 
 }
 
 /// Left x of the layout for an anchor and alignment (scene px).
-fn left_x(anchor_x: f32, width: f32, align: &str) -> f32 {
+pub fn left_x(anchor_x: f32, width: f32, align: &str) -> f32 {
     match align {
         "center" => anchor_x - width / 2.0,
         "right" => anchor_x - width,
@@ -175,7 +175,12 @@ pub struct Place<'a> {
 }
 
 fn shape_path(kind: &ShapeKind, x0: f32, y0: f32, s: f32) -> String {
-    let mp = |p: [f32; 2]| [x0 + p[0] * s, y0 + p[1] * s];
+    shape_path_aff(kind, [x0, y0], [s, s])
+}
+
+/// Path data of a shape mapped by `p -> [o.0 + p.x * k.0, o.1 + p.y * k.1]` (layout em to scene px).
+pub fn shape_path_aff(kind: &ShapeKind, o: [f32; 2], k: [f32; 2]) -> String {
+    let mp = |p: [f32; 2]| [o[0] + p[0] * k[0], o[1] + p[1] * k[1]];
     let segs: Vec<PathSeg> = match kind {
         ShapeKind::Rule { x, y, w, h } => vec![
             PathSeg::Move(mp([*x, *y])),
@@ -323,18 +328,22 @@ pub fn items(lay: &Layout, place: &Place, base: &str, node_colors: &BTreeMap<Str
         }
     };
     let x0 = left_x(place.anchor[0], lay.width * place.size, place.align);
-    let colours = node_colour_map(lay, node_colors);
+    let fills = fills(lay, base, node_colors, over, palette);
     lay.shapes
         .iter()
         .zip(mult)
-        .filter_map(|(sh, m)| m.map(|m| (sh, m)))
-        .map(|(sh, m)| Item::Shape {
-            id: String::new(),
-            node: sh.node.0,
-            d: shape_path(&sh.kind, x0, place.anchor[1], place.size),
-            fill: over.get(&sh.node).cloned().or_else(|| colours.get(&sh.node).cloned()).or_else(|| sh.color.as_deref().map(|c| resolve_colour(c, palette))).unwrap_or_else(|| base.to_string()),
-            opacity: opacity * m,
-        })
+        .zip(fills)
+        .filter_map(|((sh, m), f)| m.map(|m| (sh, m, f)))
+        .map(|(sh, m, fill)| Item::Shape { id: String::new(), node: sh.node.0, d: shape_path(&sh.kind, x0, place.anchor[1], place.size), fill, opacity: opacity * m })
+        .collect()
+}
+
+/// Fill colour of every shape of a layout, in shape order (same rules as [`items`]).
+pub fn fills(lay: &Layout, base: &str, node_colors: &BTreeMap<String, String>, over: &HashMap<NodeId, String>, palette: &BTreeMap<String, String>) -> Vec<String> {
+    let colours = node_colour_map(lay, node_colors);
+    lay.shapes
+        .iter()
+        .map(|sh| over.get(&sh.node).cloned().or_else(|| colours.get(&sh.node).cloned()).or_else(|| sh.color.as_deref().map(|c| resolve_colour(c, palette))).unwrap_or_else(|| base.to_string()))
         .collect()
 }
 

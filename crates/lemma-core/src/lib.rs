@@ -6,6 +6,7 @@ pub mod expr;
 pub mod field;
 pub mod ir;
 pub mod math;
+pub mod morph;
 pub mod motion;
 pub mod ui_schema;
 
@@ -18,3 +19,5 @@ pub mod rich;
 pub mod text;
 #[cfg(test)]
 mod math_tests;
+#[cfg(test)]
+mod morph_tests;

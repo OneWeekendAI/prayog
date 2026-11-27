@@ -201,7 +201,7 @@ Source of truth: `crates/lemma-core/src/ir.rs` (serde types, `Scene::validate`).
 
 Object kinds (`type`): `axes`, `graph`, `derivative_graph`, `point`, `tangent`, `trace`, `text`, `math`, `polygon`, `segment`, `group`, `parametric`, `polyline`, `field`, `right_angle`.
 
-Actions (`action`, each with `start`, `duration`, `ease`): `create` (optional `mode`: glyph, term, fade), `fade_in`, `fade_out`, `tween` (tracker, from, to), `recolor` (from, to, optional `parts`). Easing: `linear` or `smooth` (default). Higher-level `anim_*`, `lesson_*` and recipe tools compile down to these.
+Actions (`action`, each with `start`, `duration`, `ease`): `create` (optional `mode`: glyph, term, fade), `fade_in`, `fade_out`, `tween` (tracker, from, to), `recolor` (from, to, optional `parts`), `morph` (math target; `to_tex` or `to`; optional `path` line or arc, `map`). Easing: `linear` or `smooth` (default). Higher-level `anim_*`, `lesson_*` and recipe tools compile down to these.
 
 Validation bounds (F4, `ir.rs`): duration at most 600 s; viewport aspect w/h within 0.1 to 10; raster and export at most 7680 px per side (`lemma-raster`); expression length and depth capped (F2).
 
