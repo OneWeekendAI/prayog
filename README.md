@@ -56,7 +56,7 @@ Pick one. The MCP server runs locally over stdio; your assistant drives it.
 **npx (any MCP client).** Needs Node 18+. The launcher downloads the matching release binary on first run, checks its SHA-256 and caches it in `~/.cache/lemma-mcp`.
 
 ```json
-{ "mcpServers": { "lemma": { "command": "npx", "args": ["-y", "lemma-mcp"] } } }
+{ "mcpServers": { "lemma": { "command": "npx", "args": ["-y", "lemma-math-mcp"] } } }
 ```
 
 **Claude Desktop (.mcpb).** Download `lemma-mcp-<version>-<platform>-<arch>.mcpb` from the latest GitHub release and open it (or drag it into Claude Desktop, Settings, Extensions). It asks for a workspace folder (default `~/Lemma`) and optional OpenAI / ElevenLabs keys for cloud narration.
