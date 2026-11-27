@@ -284,7 +284,7 @@ pub fn mk_param(d: &mut Doc, pal: &Palette, c: &Common, on: &str, x: String, y: 
 fn mk_fill(d: &mut Doc, pal: &Palette, base: &Common, on: &str, id: String, ring: &[[String; 2]], w: &mut Vec<String>) -> Result<Option<String>> {
     let Some(st) = &base.style else { return Ok(None) };
     let Some(fill) = st.fill.clone() else { return Ok(None) };
-    let style = StyleArgs { fill: Some(fill), fill_opacity: Some(st.fill_opacity.unwrap_or(0.25)), ..Default::default() };
+    let style = StyleArgs { fill: Some(fill), fill_opacity: Some(st.fill_opacity.unwrap_or(0.25)), look: st.look.clone(), ..Default::default() };
     let c = Common { id: Some(id), style: Some(style), ..Default::default() };
     let pid = add_object(d, pal, &c, "poly", json!({"type": "polygon", "on": on, "points": ring.iter().map(pt_json).collect::<Vec<_>>(), "closed": true, "width": 0.0}), w, true)?;
     Ok(Some(pid))
@@ -543,12 +543,21 @@ fn curve_shape(s: &mut Session, space: &Option<String>, c: Common, ctr: &Point, 
                 kids.push(f);
             }
         }
-        let mut pc = part_common(&c, false);
+        // the 2.5D look (gradient, shadow, extrude ...) belongs to the fill; the outline parts stay plain strokes
+        let strip = |mut p: Common| {
+            if want_fill {
+                if let Some(st) = &mut p.style {
+                    st.look.clear();
+                }
+            }
+            p
+        };
+        let mut pc = strip(part_common(&c, false));
         pc.id = Some(part_id(d, &gid, if pie { "arc" } else { "edge" }));
         kids.push(mk_param(d, &pal, &pc, &fr.on, xe, ye, a0, a1, arrow, &mut w, true)?);
         if pie {
             for (k, ang) in [("r1", a0), ("r2", a1)] {
-                let mut sc = part_common(&c, false);
+                let mut sc = strip(part_common(&c, false));
                 sc.id = Some(part_id(d, &gid, k));
                 let end = [shift(&m[0], rx * ang.cos()), shift(&m[1], ry * ang.sin())];
                 kids.push(mk_segment(d, &pal, &sc, &fr.on, &m, &end, ArrowArg::None, &mut w, true)?);

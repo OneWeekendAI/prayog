@@ -78,3 +78,12 @@ fn animating_style_values_and_colours() {
     let e = fail(&mut s, "anim_recolor", json!({"target": "sq", "prop": "shadow", "to": "warn", "from": "#zzz"}));
     assert!(e.contains("#zzz") || e.contains("colour"), "{e}");
 }
+
+#[test]
+fn a_filled_circle_puts_its_2_5d_look_on_the_fill_not_the_outline() {
+    let mut s = all_on();
+    run(&mut s, "shape_circle", json!({"id": "c", "center": [400, 300], "radius": 50, "space": "canvas", "style": {"fill": "a", "gradient": {"kind": "radial", "stops": ["#ffffff", "#000000"]}, "extrude": {"depth": 12}}}));
+    assert!(style(&s, "c_fill").get("gradient").is_some() && style(&s, "c_fill").get("extrude").is_some(), "{}", style(&s, "c_fill"));
+    assert_eq!(style(&s, "c_edge"), Value::Null);
+    s.typed().unwrap();
+}
