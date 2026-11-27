@@ -22,11 +22,16 @@ export interface FieldDesc {
 export interface KindDesc {
   label: string;
   fields: FieldDesc[];
+  /** 2.5D style controls (keys are dotted paths into the object's `style`); absent for kinds that take no style. */
+  style_fields?: FieldDesc[];
+  style_support?: "full" | "group" | "shadow";
 }
 export interface Schema {
   objects: Record<string, KindDesc>;
   actions: Record<string, KindDesc>;
   scene: FieldDesc[];
+  /** What each preset name expands to (explicit style values). */
+  style_presets?: Record<string, Record<string, unknown>>;
 }
 
 export interface SceneObj { id: string; label?: string; type: string; color?: string; width?: number; [k: string]: unknown }

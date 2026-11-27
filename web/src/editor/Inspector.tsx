@@ -7,6 +7,7 @@ import type { FieldDesc, Scene, Schema } from "./schema";
 import type { EditorStore, FieldTarget } from "./store";
 import { displayNames } from "./names";
 import type { FieldErrors } from "./errors";
+import { getPath } from "./stylePath";
 
 type Rec = Record<string, unknown>;
 
@@ -414,6 +415,41 @@ function Form(props: InspectorProps & { fields: FieldDesc[]; target: FieldTarget
   );
 }
 
+const HEX6 = /^#[0-9a-f]{6}$/i;
+
+/** The "Style" section: 2.5D look controls generated from the schema's `style_fields` for this kind.
+ *  The preset dropdown is always shown; the fine controls follow the Advanced switch. Values a preset
+ *  stands for are shown as the effective values; editing one writes an explicit override. */
+function StyleSection(props: InspectorProps & { obj: Rec; id: string; fields: FieldDesc[] }) {
+  const style = () => (props.obj.style && typeof props.obj.style === "object" ? (props.obj.style as Rec) : undefined);
+  const presetValues = () => (props.schema.style_presets?.[String(style()?.preset ?? "")] as Rec | undefined);
+  const value = (f: FieldDesc): unknown => {
+    const v = getPath(style(), f.key) ?? getPath(presetValues(), f.key);
+    // relative colours (lighter:0.3) come from presets and are not hex: leave the picker empty
+    return f.kind === "color" && !(typeof v === "string" && HEX6.test(v)) ? undefined : v;
+  };
+  const shown = () =>
+    props.fields
+      .filter((f) => props.advanced || !f.advanced)
+      .map((f) => (f.key === "preset" ? { ...f, optional: false, options: [{ value: "", label: "None" }, ...(f.options ?? [])] } : f));
+  return (
+    <Section title="Style" defaultOpen>
+      <For each={shown()}>
+        {(f) => (
+          <FieldControl
+            desc={f}
+            scene={props.store.state.scene}
+            value={value(f)}
+            validateExpr={props.validateExpr}
+            selfId={props.id}
+            onChange={(v) => props.store.setStyleField(props.id, f.key, v === "" ? undefined : v)}
+          />
+        )}
+      </For>
+    </Section>
+  );
+}
+
 function Trackers(props: { store: EditorStore }) {
   const names = () => Object.keys(props.store.state.scene.trackers);
   return (
@@ -454,6 +490,9 @@ export function Inspector(props: InspectorProps) {
               <Form {...props} fields={props.schema.objects[o().type]?.fields ?? []} target={{ type: "object", id: o().id }}
                 data={o() as Rec} errs={props.errors.objects[o().id] ?? empty} />
             </Section>
+            <Show when={props.schema.objects[o().type]?.style_fields}>
+              {(sf) => <StyleSection {...props} obj={o() as Rec} id={o().id} fields={sf()} />}
+            </Show>
           </>
         )}
       </Show>

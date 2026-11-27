@@ -415,7 +415,14 @@ pub enum ActionKind {
         to: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         parts: Option<Vec<String>>,
+        /// Recolour a style colour instead of the fill: `border`, `shadow` or `highlight`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        prop: Option<String>,
     },
+    /// Animates one numeric style value of the target (or, for a group, of its children without their own style):
+    /// `prop` is one of `style::NUM_PROPS` (`shadow.dy`, `extrude.depth`, `corner_radius`...). Held after the end;
+    /// the latest started action per prop wins. Works on objects without a `style` (the missing parts take defaults).
+    StyleTween { target: String, prop: String, from: f64, to: f64 },
     /// Equation morph of a `math` target: from its current TeX into `to_tex` (the object then shows that TeX, same placement)
     /// or into the TeX and placement of the math object `to`. Exactly one of the two. Matched shapes (see `morph`) travel
     /// (`path`: "line" default or "arc"), the rest fades; `map` forces matches (`\id` label or TeX of the source -> of the target).
@@ -830,7 +837,12 @@ impl Scene {
                         errs.push(format!("timeline[{i}]: unknown object id `{target}`"));
                     }
                 }
-                ActionKind::Recolor { target, from, to, .. } => {
+                ActionKind::Recolor { target, from, to, prop, .. } => {
+                    if let Some(p) = prop {
+                        if !crate::style::COLOR_PROPS.contains(&p.as_str()) {
+                            errs.push(format!("timeline[{i}]: recolor prop must be one of {}, got `{p}`", crate::style::COLOR_PROPS.join(", ")));
+                        }
+                    }
                     if self.object(target).is_none() {
                         errs.push(format!("timeline[{i}]: unknown object id `{target}`"));
                     }
@@ -838,6 +850,17 @@ impl Scene {
                         if parse_hex_color(c).is_none() {
                             errs.push(format!("timeline[{i}]: recolor `{n}` must be a hex colour like #ff8800, not `{c}`"));
                         }
+                    }
+                }
+                ActionKind::StyleTween { target, prop, from, to } => {
+                    if self.object(target).is_none() {
+                        errs.push(format!("timeline[{i}]: unknown object id `{target}`"));
+                    }
+                    if !crate::style::NUM_PROPS.contains(&prop.as_str()) {
+                        errs.push(format!("timeline[{i}]: style_tween prop must be one of {}, got `{prop}`", crate::style::NUM_PROPS.join(", ")));
+                    }
+                    if !from.is_finite() || !to.is_finite() {
+                        errs.push(format!("timeline[{i}]: style_tween from/to must be finite numbers"));
                     }
                 }
                 ActionKind::Tween { tracker, .. } => {

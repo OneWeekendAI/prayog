@@ -193,6 +193,7 @@ pub fn vars(d: &Doc) -> Vec<String> {
 
 fn apply_style(m: &mut Map<String, Value>, style: &StyleArgs, pal: &Palette, warns: &mut Vec<String>) -> Result<()> {
     let kind = m.get("type").and_then(Value::as_str).unwrap_or("").to_string();
+    warns.extend(crate::look::relevance_warnings(&kind, m.get("id").and_then(Value::as_str).unwrap_or("the object"), &style.look));
     for (k, v) in style.to_fields(pal)? {
         let ok = match k {
             "fill" | "fill_opacity" => kind == "polygon",

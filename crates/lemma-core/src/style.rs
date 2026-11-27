@@ -10,6 +10,63 @@ use crate::ir::parse_hex_color;
 use serde::{Deserialize, Serialize};
 
 pub const PRESETS: [&str; 5] = ["flat", "soft", "raised", "extruded", "glass"];
+/// Numeric style values a `style_tween` action can animate.
+pub const NUM_PROPS: [&str; 12] = [
+    "shadow.dx", "shadow.dy", "shadow.blur", "shadow.opacity", "extrude.depth", "extrude.angle", "extrude.side_shade", "corner_radius", "border.width", "highlight.opacity",
+    "highlight.width", "gradient.angle",
+];
+/// Style colours a `recolor` action with `prop` can animate.
+pub const COLOR_PROPS: [&str; 3] = ["border", "shadow", "highlight"];
+
+/// Set one numeric style value by dotted path (see `NUM_PROPS`). The spec should already be `expand`ed.
+pub fn set_num(spec: &mut StyleSpec, prop: &str, v: f32) {
+    match prop {
+        "shadow.dx" => spec.shadow.get_or_insert_with(Default::default).dx = Some(v),
+        "shadow.dy" => spec.shadow.get_or_insert_with(Default::default).dy = Some(v),
+        "shadow.blur" => spec.shadow.get_or_insert_with(Default::default).blur = Some(v.max(0.0)),
+        "shadow.opacity" => spec.shadow.get_or_insert_with(Default::default).opacity = Some(v.clamp(0.0, 1.0)),
+        "extrude.depth" => spec.extrude.get_or_insert_with(Default::default).depth = Some(v.max(0.0)),
+        "extrude.angle" => spec.extrude.get_or_insert_with(Default::default).angle = Some(v),
+        "extrude.side_shade" => spec.extrude.get_or_insert_with(Default::default).side_shade = Some(v.clamp(0.0, 1.0)),
+        "corner_radius" => spec.corner_radius = Some(v.max(0.0)),
+        "border.width" => spec.border.get_or_insert_with(Default::default).width = Some(v.max(0.0)),
+        "highlight.opacity" => spec.highlight.get_or_insert_with(Default::default).opacity = Some(v.clamp(0.0, 1.0)),
+        "highlight.width" => spec.highlight.get_or_insert_with(Default::default).width = Some(v.max(0.0)),
+        "gradient.angle" => spec.gradient.get_or_insert_with(Default::default).angle = Some(v),
+        _ => {}
+    }
+}
+
+/// The current value of a numeric style prop (preset expanded, engine defaults for unset fields).
+pub fn num_value(spec: &StyleSpec, prop: &str) -> f32 {
+    let e = expand(spec);
+    let (sh, ex, bo, hi, gr) = (e.shadow.unwrap_or_default(), e.extrude.unwrap_or_default(), e.border.unwrap_or_default(), e.highlight.unwrap_or_default(), e.gradient.unwrap_or_default());
+    match prop {
+        "shadow.dx" => sh.dx.unwrap_or(0.0),
+        "shadow.dy" => sh.dy.unwrap_or(4.0),
+        "shadow.blur" => sh.blur.unwrap_or(8.0),
+        "shadow.opacity" => sh.opacity.unwrap_or(0.4),
+        "extrude.depth" => ex.depth.unwrap_or(12.0),
+        "extrude.angle" => ex.angle.unwrap_or(45.0),
+        "extrude.side_shade" => ex.side_shade.unwrap_or(0.6),
+        "corner_radius" => e.corner_radius.unwrap_or(0.0),
+        "border.width" => bo.width.unwrap_or(1.5),
+        "highlight.opacity" => hi.opacity.unwrap_or(0.5),
+        "highlight.width" => hi.width.unwrap_or(2.0),
+        "gradient.angle" => gr.angle.unwrap_or(90.0),
+        _ => 0.0,
+    }
+}
+
+/// Set one style colour (`border`, `shadow`, `highlight`).
+pub fn set_color(spec: &mut StyleSpec, part: &str, c: String) {
+    match part {
+        "border" => spec.border.get_or_insert_with(Default::default).color = Some(c),
+        "shadow" => spec.shadow.get_or_insert_with(Default::default).color = Some(c),
+        "highlight" => spec.highlight.get_or_insert_with(Default::default).color = Some(c),
+        _ => {}
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct StyleSpec {
@@ -406,11 +463,21 @@ fn push_extrusion_circle(out: &mut Vec<Item>, c: [f32; 2], rad: f32, fill: &str,
     let a = ang.to_radians();
     let u = [a.cos(), -a.sin()];
     let bc = [c[0] + u[0] * depth, c[1] + u[1] * depth];
-    let base = shade(fill, side);
-    out.push(Item::Circle { id: String::new(), c: bc, r: rad, fill: base.clone(), opacity: op, fx: fx_for(r, fill, false, false, true) });
-    let nv = [-u[1] * rad, u[0] * rad];
-    let quad = vec![[c[0] + nv[0], c[1] + nv[1]], [c[0] - nv[0], c[1] - nv[1]], [bc[0] - nv[0], bc[1] - nv[1]], [bc[0] + nv[0], bc[1] + nv[1]]];
-    out.push(solid(quad, &shade(fill, (side * 1.05).min(1.0)), op, None));
+    // solid cylinder edge: the swept hull of the circle and its offset copy is the far half of the back
+    // circle, the two tangent lines and the near half of the front circle, in one side shade
+    let base = shade(fill, (side * 1.05).min(1.0));
+    let ua = u[1].atan2(u[0]);
+    let n = 24;
+    let mut hull = Vec::with_capacity(2 * n + 2);
+    for k in 0..=n {
+        let t = ua - std::f32::consts::FRAC_PI_2 + std::f32::consts::PI * k as f32 / n as f32;
+        hull.push([bc[0] + rad * t.cos(), bc[1] + rad * t.sin()]);
+    }
+    for k in 0..=n {
+        let t = ua + std::f32::consts::FRAC_PI_2 + std::f32::consts::PI * k as f32 / n as f32;
+        hull.push([c[0] + rad * t.cos(), c[1] + rad * t.sin()]);
+    }
+    out.push(solid(hull, &base, op, fx_for(r, fill, false, false, true)));
 }
 
 /// A lighter strip just inside the upward-facing edges of a closed polygon.

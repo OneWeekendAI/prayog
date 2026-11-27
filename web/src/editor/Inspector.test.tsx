@@ -28,7 +28,7 @@ const fieldKeys = (c: HTMLElement) => new Set([...c.querySelectorAll("[data-fiel
 describe("Inspector generated from the real schema JSON", () => {
   it("schema covers every object and action kind", () => {
     expect(Object.keys(schema.objects).sort()).toEqual(["axes", "derivative_graph", "field", "graph", "group", "math", "parametric", "point", "polygon", "polyline", "right_angle", "segment", "tangent", "text", "trace"]);
-    expect(Object.keys(schema.actions).sort()).toEqual(["create", "fade_in", "fade_out", "recolor", "tween"]);
+    expect(Object.keys(schema.actions).sort()).toEqual(["create", "fade_in", "fade_out", "recolor", "style_tween", "tween"]);
   });
 
   it("hides the raw id unless Advanced is on, and offers a Name (label) field", () => {
@@ -118,6 +118,59 @@ describe("Inspector generated from the real schema JSON", () => {
     const adv = mount({ ...base, objects: [{ id: "a", type: "axes", x_range: [0, 1, 1], y_range: [0, 1, 1], rect: [0, 0, 10, 10] }, obj] }, true);
     adv.store.select({ type: "object", id: "g" });
     expect(fieldKeys(adv.container).has("helper")).toBe(true);
+  });
+
+  it("shows a Style section with a preset dropdown for styled kinds; fine controls only under Advanced; none for text", () => {
+    const poly = { id: "p", type: "polygon", on: "a", points: [["0", "0"], ["1", "0"], ["1", "1"]], fill: "#58c4dd" };
+    const ax = { id: "a", type: "axes", x_range: [0, 1, 1], y_range: [0, 1, 1], rect: [0, 0, 10, 10] };
+    const plain = mount({ ...base, objects: [ax, poly] }, false);
+    plain.store.select({ type: "object", id: "p" });
+    expect(plain.container.textContent).toContain("Style");
+    const keys = fieldKeys(plain.container);
+    expect(keys.has("preset")).toBe(true);
+    expect(keys.has("shadow.dy")).toBe(false);
+    const sel = plain.container.querySelector('[data-field="preset"] select') as HTMLSelectElement;
+    expect([...sel.options].map((o) => o.value)).toEqual(["", "flat", "soft", "raised", "extruded", "glass"]);
+    const adv = mount({ ...base, objects: [ax, poly] }, true);
+    adv.store.select({ type: "object", id: "p" });
+    const ak = fieldKeys(adv.container);
+    for (const k of ["border.width", "border.color", "gradient.kind", "gradient.angle", "gradient.stops.0", "shadow.dy", "extrude.depth", "extrude.angle", "corner_radius", "highlight.opacity"]) expect(ak.has(k), k).toBe(true);
+    // colour fields use the shared swatches
+    expect(adv.container.querySelector('[data-field="shadow.color"] .ui-swatch')).not.toBeNull();
+    const txt = mount({ ...base, objects: [{ id: "t", type: "text", text: "hi", pos: [0, 0], size: 20 }] }, true);
+    txt.store.select({ type: "object", id: "t" });
+    expect(fieldKeys(txt.container).has("preset")).toBe(false);
+  });
+
+  it("the Style section writes through the store, shows preset values and undo restores", () => {
+    const poly = { id: "p", type: "polygon", on: "a", points: [["0", "0"], ["1", "0"], ["1", "1"]], fill: "#58c4dd" };
+    const ax = { id: "a", type: "axes", x_range: [0, 1, 1], y_range: [0, 1, 1], rect: [0, 0, 10, 10] };
+    const { store, container } = mount({ ...base, objects: [ax, poly] }, true);
+    store.select({ type: "object", id: "p" });
+    const style = () => (store.state.scene.objects.find((o) => o.id === "p") as SceneObj).style;
+    const sel = () => container.querySelector('[data-field="preset"] select') as HTMLSelectElement;
+    sel().value = "extruded";
+    sel().dispatchEvent(new Event("change", { bubbles: true }));
+    expect(style()).toEqual({ preset: "extruded" });
+    // the preset's own value is shown in the control
+    const depth = () => container.querySelector('[data-field="extrude.depth"] input') as HTMLInputElement;
+    expect(depth().value).toBe("16");
+    // an override is written as an explicit value
+    depth().value = "30";
+    depth().dispatchEvent(new Event("input", { bubbles: true }));
+    depth().dispatchEvent(new Event("change", { bubbles: true }));
+    depth().dispatchEvent(new Event("blur", { bubbles: true }));
+    expect(style()).toEqual({ preset: "extruded", extrude: { depth: 30 } });
+    store.undo();
+    expect(style()).toEqual({ preset: "extruded" });
+    store.undo();
+    expect(style()).toBeUndefined();
+    store.redo();
+    expect(style()).toEqual({ preset: "extruded" });
+    // choosing None removes the style
+    sel().value = "";
+    sel().dispatchEvent(new Event("change", { bubbles: true }));
+    expect(style()).toBeUndefined();
   });
 
   it("edits per-part colours with a name/colour list, never raw JSON", () => {

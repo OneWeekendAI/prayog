@@ -59,7 +59,7 @@ impl Field {
 }
 
 pub const OBJECT_KINDS: &[&str] = &["axes", "graph", "derivative_graph", "point", "tangent", "trace", "text", "math", "polygon", "segment", "right_angle", "group", "parametric", "polyline", "field"];
-pub const ACTION_KINDS: &[&str] = &["create", "fade_in", "fade_out", "tween", "recolor"];
+pub const ACTION_KINDS: &[&str] = &["create", "fade_in", "fade_out", "tween", "recolor", "style_tween"];
 
 fn obj_common(extra: Vec<Field>) -> Vec<Field> {
     let mut v = vec![
@@ -236,6 +236,57 @@ fn object_fields_base(kind: &str) -> Option<Vec<Field>> {
     })
 }
 
+/// How much of the 2.5D style an object kind uses: `full` (polygon, point), `group` (all fields, children decide),
+/// `shadow` (strokes and curves: only the drop shadow), or none (text, math).
+pub fn style_support(kind: &str) -> Option<&'static str> {
+    match kind {
+        "polygon" | "point" => Some("full"),
+        "group" => Some("group"),
+        "text" | "math" => None,
+        _ if OBJECT_KINDS.contains(&kind) => Some("shadow"),
+        _ => None,
+    }
+}
+
+/// Style fields for an object kind, keyed by dotted path into the `style` object (`shadow.dy`, `gradient.stops.0`).
+/// `None` when the kind takes no style.
+pub fn style_fields(kind: &str) -> Option<Vec<Field>> {
+    let support = style_support(kind)?;
+    let mut v = vec![f("preset", "Look", "enum")
+        .opt()
+        .options(&[("flat", "Flat"), ("soft", "Soft"), ("raised", "Raised"), ("extruded", "Extruded"), ("glass", "Glass")])
+        .hint("A ready-made 2.5D look. The fine controls below override it")];
+    let shadow = |v: &mut Vec<Field>| {
+        v.push(f("shadow.dx", "Shadow across", "number").lim(-60.0, 60.0, 1.0).opt().adv().scales());
+        v.push(f("shadow.dy", "Shadow down", "number").lim(-60.0, 60.0, 1.0).opt().adv().scales());
+        v.push(f("shadow.blur", "Shadow blur", "number").lim(0.0, 60.0, 1.0).opt().adv().scales());
+        v.push(f("shadow.opacity", "Shadow strength", "number").lim(0.0, 1.0, 0.05).opt().adv());
+        v.push(f("shadow.color", "Shadow colour", "color").opt().adv());
+    };
+    if support == "shadow" {
+        shadow(&mut v);
+        return Some(v);
+    }
+    v.push(f("border.width", "Border width", "number").lim(0.0, 12.0, 0.5).opt().adv().scales());
+    v.push(f("border.color", "Border colour", "color").opt().adv());
+    v.push(f("gradient.kind", "Gradient", "enum").opt().adv().options(&[("linear", "Linear"), ("radial", "Radial")]).hint("Leave empty for a plain fill"));
+    v.push(f("gradient.angle", "Gradient angle", "number").lim(0.0, 360.0, 5.0).opt().adv().hint("Degrees: 0 left to right, 90 top to bottom"));
+    v.push(f("gradient.stops.0", "Gradient colour 1", "color").opt().adv());
+    v.push(f("gradient.stops.1", "Gradient colour 2", "color").opt().adv());
+    v.push(f("gradient.stops.2", "Gradient colour 3", "color").opt().adv());
+    shadow(&mut v);
+    v.push(f("extrude.depth", "Depth", "number").lim(0.0, 80.0, 1.0).opt().adv().scales().hint("How far the solid back face sticks out"));
+    v.push(f("extrude.angle", "Depth direction", "number").lim(0.0, 360.0, 5.0).opt().adv().hint("Degrees anticlockwise: 45 is up and right"));
+    v.push(f("extrude.side_shade", "Side brightness", "number").lim(0.0, 1.0, 0.05).opt().adv());
+    if support != "shadow" && kind != "point" {
+        v.push(f("corner_radius", "Corner radius", "number").lim(0.0, 60.0, 1.0).opt().adv().scales());
+    }
+    v.push(f("highlight.opacity", "Highlight strength", "number").lim(0.0, 1.0, 0.05).opt().adv());
+    v.push(f("highlight.width", "Highlight width", "number").lim(0.0, 12.0, 0.5).opt().adv().scales());
+    v.push(f("highlight.color", "Highlight colour", "color").opt().adv());
+    Some(v)
+}
+
 pub fn action_label(kind: &str) -> &'static str {
     match kind {
         "create" => "Draw",
@@ -243,6 +294,7 @@ pub fn action_label(kind: &str) -> &'static str {
         "fade_out" => "Fade out",
         "tween" => "Animate value",
         "recolor" => "Change colour",
+        "style_tween" => "Animate style",
         "morph" => "Morph formula",
         _ => "Action",
     }
@@ -272,6 +324,26 @@ pub fn action_fields(kind: &str) -> Option<Vec<Field>> {
             f("from", "From colour", "color").def(json!("#ffffff")),
             f("to", "To colour", "color").def(json!("#ff8a65")),
             f("parts", "Only these parts", "name_list").def(json!([])).opt().hint("For a formula: names of parts (\\id{name}{...} labels). Leave empty to colour the whole object"),
+            f("prop", "Style part", "enum").opt().adv().def(json!("border")).options(&[("border", "Border"), ("shadow", "Shadow"), ("highlight", "Highlight")]).hint("Recolour a part of the 2.5D style instead of the fill"),
+        ],
+        "style_tween" => vec![
+            target(),
+            f("prop", "Style value", "enum").def(json!("shadow.dy")).options(&[
+                ("shadow.dx", "Shadow across"),
+                ("shadow.dy", "Shadow down"),
+                ("shadow.blur", "Shadow blur"),
+                ("shadow.opacity", "Shadow strength"),
+                ("extrude.depth", "Depth"),
+                ("extrude.angle", "Depth direction"),
+                ("extrude.side_shade", "Side brightness"),
+                ("corner_radius", "Corner radius"),
+                ("border.width", "Border width"),
+                ("highlight.opacity", "Highlight strength"),
+                ("highlight.width", "Highlight width"),
+                ("gradient.angle", "Gradient angle"),
+            ]),
+            f("from", "From", "number").def(json!(0)).lim(-1000.0, 1000.0, 0.1),
+            f("to", "To", "number").def(json!(1)).lim(-1000.0, 1000.0, 0.1),
         ],
         _ => return None,
     };
@@ -297,13 +369,23 @@ pub fn scene_fields() -> Vec<Field> {
 pub fn schema_json() -> String {
     let objs: serde_json::Map<String, Value> = OBJECT_KINDS
         .iter()
-        .map(|k| (k.to_string(), json!({ "label": object_label(k), "fields": object_fields(k) })))
+        .map(|k| {
+            let mut o = json!({ "label": object_label(k), "fields": object_fields(k) });
+            if let Some(sf) = style_fields(k) {
+                o["style_fields"] = json!(sf);
+                o["style_support"] = json!(style_support(k));
+            }
+            (k.to_string(), o)
+        })
         .collect();
     let acts: serde_json::Map<String, Value> = ACTION_KINDS
         .iter()
         .map(|k| (k.to_string(), json!({ "label": action_label(k), "fields": action_fields(k) })))
         .collect();
-    json!({ "objects": objs, "actions": acts, "scene": scene_fields() }).to_string()
+    // what each preset stands for, so a form can show the effective values before anything is overridden
+    let presets: serde_json::Map<String, Value> =
+        crate::style::PRESETS.iter().map(|p| (p.to_string(), serde_json::to_value(crate::style::preset(p)).unwrap_or(Value::Null))).collect();
+    json!({ "objects": objs, "actions": acts, "scene": scene_fields(), "style_presets": presets }).to_string()
 }
 
 /// Empty string when `s` is a valid expression, otherwise a plain-language error.
@@ -347,6 +429,7 @@ mod tests {
             ActionKind::FadeOut { .. } => "fade_out",
             ActionKind::Tween { .. } => "tween",
             ActionKind::Recolor { .. } => "recolor",
+            ActionKind::StyleTween { .. } => "style_tween",
             ActionKind::Morph { .. } => "morph",
         }
     }
@@ -403,6 +486,46 @@ mod tests {
         }
     }
 
+    fn put(cur: &mut Value, parts: &[&str], val: Value) {
+        let (p, rest) = parts.split_first().unwrap();
+        if let Ok(ix) = p.parse::<usize>() {
+            if !cur.is_array() {
+                *cur = json!([]);
+            }
+            let a = cur.as_array_mut().unwrap();
+            while a.len() <= ix {
+                a.push(json!(null));
+            }
+            if rest.is_empty() { a[ix] = val } else { put(&mut a[ix], rest, val) }
+        } else {
+            if !cur.is_object() {
+                *cur = json!({});
+            }
+            let m = cur.as_object_mut().unwrap();
+            if rest.is_empty() { m.insert(p.to_string(), val); } else { put(m.entry(p.to_string()).or_insert(json!(null)), rest, val) }
+        }
+    }
+
+    #[test]
+    fn style_descriptors_map_onto_style_spec() {
+        for k in OBJECT_KINDS {
+            assert_eq!(style_fields(k).is_some(), style_support(k).is_some(), "{k}");
+            let Some(fields) = style_fields(k) else { continue };
+            let mut root = json!({});
+            for fl in &fields {
+                let val = match fl.kind {
+                    "number" => json!(1.0),
+                    "color" => json!("#123456"),
+                    "enum" => json!(fl.options.as_ref().unwrap()[0].value),
+                    other => panic!("unexpected style field kind {other}"),
+                };
+                put(&mut root, &fl.key.split('.').collect::<Vec<_>>(), val);
+            }
+            let sp: crate::style::StyleSpec = serde_json::from_value(root.clone()).unwrap_or_else(|e| panic!("{k}: {e}"));
+            assert_eq!(serde_json::to_value(&sp).unwrap(), root, "style descriptor keys differ from StyleSpec for `{k}`");
+        }
+    }
+
     #[test]
     fn scene_fields_exist_on_scene() {
         let s = crate::ir::Scene::from_json(r#"{"version":"0.1","duration":1}"#).unwrap();
@@ -416,6 +539,9 @@ mod tests {
     fn schema_json_and_validate_expr() {
         let v: Value = serde_json::from_str(&schema_json()).unwrap();
         assert_eq!(v["objects"].as_object().unwrap().len(), OBJECT_KINDS.len());
+        assert_eq!(v["style_presets"]["extruded"]["extrude"]["depth"], 16.0);
+        assert!(v["objects"]["polygon"]["style_fields"].as_array().unwrap().iter().any(|f| f["key"] == "preset"));
+        assert!(v["objects"]["text"].get("style_fields").is_none());
         assert_eq!(validate_expr("sin(x)+1"), "");
         assert_ne!(validate_expr("sin(x"), "");
     }

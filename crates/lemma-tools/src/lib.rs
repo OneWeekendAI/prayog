@@ -2,6 +2,7 @@
 //! so it compiles for wasm32 as well as native.
 pub mod geometry;
 pub mod io;
+pub mod look;
 pub mod outcome;
 pub mod registry;
 pub mod scene;

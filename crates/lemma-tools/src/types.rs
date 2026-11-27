@@ -338,8 +338,22 @@ impl Dash {
     }
 }
 
-#[derive(Debug, Clone, Default, Deserialize, Serialize, JsonSchema)]
+/// The classic 2D style fields; `StyleArgs` adds the 2.5D look on top (see `look`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+struct StyleBase {
+    color: Option<Color>,
+    width: Option<f32>,
+    opacity: Option<f32>,
+    fill: Option<Color>,
+    fill_opacity: Option<f32>,
+    dash: Option<Dash>,
+}
+
+/// Object style. In JSON: a preset name (`"raised"`, `"none"` removes the 2.5D look), or an object with the classic
+/// fields plus the 2.5D look fields (`preset`, `border`, `gradient`, `shadow`, `extrude`, `corner_radius`, `highlight`;
+/// `null` clears one).
+#[derive(Debug, Clone, Default)]
 pub struct StyleArgs {
     pub color: Option<Color>,
     /// Stroke width in scene units (>= 0). 0 draws no outline, so a filled shape is fill only.
@@ -350,9 +364,74 @@ pub struct StyleArgs {
     /// 0..1
     pub fill_opacity: Option<f32>,
     pub dash: Option<Dash>,
+    /// 2.5D look fields as given (validated); `null` values clear.
+    pub look: Map<String, Value>,
 }
 
-pub const STYLE_KEYS: [&str; 6] = ["color", "width", "opacity", "fill", "fill_opacity", "dash"];
+pub const STYLE_KEYS: [&str; 7] = ["color", "width", "opacity", "fill", "fill_opacity", "dash", "style"];
+
+impl<'de> Deserialize<'de> for StyleArgs {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> std::result::Result<Self, D::Error> {
+        use serde::de::Error;
+        let mut m = match Value::deserialize(d)? {
+            Value::String(p) => Map::from_iter([("preset".to_string(), Value::String(p))]),
+            Value::Object(m) => m,
+            _ => return Err(D::Error::custom("style must be a preset name (flat, soft, raised, extruded, glass) or an object of style fields")),
+        };
+        let all: Vec<&str> = ["color", "width", "opacity", "fill", "fill_opacity", "dash"].into_iter().chain(crate::look::LOOK_KEYS).collect();
+        if let Some(k) = m.keys().find(|k| !all.contains(&k.as_str())) {
+            return Err(D::Error::custom(crate::look::bad_key("style field", k, &all).0));
+        }
+        let mut look = Map::new();
+        for k in crate::look::LOOK_KEYS {
+            if let Some(v) = m.shift_remove(k) {
+                look.insert(k.to_string(), v);
+            }
+        }
+        crate::look::check_look(&look).map_err(|e| D::Error::custom(e.0))?;
+        let b = StyleBase::deserialize(Value::Object(m)).map_err(D::Error::custom)?;
+        Ok(StyleArgs { color: b.color, width: b.width, opacity: b.opacity, fill: b.fill, fill_opacity: b.fill_opacity, dash: b.dash, look })
+    }
+}
+
+impl Serialize for StyleArgs {
+    fn serialize<S: serde::Serializer>(&self, ser: S) -> std::result::Result<S::Ok, S::Error> {
+        let b = StyleBase { color: self.color.clone(), width: self.width, opacity: self.opacity, fill: self.fill.clone(), fill_opacity: self.fill_opacity, dash: self.dash.clone() };
+        let Value::Object(mut m) = serde_json::to_value(b).map_err(serde::ser::Error::custom)? else { unreachable!() };
+        m.extend(self.look.clone());
+        Value::Object(m).serialize(ser)
+    }
+}
+
+impl JsonSchema for StyleArgs {
+    fn schema_name() -> std::borrow::Cow<'static, str> {
+        "StyleArgs".into()
+    }
+    fn json_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+        let part = |fields: &str| serde_json::json!({"type": ["object", "null"], "description": format!("fields: {fields}; null removes it")});
+        schemars::json_schema!({
+            "description": "A preset name (flat, soft, raised, extruded, glass; none removes the 2.5D look) or an object: colour/width/opacity/fill/fill_opacity/dash plus the 2.5D look (preset, border, gradient, shadow, extrude, corner_radius, highlight). null clears a look field.",
+            "anyOf": [
+                {"type": "string", "enum": ["flat", "soft", "raised", "extruded", "glass", "none"]},
+                {"type": "object", "additionalProperties": false, "properties": {
+                    "color": {"type": ["string", "null"]},
+                    "width": {"type": ["number", "null"], "description": "Stroke width in scene units (>= 0)."},
+                    "opacity": {"type": ["number", "null"], "description": "0..1"},
+                    "fill": {"type": ["string", "null"]},
+                    "fill_opacity": {"type": ["number", "null"], "description": "0..1"},
+                    "dash": {"description": "true, a name, or [dash, gap]"},
+                    "preset": {"type": ["string", "null"], "enum": ["flat", "soft", "raised", "extruded", "glass", "none", null]},
+                    "border": part("color, width"),
+                    "gradient": part("kind (linear|radial), angle (deg), stops (2-3 colours)"),
+                    "shadow": part("dx, dy, blur, color, opacity"),
+                    "extrude": part("depth, angle (deg), side_shade (0..1)"),
+                    "corner_radius": {"type": ["number", "null"], "description": "Polygon corner radius in px."},
+                    "highlight": part("color, opacity, width")
+                }}
+            ]
+        })
+    }
+}
 
 impl StyleArgs {
     /// The fields to write, resolved and validated, in a stable order.
@@ -389,17 +468,28 @@ impl StyleArgs {
                 None => Value::Null,
             }));
         }
+        if !self.look.is_empty() {
+            let mut tmp = Map::new();
+            if crate::look::apply_look(&mut tmp, &self.look, pal)? {
+                out.push(("style", tmp.remove("style").unwrap_or(Value::Null)));
+            }
+        }
         out.sort_by_key(|(k, _)| STYLE_KEYS.iter().position(|s| s == k).unwrap_or(99));
         Ok(out)
     }
 
     pub fn is_empty(&self) -> bool {
-        self.color.is_none() && self.width.is_none() && self.opacity.is_none() && self.fill.is_none() && self.fill_opacity.is_none() && self.dash.is_none()
+        self.color.is_none() && self.width.is_none() && self.opacity.is_none() && self.fill.is_none() && self.fill_opacity.is_none() && self.dash.is_none() && self.look.is_empty()
     }
 
     pub fn apply(&self, obj: &mut Map<String, Value>, pal: &Palette) -> Result<Vec<&'static str>> {
-        let f = self.to_fields(pal)?;
-        let keys = f.iter().map(|(k, _)| *k).collect();
+        let mut f = self.to_fields(pal)?;
+        let mut keys: Vec<&'static str> = f.iter().map(|(k, _)| *k).filter(|k| *k != "style").collect();
+        f.retain(|(k, _)| *k != "style");
+        if !self.look.is_empty() {
+            crate::look::apply_look(obj, &self.look, pal)?;
+            keys.push("style");
+        }
         for (k, v) in f {
             if v.is_null() {
                 obj.shift_remove(k);

@@ -19,7 +19,7 @@ Performance is out of scope for now. Docs / getting-started come after both targ
 
 ### V1 - 2.5D styles
 - [x] V1a Core + renderers: `style` on shape-like objects (polygon, circle/point, segment, graph area, group children where sensible): border (colour, width), gradient fill (linear angle / radial, 2-3 stops), drop shadow (dx, dy, blur, colour, opacity), extrude (depth, angle, side shade), corner radius (polygon), top highlight; presets. Display-list fields + Canvas2D + tiny-skia. Tests: round trip, goldens unchanged, new showcase scene golden, raster pixel checks for each effect.
-- [ ] V1b Authoring: ui_schema descriptors -> Inspector "Style" section (preset dropdown + advanced); MCP: `style` accepted by creators + a `style_set` tool; Tween/Recolor can animate numeric style values (shadow, extrude depth) and colours.
+- [x] V1b Authoring: ui_schema descriptors -> Inspector "Style" section (preset dropdown + advanced); MCP: `style` accepted by creators + a `style_set` tool; Tween/Recolor can animate numeric style values (shadow, extrude depth) and colours.
 - [ ] V1c E2E: restyle 3 real lessons (e.g. Pythagoras, circle area, a balance-scale one), export MP4, check frames in browser vs native look the same.
 
 ### V2 - Icons

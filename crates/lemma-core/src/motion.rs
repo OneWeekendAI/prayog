@@ -569,8 +569,8 @@ impl Cx<'_> {
     fn recolor(&self, obj: &Object, depth: u32) -> Option<String> {
         let mut best: Option<&Action> = None;
         for a in &self.cp.scene.timeline {
-            if let ActionKind::Recolor { target, parts, .. } = &a.kind {
-                if *target == obj.id && parts.as_ref().is_none_or(|p| p.is_empty()) && a.start <= self.t && best.is_none_or(|b| a.start >= b.start) {
+            if let ActionKind::Recolor { target, parts, prop, .. } = &a.kind {
+                if *target == obj.id && prop.is_none() && parts.as_ref().is_none_or(|p| p.is_empty()) && a.start <= self.t && best.is_none_or(|b| a.start >= b.start) {
                     best = Some(a);
                 }
             }
@@ -595,7 +595,7 @@ impl Cx<'_> {
             .scene
             .timeline
             .iter()
-            .filter(|a| a.start <= self.t && matches!(&a.kind, ActionKind::Recolor { target, parts: Some(p), .. } if *target == obj.id && !p.is_empty()))
+            .filter(|a| a.start <= self.t && matches!(&a.kind, ActionKind::Recolor { target, parts: Some(p), prop: None, .. } if *target == obj.id && !p.is_empty()))
             .collect();
         acts.sort_by(|a, b| a.start.partial_cmp(&b.start).unwrap_or(std::cmp::Ordering::Equal));
         let mut m = std::collections::HashMap::new();
@@ -643,7 +643,7 @@ impl Cx<'_> {
     /// and reveal (used to find a stable bounding box).
     fn world(&self, obj: &Object, full: bool, depth: u32) -> Vec<Item> {
         let mut items = self.local(obj, full, depth);
-        if obj.dash.is_none() && obj.opacity.is_none() && obj.transform.is_none() && obj.style.is_none() {
+        if obj.dash.is_none() && obj.opacity.is_none() && obj.transform.is_none() && self.style_of(obj).is_none() {
             return items;
         }
         if let Some(d) = obj.dash {
@@ -674,17 +674,66 @@ impl Cx<'_> {
                 items.iter_mut().for_each(|it| xf.item(it));
             }
         }
-        if let Some(sp) = &obj.style {
-            if !matches!(obj.kind, Kind::Group { .. }) {
+        if let Some(sp) = self.style_of(obj) {
+            if !matches!(obj.kind, Kind::Group { .. } | Kind::Text { .. } | Kind::Math { .. }) {
                 let polygon = matches!(obj.kind, Kind::Polygon { .. });
                 let point = matches!(obj.kind, Kind::Point { .. });
-                items = crate::style::apply(items, sp, polygon, point);
+                items = crate::style::apply(items, &sp, polygon, point);
                 for it in &mut items {
                     it.set_id(&obj.id);
                 }
             }
         }
         items
+    }
+
+    /// The object's effective style at `t`: its own, else the nearest enclosing group's (children's own style wins),
+    /// with started `style_tween` / style-colour `recolor` actions of the object and its groups applied.
+    fn style_of(&self, obj: &Object) -> Option<crate::style::StyleSpec> {
+        let scene = &self.cp.scene;
+        let mut chain = vec![obj];
+        let mut cur = obj;
+        while let Some(p) = self.cp.parent.get(&cur.id).and_then(|p| scene.object(p)) {
+            if chain.len() > 32 {
+                break;
+            }
+            chain.push(p);
+            cur = p;
+        }
+        let base = chain.iter().find_map(|o| o.style.as_ref());
+        let hit = |t: &str| chain.iter().any(|o| o.id == t);
+        let acts: Vec<&Action> = scene
+            .timeline
+            .iter()
+            .filter(|a| a.start <= self.t && match &a.kind {
+                ActionKind::StyleTween { target, .. } => hit(target),
+                ActionKind::Recolor { target, prop: Some(_), .. } => hit(target),
+                _ => false,
+            })
+            .collect();
+        if acts.is_empty() {
+            return base.cloned();
+        }
+        let mut spec = crate::style::expand(&base.cloned().unwrap_or_default());
+        // outermost group first so the object's own actions win; within one target, later starts win
+        let depth_of = |t: &str| chain.iter().position(|o| o.id == t).unwrap_or(0);
+        let mut acts = acts;
+        acts.sort_by(|a, b| {
+            let key = |x: &Action| match &x.kind {
+                ActionKind::StyleTween { target, .. } | ActionKind::Recolor { target, .. } => depth_of(target),
+                _ => 0,
+            };
+            key(b).cmp(&key(a)).then(a.start.partial_cmp(&b.start).unwrap_or(std::cmp::Ordering::Equal))
+        });
+        for a in acts {
+            let e = a.ease.apply(progress(self.t, a.start, a.duration));
+            match &a.kind {
+                ActionKind::StyleTween { prop, from, to, .. } => crate::style::set_num(&mut spec, prop, (from + (to - from) * e) as f32),
+                ActionKind::Recolor { from, to, prop: Some(p), .. } => crate::style::set_color(&mut spec, p, lerp_color(from, to, e)),
+                _ => {}
+            }
+        }
+        Some(spec)
     }
 
     fn xf(&self, tf: &Transform, obj: &Object, items: &[Item], full: bool, depth: u32) -> Option<Xf> {

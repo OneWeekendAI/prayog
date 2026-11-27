@@ -358,6 +358,18 @@ anim_args!(
         from: Option<Color>,
         /// Only for a `math` target: recolour just these parts (`\id{name}{...}` labels or numeric node ids) and everything inside them. An unknown label is an error that lists the available ones.
         parts: Option<Vec<String>>,
+        /// Recolour a part of the 2.5D style instead of the fill: border, shadow or highlight. Pass `from` when the current colour is relative (from a preset).
+        prop: Option<String>,
+    }
+);
+anim_args!(
+    StyleAnimArgs {
+        target: String,
+        /// Which style value: shadow.dx, shadow.dy, shadow.blur, shadow.opacity, extrude.depth, extrude.angle, extrude.side_shade, corner_radius, border.width, highlight.opacity, highlight.width, gradient.angle. A group animates its children that have no style of their own.
+        prop: String,
+        to: f64,
+        /// Start value (default: the value it has now, presets included).
+        from: Option<f64>,
     }
 );
 anim_args!(
@@ -394,6 +406,7 @@ pub fn defs() -> Vec<ToolDef> {
         tool!("anim_move", "anim", 1, "Move any object to a point or by an offset. Uses a transform bound to hidden variables; a second move continues from where the first ended.", MoveArgs, r#"{"target":"sq1","by":[200,0]}"#, anim_move),
         tool!("anim_rotate", "anim", 1, "Rotate any object by an angle in degrees (counter-clockwise), about its centre or a point.", RotateArgs, r#"{"target":"tri","angle":90}"#, anim_rotate),
         tool!("anim_scale", "anim", 1, "Scale any object by a factor, about its centre or a point.", ScaleArgs, r#"{"target":"circ","factor":1.5}"#, anim_scale),
+        tool!("anim_style", "anim", 1, "Animate one numeric 2.5D style value (shadow offset/blur/strength, extrude depth/angle, corner radius, border width ...) of an object. Works on objects without a style (the look is created). To animate a style colour use anim_recolor with `prop`.", StyleAnimArgs, r#"{"target":"sq1","prop":"extrude.depth","from":0,"to":24,"duration":1}"#, anim_style),
         tool!("anim_recolor", "anim", 1, "Change an object's colour smoothly (palette role or hex). With `parts` on a math object only those labelled parts change.", RecolorArgs, r#"{"target":"sq1","to":"warn"}"#, anim_recolor),
         tool!("anim_morph_math", "anim", 1, "Equation morph for algebra steps: a math object turns into new TeX (`to_tex`) or into another math object (`to`). Pieces are matched by `\\id{name}{...}` tags present on both sides, then identical sub-expressions (largest first, in reading order), then identical glyphs by nearest position; matched pieces glide and resize (default: a piece whose straight way would cross another detours over the top, staged so leavers fade first and newcomers fade in last; path \"line\" forces straight paths), unmatched ones fade out or in; `map` forces matches. Default 1.2 s. Example: x+3=7 to x=7-3 with path arc.", MorphMathArgs, r#"{"target":"eq1","to_tex":"x=7-3","path":"arc"}"#, anim_morph_math),
         tool!("anim_wait", "anim", 1, "Hold still for some seconds; later steps started with \"end\" or \"after:<id>\" wait for it.", WaitArgs, r#"{"seconds":1.5}"#, anim_wait),
@@ -743,10 +756,56 @@ pub fn part_color(scene: &Value, target: &str, part: &str, t: f64) -> String {
     current_color(scene, target, t, 0)
 }
 
+fn style_spec_of(d: &Doc, id: &str) -> lemma_core::style::StyleSpec {
+    find_object(&d.scene, id).and_then(|o| o.get("style")).and_then(|v| serde_json::from_value(v.clone()).ok()).unwrap_or_default()
+}
+
+fn anim_style(s: &mut Session, a: StyleAnimArgs) -> Result<Outcome> {
+    if !lemma_core::style::NUM_PROPS.contains(&a.prop.as_str()) {
+        return Err(crate::look::bad_key("style value", &a.prop, &lemma_core::style::NUM_PROPS));
+    }
+    if !a.to.is_finite() || a.from.is_some_and(|f| !f.is_finite()) {
+        return Err(ToolError("from and to must be finite numbers".into()));
+    }
+    let (aid, tm, from) = s.edit(|d| {
+        must_obj(d, &a.target)?;
+        let tm = a.timing(d, 1.0)?;
+        let from = a.from.unwrap_or_else(|| r3(lemma_core::style::num_value(&style_spec_of(d, &a.target), &a.prop) as f64));
+        let id = push_action(d, &tm, &format!("style_{}", safe(&a.target)), json!({"action": "style_tween", "target": a.target, "prop": a.prop, "from": from, "to": a.to}), None);
+        Ok((id, tm, from))
+    })?;
+    Ok(finish(format!("animate `{}` {} from {from} to {} at {}s", a.target, a.prop, a.to, tm.start), aid, Some(&a.target), &tm, vec![], vec![]))
+}
+
 fn anim_recolor(s: &mut Session, a: RecolorArgs) -> Result<Outcome> {
     let pal = s.palette().clone();
     let to = a.to.resolve(&pal)?;
     let from_arg = a.from.as_ref().map(|c| c.resolve(&pal)).transpose()?;
+    if let Some(prop) = &a.prop {
+        if !lemma_core::style::COLOR_PROPS.contains(&prop.as_str()) {
+            return Err(crate::look::bad_key("style colour", prop, &lemma_core::style::COLOR_PROPS));
+        }
+        if a.parts.is_some() {
+            return Err(ToolError("`prop` and `parts` cannot be combined".into()));
+        }
+        let (aid, tm) = s.edit(|d| {
+            must_obj(d, &a.target)?;
+            let tm = a.timing(d, 0.5)?;
+            let cur = style_spec_of(d, &a.target);
+            let cur = lemma_core::style::expand(&cur);
+            let own = match prop.as_str() {
+                "border" => cur.border.and_then(|b| b.color),
+                "shadow" => cur.shadow.and_then(|b| b.color),
+                _ => cur.highlight.and_then(|b| b.color),
+            };
+            let from = from_arg.clone().or(own.filter(|c| lemma_core::ir::parse_hex_color(c).is_some())).ok_or_else(|| {
+                ToolError(format!("`{}` has no explicit {prop} colour to start from (it comes from a preset or the fill); pass `from`", a.target))
+            })?;
+            let id = push_action(d, &tm, &format!("recolor_{}_{prop}", safe(&a.target)), json!({"action": "recolor", "target": a.target, "from": expand_hex(&from), "to": expand_hex(&to), "prop": prop}), None);
+            Ok((id, tm))
+        })?;
+        return Ok(finish(format!("recolor `{}` {prop} to {} at {}s", a.target, to, tm.start), aid, Some(&a.target), &tm, vec![], vec![]));
+    }
     let (aid, tm) = s.edit(|d| {
         must_obj(d, &a.target)?;
         let tm = a.timing(d, 0.5)?;

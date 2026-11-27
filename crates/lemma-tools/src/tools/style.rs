@@ -1,7 +1,7 @@
 //! Style tools: style_set, style_copy, palette_set.
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
-use crate::scene::{require_object, find_object, find_object_mut, obj_id};
+use crate::scene::{kind_of, require_object, find_object, find_object_mut, obj_id};
 use crate::session::Session;
 use crate::tool;
 use crate::types::{default_palette, parse_hex, StyleArgs, STYLE_KEYS};
@@ -13,7 +13,9 @@ use serde_json::{json, Map, Value};
 #[serde(deny_unknown_fields)]
 pub struct StyleSetArgs {
     pub ids: Vec<String>,
-    /// color/fill: a palette role or hex; width, opacity, fill_opacity, dash.
+    /// color/fill: a palette role or hex; width, opacity, fill_opacity, dash; and the 2.5D look: a preset name
+    /// ("flat", "soft", "raised", "extruded", "glass"; "none" removes it) or fields preset, border, gradient, shadow,
+    /// extrude, corner_radius, highlight (objects merge into the existing look; null clears one).
     pub style: StyleArgs,
 }
 
@@ -41,7 +43,7 @@ pub struct PaletteSetArgs {
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        tool!("style_set", "style", 1, "Set colour, width, opacity, fill, fill_opacity or dash on many objects. Colours take a palette role or hex.", StyleSetArgs, r##"{"ids":["pt1","seg1"],"style":{"color":"accent","width":4}}"##, style_set),
+        tool!("style_set", "style", 1, "Set colour, width, opacity, fill, fill_opacity, dash and the 2.5D look (style: \"raised\", or {preset, border, gradient, shadow, extrude, corner_radius, highlight}; null clears) on many objects. Colours take a palette role or hex.", StyleSetArgs, r##"{"ids":["sq1"],"style":{"preset":"raised","shadow":{"dy":10},"extrude":null}}"##, style_set),
         tool!("style_copy", "style", 1, "Copy style fields from one object to others.", StyleCopyArgs, r#"{"from":"seg1","to":["seg2","seg3"]}"#, style_copy),
         tool!("palette_set", "style", 1, "Set theme colour roles (and the background). Existing objects using the old colour follow.", PaletteSetArgs, r##"{"roles":{"accent":"#ffcc00"}}"##, palette_set),
     ]
@@ -60,7 +62,7 @@ fn check_ids(s: &Session, ids: &[String]) -> Result<()> {
 fn style_set(s: &mut Session, a: StyleSetArgs) -> Result<Outcome> {
     check_ids(s, &a.ids)?;
     if a.style.is_empty() {
-        return Err("style is empty: give at least one of color, width, opacity, fill, fill_opacity, dash".into());
+        return Err("style is empty: give at least one of color, width, opacity, fill, fill_opacity, dash, or a 2.5D look (a preset name, border, gradient, shadow, extrude, corner_radius, highlight)".into());
     }
     let pal = s.palette().clone();
     let mut keys = vec![];
@@ -74,6 +76,8 @@ fn style_set(s: &mut Session, a: StyleSetArgs) -> Result<Outcome> {
     let mut warnings = vec![];
     for id in &a.ids {
         warnings.extend(s.unsupported_fields(id, &keys));
+        let kind = kind_of(require_object(s.scene(), id)?).to_string();
+        warnings.extend(crate::look::relevance_warnings(&kind, id, &a.style.look));
     }
     Ok(Outcome::new(format!("styled {} object(s): {}", a.ids.len(), keys.join(", "))).changed(a.ids.clone()).warnings(warnings))
 }

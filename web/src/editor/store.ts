@@ -1,5 +1,6 @@
 import { batch, createSignal } from "solid-js";
 import { createStore, reconcile, unwrap } from "solid-js/store";
+import { setPath } from "./stylePath";
 import { fitContent, type Viewport } from "./layout";
 import { looksLikeScene, normalizeScene, targetOf, type FieldDesc, type Scene, type SceneAction, type SceneObj, type Schema, type Selection } from "./schema";
 
@@ -114,6 +115,20 @@ export function createEditorStore(initial: Scene) {
       else obj[key] = value;
     }, `${JSON.stringify(t)}.${key}`);
   }
+
+  /** Set (or clear) one value of an object's `style` by dotted path; an emptied style is removed. */
+  function setStyleField(id: string, path: string, value: unknown) {
+    exec((d) => {
+      const o = d.objects.find((x) => x.id === id);
+      if (!o) return;
+      const next = setPath(o.style as Record<string, unknown> | undefined, path, value);
+      if (next) o.style = next;
+      else delete o.style;
+    }, `style.${id}.${path}`);
+  }
+
+  /** Choose a preset (undefined = none). Fine overrides stay, as the preset only fills what they leave open. */
+  const setStylePreset = (id: string, preset: string | undefined) => setStyleField(id, "preset", preset);
 
   /** Change the canvas shape (or re-fit at the current shape): content is rescaled and centred, as one undo step. */
   function setViewport(schema: Schema, vp: Viewport) {
@@ -283,7 +298,7 @@ export function createEditorStore(initial: Scene) {
     state.scene.timeline.map((a, index) => ({ a, index })).filter((x) => targetOf(x.a) === id);
 
   return {
-    state, exec, undo, redo, select, toggleHidden, setField, setViewport, fitToCanvas, renameObject, addObject, duplicateObject, deleteObject,
+    state, exec, undo, redo, select, toggleHidden, setField, setStyleField, setStylePreset, setViewport, fitToCanvas, renameObject, addObject, duplicateObject, deleteObject,
     addAction, addTween, deleteAction, setActionKind, setTracker, addTracker, renameTracker, replaceScene, actionsOf, breakCoalesce,
     canUndo: () => counts().undo > 0,
     canRedo: () => counts().redo > 0,
