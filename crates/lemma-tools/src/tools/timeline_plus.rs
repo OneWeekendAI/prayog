@@ -1,6 +1,6 @@
 //! Tier 2 timeline composition, built ONLY by calling tier-1 tools through the registry:
 //! `timeline_sequence`, `timeline_parallel`, `timeline_stagger`, `timeline_beat`.
-use super::anim::{r3, tag_actions_from, Acc};
+use super::anim::{r3, r6, tag_actions_from, Acc};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::{call_nested, find_tool, ToolDef};
 use crate::scene::{action_tags, arr};
@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Step {
-    /// A tier-1 tool or an animation tool, e.g. "anim_draw", "anim_tween_var", "anim_highlight" or "anim_pulse".
+    /// Any tier-1 or tier-2 tool that creates or animates scene objects (not scene, lint, output, lesson_* or recipe tools), e.g. "anim_draw", "anim_highlight", "text_math", "grid_transform", "rearrange", "function_box" or "balance_scale".
     pub tool: String,
     /// The tool's arguments. `start` is filled in for you.
     pub args: Option<Value>,
@@ -46,7 +46,7 @@ pub struct ParallelArgs {
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct StaggerArgs {
-    /// The tool to run on every target (a tier-1 tool or an anim_* tool; it must take `target`), e.g. "anim_fade_in" or "anim_pulse".
+    /// The tool to run on every target (a tier-1 or tier-2 tool that takes `target`), e.g. "anim_fade_in" or "anim_pulse".
     pub tool: String,
     pub targets: Vec<String>,
     /// Other arguments for the tool (duration, ease ...).
@@ -75,10 +75,10 @@ pub struct BeatArgs {
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        tool!("timeline_sequence", "timeline", 2, "Run steps (tier-1 tools or anim_* tools such as anim_pulse and anim_highlight) back to back with a gap. Every action gets the sequence id as a tag.", SequenceArgs, r#"{"steps":[{"tool":"anim_draw","args":{"target":"sin"}},{"tool":"anim_fade_in","args":{"target":"pt"}}],"gap":0.3}"#, timeline_sequence),
-        tool!("timeline_parallel", "timeline", 2, "Run steps (tier-1 tools or anim_* tools) at the same time (each may be offset with `at`).", ParallelArgs, r#"{"steps":[{"tool":"anim_draw","args":{"target":"sin"}},{"tool":"anim_fade_in","args":{"target":"lab1"},"at":0.5}]}"#, timeline_parallel),
+        tool!("timeline_sequence", "timeline", 2, "Run steps (any tier-1 or tier-2 tool that creates or animates objects, e.g. anim_pulse, rearrange, function_box) back to back with a gap. Every action gets the sequence id as a tag.", SequenceArgs, r#"{"steps":[{"tool":"anim_draw","args":{"target":"sin"}},{"tool":"anim_fade_in","args":{"target":"pt"}}],"gap":0.3}"#, timeline_sequence),
+        tool!("timeline_parallel", "timeline", 2, "Run steps (any tier-1 or tier-2 object tool) at the same time (each may be offset with `at`).", ParallelArgs, r#"{"steps":[{"tool":"anim_draw","args":{"target":"sin"}},{"tool":"anim_fade_in","args":{"target":"lab1"},"at":0.5}]}"#, timeline_parallel),
         tool!("timeline_stagger", "timeline", 2, "The same action on many targets, each starting a little after the last.", StaggerArgs, r#"{"tool":"anim_fade_in","targets":["a","b","c"],"lag":0.2}"#, timeline_stagger),
-        tool!("timeline_beat", "timeline", 2, "A caption plus animation steps (any tier-1 tool, or an anim_* tool such as anim_highlight or anim_pulse). The beat lasts at least the caption's reading time (about 15 chars/s, min 1.5 s) and the caption fades out at its end.", BeatArgs, r#"{"caption":"The slope of sin(x) traces out cos(x).","steps":[{"tool":"anim_draw","args":{"target":"slope"}}]}"#, timeline_beat),
+        tool!("timeline_beat", "timeline", 2, "A caption plus animation steps (any tier-1 or tier-2 tool that creates or animates objects: shape_*, text_math, layout_axes, grid_transform, rearrange, function_box, balance_scale, anim_* ...; actions of a step run from the beat start plus its `at`, so they sit inside the beat and scale with lesson_retime; pass reveal:true or add an anim_fade_in step to show a created object). The beat lasts at least the caption's reading time (about 15 chars/s, min 1.5 s) and the caption fades out at its end.", BeatArgs, r#"{"caption":"The slope of sin(x) traces out cos(x).","steps":[{"tool":"anim_draw","args":{"target":"slope"}}]}"#, timeline_beat),
     ]
 }
 
@@ -89,17 +89,33 @@ fn start_of(s: &Session, t: &Option<Time>) -> Result<f64> {
     })
 }
 
-/// Tools a beat, sequence, parallel group or stagger may run: every tier-1 tool, and the tier-2 animation
-/// tools (`anim_pulse`, `anim_highlight`, `anim_morph`, `anim_trace_path`, `anim_count`).
+/// Toolsets a step may never call: the scene and help tools (`core`), lint, `output` (render and export),
+/// the `lesson_*` tools, and the `timeline` toolset (a step is not a place to nest or edit timelines).
+/// Tier 3+ tools (topic recipes, geometry constructions) are not steps either: a storyboard beat takes them as `recipe`.
+pub const STEP_DENIED_TOOLSETS: &[&str] = &["core", "legacy", "lint", "output", "lesson", "timeline"];
+
+/// Tools a beat, sequence, parallel group or stagger may run: any tool of tier 1 or 2 that creates or animates
+/// scene objects (shapes, text, layout, graphs, linear, primitives such as `rearrange`, `function_box` and
+/// `balance_scale`, `anim_*` ...), except those in [`STEP_DENIED_TOOLSETS`].
 pub fn is_step_tool(def: &ToolDef) -> bool {
-    def.tier == 1 || (def.tier == 2 && def.toolset == "anim")
+    matches!(def.tier, 1 | 2) && !STEP_DENIED_TOOLSETS.contains(&def.toolset)
+}
+
+/// The message for a tool that is not allowed as a step.
+pub fn step_rule_error(def: &ToolDef) -> String {
+    format!("`{}` (tier {}, {}) cannot be a step: steps may be any tier-1 or tier-2 tool that creates or animates scene objects (shape_*, text_*, layout_*, graph_*, grid_*, rearrange, function_box, balance_scale, anim_* ...), but not scene, lint, output, lesson_* or timeline tools, nor recipes (give a recipe as the beat's `recipe`)", def.name, def.tier, def.toolset)
 }
 
 /// Run one step starting at `start` seconds. Returns its outcome.
+///
+/// A tool with its own `start` argument gets it filled in. A tool without one (the creators built on `shape_args`, e.g.
+/// `function_box`, `balance_scale`, `grid_transform`, or `reveal: true`) places its actions after everything so far,
+/// so the actions it just added are shifted as one block to begin at `start`: they then sit inside the beat (and scale
+/// with it when the lesson is retimed). The step's reported `end` is that of the shifted actions.
 fn run_step(s: &mut Session, caller: &str, step: &Step, start: f64) -> Result<Outcome> {
     let def = find_tool(&step.tool).ok_or_else(|| ToolError(format!("step tool `{}` does not exist (see help)", step.tool)))?;
     if !is_step_tool(def) {
-        return Err(ToolError(format!("step tool `{}` is tier {} ({}); steps must be tier-1 tools or animation tools (anim_*) such as anim_draw, anim_fade_in, anim_tween_var, anim_highlight, anim_pulse", step.tool, def.tier, def.toolset)));
+        return Err(ToolError(step_rule_error(def)));
     }
     let mut args = match &step.args {
         None | Some(Value::Null) => json!({}),
@@ -110,7 +126,27 @@ fn run_step(s: &mut Session, caller: &str, step: &Step, start: f64) -> Result<Ou
     if takes_start && args.get("start").is_none() {
         args["start"] = json!(r3(start));
     }
-    call_nested(s, caller, &step.tool, args)
+    let from = arr(s.scene(), "timeline").len();
+    let mut o = call_nested(s, caller, &step.tool, args)?;
+    if !takes_start {
+        let spans: Vec<(f64, f64)> = arr(s.scene(), "timeline")[from..].iter().map(crate::scene::action_span).collect();
+        if let Some(first) = spans.iter().map(|x| x.0).reduce(f64::min) {
+            let delta = r3(start) - first;
+            if delta.abs() > 1e-9 {
+                let moved: Vec<(String, f64)> = arr(s.scene(), "timeline")[from..].iter().filter_map(|a| Some((a.get("id")?.as_str()?.to_string(), a.get("start")?.as_f64()?))).collect();
+                s.batch(caller, |s| {
+                    for (id, t) in &moved {
+                        call_nested(s, caller, "timeline_retime", json!({"id": id, "start": r6(t + delta)}))?;
+                    }
+                    Ok(())
+                })?;
+            }
+            let end = spans.iter().map(|x| x.1).fold(first, f64::max) + delta;
+            o.data["end"] = json!(r3(end));
+            o.data["start"] = json!(r3(start));
+        }
+    }
+    Ok(o)
 }
 
 fn check_steps(steps: &[Step]) -> Result<()> {

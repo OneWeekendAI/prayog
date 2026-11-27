@@ -72,7 +72,7 @@ Each one gets ui_schema descriptors, so the editor gains its UI automatically.
 
 **anim+**: `anim_pulse` (indicate: scale up and back), `anim_highlight` (flash box or underline), `anim_morph` (polygon → polygon via a variable lerp, resampled to equal points), `anim_trace_path` (dot travels along a curve), `anim_count` (live number counts from a to b).
 
-**timeline** (composition): `timeline_list`, `timeline_retime`, `timeline_remove`, `timeline_sequence` (steps back to back, with a gap), `timeline_parallel`, `timeline_stagger` (same action over many targets with a lag), `timeline_insert_time` (shift everything after t), `timeline_beat` (caption + steps; duration ≥ reading time).
+**timeline** (composition): `timeline_list`, `timeline_retime`, `timeline_remove`, `timeline_sequence` (steps back to back, with a gap), `timeline_parallel`, `timeline_stagger` (same action over many targets with a lag), `timeline_insert_time` (shift everything after t), `timeline_beat` (caption + steps; duration ≥ reading time; steps follow the same rule as `lesson_storyboard` steps, see below).
 
 **linear** (tier 2): `grid_transform` (the plane's grid mapped by a 2x2 matrix; entries may be expressions; `t` morphs I + t(A - I), so tween that tracker 0 to 1; basis vectors, unit-square image, `eigen_lines` for the real eigenvector spans), `ui_slider` (display-only slider: track, knob that follows a tracker linearly, live "name = value" label; sizes follow the audience).
 
@@ -89,7 +89,7 @@ Each one gets ui_schema descriptors, so the editor gains its UI automatically.
 `recipe_derivative_slope`, `recipe_pythagoras`, `recipe_unit_circle` (sin/cos projections from an angle variable), `recipe_riemann_convergence` (n grows, area approaches the integral), `recipe_function_transform` (a·f(b(x−c))+d, animated one parameter at a time), `recipe_vector_addition` (tip-to-tail), `recipe_number_line_arithmetic` (jumps for a ± b), `recipe_fraction_compare` (bars or pies), `recipe_linear_equation` (CAS-checked steps with highlighted moves), `recipe_angle_sum_triangle`, `recipe_limit_approach` (x → a with a table of values), `recipe_area_of_circle` (slices rearranged into a near-rectangle).
 
 ### Tier 5 - Lesson (whole video)
-`lesson_storyboard` (title + beats; each beat = caption + recipe call or tool steps; builds the full scene with timing), `lesson_autofix` (fixes lint issues: nudges overlapping labels, lengthens short beats, clamps off-canvas items), `lesson_retime` (to a reading or speaking speed).
+`lesson_storyboard` (title + beats; each beat = caption + recipe call or tool steps; builds the full scene with timing. A step may be any tier-1 or tier-2 tool that creates or animates scene objects: shape, text, layout, graph, linear, primitives (`rearrange`, `function_box`, `balance_scale`, `grid_of_squares`) and `anim_*`. Not allowed: scene, help, lint and output tools, `lesson_*`, `timeline_*` and recipes (tier 3+; use the beat's `recipe`). A step's actions start at the beat start plus its `at`, also for tools without a `start` argument (their whole action block is shifted), so they sit inside the beat and `lesson_retime` scales them; created objects need `reveal: true` or an `anim_fade_in` step), `lesson_autofix` (fixes lint issues: nudges overlapping labels, lengthens short beats, clamps off-canvas items), `lesson_retime` (to a reading or speaking speed).
 
 ### Output
 `export_png`, `export_contact_sheet`, `export_vtt`, `export_video` (native MP4: lemma-raster frames → openh264 → MP4 muxer; no browser, no system ffmpeg).

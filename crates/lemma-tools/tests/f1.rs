@@ -26,6 +26,6 @@ fn storyboard_rejects_tier3_and_lesson_steps() {
     for t in ["recipe_pythagoras", "lesson_autofix"] {
         let mut s = all_on();
         let e = call(&mut s, "lesson_storyboard", lesson(t, json!({}))).err().unwrap_or_else(|| panic!("{t} should fail")).0;
-        assert!(e.contains("steps must be"), "{t}: {e}");
+        assert!(e.contains("cannot be a step"), "{t}: {e}");
     }
 }

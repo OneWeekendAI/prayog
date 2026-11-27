@@ -42,7 +42,7 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
 - [x] Q2b2 `\color{role}` should resolve custom palette_set roles, not only the default palette
 
 ## Q3 tool fixes from the curriculum-v3 gaps (105 gaps, 78 workarounds)
-- [ ] Q3a Storyboard steps accept rearrange, function_box, balance_scale and tier-2 creators (layout_axes, grid_transform, text_math, text_value, ui_slider); lesson/output/recipe tools still rejected
+- [x] Q3a Storyboard steps accept rearrange, function_box, balance_scale and tier-2 creators (layout_axes, grid_transform, text_math, text_value, ui_slider); lesson/output/recipe tools still rejected
 - [ ] Q3b Storyboard keeps pre-built objects and vars (no scene reset / append dance); pre-built objects visible from t=0 (no near-empty frame 0); per-beat `persist` so figures aren't auto-faded at beat end
 - [ ] Q3c Consecutive anim_tween_var steps in a beat run in sequence
 - [ ] Q3d balance_scale / function_box: size control, hidden until revealed, larger labels, >12 pan items, function_box chaining

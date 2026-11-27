@@ -405,10 +405,10 @@ fn timeline_sequence_parallel_stagger_ok_and_errors() {
     assert_eq!(find_action(&t, "fadein_c3")["start"], 10.5);
     // errors
     assert!(fail(&mut s, "timeline_sequence", json!({"steps": []})).contains("empty"));
-    // tier-2 animation tools are steps now; other tier-2 tools and non-animation tools are not
+    // tier-2 tools that create or animate objects are steps (Q3a); composers and scene tools are not
     run(&mut s, "timeline_sequence", json!({"steps": [{"tool": "anim_pulse", "args": {"target": "sq1"}}]}));
-    assert!(fail(&mut s, "timeline_sequence", json!({"steps": [{"tool": "shape_triangle", "args": {}}]})).contains("steps must be tier-1"));
-    assert!(fail(&mut s, "timeline_beat", json!({"caption": "x", "steps": [{"tool": "timeline_sequence", "args": {"steps": []}}]})).contains("steps must be tier-1"));
+    assert!(fail(&mut s, "timeline_sequence", json!({"steps": [{"tool": "scene_new", "args": {}}]})).contains("cannot be a step"));
+    assert!(fail(&mut s, "timeline_beat", json!({"caption": "x", "steps": [{"tool": "timeline_sequence", "args": {"steps": []}}]})).contains("cannot be a step"));
     assert!(fail(&mut s, "timeline_parallel", json!({"steps": [{"tool": "nope"}]})).contains("does not exist"));
     assert!(fail(&mut s, "timeline_stagger", json!({"tool": "anim_wait", "targets": ["c1"]})).contains("no `target`"));
     assert!(fail(&mut s, "timeline_stagger", json!({"tool": "anim_fade_in", "targets": []})).contains("empty"));

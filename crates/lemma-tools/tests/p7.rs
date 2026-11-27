@@ -61,9 +61,9 @@ fn beat_runs_highlight_and_pulse_at_offsets() {
     // the other composers accept them too
     run(&mut s, "timeline_parallel", json!({"steps": [{"tool": "anim_pulse", "args": {"target": "sq"}}, {"tool": "anim_highlight", "args": {"target": "ci"}, "at": 0.5}]}));
     run(&mut s, "timeline_stagger", json!({"tool": "anim_pulse", "targets": ["sq", "ci"]}));
-    // still refused: tier-2 non-animation tools and composers
-    assert!(fail(&mut s, "timeline_beat", json!({"caption": "x", "steps": [{"tool": "shape_triangle"}]})).contains("steps must be tier-1"));
-    assert!(fail(&mut s, "timeline_beat", json!({"caption": "x", "steps": [{"tool": "lesson_retime"}]})).contains("steps must be tier-1"));
+    // still refused: composers and lesson tools
+    assert!(fail(&mut s, "timeline_beat", json!({"caption": "x", "steps": [{"tool": "timeline_stagger"}]})).contains("cannot be a step"));
+    assert!(fail(&mut s, "timeline_beat", json!({"caption": "x", "steps": [{"tool": "lesson_retime"}]})).contains("cannot be a step"));
 }
 
 // ------------------------------------------------------------ 2. graphs over variables, expression ranges

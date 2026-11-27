@@ -147,7 +147,7 @@ pub(super) fn validate_storyboard(a: &StoryboardArgs) -> Result<Vec<String>> {
         for (k, st) in b.steps.iter().flatten().enumerate() {
             let def = find_tool(&st.tool).ok_or_else(|| at(format!("step {} calls `{}`, which is not a registered tool (see help)", k + 1, st.tool)))?;
             if !is_step_tool(def) {
-                return Err(at(format!("step {} calls `{}` (tier {}, {}); steps must be tier-1 tools or animation tools (anim_*) such as shape_*, graph_function, anim_draw, anim_fade_in, anim_highlight", k + 1, st.tool, def.tier, def.toolset)));
+                return Err(at(format!("step {}: {}", k + 1, crate::tools::timeline_plus::step_rule_error(def))));
             }
             let args = match &st.args {
                 None | Some(Value::Null) => json!({}),
@@ -345,7 +345,7 @@ fn recipe_beat(s: &mut Session, created: &mut Vec<String>, c: &Ctx, b: &BeatSpec
     Ok(BeatOut { kind, mine, kept_cap: None })
 }
 
-/// A beat made of a caption and optional tier-1 steps, with its own heading.
+/// A beat made of a caption and optional steps (any tier-1 or tier-2 object tool), with its own heading.
 #[allow(clippy::too_many_arguments)]
 fn plain_beat(s: &mut Session, created: &mut Vec<String>, c: &Ctx, b: &BeatSpec, n: usize, start: f64, heading_opt: &Option<String>, steps: Vec<Value>, prev_cap: &Option<(String, String)>) -> Result<BeatOut> {
     let (vw, vh, u, pfx) = (c.vw, c.vh, c.u, &c.pfx);
