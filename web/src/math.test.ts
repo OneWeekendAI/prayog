@@ -14,7 +14,7 @@ const SCENE = JSON.stringify({
   objects: [
     { id: "m", type: "math", tex: "\\frac{\\id{a}{x}+1}{2}=y^2", pos: [200, 120], size: 40, align: "center", color: "#ffffff", node_colors: { a: "#ff0000" } },
   ],
-  timeline: [{ action: "create", target: "m", start: 0, duration: 2, ease: "linear" }],
+  timeline: [{ action: "create", target: "m", start: 0, duration: 2, ease: "linear", mode: "glyph" }],
 });
 
 type Shape = Extract<Item, { type: "shape" }>;
