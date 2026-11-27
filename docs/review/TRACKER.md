@@ -39,3 +39,4 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
 - [x] F5b Docs-review items for docs 02, 03, 09, 13; docs-12 renumbering (catalog vs tracker share number 12)
 - [x] Q1b lesson_autofix fixers for empty_frame, lone_glyph, text_over_curve (8/2/5 hits on curriculum-v2)
 - [x] F5c Taylor GAPS #4 (re-test), #5 (per-beat id on lesson_storyboard), #6 (`-0` returned)
+- [ ] Q2b2 `\color{role}` should resolve custom palette_set roles, not only the default palette
