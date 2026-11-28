@@ -20,10 +20,11 @@ mkdir -p "$stage/server" "$out"
 out="$(cd "$out" && pwd)" # absolute: the zip step below runs from the stage dir
 cp "$here/packaging/mcpb/manifest.json" "$stage/manifest.json"
 cp "$here/LICENSE" "$stage/LICENSE"
+cp "$here/THIRD_PARTY_LICENSES.md" "$stage/THIRD_PARTY_LICENSES.md"
 exe=prayog-mcp; [ "$plat" = win32 ] && exe=prayog-mcp.exe
 cp "$bin" "$stage/server/$exe"; chmod +x "$stage/server/$exe"
 if [ -n "$web" ]; then cp -R "$web" "$stage/server/web"; rm -rf "$stage/server/web/ffmpeg"; fi
 file="$out/prayog-mcp-$ver-$plat-$arch.mcpb"
 rm -f "$file"
-(cd "$stage" && zip -qr -X "$file" manifest.json LICENSE server)
+(cd "$stage" && zip -qr -X "$file" manifest.json LICENSE THIRD_PARTY_LICENSES.md server)
 echo "$file"

@@ -148,3 +148,7 @@ Backends: `auto` (macOS `say`, else `espeak-ng`; if neither exists it errors wit
 Display lists cross the wasm boundary as JSON for now; a binary path is future work.
 
 License: Apache-2.0.
+
+## Fonts and licences
+
+Prayog bundles STIX Two Math (subset, SIL Open Font License 1.1) and DejaVu Sans (Bitstream Vera / Arev licence). The full notices are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md), which also ships in the release archives, the `.mcpb` bundle, the npm package and the web app.

@@ -14,7 +14,7 @@ targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-apple-da
 # Releases run only on version tags; pull requests do not trigger it.
 pr-run-mode = "skip"
 # Web app (built by .github/build-setup.yml) ships next to the binary, found by the preview server.
-include = ["release-assets/web"]
+include = ["release-assets/web", "THIRD_PARTY_LICENSES.md"]
 github-build-setup = "../build-setup.yml"
 checksum = "sha256"
 unix-archive = ".tar.gz"
