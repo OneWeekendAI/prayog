@@ -17,6 +17,7 @@ cargo_ver="$(sed -n 's/^version = "\(.*\)"/\1/p' "$here/crates/prayog-mcp/Cargo.
 [ "$ver" = "$cargo_ver" ] || { echo "manifest version $ver != crates/prayog-mcp version $cargo_ver" >&2; exit 1; }
 stage="$(mktemp -d)"; trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/server" "$out"
+out="$(cd "$out" && pwd)" # absolute: the zip step below runs from the stage dir
 cp "$here/packaging/mcpb/manifest.json" "$stage/manifest.json"
 cp "$here/LICENSE" "$stage/LICENSE"
 exe=prayog-mcp; [ "$plat" = win32 ] && exe=prayog-mcp.exe

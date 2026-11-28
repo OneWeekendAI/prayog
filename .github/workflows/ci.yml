@@ -75,3 +75,17 @@ jobs:
   #     - run: npm ci
   #     - run: npx playwright install --with-deps chromium
   #     - run: npx playwright test
+
+  launcher:
+    # npm launcher: platform -> asset resolution (incl. prayog-mcp.exe on win32), run on both OS families.
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm test
+        working-directory: packaging/npm/prayog-mcp

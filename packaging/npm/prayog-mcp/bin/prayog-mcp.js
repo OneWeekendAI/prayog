@@ -11,13 +11,7 @@ const { spawn, spawnSync } = require("child_process");
 const { fileURLToPath } = require("url");
 
 const pkg = require("../package.json");
-const TRIPLES = {
-  "darwin-arm64": "aarch64-apple-darwin",
-  "darwin-x64": "x86_64-apple-darwin",
-  "linux-arm64": "aarch64-unknown-linux-gnu",
-  "linux-x64": "x86_64-unknown-linux-gnu",
-  "win32-x64": "x86_64-pc-windows-msvc",
-};
+const { resolveTarget, cachePath } = require("./resolve");
 
 const log = (m) => process.stderr.write(`prayog-mcp: ${m}\n`); // stdout is the MCP channel, never write to it
 const fail = (m) => {
@@ -63,18 +57,15 @@ function findBinary(dir, exe) {
 
 async function ensureBinary() {
   if (process.env.PRAYOG_MCP_BINARY) return process.env.PRAYOG_MCP_BINARY;
-  const key = `${process.platform}-${process.arch}`;
-  const triple = TRIPLES[key];
-  if (!triple) fail(`no prebuilt binary for ${key}; build from source: https://github.com/OneWeekendAI/prayog`);
-  const win = process.platform === "win32";
-  const exe = win ? "prayog-mcp.exe" : "prayog-mcp";
+  const target = resolveTarget(process.platform, process.arch);
+  if (!target) fail(`no prebuilt binary for ${process.platform}-${process.arch}; build from source: https://github.com/OneWeekendAI/prayog`);
+  const { triple, win, exe, asset } = target;
   const cacheRoot = process.env.PRAYOG_MCP_CACHE || path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "prayog-mcp");
-  const dest = path.join(cacheRoot, pkg.version, triple);
+  const dest = cachePath(cacheRoot, pkg.version, triple);
   const cached = fs.existsSync(dest) ? findBinary(dest, exe) : null;
   if (cached) return cached;
 
   const base = (process.env.PRAYOG_MCP_RELEASE_BASE || `https://github.com/OneWeekendAI/prayog/releases/download/v${pkg.version}`).replace(/\/$/, "");
-  const asset = `prayog-mcp-${triple}.${win ? "zip" : "tar.gz"}`;
   log(`downloading ${asset} (first run)`);
   let archive, sumText;
   try {

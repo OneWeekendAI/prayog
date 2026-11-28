@@ -6,9 +6,14 @@ import { dirname, join } from "node:path";
 import assert from "node:assert/strict";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const bin = join(root, "target/release/prayog-mcp");
+const bin = process.env.PRAYOG_SMOKE_BIN || join(root, "target/release/prayog-mcp");
 const demoPath = join(root, "web/src/scenes/derivative-of-sin.json");
 const demo = readFileSync(demoPath, "utf8");
+// Fresh PRAYOG_ROOT (installed-style dry run): seed the demo scene the checks open by name.
+if (process.env.PRAYOG_ROOT) {
+  mkdirSync(join(process.env.PRAYOG_ROOT, "web/src/scenes"), { recursive: true });
+  writeFileSync(join(process.env.PRAYOG_ROOT, "web/src/scenes/derivative-of-sin.json"), demo);
+}
 
 // PRAYOG_SMOKE_LAUNCHER=<path to bin/prayog-mcp.js> runs the same checks through the npx launcher (packaging/npm/prayog-mcp).
 const launcher = process.env.PRAYOG_SMOKE_LAUNCHER;
