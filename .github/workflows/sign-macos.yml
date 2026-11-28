@@ -26,7 +26,7 @@ jobs:
   sign:
     # Only for tag-triggered Release runs that succeeded (head_branch is the tag), or manual runs.
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && startsWith(github.event.workflow_run.head_branch, 'v')) }}
-    runs-on: macos-14
+    runs-on: macos-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TAG: ${{ inputs.tag || github.event.workflow_run.head_branch }}
