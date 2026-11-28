@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prayog: explainer videos for maths and physics</title>
+<meta name="description" content="Prayog is an open-source engine that turns JSON scenes into animated explainer videos for maths and physics. Edit in the browser or let an LLM drive it.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1795871580">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="#top" aria-label="Prayog home">
+    <svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><path d="M32 6 54.5 19v26L32 58 9.5 45V19Z" class="m-hex"/><path d="M9.5 45Q32-12 54.5 45" class="m-arc"/><circle cx="32" cy="16.5" r="4.6" class="m-dot"/></svg>
+    <span>prayog</span>
+  </a>
+  <nav>
+    <a href="#reel">Footage</a><a href="#lab">Scrub</a><a href="#agent">Drive it</a><a href="#install">Install</a>
+    <button class="theme" type="button" aria-label="Toggle light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="top" data-scene="Title">
+  <h1 class="rv">Explain it by running the <em>experiment.</em></h1>
+  <div class="hero-grid">
+    <div>
+      <p class="lede rv">Prayog turns a JSON scene into an animated explainer video. Equations, graphs and physics you can scrub, edit in the browser, or hand to an LLM, then export as MP4.</p>
+      <p class="cta rv"><a class="btn" href="https://github.com/OneWeekendAI/prayog">View on GitHub</a><a class="quiet" href="#install">Install the MCP server</a></p>
+      <p class="note rv">Open source, Apache-2.0. The repository is private for now.</p>
+    </div>
+    <figure class="stage rv" aria-label="Footage rendered by Prayog">
+      <video muted loop playsinline autoplay preload="auto" poster="media/fourier-circles.jpg" src="media/fourier-circles.mp4"></video>
+      <span class="tag">rendered by prayog</span>
+      <div class="hud"><span>scene</span><div class="bar"><i></i></div><b>00:00.0</b></div>
+    </figure>
+  </div>
+</section>
+
+<section class="s" id="reel" data-scene="Footage">
+  <div class="s-head">
+    <div class="ts rv"><b>00:12</b> footage</div>
+    <div><h2 class="rv">Every loop here came out of the engine.</h2><p class="rv">No screen recordings of other tools. These are Prayog scenes rendered to MP4 and cut to a few seconds each.</p></div>
+  </div>
+  <div class="reel">
+    <figure class="clip h rv"><div class="stage"><video muted loop playsinline preload="none" poster="media/taylor-tex.jpg" data-src="media/taylor-tex.mp4" aria-label="Typeset, then highlighted"></video></div><figcaption><span><b>Typeset, then highlighted</b><br>maths</span><code>maths/taylor</code></figcaption></figure>
+    <figure class="clip h rv"><div class="stage"><video muted loop playsinline preload="none" poster="media/fourier-sum.jpg" data-src="media/fourier-sum.mp4" aria-label="Adding sines until it squares"></video></div><figcaption><span><b>Adding sines until it squares</b><br>maths</span><code>maths/fourier</code></figcaption></figure>
+    <figure class="clip  rv"><div class="stage"><video muted loop playsinline preload="none" poster="media/pendulum-energy.jpg" data-src="media/pendulum-energy.mp4" aria-label="Energy, live"></video></div><figcaption><span><b>Energy, live</b><br>physics</span><code>physics/pendulum</code></figcaption></figure>
+    <figure class="clip  rv"><div class="stage"><video muted loop playsinline preload="none" poster="media/orbit-kepler.jpg" data-src="media/orbit-kepler.mp4" aria-label="Equal areas, equal times"></video></div><figcaption><span><b>Equal areas, equal times</b><br>physics</span><code>physics/orbit</code></figcaption></figure>
+    <figure class="clip  rv"><div class="stage"><video muted loop playsinline preload="none" poster="media/pythagoras-squares.jpg" data-src="media/pythagoras-squares.mp4" aria-label="Tiles that prove it"></video></div><figcaption><span><b>Tiles that prove it</b><br>maths</span><code>maths/v1c-pythagoras</code></figcaption></figure>
+    <figure class="clip h rv"><div class="stage"><video muted loop playsinline preload="none" poster="media/taylor-graph.jpg" data-src="media/taylor-graph.mp4" aria-label="Polynomials closing in"></video></div><figcaption><span><b>Polynomials closing in</b><br>maths</span><code>maths/taylor</code></figcaption></figure>
+    <figure class="clip h rv"><div class="stage"><video muted loop playsinline preload="none" poster="media/waves-superpose.jpg" data-src="media/waves-superpose.mp4" aria-label="Two waves, one sum"></video></div><figcaption><span><b>Two waves, one sum</b><br>physics</span><code>physics/waves</code></figcaption></figure>
+  </div>
+</section>
+
+<section class="s" id="lab" data-scene="Scrub">
+  <div class="s-head">
+    <div class="ts rv"><b>00:30</b> one function of time</div>
+    <div><h2 class="rv">A frame is a function of time.</h2><p class="rv">Prayog never stores frames. Give the engine a scene and a time and it returns exactly one picture, every time. That is why you can scrub, loop and export without anything drifting. Drag the playhead.</p></div>
+  </div>
+  <div class="lab">
+    <div class="plot rv">
+      <svg id="plot" viewBox="0 0 660 360" role="img" aria-label="A projectile on its parabola with velocity components">
+        <defs><pattern id="gp" width="40" height="40" patternUnits="userSpaceOnUse" x="20"><path d="M40 0H0V40" class="g"/></pattern></defs>
+        <rect width="660" height="360" fill="url(#gp)"/>
+        <path d="M40 330H650M60 340V14" class="ax"/>
+        <path id="ghost" class="ghost" d=""/>
+        <path id="trail" class="trail" d=""/>
+        <g id="rocket" class="rocket" aria-hidden="true">
+          <g class="flame"><path class="fl-o" d="M-13-4.2Q-24-3-34 0Q-24 3-13 4.2Z"/><path class="fl-i" d="M-13-2.4Q-20-1.6-25 0Q-20 1.6-13 2.4Z"/></g>
+          <path class="fin" d="M-12-5.5L-19-12L-6-7ZM-12 5.5L-19 12L-6 7Z"/>
+          <path class="body" d="M-14-6H2Q12-6 20 0Q12 6 2 6H-14Z"/>
+          <path class="band" d="M-5-6H-1V6H-5Z"/>
+          <circle class="port" cx="8" cy="0" r="2.6"/>
+        </g>
+        <line id="vx" class="vx"/><line id="vy" class="vy"/><line id="vv" class="vv"/>
+        <circle class="pin" id="ball" r="2.8"/>
+        <text x="330" y="40" class="lbl">y = v sin θ · t − ½ g t²</text>
+      </svg>
+      <div class="scrubrow"><label for="t">t</label><input id="t" type="range" min="0" max="1000" value="400" aria-label="Time"><output id="tv">0.00 s</output></div>
+    </div>
+    <div class="readout rv">
+      <dl>
+        <div class="r"><dt><span>t</span></dt><dd id="r-t">0</dd></div>
+        <div class="r"><dt><i style="background:#7fe0b4"></i><span>x</span></dt><dd id="r-x">0</dd></div>
+        <div class="r"><dt><i style="background:#ff8a7a"></i><span>y</span></dt><dd id="r-y">0</dd></div>
+        <div class="r"><dt><i style="background:#ff8a7a"></i><span>v<sub>y</sub></span></dt><dd id="r-vy">0</dd></div>
+      </dl>
+      <p>Launch speed 24 m/s at 55°, no drag. Arrows are the horizontal and vertical velocity, and the amber one is their sum.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="agent" data-scene="Drive it">
+  <div class="s-head">
+    <div class="ts rv"><b>00:48</b> three ways in</div>
+    <div><h2 class="rv">Type it, click it, or ask for it.</h2><p class="rv">The same scene file works everywhere. The MCP server has 189 tools, so an assistant can build a lesson, check its own frames and export it.</p></div>
+  </div>
+  <div class="agent">
+    <div class="term rv" id="term" role="img" aria-label="An assistant calling Prayog MCP tools to build and export a scene">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="ln" data-d="500"><span class="c">// you: "Show compound interest, 30 seconds, dark background"</span></div>
+      <div class="ln"><span class="u">&gt;</span> <span class="f">scene_new</span></div>
+      <div class="ln"><span class="u">&gt;</span> <span class="f">scene_settings</span> {<span class="k">"title"</span>: "Compound interest", <span class="k">"duration"</span>: 30}</div>
+      <div class="ln"><span class="u">&gt;</span> <span class="f">text_math</span> {<span class="k">"id"</span>: "formula", <span class="k">"tex"</span>: "A=P\,(1+r)^{t}"}</div>
+      <div class="ln"><span class="u">&gt;</span> <span class="f">anim_draw</span> {<span class="k">"target"</span>: "formula", <span class="k">"start"</span>: 11.5}</div>
+      <div class="ln"><span class="u">&gt;</span> <span class="f">export_contact_sheet</span> <span class="c">// look at the frames</span></div>
+      <div class="ln"><span class="u">&gt;</span> <span class="f">export_video</span> <span class="c">// MP4, captions as VTT</span><span class="cur"></span></div>
+    </div>
+    <ul class="ways">
+      <li class="rv"><span class="n">json</span><h3>Write the scene</h3><p>Objects and a timeline in plain JSON. Version it, diff it, review it like code.</p></li>
+      <li class="rv"><span class="n">web</span><h3>Edit in the browser</h3><p>A SolidJS editor with outline, inspector and timeline, running the same Rust engine as WASM.</p></li>
+      <li class="rv"><span class="n">mcp</span><h3>Let an LLM drive</h3><p>A local stdio server. The assistant validates, renders frames to look at them, and exports.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="s" id="subjects" data-scene="Subjects">
+  <div class="s-head">
+    <div class="ts rv"><b>01:06</b> what exists today</div>
+    <div><h2 class="rv">Maths is ready. Physics is on its way.</h2><p class="rv">We would rather show you a gap than a mock-up. Chemistry has no footage here because nothing is rendered yet.</p></div>
+  </div>
+  <div class="tracks">
+    <div class="track rv"><h3>Maths</h3><div class="lane maths"><span><b>Available.</b> Equations from TeX, graphs, geometry, a built-in algebra system that checks the maths a scene claims, narration and MP4/GIF export.</span></div></div>
+    <div class="track rv"><h3>Physics</h3><div class="lane phys"><span><b>Partly.</b> Motion, trajectories and forces you can drive from a scene. The full set is being built.</span></div></div>
+    <div class="track rv"><h3>Chemistry</h3><div class="lane chem"><span><b>Planned.</b> Molecules and reactions. Not shipped.</span></div></div>
+  </div>
+</section>
+
+<section class="s" id="install" data-scene="Install">
+  <div class="s-head">
+    <div class="ts rv"><b>01:20</b> run it</div>
+    <div><h2 class="rv">Add it to your assistant. <em>Coming soon.</em></h2><p class="rv"><b>Coming soon:</b> the snippet below works once Prayog launches publicly. The MCP server runs on your machine over stdio. It needs Node 18+, and the launcher downloads a checksummed release binary on first run.</p></div>
+  </div>
+  <div class="install">
+    <div class="rv"><p style="margin:0 0 6px">Output you get:</p><ul class="outs"><li>MP4</li><li>GIF</li><li>PNG frames</li><li>VTT captions</li></ul></div>
+    <div class="code rv"><button class="copy" data-target="#cfg" type="button">Copy</button><pre id="cfg">{
+  "mcpServers": {
+    "prayog": { "command": "npx", "args": ["-y", "prayog-mcp"] }
+  }
+}</pre></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Prayog (प्रयोग) is Hindi for experiment. Apache-2.0.</span>
+  <a href="https://github.com/OneWeekendAI/prayog">github.com/OneWeekendAI/prayog</a>
+</footer>
+</div>
+
+<div class="scrub" aria-label="Page timeline"><span class="tc">t 00:00.0</span><div class="tl"><div class="fill"></div><div class="head"></div></div><span class="nm">Title</span></div>
+<script src="main.js?v=1795871804"></script>
+</body>
+</html>
