@@ -1,12 +1,56 @@
 # Prayog
 
 [![CI](https://github.com/OneWeekendAI/prayog/actions/workflows/ci.yml/badge.svg)](https://github.com/OneWeekendAI/prayog/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/prayog-mcp.svg)](https://crates.io/crates/prayog-mcp)
+[![npm](https://img.shields.io/npm/v/@prayog/mcp.svg)](https://www.npmjs.com/package/@prayog/mcp)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-Prayog (Hindi: experiment) is a JSON-scene explainer-video engine. You describe a scene as JSON, and a deterministic Rust engine turns it into frames (`frame(scene, t)` is a pure function). The same engine runs as WASM in a SolidJS editor and natively in a local MCP server that an LLM can drive.
+**Prayog turns a chat with your AI assistant into an animated maths or physics explainer video.** It is an open-source engine: you (or an LLM) describe a scene as JSON, and a deterministic Rust engine renders it to frames, MP4 or GIF. It runs locally, with no server and no account.
 
-Maths is supported today (equations, graphs, geometry, a built-in CAS, narration, MP4/GIF export). Physics and chemistry explainers are planned; some physics tools already exist.
+Website: **https://prayog.meetdev.in** (Prayog is Hindi for "experiment".)
 
-## How it works today
+[![A Kepler orbit with equal-area sectors](site/media/orbit-kepler.jpg)](https://prayog.meetdev.in)
+
+Frames from scenes made with Prayog: a Kepler orbit, a Fourier series and a Taylor polynomial. Moving versions are on the [website](https://prayog.meetdev.in).
+
+| | | |
+|---|---|---|
+| ![Fourier series](site/media/fourier-sum.jpg) | ![Taylor polynomials hugging sin x](site/media/taylor-graph.jpg) | ![Two waves and their sum](site/media/waves-superpose.jpg) |
+
+## Quick start
+
+Prayog is an MCP server. Add it to your assistant and ask for a lesson ("make a 60 second explainer on the derivative"). Pick one install route.
+
+**npx (any MCP client; needs Node 18+).** The launcher downloads the matching release binary on first run, checks its SHA-256 and caches it in `~/.cache/prayog-mcp`.
+
+- Claude Code: `claude mcp add prayog -- npx -y @prayog/mcp`
+- Claude Desktop, Cursor and other clients: add this to the client's MCP config (for Claude Desktop, `claude_desktop_config.json`), then restart it.
+
+```json
+{ "mcpServers": { "prayog": { "command": "npx", "args": ["-y", "@prayog/mcp"] } } }
+```
+
+**Claude Desktop extension (.mcpb).** When a release has `prayog-mcp-<version>-<platform>-<arch>.mcpb` files attached, download the one for your machine and open it (or drag it into Claude Desktop, Settings, Extensions). It asks for a workspace folder (default `~/Prayog`) and optional OpenAI / ElevenLabs keys for cloud narration.
+
+**Direct download.** Each [GitHub release](https://github.com/OneWeekendAI/prayog/releases/latest) has `prayog-mcp-<target>.tar.gz` (`.zip` on Windows) for macOS (arm64, x64), Linux (x64, arm64) and Windows (x64), each with a `.sha256`. Unpack it, keep the `web/` folder next to the binary (the live preview and editor serve it), and point your client at the `prayog-mcp` path. macOS archives are being moved to Developer ID signing and notarization; until that lands you may need to allow the binary in System Settings, Privacy and Security.
+
+**cargo.** `cargo install prayog-mcp` installs the server. It does not include the web app, so the live preview and the editor need the `web/` build (see [Building from source](#building-from-source)) and `PRAYOG_WEB_DIST` pointing at its `dist` folder.
+
+**Standalone editor (no AI client).** `prayog-mcp editor` starts the full browser editor from the binary on `127.0.0.1` and opens it (`--port N` fixes the port, `--no-open` skips the browser). It edits scenes and exports MP4 or GIF with the same native exporter the MCP tools use.
+
+Scenes and exports are saved under `PRAYOG_ROOT` (default `~/Prayog` for an installed binary, the checkout when run from one).
+
+## What you can make
+
+- **Maths (available).** Equations with TeX typesetting and step-by-step checks by a built-in CAS, function graphs, tangents, areas and Riemann sums, geometry constructions, number lines, vectors, transformations, topic recipes (derivative, Pythagoras, unit circle, limits and more), and lessons with narration. Sample lessons live in `projects/maths/`.
+- **Physics (partial).** Projectile motion, kinematics, springs and pendulums, free-body diagrams, energy bars, waves, collisions, circular motion, orbits and 12 physics recipes (25 physics tools). Sample scenes are in `projects/physics/`. Coverage is thinner than maths and still growing.
+- **Chemistry (planned).** Not started.
+
+Export is native: MP4 (H.264, no ffmpeg needed), GIF, PNG frames, contact sheets and WebVTT captions.
+
+## How it works
+
+`frame(scene, t)` is a pure function of the scene and a time, so the same scene renders identically in the browser (as WASM) and natively (in the MCP server and exporter).
 
 ```mermaid
 flowchart LR
@@ -37,7 +81,7 @@ flowchart LR
     end
 
     subgraph Native["Local / native"]
-        MCP["prayog-mcp<br/>stdio MCP server, 189 tools"]
+        MCP["prayog-mcp<br/>stdio MCP server, 200 tools"]
         RASTER["prayog-raster<br/>display list → PNG (tiny-skia)"]
         MCP --> RASTER
     end
@@ -49,81 +93,28 @@ flowchart LR
     USER(["User"]) <--> EDITOR
 ```
 
-There is no AI-generation step yet. Today an LLM authors scenes through the MCP tools, and a person edits them in the editor.
-
-## Install
-
-Pick one. The MCP server runs locally over stdio; your assistant drives it.
-
-**npx (any MCP client).** Needs Node 18+. The launcher downloads the matching release binary on first run, checks its SHA-256 and caches it in `~/.cache/prayog-mcp`.
-
-```json
-{ "mcpServers": { "prayog": { "command": "npx", "args": ["-y", "@prayog/mcp"] } } }
-```
-
-**Claude Desktop (.mcpb).** Download `prayog-mcp-<version>-<platform>-<arch>.mcpb` from the latest GitHub release and open it (or drag it into Claude Desktop, Settings, Extensions). It asks for a workspace folder (default `~/Prayog`) and optional OpenAI / ElevenLabs keys for cloud narration.
-
-**Binaries.** Each release has `prayog-mcp-<target>.tar.gz` (`.zip` on Windows) for macOS (arm64, x86_64), Linux (x86_64, arm64) and Windows (x86_64), with a `.sha256` beside it. Unpack it, keep the `web/` folder next to the binary (the live preview serves it), and point your client at the `prayog-mcp` path.
-
-**From source.** `cargo build --release -p prayog-mcp` (add `cd web && npm ci && npm run build` for the live preview), then use `target/release/prayog-mcp`.
-
-Scenes and exports go under `PRAYOG_ROOT` (default `~/Prayog` for an installed binary, the checkout when run from one).
-
-## Run
-
-```
-./scripts/build-wasm.sh && cd web && npm install && npm run dev
-```
-
-Needs Rust with the `wasm32-unknown-unknown` target and `wasm-pack` (or `wasm-bindgen-cli`), plus Node. `npm run build` type-checks and builds the app; `npm test` runs vitest.
-
-### Live preview
-
-In an MCP session, enable `output`, run `cd web && npm run build` once, then call `open_preview`. A browser tab opens at `http://127.0.0.1:<port>/?live=1` and redraws after every edit, undo or redo.
-`preview_status` shows the URL and connected tabs. Set `PRAYOG_PREVIEW_PORT` to fix the port. The tab is read-only and never touches the editor autosave.
-
-## Check
-
-```
-cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs && (cd web && npm install && npm run build)
-```
-
-## Status
-
-MCP-first launch: M1-M4 done, M5 done except the equation step morph, M6 (packaging) not started. Live preview, native MP4 export and TeX math are built. Curriculum eval: 32 of 32 topics pass, average visual score 3.31 of 5 (target 4); see [projects/maths/curriculum-v2/SCORECARD.md](projects/maths/curriculum-v2/SCORECARD.md).
+An LLM authors scenes through the MCP tools (there is no separate generation step), and a person can edit the same scenes in the editor.
 
 ## Driving Prayog from an LLM (MCP)
 
-`crates/prayog-mcp` is a local stdio MCP server over the same Rust core (`crates/prayog-raster` rasterises display lists to PNG with tiny-skia and a bundled DejaVu Sans). An LLM can author a scene, validate it, CAS-check the math and look at rendered frames, with no server.
+`prayog-mcp` is a local stdio MCP server. An LLM can author a scene with small editing tools, validate and lint it, check the algebra with the CAS, look at rendered frames and contact sheets, and export video.
 
-Setup (Claude Code): the repo's `.mcp.json` already registers it (`cargo run -q --release -p prayog-mcp`). Or build once with `cargo build --release -p prayog-mcp` and point any MCP client at `target/release/prayog-mcp`. Set `PRAYOG_ROOT` if the client does not start in the repo.
+Only the `core` toolset (21 tools) is listed at start. `toolsets_enable({"names": [...]})` adds more and sends `tools/list_changed`, or start the server with `--all`. In total there are 200 tools (checked by the registry test in `crates/prayog-tools/tests/tools.rs`); run `toolsets_list` for the current toolsets and counts. They include core, object, style, number, shape, text, layout, group, anim, timeline, graph, geometry, math, recipes, physics, physics recipes, lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`) and output (`open_preview`, `preview_status`, `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`, `narrate`, `narration_set`).
 
-Tools:
-
-- `scene_schema()`: the IR in brief, plus the demo scene path.
-- `validate_scene(scene_json)`: `ok` with duration, or the list of errors.
-- `render_frame(scene_json, t, width=640)`: PNG of one frame.
-- `render_contact_sheet(scene_json, frames=6, width=960)`: one labelled PNG grid of evenly spaced frames.
-- `display_list(scene_json, t)`: the JSON display list, for precise checks.
-- `cas(op, expr, var="x", other?, vars?)`: `derivative`, `simplify`, `evaluate`, `equivalent` (numeric spot-check at ~20 points).
-- `scene_save(path?, as_sample?)`: validate, then write the session scene to `path` (default `projects/<title-slug>/scene.json`; only `as_sample: true` writes `web/src/scenes`). `scene_open(path | name)` loads one; `scene_list()` lists the built-in samples.
-- `save_scene(name, scene_json)` and `list_scenes()` are legacy: they still exist and write `web/src/scenes/<name>.json`.
-
-Every tool taking `scene_json` also accepts `scene_name` (a file in `web/src/scenes`). Check: `node scripts/mcp-smoke.mjs` after a release build.
-
-### Toolsets and quickstart
-
-The server also exposes the tool layer (`crates/prayog-tools`): 189 tools (checked by the registry test in `crates/prayog-tools/tests/tools.rs`), 25 of them physics tools. Only `core` is listed at start; `toolsets_enable([...])` adds more and sends `tools/list_changed` (or start with `--all`). Run `toolsets_list` for the current toolsets and counts. They include core, object, style, number, shape, text, layout, group, anim, timeline, graph, math, geometry, recipes (topic recipes), lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`), output (4: `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`).
+Every tool that takes `scene_json` also accepts `scene_name` (a file in `web/src/scenes`). `node scripts/mcp-smoke.mjs` smoke-tests a release build.
 
 ```
 toolsets_enable({"names":["shape","text","anim","timeline","graph","layout","number","recipes","lesson","output"]})
 lesson_storyboard({"title":"What is a derivative?","beats":[{"caption":"The slope of a curve","recipe":{"name":"derivative_slope"}},{"caption":"Zooming in on a limit","recipe":{"name":"limit_approach"}}]})
 lesson_autofix({})            // then lint_scene: clean
 export_video({"preset":"720p","fps":30})   // exports/<title>.mp4, native H.264, no ffmpeg
-export_video({"format":"gif","width":640,"fps":15,"from":2,"to":7})   // exports/<title>.gif, global palette, static holds merged
+export_video({"format":"gif","width":640,"fps":15,"from":2,"to":7})   // exports/<title>.gif
 export_vtt({}) ; export_contact_sheet({"frames":12,"path":"exports/img/my-lesson.png"})
 ```
 
+### Live preview
+
+In an MCP session, enable `output`, make sure the web app is built (the release archives and `.mcpb` already include it), then call `open_preview`. A browser tab opens at `http://127.0.0.1:<port>/?live=1` and redraws after every edit, undo or redo. `preview_status` shows the URL and connected tabs. Set `PRAYOG_PREVIEW_PORT` to fix the port. The tab is read-only and never touches the editor autosave.
 
 ## Voice-over (narration)
 
@@ -133,21 +124,39 @@ Backends: `auto` (macOS `say`, else `espeak-ng`; if neither exists it errors wit
 
 **Privacy.** Speech is made on your machine by default. The cloud backends are never chosen by `auto`: they run only when you pass `backend: "openai"` or `"elevenlabs"` and `OPENAI_API_KEY` / `ELEVENLABS_API_KEY` is set in the environment. Only then is the narration text sent to that service (through `curl`; the key is not put on a command line). Without the key nothing leaves your machine.
 
+## Building from source
+
+Needs Rust (the toolchain is pinned in `rust-toolchain.toml`), Node 18+, the `wasm32-unknown-unknown` target and `wasm-pack` (or `wasm-bindgen-cli`).
+
+```sh
+scripts/clean.sh                  # clear old build output first
+cargo build --release -p prayog-mcp
+scripts/build-wasm.sh             # builds prayog-wasm into web/src/wasm
+cd web && npm ci && npm run dev   # the editor, with hot reload
+cd web && npm run build           # type-check and build web/dist (used by the preview and `prayog-mcp editor`)
+```
+
+Check everything: `cargo test --workspace && scripts/build-wasm.sh && node scripts/smoke.mjs && (cd web && npm ci && npm run build && npx vitest run)`. The repo's `.mcp.json` registers the server for Claude Code when working in a checkout.
+
 ## Layout
 
 - `crates/prayog-core`: IR, tiny CAS (parse, eval, derivative), motion, display list. No wasm deps.
 - `crates/prayog-tools`: the tool layer (registry, session with undo, toolsets, lint, autofix, recipes, lesson and output tools, physics tools).
 - `crates/prayog-typeset`: TeX-subset math typesetting (OpenType MATH layout to glyph paths).
+- `crates/prayog-icons`: SVG to icon path data.
 - `crates/prayog-raster`: native-only DisplayList to PNG.
-- `crates/prayog-mcp`: the MCP server binary (stdio, live preview, native MP4 export).
+- `crates/prayog-mcp`: the MCP server binary (stdio, live preview, standalone editor, native MP4 export).
 - `crates/prayog-wasm`: wasm-bindgen wrapper (`Engine`).
-- `web/`: Vite + TypeScript + SolidJS player; the side panel edits the scene JSON live.
-- `scripts/`: wasm build, Node smoke tests, tool-compose scripts.
+- `web/`: Vite + TypeScript + SolidJS editor and player.
+- `scripts/`: wasm build, version sync, Node smoke tests.
 - `projects/`: lessons built through MCP, with per-lesson `GAPS.md` and the curriculum scorecards.
+- `site/`: the source of the [website](https://prayog.meetdev.in).
 
-Display lists cross the wasm boundary as JSON for now; a binary path is future work.
+All seven crates are on [crates.io](https://crates.io/crates/prayog-mcp) at the same version.
 
-License: Apache-2.0.
+## Contributing, changelog, licence
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md) and [RELEASING.md](RELEASING.md). Prayog is licensed under [Apache-2.0](LICENSE).
 
 ## Fonts and licences
 

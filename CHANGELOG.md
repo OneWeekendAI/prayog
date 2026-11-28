@@ -4,6 +4,8 @@
 
 - MCP server now identifies itself as `prayog` (was `rmcp`).
 - npm launcher published as `@prayog/mcp`.
+- All seven crates published to crates.io.
+- README, CONTRIBUTING, RELEASING and package metadata rewritten for the launch (registry metadata updates at the next release).
 
 ## 0.2.0
 
