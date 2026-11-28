@@ -13,7 +13,7 @@ Everything is set up; a release is one tag push. Nothing here publishes by itsel
 5. Attach the `.mcpb` bundles. For each platform, download its archive from the release, unpack it, then:
    `scripts/build-mcpb.sh <unpacked>/prayog-mcp <darwin|linux|win32> dist-mcpb <unpacked>/web` with `MCPB_ARCH=arm64|x64` set. (For Windows pass `prayog-mcp.exe`.) Then `gh release upload vX.Y.Z dist-mcpb/*.mcpb`.
    Optionally validate first: `npx @anthropic-ai/mcpb validate packaging/mcpb/manifest.json`.
-6. Publish the npm launcher (needs an npm login with rights to the `prayog-mcp` name):
+6. Publish the npm launcher (needs an npm login with rights to the `@prayog` org):
    `cd packaging/npm/prayog-mcp && npm publish --access public`. Do this only after the release assets exist, because the launcher downloads `v<version>` assets.
 7. Gallery (optional): build locally with `node scripts/build-gallery.mjs`, look at `site/gallery/index.html`, then run the "Deploy gallery" workflow from the Actions tab (manual only; enable Pages with source "GitHub Actions" first).
 

@@ -58,7 +58,7 @@ Pick one. The MCP server runs locally over stdio; your assistant drives it.
 **npx (any MCP client).** Needs Node 18+. The launcher downloads the matching release binary on first run, checks its SHA-256 and caches it in `~/.cache/prayog-mcp`.
 
 ```json
-{ "mcpServers": { "prayog": { "command": "npx", "args": ["-y", "prayog-mcp"] } } }
+{ "mcpServers": { "prayog": { "command": "npx", "args": ["-y", "@prayog/mcp"] } } }
 ```
 
 **Claude Desktop (.mcpb).** Download `prayog-mcp-<version>-<platform>-<arch>.mcpb` from the latest GitHub release and open it (or drag it into Claude Desktop, Settings, Extensions). It asks for a workspace folder (default `~/Prayog`) and optional OpenAI / ElevenLabs keys for cloud narration.
