@@ -19,3 +19,20 @@ Everything is set up; a release is one tag push. Nothing here publishes by itsel
 
 ## Local rehearsal (no publishing)
 `dist build --artifacts=local --target <host triple>` after staging the web app: `cp -R web/dist release-assets/web && rm -rf release-assets/web/ffmpeg`. Test the launcher with `PRAYOG_MCP_RELEASE_BASE=file://$PWD/target/distrib PRAYOG_MCP_CACHE=/tmp/lc PRAYOG_SMOKE_LAUNCHER=$PWD/packaging/npm/prayog-mcp/bin/prayog-mcp.js node scripts/mcp-smoke.mjs`.
+
+## macOS signing and notarization
+`.github/workflows/sign-macos.yml` runs automatically after a tag's Release workflow succeeds (also manually: Actions > Sign macOS > Run workflow, enter the tag). It downloads the two `*-apple-darwin.tar.gz` archives from the release, signs `prayog-mcp` (Developer ID Application, hardened runtime, `--timestamp`) from a temporary keychain, notarizes it with `notarytool --wait`, repacks, regenerates the `.sha256` and re-uploads both with `--clobber`, then deletes the keychain. Without the secrets below it logs a notice and ends green; macOS archives then stay unsigned.
+
+It is a separate workflow (not a dist custom job) because dist 0.34.0 generates an invalid `uses: $/.github/...` for post-announce jobs. `release.yml` is untouched and `dist generate --check` stays clean; no allow-dirty is needed.
+
+Limits: a bare Mach-O binary inside a tar.gz cannot be stapled. Gatekeeper looks the notarization ticket up online on first run (needs network once). Signing happens after the release is published, so there is a short window where the unsigned archive is downloadable. The `.mcpb` bundles (step 5) are built from the downloaded archives, so build them after signing finishes. dist's combined `sha256.sum` is not rewritten; the per-archive `.sha256` files (used by the npm launcher) are.
+
+### What you must create and add (not done yet)
+1. Apple Developer Program membership. Local keychain identities (Apple Development/Distribution) cannot be used.
+2. A "Developer ID Application" certificate: developer.apple.com > Certificates > + > Developer ID Application (needs a CSR from Keychain Access > Certificate Assistant; only the Account Holder can create it). Install it, then in Keychain Access > My Certificates export the certificate with its private key as `.p12` with a password.
+3. Base64 it: `base64 -i DeveloperID.p12 | pbcopy`.
+4. A notarization credential, either:
+   - API key (preferred): App Store Connect > Users and Access > Integrations > Team Keys, create a key with Developer access, download the `.p8` once. Secrets: `APPLE_API_KEY` (contents of the .p8, or its base64), `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` (issuer UUID).
+   - or Apple ID: `APPLE_ID` and `APPLE_APP_PASSWORD` (app-specific password from appleid.apple.com).
+5. Repo secrets (Settings > Secrets and variables > Actions): `APPLE_CERTIFICATE_P12` (the base64), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_TEAM_ID` (10 characters, Membership page), plus the notarization secrets from step 4.
+6. Not tested end to end: it needs real credentials and a tag. After the first signed release, check `codesign -dv --verbose=4 prayog-mcp` and `spctl -a -t exec -vv prayog-mcp` on a downloaded copy.
