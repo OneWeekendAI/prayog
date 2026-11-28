@@ -121,10 +121,9 @@ lesson_storyboard({"title":"What is a derivative?","beats":[{"caption":"The slop
 lesson_autofix({})            // then lint_scene: clean
 export_video({"preset":"720p","fps":30})   // exports/<title>.mp4, native H.264, no ffmpeg
 export_video({"format":"gif","width":640,"fps":15,"from":2,"to":7})   // exports/<title>.gif, global palette, static holds merged
-export_vtt({}) ; export_contact_sheet({"frames":12,"path":"assets/img/my-lesson.png"})
+export_vtt({}) ; export_contact_sheet({"frames":12,"path":"exports/img/my-lesson.png"})
 ```
 
-![demo contact sheet](assets/img/demo-contact-sheet.png)
 
 ## Voice-over (narration)
 

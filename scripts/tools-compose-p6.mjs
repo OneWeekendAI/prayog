@@ -2,7 +2,7 @@
 // ("What is a derivative?"), lesson_autofix then lint must be clean, the lesson is exported to MP4
 // (720p30, then 1080p30 for timing) and verified (ftyp, H.264 avc1 track, duration within 0.2 s of the scene's,
 // frame count; ffprobe when installed, otherwise a JS box parser), plus a WebVTT file and a contact sheet
-// saved to assets/img/tools-p6-lesson.png.
+// saved to exports/img/tools-p6-lesson.png.
 // Usage: node scripts/tools-compose-p6.mjs [--no-1080]
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync, statSync, existsSync } from "node:fs";
@@ -212,11 +212,11 @@ try {
   const cueCount = (vttText.match(/ --> /g) || []).length;
   assert.ok(cueCount >= 3 && cueCount === vtt.cues, `cues: ${cueCount}`);
   assert.ok(vttText.includes("The slope of a curve") === false || cueCount >= 3);
-  const sheet = await call("export_contact_sheet", { frames: 12, width: 1800, path: "assets/img/tools-p6-lesson.png" });
+  const sheet = await call("export_contact_sheet", { frames: 12, width: 1800, path: "exports/img/tools-p6-lesson.png" });
   assert.ok(!sheet.isError, text(sheet));
   const png = pngBytes(image(sheet));
   assert.ok(png.length > 40 * 1024, "contact sheet size");
-  assert.equal(readFileSync(join(root, "assets/img/tools-p6-lesson.png")).length, png.length, "sheet written to assets/img");
+  assert.equal(readFileSync(join(root, "exports/img/tools-p6-lesson.png")).length, png.length, "sheet written to exports/img");
   const frame = await call("export_png", { t: 12, width: 640, path: "exports/p6-frame.png" });
   pngBytes(image(frame));
 
@@ -235,7 +235,7 @@ try {
   const lintv = await must("lint_scene", {});
   assert.equal(lintv.data.clean, true, `9:16 lint must be clean: ${JSON.stringify(lintv.data.issues, null, 1)}`);
   assert.ok(!lintv.data.issues.some((i) => i.code === "off_canvas" || i.code === "near_empty_frame"));
-  const sheetv = await call("export_contact_sheet", { frames: 12, width: 1800, path: "assets/img/tools-p6-lesson-vertical.png" });
+  const sheetv = await call("export_contact_sheet", { frames: 12, width: 1800, path: "exports/img/tools-p6-lesson-vertical.png" });
   assert.ok(!sheetv.isError, text(sheetv));
   assert.ok(pngBytes(image(sheetv)).length > 40 * 1024, "vertical contact sheet size");
 
