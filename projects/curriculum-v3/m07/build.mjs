@@ -23,7 +23,7 @@ const RUN = 1, X0 = 0.5;
 
 try {
   await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Slope and y = mx + b", audience: "middle school" } });
-  for (const uri of ["lemma://catalog", "lemma://style-guide"]) { const r = await c.request("resources/read", { uri }); log(uri, JSON.stringify(r).length); }
+  for (const uri of ["prayog://catalog", "prayog://style-guide"]) { const r = await c.request("resources/read", { uri }); log(uri, JSON.stringify(r).length); }
   await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "anim", "timeline", "graph", "math", "geometry", "recipes", "lesson", "output"] });
 
   const ev = async (expr, vars) => { out.cas++; return Number(await call("cas", { op: "evaluate", expr, vars })); };

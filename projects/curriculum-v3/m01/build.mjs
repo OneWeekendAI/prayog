@@ -1,4 +1,4 @@
-// m01 (v3): Negative numbers: adding and subtracting. Built only through lemma-mcp tool calls.
+// m01 (v3): Negative numbers: adding and subtracting. Built only through prayog-mcp tool calls.
 //   node projects/curriculum-v3/m01/build.mjs [--sheet-only]
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -22,7 +22,7 @@ try {
   // orient like a user's assistant
   const pr = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Negative numbers: adding and subtracting", audience: "middle school" } });
   log("prompt chars", JSON.stringify(pr).length);
-  for (const uri of ["lemma://catalog", "lemma://style-guide"]) { const r = await c.request("resources/read", { uri }); log(uri, JSON.stringify(r).length); }
+  for (const uri of ["prayog://catalog", "prayog://style-guide"]) { const r = await c.request("resources/read", { uri }); log(uri, JSON.stringify(r).length); }
   await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "anim", "timeline", "math", "recipes", "lesson", "output"] });
 
   // ---------- CAS

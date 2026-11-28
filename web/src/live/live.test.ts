@@ -98,7 +98,7 @@ describe("live client", () => {
 
   it("never touches storage", async () => {
     const spy = vi.spyOn(Storage.prototype, "setItem");
-    localStorage.setItem("lemma.scene.v1", "mine");
+    localStorage.setItem("prayog.scene.v1", "mine");
     spy.mockClear();
     const t = setup(['{"a":1}', '{"a":2}']);
     await flush();
@@ -107,7 +107,7 @@ describe("live client", () => {
     await flush();
     t.stop();
     expect(spy).not.toHaveBeenCalled();
-    expect(localStorage.getItem("lemma.scene.v1")).toBe("mine");
+    expect(localStorage.getItem("prayog.scene.v1")).toBe("mine");
     spy.mockRestore();
   });
 

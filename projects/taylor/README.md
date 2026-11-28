@@ -1,10 +1,10 @@
 # Taylor series: building sin x from derivatives
 
-A 67 s lesson for first-year university students, built only through `lemma-mcp` tool calls (same harness as `projects/ftc`). Problems found are in [GAPS.md](GAPS.md).
+A 67 s lesson for first-year university students, built only through `prayog-mcp` tool calls (same harness as `projects/ftc`). Problems found are in [GAPS.md](GAPS.md).
 
 ## Run
 ```
-cargo build -p lemma-mcp --release
+cargo build -p prayog-mcp --release
 node projects/taylor/build.mjs              # CAS checks, build, lint loop, contact sheet, save, VTT, MP4
 node projects/taylor/build.mjs --no-video   # skip the MP4
 node projects/taylor/build.mjs --sheet-only # build + contact sheet only

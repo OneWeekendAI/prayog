@@ -16,8 +16,8 @@ const short = (r) => (typeof r === "string" ? r : JSON.stringify(r)).slice(0, 15
 
 // --- orient (what an AI assistant does first) ---
 const prompt = await m.request("prompts/get", { name: "make_lesson", arguments: { topic: "Matrices as linear transformations and the determinant", audience: "university" } });
-await m.request("resources/read", { uri: "lemma://catalog" });
-await m.request("resources/read", { uri: "lemma://style-guide" });
+await m.request("resources/read", { uri: "prayog://catalog" });
+await m.request("resources/read", { uri: "prayog://style-guide" });
 void prompt;
 await call("toolsets_list");
 await call("toolsets_enable", { names: ["lesson", "object", "style", "text", "anim", "graph", "math", "output"] }).catch((e) => console.log("enable:", String(e).slice(0, 200)));

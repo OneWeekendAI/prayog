@@ -1,4 +1,4 @@
-// Minimal stdio MCP client for lemma-mcp (same as projects/taylor/mcp.mjs, root adjusted).
+// Minimal stdio MCP client for prayog-mcp (same as projects/taylor/mcp.mjs, root adjusted).
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 export const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 export async function connect() {
-  const child = spawn(join(root, "target/release/lemma-mcp"), ["--all"], { cwd: root, stdio: ["pipe", "pipe", "inherit"] });
+  const child = spawn(join(root, "target/release/prayog-mcp"), ["--all"], { cwd: root, stdio: ["pipe", "pipe", "inherit"] });
   let buf = "", nextId = 1;
   const pending = new Map();
   child.stdout.on("data", (d) => {

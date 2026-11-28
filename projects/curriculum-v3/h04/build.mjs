@@ -1,4 +1,4 @@
-// h04 v3: Optimisation with derivatives (open box from a 12 cm sheet), audience higher. Only lemma-mcp tool calls.
+// h04 v3: Optimisation with derivatives (open box from a 12 cm sheet), audience higher. Only prayog-mcp tool calls.
 import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";

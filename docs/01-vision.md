@@ -1,6 +1,6 @@
 # 01 Vision
 
-> Working name: Lemma (placeholder).
+> Working name: Prayog (placeholder).
 
 ## The problem
 

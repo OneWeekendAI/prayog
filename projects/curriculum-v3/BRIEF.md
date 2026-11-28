@@ -11,8 +11,8 @@ Goal: rebuild the same 32 topics as `projects/curriculum-v2/` **from scratch** o
 - New primitives: `grid_of_squares`, `rearrange`, `balance_scale`, `function_box`.
 
 ## Rules (same as v2)
-- **Only MCP tool calls.** Write `projects/curriculum-v3/<id>/build.mjs`, modelled on `projects/curriculum-v2/<id>/build.mjs` (it connects with `../../taylor/mcp.mjs`, which spawns `target/release/lemma-mcp --all` — already built; **do not run cargo or edit any code outside `projects/curriculum-v3/<id>/`**).
-- Start from the `make_lesson` prompt for the topic/audience (see the v2 build.mjs header) and read `lemma://style-guide`.
+- **Only MCP tool calls.** Write `projects/curriculum-v3/<id>/build.mjs`, modelled on `projects/curriculum-v2/<id>/build.mjs` (it connects with `../../taylor/mcp.mjs`, which spawns `target/release/prayog-mcp --all` — already built; **do not run cargo or edit any code outside `projects/curriculum-v3/<id>/`**).
+- Start from the `make_lesson` prompt for the topic/audience (see the v2 build.mjs header) and read `prayog://style-guide`.
 - Intuition first: show the idea moving; formulas confirm it. Fill the frame; one idea per beat; captions short.
 - Every equation step checked with `cas`. Lint clean after autofix/retime. Export: contact sheet to `projects/curriculum-v3/<id>/contact-sheet.png`, scene to `scene.json`, `lint.json`, MP4 to `exports/curriculum-v3/<id>.mp4` (720p, 30 fps).
 - A tool gap you hit: work around it inside build.mjs if possible, count it as a workaround, and log it as a gap. Never change engine/tool code.

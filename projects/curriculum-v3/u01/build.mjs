@@ -16,7 +16,7 @@ const call = async (name, args = {}) => {
 const checks = [];
 try {
   await m.request("prompts/get", { name: "make_lesson", arguments: { topic: "Matrices as linear transformations and the determinant", audience: "university" } });
-  await m.request("resources/read", { uri: "lemma://style-guide" });
+  await m.request("resources/read", { uri: "prayog://style-guide" });
   await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "group", "anim", "timeline", "graph", "math", "lesson", "output", "ui"] }).catch(() => {});
 
   const cas = async (a) => { const r = await call("cas", a); return typeof r === "string" ? r : JSON.stringify(r); };

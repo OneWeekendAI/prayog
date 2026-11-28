@@ -1,4 +1,4 @@
-// h04: Optimisation with derivatives (open box from a 12 cm square sheet), built only through lemma-mcp tool calls.
+// h04: Optimisation with derivatives (open box from a 12 cm square sheet), built only through prayog-mcp tool calls.
 // node projects/curriculum/h04/build.mjs [--sheet-only | --no-video]
 import { copyFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";

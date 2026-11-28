@@ -1,4 +1,4 @@
-import init, { Engine, validate_json, ui_schema_json, validate_expr, import_svg } from "./wasm/lemma_wasm";
+import init, { Engine, validate_json, ui_schema_json, validate_expr, import_svg } from "./wasm/prayog_wasm";
 import type { Schema } from "./editor/schema";
 
 export { Engine, validate_json, validate_expr, import_svg };

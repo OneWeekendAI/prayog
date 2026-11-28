@@ -8,7 +8,7 @@ const p = await c.request("prompts/get", { name: "make_lesson", arguments: { top
 writeFileSync(`${out}/prompt.txt`, p.messages.map((m) => m.content.text).join("\n---\n"));
 writeFileSync(`${out}/resources.json`, JSON.stringify(await c.request("resources/list", {}), null, 1));
 for (const u of ["schema", "catalog", "style-guide"]) {
-  const r = await c.request("resources/read", { uri: `lemma://${u}` });
+  const r = await c.request("resources/read", { uri: `prayog://${u}` });
   writeFileSync(`${out}/${u}.md`, r.contents[0].text);
 }
 const tl = await c.request("tools/list", {});

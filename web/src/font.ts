@@ -1,8 +1,8 @@
-/** The text face of the canvas: the SAME file lemma-raster bakes into PNG/MP4 (DejaVu Sans), so the live preview, the
+/** The text face of the canvas: the SAME file prayog-raster bakes into PNG/MP4 (DejaVu Sans), so the live preview, the
  *  editor and the export agree on text widths. `loadSceneFont()` must finish before the first draw. */
 import fontUrl from "./assets/DejaVuSans.ttf?url";
 
-export const SCENE_FONT = "LemmaDejaVu";
+export const SCENE_FONT = "PrayogDejaVu";
 /** CSS font-family list for canvas text (system fallback only while the file loads). */
 export const SCENE_FONT_STACK = `"${SCENE_FONT}", "DejaVu Sans", sans-serif`;
 

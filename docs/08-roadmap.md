@@ -33,7 +33,7 @@ Five phases. Each ends with a check that can fail, so "done" is not a feeling. D
 **Goal**: a person can write a lesson by hand and export it.
 
 **Deliverables**
-- DSL grammar and compiler with good error messages (braces, `//` comments, `lemma 0.1` header, `at "word"` anchors; JSON AST and DSL text convert both ways, D4).
+- DSL grammar and compiler with good error messages (braces, `//` comments, `prayog 0.1` header, `at "word"` anchors; JSON AST and DSL text convert both ways, D4).
 - CodeMirror 6 editor with Lezer grammar, autocomplete, live preview.
 - Own Rust math layout (D1): TeX-math subset parsed into the CAS expression tree, laid out with the OpenType MATH table, glyph caching. Covers fractions, scripts, radicals, big operators, delimiters, matrices, accents, Greek and common symbols.
 - AST-diff `TransformEquation` ([04-animation-engine](04-animation-engine.md)).

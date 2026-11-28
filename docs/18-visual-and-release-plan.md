@@ -6,10 +6,10 @@ Performance is out of scope for now. Docs / getting-started come after both targ
 ## Decisions
 - D1. Effects are optional fields; absent = today's output exactly. Existing golden digests must not change.
 - D2. Extrusion is geometry built in the core (extra side-face paths), so every renderer gets it for free.
-  Gradient, border, shadow are renderer features, implemented in BOTH web Canvas2D (`web/src/render.ts`) and native tiny-skia (`crates/lemma-raster`). Shadow blur in raster = own deterministic box blur.
+  Gradient, border, shadow are renderer features, implemented in BOTH web Canvas2D (`web/src/render.ts`) and native tiny-skia (`crates/prayog-raster`). Shadow blur in raster = own deterministic box blur.
 - D3. Presets (`flat`, `soft`, `raised`, `extruded`, `glass`) expand in the core to explicit values; users pick a preset, fine controls sit under Advanced (no JSON for users).
 - D4. Icons: `usvg` turns any SVG into path data. Scenes store the resolved path data, so lessons render offline. Sources: local `.svg` file or Iconify name (`lucide:heart`). Outline icons need stroke on `Shape` items.
-- D5. npm package name `lemma-math-mcp` (`lemma-mcp` belongs to an unrelated package). Binary keeps the name `lemma-mcp`.
+- D5. npm package name `prayog-mcp` (`prayog-mcp` belongs to an unrelated package). Binary keeps the name `prayog-mcp`.
 - D6. Nothing is published (npm, GitHub release, repo visibility) without the user's explicit OK.
 
 ## Gate (every milestone, before commit to main)
@@ -28,13 +28,13 @@ Performance is out of scope for now. Docs / getting-started come after both targ
 - [x] V2c E2E: a lesson using 4+ icons from 2 libraries plus an uploaded SVG, with 2.5D styles, exported MP4 + GIF.
 
 ### R - Release readiness (no publishing)
-- [x] R1 Rename npm launcher to `lemma-math-mcp` (packaging, README, manifest, RELEASING).
-- [ ] R2 Standalone editor from the installed binary (`lemma-mcp editor` or equivalent): full editor + export without an AI client.
-- [ ] R3 Local release dry run: cargo-dist build (host), `.mcpb`, `npm pack` launcher; install into a clean temp dir with a fresh LEMMA_ROOT; MCP smoke + export a video; editor opens.
+- [x] R1 Rename npm launcher to `prayog-mcp` (packaging, README, manifest, RELEASING).
+- [ ] R2 Standalone editor from the installed binary (`prayog-mcp editor` or equivalent): full editor + export without an AI client.
+- [ ] R3 Local release dry run: cargo-dist build (host), `.mcpb`, `npm pack` launcher; install into a clean temp dir with a fresh PRAYOG_ROOT; MCP smoke + export a video; editor opens.
 - [ ] R4 Publish blockers list for the user: repo is private (the npx launcher downloads from GitHub releases, so it must be public or hosted elsewhere), macOS signing needs an Apple Developer certificate, STIX font licence check.
 - [ ] R5 (user OK required) Publish.
 
-V2a notes: crate `lemma-icons` (usvg, wasm-safe) -> `icon` object (stored paths, `pos`/`size`/`rotate` are tracker expressions, so Tween works) -> `Item::Shape` with optional `stroke`/`evenodd`/`fx`. Create draws outlines then fades fills; style: border/gradient on filled shapes, shadow on any, extrude = stepped silhouette copies, no highlight/corner radius. Tools `icon_add` (svg | file | Iconify name, cached in `LEMMA_ROOT/.cache/icons`) and `icon_search` in toolset `icon`; the host trait `IconHost` keeps lemma-tools IO-free. Lint: `tiny_icon`, `off_canvas`. Showcase: `projects/v2a-icons`.
+V2a notes: crate `prayog-icons` (usvg, wasm-safe) -> `icon` object (stored paths, `pos`/`size`/`rotate` are tracker expressions, so Tween works) -> `Item::Shape` with optional `stroke`/`evenodd`/`fx`. Create draws outlines then fades fills; style: border/gradient on filled shapes, shadow on any, extrude = stepped silhouette copies, no highlight/corner radius. Tools `icon_add` (svg | file | Iconify name, cached in `PRAYOG_ROOT/.cache/icons`) and `icon_search` in toolset `icon`; the host trait `IconHost` keeps prayog-tools IO-free. Lint: `tiny_icon`, `off_canvas`. Showcase: `projects/v2a-icons`.
 
 ## Log
 - 2026-11-27: user: build V1+V2 first; R2-R5 wait until building is done. R1 already committed (1faf70e).

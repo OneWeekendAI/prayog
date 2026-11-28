@@ -3,8 +3,8 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 const IMG = join(process.cwd(), "..", "docs", "img");
-// Set LEMMA_E2E_DISABLE_EDIT=1 to prove the pixel test can fail (the edit is skipped).
-const EDIT_DISABLED = process.env.LEMMA_E2E_DISABLE_EDIT === "1";
+// Set PRAYOG_E2E_DISABLE_EDIT=1 to prove the pixel test can fail (the edit is skipped).
+const EDIT_DISABLED = process.env.PRAYOG_E2E_DISABLE_EDIT === "1";
 
 const canvasPixels = (page: Page) => page.evaluate(() => (document.querySelector("canvas") as HTMLCanvasElement).toDataURL());
 const seek = async (page: Page, t: number) => {
@@ -174,7 +174,7 @@ test("gallery page renders every component", async ({ page }) => {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto("/?gallery");
-  await expect(page.getByRole("heading", { name: "Lemma UI kit" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Prayog UI kit" })).toBeVisible();
   for (const name of ["Scrub me", "Colour", "Choose", "Mode", "Add object"]) {
     await expect(page.getByText(name, { exact: false }).first()).toBeVisible();
   }

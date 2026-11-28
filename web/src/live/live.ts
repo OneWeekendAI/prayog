@@ -1,4 +1,4 @@
-/** Client for the lemma-mcp live preview: scene JSON from /api/scene, change notifications from /api/events (SSE).
+/** Client for the prayog-mcp live preview: scene JSON from /api/scene, change notifications from /api/events (SSE).
  *  Pure logic with injectable fetch/EventSource so it is unit-testable. Read-only: it never writes to storage. */
 
 export type LiveState = "connecting" | "connected" | "reconnecting";

@@ -9,7 +9,7 @@ import { normalizeScene, type Scene } from "./schema";
 import { importSvgText } from "./IconPicker";
 import demo from "../scenes/derivative-of-sin.json?raw";
 
-const fixture = (n: string) => readFileSync(join(process.cwd(), "../crates/lemma-tools/tests/icons", n), "utf8");
+const fixture = (n: string) => readFileSync(join(process.cwd(), "../crates/prayog-tools/tests/icons", n), "utf8");
 const mk = () => createEditorStore(normalizeScene(JSON.parse(demo)) as Scene);
 const load = (n: string, src?: string): IconImport => {
   realSchema();

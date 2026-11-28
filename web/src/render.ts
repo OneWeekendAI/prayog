@@ -1,7 +1,7 @@
 // Canvas2D renderer for the engine's display list.
 import { SCENE_FONT_STACK } from "./font";
 
-/** 2.5D effects on a filled item (see crates/lemma-core/src/display.rs). Colours are explicit. */
+/** 2.5D effects on a filled item (see crates/prayog-core/src/display.rs). Colours are explicit. */
 export interface Fx {
   border?: { color: string; width: number };
   gradient?: { kind: string; angle: number; stops: { at: number; color: string }[] };

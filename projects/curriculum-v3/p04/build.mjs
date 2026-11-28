@@ -26,7 +26,7 @@ const PX = 950;
 
 try {
   await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Area and perimeter of rectangles and triangles", length: "45 seconds", audience: "primary school" } });
-  for (const u of ["lemma://catalog", "lemma://style-guide"]) await c.request("resources/read", { uri: u });
+  for (const u of ["prayog://catalog", "prayog://style-guide"]) await c.request("resources/read", { uri: u });
   await call("help", {});
   await call("toolsets_list", {});
   await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "group", "anim", "timeline", "math", "lesson", "output"] });

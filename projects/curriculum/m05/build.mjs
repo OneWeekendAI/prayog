@@ -1,4 +1,4 @@
-// m05: Area of a circle (sectors -> near-rectangle, pi r^2), middle school, built only through lemma-mcp tool calls.
+// m05: Area of a circle (sectors -> near-rectangle, pi r^2), middle school, built only through prayog-mcp tool calls.
 import { copyFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";

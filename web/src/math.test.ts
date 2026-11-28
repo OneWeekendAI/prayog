@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { Engine, initSync } from "./wasm/lemma_wasm";
+import { Engine, initSync } from "./wasm/prayog_wasm";
 import { drawScene, hitTest, shapeBox, type Item, type Meta } from "./render";
 
 const SCENE = JSON.stringify({
@@ -45,7 +45,7 @@ let engine: Engine;
 let meta: Meta;
 beforeAll(() => {
   (globalThis as any).Path2D = FakePath2D;
-  initSync({ module: readFileSync(join(process.cwd(), "src/wasm/lemma_wasm_bg.wasm")) });
+  initSync({ module: readFileSync(join(process.cwd(), "src/wasm/prayog_wasm_bg.wasm")) });
   engine = new Engine(SCENE);
   meta = JSON.parse(engine.meta_json()) as Meta;
 });

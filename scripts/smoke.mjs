@@ -6,8 +6,8 @@ import assert from "node:assert/strict";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const wasmDir = join(root, "web/src/wasm");
-const { initSync, Engine, validate_json } = await import(join(wasmDir, "lemma_wasm.js"));
-initSync({ module: readFileSync(join(wasmDir, "lemma_wasm_bg.wasm")) });
+const { initSync, Engine, validate_json } = await import(join(wasmDir, "prayog_wasm.js"));
+initSync({ module: readFileSync(join(wasmDir, "prayog_wasm_bg.wasm")) });
 
 const json = readFileSync(join(root, "web/src/scenes/derivative-of-sin.json"), "utf8");
 assert.equal(validate_json(json), "[]", "demo scene validates");

@@ -1,4 +1,4 @@
-// m02: Ratio and percentages (30% of 80, bar model), middle school, built only through lemma-mcp tool calls.
+// m02: Ratio and percentages (30% of 80, bar model), middle school, built only through prayog-mcp tool calls.
 import { copyFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";

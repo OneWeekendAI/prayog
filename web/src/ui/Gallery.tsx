@@ -32,7 +32,7 @@ export default function Gallery() {
   return (
     <div class="ui-text" style={{ background: "var(--bg-app)", "min-height": "100%", padding: "var(--space-6)", display: "flex", "flex-direction": "column", gap: "var(--space-6)" }} data-testid="gallery">
       <div class="ui-row">
-        <h1 style={{ margin: 0, "font-size": "var(--fs-2xl)", flex: 1 }}>Lemma UI kit</h1>
+        <h1 style={{ margin: 0, "font-size": "var(--fs-2xl)", flex: 1 }}>Prayog UI kit</h1>
         <IconButton icon={theme() === "dark" ? "sun" : "moon"} label="Toggle theme" variant="secondary" onClick={() => { const t = theme() === "dark" ? "light" : "dark"; setTheme(t); setT(t); }} />
       </div>
 

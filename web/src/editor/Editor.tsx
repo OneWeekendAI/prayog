@@ -15,8 +15,8 @@ import "./editor.css";
 // All export code (worker, muxer, codecs) loads on first use.
 const ExportDialog = lazy(() => import("../export/ExportDialog"));
 
-const STORAGE_KEY = "lemma.scene.v1";
-const THEME_KEY = "lemma.theme";
+const STORAGE_KEY = "prayog.scene.v1";
+const THEME_KEY = "prayog.theme";
 const SPEEDS = [0.5, 1, 2].map((s) => ({ value: String(s), label: `${s}x` }));
 const fmt = (s: number) => `${s.toFixed(2)}s`;
 
@@ -215,7 +215,7 @@ export default function Editor(props: { schema: Schema; demo: string; scenes: Sc
   return (
     <div class="editor ui-text">
       <header class="topbar">
-        <strong class="brand">Lemma</strong>
+        <strong class="brand">Prayog</strong>
         <span class="scene-title">{scene().title || "Untitled"}</span>
         <span class="spacer" />
         <IconButton icon="undo" label="Undo" disabled={!store.canUndo()} onClick={() => store.undo()} />

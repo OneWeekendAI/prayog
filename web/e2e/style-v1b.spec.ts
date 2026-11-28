@@ -3,9 +3,9 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 
 const canvasPixels = (page: Page) => page.evaluate(() => (document.querySelector("canvas") as HTMLCanvasElement).toDataURL());
-// Set LEMMA_E2E_DISABLE_EDIT=1 to prove the pixel test can fail (the preset is not chosen).
-const EDIT_DISABLED = process.env.LEMMA_E2E_DISABLE_EDIT === "1";
-const SHOT = process.env.LEMMA_STYLE_SHOT;
+// Set PRAYOG_E2E_DISABLE_EDIT=1 to prove the pixel test can fail (the preset is not chosen).
+const EDIT_DISABLED = process.env.PRAYOG_E2E_DISABLE_EDIT === "1";
+const SHOT = process.env.PRAYOG_STYLE_SHOT;
 
 test("choosing the Extruded preset on a polygon changes the canvas and undo restores it", async ({ page }) => {
   const errors: string[] = [];

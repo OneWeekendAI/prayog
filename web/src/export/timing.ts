@@ -67,5 +67,5 @@ export function fileBase(title: string): string {
     .replace(/[^A-Za-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .toLowerCase();
-  return base || "lemma-scene";
+  return base || "prayog-scene";
 }

@@ -1,4 +1,4 @@
-// s06: Arithmetic and geometric series, built only through lemma-mcp tool calls.
+// s06: Arithmetic and geometric series, built only through prayog-mcp tool calls.
 //   node projects/curriculum/s06/build.mjs [--sheet-only]
 import { copyFileSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
 import { join } from "node:path";

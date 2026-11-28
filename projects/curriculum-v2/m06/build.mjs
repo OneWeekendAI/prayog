@@ -1,4 +1,4 @@
-// m06 (v2): Pythagoras' theorem. Built only through lemma-mcp tool calls.
+// m06 (v2): Pythagoras' theorem. Built only through prayog-mcp tool calls.
 //   node projects/curriculum-v2/m06/build.mjs [--sheet-only]
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -22,7 +22,7 @@ const a = 3, b = 4, s = a + b, u = 40;
 
 try {
   await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Pythagoras' theorem", audience: "middle school" } });
-  for (const uri of ["lemma://catalog", "lemma://style-guide"]) { const r = await c.request("resources/read", { uri }); log(uri, JSON.stringify(r).length); }
+  for (const uri of ["prayog://catalog", "prayog://style-guide"]) { const r = await c.request("resources/read", { uri }); log(uri, JSON.stringify(r).length); }
   await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "anim", "timeline", "math", "geometry", "recipes", "lesson", "output"] });
 
   const ev = async (expr) => { out.cas++; return Number(await call("cas", { op: "evaluate", expr })); };

@@ -1,5 +1,5 @@
-// Curl and divergence: an intuition-first ~70 s lesson built only through lemma-mcp tool calls.
-// Usage (repo root, after cargo build -p lemma-mcp --release):
+// Curl and divergence: an intuition-first ~70 s lesson built only through prayog-mcp tool calls.
+// Usage (repo root, after cargo build -p prayog-mcp --release):
 //   node projects/curl-divergence/build.mjs              CAS checks, build, lint loop, contact sheet, save, VTT, MP4
 //   node projects/curl-divergence/build.mjs --no-video   skip the MP4
 //   node projects/curl-divergence/build.mjs --sheet-only build + contact sheet, no save/export

@@ -196,7 +196,7 @@ test("export time: 12 s demo at 1080p30", async ({ page }, info) => {
   const line = `1080p30 12s demo -> ${seconds.toFixed(1)}s wall time, ${(bytes.length / 1e6).toFixed(2)} MB, ${result}`;
   console.log(`[export-timing] ${line}`);
   info.annotations.push({ type: "export-timing", description: line });
-  writeFileSync(join(mkdtempSync(join(tmpdir(), "lemma-")), "timing.txt"), line);
+  writeFileSync(join(mkdtempSync(join(tmpdir(), "prayog-")), "timing.txt"), line);
   expect(ascii(bytes, 4, 8)).toBe("ftyp");
 });
 

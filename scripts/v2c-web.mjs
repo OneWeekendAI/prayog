@@ -19,7 +19,7 @@ let ok = false;
 try {
   await page.goto("http://127.0.0.1:4181/");
   await expectVisible(page.getByRole("navigation", { name: "Outline" }));
-  await page.evaluate(() => localStorage.removeItem("lemma.scene.v1"));
+  await page.evaluate(() => localStorage.removeItem("prayog.scene.v1"));
   await page.reload();
   await expectVisible(page.getByRole("navigation", { name: "Outline" }));
   await page.getByRole("button", { name: "Add object" }).click();
@@ -30,8 +30,8 @@ try {
   await expectVisible(first);
   console.log("first live result:", await first.getAttribute("aria-label") ?? await first.textContent());
   await first.click();
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem("lemma.scene.v1") || "{}").objects?.some((o) => o.type === "icon"), null, { timeout: 30000 });
-  const ic = await page.evaluate(() => JSON.parse(localStorage.getItem("lemma.scene.v1")).objects.find((o) => o.type === "icon"));
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem("prayog.scene.v1") || "{}").objects?.some((o) => o.type === "icon"), null, { timeout: 30000 });
+  const ic = await page.evaluate(() => JSON.parse(localStorage.getItem("prayog.scene.v1")).objects.find((o) => o.type === "icon"));
   console.log("icon added:", ic.source, ic.licence, ic.paths.length, "paths");
   await page.getByRole("button", { name: "Export", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Export" });

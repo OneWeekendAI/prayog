@@ -1,8 +1,8 @@
 # 03 Scene DSL and IR
 
-> Working name: Lemma (codename). Syntax decisions are settled in D4 ([10-decisions](10-decisions.md)): braces, `//` comments, a `lemma 0.1` version header, and `at "word"` timing anchors. The language stays small and declarative.
+> Working name: Prayog (codename). Syntax decisions are settled in D4 ([10-decisions](10-decisions.md)): braces, `//` comments, a `prayog 0.1` version header, and `at "word"` timing anchors. The language stays small and declarative.
 
-> **Status (2026-11-27).** The DSL below is a design that was never built: there is no lexer, parser or compiler, and no `lemma 0.1` text format. The MCP tools ([12-tool-catalog](12-tool-catalog.md)) write the IR directly, so the DSL is deferred (Phase B or dropped; see [10-decisions](10-decisions.md) D4). The "Scene IR" section is a design sketch too; the implemented IR is in "Current IR (as built)" at the end.
+> **Status (2026-11-27).** The DSL below is a design that was never built: there is no lexer, parser or compiler, and no `prayog 0.1` text format. The MCP tools ([12-tool-catalog](12-tool-catalog.md)) write the IR directly, so the DSL is deferred (Phase B or dropped; see [10-decisions](10-decisions.md) D4). The "Scene IR" section is a design sketch too; the implemented IR is in "Current IR (as built)" at the end.
 
 ## DSL design goals
 
@@ -20,14 +20,14 @@
 ## Syntax rules (D4)
 
 - **Braces, not indentation.** LLMs produce braces more reliably, braces are easier to grammar-constrain, and they survive copy/paste.
-- The first line is `lemma 0.1`, the language version. The compiler migrates older versions.
+- The first line is `prayog 0.1`, the language version. The compiler migrates older versions.
 - `//` starts a line comment.
 - Timing anchors: `at "word"` starts an action when the narrator says that word; `after 0.5s` and `with previous` cover the rest.
 
 ## Example
 
 ```
-lemma 0.1
+prayog 0.1
 
 // Derivative of sin: slope of the tangent traces cos.
 scene "Derivative of sin" {
@@ -57,7 +57,7 @@ Reading it: the top of the scene declares objects (they exist but are not yet vi
 ## Grammar sketch (EBNF-ish)
 
 ```
-file       = "lemma" VERSION { scene } ;
+file       = "prayog" VERSION { scene } ;
 scene      = "scene" STRING "{" { decl | beat } "}" ;
 decl       = theme | object ;
 theme      = "theme" ("dark" | "light") ;
@@ -189,11 +189,11 @@ Also: easing curves (linear, in, out, inout, cubic, spring) and group modes: seq
 | Storage | Lessons are stored as written; migration happens on read, never in place. |
 | Reserved | A `3d` object family is reserved so surfaces and solids can be added as a minor release. |
 | Schema | A JSON Schema per version is published and used both for validation and for constraining LLM output. |
-| DSL | The DSL's first line, `lemma 0.1`, is its own version header; the compiler migrates older DSL versions and targets a specific IR version. |
+| DSL | The DSL's first line, `prayog 0.1`, is its own version header; the compiler migrates older DSL versions and targets a specific IR version. |
 
 ## Current IR (as built)
 
-Source of truth: `crates/lemma-core/src/ir.rs` (serde types, `Scene::validate`). It differs from the sketch above: there are no `ir_version`, `meta` or `beat` records; the timeline is a flat list of timed actions.
+Source of truth: `crates/prayog-core/src/ir.rs` (serde types, `Scene::validate`). It differs from the sketch above: there are no `ir_version`, `meta` or `beat` records; the timeline is a flat list of timed actions.
 
 `Scene` fields: `version` (must be `"0.1"`), `title`, `duration` (seconds), `background` (default `#0f1117`), `viewport {w, h}` (default 1280x720), `objects`, `timeline`, `trackers` (name to initial value), optional `audience` (primary, middle, secondary, higher, university; scales default text sizes).
 
@@ -203,6 +203,6 @@ Object kinds (`type`): `axes`, `graph`, `derivative_graph`, `point`, `tangent`, 
 
 Actions (`action`, each with `start`, `duration`, `ease`): `create` (optional `mode`: glyph, term, fade), `fade_in`, `fade_out`, `tween` (tracker, from, to), `recolor` (from, to, optional `parts`), `morph` (math target; `to_tex` or `to`; optional `path` line or arc, `map`). Easing: `linear` or `smooth` (default). Higher-level `anim_*`, `lesson_*` and recipe tools compile down to these.
 
-Validation bounds (F4, `ir.rs`): duration at most 600 s; viewport aspect w/h within 0.1 to 10; raster and export at most 7680 px per side (`lemma-raster`); expression length and depth capped (F2).
+Validation bounds (F4, `ir.rs`): duration at most 600 s; viewport aspect w/h within 0.1 to 10; raster and export at most 7680 px per side (`prayog-raster`); expression length and depth capped (F2).
 
 Not in the current IR: narration word timestamps, `at "word"` anchors, theme tokens, i18n keys, equation-step morph and 3D. The IR version is a plain `"0.1"` string, not semver, and there is no migrator.

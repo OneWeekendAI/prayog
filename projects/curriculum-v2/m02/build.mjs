@@ -1,4 +1,4 @@
-// m02 (v2): Ratio and percentages: bar model, 30% of 80. Built only through lemma-mcp tool calls.
+// m02 (v2): Ratio and percentages: bar model, 30% of 80. Built only through prayog-mcp tool calls.
 //   node projects/curriculum-v2/m02/build.mjs [--sheet-only]
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -23,7 +23,7 @@ const N = 10, SEG = 112, X0 = 640 - (N * SEG) / 2, Y0 = 250, H = 120;
 try {
   const pr = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Ratio and percentages: 30% of 80", audience: "middle school" } });
   log("prompt chars", JSON.stringify(pr).length);
-  for (const uri of ["lemma://catalog", "lemma://style-guide"]) { const r = await c.request("resources/read", { uri }); log(uri, JSON.stringify(r).length); }
+  for (const uri of ["prayog://catalog", "prayog://style-guide"]) { const r = await c.request("resources/read", { uri }); log(uri, JSON.stringify(r).length); }
   await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "anim", "timeline", "math", "recipes", "lesson", "output"] });
 
   // ---------- CAS

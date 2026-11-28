@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { Engine, initSync } from "./wasm/lemma_wasm";
+import { Engine, initSync } from "./wasm/prayog_wasm";
 import { drawScene, type Item, type Meta } from "./render";
 
 class FakePath2D {
@@ -53,7 +53,7 @@ function recorder() {
 
 beforeAll(() => {
   (globalThis as any).Path2D = FakePath2D;
-  initSync({ module: readFileSync(join(process.cwd(), "src/wasm/lemma_wasm_bg.wasm")) });
+  initSync({ module: readFileSync(join(process.cwd(), "src/wasm/prayog_wasm_bg.wasm")) });
 });
 
 describe("icons through the real engine and render.ts", () => {

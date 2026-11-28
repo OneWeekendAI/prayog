@@ -8,11 +8,11 @@ Settles the open questions from [09-risks-and-open-questions](09-risks-and-open-
 | D1a | Typesetting build (M5) | Own TeX-math subset parser to a `MathAst` with stable node ids; STIX Two Math via `ttf-parser`; output glyph outlines as vector paths |
 | D2 | Prototype language | Rust-first for Core and Motion; no TypeScript prototype |
 | D3 | UI framework | SolidJS |
-| D4 | DSL syntax | Braces, `//` comments, `lemma 0.1` version header, `at "word"` timing anchors |
+| D4 | DSL syntax | Braces, `//` comments, `prayog 0.1` version header, `at "word"` timing anchors |
 | D5 | Voice (TTS) | Adapter interface; Azure AI Speech first; in-browser Kokoro later |
 | D6 | Licensing | Open-core: engine open (Apache-2.0), AI service closed |
 | D7 | Monetisation | Playback always free; charge for generation volume and export extras |
-| D8 | Naming | "Lemma" stays the codename; pick the public name before Phase 3 |
+| D8 | Naming | "Prayog" stays the codename; pick the public name before Phase 3 |
 | D9 | Template curation | Automatic gates, then maintainer approval |
 | D10 | Accuracy labelling | "AI-generated" label plus a per-step verified/unverified badge and a report button |
 | D11 | Languages | English first; all text in the IR is translatable; math stays left-to-right |
@@ -32,7 +32,7 @@ Spike 1 changes to: "build the subset and compare 50 equations against KaTeX ren
 ## D1a - Typesetting build details (M5, 2026-11-25)
 Refines D1 for the M5 build. Not to be re-litigated.
 - **Own TeX-math subset parser to a dedicated `MathAst`**, where every node has a stable id. Not the CAS `Expr` tree: it cannot express integral limits, matrices, accents or text runs. A later converter may map CAS `Expr` to `MathAst`.
-- **Layout from the OpenType MATH table via `ttf-parser`.** Font: **STIX Two Math** (OFL), vendored with its licence under the `lemma-typeset` crate's `assets/` directory; subset to the glyphs we use when wasm size requires it.
+- **Layout from the OpenType MATH table via `ttf-parser`.** Font: **STIX Two Math** (OFL), vendored with its licence under the `prayog-typeset` crate's `assets/` directory; subset to the glyphs we use when wasm size requires it.
 - **Output: positioned glyph outlines as vector paths, plus rules**, each tagged with its `MathAst` node id and emitted into the existing display list. Web and native render identically, and the browser never loads the font.
 - **KaTeX is only a visual reference** (golden contact sheet), never shipped.
 - Out of scope for this pass: the equation step morph (AST-diff transform), the next M5 item.
@@ -46,7 +46,7 @@ Fine-grained reactivity suits a timeline where one track changes at 60 fps, and 
 
 ## D4 - DSL syntax
 - **Braces, not indentation.** LLMs produce braces more reliably, braces are easier to grammar-constrain, and they survive copy/paste.
-- First line `lemma 0.1` is the language version. The compiler migrates older versions.
+- First line `prayog 0.1` is the language version. The compiler migrates older versions.
 - `//` line comments.
 - Timing anchors: `at "word"` starts an action when the narrator says that word; `after 0.5s` and `with previous` cover the rest.
 - The LLM emits JSON matching the DSL's AST schema (structured output), and the editor shows it pretty-printed as DSL text. The two convert both ways losslessly.
@@ -69,7 +69,7 @@ Rendering happens on the viewer's device, so **playback and share links are alwa
 - Classroom / team: shared library and seats. Education licensing comes later.
 
 ## D8 - Naming
-Work continues under the codename "Lemma". Before the public launch in Phase 3, check trademarks and domains for the final name. Nothing technical depends on the name; package names use `lemma-*` until then.
+Work continues under the codename "Prayog". Before the public launch in Phase 3, check trademarks and domains for the final name. Nothing technical depends on the name; package names use `prayog-*` until then.
 
 ## D9 - Template curation
 A lesson becomes a template only if it passes:

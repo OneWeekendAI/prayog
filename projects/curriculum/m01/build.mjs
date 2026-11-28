@@ -1,4 +1,4 @@
-// m01: Negative numbers: adding and subtracting. Built only through lemma-mcp tool calls.
+// m01: Negative numbers: adding and subtracting. Built only through prayog-mcp tool calls.
 //   node projects/curriculum/m01/build.mjs [--sheet-only]
 import { copyFileSync, writeFileSync, unlinkSync, mkdirSync } from "node:fs";
 import { join } from "node:path";

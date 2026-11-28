@@ -1,4 +1,4 @@
-// m04: Angle sum of a triangle (tear corners onto a line, 180 deg), middle school, built only through lemma-mcp tool calls.
+// m04: Angle sum of a triangle (tear corners onto a line, 180 deg), middle school, built only through prayog-mcp tool calls.
 import { copyFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";

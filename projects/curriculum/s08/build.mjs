@@ -1,4 +1,4 @@
-// s08: Mean, variance and the normal curve (dot plot, deviations, bell curve with sigma bands), only lemma-mcp tool calls.
+// s08: Mean, variance and the normal curve (dot plot, deviations, bell curve with sigma bands), only prayog-mcp tool calls.
 //   node projects/eval/s08/build.mjs [--sheet-only]
 import { copyFileSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
@@ -23,7 +23,7 @@ try {
   // ---- orientation, as a user's assistant would
   const p = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Mean, variance and the normal curve", length: "45", audience: "secondary school" } });
   log(`make_lesson prompt: ${p.messages.map((m) => m.content.text).join("").length} chars`);
-  for (const u of ["lemma://catalog", "lemma://style-guide"]) { const r = await c.request("resources/read", { uri: u }); log(`read ${u}: ${r.contents.map((x) => x.text).join("").length} chars`); }
+  for (const u of ["prayog://catalog", "prayog://style-guide"]) { const r = await c.request("resources/read", { uri: u }); log(`read ${u}: ${r.contents.map((x) => x.text).join("").length} chars`); }
   await call("help", {});
   await call("toolsets_list", {});
   await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "group", "anim", "timeline", "graph", "math", "lesson", "output"] });

@@ -1,0 +1,664 @@
+//! Physics toolset, part 2: motion tools. `phys_projectile` and `phys_shm` are closed form (positions are
+//! expressions of a physical-time tracker, so playback is exact and scrubbable). `phys_pendulum` is closed
+//! form for small angles and RK4-sampled keyframes for large ones (see `crate::physics`).
+use super::build::n;
+use super::physics::*;
+use super::physics_fbd::{build_energy_bars, EnergySpec};
+use crate::outcome::{Outcome, Result, ToolError};
+use crate::physics::{integrate, sample_trace, upward_zero_crossings};
+use crate::registry::ToolDef;
+use crate::session::{Doc, Session};
+use crate::tool;
+use crate::types::Coord;
+use schemars::JsonSchema;
+use serde::Deserialize;
+use serde_json::{json, Value};
+
+pub fn defs() -> Vec<ToolDef> {
+    vec![
+        tool!("phys_projectile", "physics", 2, "A projectile with a closed-form path: launch speed, angle (degrees) and height. Draws the moving ball, a growing trail, optional velocity vector with components, and peak and range markers. Returns range, peak height, flight time.", ProjectileArgs, r#"{"speed":20,"angle":45,"height":0,"id":"proj","show_components":true}"#, phys_projectile),
+        tool!("phys_kinematics", "physics", 2, "1D constant-acceleration motion: a cart on the world's ground with its velocity and acceleration arrows, and synced x-t and v-t graphs (curve grows, a dot rides on it). x = x0 + u t + a t^2 / 2, v = u + a t. The tracker `<id>_t` counts physical seconds, so text_value can show t, v, x live. Returns displacement, final speed and the tracker.", KinematicsArgs, r#"{"u":2,"a":1.5,"time":4,"id":"kin"}"#, phys_kinematics),
+        tool!("phys_shm", "physics", 2, "A spring-mass system on the ground: a zig-zag spring that stretches with the block, and a synced x(t) graph. T = 2*pi*sqrt(m/k). Returns period, omega, max speed and acceleration.", ShmArgs, r#"{"mass":1,"k":4,"amplitude":1,"id":"spring"}"#, phys_shm),
+        tool!("phys_pendulum", "physics", 2, "A pendulum: small-angle closed form or RK4 keyframes for large angles (mode auto picks by angle). Optional energy bars. Returns the period (measured from the RK4 trace in rk4 mode), the small-angle period and the energy drift.", PendulumArgs, r#"{"length":1.5,"angle":30,"id":"pend","periods":2}"#, phys_pendulum),
+    ]
+}
+
+fn finite(v: f64, what: &str) -> Result<()> {
+    if v.is_finite() {
+        Ok(())
+    } else {
+        Err(ToolError(format!("{what} must be a finite number")))
+    }
+}
+
+/// `a + b*s` as an expression string, folding plain numbers.
+fn lin(a: f64, b: f64, s: &str) -> String {
+    if b == 0.0 {
+        n(a)
+    } else if a == 0.0 {
+        format!("({})*{s}", n(b))
+    } else {
+        format!("({})+({})*{s}", n(a), n(b))
+    }
+}
+
+// ---------------------------------------------------------------- phys_projectile
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectileArgs {
+    /// Id of the ball group (default `proj`); other parts are `<id>_path`, `<id>_v` ...
+    pub id: Option<String>,
+    /// World id (default `world`).
+    pub world: Option<String>,
+    /// Launch speed in m/s (> 0).
+    pub speed: f64,
+    /// Launch angle above the horizontal in degrees (-90 to 90).
+    pub angle: f64,
+    /// Launch height of the ball's centre above the ground in metres (default 0).
+    pub height: Option<f64>,
+    /// Launch x in metres (default: the world's left edge).
+    pub x0: Option<f64>,
+    /// Gravity in m/s^2 (default: the world's `g`).
+    pub g: Option<f64>,
+    /// Playback seconds per physical second (default 1; 2 = slow motion).
+    pub time_scale: Option<f64>,
+    /// Draw the velocity vector with its x and y components (default false).
+    pub show_components: Option<bool>,
+    /// Peak and range markers with labels (default true).
+    pub markers: Option<bool>,
+    /// Growing dashed trail behind the ball (default true).
+    pub trail: Option<bool>,
+    /// Ball diameter in metres (default 0.4).
+    pub size: Option<f64>,
+    /// Reveal time of the ball (default: end of the timeline); the flight starts 0.6 s later.
+    pub start: Option<f64>,
+}
+
+fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
+    let id = a.id.clone().unwrap_or_else(|| "proj".into());
+    let wid = a.world.clone().unwrap_or_else(|| "world".into());
+    check_pos(a.speed, "speed")?;
+    finite(a.angle, "angle")?;
+    if !(-90.0..=90.0).contains(&a.angle) {
+        return Err(ToolError("angle is in degrees above the horizontal, from -90 to 90".into()));
+    }
+    let h = a.height.unwrap_or(0.0);
+    if !(h >= 0.0 && h.is_finite()) {
+        return Err(ToolError("height must be >= 0 (metres above the ground)".into()));
+    }
+    let slow = a.time_scale.unwrap_or(1.0);
+    check_pos(slow, "time_scale")?;
+    let size = a.size.unwrap_or(0.4);
+    let mut data = json!({});
+    let mut created = vec![];
+    s.edit(|d| {
+        let w = get_world(d, &wid)?;
+        let g = gval(d, a.g);
+        check_pos(g, "g")?;
+        let th = a.angle.to_radians();
+        let (vx, vy0) = (a.speed * th.cos(), a.speed * th.sin());
+        let flight = (vy0 + (vy0 * vy0 + 2.0 * g * h).sqrt()) / g;
+        if flight <= 1e-9 {
+            return Err(ToolError("the projectile has no flight: it starts on the ground and is not going up".into()));
+        }
+        let x0 = a.x0.unwrap_or(w.x[0]);
+        let range = vx * flight;
+        let t_peak = (vy0 / g).max(0.0);
+        let peak = h + vy0 * t_peak - 0.5 * g * t_peak * t_peak;
+        if x0 + range > w.x[1] + 1e-9 || peak > w.y[1] + 1e-9 {
+            return Err(ToolError(format!("the projectile would leave the world: it reaches x = {} m and y = {} m but the world ends at x_max {} m, y_max {} m: enlarge the world (x_max >= {}, y_max >= {})", n(x0 + range), n(peak), n(w.x[1]), n(w.y[1]), n((x0 + range).ceil()), n(peak.ceil()))));
+        }
+        let tr = format!("{id}_t");
+        fresh_check(d, &id)?;
+        ensure_tracker(d, &tr, 0.0)?;
+        let (xe, ye) = (lin(x0, vx, &tr), format!("{}+({})*{tr}-{}*{tr}^2", n(h), n(vy0), n(0.5 * g)));
+        let start = default_start(d, a.start);
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: None, start: Some(start), reveal: Some(true) })?;
+        created.push(id.clone());
+        let t0 = start + 0.6;
+        if a.trail.unwrap_or(true) {
+            let pid = format!("{id}_path");
+            fresh_check(d, &pid)?;
+            put(d, json!({"id": pid, "label": "trajectory", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
+                "y": format!("{}+({})*s-{}*s^2", n(h), n(vy0), n(0.5 * g)), "s_range": [0, tr], "color": C_BODY, "width": 3, "dash": [8, 6]}));
+            reveal(d, &pid, start, 0.3, true);
+            created.push(pid);
+        }
+        if a.show_components.unwrap_or(false) {
+            let vid = format!("{id}_v");
+            let k = (0.12 * (w.x[1] - w.x[0]) / a.speed).max(1e-6);
+            let translate = body_translate(d, &id)?;
+            build_vector(d, &VecSpec { id: vid.clone(), world: wid.clone(), translate, vx: n(vx), vy: format!("({})-{}*{tr}", n(vy0), n(g)), color: C_VEL.into(), label: "v".into(), scale: k, components: true, start: start + 0.3, until: Some(((t0 + flight * slow - 0.6).min(t0 + ground_clear_time(&|t| h + vy0 * t - 0.5 * g * t * t, &|t| vy0 - g * t, k, w.sy, flight).map_or(f64::MAX, |t| t * slow - 0.1))).max(start + 1.2)), clear: body_half_extent(d, &id, &w) })?;
+            created.push(vid);
+        }
+        if a.markers.unwrap_or(true) {
+            let (hit, hlab) = (t0 + t_peak * slow, format!("H = {} m", r3_s(peak)));
+            let (pk, pl) = (format!("{id}_peak"), format!("{id}_peak_lbl"));
+            let (rg, rl) = (format!("{id}_range"), format!("{id}_range_lbl"));
+            for i in [&pk, &pl, &rg, &rl] {
+                fresh_check(d, i)?;
+            }
+            put(d, json!({"id": pk, "type": "point", "on": wid, "x": n(x0 + vx * t_peak), "y": n(peak), "radius": 5, "color": C_ACC}));
+            put(d, text_obj(&pl, &wid, &hlab, [n(x0 + vx * t_peak), n(peak + 22.0 / w.sy)], 22.0, C_ACC, "center"));
+            put(d, json!({"id": rg, "type": "point", "on": wid, "x": n(x0 + range), "y": "0", "radius": 3, "color": C_ACC}));
+            // the trajectory comes down onto the landing point: put the label beside it, not on the descending line.
+            // Right of the point when there is room; otherwise left of it and above the line (it descends to the right).
+            let rtxt = format!("R = {} m", r3_s(range));
+            let rw_px = prayog_core::text::text_width(&rtxt, 22.0) as f64;
+            let (rhalf, land) = (rw_px / 2.0 / w.sx, x0 + range);
+            let (rx, ry) = if land + (10.0 + rw_px) / w.sx <= w.x[1] {
+                (land + 10.0 / w.sx + rhalf, 14.0 / w.sy)
+            } else {
+                let slope_px = ((vy0 - g * flight) / vx.abs().max(1e-9)).abs() * w.sy / w.sx;
+                (land - 6.0 / w.sx - rhalf, (14.0 + slope_px * (rw_px + 10.0)) / w.sy)
+            };
+            put(d, text_obj(&rl, &wid, &rtxt, [n(rx), n(ry)], 22.0, C_ACC, "center"));
+            reveal(d, &pk, hit, 0.3, true);
+            reveal(d, &pl, hit, 0.3, true);
+            reveal(d, &rg, t0 + flight * slow, 0.3, true);
+            reveal(d, &rl, t0 + flight * slow, 0.3, true);
+            created.extend([pk, pl, rg, rl]);
+        }
+        tween(d, &tr, 0.0, flight, t0, flight * slow)?;
+        let (imp_vx, imp_vy) = (vx, vy0 - g * flight);
+        data = json!({"id": id, "time": tr, "range": r6(range), "peak_height": r6(peak), "flight_time": r6(flight), "time_to_peak": r6(t_peak),
+            "vx": r6(vx), "vy0": r6(vy0), "impact_speed": r6(imp_vx.hypot(imp_vy)), "g": g, "x0": x0,
+            "x_expr": xe, "y_expr": ye, "speed_expr": format!("sqrt(({})^2+(({})-{}*{tr})^2)", n(vx), n(vy0), n(g)), "height_expr": ye,
+            "start": start, "flight_starts": r3(t0), "end": r3(t0 + flight * slow)});
+        Ok(())
+    })?;
+    Ok(Outcome::new(format!("projectile `{id}`: range {} m, peak {} m, flight {} s", data["range"], data["peak_height"], data["flight_time"])).created(created).data(data))
+}
+
+fn r3_s(v: f64) -> String {
+    let r = (v * 100.0).round() / 100.0;
+    format!("{}", if r == 0.0 { 0.0 } else { r })
+}
+
+// ---------------------------------------------------------------- phys_shm
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ShmArgs {
+    /// Id of the block group (default `spring`); parts are `<id>_spring`, `<id>_graph` ...
+    pub id: Option<String>,
+    /// World id (default `world`).
+    pub world: Option<String>,
+    /// Mass in kg.
+    pub mass: f64,
+    /// Spring constant in N/m.
+    pub k: f64,
+    /// Amplitude in metres: the block is released from rest at x_eq + amplitude.
+    pub amplitude: f64,
+    /// x of the wall in metres (default: world left edge + 0.4).
+    pub wall_x: Option<f64>,
+    /// x of the block centre at equilibrium (default: wall + amplitude + 2.2).
+    pub x_eq: Option<f64>,
+    /// Number of periods to play (default 3).
+    pub periods: Option<f64>,
+    /// Playback seconds per physical second (default: one period lasts about 2 s).
+    pub time_scale: Option<f64>,
+    /// Block width in metres (default 0.8).
+    pub block_size: Option<f64>,
+    /// Draw the synced x(t) graph (default true).
+    pub graph: Option<bool>,
+    /// `[x, y, w, h]` of the graph axes (default: below the world).
+    pub graph_rect: Option<[f64; 4]>,
+    /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
+    pub start: Option<f64>,
+}
+
+fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
+    let id = a.id.clone().unwrap_or_else(|| "spring".into());
+    let wid = a.world.clone().unwrap_or_else(|| "world".into());
+    for (v, w) in [(a.mass, "mass"), (a.k, "k"), (a.amplitude, "amplitude")] {
+        check_pos(v, w)?;
+    }
+    let periods = a.periods.unwrap_or(3.0);
+    check_pos(periods, "periods")?;
+    let omega = (a.k / a.mass).sqrt();
+    let period = 2.0 * std::f64::consts::PI / omega;
+    let slow = a.time_scale.unwrap_or(2.0 / period);
+    check_pos(slow, "time_scale")?;
+    let mut created = vec![];
+    let mut data = json!({});
+    s.edit(|d| {
+        let w = get_world(d, &wid)?;
+        let bw = a.block_size.unwrap_or(0.8);
+        check_pos(bw, "block_size")?;
+        let bh = bw * 0.6;
+        let wall = a.wall_x.unwrap_or(w.x[0] + 0.4);
+        let xeq = a.x_eq.unwrap_or(wall + a.amplitude + 2.2);
+        let min_gap = 0.5;
+        if xeq - a.amplitude - bw / 2.0 < wall + min_gap {
+            return Err(ToolError(format!("the block would hit the wall: x_eq - amplitude - half width = {} m but the wall is at {wall} m (move x_eq right or reduce the amplitude)", r3_s(xeq - a.amplitude - bw / 2.0))));
+        }
+        if xeq + a.amplitude + bw / 2.0 > w.x[1] {
+            return Err(ToolError("the block would leave the world on the right (enlarge x_max or reduce the amplitude)".into()));
+        }
+        fresh_check(d, &id)?;
+        let tr = format!("{id}_t");
+        ensure_tracker(d, &tr, 0.0)?;
+        let xb = format!("({})+({})*cos({}*{tr})", n(xeq), n(a.amplitude), n(omega));
+        let ym = bh / 2.0;
+        let start = default_start(d, a.start);
+        // wall
+        let wl = format!("{id}_wall");
+        fresh_check(d, &wl)?;
+        put(d, seg_obj(&wl, &wid, [n(wall), n(0.0)], [n(wall), n(bh + 0.4)], C_GROUND, 6.0, false));
+        reveal(d, &wl, start, 0.5, false);
+        created.push(wl);
+        // spring polyline: lead-in, zig-zag, lead-out to the block face
+        let coils = 8usize;
+        let amp = (bh * 0.35).max(0.12);
+        let verts = coils * 2;
+        let xl = format!("({xb})-{}", n(bw / 2.0));
+        let mut pts: Vec<[String; 2]> = vec![[n(wall), n(ym)]];
+        for j in 1..=verts {
+            let f = j as f64 / (verts + 1) as f64;
+            let sg = if j % 2 == 1 { 1.0 } else { -1.0 };
+            pts.push([format!("{}+(({xl})-{})*{}", n(wall), n(wall), n(f)), n(ym + sg * amp)]);
+        }
+        pts.push([xl.clone(), n(ym)]);
+        let sp = format!("{id}_spring");
+        fresh_check(d, &sp)?;
+        put(d, json!({"id": sp, "label": "spring", "type": "polyline", "on": wid, "points": pts, "closed": false, "color": C_MUTED, "width": 3}));
+        reveal(d, &sp, start, 0.5, false);
+        created.push(sp);
+        // equilibrium marker
+        let eq = format!("{id}_eq");
+        fresh_check(d, &eq)?;
+        let mut eqo = seg_obj(&eq, &wid, [n(xeq), n(-0.2)], [n(xeq), n(bh + 0.5)], C_MUTED, 2.0, false);
+        eqo["dash"] = json!([6, 6]);
+        put(d, eqo);
+        let eql = format!("{id}_eq_lbl");
+        fresh_check(d, &eql)?;
+        put(d, text_obj(&eql, &wid, "equilibrium", [n(xeq), n(bh + 0.5 + 20.0 / w.sy)], 20.0, C_MUTED, "center"));
+        reveal(d, &eq, start, 0.5, false);
+        reveal(d, &eql, start, 0.5, false);
+        created.extend([eq, eql]);
+        // block
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some("block".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xb.clone())), y: Some(Coord::Num(ym)), size: Some(bw), label: Some(format!("m = {} kg", r3_s(a.mass))), color: None, start: Some(start), reveal: Some(true) })?;
+        created.push(id.clone());
+        let t0 = start + 0.8;
+        let dur = periods * period * slow;
+        // x(t) graph
+        if a.graph.unwrap_or(true) {
+            let gr = match a.graph_rect {
+                Some(r) => r,
+                None => {
+                    let y = w.rect[1] + w.rect[3] + 70.0;
+                    let vh = d.scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0);
+                    if vh - y - 40.0 < 120.0 {
+                        return Err(ToolError("no room for the graph below the world: pass graph_rect [x, y, w, h] or make the world shorter".into()));
+                    }
+                    [w.rect[0], y, w.rect[2], vh - y - 40.0]
+                }
+            };
+            let gid = format!("{id}_graph");
+            fresh_check(d, &gid)?;
+            let tmax = periods * period;
+            let tstep = crate::tools::physics::nice_step(tmax / 6.0);
+            let ya = a.amplitude * 1.3;
+            put(d, json!({"id": gid, "label": "x(t) graph", "type": "axes", "x_range": [0, r6(tmax), tstep], "y_range": [r6(-ya), r6(ya), r6(nice_step(ya))], "rect": gr, "show": true, "tick_format": "decimal"}));
+            reveal(d, &gid, start, 0.6, false);
+            let (cur, dot) = (format!("{id}_xt"), format!("{id}_xt_dot"));
+            let (xl_, yl_) = (format!("{id}_graph_xlab"), format!("{id}_graph_ylab"));
+            for i in [&cur, &dot, &xl_, &yl_] {
+                fresh_check(d, i)?;
+            }
+            put(d, json!({"id": cur, "label": "x(t)", "type": "graph", "on": gid, "expr": format!("({})*cos({}*x)", n(a.amplitude), n(omega)), "x_range": [0, tr], "color": C_BODY, "width": 3}));
+            put(d, json!({"id": dot, "type": "point", "on": gid, "x": tr, "y": format!("({})*cos({}*{tr})", n(a.amplitude), n(omega)), "radius": 6, "color": C_BODY}));
+            put(d, text_obj(&xl_, &gid, "t (s)", [n(tmax), n(-ya * 1.0 - (a.amplitude * 0.0))], 20.0, C_MUTED, "right"));
+            put(d, text_obj(&yl_, &gid, "x - x_eq (m)", [n(tmax * 0.01), n(ya * 1.08)], 20.0, C_MUTED, "left"));
+            reveal(d, &cur, t0, 0.2, true);
+            reveal(d, &dot, t0, 0.2, true);
+            reveal(d, &xl_, start, 0.5, false);
+            reveal(d, &yl_, start, 0.5, false);
+            created.extend([gid, cur, dot, xl_, yl_]);
+        }
+        tween(d, &tr, 0.0, periods * period, t0, dur)?;
+        let (vmax, amax) = (a.amplitude * omega, a.amplitude * omega * omega);
+        data = json!({"id": id, "time": tr, "period": r6(period), "omega": r6(omega), "frequency": r6(1.0 / period), "amplitude": a.amplitude,
+            "max_speed": r6(vmax), "max_acceleration": r6(amax), "total_energy": r6(0.5 * a.k * a.amplitude * a.amplitude), "x_eq": xeq,
+            "x_expr": xb, "speed_expr": format!("({})*{}*abs(sin({}*{tr}))", n(a.amplitude), n(omega), n(omega)),
+            "start": start, "motion_starts": r3(t0), "end": r3(t0 + dur), "time_scale": r6(slow)});
+        Ok(())
+    })?;
+    Ok(Outcome::new(format!("spring-mass `{id}`: T = {} s (2*pi*sqrt(m/k)), omega = {} rad/s", data["period"], data["omega"])).created(created).data(data))
+}
+
+// ---------------------------------------------------------------- phys_pendulum
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct PendulumArgs {
+    /// Id of the bob group (default `pend`); parts are `<id>_rod`, `<id>_pivot` ...
+    pub id: Option<String>,
+    /// World id (default `world`).
+    pub world: Option<String>,
+    /// Length in metres.
+    pub length: f64,
+    /// Release angle from the vertical in degrees (0 to 170).
+    pub angle: f64,
+    /// Gravity in m/s^2 (default: the world's `g`).
+    pub g: Option<f64>,
+    /// `auto` (default: small-angle closed form up to 10 degrees, RK4 above), `small` or `rk4`.
+    pub mode: Option<String>,
+    /// Pivot `[x, y]` in metres (default: top centre of the world, a little below the edge).
+    pub pivot: Option<[f64; 2]>,
+    /// Number of periods to play (default 2).
+    pub periods: Option<f64>,
+    /// Playback seconds per physical second (default: one period lasts about 2.5 s).
+    pub time_scale: Option<f64>,
+    /// Bob mass in kg (default 1; used by the energy bars).
+    pub mass: Option<f64>,
+    /// Bob diameter in metres (default 0.4).
+    pub size: Option<f64>,
+    /// Also draw KE / PE / total energy bars at `bars_rect` (default false).
+    pub energy_bars: Option<bool>,
+    /// `[x, y, w, h]` of the energy bars axes (default: right side of the viewport).
+    pub bars_rect: Option<[f64; 4]>,
+    /// Most keyframes the RK4 trace may use per tracked quantity (default 400).
+    pub max_keyframes: Option<usize>,
+    /// Reveal time (default: end of the timeline); the swing starts 0.8 s later.
+    pub start: Option<f64>,
+}
+
+fn phys_pendulum(s: &mut Session, a: PendulumArgs) -> Result<Outcome> {
+    let id = a.id.clone().unwrap_or_else(|| "pend".into());
+    let wid = a.world.clone().unwrap_or_else(|| "world".into());
+    check_pos(a.length, "length")?;
+    finite(a.angle, "angle")?;
+    if !(a.angle > 0.0 && a.angle <= 170.0) {
+        return Err(ToolError("angle is the release angle in degrees, above 0 and at most 170".into()));
+    }
+    let periods = a.periods.unwrap_or(2.0);
+    check_pos(periods, "periods")?;
+    let mass = a.mass.unwrap_or(1.0);
+    check_pos(mass, "mass")?;
+    let mode = a.mode.clone().unwrap_or_else(|| "auto".into());
+    if !["auto", "small", "rk4"].contains(&mode.as_str()) {
+        return Err(ToolError(format!("unknown mode `{mode}` (auto, small or rk4)")));
+    }
+    let budget = a.max_keyframes.unwrap_or(400).clamp(8, 5000);
+    let mut warns = vec![];
+    let mut created = vec![];
+    let mut data = json!({});
+    s.edit(|d| {
+        let w = get_world(d, &wid)?;
+        let g = gval(d, a.g);
+        check_pos(g, "g")?;
+        let (l, th0) = (a.length, a.angle.to_radians());
+        let rk = mode == "rk4" || (mode == "auto" && a.angle > 10.0);
+        if mode == "small" && a.angle > 15.0 {
+            warns.push(format!("small-angle closed form at {} degrees is only approximate: use mode rk4 or auto for the true motion", a.angle));
+        }
+        // above the horizontal the bob starts higher than the pivot: leave room at the top by default
+        let up = (-th0.cos()).max(0.0) * l;
+        let pivot = a.pivot.unwrap_or([(w.x[0] + w.x[1]) / 2.0, w.y[1] - 0.3 - up]);
+        if pivot[1] + up > w.y[1] + 1e-9 {
+            return Err(ToolError(format!("the pendulum bob would start above the world top (pivot y {} + {} m > {} m): enlarge y_max, lower the pivot, or use a smaller angle", n(pivot[1]), n(up), n(w.y[1]))));
+        }
+        if pivot[1] - l < w.y[0] - 1e-9 {
+            return Err(ToolError(format!("the pendulum would swing below the world (pivot y {} - length {l} < {} m): enlarge y_max or shorten it", n(pivot[1]), n(w.y[0]))));
+        }
+        let reach = if th0 >= std::f64::consts::FRAC_PI_2 { l } else { l * th0.sin().abs() };
+        if pivot[0] - reach < w.x[0] || pivot[0] + reach > w.x[1] {
+            return Err(ToolError("the pendulum would swing outside the world horizontally".into()));
+        }
+        fresh_check(d, &id)?;
+        let omega0 = (g / l).sqrt();
+        let t_small = 2.0 * std::f64::consts::PI / omega0;
+        let start = default_start(d, a.start);
+        let t0 = start + 0.8;
+        let slow = a.time_scale.unwrap_or(2.5 / t_small);
+        check_pos(slow, "time_scale")?;
+        let (px_, py_) = (n(pivot[0]), n(pivot[1]));
+        // ---- motion
+        let (th_expr, period, drift, nkeys, show_end, om_expr, tracker_names);
+        let mut sim_period = t_small;
+        let mut energy_drift = 0.0;
+        if rk {
+            let th_t = format!("{id}_th");
+            let om_t = format!("{id}_om");
+            ensure_tracker(d, &th_t, th0)?;
+            // estimate the period to size the run, then integrate (measure needs > 2 downward crossings)
+            // exact period T0 * 2K(k)/pi via the arithmetic-geometric mean, k = sin(th0/2)
+            let t_est = t_small / agm(1.0, (1.0 - (th0 / 2.0).sin().powi(2)).sqrt());
+            let total = t_est * (periods.max(0.5) + 1.8);
+            let steps = ((total / t_est) * 400.0).ceil() as usize;
+            let tr = integrate(&|_, y| vec![y[1], -(g / l) * y[0].sin()], &[th0, 0.0], 0.0, total, steps);
+            let energy = |y: &[f64]| 0.5 * l * l * y[1] * y[1] + g * l * (1.0 - y[0].cos());
+            let e0 = energy(&tr[0].1);
+            energy_drift = tr.iter().map(|r| (energy(&r.1) - e0).abs() / e0).fold(0.0, f64::max);
+            let neg_theta: Vec<(f64, f64)> = tr.iter().map(|r| (r.0, -r.1[0])).collect();
+            let cross = upward_zero_crossings(&neg_theta);
+            sim_period = if cross.len() >= 2 { cross[1] - cross[0] } else { t_est };
+            let show = periods * sim_period;
+            let th_tr: Vec<(f64, f64)> = tr.iter().filter(|r| r.0 <= show + 1e-9).map(|r| (r.0, r.1[0])).collect();
+            let om_tr: Vec<(f64, f64)> = tr.iter().filter(|r| r.0 <= show + 1e-9).map(|r| (r.0, r.1[1])).collect();
+            let th_k = sample_trace(&th_tr, budget);
+            let om_k = sample_trace(&om_tr, budget);
+            for k in th_k.windows(2) {
+                tween(d, &th_t, k[0].1, k[1].1, t0 + k[0].0 * slow, (k[1].0 - k[0].0) * slow)?;
+            }
+            // the angular-velocity tracker always exists: ke_expr refers to it
+            ensure_tracker(d, &om_t, 0.0)?;
+            for k in om_k.windows(2) {
+                tween(d, &om_t, k[0].1, k[1].1, t0 + k[0].0 * slow, (k[1].0 - k[0].0) * slow)?;
+            }
+            nkeys = th_k.len();
+            show_end = t0 + show * slow;
+            th_expr = th_t.clone();
+            om_expr = om_t.clone();
+            tracker_names = vec![th_t, om_t];
+            period = sim_period;
+            drift = energy_drift;
+        } else {
+            let tr = format!("{id}_t");
+            ensure_tracker(d, &tr, 0.0)?;
+            let show = periods * t_small;
+            tween(d, &tr, 0.0, show, t0, show * slow)?;
+            th_expr = format!("({})*cos({}*{tr})", n(th0), n(omega0));
+            om_expr = format!("-({})*{}*sin({}*{tr})", n(th0), n(omega0), n(omega0));
+            nkeys = 0;
+            show_end = t0 + show * slow;
+            tracker_names = vec![tr];
+            period = t_small;
+            drift = 0.0;
+        }
+        let _ = (&mut sim_period, &mut energy_drift);
+        // ---- drawing
+        let bx = format!("({px_})+{}*sin({th_expr})", n(l));
+        let by = format!("({py_})-{}*cos({th_expr})", n(l));
+        let ceil = format!("{id}_ceiling");
+        let (rod, pv) = (format!("{id}_rod"), format!("{id}_pivot"));
+        for i in [&ceil, &rod, &pv] {
+            fresh_check(d, i)?;
+        }
+        put(d, seg_obj(&ceil, &wid, [n(pivot[0] - 0.8), n(pivot[1] + 0.05)], [n(pivot[0] + 0.8), n(pivot[1] + 0.05)], C_GROUND, 5.0, false));
+        put(d, seg_obj(&rod, &wid, [px_.clone(), py_.clone()], [bx.clone(), by.clone()], C_MUTED, 3.0, false));
+        put(d, json!({"id": pv, "type": "point", "on": wid, "x": px_, "y": py_, "radius": 5, "color": C_MUTED}));
+        for i in [&ceil, &rod] {
+            reveal(d, i, start, 0.5, false);
+        }
+        reveal(d, &pv, start, 0.5, true);
+        created.extend([ceil, rod, pv]);
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(bx.clone())), y: Some(Coord::Expr(by.clone())), size: a.size.or(Some(0.4)), label: None, color: None, start: Some(start), reveal: Some(true) })?;
+        created.push(id.clone());
+        // energy: PE = m g L (1 - cos th), KE = 1/2 m L^2 om^2
+        let (pe, ke) = (format!("{}*(1-cos({th_expr}))", n(mass * g * l)), format!("{}*({om_expr})^2", n(0.5 * mass * l * l)));
+        let e0 = mass * g * l * (1.0 - th0.cos());
+        if a.energy_bars.unwrap_or(false) {
+            let rect = a.bars_rect;
+            let bars = build_energy_bars(d, &EnergySpec { id: format!("{id}_bars"), ke: ke.clone(), pe: pe.clone(), e_max: e0 * 1.15, e_min: 0.0, rect, start, extra: vec![], total: true })?;
+            created.extend(bars);
+        }
+        data = json!({"id": id, "mode": if rk { "rk4" } else { "small" }, "period": r6(period), "period_small_angle": r6(t_small), "omega_small": r6(omega0),
+            "theta0_rad": r6(th0), "pivot_y": r6(pivot[1]), "energy_drift": drift, "keyframes": nkeys, "trackers": tracker_names, "mass": mass, "total_energy": r6(e0),
+            "max_speed": r6((2.0 * e0 / mass).sqrt()), "ke_expr": ke, "pe_expr": pe, "start": start, "swing_starts": r3(t0), "end": r3(show_end), "time_scale": r6(slow)});
+        Ok(())
+    })?;
+    Ok(Outcome::new(format!("pendulum `{id}` ({}): T = {} s, small-angle T = {} s", data["mode"], data["period"], data["period_small_angle"])).created(created).warnings(warns).data(data))
+}
+
+/// Arithmetic-geometric mean.
+fn agm(mut a: f64, mut b: f64) -> f64 {
+    for _ in 0..40 {
+        let (an, bn) = ((a + b) / 2.0, (a * b).sqrt());
+        a = an;
+        b = bn;
+    }
+    a
+}
+
+fn nice_step(v: f64) -> f64 {
+    crate::tools::physics::nice_step(v)
+}
+
+pub fn _unused(_: &Doc) {}
+
+// ---------------------------------------------------------------- phys_kinematics
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct KinematicsArgs {
+    /// Id of the cart (default `kin`); parts are `<id>_v`, `<id>_a`, `<id>_xt`, `<id>_vt` ...
+    pub id: Option<String>,
+    /// World id (default `world`).
+    pub world: Option<String>,
+    /// Initial velocity in m/s (default 0).
+    pub u: Option<f64>,
+    /// Constant acceleration in m/s^2 (default 0).
+    pub a: Option<f64>,
+    /// Physical seconds of motion.
+    pub time: f64,
+    /// Starting x of the cart centre in metres (default: placed so the whole motion fits at the left).
+    pub x0: Option<f64>,
+    /// Playback seconds per physical second (default 1).
+    pub time_scale: Option<f64>,
+    /// Cart size in metres (default 8% of the world width).
+    pub size: Option<f64>,
+    /// Draw the x-t and v-t graphs below the world (default true).
+    pub graphs: Option<bool>,
+    /// Draw the velocity and acceleration arrows (default true).
+    pub vectors: Option<bool>,
+    /// `[x, y, w, h]` of the area for the two graphs (default: below the world).
+    pub graph_rect: Option<[f64; 4]>,
+    /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
+    pub start: Option<f64>,
+}
+
+/// Axis range `[lo, hi, step]` that contains `[lo, hi]` with nice ends.
+fn nice_range(lo: f64, hi: f64) -> [f64; 3] {
+    let span = (hi - lo).max(1e-6);
+    let step = nice_step(span / 4.0);
+    let (l, h) = ((lo / step).floor() * step, (hi / step).ceil() * step);
+    let h = if h - l < 1e-9 { l + step } else { h };
+    [r6(l), r6(h), r6(step)]
+}
+
+fn phys_kinematics(s: &mut Session, a: KinematicsArgs) -> Result<Outcome> {
+    let id = a.id.clone().unwrap_or_else(|| "kin".into());
+    let wid = a.world.clone().unwrap_or_else(|| "world".into());
+    check_pos(a.time, "time")?;
+    let (u, acc) = (a.u.unwrap_or(0.0), a.a.unwrap_or(0.0));
+    finite(u, "u")?;
+    finite(acc, "a")?;
+    let slow = a.time_scale.unwrap_or(1.0);
+    check_pos(slow, "time_scale")?;
+    let tt = a.time;
+    // extremes of the displacement and velocity over the run
+    let disp = |t: f64| u * t + 0.5 * acc * t * t;
+    let mut ts = vec![0.0, tt];
+    if acc != 0.0 && (0.0..=tt).contains(&(-u / acc)) {
+        ts.push(-u / acc);
+    }
+    let (dmin, dmax) = ts.iter().fold((f64::MAX, f64::MIN), |(lo, hi), t| (lo.min(disp(*t)), hi.max(disp(*t))));
+    let (v_end, vmin, vmax) = (u + acc * tt, u.min(u + acc * tt), u.max(u + acc * tt));
+    let mut created = vec![];
+    let mut data = json!({});
+    s.edit(|d| {
+        let w = get_world(d, &wid)?;
+        let xr = w.x[1] - w.x[0];
+        let size = a.size.unwrap_or(0.08 * xr);
+        check_pos(size, "size")?;
+        let vectors = a.vectors.unwrap_or(true);
+        let half = size * 0.7;
+        let room = 0.16 * xr;
+        let (lo_pad, hi_pad) = (half + if vectors && vmin < 0.0 { room } else { 0.0 }, half + if vectors && vmax > 0.0 { room } else { 0.0 });
+        let x0 = a.x0.unwrap_or(w.x[0] + 0.4 + lo_pad - dmin);
+        if x0 + dmin - lo_pad < w.x[0] - 1e-9 || x0 + dmax + hi_pad > w.x[1] + 1e-9 {
+            return Err(ToolError(format!("the cart would leave the world: it travels from x = {} to {} m (plus arrows) but the world spans {} to {} m (enlarge x_max, lower the time or move x0)", r3_s(x0 + dmin), r3_s(x0 + dmax), r3_s(w.x[0]), r3_s(w.x[1]))));
+        }
+        fresh_check(d, &id)?;
+        let tr = format!("{id}_t");
+        ensure_tracker(d, &tr, 0.0)?;
+        let xe = format!("({})+({})*{tr}+({})*{tr}^2", n(x0), n(u), n(0.5 * acc));
+        let start = default_start(d, a.start);
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some("cart".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: None, size: Some(size), label: Some("cart".into()), color: None, start: Some(start), reveal: Some(true) })?;
+        created.push(id.clone());
+        let t0 = start + 0.8;
+        let h = body_height("cart", size);
+        if vectors {
+            let clear = body_half_extent(d, &id, &w);
+            if vmax.abs().max(vmin.abs()) > 1e-9 {
+                let vm = vmax.abs().max(vmin.abs());
+                let (vid, translate) = (format!("{id}_v"), body_translate(d, &id)?);
+                build_vector(d, &VecSpec { id: vid.clone(), world: wid.clone(), translate, vx: format!("({})+({})*{tr}", n(u), n(acc)), vy: "0".into(), color: C_VEL.into(), label: "v".into(), scale: 0.12 * xr / vm, components: false, start: start + 0.4, until: None, clear })?;
+                created.push(vid);
+            }
+            if acc.abs() > 1e-9 {
+                let aid = format!("{id}_a");
+                let ya = h + 0.4 * (w.y[1] - h).max(0.0);
+                build_vector(d, &VecSpec { id: aid.clone(), world: wid.clone(), translate: translate(&w, &xe, &n(ya)), vx: n(acc), vy: "0".into(), color: C_ACC.into(), label: format!("a = {} m/s²", r3_s(acc)), scale: 0.1 * xr / acc.abs(), components: false, start: start + 0.8, until: None, clear: [0.0, 0.0] })?;
+                created.push(aid);
+            }
+        }
+        if a.graphs.unwrap_or(true) {
+            let vh = d.scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0);
+            let area = match a.graph_rect {
+                Some(r) => r,
+                None => {
+                    let y = w.rect[1] + w.rect[3] + 80.0;
+                    // leave the bottom 150 px for the captions
+                    if vh - y - 150.0 < 130.0 {
+                        return Err(ToolError("no room for the graphs below the world: pass graph_rect [x, y, w, h] or make the world shorter".into()));
+                    }
+                    [w.rect[0], y, w.rect[2], vh - y - 150.0]
+                }
+            };
+            let gap = 100.0;
+            let gw = (area[2] - gap) / 2.0;
+            let xs = nice_range(x0 + dmin, x0 + dmax);
+            let vs = nice_range(vmin.min(0.0), vmax.max(0.0));
+            let tstep = nice_step(tt / 5.0);
+            for (k, (kind, lab, rng, expr)) in [("xt", "x (m)", xs, format!("({})+({})*x+({})*x^2", n(x0), n(u), n(0.5 * acc))), ("vt", "v (m/s)", vs, format!("({})+({})*x", n(u), n(acc)))].into_iter().enumerate() {
+                let (gid, cur, dot) = (format!("{id}_{kind}_axes"), format!("{id}_{kind}"), format!("{id}_{kind}_dot"));
+                let (xl_, yl_) = (format!("{id}_{kind}_xlab"), format!("{id}_{kind}_ylab"));
+                for i in [&gid, &cur, &dot, &xl_, &yl_] {
+                    fresh_check(d, i)?;
+                }
+                put(d, json!({"id": gid, "label": format!("{kind} graph"), "type": "axes", "x_range": [0, r6(tt), tstep], "y_range": rng, "rect": [area[0] + k as f64 * (gw + gap), area[1], gw, area[3]], "show": true, "tick_format": "decimal"}));
+                reveal(d, &gid, start, 0.6, false);
+                put(d, json!({"id": cur, "label": format!("{kind} curve"), "type": "graph", "on": gid, "expr": expr, "x_range": [0, tr], "color": if k == 0 { C_BODY } else { C_VEL }, "width": 3}));
+                put(d, json!({"id": dot, "type": "point", "on": gid, "x": tr, "y": expr.replace('x', &tr), "radius": 6, "color": if k == 0 { C_BODY } else { C_VEL }}));
+                put(d, text_obj(&xl_, &gid, "t (s)", [n(tt), n(rng[0] - 0.0)], 20.0, C_MUTED, "right"));
+                put(d, text_obj(&yl_, &gid, lab, [n(tt * 0.01), n(rng[1] + 0.08 * (rng[1] - rng[0]))], 20.0, C_MUTED, "left"));
+                reveal(d, &cur, t0, 0.2, true);
+                reveal(d, &dot, t0, 0.2, true);
+                reveal(d, &xl_, start, 0.5, false);
+                reveal(d, &yl_, start, 0.5, false);
+                created.extend([gid, cur, dot, xl_, yl_]);
+            }
+        }
+        let dur = tt * slow;
+        tween(d, &tr, 0.0, tt, t0, dur)?;
+        data = json!({"id": id, "time_tracker": tr, "u": u, "a": acc, "duration": tt, "x0": r6(x0), "displacement": r6(disp(tt)), "final_position": r6(x0 + disp(tt)), "final_speed": r6(v_end),
+            "x_expr": xe, "v_expr": format!("({})+({})*{tr}", n(u), n(acc)), "start": start, "motion_starts": r3(t0), "end": r3(t0 + dur), "time_scale": r6(slow)});
+        Ok(())
+    })?;
+    Ok(Outcome::new(format!("kinematics `{id}`: s = {} m, v = {} m/s after {} s", data["displacement"], data["final_speed"], r3_s(tt))).created(created).data(data))
+}

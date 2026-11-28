@@ -1,4 +1,4 @@
-// h01 v2: Limits. Only lemma-mcp tool calls after the prompt/resources read (see explore.mjs).
+// h01 v2: Limits. Only prayog-mcp tool calls after the prompt/resources read (see explore.mjs).
 import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";

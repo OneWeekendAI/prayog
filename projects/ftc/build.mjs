@@ -1,5 +1,5 @@
 // Fundamental Theorem of Calculus lesson: end-to-end acceptance test of the MCP pipeline.
-// Usage (repo root, after cargo build --release -p lemma-mcp, build-wasm, web build):
+// Usage (repo root, after cargo build --release -p prayog-mcp, build-wasm, web build):
 //   node projects/ftc/build.mjs              full run: CAS, live preview + Playwright, storyboard, low-level beats, lint loop, sheet, save, VTT, MP4
 //   node projects/ftc/build.mjs --no-video   skip the MP4
 //   node projects/ftc/build.mjs --no-preview skip the browser

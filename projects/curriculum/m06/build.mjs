@@ -1,4 +1,4 @@
-// m06: Pythagoras' theorem (squares on sides + rearrangement proof), middle school, built only through lemma-mcp tool calls.
+// m06: Pythagoras' theorem (squares on sides + rearrangement proof), middle school, built only through prayog-mcp tool calls.
 import { copyFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";

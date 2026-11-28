@@ -19,7 +19,7 @@ const fail = (msg: string) => {
 
 const p = playerParams(location.search);
 if (!p.scene) {
-  fail("Open this page with ?scene=<URL of a Lemma scene JSON>.");
+  fail("Open this page with ?scene=<URL of a Prayog scene JSON>.");
 } else {
   try {
     await loadSceneFont();

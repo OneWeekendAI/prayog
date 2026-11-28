@@ -1,4 +1,4 @@
-// h01: Limits (approach from both sides, sin x / x). Built only through lemma-mcp tool calls.
+// h01: Limits (approach from both sides, sin x / x). Built only through prayog-mcp tool calls.
 import { copyFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";

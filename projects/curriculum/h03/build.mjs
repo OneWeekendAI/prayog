@@ -1,4 +1,4 @@
-// h03: chain rule and product rule, built only via lemma-mcp tool calls.
+// h03: chain rule and product rule, built only via prayog-mcp tool calls.
 import { copyFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";

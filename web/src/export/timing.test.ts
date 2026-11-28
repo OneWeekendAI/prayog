@@ -80,6 +80,6 @@ describe("bitrate and names", () => {
   it("makes safe file names", () => {
     expect(fileBase("Pythagoras' theorem")).toBe("pythagoras-theorem");
     expect(fileBase("The derivative of sin(x)")).toBe("the-derivative-of-sin-x");
-    expect(fileBase("///")).toBe("lemma-scene");
+    expect(fileBase("///")).toBe("prayog-scene");
   });
 });

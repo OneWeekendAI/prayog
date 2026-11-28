@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import assert from "node:assert/strict";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const bin = join(root, "target/release/lemma-mcp");
+const bin = join(root, "target/release/prayog-mcp");
 
 const child = spawn(bin, ["--all"], { cwd: root, stdio: ["pipe", "pipe", "inherit"] });
 let buf = "";

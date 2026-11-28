@@ -1,6 +1,6 @@
 // Static gallery: site/gallery/index.html from projects/curriculum-v3/*/result.json + contact sheets (+ short GIF clips).
 // Usage: node scripts/build-gallery.mjs [--no-gif] [--max-mb=60]
-//   LEMMA_MCP_BIN (default target/release/lemma-mcp) makes the GIFs through the export_video tool.
+//   PRAYOG_MCP_BIN (default target/release/prayog-mcp) makes the GIFs through the export_video tool.
 //   Needs web/dist (cd web && npm run build) for the interactive player pages. Output (site/) is gitignored.
 import { spawn, spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, copyFileSync, rmSync, cpSync, statSync } from "node:fs";
@@ -12,7 +12,7 @@ const srcDir = join(root, "projects/curriculum-v3");
 const out = join(root, "site/gallery");
 const noGif = process.argv.includes("--no-gif");
 const maxMb = Number((process.argv.find((a) => a.startsWith("--max-mb=")) || "--max-mb=60").split("=")[1]);
-const bin = process.env.LEMMA_MCP_BIN || join(root, "target/release/lemma-mcp");
+const bin = process.env.PRAYOG_MCP_BIN || join(root, "target/release/prayog-mcp");
 const CLIP_S = 4, CLIP_W = 480;
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -88,7 +88,7 @@ async function makeClips() {
   child.kill();
 }
 if (!noGif) {
-  if (!existsSync(bin)) throw new Error(`${bin} not found (cargo build --release -p lemma-mcp, or set LEMMA_MCP_BIN, or use --no-gif)`);
+  if (!existsSync(bin)) throw new Error(`${bin} not found (cargo build --release -p prayog-mcp, or set PRAYOG_MCP_BIN, or use --no-gif)`);
   await makeClips();
 }
 
@@ -115,7 +115,7 @@ const sections = Object.entries(GROUPS)
 
 writeFileSync(join(out, "index.html"), `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lemma gallery</title>
+<title>Prayog gallery</title>
 <style>
 body{margin:0;background:#12151b;color:#e6e9ef;font:16px/1.5 system-ui,sans-serif}
 header,main{max-width:1180px;margin:0 auto;padding:1.2rem}
@@ -128,8 +128,8 @@ h1{margin:.4rem 0}h2{margin:2rem 0 .6rem;color:#58c4dd}
 .meta{margin:0;color:#8d97a8;font-size:.85rem}.links{margin:.5rem 0 0;display:flex;gap:.9rem;flex-wrap:wrap;font-size:.9rem}
 a{color:#ffb74d}
 </style></head><body>
-<header><h1>Lemma gallery</h1>
-<p class="lead">${topics.length} math lessons, each built by an AI assistant that only used the Lemma MCP tools: scene edits, lint, CAS checks and frame review. Clips are ${CLIP_S}-second excerpts; open a lesson to play it in full with live sliders.</p></header>
+<header><h1>Prayog gallery</h1>
+<p class="lead">${topics.length} math lessons, each built by an AI assistant that only used the Prayog MCP tools: scene edits, lint, CAS checks and frame review. Clips are ${CLIP_S}-second excerpts; open a lesson to play it in full with live sliders.</p></header>
 <main>
 ${sections}
 </main></body></html>

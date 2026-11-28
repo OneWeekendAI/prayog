@@ -102,7 +102,7 @@ export default function LivePlayer() {
   return (
     <div class="live ui-text">
       <header class="live-top">
-        <strong class="brand">Lemma</strong>
+        <strong class="brand">Prayog</strong>
         <span class="scene-title">{title() || "Waiting for a scene"}</span>
         <span class="spacer" />
         <Badge tone={TONE[state()]} label={badgeLabel(state(), revision())} pulse={pulsing()} />

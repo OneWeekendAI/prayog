@@ -1,4 +1,4 @@
-// h04 v2: Optimisation with derivatives (open box from a sheet). Only lemma-mcp tool calls after the prompt/resources read (see explore.mjs).
+// h04 v2: Optimisation with derivatives (open box from a sheet). Only prayog-mcp tool calls after the prompt/resources read (see explore.mjs).
 import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";

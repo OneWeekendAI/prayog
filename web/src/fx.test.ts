@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { Engine, initSync } from "./wasm/lemma_wasm";
+import { Engine, initSync } from "./wasm/prayog_wasm";
 import { drawScene, rgba, type Item, type Meta } from "./render";
 
 const scene = (style: string, extra = "") =>
@@ -20,7 +20,7 @@ const scene = (style: string, extra = "") =>
   });
 
 function items(style: string, extra?: string): { items: Item[]; meta: Meta } {
-  initSync({ module: readFileSync(join(process.cwd(), "src/wasm/lemma_wasm_bg.wasm")) });
+  initSync({ module: readFileSync(join(process.cwd(), "src/wasm/prayog_wasm_bg.wasm")) });
   const e = new Engine(scene(style, extra));
   return { items: JSON.parse(e.frame_json(0.5)), meta: JSON.parse(e.meta_json()) };
 }

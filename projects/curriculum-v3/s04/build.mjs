@@ -18,7 +18,7 @@ const TAU = 2 * Math.PI;
 try {
   const pr = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Unit circle and sine/cosine graphs" } });
   writeFileSync(join(here, "_prompt.txt"), JSON.stringify(pr, null, 1));
-  for (const [uri, f] of [["lemma://catalog", "_catalog.txt"], ["lemma://style-guide", "_style-guide.txt"]]) {
+  for (const [uri, f] of [["prayog://catalog", "_catalog.txt"], ["prayog://style-guide", "_style-guide.txt"]]) {
     const r = await c.request("resources/read", { uri });
     writeFileSync(join(here, f), r.contents.map((x) => x.text).join("\n"));
   }

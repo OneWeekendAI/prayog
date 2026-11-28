@@ -1,4 +1,4 @@
-// m05 (v2): Area of a circle. Built only through lemma-mcp tool calls.
+// m05 (v2): Area of a circle. Built only through prayog-mcp tool calls.
 //   node projects/curriculum-v2/m05/build.mjs [--sheet-only]
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -23,7 +23,7 @@ const R = 3;
 try {
   const pr = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Area of a circle", audience: "middle school" } });
   log("prompt chars", JSON.stringify(pr).length);
-  for (const uri of ["lemma://catalog", "lemma://style-guide"]) { const r = await c.request("resources/read", { uri }); log(uri, JSON.stringify(r).length); }
+  for (const uri of ["prayog://catalog", "prayog://style-guide"]) { const r = await c.request("resources/read", { uri }); log(uri, JSON.stringify(r).length); }
   await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "anim", "timeline", "math", "geometry", "recipes", "lesson", "output"] });
 
   const ev = async (expr) => { out.cas++; return Number(await call("cas", { op: "evaluate", expr })); };

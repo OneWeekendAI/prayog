@@ -1,4 +1,4 @@
-// p04: area and perimeter of rectangles and triangles, built only through lemma-mcp tool calls.
+// p04: area and perimeter of rectangles and triangles, built only through prayog-mcp tool calls.
 //   node projects/curriculum/p04/build.mjs [--sheet-only] [--no-video]
 import { copyFileSync, writeFileSync, unlinkSync, mkdirSync } from "node:fs";
 import { join } from "node:path";

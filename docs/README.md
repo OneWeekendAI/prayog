@@ -1,6 +1,6 @@
-# Lemma: Math Animation Platform
+# Prayog: Math Animation Platform
 
-> Working name: Lemma (codename). The public name is picked before Phase 3 ([D8](10-decisions.md)).
+> Working name: Prayog (codename). The public name is picked before Phase 3 ([D8](10-decisions.md)).
 
 ## Vision in three sentences
 

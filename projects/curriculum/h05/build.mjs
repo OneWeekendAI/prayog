@@ -1,4 +1,4 @@
-// h05: Integration by substitution and area between curves, built only through lemma-mcp tool calls.
+// h05: Integration by substitution and area between curves, built only through prayog-mcp tool calls.
 // node projects/curriculum/h05/build.mjs [--sheet-only | --no-video]
 import { copyFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";

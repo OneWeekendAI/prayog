@@ -1,0 +1,618 @@
+//! Physics toolset, part 1: the world (SI axes, ground, scale bar, g), bodies and labelled vectors.
+//! Everything here is built from existing engine kinds (axes, segment, polygon, point, text, group) and
+//! trackers; no engine changes. Positions are expressions of a time tracker, so playback stays exact.
+//! Helpers shared with `physics_motion` and `physics_fbd` live in this file.
+use super::build::{as_num, n, timeline_end};
+use crate::outcome::{Outcome, Result, ToolError};
+use crate::registry::ToolDef;
+use crate::scene::{find_object, kind_of, var_names};
+use crate::session::{Doc, Session};
+use crate::tool;
+use crate::types::{check_id, check_expr, Coord};
+use prayog_core::expr::Expr;
+use schemars::JsonSchema;
+use serde::Deserialize;
+use serde_json::{json, Value};
+
+pub const C_FORCE: &str = "#ff8a65";
+pub const C_VEL: &str = "#58c4dd";
+pub const C_ACC: &str = "#81c784";
+pub const C_BODY: &str = "#ffd166";
+pub const C_GROUND: &str = "#a1887f";
+pub const C_TEXT: &str = "#e8eaed";
+pub const C_MUTED: &str = "#c9ced6";
+pub const C_NET: &str = "#ba68c8";
+
+pub fn defs() -> Vec<ToolDef> {
+    let mut v = vec![
+        tool!("phys_world", "physics", 2, "Set up a physics world: SI axes (m), ground line, scale bar, axis labels, and the tracker `g` (m/s^2). Equal scale on both axes. Other physics tools draw into it.", WorldArgs, r#"{"x_max":20,"y_max":8,"g":9.81}"#, phys_world),
+        tool!("phys_body", "physics", 2, "A labelled body (ball, block or cart) as a group centred at (x, y) metres; x and y may be expressions of trackers so the body follows a trajectory.", BodyArgs, r#"{"id":"ball","kind":"ball","x":"2*t","y":"1+3*t-4.905*t^2","label":"m = 0.5 kg"}"#, phys_body),
+        tool!("phys_vector", "physics", 2, "A labelled force/velocity/acceleration arrow attached to a body (or a point). Components vx, vy are expressions; arrow length = scale * magnitude (metres per unit). Optional dashed x/y components. Fades out when the body's motion ends (fade_at_rest:false to keep it).", VectorArgs, r#"{"id":"v1","body":"ball","vx":"2","vy":"3-9.81*t","kind":"velocity","label":"v","scale":0.3,"components":true}"#, phys_vector),
+    ];
+    v.extend(super::physics_motion::defs());
+    v.extend(super::physics_fbd::defs());
+    v.extend(super::physics_waves::defs());
+    v.extend(super::physics_dynamics::defs());
+    v.extend(super::physics_orbit::defs());
+    v.extend(super::physics_recipes::defs());
+    v
+}
+
+// ---------------------------------------------------------------- shared helpers
+
+/// A world's frame: ranges, rect and pixels per metre.
+#[derive(Debug, Clone)]
+pub struct World {
+    pub id: String,
+    pub x: [f64; 2],
+    pub y: [f64; 2],
+    pub rect: [f64; 4],
+    pub sx: f64,
+    pub sy: f64,
+}
+
+pub fn get_world(d: &Doc, id: &str) -> Result<World> {
+    let o = find_object(&d.scene, id).ok_or_else(|| ToolError(format!("unknown world `{id}` (create it with phys_world first)")))?;
+    if kind_of(o) != "axes" {
+        return Err(ToolError(format!("`{id}` is not a world (axes)")));
+    }
+    let rng = |k: &str| -> [f64; 2] {
+        let a = o.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
+        [a.first().and_then(Value::as_f64).unwrap_or(0.0), a.get(1).and_then(Value::as_f64).unwrap_or(1.0)]
+    };
+    let (x, y) = (rng("x_range"), rng("y_range"));
+    let r = o.get("rect").and_then(Value::as_array).cloned().unwrap_or_default();
+    let rv = |i: usize| r.get(i).and_then(Value::as_f64).unwrap_or(1.0);
+    let rect = [rv(0), rv(1), rv(2), rv(3)];
+    Ok(World { id: id.into(), x, y, rect, sx: rect[2] / (x[1] - x[0]), sy: rect[3] / (y[1] - y[0]) })
+}
+
+pub fn tracker_vals(d: &Doc) -> Vec<(String, f64)> {
+    d.scene.get("trackers").and_then(Value::as_object).map(|m| m.iter().filter_map(|(k, v)| v.as_f64().map(|x| (k.clone(), x))).collect()).unwrap_or_default()
+}
+
+/// Value of an expression at the trackers' starting values.
+pub fn eval0(d: &Doc, e: &str) -> Option<f64> {
+    let tv = tracker_vals(d);
+    let names: Vec<(&str, f64)> = tv.iter().map(|(k, v)| (k.as_str(), *v)).collect();
+    Expr::parse(e).ok()?.eval(&names).ok().filter(|v| v.is_finite())
+}
+
+pub fn expr_of(d: &Doc, c: &Coord) -> Result<String> {
+    c.to_expr(&var_names(&d.scene))
+}
+
+pub fn opt_expr(d: &Doc, c: &Option<Coord>, default: &str) -> Result<String> {
+    match c {
+        Some(c) => expr_of(d, c),
+        None => Ok(default.to_string()),
+    }
+}
+
+/// `k * e`, folded when `e` is a plain number.
+pub fn scale_e(k: f64, e: &str) -> String {
+    match as_num(e) {
+        Some(v) => n(k * v),
+        None => format!("({})*({})", n(k), e.trim()),
+    }
+}
+
+pub fn add_e(a: &str, b: &str) -> String {
+    match (as_num(a), as_num(b)) {
+        (Some(x), Some(y)) => n(x + y),
+        _ => format!("({})+({})", a.trim(), b.trim()),
+    }
+}
+
+/// Group translate (scene px) that puts the world origin point at world position (x, y).
+pub fn translate(w: &World, x: &str, y: &str) -> [String; 2] {
+    [scale_e(w.sx, x), scale_e(-w.sy, y)]
+}
+
+pub fn fresh_check(d: &Doc, id: &str) -> Result<()> {
+    check_id(id)?;
+    if find_object(&d.scene, id).is_some() {
+        return Err(ToolError(format!("id `{id}` already exists (pick another, or object_delete it first)")));
+    }
+    Ok(())
+}
+
+pub fn put(d: &mut Doc, v: Value) {
+    d.objects_mut().push(v);
+}
+
+pub fn ensure_tracker(d: &mut Doc, name: &str, init: f64) -> Result<()> {
+    check_id(name)?;
+    let m = d.trackers_mut();
+    if !m.contains_key(name) {
+        m.insert(name.into(), json!(init));
+    }
+    Ok(())
+}
+
+pub fn action_id(d: &Doc, base: &str) -> String {
+    crate::scene::fresh_action_id(&d.scene, base)
+}
+
+/// `create` (draw, for strokes and text) or `fade_in` (for groups and fills).
+pub fn reveal(d: &mut Doc, id: &str, start: f64, dur: f64, fade: bool) {
+    let aid = action_id(d, &format!("{}_{}", if fade { "fade_in" } else { "create" }, id.replace('.', "_")));
+    d.timeline_mut().push(json!({"id": aid, "action": if fade { "fade_in" } else { "create" }, "target": id, "start": r3(start), "duration": dur, "ease": "smooth"}));
+}
+
+pub fn fade_out(d: &mut Doc, id: &str, start: f64, dur: f64) {
+    let aid = action_id(d, &format!("fade_out_{}", id.replace('.', "_")));
+    d.timeline_mut().push(json!({"id": aid, "action": "fade_out", "target": id, "start": r3(start), "duration": dur, "ease": "smooth"}));
+}
+
+/// Linear tween of a tracker; creates the tracker (at `from`) when missing.
+pub fn tween(d: &mut Doc, tracker: &str, from: f64, to: f64, start: f64, dur: f64) -> Result<()> {
+    ensure_tracker(d, tracker, from)?;
+    // numbered ids without the quadratic search of fresh_action_id (keyframe chains have hundreds of tweens)
+    let k = d.timeline_mut().iter().filter(|a| a.get("tracker").and_then(Value::as_str) == Some(tracker)).count();
+    let cand = if k == 0 { format!("tween_{tracker}") } else { format!("tween_{tracker}_{}", k + 1) };
+    let used = d.timeline_mut().iter().any(|a| a.get("id").and_then(Value::as_str) == Some(cand.as_str()));
+    let aid = if used { action_id(d, &cand) } else { cand };
+    d.timeline_mut().push(json!({"id": aid, "action": "tween", "tracker": tracker, "from": r6(from), "to": r6(to), "start": r3(start), "duration": r6(dur.max(1e-6)), "ease": "linear"}));
+    Ok(())
+}
+
+pub fn r3(v: f64) -> f64 {
+    (v * 1000.0).round() / 1000.0
+}
+pub fn r6(v: f64) -> f64 {
+    (v * 1e6).round() / 1e6
+}
+/// Round to 4 significant-ish decimals for numbers a caption will quote.
+pub fn r4(v: f64) -> f64 {
+    (v * 1e4).round() / 1e4
+}
+
+pub fn default_start(d: &Doc, start: Option<f64>) -> f64 {
+    start.unwrap_or_else(|| (timeline_end(d) * 10.0).round() / 10.0)
+}
+
+pub fn text_obj(id: &str, world: &str, text: &str, at: [String; 2], size: f64, color: &str, align: &str) -> Value {
+    json!({"id": id, "type": "text", "text": text, "pos": [0, 0], "size": size, "align": align, "on": world, "at": at, "color": color})
+}
+
+pub fn seg_obj(id: &str, world: &str, from: [String; 2], to: [String; 2], color: &str, width: f64, arrow: bool) -> Value {
+    let mut v = json!({"id": id, "type": "segment", "on": world, "from": from, "to": to, "color": color, "width": width});
+    if arrow {
+        v["arrow"] = json!("end");
+    }
+    v
+}
+
+/// 1, 2 or 5 times a power of ten near `target`.
+pub fn nice_step(target: f64) -> f64 {
+    let target = target.max(1e-9);
+    let p = 10f64.powf(target.log10().floor());
+    let m = target / p;
+    p * if m < 1.5 { 1.0 } else if m < 3.5 { 2.0 } else if m < 7.5 { 5.0 } else { 10.0 }
+}
+
+pub fn gval(d: &Doc, g: Option<f64>) -> f64 {
+    g.unwrap_or_else(|| d.scene.pointer("/trackers/g").and_then(Value::as_f64).unwrap_or(9.81))
+}
+
+pub fn check_pos(v: f64, what: &str) -> Result<()> {
+    if v.is_finite() && v > 0.0 {
+        Ok(())
+    } else {
+        Err(ToolError(format!("{what} must be a positive number")))
+    }
+}
+
+pub fn color_of(c: &Option<String>, d: &Doc, default: &str) -> Result<String> {
+    match c {
+        None => Ok(default.to_string()),
+        Some(s) => crate::types::Color(s.clone()).resolve(&d.palette),
+    }
+}
+
+// ---------------------------------------------------------------- phys_world
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct WorldArgs {
+    /// Id of the world axes (default `world`).
+    pub id: Option<String>,
+    /// Right end of the x axis in metres (default 20).
+    pub x_max: Option<f64>,
+    /// Top of the y axis in metres (default 8).
+    pub y_max: Option<f64>,
+    /// Left end of the x axis in metres (default 0).
+    pub x_min: Option<f64>,
+    /// Bottom of the y axis in metres (default 0; use a negative value to draw below the ground).
+    pub y_min: Option<f64>,
+    /// Gravity in m/s^2, stored as the tracker `g` (default 9.81).
+    pub g: Option<f64>,
+    /// `[x, y, w, h]` in scene units. Default: the largest equal-scale box in the free area (a bit of room is left for a title and caption).
+    pub rect: Option<[f64; 4]>,
+    /// Draw the ground line at y = 0 (default true).
+    pub ground: Option<bool>,
+    /// Draw the scale bar (default true).
+    pub scale_bar: Option<bool>,
+    /// Draw the `x (m)` and `y (m)` axis labels (default true).
+    pub axis_labels: Option<bool>,
+    /// Start time of the reveal in seconds (default: end of the timeline).
+    pub start: Option<f64>,
+}
+
+fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
+    let id = a.id.clone().unwrap_or_else(|| "world".into());
+    let (x0, x1) = (a.x_min.unwrap_or(0.0), a.x_max.unwrap_or(20.0));
+    let (y0, y1) = (a.y_min.unwrap_or(0.0), a.y_max.unwrap_or(8.0));
+    if !(x1 > x0 && y1 > y0 && [x0, x1, y0, y1].iter().all(|v| v.is_finite())) {
+        return Err(ToolError("x_max must be above x_min and y_max above y_min".into()));
+    }
+    let g = a.g.unwrap_or(9.81);
+    check_pos(g, "g")?;
+    let mut warns = vec![];
+    let out = s.edit(|d| {
+        fresh_check(d, &id)?;
+        let (vw, vh) = (d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0), d.scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0));
+        let (dx, dy) = (x1 - x0, y1 - y0);
+        let rect = match a.rect {
+            Some(r) => r,
+            None => {
+                let (aw, ah) = (vw - 160.0, vh - 230.0);
+                let k = (aw / dx).min(ah / dy);
+                let (w, h) = (dx * k, dy * k);
+                [((vw - w) / 2.0).round(), (95.0 + (ah - h) / 2.0).round(), w.round(), h.round()]
+            }
+        };
+        let sxy = [rect[2] / dx, rect[3] / dy];
+        if ((sxy[0] / sxy[1]) - 1.0).abs() > 0.02 {
+            warns.push(format!("the world is not drawn at equal scale ({:.1} px/m horizontally, {:.1} px/m vertically): circles and angles will look distorted", sxy[0], sxy[1]));
+        }
+        let step = nice_step(dx.max(dy) / 8.0);
+        let ystep = nice_step(dy / 6.0);
+        put(d, json!({"id": id, "label": "Physics world", "type": "axes", "x_range": [x0, x1, step.max(nice_step(dx / 8.0))], "y_range": [y0, y1, ystep],
+            "rect": rect, "show": true, "clip": true, "tick_format": "decimal"}));
+        let start = default_start(d, a.start);
+        ensure_tracker(d, "g", g)?;
+        d.trackers_mut().insert("g".into(), json!(g));
+        reveal(d, &id, start, 0.8, false);
+        let mut created = vec![id.clone()];
+        if a.ground.unwrap_or(true) && y0 <= 0.0 && y1 >= 0.0 {
+            let gid = format!("{id}_ground");
+            fresh_check(d, &gid)?;
+            put(d, seg_obj(&gid, &id, [n(x0), "0".into()], [n(x1), "0".into()], C_GROUND, 5.0, false));
+            reveal(d, &gid, start, 0.8, false);
+            created.push(gid);
+        }
+        if a.scale_bar.unwrap_or(true) {
+            // below the x axis at the left, outside the plot (never floating inside the trajectory area)
+            let len = nice_step(dx / 6.0);
+            let (bx0, by) = (x0, y0 - 64.0 / sxy[1]);
+            let (sid, lid) = (format!("{id}_scale"), format!("{id}_scale_lbl"));
+            fresh_check(d, &sid)?;
+            fresh_check(d, &lid)?;
+            put(d, seg_obj(&sid, &id, [n(bx0), n(by)], [n(bx0 + len), n(by)], C_MUTED, 4.0, false));
+            put(d, text_obj(&lid, &id, &format!("{} m", n(len)), [n(bx0 + len + 14.0 / sxy[0]), n(by)], 20.0, C_MUTED, "left"));
+            reveal(d, &sid, start + 0.4, 0.6, false);
+            reveal(d, &lid, start + 0.4, 0.6, false);
+            created.extend([sid, lid]);
+        }
+        if a.axis_labels.unwrap_or(true) {
+            let (xl, yl) = (format!("{id}_xlab"), format!("{id}_ylab"));
+            fresh_check(d, &xl)?;
+            fresh_check(d, &yl)?;
+            put(d, text_obj(&xl, &id, "x (m)", [n(x1), n(y0 - 64.0 / sxy[1])], 20.0, C_MUTED, "right"));
+            put(d, text_obj(&yl, &id, "y (m)", [n(x0 + 0.015 * dx), n(y1 + 0.04 * dy)], 20.0, C_MUTED, "left"));
+            reveal(d, &xl, start + 0.4, 0.6, false);
+            reveal(d, &yl, start + 0.4, 0.6, false);
+            created.extend([xl, yl]);
+        }
+        Ok((created, rect, sxy, start))
+    })?;
+    let (created, rect, sxy, start) = out;
+    Ok(Outcome::new(format!("world `{id}`: x {x0}..{x1} m, y {y0}..{y1} m, g = {g} m/s^2, {:.1} px per metre", sxy[0]))
+        .created(created)
+        .warnings(warns)
+        .data(json!({"world": id, "x_range": [x0, x1], "y_range": [y0, y1], "rect": rect, "px_per_m": [r4(sxy[0]), r4(sxy[1])], "g": g, "start": start, "end": r3(start + 1.2)})))
+}
+
+// ---------------------------------------------------------------- phys_body
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct BodyArgs {
+    /// Id of the body group (children are `<id>_shape`, `<id>_label` ...).
+    pub id: String,
+    /// `ball` (default), `block` or `cart`.
+    pub kind: Option<String>,
+    /// World id (default `world`).
+    pub world: Option<String>,
+    /// Centre x in metres: a number or an expression of trackers (default 0).
+    pub x: Option<Coord>,
+    /// Centre y in metres (default: resting on the ground, i.e. half the body height).
+    pub y: Option<Coord>,
+    /// Characteristic size in metres: ball diameter, block width, cart width / 1.4 (default 0.6).
+    pub size: Option<f64>,
+    /// Text drawn above the body, e.g. `m = 2 kg`.
+    pub label: Option<String>,
+    /// Palette role or hex (default yellow).
+    pub color: Option<String>,
+    /// Reveal time in seconds (default: end of the timeline); `reveal:false` skips the reveal.
+    pub start: Option<f64>,
+    pub reveal: Option<bool>,
+}
+
+pub fn body_height(kind: &str, size: f64) -> f64 {
+    match kind {
+        "ball" => size,
+        "block" => size * 0.6,
+        _ => size * 0.5 + size * 0.24,
+    }
+}
+
+/// Build a body group into `d` (shared with the motion tools).
+pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
+    let kind = a.kind.clone().unwrap_or_else(|| "ball".into());
+    if !["ball", "block", "cart"].contains(&kind.as_str()) {
+        return Err(ToolError(format!("unknown body kind `{kind}` (ball, block or cart)")));
+    }
+    let size = a.size.unwrap_or(0.6);
+    check_pos(size, "size")?;
+    let wid = a.world.clone().unwrap_or_else(|| "world".into());
+    let id = a.id.clone();
+    fresh_check(d, &id)?;
+    let w = get_world(d, &wid)?;
+    let col = color_of(&a.color, d, C_BODY)?;
+    let h = body_height(&kind, size);
+    let x = opt_expr(d, &a.x, "0")?;
+    let y = match &a.y {
+        Some(c) => expr_of(d, c)?,
+        None => n(h / 2.0),
+    };
+    let mut kids = vec![];
+    let shape = format!("{id}_shape");
+    match kind.as_str() {
+        "ball" => {
+            let r = (size * w.sx / 2.0).clamp(5.0, 60.0);
+            put(d, json!({"id": shape, "type": "point", "on": wid, "x": "0", "y": "0", "radius": r, "color": col}));
+            kids.push(shape.clone());
+        }
+        "block" => {
+            let (hw, hh) = (size / 2.0, h / 2.0);
+            put(d, json!({"id": shape, "type": "polygon", "on": wid, "closed": true, "color": col, "width": 3, "fill": col, "fill_opacity": 0.35,
+                "points": [[n(-hw), n(-hh)], [n(hw), n(-hh)], [n(hw), n(hh)], [n(-hw), n(hh)]]}));
+            kids.push(shape.clone());
+        }
+        _ => {
+            let hw = size * 0.7;
+            let wr = size * 0.12;
+            let (b0, b1) = (-h / 2.0 + wr * 2.0, h / 2.0);
+            put(d, json!({"id": shape, "type": "polygon", "on": wid, "closed": true, "color": col, "width": 3, "fill": col, "fill_opacity": 0.35,
+                "points": [[n(-hw), n(b0)], [n(hw), n(b0)], [n(hw), n(b1)], [n(-hw), n(b1)]]}));
+            kids.push(shape.clone());
+            for (i, wx) in [-hw * 0.55, hw * 0.55].iter().enumerate() {
+                let wheel = format!("{id}_wheel{}", i + 1);
+                fresh_check(d, &wheel)?;
+                let r = (wr * w.sx).clamp(3.0, 30.0);
+                put(d, json!({"id": wheel, "type": "point", "on": wid, "x": n(*wx), "y": n(-h / 2.0 + wr), "radius": r, "color": col}));
+                kids.push(wheel);
+            }
+        }
+    }
+    if let Some(l) = &a.label {
+        let lid = format!("{id}_label");
+        fresh_check(d, &lid)?;
+        // keep the label off the y axis: when the body is within half a label of the left edge, shift the label right
+        let need = (prayog_core::text::text_width(l, 20.0) as f64 / 2.0 + 12.0) / w.sx;
+        let near = match eval0(d, &x) {
+            Some(x0) if as_num(&x).is_some() => x0 - w.x[0] < need,
+            _ => true,
+        };
+        let lx = if near { format!("max(0,{}-(({x})-{}))", n(need), n(w.x[0])) } else { "0".to_string() };
+        put(d, text_obj(&lid, &wid, l, [lx, n(h / 2.0 + 18.0 / w.sy)], 20.0, C_TEXT, "center"));
+        kids.push(lid);
+    }
+    let tr = translate(&w, &x, &y);
+    put(d, json!({"id": id, "label": format!("{kind} {id}"), "type": "group", "children": kids, "transform": {"translate": tr, "origin": ["0", "0"]}}));
+    if a.reveal.unwrap_or(true) {
+        let st = default_start(d, a.start);
+        reveal(d, &id, st, 0.5, true);
+    }
+    Ok(())
+}
+
+fn phys_body(s: &mut Session, a: BodyArgs) -> Result<Outcome> {
+    let kind = a.kind.clone().unwrap_or_else(|| "ball".into());
+    let wid = a.world.clone().unwrap_or_else(|| "world".into());
+    let size = a.size.unwrap_or(0.6);
+    let id = a.id.clone();
+    s.edit(|d| make_body(d, &a))?;
+    let d = s.doc();
+    let (x0, y0) = (eval0(d, &opt_expr(d, &a.x, "0")?), a.y.as_ref().and_then(|c| expr_of(d, c).ok()).and_then(|e| eval0(d, &e)));
+    Ok(Outcome::new(format!("{kind} `{id}` on world `{wid}`")).created(vec![id]).data(json!({"x0": x0, "y0": y0, "height_m": r4(body_height(&kind, size))})))
+}
+
+// ---------------------------------------------------------------- phys_vector
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct VectorArgs {
+    /// Id of the vector group.
+    pub id: String,
+    /// Body (from phys_body) the arrow is attached to: it moves with it.
+    pub body: Option<String>,
+    /// Fixed tail position `[x, y]` in metres when there is no body.
+    pub at: Option<[Coord; 2]>,
+    /// World id (default `world`).
+    pub world: Option<String>,
+    /// x component: number or expression of trackers, in the vector's own unit (N, m/s, m/s^2).
+    pub vx: Coord,
+    /// y component.
+    pub vy: Coord,
+    /// `force` (default), `velocity` or `acceleration`: sets the default colour.
+    pub kind: Option<String>,
+    /// Palette role or hex colour overriding the colour of the kind (arrow and label).
+    pub color: Option<String>,
+    /// Label text, e.g. `mg`, `v`, `F = 12 N`. Default: F, v or a by kind.
+    pub label: Option<String>,
+    /// Metres of arrow per unit of the vector (default 0.1).
+    pub scale: Option<f64>,
+    /// Also draw dashed x and y components (default false).
+    pub components: Option<bool>,
+    /// Reveal time in seconds (default: end of the timeline).
+    pub start: Option<f64>,
+    /// Time in seconds at which the arrow fades out again. Default: when the attached body's motion ends (its last tween), if that is known when the vector is made; otherwise it stays.
+    pub until: Option<f64>,
+    /// Fade the arrow out automatically when the body's motion ends (default true). `false` keeps it on screen.
+    pub fade_at_rest: Option<bool>,
+}
+
+/// End time of the motion of `body`: the last tween (start + duration) of any tracker its position uses.
+pub fn body_motion_end(d: &Doc, body: &str) -> Option<f64> {
+    let tr = body_translate(d, body).ok()?;
+    let mut names = vec![];
+    for e in &tr {
+        if let Ok(x) = Expr::parse(e) {
+            x.free_vars(&mut names);
+        }
+    }
+    let tl = d.scene.get("timeline").and_then(Value::as_array)?;
+    tl.iter()
+        .filter(|a| a.get("action").and_then(Value::as_str) == Some("tween"))
+        .filter(|a| a.get("tracker").and_then(Value::as_str).is_some_and(|t| names.iter().any(|n| n == t)))
+        .filter_map(|a| Some(a.get("start")?.as_f64()? + a.get("duration")?.as_f64()?))
+        .fold(None, |m: Option<f64>, e| Some(m.map_or(e, |x| x.max(e))))
+}
+
+pub struct VecSpec {
+    pub id: String,
+    pub world: String,
+    pub translate: [String; 2],
+    pub vx: String,
+    pub vy: String,
+    pub color: String,
+    pub label: String,
+    pub scale: f64,
+    pub components: bool,
+    pub start: f64,
+    pub until: Option<f64>,
+    /// Half extent `[x, y]` in metres of the body the arrow starts from: the label keeps clear of it.
+    pub clear: [f64; 2],
+}
+
+/// First time in `0..t_max` at which the label of a downward-pointing vector (tail at height `y(t)`, tip at `y + k * vy`)
+/// would reach the axis tick labels below the ground line; `None` if it never does.
+pub fn ground_clear_time(y: &dyn Fn(f64) -> f64, vy: &dyn Fn(f64) -> f64, k: f64, sy: f64, t_max: f64) -> Option<f64> {
+    (0..=400).map(|i| t_max * i as f64 / 400.0).find(|t| y(*t) + k * vy(*t) < 30.0 / sy)
+}
+
+/// Half extent in metres of a body group's shape (for label clearance); `[0, 0]` when unknown.
+pub fn body_half_extent(d: &Doc, body: &str, w: &World) -> [f64; 2] {
+    let Some(o) = find_object(&d.scene, body) else { return [0.0, 0.0] };
+    let Some(shape) = o.get("children").and_then(Value::as_array).and_then(|c| c.first()).and_then(Value::as_str).and_then(|id| find_object(&d.scene, id)) else { return [0.0, 0.0] };
+    if let Some(r) = shape.get("radius").and_then(Value::as_f64) {
+        return [r / w.sx, r / w.sy];
+    }
+    let mut m = [0.0f64; 2];
+    for p in shape.get("points").and_then(Value::as_array).into_iter().flatten() {
+        for (i, mi) in m.iter_mut().enumerate() {
+            if let Some(v) = p.get(i).and_then(Value::as_str).and_then(as_num) {
+                *mi = mi.max(v.abs());
+            }
+        }
+    }
+    m
+}
+
+/// Build a vector group (arrow, label, optional components). `translate` is the tail position in px.
+pub fn build_vector(d: &mut Doc, v: &VecSpec) -> Result<()> {
+    let id = &v.id;
+    fresh_check(d, id)?;
+    let (tx, ty) = (scale_e(v.scale, &v.vx), scale_e(v.scale, &v.vy));
+    let mut kids = vec![];
+    let aid = format!("{id}_arrow");
+    fresh_check(d, &aid)?;
+    put(d, seg_obj(&aid, &v.world, ["0".into(), "0".into()], [tx.clone(), ty.clone()], &v.color, 5.0, true));
+    kids.push(aid);
+    let lid = format!("{id}_label");
+    fresh_check(d, &lid)?;
+    // label a little beyond the tip, on the side the arrow points
+    let w = get_world(d, &v.world)?;
+    // The label sits just beyond the tip, and never closer to the tail than the body's edge plus the label itself.
+    let half_w = prayog_core::text::text_width(&v.label, 22.0) as f64 / 2.0;
+    let lx = format!("sign({tx})*(max(abs({tx}),{})+{})", n(v.clear[0]), n((half_w + 6.0) / w.sx));
+    // text is drawn above its baseline: 8 px above an up-pointing tip, 22 px below a down-pointing one, centred on a horizontal arrow
+    let ly = format!("sign({ty})*max(abs({ty}),{})+(15*sign({ty})-7)*{}", n(v.clear[1]), n(1.0 / w.sy));
+    put(d, text_obj(&lid, &v.world, &v.label, [lx, ly], 22.0, &v.color, "center"));
+    kids.push(lid);
+    if v.components {
+        for (suffix, to) in [("x", [tx.clone(), "0".to_string()]), ("y", ["0".to_string(), ty.clone()])] {
+            let cid = format!("{id}_{suffix}");
+            fresh_check(d, &cid)?;
+            let mut o = seg_obj(&cid, &v.world, ["0".into(), "0".into()], to, &v.color, 3.0, true);
+            o["dash"] = json!([8, 6]);
+            o["opacity"] = json!("0.7");
+            put(d, o);
+            kids.push(cid);
+        }
+    }
+    put(d, json!({"id": id, "label": format!("vector {}", v.label), "type": "group", "children": kids, "transform": {"translate": v.translate, "origin": ["0", "0"]}}));
+    reveal(d, id, v.start, 0.5, true);
+    if let Some(u) = v.until {
+        if u <= v.start + 0.5 {
+            return Err(ToolError(format!("`until` ({u} s) must be after the reveal ({} s + 0.5 s)", r3(v.start))));
+        }
+        fade_out(d, id, u, 0.4);
+    }
+    Ok(())
+}
+
+/// The translate strings of a body group.
+pub fn body_translate(d: &Doc, body: &str) -> Result<[String; 2]> {
+    let o = find_object(&d.scene, body).ok_or_else(|| ToolError(format!("unknown body `{body}` (create it with phys_body)")))?;
+    let t = o.pointer("/transform/translate").and_then(Value::as_array).ok_or_else(|| ToolError(format!("`{body}` is not a body made by phys_body (no position)")))?;
+    let g = |i: usize| t.get(i).and_then(Value::as_str).map(str::to_string).ok_or_else(|| ToolError("body position is malformed".into()));
+    Ok([g(0)?, g(1)?])
+}
+
+fn phys_vector(s: &mut Session, a: VectorArgs) -> Result<Outcome> {
+    let kind = a.kind.clone().unwrap_or_else(|| "force".into());
+    let (col, deflabel) = match kind.as_str() {
+        "force" => (C_FORCE, "F"),
+        "velocity" => (C_VEL, "v"),
+        "acceleration" => (C_ACC, "a"),
+        o => return Err(ToolError(format!("unknown vector kind `{o}` (force, velocity or acceleration)"))),
+    };
+    let scale = a.scale.unwrap_or(0.1);
+    check_pos(scale, "scale")?;
+    let wid = a.world.clone().unwrap_or_else(|| "world".into());
+    let id = a.id.clone();
+    let mut info = json!({});
+    s.edit(|d| {
+        let w = get_world(d, &wid)?;
+        let (vx, vy) = (expr_of(d, &a.vx)?, expr_of(d, &a.vy)?);
+        let translate = match (&a.body, &a.at) {
+            (Some(b), _) => body_translate(d, b)?,
+            (None, Some(p)) => translate(&w, &expr_of(d, &p[0])?, &expr_of(d, &p[1])?),
+            (None, None) => return Err(ToolError("give `body` (attach to a body) or `at` (a fixed tail position)".into())),
+        };
+        check_expr(&vx, &var_names(&d.scene))?;
+        let (mx, my) = (eval0(d, &vx), eval0(d, &vy));
+        if let (Some(x), Some(y)) = (mx, my) {
+            info = json!({"magnitude_at_start": r4((x * x + y * y).sqrt()), "length_m_at_start": r4(scale * (x * x + y * y).sqrt())});
+        }
+        let start = default_start(d, a.start);
+        let mut until = a.until;
+        if until.is_none() && a.fade_at_rest.unwrap_or(true) {
+            if let Some(end) = a.body.as_deref().and_then(|b| body_motion_end(d, b)) {
+                if end > start + 0.5 {
+                    until = Some(r3(end));
+                    info["fades_at"] = json!(r3(end));
+                }
+            }
+        }
+        let clear = a.body.as_deref().map_or([0.0, 0.0], |b| body_half_extent(d, b, &w));
+        let col = color_of(&a.color, d, col)?;
+        build_vector(d, &VecSpec { id: id.clone(), world: wid.clone(), translate, vx, vy, color: col, label: a.label.clone().unwrap_or_else(|| deflabel.to_string()), scale, components: a.components.unwrap_or(false), start, until, clear })
+    })?;
+    Ok(Outcome::new(format!("{kind} vector `{id}`")).created(vec![id]).data(info))
+}

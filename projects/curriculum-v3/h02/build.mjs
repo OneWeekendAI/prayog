@@ -1,4 +1,4 @@
-// h02 v3: Derivative as slope of the tangent (audience: higher; same as v2). Only lemma-mcp tool calls.
+// h02 v3: Derivative as slope of the tangent (audience: higher; same as v2). Only prayog-mcp tool calls.
 import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";

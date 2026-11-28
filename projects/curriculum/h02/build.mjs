@@ -1,4 +1,4 @@
-// h02: derivative as slope of the tangent, built only via lemma-mcp tool calls.
+// h02: derivative as slope of the tangent, built only via prayog-mcp tool calls.
 import { copyFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";

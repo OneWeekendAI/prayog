@@ -7,9 +7,9 @@ import { loadSceneFont, SCENE_FONT, SCENE_FONT_STACK } from "./font";
 const sha = (p: string) => createHash("sha256").update(readFileSync(p)).digest("hex");
 
 describe("scene font", () => {
-  it("is byte-identical to the font lemma-raster draws the export with", () => {
+  it("is byte-identical to the font prayog-raster draws the export with", () => {
     const web = join(process.cwd(), "src/assets/DejaVuSans.ttf");
-    const raster = join(process.cwd(), "../crates/lemma-raster/assets/DejaVuSans.ttf");
+    const raster = join(process.cwd(), "../crates/prayog-raster/assets/DejaVuSans.ttf");
     expect(sha(web)).toBe(sha(raster));
   });
 

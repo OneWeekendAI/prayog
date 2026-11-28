@@ -1,5 +1,5 @@
-// Fourier transform explainer, built only through lemma-mcp tool calls.
-// Usage (from the repo root, after `cargo build --release -p lemma-mcp`):
+// Fourier transform explainer, built only through prayog-mcp tool calls.
+// Usage (from the repo root, after `cargo build --release -p prayog-mcp`):
 //   node projects/fourier/build.mjs              build, check maths, lint/autofix, save, contact sheet, export 1080p30 MP4
 //   node projects/fourier/build.mjs --no-video   same without the MP4
 //   node projects/fourier/build.mjs --frames 12,30.5 --no-video   also render single frames to projects/fourier/frames/

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { initSync, Engine } from "../wasm/lemma_wasm";
+import { initSync, Engine } from "../wasm/prayog_wasm";
 import { playerParams } from "./params";
 import {
   beatIndexAt, beatsOf, hasNarration, narrationUrlFor, syncAudio, captionAt, crossedPause, interactivesOf, nextBeatTime, overridesJson, pauseTimes, prevBeatTime, setOverride, shownValue, snapValue,
@@ -77,7 +77,7 @@ describe("override application", () => {
     expect(shownValue("a", {}, { a: 1 })).toBe(1);
   });
   it("the real engine draws a different frame with an override, the same without", () => {
-    initSync({ module: readFileSync(join(process.cwd(), "src/wasm/lemma_wasm_bg.wasm")) });
+    initSync({ module: readFileSync(join(process.cwd(), "src/wasm/prayog_wasm_bg.wasm")) });
     const e = new Engine(sample);
     expect(e.frame_json_with(3, "{}")).toBe(e.frame_json(3));
     const over = e.frame_json_with(3, overridesJson({ a: 2.5 }));

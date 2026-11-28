@@ -1,9 +1,9 @@
 # 11 - MCP-first launch plan
 
-Decided 2026-11-25. The first public version of Lemma is **driven by the user's own AI assistant through MCP** (Claude Desktop, Claude Code, Cursor, any MCP client). The in-app editor is for reviewing and tweaking. A drag-and-drop builder and an in-app AI come later.
+Decided 2026-11-25. The first public version of Prayog is **driven by the user's own AI assistant through MCP** (Claude Desktop, Claude Code, Cursor, any MCP client). The in-app editor is for reviewing and tweaking. A drag-and-drop builder and an in-app AI come later.
 
 > **Status (2026-11-27).** This plan replaced the original Phases 0-2 of [08-roadmap](08-roadmap.md).
-> - M1 authoring tools: done (`lemma-tools`; see [12b-tool-tracker](12b-tool-tracker.md) P2-P6).
+> - M1 authoring tools: done (`prayog-tools`; see [12b-tool-tracker](12b-tool-tracker.md) P2-P6).
 > - M2 quality tools, prompts, resources: done (`lint_scene`, `lesson_autofix`, `make_lesson`; tracker "M2 (done)").
 > - M3 live preview: done (`open_preview`, `preview_status`; tracker "M3 (done)").
 > - M4 native export: done (`export_video` MP4, `export_png`, `export_vtt`, contact sheet; GIF not checked).
@@ -36,10 +36,10 @@ Decided 2026-11-25. The first public version of Lemma is **driven by the user's 
 - MCP **resources**: schema, primitive catalog with examples, the samples, a style guide (colours, pacing, text sizes).
 
 ### M3 - Live preview
-`lemma-mcp` serves the web player on localhost. `open_preview` opens the browser, and every edit pushes the new scene (server-sent events). The user watches the video take shape.
+`prayog-mcp` serves the web player on localhost. `open_preview` opens the browser, and every edit pushes the new scene (server-sent events). The user watches the video take shape.
 
 ### M4 - Native export
-`export_video(format, resolution, fps)`: lemma-raster renders the frames, and MP4 (H.264) is encoded in Rust (`openh264` + an MP4 muxer) with no system ffmpeg needed. It returns the file path. Also PNG, GIF and VTT.
+`export_video(format, resolution, fps)`: prayog-raster renders the frames, and MP4 (H.264) is encoded in Rust (`openh264` + an MP4 muxer) with no system ffmpeg needed. It returns the file path. Also PNG, GIF and VTT.
 
 ### M5 - More math to say more things
 - Math typesetting (D1: Rust layout via the OpenType MATH table) to replace plain-text "a²".
@@ -48,7 +48,7 @@ Decided 2026-11-25. The first public version of Lemma is **driven by the user's 
 
 ### M6 - Packaging and launch
 - Prebuilt binaries via GitHub Releases (macOS, Windows, Linux), built by `cargo-dist`.
-- A one-click Claude Desktop extension (`.mcpb`), plus `npx lemma-mcp` for other clients.
+- A one-click Claude Desktop extension (`.mcpb`), plus `npx prayog-mcp` for other clients.
 - README quickstart per client; a gallery of 10 example videos made only through MCP.
 - **Eval set**: originally 20 topics, now 32 (see [14-eval-topics](14-eval-topics.md)). We measure how many reach lint-clean, math-verified and exported with no human edits. Launch gate: ≥ 80%.
 

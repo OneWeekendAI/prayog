@@ -1,4 +1,4 @@
-// h06 v2: exponential growth y' = ky and slope fields. Only lemma-mcp tool calls after the prompt/resources read (see explore.mjs).
+// h06 v2: exponential growth y' = ky and slope fields. Only prayog-mcp tool calls after the prompt/resources read (see explore.mjs).
 import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,8 +20,8 @@ const T = "#58c4dd", B = "#ffd166", P = "#ba68c8", G = "#83e377", M = "#c9ced6",
 try {
   const pr = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Differential equations: exponential growth and slope fields", audience: "higher" } });
   log(`make_lesson prompt: ${JSON.stringify(pr).length} chars`);
-  const cat = await c.request("resources/read", { uri: "lemma://catalog" });
-  const sg = await c.request("resources/read", { uri: "lemma://style-guide" });
+  const cat = await c.request("resources/read", { uri: "prayog://catalog" });
+  const sg = await c.request("resources/read", { uri: "prayog://style-guide" });
   log(`catalog ${cat.contents[0].text.length}, style ${sg.contents[0].text.length}`);
   await call("help", {});
   await call("toolsets_list", {});

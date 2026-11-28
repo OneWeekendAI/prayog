@@ -3,10 +3,10 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 // Network is mocked with fixture SVGs; the real Iconify API is never contacted.
-const FIX = join(process.cwd(), "../crates/lemma-tools/tests/icons");
+const FIX = join(process.cwd(), "../crates/prayog-tools/tests/icons");
 const svg = (n: string) => readFileSync(join(FIX, n), "utf8");
-const SHOT_DIR = process.env.LEMMA_ICON_SHOTS;
-const NO_PICK = process.env.LEMMA_E2E_DISABLE_EDIT === "1"; // proves the pixel test can fail: the pick never happens
+const SHOT_DIR = process.env.PRAYOG_ICON_SHOTS;
+const NO_PICK = process.env.PRAYOG_E2E_DISABLE_EDIT === "1"; // proves the pixel test can fail: the pick never happens
 
 const LIB = {
   lucide: { name: "Lucide", license: { title: "ISC License", spdx: "ISC" } },
@@ -32,7 +32,7 @@ async function mockIconify(page: Page, seen: string[] = []) {
 }
 
 const canvasPixels = (page: Page) => page.evaluate(() => (document.querySelector("canvas") as HTMLCanvasElement).toDataURL());
-const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("lemma.scene.v1")!));
+const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("prayog.scene.v1")!));
 const icons = async (page: Page) => (await saved(page)).objects.filter((o: { type: string }) => o.type === "icon");
 const seek = async (page: Page, t: number) => {
   await page.getByLabel("Seek").fill(String(t));
@@ -52,7 +52,7 @@ test.beforeEach(async ({ page }) => {
   await mockIconify(page);
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "Outline" })).toBeVisible();
-  await page.evaluate(() => localStorage.removeItem("lemma.scene.v1"));
+  await page.evaluate(() => localStorage.removeItem("prayog.scene.v1"));
   await page.reload();
   await expect(page.getByRole("navigation", { name: "Outline" })).toBeVisible();
 });

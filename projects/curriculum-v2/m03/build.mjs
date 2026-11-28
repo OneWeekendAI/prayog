@@ -1,4 +1,4 @@
-// m03 (v2): Solving linear equations: balance steps for 3x + 5 = 20. Built only through lemma-mcp tool calls.
+// m03 (v2): Solving linear equations: balance steps for 3x + 5 = 20. Built only through prayog-mcp tool calls.
 //   node projects/curriculum-v2/m03/build.mjs [--sheet-only]
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -22,7 +22,7 @@ const HEX = { x: "#ffd166", op: "#ff8a65", good: "#81c784", beam: "#58c4dd", mut
 try {
   const pr = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Solving linear equations: 3x + 5 = 20", audience: "middle school" } });
   log("prompt chars", JSON.stringify(pr).length);
-  for (const uri of ["lemma://catalog", "lemma://style-guide"]) { const r = await c.request("resources/read", { uri }); log(uri, JSON.stringify(r).length); }
+  for (const uri of ["prayog://catalog", "prayog://style-guide"]) { const r = await c.request("resources/read", { uri }); log(uri, JSON.stringify(r).length); }
   await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "anim", "timeline", "math", "recipes", "lesson", "output"] });
 
   // ---------- CAS

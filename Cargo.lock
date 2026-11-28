@@ -833,88 +833,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "lemma-core"
-version = "0.1.0"
-dependencies = [
- "lemma-typeset",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "lemma-icons"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "usvg",
-]
-
-[[package]]
-name = "lemma-mcp"
-version = "0.1.0"
-dependencies = [
- "axum",
- "base64 0.22.1",
- "bytes",
- "color_quant 2.0.0",
- "futures-util",
- "gif",
- "hound",
- "lemma-core",
- "lemma-raster",
- "lemma-tools",
- "mp4",
- "openh264",
- "rayon",
- "rmcp",
- "serde",
- "serde_json",
- "tokio",
- "tokio-stream",
- "ureq",
-]
-
-[[package]]
-name = "lemma-raster"
-version = "0.1.0"
-dependencies = [
- "fontdue",
- "lemma-core",
- "lemma-typeset",
- "serde_json",
- "tiny-skia",
-]
-
-[[package]]
-name = "lemma-tools"
-version = "0.1.0"
-dependencies = [
- "lemma-core",
- "lemma-icons",
- "schemars",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "lemma-typeset"
-version = "0.1.0"
-dependencies = [
- "ttf-parser",
-]
-
-[[package]]
-name = "lemma-wasm"
-version = "0.1.0"
-dependencies = [
- "lemma-core",
- "lemma-icons",
- "serde_json",
- "wasm-bindgen",
-]
-
-[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1121,6 +1039,88 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d83eb9bc6d8e5cf568e7a1101d60ee05e81ed50ea106026f3d18deeb046d7661"
 dependencies = [
  "zerovec",
+]
+
+[[package]]
+name = "prayog-core"
+version = "0.2.0"
+dependencies = [
+ "prayog-typeset",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "prayog-icons"
+version = "0.2.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "usvg",
+]
+
+[[package]]
+name = "prayog-mcp"
+version = "0.2.0"
+dependencies = [
+ "axum",
+ "base64 0.22.1",
+ "bytes",
+ "color_quant 2.0.0",
+ "futures-util",
+ "gif",
+ "hound",
+ "mp4",
+ "openh264",
+ "prayog-core",
+ "prayog-raster",
+ "prayog-tools",
+ "rayon",
+ "rmcp",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tokio-stream",
+ "ureq",
+]
+
+[[package]]
+name = "prayog-raster"
+version = "0.2.0"
+dependencies = [
+ "fontdue",
+ "prayog-core",
+ "prayog-typeset",
+ "serde_json",
+ "tiny-skia",
+]
+
+[[package]]
+name = "prayog-tools"
+version = "0.2.0"
+dependencies = [
+ "prayog-core",
+ "prayog-icons",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "prayog-typeset"
+version = "0.2.0"
+dependencies = [
+ "ttf-parser",
+]
+
+[[package]]
+name = "prayog-wasm"
+version = "0.2.0"
+dependencies = [
+ "prayog-core",
+ "prayog-icons",
+ "serde_json",
+ "wasm-bindgen",
 ]
 
 [[package]]

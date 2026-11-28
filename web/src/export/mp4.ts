@@ -1,7 +1,7 @@
 // WebM -> H.264 MP4 with ffmpeg.wasm (single thread, no COOP/COEP needed). Loaded only when MP4 is chosen.
 import { CancelledError, type Job, type Result } from "./run";
 
-const CACHE = "lemma-ffmpeg-v1";
+const CACHE = "prayog-ffmpeg-v1";
 const LOAD_STALL_MS = 30_000;
 
 export type Stage = { kind: "download" | "convert"; ratio?: number };

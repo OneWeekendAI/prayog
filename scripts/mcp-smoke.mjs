@@ -1,4 +1,4 @@
-// MCP smoke test: spawn lemma-mcp, handshake over stdio, exercise the tools. Fails on any miss.
+// MCP smoke test: spawn prayog-mcp, handshake over stdio, exercise the tools. Fails on any miss.
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -6,12 +6,12 @@ import { dirname, join } from "node:path";
 import assert from "node:assert/strict";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const bin = join(root, "target/release/lemma-mcp");
+const bin = join(root, "target/release/prayog-mcp");
 const demoPath = join(root, "web/src/scenes/derivative-of-sin.json");
 const demo = readFileSync(demoPath, "utf8");
 
-// LEMMA_SMOKE_LAUNCHER=<path to bin/lemma-mcp.js> runs the same checks through the npx launcher (packaging/npm/lemma-mcp).
-const launcher = process.env.LEMMA_SMOKE_LAUNCHER;
+// PRAYOG_SMOKE_LAUNCHER=<path to bin/prayog-mcp.js> runs the same checks through the npx launcher (packaging/npm/prayog-mcp).
+const launcher = process.env.PRAYOG_SMOKE_LAUNCHER;
 const child = launcher ? spawn(process.execPath, [launcher], { cwd: root, stdio: ["pipe", "pipe", "inherit"] }) : spawn(bin, [], { cwd: root, stdio: ["pipe", "pipe", "inherit"] });
 let buf = "";
 let nextId = 1;

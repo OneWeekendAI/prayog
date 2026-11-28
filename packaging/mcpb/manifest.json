@@ -1,28 +1,28 @@
 {
   "manifest_version": "0.3",
-  "name": "lemma-mcp",
-  "display_name": "Lemma: math animations",
-  "version": "0.1.0",
+  "name": "prayog-mcp",
+  "display_name": "Prayog: math animations",
+  "version": "0.2.0",
   "description": "Author, check and render math animation videos from a chat: scenes, lint, CAS checks, contact sheets, live preview, MP4 and GIF export, optional narration.",
-  "long_description": "Lemma runs locally (no server, no account). Your assistant builds a scene with small editing tools, lints it, verifies the algebra with a built-in CAS, looks at frames and contact sheets, then exports MP4/GIF/WAV. A live preview opens in your browser while it works. Work is saved under ~/Lemma unless the bundle is run from a Lemma checkout.",
-  "author": { "name": "Lemma" },
+  "long_description": "Prayog runs locally (no server, no account). Your assistant builds a scene with small editing tools, lints it, verifies the algebra with a built-in CAS, looks at frames and contact sheets, then exports MP4/GIF/WAV. A live preview opens in your browser while it works. Work is saved under ~/Prayog unless the bundle is run from a Prayog checkout.",
+  "author": { "name": "Prayog" },
   "license": "Apache-2.0",
-  "homepage": "https://github.com/OneWeekendAI/maths",
-  "repository": { "type": "git", "url": "https://github.com/OneWeekendAI/maths" },
+  "homepage": "https://github.com/OneWeekendAI/prayog",
+  "repository": { "type": "git", "url": "https://github.com/OneWeekendAI/prayog" },
   "keywords": ["math", "animation", "video", "education", "mcp"],
   "server": {
     "type": "binary",
-    "entry_point": "server/lemma-mcp",
+    "entry_point": "server/prayog-mcp",
     "mcp_config": {
-      "command": "${__dirname}/server/lemma-mcp",
+      "command": "${__dirname}/server/prayog-mcp",
       "args": [],
       "env": {
-        "LEMMA_ROOT": "${user_config.workspace_dir}",
+        "PRAYOG_ROOT": "${user_config.workspace_dir}",
         "OPENAI_API_KEY": "${user_config.openai_api_key}",
         "ELEVENLABS_API_KEY": "${user_config.elevenlabs_api_key}"
       },
       "platform_overrides": {
-        "win32": { "command": "${__dirname}/server/lemma-mcp.exe" }
+        "win32": { "command": "${__dirname}/server/prayog-mcp.exe" }
       }
     }
   },
@@ -55,7 +55,7 @@
       "title": "Workspace folder",
       "description": "Where scenes and exported videos are saved.",
       "required": true,
-      "default": "${HOME}/Lemma"
+      "default": "${HOME}/Prayog"
     },
     "openai_api_key": {
       "type": "string",

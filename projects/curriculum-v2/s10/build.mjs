@@ -27,7 +27,7 @@ const caExpr = (n) => row(n).map((co, k) => `${co}*a^${n - k}*b^${k}`).join("+")
 try {
   const pr = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Binomial theorem and Pascal's triangle", audience: "secondary school" } });
   writeFileSync(join(here, "_prompt.txt"), JSON.stringify(pr, null, 1));
-  for (const [uri, f] of [["lemma://catalog", "_catalog.txt"], ["lemma://style-guide", "_style-guide.txt"]]) {
+  for (const [uri, f] of [["prayog://catalog", "_catalog.txt"], ["prayog://style-guide", "_style-guide.txt"]]) {
     const r = await c.request("resources/read", { uri });
     writeFileSync(join(here, f), r.contents.map((x) => x.text).join("\n"));
   }

@@ -1,4 +1,4 @@
-// m03: Solving linear equations (3x + 5 = 20, balance steps), middle school, built only through lemma-mcp tool calls.
+// m03: Solving linear equations (3x + 5 = 20, balance steps), middle school, built only through prayog-mcp tool calls.
 import { copyFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";

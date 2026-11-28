@@ -1,4 +1,4 @@
-// m04 (v2): Angle sum of a triangle. Built only through lemma-mcp tool calls.
+// m04 (v2): Angle sum of a triangle. Built only through prayog-mcp tool calls.
 //   node projects/curriculum-v2/m04/build.mjs [--sheet-only]
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -23,7 +23,7 @@ const AL = 50, BE = 60, GA = 70;
 try {
   const pr = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Angle sum of a triangle", audience: "middle school" } });
   log("prompt chars", JSON.stringify(pr).length);
-  for (const uri of ["lemma://catalog", "lemma://style-guide"]) { const r = await c.request("resources/read", { uri }); log(uri, JSON.stringify(r).length); }
+  for (const uri of ["prayog://catalog", "prayog://style-guide"]) { const r = await c.request("resources/read", { uri }); log(uri, JSON.stringify(r).length); }
   await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "anim", "timeline", "math", "geometry", "recipes", "lesson", "output"] });
 
   const ev = async (expr) => { out.cas++; return Number(await call("cas", { op: "evaluate", expr })); };

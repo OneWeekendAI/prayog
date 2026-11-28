@@ -1,4 +1,4 @@
-// V1c parity: native (lemma-raster via export_png) vs web Canvas2D (Playwright + vite dev) at the same size and times.
+// V1c parity: native (prayog-raster via export_png) vs web Canvas2D (Playwright + vite dev) at the same size and times.
 // Usage: node scripts/v1c-parity.mjs   (writes exports/v1c/parity/*.png and prints mean abs diff per frame)
 import { start, root } from "./v1c-mcp.mjs";
 import { createRequire } from "node:module";

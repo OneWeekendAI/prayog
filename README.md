@@ -1,14 +1,16 @@
-# Lemma
+# Prayog
 
-[![CI](https://github.com/OneWeekendAI/maths/actions/workflows/ci.yml/badge.svg)](https://github.com/OneWeekendAI/maths/actions/workflows/ci.yml)
+[![CI](https://github.com/OneWeekendAI/prayog/actions/workflows/ci.yml/badge.svg)](https://github.com/OneWeekendAI/prayog/actions/workflows/ci.yml)
 
-Prototype (v0.2) of a math animation platform. A scene (JSON IR) is turned into frames by a Rust engine (`frame(scene, t)` is a pure function). The same engine runs as WASM in a SolidJS editor and natively in a local MCP server that an LLM can drive. Built-in samples live in `web/src/scenes` (derivative of sin, Pythagoras, engine features, Fourier, FTC, Taylor); `scene_list` shows them.
+Prayog (Hindi: experiment) is a JSON-scene explainer-video engine. You describe a scene as JSON, and a deterministic Rust engine turns it into frames (`frame(scene, t)` is a pure function). The same engine runs as WASM in a SolidJS editor and natively in a local MCP server that an LLM can drive.
+
+Maths is supported today (equations, graphs, geometry, a built-in CAS, narration, MP4/GIF export). Physics and chemistry explainers are planned; some physics tools already exist.
 
 ## How it works today
 
 ```mermaid
 flowchart LR
-    subgraph Core["crates/lemma-core (Rust)"]
+    subgraph Core["crates/prayog-core (Rust)"]
         IR["ir.rs<br/>Scene IR: objects, timeline, trackers"]
         EXPR["expr.rs<br/>tiny CAS: parse, eval, derivative, simplify"]
         MOTION["motion.rs<br/>Compiled scene → frame(t)<br/>(pure, deterministic)"]
@@ -21,7 +23,7 @@ flowchart LR
     end
 
     subgraph Web["Browser: web/ (SolidJS)"]
-        WASM["lemma-wasm<br/>Engine: frame_json, ui_schema_json,<br/>validate, names"]
+        WASM["prayog-wasm<br/>Engine: frame_json, ui_schema_json,<br/>validate, names"]
         STORE["editor/store.ts<br/>scene store + undo/redo + autosave"]
         EDITOR["Editor UI (web/src/ui kit)<br/>Outline · Inspector (generated) · Timeline · Advanced JSON"]
         CANVAS["render.ts<br/>Canvas2D renderer + player"]
@@ -35,8 +37,8 @@ flowchart LR
     end
 
     subgraph Native["Local / native"]
-        MCP["lemma-mcp<br/>stdio MCP server, 189 tools"]
-        RASTER["lemma-raster<br/>display list → PNG (tiny-skia)"]
+        MCP["prayog-mcp<br/>stdio MCP server, 189 tools"]
+        RASTER["prayog-raster<br/>display list → PNG (tiny-skia)"]
         MCP --> RASTER
     end
 
@@ -53,19 +55,19 @@ There is no AI-generation step yet. Today an LLM authors scenes through the MCP 
 
 Pick one. The MCP server runs locally over stdio; your assistant drives it.
 
-**npx (any MCP client).** Needs Node 18+. The launcher downloads the matching release binary on first run, checks its SHA-256 and caches it in `~/.cache/lemma-mcp`.
+**npx (any MCP client).** Needs Node 18+. The launcher downloads the matching release binary on first run, checks its SHA-256 and caches it in `~/.cache/prayog-mcp`.
 
 ```json
-{ "mcpServers": { "lemma": { "command": "npx", "args": ["-y", "lemma-math-mcp"] } } }
+{ "mcpServers": { "prayog": { "command": "npx", "args": ["-y", "prayog-mcp"] } } }
 ```
 
-**Claude Desktop (.mcpb).** Download `lemma-mcp-<version>-<platform>-<arch>.mcpb` from the latest GitHub release and open it (or drag it into Claude Desktop, Settings, Extensions). It asks for a workspace folder (default `~/Lemma`) and optional OpenAI / ElevenLabs keys for cloud narration.
+**Claude Desktop (.mcpb).** Download `prayog-mcp-<version>-<platform>-<arch>.mcpb` from the latest GitHub release and open it (or drag it into Claude Desktop, Settings, Extensions). It asks for a workspace folder (default `~/Prayog`) and optional OpenAI / ElevenLabs keys for cloud narration.
 
-**Binaries.** Each release has `lemma-mcp-<target>.tar.gz` (`.zip` on Windows) for macOS (arm64, x86_64), Linux (x86_64, arm64) and Windows (x86_64), with a `.sha256` beside it. Unpack it, keep the `web/` folder next to the binary (the live preview serves it), and point your client at the `lemma-mcp` path.
+**Binaries.** Each release has `prayog-mcp-<target>.tar.gz` (`.zip` on Windows) for macOS (arm64, x86_64), Linux (x86_64, arm64) and Windows (x86_64), with a `.sha256` beside it. Unpack it, keep the `web/` folder next to the binary (the live preview serves it), and point your client at the `prayog-mcp` path.
 
-**From source.** `cargo build --release -p lemma-mcp` (add `cd web && npm ci && npm run build` for the live preview), then use `target/release/lemma-mcp`.
+**From source.** `cargo build --release -p prayog-mcp` (add `cd web && npm ci && npm run build` for the live preview), then use `target/release/prayog-mcp`.
 
-Scenes and exports go under `LEMMA_ROOT` (default `~/Lemma` for an installed binary, the checkout when run from one).
+Scenes and exports go under `PRAYOG_ROOT` (default `~/Prayog` for an installed binary, the checkout when run from one).
 
 ## Run
 
@@ -78,7 +80,7 @@ Needs Rust with the `wasm32-unknown-unknown` target and `wasm-pack` (or `wasm-bi
 ### Live preview
 
 In an MCP session, enable `output`, run `cd web && npm run build` once, then call `open_preview`. A browser tab opens at `http://127.0.0.1:<port>/?live=1` and redraws after every edit, undo or redo.
-`preview_status` shows the URL and connected tabs. Set `LEMMA_PREVIEW_PORT` to fix the port. The tab is read-only and never touches the editor autosave.
+`preview_status` shows the URL and connected tabs. Set `PRAYOG_PREVIEW_PORT` to fix the port. The tab is read-only and never touches the editor autosave.
 
 ## Check
 
@@ -90,11 +92,11 @@ cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs && (
 
 MCP-first launch (see [docs/11](docs/11-mcp-first-launch.md)): M1-M4 done, M5 done except the equation step morph, M6 (packaging) not started. Live preview, native MP4 export and TeX math are built. Curriculum eval: 32 of 32 topics pass, average visual score 3.31 of 5 (target 4); see [projects/curriculum-v2/SCORECARD.md](projects/curriculum-v2/SCORECARD.md).
 
-## Driving Lemma from an LLM (MCP)
+## Driving Prayog from an LLM (MCP)
 
-`crates/lemma-mcp` is a local stdio MCP server over the same Rust core (`crates/lemma-raster` rasterises display lists to PNG with tiny-skia and a bundled DejaVu Sans). An LLM can author a scene, validate it, CAS-check the math and look at rendered frames, with no server.
+`crates/prayog-mcp` is a local stdio MCP server over the same Rust core (`crates/prayog-raster` rasterises display lists to PNG with tiny-skia and a bundled DejaVu Sans). An LLM can author a scene, validate it, CAS-check the math and look at rendered frames, with no server.
 
-Setup (Claude Code): the repo's `.mcp.json` already registers it (`cargo run -q --release -p lemma-mcp`). Or build once with `cargo build --release -p lemma-mcp` and point any MCP client at `target/release/lemma-mcp`. Set `LEMMA_ROOT` if the client does not start in the repo.
+Setup (Claude Code): the repo's `.mcp.json` already registers it (`cargo run -q --release -p prayog-mcp`). Or build once with `cargo build --release -p prayog-mcp` and point any MCP client at `target/release/prayog-mcp`. Set `PRAYOG_ROOT` if the client does not start in the repo.
 
 Tools:
 
@@ -111,7 +113,7 @@ Every tool taking `scene_json` also accepts `scene_name` (a file in `web/src/sce
 
 ### Toolsets and quickstart
 
-The server also exposes the tool layer (`crates/lemma-tools`): 189 tools (checked by the registry test in `crates/lemma-tools/tests/tools.rs`), 25 of them physics tools. Only `core` is listed at start; `toolsets_enable([...])` adds more and sends `tools/list_changed` (or start with `--all`). Run `toolsets_list` for the current toolsets and counts. They include core, object, style, number, shape, text, layout, group, anim, timeline, graph, math, geometry, recipes (topic recipes), lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`), output (4: `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`). See [docs/12-tool-catalog.md](docs/12-tool-catalog.md).
+The server also exposes the tool layer (`crates/prayog-tools`): 189 tools (checked by the registry test in `crates/prayog-tools/tests/tools.rs`), 25 of them physics tools. Only `core` is listed at start; `toolsets_enable([...])` adds more and sends `tools/list_changed` (or start with `--all`). Run `toolsets_list` for the current toolsets and counts. They include core, object, style, number, shape, text, layout, group, anim, timeline, graph, math, geometry, recipes (topic recipes), lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`), output (4: `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`). See [docs/12-tool-catalog.md](docs/12-tool-catalog.md).
 
 ```
 toolsets_enable({"names":["shape","text","anim","timeline","graph","layout","number","recipes","lesson","output"]})
@@ -134,12 +136,12 @@ Backends: `auto` (macOS `say`, else `espeak-ng`; if neither exists it errors wit
 
 ## Layout
 
-- `crates/lemma-core`: IR, tiny CAS (parse, eval, derivative), motion, display list. No wasm deps.
-- `crates/lemma-tools`: the tool layer (registry, session with undo, toolsets, lint, autofix, recipes, lesson and output tools, physics tools).
-- `crates/lemma-typeset`: TeX-subset math typesetting (OpenType MATH layout to glyph paths).
-- `crates/lemma-raster`: native-only DisplayList to PNG.
-- `crates/lemma-mcp`: the MCP server binary (stdio, live preview, native MP4 export).
-- `crates/lemma-wasm`: wasm-bindgen wrapper (`Engine`).
+- `crates/prayog-core`: IR, tiny CAS (parse, eval, derivative), motion, display list. No wasm deps.
+- `crates/prayog-tools`: the tool layer (registry, session with undo, toolsets, lint, autofix, recipes, lesson and output tools, physics tools).
+- `crates/prayog-typeset`: TeX-subset math typesetting (OpenType MATH layout to glyph paths).
+- `crates/prayog-raster`: native-only DisplayList to PNG.
+- `crates/prayog-mcp`: the MCP server binary (stdio, live preview, native MP4 export).
+- `crates/prayog-wasm`: wasm-bindgen wrapper (`Engine`).
 - `web/`: Vite + TypeScript + SolidJS player; the side panel edits the scene JSON live.
 - `scripts/`: wasm build, Node smoke tests, tool-compose scripts.
 - `projects/`: lessons built through MCP, with per-lesson `GAPS.md` and the curriculum scorecards.

@@ -1,5 +1,5 @@
-// Display names come from lemma-core (names.rs) via wasm; this is only a cached accessor.
-import { object_names_json } from "../wasm/lemma_wasm";
+// Display names come from prayog-core (names.rs) via wasm; this is only a cached accessor.
+import { object_names_json } from "../wasm/prayog_wasm";
 import type { Scene } from "./schema";
 
 let lastKey = "";

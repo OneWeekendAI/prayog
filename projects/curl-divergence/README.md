@@ -1,10 +1,10 @@
 # Curl and divergence: spreading and spinning
 
-A 77 s intuition-first lesson for first-year university students, built only through `lemma-mcp` tool calls (same harness as `projects/taylor`). Problems found are in [GAPS.md](GAPS.md).
+A 77 s intuition-first lesson for first-year university students, built only through `prayog-mcp` tool calls (same harness as `projects/taylor`). Problems found are in [GAPS.md](GAPS.md).
 
 ## Run
 ```
-cargo build -p lemma-mcp --release
+cargo build -p prayog-mcp --release
 node projects/curl-divergence/build.mjs              # CAS checks, build, lint loop, contact sheet, save, VTT, MP4
 node projects/curl-divergence/build.mjs --no-video   # skip the MP4
 node projects/curl-divergence/build.mjs --sheet-only # build + contact sheet only

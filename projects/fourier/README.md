@@ -1,6 +1,6 @@
 # Fourier transform: building any wave from circles and sines
 
-A 115.8 s, 16:9 explainer built entirely through `lemma-mcp` tool calls (no hand-written scene JSON).
+A 115.8 s, 16:9 explainer built entirely through `prayog-mcp` tool calls (no hand-written scene JSON).
 
 ## What the video shows
 
@@ -21,7 +21,7 @@ Every beat has a caption (also exported as `exports/fourier.vtt`).
 `build.mjs` asserts, before building: `math_check_steps` on `d/dx(−cos 3x / 3) = sin 3x`; `cas evaluate` of b_k = (2/π)(1 − cos kπ)/k equal to 4/(πk) for odd k and 0 for even k; the 20-term sum at x = π/2 ≈ 0.984; the closed-form winding centre of mass X(3) = 0.5, X(2) ≈ 0, and X(f) against a numeric midpoint integral at five f values.
 
 ## Rebuild
-From the repo root (needs `target/release/lemma-mcp`, else `cargo build --release -p lemma-mcp`):
+From the repo root (needs `target/release/prayog-mcp`, else `cargo build --release -p prayog-mcp`):
 
 ```
 node projects/fourier/build.mjs               # scene + checks + lint/autofix + save + contact sheet + VTT + 1080p30 MP4 (~80 s)

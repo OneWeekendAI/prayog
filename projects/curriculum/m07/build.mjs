@@ -1,4 +1,4 @@
-// m07: Slope and y = mx + b (rise/run triangle, m and b sliders), middle school, built only through lemma-mcp tool calls.
+// m07: Slope and y = mx + b (rise/run triangle, m and b sliders), middle school, built only through prayog-mcp tool calls.
 import { copyFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";

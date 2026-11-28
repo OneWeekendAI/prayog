@@ -1,10 +1,10 @@
 # Fundamental Theorem of Calculus (end-to-end MCP test)
 
-An 82 s lesson for first-year university students, built only through `lemma-mcp` tool calls, as an acceptance test of M1–M4, the M2 prompt and resources, and the M3 live preview. Problems found are in [GAPS.md](GAPS.md).
+An 82 s lesson for first-year university students, built only through `prayog-mcp` tool calls, as an acceptance test of M1–M4, the M2 prompt and resources, and the M3 live preview. Problems found are in [GAPS.md](GAPS.md).
 
 ## Run
 ```
-cargo build -p lemma-mcp --release && ./scripts/build-wasm.sh && (cd web && npm i && npm run build)
+cargo build -p prayog-mcp --release && ./scripts/build-wasm.sh && (cd web && npm i && npm run build)
 node projects/ftc/build.mjs                 # everything: CAS, live preview with Playwright, build, lint loop, sheet, save, VTT, MP4
 node projects/ftc/build.mjs --no-video      # skip the MP4
 node projects/ftc/build.mjs --no-preview    # skip the browser

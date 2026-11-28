@@ -5,7 +5,7 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
 
 ## Quick fixes
 - [x] F1 Storyboard steps accept tier-2 tools (lesson.rs:339, follow timeline_beat's rule)
-- [x] F2 Expression parser depth + length cap (lemma-core expr.rs) — no stack overflow from MCP input
+- [x] F2 Expression parser depth + length cap (prayog-core expr.rs) — no stack overflow from MCP input
 - [x] F3 push_arrowed panic on empty/NaN segment (motion.rs:361)
 - [x] F4 IR upper bounds on duration / aspect / size (ir.rs:429-432)
 - [x] F5 Docs refresh: README (tool count, crates, save command), docs/README index, roadmap 08 + 11 status, taylor GAPS fixed marks
@@ -29,7 +29,7 @@ Rule: one item per commit, `cargo test --workspace` and `cargo clippy --workspac
   - [x] Q2e Rebuild 32 curriculum topics from scratch (v3) and rescore; target avg visual >= 4 — done: avg 3.31 → 3.83, 24/32 at 4, target not met (see projects/curriculum-v3/SCORECARD.md)
 
 ## Missing features
-- [x] M6 packaging (cargo-dist binaries, .mcpb, npx lemma-mcp, gallery) — set up, not published (see RELEASING.md)
+- [x] M6 packaging (cargo-dist binaries, .mcpb, npx prayog-mcp, gallery) — set up, not published (see RELEASING.md)
 - [x] Voice-over / TTS: `narrate`, `narration_set`, `export_video` `narration: true`, player audio sync
 - [x] Equation morph (AST diff): `anim_morph_math` (Q4a)
 - [x] GIF export

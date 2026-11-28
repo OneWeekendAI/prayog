@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.2.0
+
+- Renamed the project from Lemma to Prayog: crates (`prayog-*`), MCP server, npm package (`prayog-mcp`), `.mcpb` manifest, web title, workflows and docs.
+- Scene schema identifier is now `prayog.scene.v*`; environment variables use the `PRAYOG_` prefix.
+- Repository moved to `OneWeekendAI/prayog`.
+- All crates and packages share version 0.2.0.
+- README now describes Prayog as a JSON-scene explainer-video engine for maths, with physics and chemistry planned.
+- Generated `contact-sheet.png` files under `projects/` are no longer tracked.

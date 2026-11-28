@@ -4,19 +4,19 @@ Status: **plan only, nothing built yet.** Waiting for approval.
 
 ## Goal
 
-Reuse Lemma's engine, tools, lint, autofix and export to make physics explainer videos, the same way the math side does: an LLM builds a lesson through MCP tools, the CAS checks the formulas, and the result exports to MP4 with no hand edits.
+Reuse Prayog's engine, tools, lint, autofix and export to make physics explainer videos, the same way the math side does: an LLM builds a lesson through MCP tools, the CAS checks the formulas, and the result exports to MP4 with no hand edits.
 
 ## Isolation (so we don't clash with the other agents)
 
 - Work happens in a **separate git worktree**: `/Users/ritwiksingh/Desktop/extra/maths-physics` on branch `physics`, cut from `main` at `9d7f713`. The main checkout (`maths/`) and the agent worktrees (`prim-fields`, `prim-diagrams`) are never touched.
 - **All new code lives in new files:**
-  - `crates/lemma-tools/src/tools/physics*.rs` (new toolset `physics`)
-  - `crates/lemma-tools/src/physics/` (simulation helpers: integrators, sampling)
-  - `crates/lemma-tools/tests/phys*.rs`
+  - `crates/prayog-tools/src/tools/physics*.rs` (new toolset `physics`)
+  - `crates/prayog-tools/src/physics/` (simulation helpers: integrators, sampling)
+  - `crates/prayog-tools/tests/phys*.rs`
   - `projects/physics/` (sample lessons, eval set, scorecard)
   - `docs/15-physics-plan.md`, `docs/16-physics-tracker.md`
 - **Shared files edited only by adding lines:** `tools/mod.rs` (+`pub mod physics...;`), the registry list (+ the new tools), `docs/README.md` index (+1 row). These are one-line appends and merge cleanly.
-- **No changes to `lemma-core`** (IR, motion, renderers) in phases 1-3. Physics is built from existing primitives: `Parametric`, `Polyline`, `Segment` with arrows, `Group` transforms, trackers, `Tween`, `Point`, `Text`/`Math`. If a real engine gap appears, it is written up in the tracker and raised with you first, not patched silently.
+- **No changes to `prayog-core`** (IR, motion, renderers) in phases 1-3. Physics is built from existing primitives: `Parametric`, `Polyline`, `Segment` with arrows, `Group` transforms, trackers, `Tween`, `Point`, `Text`/`Math`. If a real engine gap appears, it is written up in the tracker and raised with you first, not patched silently.
 - Rebase onto `main` at the end of each phase. `prim-fields` already adds slope fields and gradient arrows; once merged into main, phase 4 (fields) reuses them instead of duplicating.
 
 ## Key design choice: precompute, then play
@@ -42,7 +42,7 @@ Tools (`physics` toolset, tier 1-2):
 
 Helpers: an RK4 integrator and a sampler that turns a simulated trace into keyframes within a point budget (lint already flags heavy scenes).
 
-Check: `cargo test -p lemma-tools --test phys1` plus a contact sheet and an MP4 for 3 sample lessons (projectile, spring, pendulum). Unit tests compare against closed forms (range = v²sin2θ/g, T = 2π√(L/g), etc.) within a tolerance.
+Check: `cargo test -p prayog-tools --test phys1` plus a contact sheet and an MP4 for 3 sample lessons (projectile, spring, pendulum). Unit tests compare against closed forms (range = v²sin2θ/g, T = 2π√(L/g), etc.) within a tolerance.
 
 ### Phase 2 - Recipes + lesson flow
 - 8 physics recipes in `recipes` style: `projectile_range`, `shm_spring`, `pendulum_period`, `inclined_plane`, `newton_second_law`, `momentum_collision`, `circular_motion`, `energy_conservation`.
@@ -65,5 +65,5 @@ Each phase ticks its box in `docs/16-physics-tracker.md` only after its check co
 ## Open questions for you
 1. Scope of the first slice: mechanics only (recommended), or mechanics + waves together?
 2. Audience: school physics first (GCSE/A-level/class 9-12), or include university?
-3. Should physics stay a toolset inside Lemma (recommended, shares everything) or become its own product name later?
+3. Should physics stay a toolset inside Prayog (recommended, shares everything) or become its own product name later?
 4. Who merges `physics` into `main`, and when: per phase, or only at the end?

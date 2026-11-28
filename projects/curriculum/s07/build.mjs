@@ -1,4 +1,4 @@
-// s07: Conditional probability and Bayes (tree diagram, disease test), only lemma-mcp tool calls.
+// s07: Conditional probability and Bayes (tree diagram, disease test), only prayog-mcp tool calls.
 //   node projects/curriculum/s07/build.mjs [--sheet-only]
 import { copyFileSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
 import { join } from "node:path";

@@ -1,4 +1,4 @@
-// h02 v2: Derivative as slope of the tangent. Only lemma-mcp tool calls after the prompt/resources read (see explore.mjs).
+// h02 v2: Derivative as slope of the tangent. Only prayog-mcp tool calls after the prompt/resources read (see explore.mjs).
 import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";

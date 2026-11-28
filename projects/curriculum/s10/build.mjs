@@ -1,4 +1,4 @@
-// s10: Binomial theorem and Pascal's triangle, only lemma-mcp tool calls.
+// s10: Binomial theorem and Pascal's triangle, only prayog-mcp tool calls.
 //   node projects/eval/s10/build.mjs [--sheet-only]
 import { copyFileSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
@@ -29,7 +29,7 @@ const caExpr = (n) => row(n).map((co, k) => `${co}*a^${n - k}*b^${k}`).join("+")
 try {
   const p = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Binomial theorem and Pascal's triangle", length: "45", audience: "secondary school" } });
   log(`make_lesson prompt: ${p.messages.map((m) => m.content.text).join("").length} chars`);
-  for (const u of ["lemma://catalog", "lemma://style-guide"]) { const r = await c.request("resources/read", { uri: u }); log(`read ${u}: ${r.contents.map((x) => x.text).join("").length} chars`); }
+  for (const u of ["prayog://catalog", "prayog://style-guide"]) { const r = await c.request("resources/read", { uri: u }); log(`read ${u}: ${r.contents.map((x) => x.text).join("").length} chars`); }
   await call("help", {});
   await call("toolsets_list", {});
   await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "group", "anim", "timeline", "graph", "math", "lesson", "output"] });

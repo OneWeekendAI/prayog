@@ -1,4 +1,4 @@
-// u02: Eigenvectors and eigenvalues, built only through lemma-mcp tool calls.
+// u02: Eigenvectors and eigenvalues, built only through prayog-mcp tool calls.
 // node projects/curriculum/u02/build.mjs [--sheet-only | --no-video]
 import { copyFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
@@ -23,8 +23,8 @@ try {
   // ============================================================ 0. orient like a user's assistant
   const pr = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Eigenvectors and eigenvalues", length: "45s", audience: "first-year university" } });
   log(`make_lesson prompt: ${JSON.stringify(pr).length} chars`);
-  const cat = await c.request("resources/read", { uri: "lemma://catalog" });
-  const sg = await c.request("resources/read", { uri: "lemma://style-guide" });
+  const cat = await c.request("resources/read", { uri: "prayog://catalog" });
+  const sg = await c.request("resources/read", { uri: "prayog://style-guide" });
   log(`catalog ${cat.contents[0].text.length} chars, style guide ${sg.contents[0].text.length} chars`);
   await call("help", {});
   await call("toolsets_list", {});

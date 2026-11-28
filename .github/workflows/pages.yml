@@ -37,7 +37,7 @@ jobs:
           cargo install --locked wasm-bindgen-cli --version "$v"
           scripts/build-wasm.sh
           (cd web && npm ci && npm run build)
-          cargo build --release --locked -p lemma-mcp
+          cargo build --release --locked -p prayog-mcp
       - run: sudo apt-get install -y imagemagick
       - run: node scripts/build-gallery.mjs
       - uses: actions/configure-pages@v5

@@ -19,7 +19,7 @@ const TAU = 2 * Math.PI;
 try {
   const pr = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Unit circle and sine/cosine graphs", length: "45", audience: "secondary school" } });
   log("prompt ok", pr.messages?.length);
-  for (const u of ["lemma://catalog", "lemma://style-guide"]) { const r = await c.request("resources/read", { uri: u }); log("resource", u, r.contents[0].text.length); }
+  for (const u of ["prayog://catalog", "prayog://style-guide"]) { const r = await c.request("resources/read", { uri: u }); log("resource", u, r.contents[0].text.length); }
   await call("help", {});
   await call("toolsets_list", {});
   await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "group", "anim", "timeline", "graph", "math", "lesson", "output"] });

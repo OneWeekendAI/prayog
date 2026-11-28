@@ -1,4 +1,4 @@
-// p03: Equivalent fractions and comparing, primary level. Built only through lemma-mcp tool calls.
+// p03: Equivalent fractions and comparing, primary level. Built only through prayog-mcp tool calls.
 import { copyFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
@@ -20,7 +20,7 @@ try {
   // 1. orient (as the make_lesson prompt says)
   const pr = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Equivalent fractions and comparing", length: "45 seconds", audience: "primary school (age 9)" } });
   log("prompt ok", JSON.stringify(pr).length);
-  for (const u of ["lemma://catalog", "lemma://style-guide"]) { const r = await c.request("resources/read", { uri: u }); log("resource", u, r.contents[0].text.length); }
+  for (const u of ["prayog://catalog", "prayog://style-guide"]) { const r = await c.request("resources/read", { uri: u }); log("resource", u, r.contents[0].text.length); }
   await call("help", {});
   await call("toolsets_list", {});
   await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "group", "anim", "timeline", "graph", "math", "lesson", "output"] });

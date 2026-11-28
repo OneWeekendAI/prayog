@@ -15,8 +15,8 @@ const call = async (name, args = {}) => {
 const short = (r) => (typeof r === "string" ? r : JSON.stringify(r)).slice(0, 1800);
 
 await m.request("prompts/get", { name: "make_lesson", arguments: { topic: "Partial derivatives and the gradient", audience: "university" } });
-await m.request("resources/read", { uri: "lemma://catalog" });
-await m.request("resources/read", { uri: "lemma://style-guide" });
+await m.request("resources/read", { uri: "prayog://catalog" });
+await m.request("resources/read", { uri: "prayog://style-guide" });
 await call("toolsets_list");
 await call("toolsets_enable", { names: ["lesson", "object", "style", "text", "anim", "graph", "math", "output", "shape", "layout"] }).catch((e) => console.log("enable:", String(e).slice(0, 200)));
 

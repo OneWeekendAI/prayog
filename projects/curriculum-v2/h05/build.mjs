@@ -1,4 +1,4 @@
-// h05 v2: u-substitution and area between curves. Only lemma-mcp tool calls after the prompt/resources read (see explore.mjs).
+// h05 v2: u-substitution and area between curves. Only prayog-mcp tool calls after the prompt/resources read (see explore.mjs).
 import { writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";

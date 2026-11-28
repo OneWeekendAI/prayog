@@ -25,7 +25,7 @@ const bbox = (page: Page) =>
 
 async function openBroken(page: Page) {
   const broken = { ...demo, viewport: { w: 1920, h: 1080 } };
-  await page.addInitScript((s) => localStorage.setItem("lemma.scene.v1", s), JSON.stringify(broken));
+  await page.addInitScript((s) => localStorage.setItem("prayog.scene.v1", s), JSON.stringify(broken));
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "Outline" })).toBeVisible();
   await page.getByLabel("Seek").fill("11");

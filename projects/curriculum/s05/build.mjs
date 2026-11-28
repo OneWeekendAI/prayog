@@ -19,7 +19,7 @@ const A = 0.7, TH = 1.0; // fixed angle a, final theta
 try {
   const pr = await c.request("prompts/get", { name: "make_lesson", arguments: { topic: "Trig identities: sin^2+cos^2=1 and the addition formula", length: "45", audience: "secondary school" } });
   log("prompt ok", pr.messages?.length);
-  for (const u of ["lemma://catalog", "lemma://style-guide"]) { const r = await c.request("resources/read", { uri: u }); log("resource", u, r.contents[0].text.length); }
+  for (const u of ["prayog://catalog", "prayog://style-guide"]) { const r = await c.request("resources/read", { uri: u }); log("resource", u, r.contents[0].text.length); }
   await call("help", {});
   await call("toolsets_list", {});
   await call("toolsets_enable", { names: ["object", "style", "number", "shape", "text", "layout", "group", "anim", "timeline", "graph", "math", "lesson", "output"] });

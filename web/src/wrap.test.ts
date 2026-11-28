@@ -1,16 +1,16 @@
-// Text wrapping is decided by the engine (lemma-core), never by the browser: the native rasteriser and the Canvas
+// Text wrapping is decided by the engine (prayog-core), never by the browser: the native rasteriser and the Canvas
 // renderer both receive one display item per line with identical break points and baselines. This test loads the
-// real wasm engine and checks the same fixture as `wrapped_text_is_one_item_per_line` in crates/lemma-core
+// real wasm engine and checks the same fixture as `wrapped_text_is_one_item_per_line` in crates/prayog-core
 // (lines and baselines), then draws it through `drawScene` with a recording context to prove the canvas puts every
 // line exactly where the engine said.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { Engine, initSync, wrap_lines_json } from "./wasm/lemma_wasm";
+import { Engine, initSync, wrap_lines_json } from "./wasm/prayog_wasm";
 import { drawScene, type Item, type Meta } from "./render";
 
 const TEXT = "The slope of the tangent line changes as the point moves along the curve";
-// keep in sync with WRAP_FIXTURE in crates/lemma-core/src/motion.rs
+// keep in sync with WRAP_FIXTURE in crates/prayog-core/src/motion.rs
 const FIXTURE = JSON.stringify({
   version: "0.1",
   duration: 2,
@@ -21,7 +21,7 @@ const FIXTURE = JSON.stringify({
 const GOLDEN = ["The slope of the", "tangent line changes", "as the point moves", "along the curve"];
 
 function engine() {
-  initSync({ module: readFileSync(join(process.cwd(), "src/wasm/lemma_wasm_bg.wasm")) });
+  initSync({ module: readFileSync(join(process.cwd(), "src/wasm/prayog_wasm_bg.wasm")) });
   return new Engine(FIXTURE);
 }
 
@@ -55,7 +55,7 @@ describe("shared text wrapping", () => {
     });
   });
 
-  it("the exported wrap function gives the same lines (what lemma-raster uses)", () => {
+  it("the exported wrap function gives the same lines (what prayog-raster uses)", () => {
     engine();
     expect(JSON.parse(wrap_lines_json(TEXT, 28, 300))).toEqual(GOLDEN);
     expect(JSON.parse(wrap_lines_json("short", 28, 300))).toEqual(["short"]);
