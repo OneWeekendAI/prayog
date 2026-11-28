@@ -56,41 +56,42 @@ try {
   const POS = "#58c4dd", NEG = "#ff8a65", GOOD = "#81c784";
 
   const NL = "nl", NLY = 330;
-  await call("layout_number_line", { id: NL, range: [-6, 6, 1], at: [640, NLY], length: 1180, tick_label_size: 40 });
-  const pt = (id, v, color) => call("shape_point", { id, at: [v, 0], space: NL, radius: 18, style: { color } });
+  await call("layout_number_line", { id: NL, range: [-6, 6, 1], at: [640, NLY], length: 1200, tick_label_size: 60 });
+  const pt = (id, v, color) => call("shape_point", { id, at: [v, 0], space: NL, radius: 28, style: { color } });
   await pt("p2", 2, POS);
   await pt("pm3", -3, NEG);
   await pt("pm4", -4, NEG);
   await pt("p2b", 2, POS);
-  await call("number_line_jump", { id: "j1", line: NL, from: 2, to: -3, label: "$-5$", style: { color: NEG, width: 6 }, height: 130, label_size: 52 });
-  await call("number_line_jump", { id: "j2", line: NL, from: 2, to: -3, label: "$+(-5)$", side: "below", style: { color: POS, width: 6 }, height: 110, label_size: 52 });
-  await call("number_line_jump", { id: "j4", line: NL, from: -4, to: 2, label: "$+6$", style: { color: GOOD, width: 6 }, height: 140, label_size: 52 });
-  const EY = 600;
-  const eq = (id, tex, size = 96, y = EY) => call("text_math", { id, tex, at: [640, y], size });
+  await call("number_line_jump", { id: "j1", line: NL, from: 2, to: -3, label: "$-5$", style: { color: NEG, width: 6 }, height: 190, label_size: 80 });
+  await call("number_line_jump", { id: "j2", line: NL, from: 2, to: -3, label: "$+(-5)$", side: "below", style: { color: POS, width: 6 }, height: 120, label_size: 80 });
+  await call("number_line_jump", { id: "j4", line: NL, from: -4, to: 2, label: "$+6$", style: { color: GOOD, width: 6 }, height: 190, label_size: 80 });
+  const EY = 610;
+  const eq = (id, tex, size = 120, y = EY) => call("text_math", { id, tex, at: [640, y], size });
   await eq("e1", `2 - 5 = -3`);
-  await eq("e2", `2 \\id{s}{- 5} = 2 \\id{p}{+ (-5)} = -3`, 88);
-  await eq("e3", `3 \\id{s}{- (-2)} = 3 \\id{p}{+ 2} = 5`, 88);
-  await eq("e4", `-4 \\id{s}{- (-6)} = -4 \\id{p}{+ 6} = 2`, 88);
-  await eq("e5", `-4 + 6 = 2`, 96, 545);
-  await call("text_math", { id: "r1", tex: `a - b = a + (-b)`, at: [640, 250], size: 110 });
-  await call("text_math", { id: "r2", tex: `a - (-b) = a + b`, at: [640, 470], size: 110 });
+  await eq("e2", `2 \\id{s}{- 5} = 2 \\id{p}{+ (-5)} = -3`, 100);
+  await eq("e3", `3 \\id{s}{- (-2)} = 3 \\id{p}{+ 2} = 5`, 110);
+  await eq("e4", `-4 \\id{s}{- (-6)} = -4 \\id{p}{+ 6} = 2`, 100);
+  await eq("e5", `-4 + 6 = 2`, 130, 610);
+  await call("text_math", { id: "r1", tex: `a - b = a + (-b)`, at: [640, 190], size: 130 });
+  await call("text_math", { id: "r2", tex: `a - (-b) = a + b`, at: [640, 350], size: 130 });
+  await call("text_math", { id: "r3", tex: `\\color{#ff8a65}{\\text{subtract}} \\to \\text{hop left} \\qquad \\color{#81c784}{\\text{subtract a negative}} \\to \\text{hop right}`, at: [640, 510], size: 46 });
 
   // counters
   const counter = async (id, x, y, pos, R) => {
     await call("shape_circle", { id, center: [x, y], radius: R, style: { color: pos ? POS : NEG, fill: pos ? POS : NEG, fill_opacity: 0.35, width: 5 } });
-    await call("text_math", { id: id + "s", tex: pos ? "+" : "-", at: [x, y], size: 64 });
+    await call("text_math", { id: id + "s", tex: pos ? "+" : "-", at: [x, y], size: 96 });
   };
-  const CY1 = 215, CY2 = 395, R5 = 76, R8 = 68;
+  const CY1 = 200, CY2 = 410, R5 = 100, R8 = 72;
   // 3 - (-2): row of 5 slots
-  const s5 = (i) => 640 + (i - 2) * 190;
+  const s5 = (i) => 640 + (i - 2) * 230;
   for (let i = 0; i < 3; i++) await counter("a" + i, s5(i), CY1, true, R5);
   for (let i = 3; i < 5; i++) { await counter("a" + i, s5(i), CY1, true, R5); await counter("an" + i, s5(i), CY2, false, R5); }
   // -4 - (-6): 8 slots
   const s8 = (i) => 640 + (i - 3.5) * 150;
   for (let i = 0; i < 4; i++) await counter("b" + i, s8(i), CY1, false, R8);
   for (let i = 4; i < 6; i++) { await counter("b" + i, s8(i), CY1, true, R8); await counter("bn" + i, s8(i), CY2, false, R8); }
-  await call("text_math", { id: "zp", tex: `\\text{zero pair: } (+1) + (-1) = 0`, at: [640, 545], size: 60 });
-  await call("text_math", { id: "zp2", tex: `\\text{zero pair: } (+1) + (-1) = 0`, at: [640, 545], size: 60 });
+  await call("text_math", { id: "zp", tex: `\\text{zero pair: } (+1) + (-1) = 0`, at: [640, 560], size: 64 });
+  await call("text_math", { id: "zp2", tex: `\\text{zero pair: } (+1) + (-1) = 0`, at: [640, 560], size: 64 });
 
   const fi = (target, at = 0, duration = 0.5) => ({ tool: "anim_fade_in", args: { target, duration }, at });
   const fo = (target, at = 0, duration = 0.5) => ({ tool: "anim_fade_out", args: { target, duration }, at });
@@ -107,7 +108,7 @@ try {
   const sb = await call("lesson_storyboard", {
     title: "Negative numbers: adding and subtracting",
     audience: "middle",
-    append: true, title_card: true, recap: false,
+    append: true, title_card: false, recap: false,
     beats: [
       { title: "Subtracting moves left", caption: "Start at $2$ and subtract $5$: hop five steps left, past zero, to $-3$.",
         steps: [fi(NL, 0, 0.4), fi("p2", 0, 0.4), wr("e1", 0.2, 0.8), dr("j1", 0.8, 1.6), fi("j1_label", 1.4), fi("pm3", 2.5)] },
@@ -132,7 +133,7 @@ try {
       { title: "Check on the line", caption: "Same answer on the number line: from $-4$, hop $6$ to the right and land on $2$.",
         steps: [fo("b4", 0), fo("b4s", 0), fo("b5", 0), fo("b5s", 0), fo("e4", 0), fi(NL, 0, 0.5), fi("pm4", 0, 0.5), wr("e5", 0.2, 0.8), dr("j4", 0.6, 1.8), fi("j4_label", 1.2), fi("p2b", 2.4)] },
       { title: "The rules", caption: "To subtract, add the opposite. Subtracting a negative adds.",
-        steps: [fo("j4", 0), fo("j4_label", 0), fo("e5", 0), fo(NL, 0), fo("pm4", 0), fo("p2b", 0), wr("r1", 0, 0.8), wr("r2", 1.2, 0.8)] },
+        steps: [fo("j4", 0), fo("j4_label", 0), fo("e5", 0), fo(NL, 0), fo("pm4", 0), fo("p2b", 0), wr("r1", 0, 0.8), wr("r2", 1.2, 0.8), wr("r3", 2.6, 0.8)] },
     ],
   });
   log(`storyboard: ${JSON.stringify(sb).slice(0, 300)}`);

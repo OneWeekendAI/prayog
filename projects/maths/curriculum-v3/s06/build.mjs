@@ -61,22 +61,22 @@ try {
       caption: "How do we add up a long list of numbers quickly? Start with $1+2+3+\\cdots+n$.",
       steps: [
         { tool: "text_math", args: { id: "q", tex: `1+2+3+\\cdots+n = \\;?`, at: [640, 300], size: 100 } },
-        { tool: "anim_write", args: { target: "q", duration: 0.9 }, at: 0 },
+        { tool: "anim_fade_in", args: { target: "q", duration: 0.4 }, at: 0 },
       ],
     }],
   });
 
   // staircase
-  const X0 = 70, Y0 = 100, CS = 100, N = 5;
+  const X0 = 100, Y0 = 135, CS = 90, N = 5;
   const cell = (cx, ry) => [X0 + cx * CS + 2, Y0 + ry * CS + 2];
-  const rowA = [];
+  const rowA = [], rowIds = [];
   for (let r = 0; r < N; r++) {
     const ids = [];
     for (let cx = 0; cx <= r; cx++) {
       const id = `a${r}_${cx}`; ids.push(id);
       await call("shape_rect", { id, at: cell(cx, r), width: CS - 4, height: CS - 4, anchor: "vertex:0", style: { color: "a", fill: "a", fill_opacity: 0.85, width: 2 } });
     }
-    await call("group_create", { id: `rowA${r}`, ids }); rowA.push(`rowA${r}`);
+    rowIds.push(ids);
   }
   const bids = [];
   for (let r = 0; r < N; r++) for (let cx = 0; cx <= r; cx++) {
@@ -84,20 +84,25 @@ try {
     await call("shape_rect", { id, at: cell(cx, r), width: CS - 4, height: CS - 4, anchor: "vertex:0", style: { color: "accent", fill: "accent", fill_opacity: 0.85, width: 2 } });
   }
   await call("group_create", { id: "stairB", ids: bids });
+  for (let r = 0; r < N; r++) {
+    await call("text_math", { id: `rl${r}`, tex: `\\color{#0d0f14}{${r + 1}}`, at: [X0 + CS / 2, Y0 + r * CS + CS / 2], size: 48 });
+    rowIds[r].push(`rl${r}`);
+    await call("group_create", { id: `rowA${r}`, ids: rowIds[r] }); rowA.push(`rowA${r}`);
+  }
   const W = (N + 1) * CS, Hh = N * CS;
   await call("shape_brace", { id: "brTop", from: [X0, Y0 - 6], to: [X0 + W, Y0 - 6], side: "left", depth: 14, style: { color: "primary", width: 3 } });
   await call("shape_brace", { id: "brLeft", from: [X0 - 6, Y0 + Hh], to: [X0 - 6, Y0], side: "left", depth: 14, style: { color: "primary", width: 3 } });
-  await call("text_math", { id: "tTop", tex: `n+1`, at: [X0 + W / 2, Y0 - 50], size: 48 });
-  await call("text_math", { id: "tLeft", tex: `n`, at: [X0 - 50, Y0 + Hh / 2], size: 48 });
-  const RX = 960;
-  await call("text_math", { id: "r1", tex: `\\color{#58c4dd}{1+2+3+4+5}`, at: [RX, 150], size: 70 });
+  await call("text_math", { id: "tTop", tex: `n+1`, at: [X0 + W / 2, Y0 - 42], size: 44 });
+  await call("text_math", { id: "tLeft", tex: `n`, at: [X0 - 42, Y0 + Hh / 2], size: 44 });
+  const RX = 990;
+  await call("text_math", { id: "r1", tex: `\\color{#58c4dd}{1+2+3+4+5}`, at: [RX, 150], size: 66 });
   await call("text_math", { id: "r1b", tex: `\\color{#58c4dd}{S} = 1+2+\\cdots+n`, at: [RX, 240], size: 58 });
   await call("text_math", { id: "r2", tex: `\\color{#58c4dd}{S}+\\color{#ffd166}{S} = n(n+1)`, at: [RX, 330], size: 60 });
-  await call("text_math", { id: "r3", tex: `S = \\frac{n(n+1)}{2}`, at: [RX, 445], size: 76, color: "accent" });
-  await call("text_math", { id: "r4", tex: `n=5:\\; \\frac{5\\cdot 6}{2} = 15`, at: [RX, 610], size: 44 });
+  await call("text_math", { id: "r3", tex: `S = \\frac{n(n+1)}{2}`, at: [RX, 445], size: 80, color: "accent" });
+  await call("text_math", { id: "r4", tex: `n=5:\\; \\frac{5\\cdot 6}{2} = 15`, at: [RX, 610], size: 46 });
 
   // halving square
-  const SX = 70, SY = 75, SS = 500;
+  const SX = 50, SY = 60, SS = 520;
   const h = SS / 2, q = SS / 4, e = SS / 8, s16 = SS / 16;
   const pieces = [
     [SX, SY, h, SS, "a", "\\frac12", 76],
@@ -113,12 +118,18 @@ try {
     await call("shape_rect", { id: `p${i}`, at: [x + 2, y + 2], width: w - 4, height: hh - 4, anchor: "vertex:0", style: { color: col, fill: col, fill_opacity: 0.85, width: 2 } });
     if (lab) await call("text_math", { id: `pl${i}`, tex: `\\color{#0d0f14}{${lab}}`, at: [x + w / 2, y + hh / 2], size: sz });
   }
-  await call("text_math", { id: "one", tex: `\\text{whole square} = 1`, at: [SX + SS / 2, SY + SS + 34], size: 36 });
-  await call("text_math", { id: "g1", tex: `\\color{#58c4dd}{\\frac12}+\\color{#81c784}{\\frac14}+\\color{#ffb74d}{\\frac18}+\\color{#ba68c8}{\\frac1{16}}+\\cdots`, at: [960, 140], size: 62 });
-  await call("text_math", { id: "g2", tex: `\\cdots = 1`, at: [960, 140], size: 90, color: "accent" });
+  await call("text_math", { id: "one", tex: `\\text{whole square} = 1`, at: [SX + SS / 2, SY + SS + 36], size: 34 });
+  await call("text_math", { id: "g1", tex: `\\color{#58c4dd}{\\frac12}+\\color{#81c784}{\\frac14}+\\color{#ffb74d}{\\frac18}+\\color{#ba68c8}{\\frac1{16}}+\\cdots`, at: [960, 140], size: 74 });
+  await call("text_math", { id: "g2", tex: `\\cdots = 1`, at: [950, 130], size: 90, color: "accent" });
   const pl = [`S_1=\\frac12`, `S_2=\\frac34`, `S_3=\\frac78`, `S_4=\\frac{15}{16}`];
-  for (let i = 0; i < 4; i++) await call("text_math", { id: `ps${i}`, tex: pl[i], at: [840 + 260 * (i % 2), 260 + 140 * Math.floor(i / 2)], size: 46 });
-  await call("text_math", { id: "psn", tex: `S_n = 1-\\frac{1}{2^n}\\;\\to\\; 1`, at: [960, 520], size: 52, color: "accent" });
+  const sv = [1 / 2, 3 / 4, 7 / 8, 15 / 16];
+  for (let i = 0; i < 4; i++) {
+    const y = 250 + 96 * i;
+    await call("text_math", { id: `ps${i}`, tex: pl[i], at: [740, y], size: 42 });
+    await call("shape_rect", { id: `bo${i}`, at: [900, y - 20], width: 320, height: 40, anchor: "vertex:0", style: { color: "primary", width: 2 } });
+    await call("shape_rect", { id: `bf${i}`, at: [900, y - 20], width: 320 * sv[i], height: 40, anchor: "vertex:0", style: { color: "accent", fill: "accent", fill_opacity: 0.9, width: 1 } });
+  }
+  await call("text_math", { id: "psn", tex: `S_n = 1-\\frac{1}{2^n}\\;\\to\\; 1`, at: [960, 640], size: 46, color: "accent" });
   await call("text_equation", { id: "fin", tex: true, at: [640, 290], size: 70, line_height: 150, lines: [
     `\\color{#58c4dd}{1+2+\\cdots+n} = \\frac{n(n+1)}{2}`,
     `\\color{#81c784}{\\frac12+\\frac14+\\frac18+\\cdots} = 1`,
@@ -148,10 +159,10 @@ try {
     fi("p4", 6.0, 0.5), fi("p5", 6.5, 0.5),
   ], { min_duration: 9 });
   await beat("B6", "The pieces never leave the square, and they fill it up: the sums creep towards $1$.", [
-    fi("one", 0, 0.5), ...[0, 1, 2, 3].map((i) => wr(`ps${i}`, 0.5 + 1.2 * i, 0.9)), wr("psn", 5.6, 1.4), fo("g1", 7.3, 0.5), wr("g2", 7.8, 1.0), pu("sq", 8.8),
+    fi("one", 0, 0.5), ...[0, 1, 2, 3].flatMap((i) => [wr(`ps${i}`, 0.5 + 1.2 * i, 0.9), fi(`bo${i}`, 0.5 + 1.2 * i, 0.4), fi(`bf${i}`, 0.9 + 1.2 * i, 0.9)]), wr("psn", 5.6, 1.4), fo("g1", 7.3, 0.5), wr("g2", 7.8, 1.0), pu("sq", 8.8),
   ], { min_duration: 11 });
   await beat("B7", "Arithmetic: $\\frac{n(n+1)}{2}$. Geometric with $|r|<1$: $\\frac{a}{1-r}$.", [
-    ...["sq", "one", "g2", "psn", ...[0, 1, 2, 3].map((i) => `ps${i}`), ...[0, 1, 2, 3].map((i) => `p${i}`), ...[0, 1, 2, 3].map((i) => `pl${i}`), "p4", "p5"].map((id) => fo(id, 0, 0.6)), fi("fin", 0.1, 1.2),
+    ...["sq", "one", "g2", "psn", ...[0, 1, 2, 3].flatMap((i) => [`ps${i}`, `bo${i}`, `bf${i}`]), ...[0, 1, 2, 3].map((i) => `p${i}`), ...[0, 1, 2, 3].map((i) => `pl${i}`), "p4", "p5"].map((id) => fo(id, 0, 0.6)), fi("fin", 0.1, 1.2),
   ], { min_duration: 6 });
 
   // ---------------- quality loop

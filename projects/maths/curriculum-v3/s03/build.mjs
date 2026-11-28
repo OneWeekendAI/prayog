@@ -49,8 +49,8 @@ try {
     beats: [{
       caption: "$2^3=8$. But if you only know the answer $8$, how do you get back to the $3$?",
       steps: [
-        { tool: "text_math", args: { id: "q", tex: `2^{x} = 8 \\;\\Longrightarrow\\; x = \\;?`, at: [940, 330], size: 64 } },
-        { tool: "anim_write", args: { target: "q", duration: 1.6 }, at: 0.3 },
+        { tool: "text_math", args: { id: "q", tex: `2^{x} = 8 \\;\\Longrightarrow\\; x = \\;?`, at: [900, 330], size: 72 } },
+        { tool: "anim_fade_in", args: { target: "q", duration: 0.4 }, at: 0 },
       ],
     }],
   });
@@ -74,30 +74,30 @@ try {
   await call("shape_segment", { id: "sAB", space: "ax", from: ["T", "2^T"], to: ["2^T", "T"], style: { color: "warn", width: 4, dash: [6, 6] } });
 
   const CX = 940;
-  await call("text_equation", { id: "dbl", tex: true, at: [CX, 200], size: 60, line_height: 110, lines: [
+  await call("text_equation", { id: "dbl", tex: true, at: [CX, 190], size: 84, line_height: 130, lines: [
     `2^0 = \\color{a}{1}`, `2^1 = \\color{a}{2}`, `2^2 = \\color{a}{4}`, `2^3 = \\color{a}{8}`,
   ] });
-  await call("text_math", { id: "dbx", tex: `\\times 2 \\text{ each step}`, at: [CX, 500], size: 60, color: "warn" });
-  await call("text_math", { id: "t1", tex: `\\color{a}{\\id{m}{2^{3}} = 8}`, at: [CX, 170], size: 84 });
-  await call("text_math", { id: "t2", tex: `\\color{accent}{\\log_2 8 = 3}`, at: [CX, 540], size: 76 });
-  await call("text_math", { id: "t4", tex: `(a,\\,b) \\;\\leftrightarrow\\; (b,\\,a)`, at: [CX, 170], size: 72 });
-  await call("text_math", { id: "t5", tex: `\\text{mirror in } y = x`, at: [CX, 290], size: 56, color: "muted" });
-  await call("text_math", { id: "t6", tex: `(3,\\,8) \\;\\leftrightarrow\\; (8,\\,3)`, at: [CX, 410], size: 64, color: "warn" });
-  await call("text_equation", { id: "laws", tex: true, at: [950, 200], size: 44, line_height: 110, lines: [
+  await call("text_math", { id: "dbx", tex: `\\times 2 \\text{ each step}`, at: [CX, 560], size: 76, color: "warn" });
+  await call("text_math", { id: "t1", tex: `\\color{a}{\\id{m}{2^{3}} = 8}`, at: [CX, 200], size: 130 });
+  await call("text_math", { id: "t2", tex: `\\color{accent}{\\log_2 8 = 3}`, at: [CX, 440], size: 100 });
+  await call("text_math", { id: "t4", tex: `(a,\\,b) \\;\\leftrightarrow\\; (b,\\,a)`, at: [CX, 170], size: 80 });
+  await call("text_math", { id: "t5", tex: `\\text{mirror in } y = x`, at: [CX, 290], size: 64, color: "muted" });
+  await call("text_math", { id: "t6", tex: `(3,\\,8) \\;\\leftrightarrow\\; (8,\\,3)`, at: [CX, 410], size: 72, color: "warn" });
+  await call("text_equation", { id: "laws", tex: true, at: [950, 200], size: 52, line_height: 150, lines: [
     `\\log_2(\\id{m}{xy}) = \\log_2 x + \\log_2 y`,
     `\\log_2(\\id{m}{x/y}) = \\log_2 x - \\log_2 y`,
     `\\log_2(\\id{m}{x^k}) = k\\,\\log_2 x`,
   ] });
-  await call("text_equation", { id: "ex", tex: true, at: [950, 200], size: 40, line_height: 110, lines: [
+  await call("text_equation", { id: "ex", tex: true, at: [950, 200], size: 52, line_height: 150, lines: [
     `\\color{good}{\\log_2 8 = \\log_2 2 + \\log_2 4}`,
     `\\color{good}{\\log_2 4 = \\log_2 8 - \\log_2 2}`,
     `\\color{good}{\\log_2 16 = 2\\,\\log_2 4}`,
   ] });
-  await call("text_math", { id: "exn", tex: `3 = 1 + 2`, at: [950, 480], size: 72, color: "good" });
-  await call("shape_arrow", { id: "sa1", space: "ax", from: [0, 6.3], to: [1, 6.3], style: { color: "good", width: 6 } });
-  await call("shape_arrow", { id: "sa2", space: "ax", from: [1, 6.3], to: [2.9, 6.3], style: { color: "warn", width: 6 } });
-  await call("text_math", { id: "sl1", space: "ax", tex: "+1", at: [0.5, 7.0], size: 40, color: "good" });
-  await call("text_math", { id: "sl2", space: "ax", tex: "+2", at: [1.95, 7.0], size: 40, color: "warn" });
+  await call("text_math", { id: "exn", tex: `3 = 1 + 2`, at: [950, 520], size: 100, color: "good" });
+  await call("shape_arrow", { id: "sa1", space: "ax", from: [0, 6.3], to: [1, 6.3], style: { color: "good", width: 10 } });
+  await call("shape_arrow", { id: "sa2", space: "ax", from: [1, 6.3], to: [2.9, 6.3], style: { color: "warn", width: 10 } });
+  await call("text_math", { id: "sl1", space: "ax", tex: "+1", at: [0.5, 7.0], size: 56, color: "good" });
+  await call("text_math", { id: "sl2", space: "ax", tex: "+2", at: [1.95, 7.0], size: 56, color: "warn" });
   const fi = (target, at = 0, duration = 0.6) => ({ tool: "anim_fade_in", args: { target, duration }, at });
   const fo = (target, at = 0, duration = 0.5) => ({ tool: "anim_fade_out", args: { target, duration }, at });
   const wr = (target, at = 0, duration = 1) => ({ tool: "anim_write", args: { target, duration }, at });
@@ -111,7 +111,7 @@ try {
   await beat("B2", "Start at $1$ and keep doubling. The bars shoot up.", [
     fo("q", 0, 0.4),
     ...BARS.filter((k) => k).flatMap((k) => [fi(`bar${k}`, 0.4 + k * 0.8, 0.6), fi(`bl${k}`, 0.7 + k * 0.8, 0.4), pu(`bar${k}`, 1.1 + k * 0.8)]),
-    wr("dbl", 0.4, 3.2), fi("dbx", 3.6),
+    fi("dbl", 0.4, 1.0), fi("dbx", 3.6),
   ], { min_duration: 7 });
   await beat("B3", "Join the tops: the curve $y=2^x$. At $x=3$ it is at $8$.", [
     fo("dbl", 0), fo("dbx", 0), dr("eG", 0.3, 1.8), fi("pA", 1.8), tw("T", 3, 2.0, 2.0), wr("t1", 2.4, 1.2),
@@ -150,14 +150,21 @@ try {
     `\\log \\text{ turns } \\times \\text{ into } +`,
   ] });
   const T1 = (await call("scene_summary", {})).data.duration;
-  await call("function_box", { id: "fb1", expression: "2^x", rule: "2^{x}", inputs: ["3"], at: [640, 250], hold: 0.2, style: { color: "a" } });
-  await call("function_box", { id: "fb2", expression: "ln(x)/ln(2)", rule: "\\log_2", inputs: ["8"], at: [640, 250], hold: 0.2, style: { color: "accent" } });
-  const T2 = (await call("scene_summary", {})).data.duration;
-  await call("timeline_beat", { id: "BM", caption: "The log is the undo button: $2^x$ turns $3$ into $8$, $\\log_2$ turns $8$ back into $3$.", start: T1, min_duration: T2 - T1, steps: [
-    fo("ex", 0, 0.2), fo("exn", 0, 0.2), fo("ax", 0, 0.3), ...BARS.flatMap((k) => [fo(`bar${k}`, 0, 0.3), fo(`bl${k}`, 0, 0.3)]), wr("chain", (T2 - T1) / 2 + 0.2, 1.4), fi("fb1_machine", 0, 0.5), fi("fb1_in_arrow", 0, 0.5), fi("fb1_out_arrow", 0, 0.5),
-    fo("fb1_machine", (T2 - T1) / 2 - 0.3, 0.3), fo("fb1_in_arrow", (T2 - T1) / 2 - 0.3, 0.3), fo("fb1_out_arrow", (T2 - T1) / 2 - 0.3, 0.3), fo("fb1_out0", (T2 - T1) / 2 - 0.3, 0.3),
-    fi("fb2_machine", (T2 - T1) / 2, 0.3), fi("fb2_in_arrow", (T2 - T1) / 2, 0.3), fi("fb2_out_arrow", (T2 - T1) / 2, 0.3),
-    fo("fb2_machine", T2 - T1 - 0.4, 0.4), fo("fb2_in_arrow", T2 - T1 - 0.4, 0.4), fo("fb2_out_arrow", T2 - T1 - 0.4, 0.4), fo("fb2_out0", T2 - T1 - 0.4, 0.4),
+  const mk = async (p, rule, inp, outp, col) => {
+    await call("shape_rect", { id: `${p}box`, at: [490, 130], width: 300, height: 190, anchor: "vertex:0", style: { color: col, fill: col, fill_opacity: 0.3, width: 6 } });
+    await call("text_math", { id: `${p}rule`, tex: rule, at: [640, 225], size: 100, color: col });
+    await call("shape_arrow", { id: `${p}ia`, from: [100, 225], to: [480, 225], style: { color: "muted", width: 8 } });
+    await call("shape_arrow", { id: `${p}oa`, from: [800, 225], to: [1180, 225], style: { color: "muted", width: 8 } });
+    await call("text_math", { id: `${p}in`, tex: inp, at: [290, 150], size: 110, color: "a" });
+    await call("text_math", { id: `${p}out`, tex: outp, at: [990, 150], size: 110, color: col });
+  };
+  await mk("m1", "2^{x}", "3", "8", "a");
+  await mk("m2", "\\log_2", "8", "3", "accent");
+  const parts = (p) => ["box", "rule", "ia", "oa", "in", "out"].map((x) => p + x);
+  const shown = (p, t0, t1) => [...parts(p).map((id, i) => fi(id, t0 + 0.12 * i, 0.4)), ...parts(p).map((id) => fo(id, t1, 0.4))];
+  await call("timeline_beat", { id: "BM", caption: "The log is the undo button: $2^x$ turns $3$ into $8$, $\\log_2$ turns $8$ back into $3$.", start: T1, min_duration: 8, steps: [
+    fo("ex", 0, 0.2), fo("exn", 0, 0.2), fo("ax", 0, 0.3), ...BARS.flatMap((k) => [fo(`bar${k}`, 0, 0.3), fo(`bl${k}`, 0, 0.3)]),
+    ...shown("m1", 0.1, 3.2), ...shown("m2", 3.4, 7.4), wr("chain", 4.8, 1.4),
   ] });
   await beat("B10", "Exponentials and logarithms undo each other.", [fo("chain", 0, 0.4), dr("ax", 0.2, 0.8), dr("eG", 0.6, 1.0), dr("mG", 0.6, 0.8), dr("lG", 1.0, 1.0), wr("rec", 0.8, 1.8)], { min_duration: 5 });
   await lintLog("after machine");

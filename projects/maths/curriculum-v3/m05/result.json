@@ -1,32 +1,32 @@
 {
-  "id": "m05",
-  "topic": "Area of a circle (sectors rearranged into a near-rectangle, pi r^2)",
-  "pass": true,
-  "lint_clean": true,
-  "cas_checked": true,
-  "exported": true,
-  "duration_s": 44.2,
-  "workarounds": 2,
-  "visual_score": 3.5,
-  "builder_visual_score": 3.5,
-  "coordinator_note": "Revised once. Slices visibly rotate into the near-rectangle; new grid_of_squares 'count the squares' beat (r=3 ~ 28) is strong intuition. Still: recipe opening is half-frame (circle left, right empty) and t=16-35s is ~20s of near-identical frames carried only by highlights.",
-  "vs_v2": "better \u2014 v2 dropped the circle when the rectangle formed and ended text-only; v3 keeps both side by side and adds the grid-count check (v2 3).",
-  "gaps": [
-    {
-      "severity": "medium",
-      "tool": "recipes (area_of_circle)",
-      "summary": "Recipe keeps its half-frame layout: circle stays left and the right half is empty until the rectangle forms (about 0-13 s). at/size args only shrink it."
-    },
-    {
-      "severity": "low",
-      "tool": "recipes (area_of_circle)",
-      "summary": "Recipe cannot be customised or shortened; its title-card-to-circle start still has about 2 s of near-empty frame (circle now draws sooner at speed 1.8)."
-    },
-    {
-      "severity": "low",
-      "tool": "grid_of_squares",
-      "summary": "Cell fill args are color/opacity (not fill/fill_opacity); a circle outline must be a separate shape_circle layered on the grid."
-    }
-  ],
-  "notes": "cas: 6 checks plus grid count asserts (16 whole cells, pi*9=28.27). Lint clean after autofix/retime/autofix. Exported 1280x720 mp4 44.2 s. Revision: recipe beat now has anim_highlight on the width brace and height brace plus a pulse on the formula (no static hold), shorter caption no longer touches the equation; Try-it beat replaced by a 6x6 grid_of_squares with the r=3 circle (16 whole squares plus pieces) and the formula beside it. Workarounds: grid + shape_circle layering; hand-made formula beside the grid."
+ "id": "m05",
+ "topic": "Area of a circle (sectors rearranged into a near-rectangle, pi r^2)",
+ "pass": true,
+ "lint_clean": true,
+ "cas_checked": true,
+ "exported": true,
+ "duration_s": 44.0,
+ "workarounds": 2,
+ "visual_score": 3.5,
+ "builder_visual_score": 3.5,
+ "coordinator_note": "r3: Count-squares beat enlarged with 16+20 tally line, but recipe half-frame opening and ~20s near-static hold (recipe is fixed) remain, so no move to 4.",
+ "vs_v2": "better \u2014 v2 dropped the circle when the rectangle formed and ended text-only; v3 keeps both side by side and adds the grid-count check (v2 3).",
+ "gaps": [
+  {
+   "severity": "medium",
+   "tool": "recipes (area_of_circle)",
+   "summary": "Recipe keeps its half-frame layout: circle stays left and the right half is empty until the rectangle forms (about 0-13 s). at/size args only shrink it."
+  },
+  {
+   "severity": "low",
+   "tool": "recipes (area_of_circle)",
+   "summary": "Recipe cannot be customised or shortened; its title-card-to-circle start still has about 2 s of near-empty frame (circle now draws sooner at speed 1.8)."
+  },
+  {
+   "severity": "low",
+   "tool": "grid_of_squares",
+   "summary": "Cell fill args are color/opacity (not fill/fill_opacity); a circle outline must be a separate shape_circle layered on the grid."
+  }
+ ],
+ "notes": "cas: 6 checks plus grid count asserts (16 whole cells, pi*9=28.27). Lint clean after autofix/retime/autofix. Exported 1280x720 mp4 44.2 s. Revision: recipe beat now has anim_highlight on the width brace and height brace plus a pulse on the formula (no static hold), shorter caption no longer touches the equation; Try-it beat replaced by a 6x6 grid_of_squares with the r=3 circle (16 whole squares plus pieces) and the formula beside it. Workarounds: grid + shape_circle layering; hand-made formula beside the grid. | r3: grid beat bigger text + tally; recipe untouched (cannot customise)"
 }

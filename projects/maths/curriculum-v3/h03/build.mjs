@@ -41,7 +41,7 @@ try {
   const beat = (id, caption, steps, min_duration) => call("timeline_beat", { id, caption, steps, min_duration, start: id === "C1" ? 0 : "end" });
 
   // chain: machines in series, a stick stretched x2 then x3
-  const Y = 105, SY = 345, SX = 80;
+  const Y = 110, SY = 340, SX = 80;
   await call("text_math", { id: "x_in", tex: "x", at: [100, Y], size: 76 });
   await call("shape_arrow", { id: "ar1", from: [145, Y], to: [235, Y], style: { color: "muted", width: 5 } });
   await call("shape_rect", { id: "box1", at: [330, Y], width: 190, height: 120, style: { color: "a", width: 6 } });
@@ -55,17 +55,18 @@ try {
   await call("text_math", { id: "x_out", tex: "(x^2)^3", at: [1080, Y], size: 76 });
   await call("text_math", { id: "r1", tex: col("a", "g'(1)=2"), at: [330, 215], size: 56 });
   await call("text_math", { id: "r2", tex: col("warn", "f'(1)=3"), at: [790, 215], size: 56 });
-  await call("shape_rect", { id: "stick", at: [SX + 30, SY], width: 60, height: 14, style: { color: "primary", fill: "primary", fill_opacity: 0.85, width: 2 } });
-  await call("text_math", { id: "l_dx", tex: "dx", at: [SX + 30, 440], size: 66 });
-  await call("text_math", { id: "l_du", tex: col("a", "2\\,dx"), at: [SX + 60, 440], size: 66 });
-  await call("text_math", { id: "l_dy", tex: col("warn", "6\\,dx"), at: [SX + 180, 440], size: 66 });
-  await call("text_math", { id: "chain", tex: `\\frac{d}{dx}f(g(x))=${col("warn", "f'(g(x))")}\\cdot ${col("a", "g'(x)")}`, at: [640, 540], size: 60 });
-  await call("text_math", { id: "worked", tex: `=${col("warn", "3(x^2)^2")}\\cdot ${col("a", "2x")}=6x^5`, at: [640, 617], size: 50 });
+  await call("shape_rect", { id: "stick", at: [SX + 45, SY], width: 90, height: 10, style: { color: "primary", fill: "primary", fill_opacity: 0.85, width: 2 } });
+  await call("shape_rect", { id: "stick0", at: [SX + 45, SY], width: 90, height: 10, style: { color: "muted", width: 3, dash: true } });
+  await call("text_math", { id: "l_dx", tex: "dx", at: [SX + 45, 450], size: 66 });
+  await call("text_math", { id: "l_du", tex: col("a", "2\\,dx"), at: [SX + 90, 450], size: 66 });
+  await call("text_math", { id: "l_dy", tex: col("warn", "6\\,dx"), at: [SX + 270, 450], size: 66 });
+  await call("text_math", { id: "chain", tex: `\\frac{d}{dx}f(g(x))=${col("warn", "f'(g(x))")}\\cdot ${col("a", "g'(x)")}`, at: [640, 520], size: 66 });
+  await call("text_math", { id: "worked", tex: `=${col("warn", "3(x^2)^2")}\\cdot ${col("a", "2x")}=6x^5`, at: [640, 615], size: 56 });
   const sc = (f, at) => ({ tool: "anim_scale", args: { target: "stick", factor: f, about: [SX, SY], duration: 1.4 }, at });
 
   await beat("C1", "Feed a tiny nudge $dx$ through two machines: square, then cube.", [
     fi("x_in", 0, 0.3), fi("ar1", 0, 0.3), fi("box1", 0, 0.3), fi("box1_t", 0, 0.3), fi("ar2", 0.3, 0.3), fi("u_mid", 0.3, 0.3), fi("ar3", 0.6, 0.3), fi("box2", 0.6, 0.3), fi("box2_t", 0.6, 0.3), fi("ar4", 0.9, 0.3), fi("x_out", 0.9, 0.3),
-    fi("stick", 1.3, 0.5), fi("l_dx", 1.3, 0.5), pu("stick", 1.9),
+    fi("stick", 1.3, 0.5), fi("stick0", 1.3, 0.5), fi("l_dx", 1.3, 0.5), pu("stick", 1.9),
   ], 4.5);
   await beat("C2", "The first machine stretches the nudge by $g'=2$.", [
     fi("r1", 0, 0.5), hl("box1", 0.3), sc(2, 0.8), fo("l_dx", 0.8, 0.4), fi("l_du", 1.8, 0.5),
@@ -92,7 +93,7 @@ try {
   await call("text_math", { id: "p_strips", tex: `${col("a", "g\\,df")}+${col("warn", "f\\,dg")}`, at: [RX, 285], size: 72 });
   await call("text_math", { id: "p_corner", tex: `${col("muted", "df\\,dg")}\\to 0`, at: [RX, 420], size: 72 });
   await call("text_math", { id: "p_ex", tex: `(x\\sin x)'=${col("a", "\\sin x")}+${col("warn", "x\\cos x")}`, at: [RX, 560], size: 46 });
-  const hide = ["x_in", "ar1", "box1", "box1_t", "ar2", "u_mid", "ar3", "box2", "box2_t", "ar4", "x_out", "r1", "r2", "stick", "l_dx", "l_du", "l_dy", "chain", "worked"];
+  const hide = ["x_in", "ar1", "box1", "box1_t", "ar2", "u_mid", "ar3", "box2", "box2_t", "ar4", "x_out", "r1", "r2", "stick", "stick0", "l_dx", "l_du", "l_dy", "chain", "worked"];
   const mv = (target, by, at) => ({ tool: "anim_move", args: { target, by, duration: 0.9 }, at });
   await beat("P1", "A rectangle with sides $f$ and $g$ has area $fg$.", [
     ...hide.map((t) => fo(t, 0, 0.5)), fi("rect_fg", 0.7, 0.6), fi("p_f", 0.7, 0.5), fi("p_g", 0.7, 0.5), fi("p_area", 1.0, 0.5), fi("p_q", 1.2, 0.6),

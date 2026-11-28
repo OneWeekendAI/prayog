@@ -57,7 +57,7 @@ try {
   await call("var_add", { name: "h", value: 2 });
   await call("var_add", { name: "s", value: -5.7 });
 
-  await call("text_math", { id: "q", tex: `\\color{${B}}{\\text{slope at a point}\\ =\\ ?}`, at: [640, 360], size: 120 });
+  await call("var_add", { name: "s2", value: 0.6 });
 
   // ---- beat A: secant -> tangent, full frame, live readout
   await call("layout_axes", { id: "a1", rect: [30, 90, 860, 540], x_range: [-3.5, 3.5, 1], y_range: [-1.5, 1.5, 1], tick_label_size: 28 });
@@ -90,25 +90,23 @@ try {
   // ---- recap: formula left, curve + tangent right
   await call("layout_axes", { id: "rax", rect: [630, 110, 600, 470], x_range: [-7, 7, L], y_range: [-1.5, 1.5, 1], tick_format: "pi", tick_label_size: 24 });
   await call("graph_function", { id: "rf", on: "rax", expr: "sin(x)", style: { color: "accent", width: 7 } });
-  await call("graph_tangent", { id: "rt", graph: "rf", x: 1, length: 300, style: { color: B, width: 6 } });
-  await call("graph_tangent_triangle", { id: "rtri", graph: "rf", x: 1, run: 1.2, labels: false, style: { color: G } });
-  await dot("rp", "rf", 1, B, 11);
+  await call("graph_tangent", { id: "rt", graph: "rf", x: "s2", length: 300, style: { color: B, width: 6 } });
+  await dot("rp", "rf", "s2", B, 11);
   await call("text_equation", { id: "lim", tex: true, at: [310, 300], size: 58, line_height: 170, lines: [
     `\\color{${B}}{f'(x)}=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}`,
     `(\\sin x)'=\\color{${G}}{\\cos x}`,
   ], align_on: "=" });
 
-  await call("timeline_beat", { id: "I1", start: "end", caption: "How steep is a curve?", steps: [fi("q", 0, 0.3)], min_duration: 1.5 });
-  await call("timeline_beat", { id: "A1", start: "end", caption: "Slide the second point in: the secant becomes the tangent.",
-    steps: [fo("q", 0, 0.4), ...idsA.slice(0, 5).map((x, i) => fi(x, 0.2 + 0.1 * i, 0.5)), fi("p2", 0.6, 0.4), ...["r0", "r1", "r2", "r3"].map((x, i) => fi(x, 0.8 + 0.2 * i, 0.5)), tw("h", 0.01, 1.8, 6, "smooth")], min_duration: 9 });
+  await call("timeline_beat", { id: "A1", start: "end", caption: "How steep is a curve? Slide the second point in: the secant becomes the tangent.",
+    steps: [...idsA.slice(0, 5).map((x, i) => fi(x, 0.05 * i, 0.4)), fi("p2", 0.3, 0.3), ...["r0", "r1", "r2", "r3"].map((x, i) => fi(x, 0.4 + 0.15 * i, 0.4)), tw("h", 0.01, 1.2, 6, "smooth")], min_duration: 9 });
   const stops = [-1.5 * L, -0.5 * L, 0.5 * L, 1.5 * L];
-  const stepsB = [...idsA.map((x) => fo(x, 0, 0.5)), ...["bt", "bb", "f2"].map((x) => fi(x, 0.4, 0.5)), ...["lf", "ld"].map((x) => fi(x, 0.6, 0.5)), ...["trc", "tg", "q1", "vt", "vb", "q2"].map((x) => fi(x, 1.0, 0.4))];
-  let t0 = 1.6, cur = -5.7;
+  const stepsB = [...idsA.map((x) => fo(x, 0, 0.3)), ...["bt", "bb", "f2"].map((x) => fi(x, 0.1, 0.4)), ...["lf", "ld"].map((x) => fi(x, 0.2, 0.4)), ...["trc", "tg", "q1", "vt", "vb", "q2"].map((x) => fi(x, 0.3, 0.3))];
+  let t0 = 0.9, cur = -5.7;
   stops.forEach((st) => { const dur = (st - cur) / 2.6; stepsB.push(tw("s", st, t0, dur, "linear")); t0 += dur; stepsB.push(pu("q1", t0 + 0.1), pu("q2", t0 + 0.1)); t0 += 0.9; cur = st; });
   stepsB.push(tw("s", 5.6, t0, (5.6 - cur) / 2.6, "linear"));
   await call("timeline_beat", { id: "B1", start: "end", caption: "The tangent rides along; its slope traces $f'$. Flat tangent, $f'=0$.", steps: stepsB, min_duration: t0 + 2 });
   await call("timeline_beat", { id: "E1", start: "end", caption: "$f'(x)=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}$ is the slope of the tangent.",
-    steps: [...idsB.map((x) => fo(x, 0, 0.5)), fi("rax", 0.4, 0.5), fi("rf", 0.5, 0.8), fi("rt", 1.0, 0.5), fi("rp", 1.0, 0.5), fi("rtri", 1.2, 0.5), fi("lim", 0.6, 0.9)], min_duration: 6 });
+    steps: [...idsB.map((x) => fo(x, 0, 0.3)), fi("rax", 0.1, 0.4), fi("rf", 0.15, 0.5), fi("rt", 0.4, 0.4), fi("rp", 0.4, 0.4), fi("lim", 0.3, 0.7), tw("s2", 5.2, 1.0, 5, "smooth")], min_duration: 6.5 });
 
   const lintLog = async (tag) => {
     const l = await call("lint_scene", {});

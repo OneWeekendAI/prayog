@@ -99,7 +99,7 @@ try {
   await call("text_math", { id: "n10", tex: `10\\text{ ill}`, at: [1070, 150], size: 54 });
   await call("text_math", { id: "l9", tex: `\\color{a}{9}\\text{ ill}`, at: [945, 610], size: 42 });
   await call("text_math", { id: "l99", tex: `\\color{c}{99}\\text{ healthy}`, at: [1120, 610], size: 42 });
-  await call("text_math", { id: "frac", tex: `\\frac{9}{9+99}=\\frac1{12}\\approx 8\\%`, at: [1035, 120], size: 54, color: "accent" });
+  await call("text_math", { id: "frac", tex: `\\frac{9}{9+99}=\\frac1{12}\\approx 8\\%`, at: [1085, 130], size: 50, color: "accent" });
 
   // ---------------- tree
   const tr = await call("diagram_tree", {
@@ -115,10 +115,10 @@ try {
   log("paths", JSON.stringify(paths).slice(0, 600));
   const pathIds = (key) => { const p = paths[key] ?? {}; return [...flat(p.nodes ?? []), ...flat(p.edges ?? [])].filter((s) => typeof s === "string"); };
   const RX = 1080;
-  await call("text_math", { id: "e1", tex: `\\color{#58c4dd}{\\frac1{100}\\cdot\\frac9{10}} = 0.009`, at: [RX, 200], size: 48 });
-  await call("text_math", { id: "e2", tex: `\\color{#ffb74d}{\\frac{99}{100}\\cdot\\frac1{10}} = 0.099`, at: [RX, 380], size: 48 });
-  await call("text_math", { id: "bay", tex: `P(\\text{ill}\\mid +) = \\frac{0.009}{0.009+0.099}`, at: [RX, 230], size: 36 });
-  await call("text_math", { id: "ans", tex: `= \\frac1{12}\\approx 8\\%`, at: [RX, 420], size: 70, color: "accent" });
+  await call("text_math", { id: "e1", tex: `\\color{#58c4dd}{\\frac1{100}\\cdot\\frac9{10}} = 0.009`, at: [1105, 200], size: 42 });
+  await call("text_math", { id: "e2", tex: `\\color{#ffb74d}{\\frac{99}{100}\\cdot\\frac1{10}} = 0.099`, at: [1105, 380], size: 42 });
+  await call("text_math", { id: "bay", tex: `P(\\text{ill}\\mid +) = \\frac{0.009}{0.009+0.099}`, at: [1100, 230], size: 34 });
+  await call("text_math", { id: "ans", tex: `\\frac1{12}\\approx 8\\%`, at: [1105, 430], size: 60, color: "accent" });
   await call("text_math", { id: "gen", tex: `P(A\\mid B)=\\frac{P(A\\text{ and }B)}{P(B)}`, at: [640, 250], size: 84 });
   await call("text_math", { id: "gen2", tex: `P(A\\mid B)=\\frac{P(B\\mid A)\\,P(A)}{P(B)}`, at: [640, 460], size: 84, color: "accent" });
 

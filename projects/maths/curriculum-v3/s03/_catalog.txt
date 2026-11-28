@@ -28,6 +28,10 @@ Formulas: write every formula as TeX with `text_math` (or `text_equation` with `
 - `list_scenes`: List saved scene names in web/src/scenes
 - `lint_scene`: Quality report on the session scene: off-canvas items, overlapping text, text under ~18 units, objects never revealed, references to miss...
 
+## check (1 tools)
+
+- `check_geometry`: State visual facts and verify them against the frames the engine actually draws (CAS only checks written equations)
+
 ## object (6 tools)
 
 - `object_delete`: Delete objects and their animations
@@ -39,7 +43,7 @@ Formulas: write every formula as TeX with `text_math` (or `text_equation` with `
 
 ## style (3 tools)
 
-- `style_set`: Set colour, width, opacity, fill, fill_opacity or dash on many objects
+- `style_set`: Set colour, width, opacity, fill, fill_opacity, dash and the 2.5D look (style: "raised", or {preset, border, gradient, shadow, extrude, c...
 - `style_copy`: Copy style fields from one object to others
 - `palette_set`: Set theme colour roles (and the background)
 
@@ -108,7 +112,12 @@ Formulas: write every formula as TeX with `text_math` (or `text_equation` with `
 - `group_reflect`: Mirror copies of objects in a vertical, horizontal or sloped line (coordinates are rewritten)
 - `group_rotate_copy`: Rotated copies of an object about a point
 
-## anim (16 tools)
+## icon (2 tools)
+
+- `icon_add`: Add an icon (SVG import) as one object: from `svg` text, a `.svg` `file`, or an Iconify `name` like "lucide:heart" (fetched once, cached,...
+- `icon_search`: Search Iconify for icon names (needs the network): returns names like lucide:rocket to pass to icon_add
+
+## anim (18 tools)
 
 - `anim_draw`: Draw an object in: strokes trace along their length, text types out, math appears glyph by glyph in reading order, points and fills fade in
 - `anim_fade_in`: Fade an object in (default 0.6 s)
@@ -119,7 +128,9 @@ Formulas: write every formula as TeX with `text_math` (or `text_equation` with `
 - `anim_move`: Move any object to a point or by an offset
 - `anim_rotate`: Rotate any object by an angle in degrees (counter-clockwise), about its centre or a point
 - `anim_scale`: Scale any object by a factor, about its centre or a point
+- `anim_style`: Animate one numeric 2.5D style value (shadow offset/blur/strength, extrude depth/angle, corner radius, border width ...) of an object
 - `anim_recolor`: Change an object's colour smoothly (palette role or hex)
+- `anim_morph_math`: Equation morph for algebra steps: a math object turns into new TeX (`to_tex`) or into another math object (`to`)
 - `anim_wait`: Hold still for some seconds; later steps started with "end" or "after:<id>" wait for it
 - `anim_pulse`: Emphasise an object: scale up and back (anim_scale twice)
 - `anim_highlight`: Flash a box or underline around an object, or flash its colour
@@ -133,10 +144,10 @@ Formulas: write every formula as TeX with `text_math` (or `text_equation` with `
 - `timeline_retime`: Change when an action (or a whole beat/move/sequence tag) starts, or how long it lasts
 - `timeline_remove`: Remove actions (or whole tagged groups) from the timeline
 - `timeline_insert_time`: Open a gap: shift everything that starts at or after a time later by some seconds
-- `timeline_sequence`: Run steps (tier-1 tools or anim_* tools such as anim_pulse and anim_highlight) back to back with a gap
-- `timeline_parallel`: Run steps (tier-1 tools or anim_* tools) at the same time (each may be offset with `at`)
+- `timeline_sequence`: Run steps (any tier-1 or tier-2 tool that creates or animates objects, e.g
+- `timeline_parallel`: Run steps (any tier-1 or tier-2 object tool) at the same time (each may be offset with `at`)
 - `timeline_stagger`: The same action on many targets, each starting a little after the last
-- `timeline_beat`: A caption plus animation steps (any tier-1 tool, or an anim_* tool such as anim_highlight or anim_pulse)
+- `timeline_beat`: A caption plus animation steps (any tier-1 or tier-2 tool that creates or animates objects: shape_*, text_math, layout_axes, grid_transfo...
 
 ## graph (19 tools)
 
@@ -213,8 +224,8 @@ Formulas: write every formula as TeX with `text_math` (or `text_equation` with `
 
 ## lesson (3 tools)
 
-- `lesson_storyboard`: Build a whole lesson in one call: a new scene (this REPLACES the current scene unless `append: true`, which adds the beats after the curr...
-- `lesson_autofix`: Run lint and fix what can be fixed: wrap text that runs past the canvas edge (sets or shrinks max_width) before moving it, nudge overlapp...
+- `lesson_storyboard`: Build a whole lesson in one call: a lesson built on the current scene: objects and variables that already exist are KEPT (an empty scene ...
+- `lesson_autofix`: Run lint and fix what can be fixed: shrink text or a formula that runs past the canvas edge (down to 70% of its size or the audience mini...
 - `lesson_retime`: Rescale every beat to a reading or speaking pace: each captioned beat lasts its caption's reading time at that pace (plus a short pad), w...
 
 ## physics (13 tools)
@@ -248,11 +259,13 @@ Formulas: write every formula as TeX with `text_math` (or `text_equation` with `
 - `recipe_kepler_orbit`: Recipe: a planet on an RK4 ellipse around the Sun with equal-area wedges
 - `recipe_energy_conservation`: Recipe: a ball dropped (or thrown up) with KE / PE / total energy bars
 
-## output (6 tools)
+## output (8 tools)
 
 - `open_preview`: Start the local live-preview server (127.0.0.1) and open the browser on it
 - `preview_status`: Is the live preview running? Returns its URL, how many browser tabs are connected, and the scene revision
 - `export_png`: Render the session scene at time t to a PNG file (and show it)
 - `export_contact_sheet`: Render N evenly spaced frames as one labelled PNG grid file (and show it)
 - `export_vtt`: Write the caption texts as a WebVTT subtitle file: one cue per caption, from when it appears to when it fades out
-- `export_video`: Render the session scene to an H.264 MP4, natively (no browser, no ffmpeg): frames are rendered in parallel, encoded with openh264 and mu...
+- `export_video`: Render the session scene to an H.264 MP4 (default) or a GIF, natively (no browser, no ffmpeg): frames are rendered in parallel, then enco...
+- `narrate`: Voice-over: speak every captioned beat (its `narration` text if the beat has one, else the caption with $TeX$ turned into words: \frac{a}...
+- `narration_set`: Set the spoken text and/or audio length of captions by caption id (for audio made elsewhere), then stretch beats shorter than their audio...

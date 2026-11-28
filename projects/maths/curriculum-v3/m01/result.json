@@ -5,32 +5,27 @@
   "lint_clean": true,
   "cas_checked": true,
   "exported": true,
-  "duration_s": 53.6,
-  "workarounds": 3,
-  "visual_score": 3,
+  "duration_s": 52.0,
+  "workarounds": 4,
+  "visual_score": 3.5,
   "builder_visual_score": 3.5,
-  "coordinator_note": "After one rework: zero-pair counters explain subtracting a negative, equations fade whole, number-line beats carry a large equation. Still visible flaws: near-empty frame ~14s (two counters), -4-(-6) counter rows crowd the left edge with mismatched sizes and zero pairs not aligned, counters only fade (no cancel), rules end card is plain.",
+  "coordinator_note": "Bigger number line (60pt ticks, 28px dots, 80pt hop labels), 100px counters, 100-130pt equations, rules frame now three lines with colour-coded hop-left/hop-right. Remaining: first frame is a title-only/near-empty beat, the 3-counter frame at ~13.7s is sparse, zero-pair label touches counters, the number-line frames still leave the lower-middle thin, the +(-5) arc sits close to the equation. Honest 3.5, not 4.",
   "vs_v2": "better: v2 was number line only with lone '3-(' write-ons; v3 adds counters/zero pairs and clean whole-equation fades",
   "gaps": [
     {
       "severity": "medium",
       "tool": "lesson_storyboard",
-      "summary": "rearrange rejected as a storyboard step; counters moved with per-object anim_move"
+      "summary": "Pre-built objects invisible at t=0 so the opening frame is empty"
     },
     {
       "severity": "low",
-      "tool": "lint_scene",
-      "summary": "text_over_curve fires on a sign glyph inside a filled circle counter at large glyph size; fixed by shrinking the glyph (autofix offset looked misaligned)"
+      "tool": "layout_number_line",
+      "summary": "Line cannot fill frame height; below-arc labels crowd equations"
     },
     {
       "severity": "low",
-      "tool": "lesson_storyboard",
-      "summary": "No counter/chip primitive: a counter is a circle plus a text_math sign, animated as two objects"
-    },
-    {
-      "severity": "low",
-      "tool": "number_line_jump",
-      "summary": "Number-line beats leave the top half of the frame empty; no way to enlarge the line vertically"
+      "tool": "shape_circle",
+      "summary": "No counter group/auto-layout; hand-placed slots"
     }
   ],
   "notes": "12 cas checks. Zero-pair counters for 3-(-2) and -4-(-6), number line hops for 2-5 and -4+6, anim_highlight on equation parts inside storyboard steps, anim_write mode fade. Autofix, retime and lint clean."

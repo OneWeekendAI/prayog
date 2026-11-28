@@ -5,32 +5,27 @@
   "lint_clean": true,
   "cas_checked": true,
   "exported": true,
-  "duration_s": 58.8,
-  "workarounds": 3,
-  "visual_score": 3,
+  "duration_s": 58.9,
+  "workarounds": 4,
+  "visual_score": 3.5,
   "builder_visual_score": 3.5,
-  "coordinator_note": "Rework added a real tens-and-ones beat (2 ones slide over, 10 ones stack into a ten = the carry) and wider jumps; but empty frame at ~7.7s, near-empty number-line intro at ~43s, partial '38 +' write-on, small blocks, column sum and number line still use half the frame.",
+  "coordinator_note": "Rebuilt larger: custom 150pt column sum (CAS-checked), 46px tens/ones blocks filling the frame, fade write-ons (no partial '38 +'), no empty frame, bigger number line with 80pt jump labels and a 38+27 reminder, 190pt final recap with a third line. Remaining: number line and arcs still sit in lower half, tens-ones column digits slightly misaligned with rule, brief ghost crossfade at ~7.7s, caption close to tick labels. Honest 3.5, not 4.",
   "vs_v2": "better: same 3 score but adds the bundling intuition v2 lacked and ties the 60-crossing to the carry",
   "gaps": [
     {
       "severity": "medium",
-      "tool": "lesson_storyboard",
-      "summary": "Steps reject `rearrange` (tier 2); used one anim_move per piece instead (same effect, no stagger/layout presets)"
-    },
-    {
-      "severity": "medium",
       "tool": "layout_columns_addition",
-      "summary": "Left-heavy layout; size above 100 misplaces result digits, so column stays at 100 with a side formula column"
+      "summary": "size >100 misplaces result digits, so a hand-built column of text_math digits was used"
     },
     {
       "severity": "low",
       "tool": "layout_number_line",
-      "summary": "Number line frames still sit in the lower half with empty space above; point markers small"
+      "summary": "Line and arcs cannot use the full frame height; jumps still low-biased"
     },
     {
       "severity": "low",
-      "tool": "anim_write",
-      "summary": "Opening question still shows a '38 +' partial write-on frame (~2.5s); end frame fixed with mode fade"
+      "tool": "lesson_storyboard",
+      "summary": "rearrange rejected as step (anim_move per piece); first beat still shows title card frame"
     }
   ],
   "notes": "Added intuition beats with grid_of_squares: 38 and 27 as tens rods and unit squares, 2 ones slide across, 10 ones stack into a ten rod (the carry), then 6 tens + 5 ones. anim_pulse on the bundle and on point 60, anim_highlight on the crossing-60 caption and the tens result. Number line widened to 1200 with 36pt ticks and taller hops. Autofix->retime->lint clean. Remaining weak spots: one near-blank frame ~7.7s between question and grids, column/number-line frames not full height."

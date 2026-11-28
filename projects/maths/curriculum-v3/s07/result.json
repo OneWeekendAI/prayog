@@ -1,32 +1,32 @@
 {
-  "id": "s07",
-  "topic": "Conditional probability and Bayes",
-  "pass": true,
-  "lint_clean": true,
-  "cas_checked": true,
-  "exported": true,
-  "duration_s": 57.9,
-  "workarounds": 4,
-  "visual_score": 3.5,
-  "builder_visual_score": 3.8,
-  "coordinator_note": "Big intuition gain after one revision: coloured 1000-dot crowd, 108 positives slide out into a 9 vs 99 pile. Held below 4 by visible overlaps (1/12 fraction over the grid ~25s; '= 1/12' over '0.099' leaf ~47s), ghost cross-fade frames (~30s, ~50s), empty 0s frame. Audit fix: added missing 1000th grey dot (w7); '10 ill' no longer red.",
-  "vs_v2": "better: natural-frequency dot crowd + pull-out pile makes 1/12 visible; v2 was tree-only",
-  "gaps": [
-    {
-      "severity": "medium",
-      "tool": "shape_dot_grid",
-      "summary": "200-dot cap: crowd built from 8 grids plus 109 individual shape_point dots grouped by colour; no per-group colour inside one grid."
-    },
-    {
-      "severity": "medium",
-      "tool": "anim_highlight",
-      "summary": "Box highlight on a group that was moved by anim_move stays at the group's original place."
-    },
-    {
-      "severity": "low",
-      "tool": "diagram_tree",
-      "summary": "Tree plus leaf products is wider than its width argument; the 1/12 answer sits close to a leaf product at the tree beat."
-    }
-  ],
-  "notes": "Revision: 1000 dots with own colours (9 blue ill-positive, 1 red ill-negative, 99 orange healthy-positive, grey rest); positives slide out of the crowd (anim_move + anim_scale) into a 9 vs 99 pile with 1/12 shown; grid about 65% of the width; intro about 4 s; bigger tree labels; tree cross-fades into the Bayes formula. Lint clean, cas-checked, MP4 57.9 s 720p 30 fps."
+ "id": "s07",
+ "topic": "Conditional probability and Bayes",
+ "pass": true,
+ "lint_clean": true,
+ "cas_checked": true,
+ "exported": true,
+ "duration_s": 57.9,
+ "workarounds": 4,
+ "visual_score": 3.6,
+ "builder_visual_score": 3.6,
+ "coordinator_note": "Pass 2: 1/12 fraction moved off the grid, leaf-product and answer text re-placed so '= 1/12' no longer sits on the 0.099 leaf, equation text smaller. Still below 4: empty 0s frame, 1/12 fraction still brushes the crowd edge, Bayes line touches the 0.001 leaf, ghost cross-fades at ~30s and ~50s.",
+ "vs_v2": "better: natural-frequency dot crowd + pull-out pile makes 1/12 visible; v2 was tree-only",
+ "gaps": [
+  {
+   "severity": "medium",
+   "tool": "shape_dot_grid",
+   "summary": "200-dot cap: crowd built from 8 grids plus 109 individual shape_point dots grouped by colour; no per-group colour inside one grid."
+  },
+  {
+   "severity": "medium",
+   "tool": "anim_highlight",
+   "summary": "Box highlight on a group that was moved by anim_move stays at the group's original place."
+  },
+  {
+   "severity": "low",
+   "tool": "diagram_tree",
+   "summary": "Tree plus leaf products is wider than its width argument; the 1/12 answer sits close to a leaf product at the tree beat."
+  }
+ ],
+ "notes": "Revision: 1000 dots with own colours (9 blue ill-positive, 1 red ill-negative, 99 orange healthy-positive, grey rest); positives slide out of the crowd (anim_move + anim_scale) into a 9 vs 99 pile with 1/12 shown; grid about 65% of the width; intro about 4 s; bigger tree labels; tree cross-fades into the Bayes formula. Lint clean, cas-checked, MP4 57.9 s 720p 30 fps."
 }

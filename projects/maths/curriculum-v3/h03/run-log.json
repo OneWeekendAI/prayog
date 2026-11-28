@@ -143,7 +143,7 @@
     "tex": "x",
     "at": [
      100,
-     105
+     110
     ],
     "size": 76
    },
@@ -155,11 +155,11 @@
     "id": "ar1",
     "from": [
      145,
-     105
+     110
     ],
     "to": [
      235,
-     105
+     110
     ],
     "style": {
      "color": "muted",
@@ -174,7 +174,7 @@
     "id": "box1",
     "at": [
      330,
-     105
+     110
     ],
     "width": 190,
     "height": 120,
@@ -192,7 +192,7 @@
     "tex": "\\color{a}{(\\,\\cdot\\,)^2}",
     "at": [
      330,
-     105
+     110
     ],
     "size": 68
    },
@@ -204,11 +204,11 @@
     "id": "ar2",
     "from": [
      435,
-     105
+     110
     ],
     "to": [
      505,
-     105
+     110
     ],
     "style": {
      "color": "muted",
@@ -224,7 +224,7 @@
     "tex": "x^2",
     "at": [
      570,
-     105
+     110
     ],
     "size": 76
    },
@@ -236,11 +236,11 @@
     "id": "ar3",
     "from": [
      630,
-     105
+     110
     ],
     "to": [
      695,
-     105
+     110
     ],
     "style": {
      "color": "muted",
@@ -255,7 +255,7 @@
     "id": "box2",
     "at": [
      790,
-     105
+     110
     ],
     "width": 190,
     "height": 120,
@@ -273,7 +273,7 @@
     "tex": "\\color{warn}{(\\,\\cdot\\,)^3}",
     "at": [
      790,
-     105
+     110
     ],
     "size": 68
    },
@@ -285,11 +285,11 @@
     "id": "ar4",
     "from": [
      895,
-     105
+     110
     ],
     "to": [
      955,
-     105
+     110
     ],
     "style": {
      "color": "muted",
@@ -305,7 +305,7 @@
     "tex": "(x^2)^3",
     "at": [
      1080,
-     105
+     110
     ],
     "size": 76
    },
@@ -342,11 +342,11 @@
    "args": {
     "id": "stick",
     "at": [
-     110,
-     345
+     125,
+     340
     ],
-    "width": 60,
-    "height": 14,
+    "width": 90,
+    "height": 10,
     "style": {
      "color": "primary",
      "fill": "primary",
@@ -354,7 +354,25 @@
      "width": 2
     }
    },
-   "r": "{\"created\":[\"stick\"],\"changed\":[],\"summary\":\"rectangle `stick` 60 x 14\",\"warnings\":[]}"
+   "r": "{\"created\":[\"stick\"],\"changed\":[],\"summary\":\"rectangle `stick` 90 x 10\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_rect",
+   "args": {
+    "id": "stick0",
+    "at": [
+     125,
+     340
+    ],
+    "width": 90,
+    "height": 10,
+    "style": {
+     "color": "muted",
+     "width": 3,
+     "dash": true
+    }
+   },
+   "r": "{\"created\":[\"stick0\"],\"changed\":[],\"summary\":\"rectangle `stick0` 90 x 10\",\"warnings\":[]}"
   },
   {
    "name": "text_math",
@@ -362,8 +380,8 @@
     "id": "l_dx",
     "tex": "dx",
     "at": [
-     110,
-     440
+     125,
+     450
     ],
     "size": 66
    },
@@ -375,8 +393,8 @@
     "id": "l_du",
     "tex": "\\color{a}{2\\,dx}",
     "at": [
-     140,
-     440
+     170,
+     450
     ],
     "size": 66
    },
@@ -388,8 +406,8 @@
     "id": "l_dy",
     "tex": "\\color{warn}{6\\,dx}",
     "at": [
-     260,
-     440
+     350,
+     450
     ],
     "size": 66
    },
@@ -402,9 +420,9 @@
     "tex": "\\frac{d}{dx}f(g(x))=\\color{warn}{f'(g(x))}\\cdot \\color{a}{g'(x)}",
     "at": [
      640,
-     540
+     520
     ],
-    "size": 60
+    "size": 66
    },
    "r": "{\"created\":[\"chain\"],\"changed\":[],\"summary\":\"math `chain`: \\\\frac{d}{dx}f(g(x))=\\\\color{warn}{f'(g(x)\",\"warnings\":[]}"
   },
@@ -415,9 +433,9 @@
     "tex": "=\\color{warn}{3(x^2)^2}\\cdot \\color{a}{2x}=6x^5",
     "at": [
      640,
-     617
+     615
     ],
-    "size": 50
+    "size": 56
    },
    "r": "{\"created\":[\"worked\"],\"changed\":[],\"summary\":\"math `worked`: =\\\\color{warn}{3(x^2)^2}\\\\cdot \\\\color{a}{2\",\"warnings\":[]}"
   },
@@ -526,6 +544,14 @@
      {
       "tool": "anim_fade_in",
       "args": {
+       "target": "stick0",
+       "duration": 0.5
+      },
+      "at": 1.3
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
        "target": "l_dx",
        "duration": 0.5
       },
@@ -543,7 +569,7 @@
     "min_duration": 4.5,
     "start": 0
    },
-   "r": "{\"created\":[\"C1_caption\",\"fadein_C1_caption\",\"fadein_x_in\",\"fadein_ar1\",\"fadein_box1\",\"fadein_box1_t\",\"fadein_ar2\",\"fadein_u_mid\",\"fadein_ar3\",\"fadein_box2\",\"fadein_box2_t\",\"fadein_ar4\",\"fadein_x_out\",\"fadein_stick\",\"fadein_l_dx\",\"scale_stick\",\"sc_stick\",\"scale_stick_2\",\"fadeout_C1_caption\"],\"changed\":[\"x_in\",\"ar1\",\"box1\",\"box1_t\",\"ar2\",\"u_mid\",\"ar3\",\"box2\",\"box2_t\",\"ar4\",\"x_out\",\"stick\",\"l_dx\"],\"summary\":\"beat `C1` from 0s to 4.5s: \\\"Feed a tiny nudge $dx$ through two machines: square, then cube.\\\"\",\"warnings\":[],\"data\":{\"action\":\"C1\",\"start\":0,\"end\":4.9,\"beat_end\":4.5}}"
+   "r": "{\"created\":[\"C1_caption\",\"fadein_C1_caption\",\"fadein_x_in\",\"fadein_ar1\",\"fadein_box1\",\"fadein_box1_t\",\"fadein_ar2\",\"fadein_u_mid\",\"fadein_ar3\",\"fadein_box2\",\"fadein_box2_t\",\"fadein_ar4\",\"fadein_x_out\",\"fadein_stick\",\"fadein_stick0\",\"fadein_l_dx\",\"scale_stick\",\"sc_stick\",\"scale_stick_2\",\"fadeout_C1_caption\"],\"changed\":[\"x_in\",\"ar1\",\"box1\",\"box1_t\",\"ar2\",\"u_mid\",\"ar3\",\"box2\",\"box2_t\",\"ar4\",\"x_out\",\"stick\",\"stick0\",\"l_dx\"],\"summary\":\"beat `C1` from 0s to 4.5s: \\\"Feed a tiny nudge $dx$ through two machines: square, then cube.\\\"\",\"warnings\":[],\"data\":{\"action\":\"C1\",\"start\":0,\"end\":4.9,\"beat_end\":4.5}}"
   },
   {
    "name": "timeline_beat",
@@ -574,7 +600,7 @@
        "factor": 2,
        "about": [
         80,
-        345
+        340
        ],
        "duration": 1.4
       },
@@ -632,7 +658,7 @@
        "factor": 3,
        "about": [
         80,
-        345
+        340
        ],
        "duration": 1.4
       },
@@ -1043,6 +1069,14 @@
      {
       "tool": "anim_fade_out",
       "args": {
+       "target": "stick0",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
        "target": "l_dx",
        "duration": 0.5
       },
@@ -1124,7 +1158,7 @@
     "min_duration": 5,
     "start": "end"
    },
-   "r": "{\"created\":[\"P1_caption\",\"fadein_P1_caption\",\"fadeout_x_in\",\"fadeout_ar1\",\"fadeout_box1\",\"fadeout_box1_t\",\"fadeout_ar2\",\"fadeout_u_mid\",\"fadeout_ar3\",\"fadeout_box2\",\"fadeout_box2_t\",\"fadeout_ar4\",\"fadeout_x_out\",\"fadeout_r1\",\"fadeout_r2\",\"fadeout_stick\",\"fadeout_l_dx_2\",\"fadeout_l_du_2\",\"fadeout_l_dy\",\"fadeout_chain\",\"fadeout_worked\",\"fadein_rect_fg\",\"fadein_p_f\",\"fadein_p_g\",\"fadein_p_area\",\"fadein_p_q\",\"fadeout_P1_caption\"],\"changed\":[\"x_in\",\"ar1\",\"box1\",\"box1_t\",\"ar2\",\"u_mid\",\"ar3\",\"box2\",\"box2_t\",\"ar4\",\"x_out\",\"r1\",\"r2\",\"stick\",\"l_dx\",\"l_du\",\"l_dy\",\"chain\",\"worked\",\"rect_fg\",\"p_f\",\"p_g\",\"p_area\",\"p_q\"],\"summary\":\"beat `P1` from 26.6s to 31.6s: \\\"A rectangle with sides $f$ and $g$ has area $fg$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"P1\",\"start\":26.6,\"end\":32,\"beat_end\":31.6}}"
+   "r": "{\"created\":[\"P1_caption\",\"fadein_P1_caption\",\"fadeout_x_in\",\"fadeout_ar1\",\"fadeout_box1\",\"fadeout_box1_t\",\"fadeout_ar2\",\"fadeout_u_mid\",\"fadeout_ar3\",\"fadeout_box2\",\"fadeout_box2_t\",\"fadeout_ar4\",\"fadeout_x_out\",\"fadeout_r1\",\"fadeout_r2\",\"fadeout_stick\",\"fadeout_stick0\",\"fadeout_l_dx_2\",\"fadeout_l_du_2\",\"fadeout_l_dy\",\"fadeout_chain\",\"fadeout_worked\",\"fadein_rect_fg\",\"fadein_p_f\",\"fadein_p_g\",\"fadein_p_area\",\"fadein_p_q\",\"fadeout_P1_caption\"],\"changed\":[\"x_in\",\"ar1\",\"box1\",\"box1_t\",\"ar2\",\"u_mid\",\"ar3\",\"box2\",\"box2_t\",\"ar4\",\"x_out\",\"r1\",\"r2\",\"stick\",\"stick0\",\"l_dx\",\"l_du\",\"l_dy\",\"chain\",\"worked\",\"rect_fg\",\"p_f\",\"p_g\",\"p_area\",\"p_q\"],\"summary\":\"beat `P1` from 26.6s to 31.6s: \\\"A rectangle with sides $f$ and $g$ has area $fg$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"P1\",\"start\":26.6,\"end\":32,\"beat"
   },
   {
    "name": "timeline_beat",
@@ -1711,15 +1745,15 @@
   {
    "name": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"9 issue(s): 0 error(s), 9 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":9,\"issues\":[{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 8.1s to 9.9s (1.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 24.7s to 26.2s (1.5s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 29.9s to 31.6s (1.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap ("
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"10 issue(s): 0 error(s), 10 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":10,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"chain\",\"l_dy\"],\"message\":\"text of `chain` and `l_dy` overlap at t=16.1s\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 8.1s to 9.9s (1.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 24.7s to 26.2s (1.5s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\""
   },
-  "lint before autofix: 9 issue(s): [?] dead time from 8.1s to 9.9s (1.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 24.7s to 26.2s (1.5s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 29.9s to 31.6s (1.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 36.1s to 38.0s (1.9s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 41.1s to 43.4s (2.3s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 46.5s to 48.8s (2.3s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 51.2s to 54.2s (3.0s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 57.1s to 59.6s (2.5s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 65.3s to 67.4s (2.1s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
+  "lint before autofix: 10 issue(s): [?] text of `chain` and `l_dy` overlap at t=16.1s | [?] dead time from 8.1s to 9.9s (1.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 24.7s to 26.2s (1.5s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 29.9s to 31.6s (1.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 36.1s to 38.0s (1.9s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 41.1s to 43.4s (2.3s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 46.5s to 48.8s (2.3s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 51.2s to 54.2s (3.0s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 57.1s to 59.6s (2.5s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 65.3s to 67.4s (2.1s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
   {
    "name": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (65.3s to 68.0s shortened by 1.9s; 57.1s to 59.6s shortened by 1.7s; 51.2s to 54.2s shortened by 2.2s; 46.5s to 48.8s shortened by 1.5s; 41.1s to 43.4s shortened by 1.5s; 36.1s to 38.0s shortened by 1.1s; 29.9s to 31.6s shortened by 0.9s; 24.7s to 26.2s shortened by 0.7s; 8.1s to 9.9s shortened by 1.0s)\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`x_in` appears at once at t=0\"}],\"remaining\":[],\"rounds\":1}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_overlap\",\"ids\":[\"chain\",\"l_dy\"],\"what\":\"moved `l_dy` by (0, -26) so `chain` and `l_dy` no longer overlap\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (65.3s to 68.0s shortened by 1.9s; 57.1s to 59.6s shortened by 1.7s; 51.2s to 54.2s shortened by 2.2s; 46.5s to 48.8s shortened by 1.5s; 41.1s to 43.4s shortened by 1.5s; 36.1s to 38.0s shortened by 1.1s; 29.9s to 31.6s shortened by 0.9s; 24.7s to 26.2s shortened by 0.7s; 8.1s to 9.9s shortened by 1.0s)\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`x_in` appears at once at t=0\"}],\"remaining\":[],\"rounds\":1}}"
   },
-  "autofix: fixed 2 issue(s); lint is clean {\"clean\":true,\"fixed\":[{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (65.3s to 68.0s shortened by 1.9s; 57.1s to 59.6s shortened by 1.7s; 51.2s to 54.2s shortened by 2.2s; 46.5s to 48.8s shortened by 1.5s; 41.1s to 43.4s shortened by 1.5s; 36.1s to 38.0s shortened by 1.1s; 29.9s to 31.6s shortened by 0.9s; 24.7s to 26.2s shortened by 0.7s; 8.1s to 9.9s shortened by 1.0s)\"},{\"code\":\"blank_s",
+  "autofix: fixed 3 issue(s); lint is clean {\"clean\":true,\"fixed\":[{\"code\":\"text_overlap\",\"ids\":[\"chain\",\"l_dy\"],\"what\":\"moved `l_dy` by (0, -26) so `chain` and `l_dy` no longer overlap\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (65.3s to 68.0s shortened by 1.9s; 57.1s to 59.6s shortened by 1.7s; 51.2s to 54.2s shortened by 2.2s; 46.5s to 48.8s shortened by 1.5s; 41.1s to 43.4s shortened by 1.5s; 36.1s to 38.0s shortened by 1.1",
   {
    "name": "lint_scene",
    "args": {},
@@ -1731,9 +1765,9 @@
    "args": {
     "chars_per_sec": 15
    },
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 12 beat(s) to 15.0 chars/s: 125 action(s) moved, 56.9s to 51.5s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"Feed a tiny nudge $dx$ through two machines: squa…\",\"shown_before\":4.5,\"shown_after\":4.8,\"factor\":1.067},{\"caption\":\"The first machine stretches the nudge by $g'=2$.\",\"shown_before\":4,\"shown_after\":3.8,\"factor\":0.95},{\"caption\":\"The second stretches it again by $f'=3$: total $2…\",\"shown_before\":5,\"shown_after\":4.6,\"factor\":0.92},{\"caption\":\"Rates multiply: $\\\\frac{d}{dx}f(g(x))=f'(g(x))\\\\,g'…\",\"shown_before\":5.1,\"shown_after\":4.2,\"factor\":0.824},{\"caption\":\"Here $3(x^2)^2\\\\cdot 2x=6x^5$, which is $6$ at $x=…\",\"shown_before\":4.267,\"shown_after\":4.067,\"factor\":0.953},{\"caption\":\"A rectangle with sides $f$ and $g$ has area"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 12 beat(s) to 15.0 chars/s: 127 action(s) moved, 56.9s to 51.5s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"Feed a tiny nudge $dx$ through two machines: squa…\",\"shown_before\":4.5,\"shown_after\":4.8,\"factor\":1.067},{\"caption\":\"The first machine stretches the nudge by $g'=2$.\",\"shown_before\":4,\"shown_after\":3.8,\"factor\":0.95},{\"caption\":\"The second stretches it again by $f'=3$: total $2…\",\"shown_before\":5,\"shown_after\":4.6,\"factor\":0.92},{\"caption\":\"Rates multiply: $\\\\frac{d}{dx}f(g(x))=f'(g(x))\\\\,g'…\",\"shown_before\":5.1,\"shown_after\":4.2,\"factor\":0.824},{\"caption\":\"Here $3(x^2)^2\\\\cdot 2x=6x^5$, which is $6$ at $x=…\",\"shown_before\":4.267,\"shown_after\":4.067,\"factor\":0.953},{\"caption\":\"A rectangle with sides $f$ and $g$ has area"
   },
-  "retime: retimed 12 beat(s) to 15.0 chars/s: 125 action(s) moved, 56.9s to 51.5s",
+  "retime: retimed 12 beat(s) to 15.0 chars/s: 127 action(s) moved, 56.9s to 51.5s",
   {
    "name": "lint_scene",
    "args": {},
@@ -1743,7 +1777,7 @@
   {
    "name": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_overlap\",\"ids\":[\"l_du\",\"l_dx\"],\"what\":\"moved `l_dx` by (0, 53) so `l_du` and `l_dx` no longer overlap\"}],\"remaining\":[],\"rounds\":1}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_overlap\",\"ids\":[\"l_du\",\"l_dx\"],\"what\":\"moved `l_dx` by (-53, 0) so `l_du` and `l_dx` no longer overlap\"}],\"remaining\":[],\"rounds\":1}}"
   },
   {
    "name": "lint_scene",
@@ -1759,7 +1793,7 @@
   {
    "name": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Chain rule and product rule\\\", 51.5s, 63 objects, 126 actions, 8 vars\",\"warnings\":[],\"data\":{\"title\":\"Chain rule and product rule\",\"duration\":51.5,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"sc_stick\":1,\"mx_rect_df\":0,\"my_rect_df\":0,\"sc_rect_df\":1,\"mx_rect_dg\":0,\"my_rect_dg\":0,\"sc_rect_dg\":1,\"sc_rect_c\":1},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"x_in\",\"kind\":\"math\",\"name\":\"Math: x\"},{\"id\":\"ar1\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"box1\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"box1_t\",\"kind\":\"math\",\"name\":\"Math: \\\\color{a}{(\\\\,\\\\cdot\\\\,)^2}\"},{\"id\":\"ar2\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"u_mid\",\"kind\":\"math\",\"name\":\"Math: x^2\"},{\"id\":\"ar3\",\"kind\":\"segment\",\"name\":\"Line segment\"},"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Chain rule and product rule\\\", 51.5s, 64 objects, 128 actions, 8 vars\",\"warnings\":[],\"data\":{\"title\":\"Chain rule and product rule\",\"duration\":51.5,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"sc_stick\":1,\"mx_rect_df\":0,\"my_rect_df\":0,\"sc_rect_df\":1,\"mx_rect_dg\":0,\"my_rect_dg\":0,\"sc_rect_dg\":1,\"sc_rect_c\":1},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"x_in\",\"kind\":\"math\",\"name\":\"Math: x\"},{\"id\":\"ar1\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"box1\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"box1_t\",\"kind\":\"math\",\"name\":\"Math: \\\\color{a}{(\\\\,\\\\cdot\\\\,)^2}\"},{\"id\":\"ar2\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"u_mid\",\"kind\":\"math\",\"name\":\"Math: x^2\"},{\"id\":\"ar3\",\"kind\":\"segment\",\"name\":\"Line segment\"},"
   },
   "duration: 51.5s",
   {
@@ -1767,7 +1801,7 @@
    "args": {
     "path": "projects/maths/curriculum-v3/h03/scene.json"
    },
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/maths/curriculum-v3/h03/scene.json` (/Users/ritwiksingh/Desktop/extra/maths/projects/maths/curriculum-v3/h03/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/projects/maths/curriculum-v3/h03/scene.json\"}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/maths/curriculum-v3/h03/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/maths/curriculum-v3/h03/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/maths/curriculum-v3/h03/scene.json\"}}"
   },
   {
    "name": "export_video",
@@ -1777,9 +1811,9 @@
     "fps": 30,
     "path": "exports/curriculum-v3/h03.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/h03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1545,\"encoded_frames\":1545,\"duration\":51.5,\"scene_duration\":51.5,\"size_bytes\":3219695,\"elapsed_s\":7.26}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/curriculum-v3/h03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1545,\"encoded_frames\":1545,\"duration\":51.5,\"scene_duration\":51.5,\"size_bytes\":3338728,\"elapsed_s\":7.69}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/h03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1545,\"encoded_frames\":1545,\"duration\":51.5,\"scene_duration\":51.5,\"size_bytes\":3219695,\"elapsed_s\":7.26}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/curriculum-v3/h03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1545,\"encoded_frames\":1545,\"duration\":51.5,\"scene_duration\":51.5,\"size_bytes\":3338728,\"elapsed_s\":7.69}",
   "done"
  ]
 }

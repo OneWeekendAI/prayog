@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Derivative as the slope of the tangent",
-  "duration": 19.4,
+  "duration": 18.3,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -10,22 +10,11 @@
   "trackers": {
     "h": 2.0,
     "s": -5.7,
+    "s2": 0.6,
     "sc_q1": 1.0,
     "sc_q2": 1.0
   },
   "objects": [
-    {
-      "id": "q",
-      "type": "math",
-      "align": "center",
-      "pos": [
-        640.0,
-        360.0
-      ],
-      "size": 120.0,
-      "tex": "\\color{#ffb74d}{\\text{slope at a point}\\ =\\ ?}",
-      "display": true
-    },
     {
       "id": "a1",
       "type": "axes",
@@ -364,40 +353,17 @@
       "type": "tangent",
       "on": "rax",
       "graph": "rf",
-      "x": "1",
+      "x": "s2",
       "length": 300.0,
       "color": "#ffb74d",
       "width": 6.0
-    },
-    {
-      "id": "rtri",
-      "type": "polygon",
-      "on": "rax",
-      "points": [
-        [
-          "1",
-          "0.841471"
-        ],
-        [
-          "2.2",
-          "0.841471"
-        ],
-        [
-          "2.2",
-          "1.489833"
-        ]
-      ],
-      "closed": true,
-      "color": "#81c784",
-      "fill": "#ff8a65",
-      "fill_opacity": 0.25
     },
     {
       "id": "rp",
       "type": "point",
       "on": "rax",
       "graph": "rf",
-      "x": "1",
+      "x": "s2",
       "radius": 11.0,
       "color": "#ffb74d"
     },
@@ -448,22 +414,9 @@
       "display": true
     },
     {
-      "id": "I1_caption",
-      "type": "text",
-      "text": "How steep is a curve?",
-      "pos": [
-        640.0,
-        680.0
-      ],
-      "size": 26.0,
-      "align": "center",
-      "role": "caption",
-      "max_width": 1152.0
-    },
-    {
       "id": "A1_caption",
       "type": "text",
-      "text": "Slide the second point in: the secant becomes the tangent.",
+      "text": "How steep is a curve? Slide the second point in: the secant becomes the tangent.",
       "pos": [
         640.0,
         680.0
@@ -502,55 +455,11 @@
   ],
   "timeline": [
     {
-      "id": "fadein_I1_caption",
-      "action": "fade_in",
-      "target": "I1_caption",
-      "start": 0.0,
-      "duration": 0.56,
-      "ease": "smooth",
-      "tags": [
-        "I1"
-      ]
-    },
-    {
-      "id": "fadein_q",
-      "action": "fade_in",
-      "target": "q",
-      "start": 0.0,
-      "duration": 0.0,
-      "ease": "smooth",
-      "tags": [
-        "I1"
-      ]
-    },
-    {
-      "id": "fadeout_I1_caption",
-      "action": "fade_out",
-      "target": "I1_caption",
-      "start": 2.1,
-      "duration": 0.56,
-      "ease": "smooth",
-      "tags": [
-        "I1"
-      ]
-    },
-    {
       "id": "fadein_A1_caption",
       "action": "fade_in",
       "target": "A1_caption",
-      "start": 2.66,
-      "duration": 0.2,
-      "ease": "smooth",
-      "tags": [
-        "A1"
-      ]
-    },
-    {
-      "id": "fadeout_q",
-      "action": "fade_out",
-      "target": "q",
-      "start": 2.66,
-      "duration": 0.2,
+      "start": 0.0,
+      "duration": 0.296667,
       "ease": "smooth",
       "tags": [
         "A1"
@@ -560,8 +469,8 @@
       "id": "fadein_a1",
       "action": "fade_in",
       "target": "a1",
-      "start": 2.76,
-      "duration": 0.25,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth",
       "tags": [
         "A1"
@@ -571,8 +480,8 @@
       "id": "fadein_f1",
       "action": "fade_in",
       "target": "f1",
-      "start": 2.81,
-      "duration": 0.25,
+      "start": 0.037083,
+      "duration": 0.296667,
       "ease": "smooth",
       "tags": [
         "A1"
@@ -582,8 +491,8 @@
       "id": "fadein_sec",
       "action": "fade_in",
       "target": "sec",
-      "start": 2.86,
-      "duration": 0.25,
+      "start": 0.074167,
+      "duration": 0.296667,
       "ease": "smooth",
       "tags": [
         "A1"
@@ -593,8 +502,8 @@
       "id": "fadein_tri",
       "action": "fade_in",
       "target": "tri",
-      "start": 2.91,
-      "duration": 0.25,
+      "start": 0.11125,
+      "duration": 0.296667,
       "ease": "smooth",
       "tags": [
         "A1"
@@ -604,8 +513,8 @@
       "id": "fadein_p1",
       "action": "fade_in",
       "target": "p1",
-      "start": 2.96,
-      "duration": 0.25,
+      "start": 0.148333,
+      "duration": 0.296667,
       "ease": "smooth",
       "tags": [
         "A1"
@@ -615,8 +524,8 @@
       "id": "fadein_p2",
       "action": "fade_in",
       "target": "p2",
-      "start": 2.96,
-      "duration": 0.2,
+      "start": 0.2225,
+      "duration": 0.2225,
       "ease": "smooth",
       "tags": [
         "A1"
@@ -626,8 +535,8 @@
       "id": "fadein_r0",
       "action": "fade_in",
       "target": "r0",
-      "start": 3.06,
-      "duration": 0.25,
+      "start": 0.296667,
+      "duration": 0.296667,
       "ease": "smooth",
       "tags": [
         "A1"
@@ -637,8 +546,8 @@
       "id": "fadein_r1",
       "action": "fade_in",
       "target": "r1",
-      "start": 3.16,
-      "duration": 0.25,
+      "start": 0.407917,
+      "duration": 0.296667,
       "ease": "smooth",
       "tags": [
         "A1"
@@ -648,8 +557,8 @@
       "id": "fadein_r2",
       "action": "fade_in",
       "target": "r2",
-      "start": 3.26,
-      "duration": 0.25,
+      "start": 0.519167,
+      "duration": 0.296667,
       "ease": "smooth",
       "tags": [
         "A1"
@@ -659,8 +568,8 @@
       "id": "fadein_r3",
       "action": "fade_in",
       "target": "r3",
-      "start": 3.36,
-      "duration": 0.25,
+      "start": 0.630417,
+      "duration": 0.296667,
       "ease": "smooth",
       "tags": [
         "A1"
@@ -672,8 +581,8 @@
       "tracker": "h",
       "from": 2.0,
       "to": 0.01,
-      "start": 3.56,
-      "duration": 3.0,
+      "start": 0.89,
+      "duration": 4.45,
       "ease": "smooth",
       "tags": [
         "A1"
@@ -683,8 +592,8 @@
       "id": "fadeout_A1_caption",
       "action": "fade_out",
       "target": "A1_caption",
-      "start": 7.16,
-      "duration": 0.2,
+      "start": 5.933333,
+      "duration": 0.296667,
       "ease": "smooth",
       "tags": [
         "A1"
@@ -694,8 +603,8 @@
       "id": "fadein_B1_caption",
       "action": "fade_in",
       "target": "B1_caption",
-      "start": 7.36,
-      "duration": 0.201044,
+      "start": 6.23,
+      "duration": 0.215633,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -705,8 +614,8 @@
       "id": "fadeout_a1",
       "action": "fade_out",
       "target": "a1",
-      "start": 7.36,
-      "duration": 0.251305,
+      "start": 6.23,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -716,8 +625,8 @@
       "id": "fadeout_f1",
       "action": "fade_out",
       "target": "f1",
-      "start": 7.36,
-      "duration": 0.251305,
+      "start": 6.23,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -727,8 +636,8 @@
       "id": "fadeout_sec",
       "action": "fade_out",
       "target": "sec",
-      "start": 7.36,
-      "duration": 0.251305,
+      "start": 6.23,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -738,8 +647,8 @@
       "id": "fadeout_tri",
       "action": "fade_out",
       "target": "tri",
-      "start": 7.36,
-      "duration": 0.251305,
+      "start": 6.23,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -749,8 +658,8 @@
       "id": "fadeout_p1",
       "action": "fade_out",
       "target": "p1",
-      "start": 7.36,
-      "duration": 0.251305,
+      "start": 6.23,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -760,8 +669,8 @@
       "id": "fadeout_p2",
       "action": "fade_out",
       "target": "p2",
-      "start": 7.36,
-      "duration": 0.251305,
+      "start": 6.23,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -771,8 +680,8 @@
       "id": "fadeout_r0",
       "action": "fade_out",
       "target": "r0",
-      "start": 7.36,
-      "duration": 0.251305,
+      "start": 6.23,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -782,8 +691,8 @@
       "id": "fadeout_r1",
       "action": "fade_out",
       "target": "r1",
-      "start": 7.36,
-      "duration": 0.251305,
+      "start": 6.23,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -793,8 +702,8 @@
       "id": "fadeout_r2",
       "action": "fade_out",
       "target": "r2",
-      "start": 7.36,
-      "duration": 0.251305,
+      "start": 6.23,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -804,8 +713,8 @@
       "id": "fadeout_r3",
       "action": "fade_out",
       "target": "r3",
-      "start": 7.36,
-      "duration": 0.251305,
+      "start": 6.23,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -815,8 +724,8 @@
       "id": "fadein_bt",
       "action": "fade_in",
       "target": "bt",
-      "start": 7.561044,
-      "duration": 0.251305,
+      "start": 6.283908,
+      "duration": 0.215633,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -826,8 +735,8 @@
       "id": "fadein_bb",
       "action": "fade_in",
       "target": "bb",
-      "start": 7.561044,
-      "duration": 0.251305,
+      "start": 6.283908,
+      "duration": 0.215633,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -837,8 +746,8 @@
       "id": "fadein_f2",
       "action": "fade_in",
       "target": "f2",
-      "start": 7.561044,
-      "duration": 0.251305,
+      "start": 6.283908,
+      "duration": 0.215633,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -848,8 +757,8 @@
       "id": "fadein_lf",
       "action": "fade_in",
       "target": "lf",
-      "start": 7.661566,
-      "duration": 0.251305,
+      "start": 6.337817,
+      "duration": 0.215633,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -859,8 +768,8 @@
       "id": "fadein_ld",
       "action": "fade_in",
       "target": "ld",
-      "start": 7.661566,
-      "duration": 0.251305,
+      "start": 6.337817,
+      "duration": 0.215633,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -870,8 +779,8 @@
       "id": "fadein_trc",
       "action": "fade_in",
       "target": "trc",
-      "start": 7.86261,
-      "duration": 0.201044,
+      "start": 6.391725,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -881,8 +790,8 @@
       "id": "fadein_tg",
       "action": "fade_in",
       "target": "tg",
-      "start": 7.86261,
-      "duration": 0.201044,
+      "start": 6.391725,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -892,8 +801,8 @@
       "id": "fadein_q1",
       "action": "fade_in",
       "target": "q1",
-      "start": 7.86261,
-      "duration": 0.201044,
+      "start": 6.391725,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -903,8 +812,8 @@
       "id": "fadein_vt",
       "action": "fade_in",
       "target": "vt",
-      "start": 7.86261,
-      "duration": 0.201044,
+      "start": 6.391725,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -914,8 +823,8 @@
       "id": "fadein_vb",
       "action": "fade_in",
       "target": "vb",
-      "start": 7.86261,
-      "duration": 0.201044,
+      "start": 6.391725,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -925,8 +834,8 @@
       "id": "fadein_q2",
       "action": "fade_in",
       "target": "q2",
-      "start": 7.86261,
-      "duration": 0.201044,
+      "start": 6.391725,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -938,8 +847,8 @@
       "tracker": "s",
       "from": -5.7,
       "to": -4.712389,
-      "start": 8.164176,
-      "duration": 0.190992,
+      "start": 6.715175,
+      "duration": 0.204852,
       "ease": "linear",
       "tags": [
         "B1"
@@ -951,8 +860,8 @@
       "tracker": "sc_q1",
       "from": 1.0,
       "to": 1.6,
-      "start": 8.405428,
-      "duration": 0.150783,
+      "start": 6.973935,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q1",
@@ -965,8 +874,8 @@
       "tracker": "sc_q1",
       "from": 1.6,
       "to": 1.0,
-      "start": 8.556211,
-      "duration": 0.150783,
+      "start": 7.13566,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q1",
@@ -979,8 +888,8 @@
       "tracker": "sc_q2",
       "from": 1.0,
       "to": 1.6,
-      "start": 8.405428,
-      "duration": 0.150783,
+      "start": 6.973935,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q2",
@@ -993,8 +902,8 @@
       "tracker": "sc_q2",
       "from": 1.6,
       "to": 1.0,
-      "start": 8.556211,
-      "duration": 0.150783,
+      "start": 7.13566,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q2",
@@ -1007,8 +916,8 @@
       "tracker": "s",
       "from": -4.712389,
       "to": -1.570796,
-      "start": 8.807516,
-      "duration": 0.607153,
+      "start": 7.405202,
+      "duration": 0.651213,
       "ease": "linear",
       "tags": [
         "B1"
@@ -1020,8 +929,8 @@
       "tracker": "sc_q1",
       "from": 1.0,
       "to": 1.6,
-      "start": 9.464929,
-      "duration": 0.150783,
+      "start": 8.110323,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q1_2",
@@ -1034,8 +943,8 @@
       "tracker": "sc_q1",
       "from": 1.6,
       "to": 1.0,
-      "start": 9.615712,
-      "duration": 0.150783,
+      "start": 8.272049,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q1_2",
@@ -1048,8 +957,8 @@
       "tracker": "sc_q2",
       "from": 1.0,
       "to": 1.6,
-      "start": 9.464929,
-      "duration": 0.150783,
+      "start": 8.110323,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q2_2",
@@ -1062,8 +971,8 @@
       "tracker": "sc_q2",
       "from": 1.6,
       "to": 1.0,
-      "start": 9.615712,
-      "duration": 0.150783,
+      "start": 8.272049,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q2_2",
@@ -1076,8 +985,8 @@
       "tracker": "s",
       "from": -1.570796,
       "to": 1.570796,
-      "start": 9.867017,
-      "duration": 0.607153,
+      "start": 8.54159,
+      "duration": 0.651213,
       "ease": "linear",
       "tags": [
         "B1"
@@ -1089,8 +998,8 @@
       "tracker": "sc_q1",
       "from": 1.0,
       "to": 1.6,
-      "start": 10.524431,
-      "duration": 0.150783,
+      "start": 9.246712,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q1_3",
@@ -1103,8 +1012,8 @@
       "tracker": "sc_q1",
       "from": 1.6,
       "to": 1.0,
-      "start": 10.675214,
-      "duration": 0.150783,
+      "start": 9.408437,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q1_3",
@@ -1117,8 +1026,8 @@
       "tracker": "sc_q2",
       "from": 1.0,
       "to": 1.6,
-      "start": 10.524431,
-      "duration": 0.150783,
+      "start": 9.246712,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q2_3",
@@ -1131,8 +1040,8 @@
       "tracker": "sc_q2",
       "from": 1.6,
       "to": 1.0,
-      "start": 10.675214,
-      "duration": 0.150783,
+      "start": 9.408437,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q2_3",
@@ -1145,8 +1054,8 @@
       "tracker": "s",
       "from": 1.570796,
       "to": 4.712389,
-      "start": 10.926518,
-      "duration": 0.607153,
+      "start": 9.677978,
+      "duration": 0.651213,
       "ease": "linear",
       "tags": [
         "B1"
@@ -1158,8 +1067,8 @@
       "tracker": "sc_q1",
       "from": 1.0,
       "to": 1.6,
-      "start": 11.584435,
-      "duration": 0.150783,
+      "start": 10.383639,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q1_4",
@@ -1172,8 +1081,8 @@
       "tracker": "sc_q1",
       "from": 1.6,
       "to": 1.0,
-      "start": 11.735217,
-      "duration": 0.150783,
+      "start": 10.545364,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q1_4",
@@ -1186,8 +1095,8 @@
       "tracker": "sc_q2",
       "from": 1.0,
       "to": 1.6,
-      "start": 11.584435,
-      "duration": 0.150783,
+      "start": 10.383639,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q2_4",
@@ -1200,8 +1109,8 @@
       "tracker": "sc_q2",
       "from": 1.6,
       "to": 1.0,
-      "start": 11.735217,
-      "duration": 0.150783,
+      "start": 10.545364,
+      "duration": 0.161725,
       "ease": "smooth",
       "tags": [
         "pulse_q2_4",
@@ -1214,8 +1123,8 @@
       "tracker": "s",
       "from": 4.712389,
       "to": 5.6,
-      "start": 11.986522,
-      "duration": 0.17139,
+      "start": 10.814906,
+      "duration": 0.183827,
       "ease": "linear",
       "tags": [
         "B1"
@@ -1225,8 +1134,8 @@
       "id": "fadeout_B1_caption",
       "action": "fade_out",
       "target": "B1_caption",
-      "start": 12.56,
-      "duration": 0.201044,
+      "start": 11.43,
+      "duration": 0.215633,
       "ease": "smooth",
       "tags": [
         "B1"
@@ -1236,8 +1145,8 @@
       "id": "fadein_E1_caption",
       "action": "fade_in",
       "target": "E1_caption",
-      "start": 12.761044,
-      "duration": 0.355556,
+      "start": 11.645633,
+      "duration": 0.328205,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1247,8 +1156,8 @@
       "id": "fadeout_bt",
       "action": "fade_out",
       "target": "bt",
-      "start": 12.761044,
-      "duration": 0.444444,
+      "start": 11.645633,
+      "duration": 0.246154,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1258,8 +1167,8 @@
       "id": "fadeout_bb",
       "action": "fade_out",
       "target": "bb",
-      "start": 12.761044,
-      "duration": 0.444444,
+      "start": 11.645633,
+      "duration": 0.246154,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1269,8 +1178,8 @@
       "id": "fadeout_f2",
       "action": "fade_out",
       "target": "f2",
-      "start": 12.761044,
-      "duration": 0.444444,
+      "start": 11.645633,
+      "duration": 0.246154,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1280,8 +1189,8 @@
       "id": "fadeout_trc",
       "action": "fade_out",
       "target": "trc",
-      "start": 12.761044,
-      "duration": 0.444444,
+      "start": 11.645633,
+      "duration": 0.246154,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1291,8 +1200,8 @@
       "id": "fadeout_tg",
       "action": "fade_out",
       "target": "tg",
-      "start": 12.761044,
-      "duration": 0.444444,
+      "start": 11.645633,
+      "duration": 0.246154,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1302,8 +1211,8 @@
       "id": "fadeout_q1",
       "action": "fade_out",
       "target": "q1",
-      "start": 12.761044,
-      "duration": 0.444444,
+      "start": 11.645633,
+      "duration": 0.246154,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1313,8 +1222,8 @@
       "id": "fadeout_vt",
       "action": "fade_out",
       "target": "vt",
-      "start": 12.761044,
-      "duration": 0.444444,
+      "start": 11.645633,
+      "duration": 0.246154,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1324,8 +1233,8 @@
       "id": "fadeout_vb",
       "action": "fade_out",
       "target": "vb",
-      "start": 12.761044,
-      "duration": 0.444444,
+      "start": 11.645633,
+      "duration": 0.246154,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1335,8 +1244,8 @@
       "id": "fadeout_q2",
       "action": "fade_out",
       "target": "q2",
-      "start": 12.761044,
-      "duration": 0.444444,
+      "start": 11.645633,
+      "duration": 0.246154,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1346,8 +1255,8 @@
       "id": "fadeout_lf",
       "action": "fade_out",
       "target": "lf",
-      "start": 12.761044,
-      "duration": 0.444444,
+      "start": 11.645633,
+      "duration": 0.246154,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1357,8 +1266,8 @@
       "id": "fadeout_ld",
       "action": "fade_out",
       "target": "ld",
-      "start": 12.761044,
-      "duration": 0.444444,
+      "start": 11.645633,
+      "duration": 0.246154,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1368,8 +1277,8 @@
       "id": "fadein_rax",
       "action": "fade_in",
       "target": "rax",
-      "start": 13.116599,
-      "duration": 0.444444,
+      "start": 11.727685,
+      "duration": 0.328205,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1379,8 +1288,8 @@
       "id": "fadein_rf",
       "action": "fade_in",
       "target": "rf",
-      "start": 13.205488,
-      "duration": 0.711111,
+      "start": 11.76871,
+      "duration": 0.410256,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1390,8 +1299,8 @@
       "id": "fadein_rt",
       "action": "fade_in",
       "target": "rt",
-      "start": 13.649933,
-      "duration": 0.444444,
+      "start": 11.973839,
+      "duration": 0.328205,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1401,19 +1310,8 @@
       "id": "fadein_rp",
       "action": "fade_in",
       "target": "rp",
-      "start": 13.649933,
-      "duration": 0.444444,
-      "ease": "smooth",
-      "tags": [
-        "E1"
-      ]
-    },
-    {
-      "id": "fadein_rtri",
-      "action": "fade_in",
-      "target": "rtri",
-      "start": 13.827711,
-      "duration": 0.444444,
+      "start": 11.973839,
+      "duration": 0.328205,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1423,8 +1321,21 @@
       "id": "fadein_lim",
       "action": "fade_in",
       "target": "lim",
-      "start": 13.294377,
-      "duration": 0.8,
+      "start": 11.891787,
+      "duration": 0.574359,
+      "ease": "smooth",
+      "tags": [
+        "E1"
+      ]
+    },
+    {
+      "id": "tween_s2",
+      "action": "tween",
+      "tracker": "s2",
+      "from": 0.6,
+      "to": 5.2,
+      "start": 12.466146,
+      "duration": 4.102564,
       "ease": "smooth",
       "tags": [
         "E1"
@@ -1434,8 +1345,8 @@
       "id": "fadeout_E1_caption",
       "action": "fade_out",
       "target": "E1_caption",
-      "start": 18.094377,
-      "duration": 0.355556,
+      "start": 16.978967,
+      "duration": 0.328205,
       "ease": "smooth",
       "tags": [
         "E1"

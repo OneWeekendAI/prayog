@@ -1,32 +1,32 @@
 {
-  "id": "s03",
-  "topic": "Exponentials and logarithms",
-  "pass": true,
-  "lint_clean": true,
-  "cas_checked": true,
-  "exported": true,
-  "duration_s": 53.4,
-  "workarounds": 3,
-  "visual_score": 3.5,
-  "builder_visual_score": 4,
-  "coordinator_note": "Revised once. Strong core: doubling bars become 2^x, then the bars lie down and the curve mirrors to log2 x across y=x. Still flawed: frame 0 empty, half-written '2^0' fragment at ~7s, log-law step arrows tiny, function_box beat is a small box plus a text chain on an otherwise empty frame, right half empty during bars.",
-  "vs_v2": "better \u2014 v2 drew the two curves with a slider; v3 builds exp from doubling bars and shows the mirror physically, adds a visual product-law check (v2 3).",
-  "gaps": [
-    {
-      "severity": "medium",
-      "tool": "function_box",
-      "summary": "Parts visible from t=0 with no reveal/hide; needs a manual fade beat built after lesson_retime; outputs persist unless faded; box is small so a chain text was added under it"
-    },
-    {
-      "severity": "low",
-      "tool": "function_box",
-      "summary": "hold adds dead_time lint when large; cut to 0.2s"
-    },
-    {
-      "severity": "low",
-      "tool": "lesson_autofix",
-      "summary": "Late objects created before autofix get shoved aside; create them after"
-    }
-  ],
-  "notes": "Workarounds: machine after retime with manual fade beat; recap/chain objects created after autofix; opening axes+bar0 created inside storyboard steps. Revision r2 after coordinator feedback."
+ "id": "s03",
+ "topic": "Exponentials and logarithms",
+ "pass": true,
+ "lint_clean": true,
+ "cas_checked": true,
+ "exported": true,
+ "duration_s": 54.2,
+ "workarounds": 3,
+ "visual_score": 4,
+ "builder_visual_score": 4,
+ "coordinator_note": "r3: frame 0 now shows the question, 2^k list fades in whole (no half-written 2^0), larger right-hand text and step arrows, function_box replaced by hand-built machine shapes with explicit fades (function_box parts stayed invisible in this build, lint flagged empty frames). Minor: right half empty at ~16s, chain-only frame ~47s.",
+ "vs_v2": null,
+ "gaps": [
+  {
+   "severity": "medium",
+   "tool": "function_box",
+   "summary": "Parts visible from t=0 with no reveal/hide; needs a manual fade beat built after lesson_retime; outputs persist unless faded; box is small so a chain text was added under it"
+  },
+  {
+   "severity": "low",
+   "tool": "function_box",
+   "summary": "hold adds dead_time lint when large; cut to 0.2s"
+  },
+  {
+   "severity": "low",
+   "tool": "lesson_autofix",
+   "summary": "Late objects created before autofix get shoved aside; create them after"
+  }
+ ],
+ "notes": "Workarounds: machine after retime with manual fade beat; recap/chain objects created after autofix; opening axes+bar0 created inside storyboard steps. Revision r2 after coordinator feedback. | r3: hand-built machine instead of function_box (new workaround); bigger text; fade-in instead of write"
 }

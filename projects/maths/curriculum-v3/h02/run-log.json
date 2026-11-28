@@ -183,17 +183,12 @@
    "r": "{\"created\":[\"s\"],\"changed\":[],\"summary\":\"added variable s = -5.7\",\"warnings\":[]}"
   },
   {
-   "name": "text_math",
+   "name": "var_add",
    "args": {
-    "id": "q",
-    "tex": "\\color{#ffb74d}{\\text{slope at a point}\\ =\\ ?}",
-    "at": [
-     640,
-     360
-    ],
-    "size": 120
+    "name": "s2",
+    "value": 0.6
    },
-   "r": "{\"created\":[\"q\"],\"changed\":[],\"summary\":\"math `q`: \\\\color{#ffb74d}{\\\\text{slope at a point}\\\\\",\"warnings\":[]}"
+   "r": "{\"created\":[\"s2\"],\"changed\":[],\"summary\":\"added variable s2 = 0.6\",\"warnings\":[]}"
   },
   {
    "name": "layout_axes",
@@ -579,7 +574,7 @@
    "args": {
     "id": "rt",
     "graph": "rf",
-    "x": 1,
+    "x": "s2",
     "length": 300,
     "style": {
      "color": "#ffb74d",
@@ -589,25 +584,11 @@
    "r": "{\"created\":[\"rt\"],\"changed\":[],\"summary\":\"tangent to `rf` `rt`\",\"warnings\":[]}"
   },
   {
-   "name": "graph_tangent_triangle",
-   "args": {
-    "id": "rtri",
-    "graph": "rf",
-    "x": 1,
-    "run": 1.2,
-    "labels": false,
-    "style": {
-     "color": "#81c784"
-    }
-   },
-   "r": "{\"created\":[\"rtri\"],\"changed\":[],\"summary\":\"tangent slope triangle on `rf` at x = 1\",\"warnings\":[]}"
-  },
-  {
    "name": "graph_point_on",
    "args": {
     "id": "rp",
     "graph": "rf",
-    "x": 1,
+    "x": "s2",
     "radius": 11,
     "style": {
      "color": "#ffb74d",
@@ -639,34 +620,14 @@
   {
    "name": "timeline_beat",
    "args": {
-    "id": "I1",
+    "id": "A1",
     "start": "end",
-    "caption": "How steep is a curve?",
+    "caption": "How steep is a curve? Slide the second point in: the secant becomes the tangent.",
     "steps": [
      {
       "tool": "anim_fade_in",
       "args": {
-       "target": "q",
-       "duration": 0.3
-      },
-      "at": 0
-     }
-    ],
-    "min_duration": 1.5
-   },
-   "r": "{\"created\":[\"I1_caption\",\"fadein_I1_caption\",\"fadein_q\",\"fadeout_I1_caption\"],\"changed\":[\"q\"],\"summary\":\"beat `I1` from 0s to 1.5s: \\\"How steep is a curve?\\\"\",\"warnings\":[],\"data\":{\"action\":\"I1\",\"start\":0,\"end\":1.9,\"beat_end\":1.5}}"
-  },
-  {
-   "name": "timeline_beat",
-   "args": {
-    "id": "A1",
-    "start": "end",
-    "caption": "Slide the second point in: the secant becomes the tangent.",
-    "steps": [
-     {
-      "tool": "anim_fade_out",
-      "args": {
-       "target": "q",
+       "target": "a1",
        "duration": 0.4
       },
       "at": 0
@@ -674,82 +635,74 @@
      {
       "tool": "anim_fade_in",
       "args": {
-       "target": "a1",
-       "duration": 0.5
+       "target": "f1",
+       "duration": 0.4
+      },
+      "at": 0.05
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "sec",
+       "duration": 0.4
+      },
+      "at": 0.1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "tri",
+       "duration": 0.4
+      },
+      "at": 0.15000000000000002
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "p1",
+       "duration": 0.4
       },
       "at": 0.2
      },
      {
       "tool": "anim_fade_in",
       "args": {
-       "target": "f1",
-       "duration": 0.5
+       "target": "p2",
+       "duration": 0.3
       },
-      "at": 0.30000000000000004
+      "at": 0.3
      },
      {
       "tool": "anim_fade_in",
       "args": {
-       "target": "sec",
-       "duration": 0.5
+       "target": "r0",
+       "duration": 0.4
       },
       "at": 0.4
      },
      {
       "tool": "anim_fade_in",
       "args": {
-       "target": "tri",
-       "duration": 0.5
-      },
-      "at": 0.5
-     },
-     {
-      "tool": "anim_fade_in",
-      "args": {
-       "target": "p1",
-       "duration": 0.5
-      },
-      "at": 0.6000000000000001
-     },
-     {
-      "tool": "anim_fade_in",
-      "args": {
-       "target": "p2",
+       "target": "r1",
        "duration": 0.4
       },
-      "at": 0.6
-     },
-     {
-      "tool": "anim_fade_in",
-      "args": {
-       "target": "r0",
-       "duration": 0.5
-      },
-      "at": 0.8
-     },
-     {
-      "tool": "anim_fade_in",
-      "args": {
-       "target": "r1",
-       "duration": 0.5
-      },
-      "at": 1
+      "at": 0.55
      },
      {
       "tool": "anim_fade_in",
       "args": {
        "target": "r2",
-       "duration": 0.5
+       "duration": 0.4
       },
-      "at": 1.2000000000000002
+      "at": 0.7
      },
      {
       "tool": "anim_fade_in",
       "args": {
        "target": "r3",
-       "duration": 0.5
+       "duration": 0.4
       },
-      "at": 1.4000000000000001
+      "at": 0.85
      },
      {
       "tool": "anim_tween_var",
@@ -759,12 +712,12 @@
        "duration": 6,
        "ease": "smooth"
       },
-      "at": 1.8
+      "at": 1.2
      }
     ],
     "min_duration": 9
    },
-   "r": "{\"created\":[\"A1_caption\",\"fadein_A1_caption\",\"fadeout_q\",\"fadein_a1\",\"fadein_f1\",\"fadein_sec\",\"fadein_tri\",\"fadein_p1\",\"fadein_p2\",\"fadein_r0\",\"fadein_r1\",\"fadein_r2\",\"fadein_r3\",\"tween_h\",\"fadeout_A1_caption\"],\"changed\":[\"q\",\"a1\",\"f1\",\"sec\",\"tri\",\"p1\",\"p2\",\"r0\",\"r1\",\"r2\",\"r3\",\"h\"],\"summary\":\"beat `A1` from 1.9s to 10.9s: \\\"Slide the second point in: the secant becomes the tangent.\\\"\",\"warnings\":[],\"data\":{\"action\":\"A1\",\"start\":1.9,\"end\":11.3,\"beat_end\":10.9}}"
+   "r": "{\"created\":[\"A1_caption\",\"fadein_A1_caption\",\"fadein_a1\",\"fadein_f1\",\"fadein_sec\",\"fadein_tri\",\"fadein_p1\",\"fadein_p2\",\"fadein_r0\",\"fadein_r1\",\"fadein_r2\",\"fadein_r3\",\"tween_h\",\"fadeout_A1_caption\"],\"changed\":[\"a1\",\"f1\",\"sec\",\"tri\",\"p1\",\"p2\",\"r0\",\"r1\",\"r2\",\"r3\",\"h\"],\"summary\":\"beat `A1` from 0s to 9s: \\\"How steep is a curve? Slide the second point in: the secant becomes the tangent.\\\"\",\"warnings\":[],\"data\":{\"action\":\"A1\",\"start\":0,\"end\":9.4,\"beat_end\":9}}"
   },
   {
    "name": "timeline_beat",
@@ -777,7 +730,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "a1",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -785,7 +738,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "f1",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -793,7 +746,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "sec",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -801,7 +754,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "tri",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -809,7 +762,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "p1",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -817,7 +770,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "p2",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -825,7 +778,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "r0",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -833,7 +786,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "r1",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -841,7 +794,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "r2",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -849,7 +802,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "r3",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -857,89 +810,89 @@
       "tool": "anim_fade_in",
       "args": {
        "target": "bt",
-       "duration": 0.5
+       "duration": 0.4
       },
-      "at": 0.4
+      "at": 0.1
      },
      {
       "tool": "anim_fade_in",
       "args": {
        "target": "bb",
-       "duration": 0.5
+       "duration": 0.4
       },
-      "at": 0.4
+      "at": 0.1
      },
      {
       "tool": "anim_fade_in",
       "args": {
        "target": "f2",
-       "duration": 0.5
+       "duration": 0.4
       },
-      "at": 0.4
+      "at": 0.1
      },
      {
       "tool": "anim_fade_in",
       "args": {
        "target": "lf",
-       "duration": 0.5
+       "duration": 0.4
       },
-      "at": 0.6
+      "at": 0.2
      },
      {
       "tool": "anim_fade_in",
       "args": {
        "target": "ld",
-       "duration": 0.5
+       "duration": 0.4
       },
-      "at": 0.6
+      "at": 0.2
      },
      {
       "tool": "anim_fade_in",
       "args": {
        "target": "trc",
-       "duration": 0.4
+       "duration": 0.3
       },
-      "at": 1
+      "at": 0.3
      },
      {
       "tool": "anim_fade_in",
       "args": {
        "target": "tg",
-       "duration": 0.4
+       "duration": 0.3
       },
-      "at": 1
+      "at": 0.3
      },
      {
       "tool": "anim_fade_in",
       "args": {
        "target": "q1",
-       "duration": 0.4
+       "duration": 0.3
       },
-      "at": 1
+      "at": 0.3
      },
      {
       "tool": "anim_fade_in",
       "args": {
        "target": "vt",
-       "duration": 0.4
+       "duration": 0.3
       },
-      "at": 1
+      "at": 0.3
      },
      {
       "tool": "anim_fade_in",
       "args": {
        "target": "vb",
-       "duration": 0.4
+       "duration": 0.3
       },
-      "at": 1
+      "at": 0.3
      },
      {
       "tool": "anim_fade_in",
       "args": {
        "target": "q2",
-       "duration": 0.4
+       "duration": 0.3
       },
-      "at": 1
+      "at": 0.3
      },
      {
       "tool": "anim_tween_var",
@@ -949,7 +902,7 @@
        "duration": 0.3798503921597348,
        "ease": "linear"
       },
-      "at": 1.6
+      "at": 0.9
      },
      {
       "tool": "anim_pulse",
@@ -958,7 +911,7 @@
        "duration": 0.6,
        "factor": 1.6
       },
-      "at": 2.079850392159735
+      "at": 1.379850392159735
      },
      {
       "tool": "anim_pulse",
@@ -967,7 +920,7 @@
        "duration": 0.6,
        "factor": 1.6
       },
-      "at": 2.079850392159735
+      "at": 1.379850392159735
      },
      {
       "tool": "anim_tween_var",
@@ -977,7 +930,7 @@
        "duration": 1.208304866765305,
        "ease": "linear"
       },
-      "at": 2.8798503921597347
+      "at": 2.179850392159735
      },
      {
       "tool": "anim_pulse",
@@ -986,7 +939,7 @@
        "duration": 0.6,
        "factor": 1.6
       },
-      "at": 4.18815525892504
+      "at": 3.48815525892504
      },
      {
       "tool": "anim_pulse",
@@ -995,7 +948,7 @@
        "duration": 0.6,
        "factor": 1.6
       },
-      "at": 4.18815525892504
+      "at": 3.48815525892504
      },
      {
       "tool": "anim_tween_var",
@@ -1005,7 +958,7 @@
        "duration": 1.208304866765305,
        "ease": "linear"
       },
-      "at": 4.98815525892504
+      "at": 4.28815525892504
      },
      {
       "tool": "anim_pulse",
@@ -1014,7 +967,7 @@
        "duration": 0.6,
        "factor": 1.6
       },
-      "at": 6.296460125690345
+      "at": 5.596460125690345
      },
      {
       "tool": "anim_pulse",
@@ -1023,7 +976,7 @@
        "duration": 0.6,
        "factor": 1.6
       },
-      "at": 6.296460125690345
+      "at": 5.596460125690345
      },
      {
       "tool": "anim_tween_var",
@@ -1033,7 +986,7 @@
        "duration": 1.208304866765305,
        "ease": "linear"
       },
-      "at": 7.096460125690346
+      "at": 6.3964601256903455
      },
      {
       "tool": "anim_pulse",
@@ -1042,7 +995,7 @@
        "duration": 0.6,
        "factor": 1.6
       },
-      "at": 8.40476499245565
+      "at": 7.70476499245565
      },
      {
       "tool": "anim_pulse",
@@ -1051,7 +1004,7 @@
        "duration": 0.6,
        "factor": 1.6
       },
-      "at": 8.40476499245565
+      "at": 7.70476499245565
      },
      {
       "tool": "anim_tween_var",
@@ -1061,12 +1014,12 @@
        "duration": 0.3413888536981961,
        "ease": "linear"
       },
-      "at": 9.204764992455651
+      "at": 8.50476499245565
      }
     ],
-    "min_duration": 11.204764992455651
+    "min_duration": 10.50476499245565
    },
-   "r": "{\"created\":[\"B1_caption\",\"fadein_B1_caption\",\"fadeout_a1\",\"fadeout_f1\",\"fadeout_sec\",\"fadeout_tri\",\"fadeout_p1\",\"fadeout_p2\",\"fadeout_r0\",\"fadeout_r1\",\"fadeout_r2\",\"fadeout_r3\",\"fadein_bt\",\"fadein_bb\",\"fadein_f2\",\"fadein_lf\",\"fadein_ld\",\"fadein_trc\",\"fadein_tg\",\"fadein_q1\",\"fadein_vt\",\"fadein_vb\",\"fadein_q2\",\"tween_s\",\"scale_q1\",\"sc_q1\",\"scale_q1_2\",\"scale_q2\",\"sc_q2\",\"scale_q2_2\",\"tween_s_2\",\"scale_q1_3\",\"scale_q1_4\",\"scale_q2_3\",\"scale_q2_4\",\"tween_s_3\",\"scale_q1_5\",\"scale_q1_6\",\"scale_q2_5\",\"scale_q2_6\",\"tween_s_4\",\"scale_q1_7\",\"scale_q1_8\",\"scale_q2_7\",\"scale_q2_8\",\"tween_s_5\",\"fadeout_B1_caption\"],\"changed\":[\"a1\",\"f1\",\"sec\",\"tri\",\"p1\",\"p2\",\"r0\",\"r1\",\"r2\",\"r3\",\"bt\",\"bb\",\"f2\",\"lf\",\"ld\",\"trc\",\"tg\",\"q1\",\"vt\",\"vb\",\"q2\",\"s\"],\"summary\":\"beat `B1` from 11.3s to 22.6s: \\\"The tangent rides alon"
+   "r": "{\"created\":[\"B1_caption\",\"fadein_B1_caption\",\"fadeout_a1\",\"fadeout_f1\",\"fadeout_sec\",\"fadeout_tri\",\"fadeout_p1\",\"fadeout_p2\",\"fadeout_r0\",\"fadeout_r1\",\"fadeout_r2\",\"fadeout_r3\",\"fadein_bt\",\"fadein_bb\",\"fadein_f2\",\"fadein_lf\",\"fadein_ld\",\"fadein_trc\",\"fadein_tg\",\"fadein_q1\",\"fadein_vt\",\"fadein_vb\",\"fadein_q2\",\"tween_s\",\"scale_q1\",\"sc_q1\",\"scale_q1_2\",\"scale_q2\",\"sc_q2\",\"scale_q2_2\",\"tween_s_2\",\"scale_q1_3\",\"scale_q1_4\",\"scale_q2_3\",\"scale_q2_4\",\"tween_s_3\",\"scale_q1_5\",\"scale_q1_6\",\"scale_q2_5\",\"scale_q2_6\",\"tween_s_4\",\"scale_q1_7\",\"scale_q1_8\",\"scale_q2_7\",\"scale_q2_8\",\"tween_s_5\",\"fadeout_B1_caption\"],\"changed\":[\"a1\",\"f1\",\"sec\",\"tri\",\"p1\",\"p2\",\"r0\",\"r1\",\"r2\",\"r3\",\"bt\",\"bb\",\"f2\",\"lf\",\"ld\",\"trc\",\"tg\",\"q1\",\"vt\",\"vb\",\"q2\",\"s\"],\"summary\":\"beat `B1` from 9.4s to 20s: \\\"The tangent rides along; "
   },
   {
    "name": "timeline_beat",
@@ -1079,7 +1032,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "bt",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -1087,7 +1040,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "bb",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -1095,7 +1048,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "f2",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -1103,7 +1056,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "trc",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -1111,7 +1064,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "tg",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -1119,7 +1072,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "q1",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -1127,7 +1080,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "vt",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -1135,7 +1088,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "vb",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -1143,7 +1096,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "q2",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -1151,7 +1104,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "lf",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -1159,7 +1112,7 @@
       "tool": "anim_fade_out",
       "args": {
        "target": "ld",
-       "duration": 0.5
+       "duration": 0.3
       },
       "at": 0
      },
@@ -1167,81 +1120,83 @@
       "tool": "anim_fade_in",
       "args": {
        "target": "rax",
+       "duration": 0.4
+      },
+      "at": 0.1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "rf",
        "duration": 0.5
+      },
+      "at": 0.15
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "rt",
+       "duration": 0.4
       },
       "at": 0.4
      },
      {
       "tool": "anim_fade_in",
       "args": {
-       "target": "rf",
-       "duration": 0.8
-      },
-      "at": 0.5
-     },
-     {
-      "tool": "anim_fade_in",
-      "args": {
-       "target": "rt",
-       "duration": 0.5
-      },
-      "at": 1
-     },
-     {
-      "tool": "anim_fade_in",
-      "args": {
        "target": "rp",
-       "duration": 0.5
+       "duration": 0.4
       },
-      "at": 1
-     },
-     {
-      "tool": "anim_fade_in",
-      "args": {
-       "target": "rtri",
-       "duration": 0.5
-      },
-      "at": 1.2
+      "at": 0.4
      },
      {
       "tool": "anim_fade_in",
       "args": {
        "target": "lim",
-       "duration": 0.9
+       "duration": 0.7
       },
-      "at": 0.6
+      "at": 0.3
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "s2",
+       "to": 5.2,
+       "duration": 5,
+       "ease": "smooth"
+      },
+      "at": 1
      }
     ],
-    "min_duration": 6
+    "min_duration": 6.5
    },
-   "r": "{\"created\":[\"E1_caption\",\"fadein_E1_caption\",\"fadeout_bt\",\"fadeout_bb\",\"fadeout_f2\",\"fadeout_trc\",\"fadeout_tg\",\"fadeout_q1\",\"fadeout_vt\",\"fadeout_vb\",\"fadeout_q2\",\"fadeout_lf\",\"fadeout_ld\",\"fadein_rax\",\"fadein_rf\",\"fadein_rt\",\"fadein_rp\",\"fadein_rtri\",\"fadein_lim\",\"fadeout_E1_caption\"],\"changed\":[\"bt\",\"bb\",\"f2\",\"trc\",\"tg\",\"q1\",\"vt\",\"vb\",\"q2\",\"lf\",\"ld\",\"rax\",\"rf\",\"rt\",\"rp\",\"rtri\",\"lim\"],\"summary\":\"beat `E1` from 23s to 29s: \\\"$f'(x)=\\\\lim_{h\\\\to 0}\\\\frac{f(x+h)-f(x)}{h}$ is the slope of the tangent.\\\"\",\"warnings\":[],\"data\":{\"action\":\"E1\",\"start\":23,\"end\":29.4,\"beat_end\":29}}"
+   "r": "{\"created\":[\"E1_caption\",\"fadein_E1_caption\",\"fadeout_bt\",\"fadeout_bb\",\"fadeout_f2\",\"fadeout_trc\",\"fadeout_tg\",\"fadeout_q1\",\"fadeout_vt\",\"fadeout_vb\",\"fadeout_q2\",\"fadeout_lf\",\"fadeout_ld\",\"fadein_rax\",\"fadein_rf\",\"fadein_rt\",\"fadein_rp\",\"fadein_lim\",\"tween_s2\",\"fadeout_E1_caption\"],\"changed\":[\"bt\",\"bb\",\"f2\",\"trc\",\"tg\",\"q1\",\"vt\",\"vb\",\"q2\",\"lf\",\"ld\",\"rax\",\"rf\",\"rt\",\"rp\",\"lim\",\"s2\"],\"summary\":\"beat `E1` from 20.4s to 26.9s: \\\"$f'(x)=\\\\lim_{h\\\\to 0}\\\\frac{f(x+h)-f(x)}{h}$ is the slope of the tangent.\\\"\",\"warnings\":[],\"data\":{\"action\":\"E1\",\"start\":20.4,\"end\":27.3,\"beat_end\":26.9}}"
   },
   {
    "name": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"off_canvas\",\"ids\":[\"lim.l0\"],\"message\":\"`lim.l0` extends 8 units past the left edge at t=23.9s\"},{\"severity\":\"warning\",\"code\":\"off_canvas\",\"ids\":[\"lim.l1\"],\"message\":\"`lim.l1` extends 55 units past the left edge at t=23.9s\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 20.8s to 22.6s (1.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"}]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"4 issue(s): 0 error(s), 4 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":4,\"issues\":[{\"severity\":\"warning\",\"code\":\"off_canvas\",\"ids\":[\"lim.l0\"],\"message\":\"`lim.l0` extends 8 units past the left edge at t=20.9s\"},{\"severity\":\"warning\",\"code\":\"off_canvas\",\"ids\":[\"lim.l1\"],\"message\":\"`lim.l1` extends 55 units past the left edge at t=20.9s\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 7.2s to 9.0s (1.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 18.2s to 20.0s (1.8s): no action runs and no caption is being read; pull the next action ear"
   },
-  "lint before autofix: 3 issue(s): [?] `lim.l0` extends 8 units past the left edge at t=23.9s | [?] `lim.l1` extends 55 units past the left edge at t=23.9s | [?] dead time from 20.8s to 22.6s (1.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
+  "lint before autofix: 4 issue(s): [?] `lim.l0` extends 8 units past the left edge at t=20.9s | [?] `lim.l1` extends 55 units past the left edge at t=20.9s | [?] dead time from 7.2s to 9.0s (1.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 18.2s to 20.0s (1.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
   {
    "name": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 4 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"off_canvas\",\"ids\":[\"lim.l0\"],\"what\":\"moved `lim` by (61, 0) back onto the canvas\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (20.8s to 22.6s shortened by 1.0s)\"},{\"code\":\"text_over_curve\",\"ids\":[\"lim.l0\",\"rf\"],\"what\":\"moved `lim.l0` by (0, -68) off the curve `rf`\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`q` appears at once at t=0\"}],\"remaining\":[],\"rounds\":2}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 4 issue(s); 1 remain\",\"warnings\":[],\"data\":{\"clean\":false,\"fixed\":[{\"code\":\"off_canvas\",\"ids\":[\"lim.l0\"],\"what\":\"moved `lim` by (61, 0) back onto the canvas\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (18.2s to 20.0s shortened by 1.0s; 7.2s to 9.0s shortened by 1.0s)\"},{\"code\":\"text_over_curve\",\"ids\":[\"lim.l0\",\"rf\"],\"what\":\"moved `lim.l0` by (0, -68) off the curve `rf`\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`a1` appears at once at t=0\"}],\"remaining\":[{\"severity\":\"warning\",\"code\":\"off_canvas\",\"ids\":[\"rt\"],\"message\":\"`rt` extends 4 units past the right edge at t=23.0s\",\"reason\":\"`rt` is a tangent: moving it alone would break its link to the axes; resize the figure instead\"}],\"rounds\":3}}"
   },
-  "autofix: fixed 4 issue(s); lint is clean",
+  "autofix: fixed 4 issue(s); 1 remain",
   {
    "name": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"off_canvas\",\"ids\":[\"rt\"],\"message\":\"`rt` extends 4 units past the right edge at t=23.0s\"}]}}"
   },
-  "lint after autofix: clean",
+  "lint after autofix: 1 issue(s): [?] `rt` extends 4 units past the right edge at t=23.0s",
   {
    "name": "lesson_retime",
    "args": {
     "chars_per_sec": 15
    },
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 4 beat(s) to 15.0 chars/s: 79 action(s) moved, 29.4s to 19.4s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"How steep is a curve?\",\"shown_before\":1.5,\"shown_after\":2.1,\"factor\":1.4},{\"caption\":\"Slide the second point in: the secant becomes the…\",\"shown_before\":9,\"shown_after\":4.5,\"factor\":0.5},{\"caption\":\"The tangent rides along; its slope traces $f'$. F…\",\"shown_before\":10.346,\"shown_after\":5.2,\"factor\":0.503},{\"caption\":\"$f'(x)=\\\\lim_{h\\\\to 0}\\\\frac{f(x+h)-f(x)}{h}$ is the…\",\"shown_before\":6,\"shown_after\":5.333,\"factor\":0.889}],\"actions_moved\":79,\"duration_before\":29.4,\"duration_after\":19.4,\"dead_time_closed\":false}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 3 beat(s) to 15.0 chars/s: 75 action(s) moved, 26.3s to 18.3s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"How steep is a curve? Slide the second point in:…\",\"shown_before\":8,\"shown_after\":5.933,\"factor\":0.742},{\"caption\":\"The tangent rides along; its slope traces $f'$. F…\",\"shown_before\":9.646,\"shown_after\":5.2,\"factor\":0.539},{\"caption\":\"$f'(x)=\\\\lim_{h\\\\to 0}\\\\frac{f(x+h)-f(x)}{h}$ is the…\",\"shown_before\":6.5,\"shown_after\":5.333,\"factor\":0.821}],\"actions_moved\":75,\"duration_before\":26.3,\"duration_after\":18.3,\"dead_time_closed\":false}}"
   },
-  "retime: retimed 4 beat(s) to 15.0 chars/s: 79 action(s) moved, 29.4s to 19.4s",
+  "retime: retimed 3 beat(s) to 15.0 chars/s: 75 action(s) moved, 26.3s to 18.3s",
   {
    "name": "lint_scene",
    "args": {},
@@ -1257,15 +1212,15 @@
   {
    "name": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Derivative as the slope of the tangent\\\", 19.4s, 35 objects, 80 actions, 4 vars\",\"warnings\":[],\"data\":{\"title\":\"Derivative as the slope of the tangent\",\"duration\":19.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"h\":2,\"s\":-5.7,\"sc_q1\":1,\"sc_q2\":1},\"objects\":[{\"id\":\"q\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#ffb74d}{\\\\text{slope…\"},{\"id\":\"a1\",\"kind\":\"axes\",\"name\":\"Axes 1\"},{\"id\":\"f1\",\"kind\":\"graph\",\"name\":\"Graph of sin(x)\"},{\"id\":\"sec\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"tri\",\"kind\":\"polygon\",\"name\":\"Polygon (3 points)\"},{\"id\":\"p1\",\"kind\":\"point\",\"name\":\"Point on Graph of sin(x)\"},{\"id\":\"p2\",\"kind\":\"point\",\"name\":\"Point on Graph of sin(x)\"},{\"id\":\"r0\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#ffb74d}{\\\\frac{\\\\Delt…\"},{\"id\":\"r1\",\"kind\":\"text\",\"name\":\"h = "
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Derivative as the slope of the tangent\\\", 18.3s, 32 objects, 76 actions, 5 vars\",\"warnings\":[],\"data\":{\"title\":\"Derivative as the slope of the tangent\",\"duration\":18.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"h\":2,\"s\":-5.7,\"s2\":0.6,\"sc_q1\":1,\"sc_q2\":1},\"objects\":[{\"id\":\"a1\",\"kind\":\"axes\",\"name\":\"Axes 1\"},{\"id\":\"f1\",\"kind\":\"graph\",\"name\":\"Graph of sin(x)\"},{\"id\":\"sec\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"tri\",\"kind\":\"polygon\",\"name\":\"Polygon (3 points)\"},{\"id\":\"p1\",\"kind\":\"point\",\"name\":\"Point on Graph of sin(x)\"},{\"id\":\"p2\",\"kind\":\"point\",\"name\":\"Point on Graph of sin(x)\"},{\"id\":\"r0\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#ffb74d}{\\\\frac{\\\\Delt…\"},{\"id\":\"r1\",\"kind\":\"text\",\"name\":\"h = {h:.3f}\"},{\"id\":\"r2\",\"kind\":\"text\",\"name\":\"slope {(sin(1+h)-si"
   },
-  "duration: 19.4s",
+  "duration: 18.3s",
   {
    "name": "scene_save",
    "args": {
     "path": "projects/maths/curriculum-v3/h02/scene.json"
    },
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/maths/curriculum-v3/h02/scene.json` (/Users/ritwiksingh/Desktop/extra/maths/projects/maths/curriculum-v3/h02/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/projects/maths/curriculum-v3/h02/scene.json\"}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/maths/curriculum-v3/h02/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/maths/curriculum-v3/h02/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/maths/curriculum-v3/h02/scene.json\"}}"
   },
   {
    "name": "export_video",
@@ -1275,9 +1230,9 @@
     "fps": 30,
     "path": "exports/curriculum-v3/h02.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/h02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":582,\"encoded_frames\":582,\"duration\":19.4,\"scene_duration\":19.4,\"size_bytes\":2436980,\"elapsed_s\":2.94}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/curriculum-v3/h02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":549,\"encoded_frames\":549,\"duration\":18.3,\"scene_duration\":18.3,\"size_bytes\":2571060,\"elapsed_s\":2.74}"
   },
-  "video: /Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/h02.mp4 1280x720 582 frames, 19.4s",
+  "video: /Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/curriculum-v3/h02.mp4 1280x720 549 frames, 18.3s",
   "done"
  ]
 }

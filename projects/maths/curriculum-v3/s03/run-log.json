@@ -103,12 +103,12 @@
   {
    "name": "help",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), object (6), style (3), number (3), shape (21), text (9), layout (12), group (5), anim (16), timeline (8), graph (19), linear (2), primitives (4), math (4), geometry (14), recipes (12), lesson (3), physics (13), physics_recipes (12), output (6). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (12)\",\"group (5)\",\"anim (16)\",\"timeline (8)\",\"graph (19)\",\"linear (2)\",\"primitives (4)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"physics (13)\",\"physics_recipes (12)\",\"output (6)\"]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), check (1), object (6), style (3), number (3), shape (21), text (9), layout (12), group (5), icon (2), anim (18), timeline (8), graph (19), linear (2), primitives (4), math (4), geometry (14), recipes (12), lesson (3), physics (13), physics_recipes (12), output (8). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"check (1)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (12)\",\"group (5)\",\"icon (2)\",\"anim (18)\",\"timeline (8)\",\"graph (19)\",\"linear (2)\",\"primitives (4)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"physics (13)\",\"physics_recipes (12)\",\"output (8)\"]}}"
   },
   {
    "name": "toolsets_list",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, core, geometry, graph, group, layout, lesson, linear, math, number, object, output, physics, physics_recipes, primitives, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"style_set\",\"style_copy\",\"palette_set\"]},{\"name\":\"number\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"var_add\",\"var_set\",\"var_list\"]},{\"name\":\"shape\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"shape_point\",\"shape_segment\",\"shape_line\",\"shape_ray\",\"shape_polyline\",\"shape_polygon\",\"shape_rect\",\"shape_square\",\"shape_regular_polygon\",\"shape_circle\",\"shape_ellipse\",\"shape_arc\",\"shape_sector\",\"shape_arrow\",\"shape_vector\",\"shape_right_angle\",\"shape_angle_mark\",\"shape_tick_marks\",\"shape_triangle\",\"shape_brace\",\"shape_dot_grid\"]},{\"name\":\"text\",\"enabled\":true,\"tools\":9,\"tool_names\":[\"text_add\",\"text_math\",\"text_title\",\"text_caption\",\"text_value\",\"text_label\",\"text_equation\",\"text_table\",\"text_list\"]},{\"n"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, check, core, geometry, graph, group, icon, layout, lesson, linear, math, number, object, output, physics, physics_recipes, primitives, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"check\",\"enabled\":true,\"tools\":1,\"tool_names\":[\"check_geometry\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"style_set\",\"style_copy\",\"palette_set\"]},{\"name\":\"number\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"var_add\",\"var_set\",\"var_list\"]},{\"name\":\"shape\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"shape_point\",\"shape_segment\",\"shape_line\",\"shape_ray\",\"shape_polyline\",\"shape_polygon\",\"shape_rect\",\"shape_square\",\"shape_regular_polygon\",\"shape_circle\",\"shape_ellipse\",\"shape_arc\",\"shape_sector\",\"shape_arrow\",\"shape_vector\",\"shape_right_angle\",\"shape_angle_mark\",\"shape_tick_marks\",\"shape_triangle\",\"shape_brace\",\"shape_dot_grid\"]},{\"name\":\"text\",\"enabled\":true,\"tools\":9,\"tool_names\":[\"text_add\",\"text_math\",\"text_title\","
   },
   {
    "name": "toolsets_enable",
@@ -325,25 +325,25 @@
          "id": "q",
          "tex": "2^{x} = 8 \\;\\Longrightarrow\\; x = \\;?",
          "at": [
-          940,
+          900,
           330
          ],
-         "size": 64
+         "size": 72
         }
        },
        {
-        "tool": "anim_write",
+        "tool": "anim_fade_in",
         "args": {
          "target": "q",
-         "duration": 1.6
+         "duration": 0.4
         },
-        "at": 0.3
+        "at": 0
        }
       ]
      }
     ]
    },
-   "r": "{\"created\":[\"beat1_caption\",\"fadein_beat1_caption\",\"q\",\"draw_q\",\"fadeout_beat1_caption\",\"fadeout_q\"],\"changed\":[],\"summary\":\"lesson \\\"Exponentials and logarithms\\\": 1 beat(s), 6.8s, 2 objects\",\"warnings\":[],\"data\":{\"title\":\"Exponentials and logarithms\",\"duration\":6.8,\"objects\":2,\"beats\":[{\"beat\":1,\"id\":null,\"caption\":\"$2^3=8$. But if you only know the answer $8$, how do you get back to the $3$?\",\"title\":null,\"kind\":\"steps\",\"start\":0,\"end\":5.6}],\"scene\":{\"title\":\"Exponentials and logarithms\",\"duration\":6.8,\"viewport\":{\"w\":1280,\"h\":720},\"captions\":[{\"start\":0,\"text\":\"$2^3=8$. But if you only know the answer $8$, how do you get back to the $3$?\"}]}}}"
+   "r": "{\"created\":[\"beat1_caption\",\"fadein_beat1_caption\",\"q\",\"fadein_q\",\"fadeout_beat1_caption\",\"fadeout_q\"],\"changed\":[],\"summary\":\"lesson \\\"Exponentials and logarithms\\\": 1 beat(s), 6.8s, 2 objects\",\"warnings\":[],\"data\":{\"title\":\"Exponentials and logarithms\",\"duration\":6.8,\"objects\":2,\"beats\":[{\"beat\":1,\"id\":null,\"caption\":\"$2^3=8$. But if you only know the answer $8$, how do you get back to the $3$?\",\"title\":null,\"kind\":\"steps\",\"start\":0,\"end\":5.6}],\"scene\":{\"title\":\"Exponentials and logarithms\",\"duration\":6.8,\"viewport\":{\"w\":1280,\"h\":720},\"captions\":[{\"start\":0,\"text\":\"$2^3=8$. But if you only know the answer $8$, how do you get back to the $3$?\"}]}}}"
   },
   {
    "name": "layout_axes",
@@ -725,10 +725,10 @@
     "tex": true,
     "at": [
      940,
-     200
+     190
     ],
-    "size": 60,
-    "line_height": 110,
+    "size": 84,
+    "line_height": 130,
     "lines": [
      "2^0 = \\color{a}{1}",
      "2^1 = \\color{a}{2}",
@@ -745,9 +745,9 @@
     "tex": "\\times 2 \\text{ each step}",
     "at": [
      940,
-     500
+     560
     ],
-    "size": 60,
+    "size": 76,
     "color": "warn"
    },
    "r": "{\"created\":[\"dbx\"],\"changed\":[],\"summary\":\"math `dbx`: \\\\times 2 \\\\text{ each step}\",\"warnings\":[]}"
@@ -759,9 +759,9 @@
     "tex": "\\color{a}{\\id{m}{2^{3}} = 8}",
     "at": [
      940,
-     170
+     200
     ],
-    "size": 84
+    "size": 130
    },
    "r": "{\"created\":[\"t1\"],\"changed\":[],\"summary\":\"math `t1`: \\\\color{a}{\\\\id{m}{2^{3}} = 8}\",\"warnings\":[]}"
   },
@@ -772,9 +772,9 @@
     "tex": "\\color{accent}{\\log_2 8 = 3}",
     "at": [
      940,
-     540
+     440
     ],
-    "size": 76
+    "size": 100
    },
    "r": "{\"created\":[\"t2\"],\"changed\":[],\"summary\":\"math `t2`: \\\\color{accent}{\\\\log_2 8 = 3}\",\"warnings\":[]}"
   },
@@ -787,7 +787,7 @@
      940,
      170
     ],
-    "size": 72
+    "size": 80
    },
    "r": "{\"created\":[\"t4\"],\"changed\":[],\"summary\":\"math `t4`: (a,\\\\,b) \\\\;\\\\leftrightarrow\\\\; (b,\\\\,a)\",\"warnings\":[]}"
   },
@@ -800,7 +800,7 @@
      940,
      290
     ],
-    "size": 56,
+    "size": 64,
     "color": "muted"
    },
    "r": "{\"created\":[\"t5\"],\"changed\":[],\"summary\":\"math `t5`: \\\\text{mirror in } y = x\",\"warnings\":[]}"
@@ -814,7 +814,7 @@
      940,
      410
     ],
-    "size": 64,
+    "size": 72,
     "color": "warn"
    },
    "r": "{\"created\":[\"t6\"],\"changed\":[],\"summary\":\"math `t6`: (3,\\\\,8) \\\\;\\\\leftrightarrow\\\\; (8,\\\\,3)\",\"warnings\":[]}"
@@ -828,8 +828,8 @@
      950,
      200
     ],
-    "size": 44,
-    "line_height": 110,
+    "size": 52,
+    "line_height": 150,
     "lines": [
      "\\log_2(\\id{m}{xy}) = \\log_2 x + \\log_2 y",
      "\\log_2(\\id{m}{x/y}) = \\log_2 x - \\log_2 y",
@@ -847,8 +847,8 @@
      950,
      200
     ],
-    "size": 40,
-    "line_height": 110,
+    "size": 52,
+    "line_height": 150,
     "lines": [
      "\\color{good}{\\log_2 8 = \\log_2 2 + \\log_2 4}",
      "\\color{good}{\\log_2 4 = \\log_2 8 - \\log_2 2}",
@@ -864,9 +864,9 @@
     "tex": "3 = 1 + 2",
     "at": [
      950,
-     480
+     520
     ],
-    "size": 72,
+    "size": 100,
     "color": "good"
    },
    "r": "{\"created\":[\"exn\"],\"changed\":[],\"summary\":\"math `exn`: 3 = 1 + 2\",\"warnings\":[]}"
@@ -886,7 +886,7 @@
     ],
     "style": {
      "color": "good",
-     "width": 6
+     "width": 10
     }
    },
    "r": "{\"created\":[\"sa1\"],\"changed\":[],\"summary\":\"arrow `sa1`\",\"warnings\":[]}"
@@ -906,7 +906,7 @@
     ],
     "style": {
      "color": "warn",
-     "width": 6
+     "width": 10
     }
    },
    "r": "{\"created\":[\"sa2\"],\"changed\":[],\"summary\":\"arrow `sa2`\",\"warnings\":[]}"
@@ -921,7 +921,7 @@
      0.5,
      7
     ],
-    "size": 40,
+    "size": 56,
     "color": "good"
    },
    "r": "{\"created\":[\"sl1\"],\"changed\":[],\"summary\":\"math `sl1`: +1\",\"warnings\":[]}"
@@ -936,7 +936,7 @@
      1.95,
      7
     ],
-    "size": 40,
+    "size": 56,
     "color": "warn"
    },
    "r": "{\"created\":[\"sl2\"],\"changed\":[],\"summary\":\"math `sl2`: +2\",\"warnings\":[]}"
@@ -1060,10 +1060,10 @@
       "at": 3.5000000000000004
      },
      {
-      "tool": "anim_write",
+      "tool": "anim_fade_in",
       "args": {
        "target": "dbl",
-       "duration": 3.2
+       "duration": 1
       },
       "at": 0.4
      },
@@ -1078,7 +1078,7 @@
     ],
     "min_duration": 7
    },
-   "r": "{\"created\":[\"B2_caption\",\"fadein_B2_caption\",\"fadeout_q_2\",\"fadein_bar1\",\"fadein_bl1\",\"scale_bar1\",\"sc_bar1\",\"scale_bar1_2\",\"fadein_bar2\",\"fadein_bl2\",\"scale_bar2\",\"sc_bar2\",\"scale_bar2_2\",\"fadein_bar3\",\"fadein_bl3\",\"scale_bar3\",\"sc_bar3\",\"scale_bar3_2\",\"draw_dbl\",\"fadein_dbx\",\"fadeout_B2_caption\"],\"changed\":[\"q\",\"bar1\",\"bl1\",\"bar2\",\"bl2\",\"bar3\",\"bl3\",\"dbl\",\"dbx\"],\"summary\":\"beat `B2` from 5.8s to 12.8s: \\\"Start at $1$ and keep doubling. The bars shoot up.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B2\",\"start\":5.8,\"end\":13.2,\"beat_end\":12.8}}"
+   "r": "{\"created\":[\"B2_caption\",\"fadein_B2_caption\",\"fadeout_q_2\",\"fadein_bar1\",\"fadein_bl1\",\"scale_bar1\",\"sc_bar1\",\"scale_bar1_2\",\"fadein_bar2\",\"fadein_bl2\",\"scale_bar2\",\"sc_bar2\",\"scale_bar2_2\",\"fadein_bar3\",\"fadein_bl3\",\"scale_bar3\",\"sc_bar3\",\"scale_bar3_2\",\"fadein_dbl\",\"fadein_dbx\",\"fadeout_B2_caption\"],\"changed\":[\"q\",\"bar1\",\"bl1\",\"bar2\",\"bl2\",\"bar3\",\"bl3\",\"dbl\",\"dbx\"],\"summary\":\"beat `B2` from 5.8s to 12.8s: \\\"Start at $1$ and keep doubling. The bars shoot up.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B2\",\"start\":5.8,\"end\":13.2,\"beat_end\":12.8}}"
   },
   {
    "name": "timeline_beat",
@@ -1588,15 +1588,15 @@
   {
    "name": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"4 issue(s): 0 error(s), 4 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":4,\"issues\":[{\"severity\":\"warning\",\"code\":\"off_canvas\",\"ids\":[\"dbl.l0\"],\"message\":\"`dbl.l0` extends 14 units past the top edge at t=6.4s\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 10.1s to 12.8s (2.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 17.2s to 19.3s (2.1s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 24.8s to 27.7s (2.9s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"}]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"5 issue(s): 0 error(s), 5 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":5,\"issues\":[{\"severity\":\"warning\",\"code\":\"off_canvas\",\"ids\":[\"dbl.l0\"],\"message\":\"`dbl.l0` extends 73 units past the top edge at t=7.2s\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"t2\",\"t6\"],\"message\":\"text of `t2` and `t6` overlap at t=33.3s\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 10.1s to 12.8s (2.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 17.2s to 19.3s (2.1s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 24.8s to 27.7s (2.9s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"}]}}"
   },
-  "lint before autofix: 4 issue(s): [?] `dbl.l0` extends 14 units past the top edge at t=6.4s | [?] dead time from 10.1s to 12.8s (2.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 17.2s to 19.3s (2.1s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 24.8s to 27.7s (2.9s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
+  "lint before autofix: 5 issue(s): [?] `dbl.l0` extends 73 units past the top edge at t=7.2s | [?] text of `t2` and `t6` overlap at t=33.3s | [?] dead time from 10.1s to 12.8s (2.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 17.2s to 19.3s (2.1s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 24.8s to 27.7s (2.9s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
   {
    "name": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"off_canvas\",\"ids\":[\"dbl.l0\"],\"what\":\"moved `dbl` by (0, 20) back onto the canvas\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (24.8s to 27.7s shortened by 2.1s; 17.2s to 19.3s shortened by 1.3s; 10.1s to 12.8s shortened by 1.9s)\"}],\"remaining\":[],\"rounds\":1}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"off_canvas\",\"ids\":[\"dbl.l0\"],\"what\":\"`dbl.l0` shrunk from size 84 to 58.8; moved `dbl` by (0, 59) back onto the canvas\"},{\"code\":\"text_overlap\",\"ids\":[\"t2\",\"t6\"],\"what\":\"moved `t2` by (0, 61) so `t2` and `t6` no longer overlap\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (24.8s to 27.7s shortened by 2.1s; 17.2s to 19.3s shortened by 1.3s; 10.1s to 12.8s shortened by 1.9s)\"}],\"remaining\":[],\"rounds\":1}}"
   },
-  "autofix: fixed 2 issue(s); lint is clean {\"clean\":true,\"fixed\":[{\"code\":\"off_canvas\",\"ids\":[\"dbl.l0\"],\"what\":\"moved `dbl` by (0, 20) back onto the canvas\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (24.8s to 27.7s shortened by 2.1s; 17.2s to 19.3s shortened by 1.3s; 10.1s to 12.8s shortened by 1.9s)\"}],\"remaining\":[],\"rounds\":1}",
+  "autofix: fixed 3 issue(s); lint is clean {\"clean\":true,\"fixed\":[{\"code\":\"off_canvas\",\"ids\":[\"dbl.l0\"],\"what\":\"`dbl.l0` shrunk from size 84 to 58.8; moved `dbl` by (0, 59) back onto the canvas\"},{\"code\":\"text_overlap\",\"ids\":[\"t2\",\"t6\"],\"what\":\"moved `t2` by (0, 61) so `t2` and `t6` no longer overlap\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (24.8s to 27.7s shortened by 2.1s; 17.2s to 19.3s shortened by 1.3s; 10.1s to 12.8s shortened by 1.9s)\"}],\"remaining\":[],\"rounds\":1}",
   {
    "name": "lint_scene",
    "args": {},
@@ -1608,9 +1608,9 @@
    "args": {
     "chars_per_sec": 15
    },
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 7 beat(s) to 15.0 chars/s: 101 action(s) moved, 46.0s to 39.3s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"$2^3=8$. But if you only know the answer $8$, how…\",\"shown_before\":5.2,\"shown_after\":5.733,\"factor\":1.103},{\"caption\":\"Start at $1$ and keep doubling. The bars shoot up.\",\"shown_before\":5.1,\"shown_after\":3.933,\"factor\":0.771},{\"caption\":\"Join the tops: the curve $y=2^x$. At $x=3$ it is…\",\"shown_before\":4.8,\"shown_after\":4.333,\"factor\":0.903},{\"caption\":\"Swap input and output: the bars lie down, and the…\",\"shown_before\":5.867,\"shown_after\":5.667,\"factor\":0.966},{\"caption\":\"Every point $(a,b)$ on one curve has a partner $(…\",\"shown_before\":7,\"shown_after\":5.133,\"factor\":0.733},{\"caption\":\"Log laws: multiplying adds logs, dividing subtrac…\",\"shown_before\":7,\"shown_after\":5.6,\"factor\":0.8},{\"caption\":\"Check on the bars: $2\\\\times4=8$, and the steps al…\",\"shown_before\":7,\"shown_after\":5.267,\"factor\":0.752}],\"actions_moved\":101,\"duration_before\":46,\"duration_after\":39.3,\"dead_time_closed\":false}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 7 beat(s) to 15.0 chars/s: 97 action(s) moved, 46.0s to 39.3s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"$2^3=8$. But if you only know the answer $8$, how…\",\"shown_before\":5.2,\"shown_after\":5.733,\"factor\":1.103},{\"caption\":\"Start at $1$ and keep doubling. The bars shoot up.\",\"shown_before\":5.1,\"shown_after\":3.933,\"factor\":0.771},{\"caption\":\"Join the tops: the curve $y=2^x$. At $x=3$ it is…\",\"shown_before\":4.8,\"shown_after\":4.333,\"factor\":0.903},{\"caption\":\"Swap input and output: the bars lie down, and the…\",\"shown_before\":5.867,\"shown_after\":5.667,\"factor\":0.966},{\"caption\":\"Every point $(a,b)$ on one curve has a partner $(…\",\"shown_before\":7,\"shown_after\":5.133,\"factor\":0.733},{\"caption\":\"Log laws: multiplying adds logs, dividing subtrac…\",\"shown_before\":7,\"shown_after\":5.6,\"factor\":0.8},{\"caption\":\"Check on the bars: $2\\\\times4=8$, and the steps al…\",\"shown_before\":7,\"shown_after\":5.267,\"factor\":0.752}],\"actions_moved\":97,\"duration_before\":46,\"duration_after\":39.3,\"dead_time_closed\":false}}"
   },
-  "retime: retimed 7 beat(s) to 15.0 chars/s: 101 action(s) moved, 46.0s to 39.3s",
+  "retime: retimed 7 beat(s) to 15.0 chars/s: 97 action(s) moved, 46.0s to 39.3s",
   {
    "name": "lint_scene",
    "args": {},
@@ -1651,52 +1651,207 @@
   {
    "name": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Exponentials and logarithms\\\", 39.3s, 55 objects, 102 actions, 5 vars\",\"warnings\":[],\"data\":{\"title\":\"Exponentials and logarithms\",\"duration\":39.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"T\":0,\"sc_bar1\":1,\"sc_bar2\":1,\"sc_bar3\":1,\"sc_pB\":1},\"objects\":[{\"id\":\"beat1_caption\",\"kind\":\"text\",\"name\":\"$2^3=8$. But if you only kn…\"},{\"id\":\"q\",\"kind\":\"math\",\"name\":\"Math: 2^{x} = 8 \\\\;\\\\Longrightarrow…\"},{\"id\":\"ax\",\"kind\":\"axes\",\"name\":\"Axes 1\"},{\"id\":\"bar0\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl0\",\"kind\":\"math\",\"name\":\"Math: 1\"},{\"id\":\"hbar0\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar1\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl1\",\"kind\":\"math\",\"name\":\"Math: 2\"},{\"id\":\"hbar1\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar2\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl2\",\"kind\":\"math\",\"name\":\"Math: 4\"},{\"id\":\"hbar2\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar3\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl3\",\"kind\":\"math\",\"name\":\"Math: 8\"},{\"id\":\"hbar3\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"eG\",\"kind\":\"graph\",\"name\":\"Graph of 2^x\"},{\"id\":\"lG\",\"kind\":\"graph\",\"name\":\"Graph of ln(x)/ln(2)\"},{\"id\":\"mG\",\"kind\":\"graph\",\"name\":\"Graph of x\"},{\"id\":\"pA\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"pB\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"sAB\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"dbl\",\"kind\":\"group\",\"name\":\"Group (4 objects)\"},{\"id\":\""
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Exponentials and logarithms\\\", 39.3s, 55 objects, 98 actions, 5 vars\",\"warnings\":[],\"data\":{\"title\":\"Exponentials and logarithms\",\"duration\":39.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"T\":0,\"sc_bar1\":1,\"sc_bar2\":1,\"sc_bar3\":1,\"sc_pB\":1},\"objects\":[{\"id\":\"beat1_caption\",\"kind\":\"text\",\"name\":\"$2^3=8$. But if you only kn…\"},{\"id\":\"q\",\"kind\":\"math\",\"name\":\"Math: 2^{x} = 8 \\\\;\\\\Longrightarrow…\"},{\"id\":\"ax\",\"kind\":\"axes\",\"name\":\"Axes 1\"},{\"id\":\"bar0\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl0\",\"kind\":\"math\",\"name\":\"Math: 1\"},{\"id\":\"hbar0\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar1\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl1\",\"kind\":\"math\",\"name\":\"Math: 2\"},{\"id\":\"hbar1\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar2\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl2\",\"kind\":\"math\",\"name\":\"Math: 4\"},{\"id\":\"hbar2\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar3\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl3\",\"kind\":\"math\",\"name\":\"Math: 8\"},{\"id\":\"hbar3\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"eG\",\"kind\":\"graph\",\"name\":\"Graph of 2^x\"},{\"id\":\"lG\",\"kind\":\"graph\",\"name\":\"Graph of ln(x)/ln(2)\"},{\"id\":\"mG\",\"kind\":\"graph\",\"name\":\"Graph of x\"},{\"id\":\"pA\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"pB\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"sAB\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"dbl\",\"kind\":\"group\",\"name\":\"Group (4 objects)\"},{\"id\":\"d"
   },
   {
-   "name": "function_box",
+   "name": "shape_rect",
    "args": {
-    "id": "fb1",
-    "expression": "2^x",
-    "rule": "2^{x}",
-    "inputs": [
-     "3"
-    ],
+    "id": "m1box",
     "at": [
-     640,
-     250
+     490,
+     130
     ],
-    "hold": 0.2,
+    "width": 300,
+    "height": 190,
+    "anchor": "vertex:0",
     "style": {
-     "color": "a"
+     "color": "a",
+     "fill": "a",
+     "fill_opacity": 0.3,
+     "width": 6
     }
    },
-   "r": "{\"created\":[\"fb1_box\",\"fb1_rule\",\"fb1_machine\",\"fb1_in_arrow\",\"fb1_out_arrow\",\"fb1\",\"fb1_in0\",\"fb1_out0\",\"fadein_fb1_in0\",\"wait\",\"wait_clock\",\"move_fb1_in0\",\"mx_fb1_in0\",\"my_fb1_in0\",\"fadeout_fb1_in0\",\"scale_fb1_machine\",\"sc_fb1_machine\",\"scale_fb1_machine_2\",\"fadein_fb1_out0\",\"move_fb1_out0\",\"mx_fb1_out0\",\"my_fb1_out0\",\"wait_2\"],\"changed\":[],\"summary\":\"function machine `fb1` with rule 2^{x}: 3 -> 8\",\"warnings\":[],\"data\":{\"group\":\"fb1\",\"rule\":\"2^{x}\",\"inputs\":[\"3\"],\"outputs\":[\"8\"],\"output_values\":[8],\"end\":41.799,\"machine\":\"fb1_machine\",\"input_ids\":[\"fb1_in0\"],\"output_ids\":[\"fb1_out0\"]}}"
+   "r": "{\"created\":[\"m1box\"],\"changed\":[],\"summary\":\"rectangle `m1box` 300 x 190\",\"warnings\":[]}"
   },
   {
-   "name": "function_box",
+   "name": "text_math",
    "args": {
-    "id": "fb2",
-    "expression": "ln(x)/ln(2)",
-    "rule": "\\log_2",
-    "inputs": [
-     "8"
-    ],
+    "id": "m1rule",
+    "tex": "2^{x}",
     "at": [
      640,
-     250
+     225
     ],
-    "hold": 0.2,
-    "style": {
-     "color": "accent"
-    }
+    "size": 100,
+    "color": "a"
    },
-   "r": "{\"created\":[\"fb2_box\",\"fb2_rule\",\"fb2_machine\",\"fb2_in_arrow\",\"fb2_out_arrow\",\"fb2\",\"fb2_in0\",\"fb2_out0\",\"fadein_fb2_in0\",\"wait_3\",\"move_fb2_in0\",\"mx_fb2_in0\",\"my_fb2_in0\",\"fadeout_fb2_in0\",\"scale_fb2_machine\",\"sc_fb2_machine\",\"scale_fb2_machine_2\",\"fadein_fb2_out0\",\"move_fb2_out0\",\"mx_fb2_out0\",\"my_fb2_out0\",\"wait_4\"],\"changed\":[],\"summary\":\"function machine `fb2` with rule \\\\log_2: 8 -> 3\",\"warnings\":[],\"data\":{\"group\":\"fb2\",\"rule\":\"\\\\log_2\",\"inputs\":[\"8\"],\"outputs\":[\"3\"],\"output_values\":[3],\"end\":45.299,\"machine\":\"fb2_machine\",\"input_ids\":[\"fb2_in0\"],\"output_ids\":[\"fb2_out0\"]}}"
+   "r": "{\"created\":[\"m1rule\"],\"changed\":[],\"summary\":\"math `m1rule`: 2^{x}\",\"warnings\":[]}"
   },
   {
-   "name": "scene_summary",
-   "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Exponentials and logarithms\\\", 46.3s, 72 objects, 124 actions, 16 vars\",\"warnings\":[],\"data\":{\"title\":\"Exponentials and logarithms\",\"duration\":46.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"T\":0,\"sc_bar1\":1,\"sc_bar2\":1,\"sc_bar3\":1,\"sc_pB\":1,\"wait_clock\":0,\"mx_fb1_in0\":0,\"my_fb1_in0\":0,\"sc_fb1_machine\":1,\"mx_fb1_out0\":0,\"my_fb1_out0\":0,\"mx_fb2_in0\":0,\"my_fb2_in0\":0,\"sc_fb2_machine\":1,\"mx_fb2_out0\":0,\"my_fb2_out0\":0},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"beat1_caption\",\"kind\":\"text\",\"name\":\"$2^3=8$. But if you only kn…\"},{\"id\":\"q\",\"kind\":\"math\",\"name\":\"Math: 2^{x} = 8 \\\\;\\\\Longrightarrow…\"},{\"id\":\"ax\",\"kind\":\"axes\",\"name\":\"Axes 2\"},{\"id\":\"bar0\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl0\",\"kind\":\"math\",\"name\":\"Math: 1\"},{\"id\":\"hbar0\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar1\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl1\",\"kind\":\"math\",\"name\":\"Math: 2\"},{\"id\":\"hbar1\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar2\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl2\",\"kind\":\"math\",\"name\":\"Math: 4\"},{\"id\":\"hbar2\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar3\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl3\",\"kind\":\"math\",\"name\":\"Math: 8\"},{\"id\":\"hbar3\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"eG\",\"kind\":\"graph\",\"name\":\"Graph of 2^x\"},{\"id\":\"lG\",\"kind\":\"graph\",\"name\":\"Graph of ln(x)/ln(2)\"},{\"id\":\"mG\",\"kind\":\"grap"
+   "name": "shape_arrow",
+   "args": {
+    "id": "m1ia",
+    "from": [
+     100,
+     225
+    ],
+    "to": [
+     480,
+     225
+    ],
+    "style": {
+     "color": "muted",
+     "width": 8
+    }
+   },
+   "r": "{\"created\":[\"m1ia\"],\"changed\":[],\"summary\":\"arrow `m1ia`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_arrow",
+   "args": {
+    "id": "m1oa",
+    "from": [
+     800,
+     225
+    ],
+    "to": [
+     1180,
+     225
+    ],
+    "style": {
+     "color": "muted",
+     "width": 8
+    }
+   },
+   "r": "{\"created\":[\"m1oa\"],\"changed\":[],\"summary\":\"arrow `m1oa`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "m1in",
+    "tex": "3",
+    "at": [
+     290,
+     150
+    ],
+    "size": 110,
+    "color": "a"
+   },
+   "r": "{\"created\":[\"m1in\"],\"changed\":[],\"summary\":\"math `m1in`: 3\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "m1out",
+    "tex": "8",
+    "at": [
+     990,
+     150
+    ],
+    "size": 110,
+    "color": "a"
+   },
+   "r": "{\"created\":[\"m1out\"],\"changed\":[],\"summary\":\"math `m1out`: 8\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_rect",
+   "args": {
+    "id": "m2box",
+    "at": [
+     490,
+     130
+    ],
+    "width": 300,
+    "height": 190,
+    "anchor": "vertex:0",
+    "style": {
+     "color": "accent",
+     "fill": "accent",
+     "fill_opacity": 0.3,
+     "width": 6
+    }
+   },
+   "r": "{\"created\":[\"m2box\"],\"changed\":[],\"summary\":\"rectangle `m2box` 300 x 190\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "m2rule",
+    "tex": "\\log_2",
+    "at": [
+     640,
+     225
+    ],
+    "size": 100,
+    "color": "accent"
+   },
+   "r": "{\"created\":[\"m2rule\"],\"changed\":[],\"summary\":\"math `m2rule`: \\\\log_2\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_arrow",
+   "args": {
+    "id": "m2ia",
+    "from": [
+     100,
+     225
+    ],
+    "to": [
+     480,
+     225
+    ],
+    "style": {
+     "color": "muted",
+     "width": 8
+    }
+   },
+   "r": "{\"created\":[\"m2ia\"],\"changed\":[],\"summary\":\"arrow `m2ia`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_arrow",
+   "args": {
+    "id": "m2oa",
+    "from": [
+     800,
+     225
+    ],
+    "to": [
+     1180,
+     225
+    ],
+    "style": {
+     "color": "muted",
+     "width": 8
+    }
+   },
+   "r": "{\"created\":[\"m2oa\"],\"changed\":[],\"summary\":\"arrow `m2oa`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "m2in",
+    "tex": "8",
+    "at": [
+     290,
+     150
+    ],
+    "size": 110,
+    "color": "a"
+   },
+   "r": "{\"created\":[\"m2in\"],\"changed\":[],\"summary\":\"math `m2in`: 8\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "m2out",
+    "tex": "3",
+    "at": [
+     990,
+     150
+    ],
+    "size": 110,
+    "color": "accent"
+   },
+   "r": "{\"created\":[\"m2out\"],\"changed\":[],\"summary\":\"math `m2out`: 3\",\"warnings\":[]}"
   },
   {
    "name": "timeline_beat",
@@ -1704,7 +1859,7 @@
     "id": "BM",
     "caption": "The log is the undo button: $2^x$ turns $3$ into $8$, $\\log_2$ turns $8$ back into $3$.",
     "start": 39.3,
-    "min_duration": 7,
+    "min_duration": 8,
     "steps": [
      {
       "tool": "anim_fade_out",
@@ -1795,128 +1950,208 @@
       "at": 0
      },
      {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "m1box",
+       "duration": 0.4
+      },
+      "at": 0.1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "m1rule",
+       "duration": 0.4
+      },
+      "at": 0.22
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "m1ia",
+       "duration": 0.4
+      },
+      "at": 0.33999999999999997
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "m1oa",
+       "duration": 0.4
+      },
+      "at": 0.45999999999999996
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "m1in",
+       "duration": 0.4
+      },
+      "at": 0.58
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "m1out",
+       "duration": 0.4
+      },
+      "at": 0.7
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "m1box",
+       "duration": 0.4
+      },
+      "at": 3.2
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "m1rule",
+       "duration": 0.4
+      },
+      "at": 3.2
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "m1ia",
+       "duration": 0.4
+      },
+      "at": 3.2
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "m1oa",
+       "duration": 0.4
+      },
+      "at": 3.2
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "m1in",
+       "duration": 0.4
+      },
+      "at": 3.2
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "m1out",
+       "duration": 0.4
+      },
+      "at": 3.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "m2box",
+       "duration": 0.4
+      },
+      "at": 3.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "m2rule",
+       "duration": 0.4
+      },
+      "at": 3.52
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "m2ia",
+       "duration": 0.4
+      },
+      "at": 3.6399999999999997
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "m2oa",
+       "duration": 0.4
+      },
+      "at": 3.76
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "m2in",
+       "duration": 0.4
+      },
+      "at": 3.88
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "m2out",
+       "duration": 0.4
+      },
+      "at": 4
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "m2box",
+       "duration": 0.4
+      },
+      "at": 7.4
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "m2rule",
+       "duration": 0.4
+      },
+      "at": 7.4
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "m2ia",
+       "duration": 0.4
+      },
+      "at": 7.4
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "m2oa",
+       "duration": 0.4
+      },
+      "at": 7.4
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "m2in",
+       "duration": 0.4
+      },
+      "at": 7.4
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "m2out",
+       "duration": 0.4
+      },
+      "at": 7.4
+     },
+     {
       "tool": "anim_write",
       "args": {
        "target": "chain",
        "duration": 1.4
       },
-      "at": 3.7
-     },
-     {
-      "tool": "anim_fade_in",
-      "args": {
-       "target": "fb1_machine",
-       "duration": 0.5
-      },
-      "at": 0
-     },
-     {
-      "tool": "anim_fade_in",
-      "args": {
-       "target": "fb1_in_arrow",
-       "duration": 0.5
-      },
-      "at": 0
-     },
-     {
-      "tool": "anim_fade_in",
-      "args": {
-       "target": "fb1_out_arrow",
-       "duration": 0.5
-      },
-      "at": 0
-     },
-     {
-      "tool": "anim_fade_out",
-      "args": {
-       "target": "fb1_machine",
-       "duration": 0.3
-      },
-      "at": 3.2
-     },
-     {
-      "tool": "anim_fade_out",
-      "args": {
-       "target": "fb1_in_arrow",
-       "duration": 0.3
-      },
-      "at": 3.2
-     },
-     {
-      "tool": "anim_fade_out",
-      "args": {
-       "target": "fb1_out_arrow",
-       "duration": 0.3
-      },
-      "at": 3.2
-     },
-     {
-      "tool": "anim_fade_out",
-      "args": {
-       "target": "fb1_out0",
-       "duration": 0.3
-      },
-      "at": 3.2
-     },
-     {
-      "tool": "anim_fade_in",
-      "args": {
-       "target": "fb2_machine",
-       "duration": 0.3
-      },
-      "at": 3.5
-     },
-     {
-      "tool": "anim_fade_in",
-      "args": {
-       "target": "fb2_in_arrow",
-       "duration": 0.3
-      },
-      "at": 3.5
-     },
-     {
-      "tool": "anim_fade_in",
-      "args": {
-       "target": "fb2_out_arrow",
-       "duration": 0.3
-      },
-      "at": 3.5
-     },
-     {
-      "tool": "anim_fade_out",
-      "args": {
-       "target": "fb2_machine",
-       "duration": 0.4
-      },
-      "at": 6.6
-     },
-     {
-      "tool": "anim_fade_out",
-      "args": {
-       "target": "fb2_in_arrow",
-       "duration": 0.4
-      },
-      "at": 6.6
-     },
-     {
-      "tool": "anim_fade_out",
-      "args": {
-       "target": "fb2_out_arrow",
-       "duration": 0.4
-      },
-      "at": 6.6
-     },
-     {
-      "tool": "anim_fade_out",
-      "args": {
-       "target": "fb2_out0",
-       "duration": 0.4
-      },
-      "at": 6.6
+      "at": 4.8
      }
     ]
    },
-   "r": "{\"created\":[\"BM_caption\",\"fadein_BM_caption\",\"fadeout_ex\",\"fadeout_exn\",\"fadeout_ax\",\"fadeout_bar0\",\"fadeout_bl0\",\"fadeout_bar1\",\"fadeout_bl1\",\"fadeout_bar2\",\"fadeout_bl2\",\"fadeout_bar3\",\"fadeout_bl3\",\"draw_chain\",\"fadein_fb1_machine\",\"fadein_fb1_in_arrow\",\"fadein_fb1_out_arrow\",\"fadeout_fb1_machine\",\"fadeout_fb1_in_arrow\",\"fadeout_fb1_out_arrow\",\"fadeout_fb1_out0\",\"fadein_fb2_machine\",\"fadein_fb2_in_arrow\",\"fadein_fb2_out_arrow\",\"fadeout_fb2_machine\",\"fadeout_fb2_in_arrow\",\"fadeout_fb2_out_arrow\",\"fadeout_fb2_out0\",\"fadeout_BM_caption\"],\"changed\":[\"ex\",\"exn\",\"ax\",\"bar0\",\"bl0\",\"bar1\",\"bl1\",\"bar2\",\"bl2\",\"bar3\",\"bl3\",\"chain\",\"fb1_machine\",\"fb1_in_arrow\",\"fb1_out_arrow\",\"fb1_out0\",\"fb2_machine\",\"fb2_in_arrow\",\"fb2_out_arrow\",\"fb2_out0\"],\"summary\":\"beat `BM` from 39.3s to 46.6s: \\\"The log is the undo button: $2^x$ turns $3$ into $8$, $\\\\log_2$ turns $8$ back into $3$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"BM\",\"start\":39.3,\"end\":47,\"beat_end\":46.6}}"
+   "r": "{\"created\":[\"BM_caption\",\"fadein_BM_caption\",\"fadeout_ex\",\"fadeout_exn\",\"fadeout_ax\",\"fadeout_bar0\",\"fadeout_bl0\",\"fadeout_bar1\",\"fadeout_bl1\",\"fadeout_bar2\",\"fadeout_bl2\",\"fadeout_bar3\",\"fadeout_bl3\",\"fadein_m1box\",\"fadein_m1rule\",\"fadein_m1ia\",\"fadein_m1oa\",\"fadein_m1in\",\"fadein_m1out\",\"fadeout_m1box\",\"fadeout_m1rule\",\"fadeout_m1ia\",\"fadeout_m1oa\",\"fadeout_m1in\",\"fadeout_m1out\",\"fadein_m2box\",\"fadein_m2rule\",\"fadein_m2ia\",\"fadein_m2oa\",\"fadein_m2in\",\"fadein_m2out\",\"fadeout_m2box\",\"fadeout_m2rule\",\"fadeout_m2ia\",\"fadeout_m2oa\",\"fadeout_m2in\",\"fadeout_m2out\",\"draw_chain\",\"fadeout_BM_caption\"],\"changed\":[\"ex\",\"exn\",\"ax\",\"bar0\",\"bl0\",\"bar1\",\"bl1\",\"bar2\",\"bl2\",\"bar3\",\"bl3\",\"m1box\",\"m1rule\",\"m1ia\",\"m1oa\",\"m1in\",\"m1out\",\"m2box\",\"m2rule\",\"m2ia\",\"m2oa\",\"m2in\",\"m2out\",\"chain\"],\"summary\":\"beat `BM` from 39.3s to 47.4s: \\\"The log is the undo button: $2^x$ turns $3$ into $8$, $\\\\log_2$ turns $8$ back into $3$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"BM\",\"start\":39.3,\"end\":47.8,\"beat_end\":47.4}}"
   },
   {
    "name": "timeline_beat",
@@ -1975,7 +2210,7 @@
     ],
     "min_duration": 5
    },
-   "r": "{\"created\":[\"B10_caption\",\"fadein_B10_caption\",\"fadeout_chain\",\"draw_ax_2\",\"draw_eG_2\",\"draw_mG_2\",\"draw_lG_2\",\"draw_rec\",\"fadeout_B10_caption\"],\"changed\":[\"chain\",\"ax\",\"eG\",\"mG\",\"lG\",\"rec\"],\"summary\":\"beat `B10` from 47s to 52s: \\\"Exponentials and logarithms undo each other.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B10\",\"start\":47,\"end\":52.4,\"beat_end\":52}}"
+   "r": "{\"created\":[\"B10_caption\",\"fadein_B10_caption\",\"fadeout_chain\",\"draw_ax_2\",\"draw_eG_2\",\"draw_mG_2\",\"draw_lG_2\",\"draw_rec\",\"fadeout_B10_caption\"],\"changed\":[\"chain\",\"ax\",\"eG\",\"mG\",\"lG\",\"rec\"],\"summary\":\"beat `B10` from 47.8s to 52.8s: \\\"Exponentials and logarithms undo each other.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B10\",\"start\":47.8,\"end\":53.2,\"beat_end\":52.8}}"
   },
   {
    "name": "lint_scene",
@@ -1991,15 +2226,15 @@
   {
    "name": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Exponentials and logarithms\\\", 53.4s, 74 objects, 162 actions, 16 vars\",\"warnings\":[],\"data\":{\"title\":\"Exponentials and logarithms\",\"duration\":53.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"T\":0,\"sc_bar1\":1,\"sc_bar2\":1,\"sc_bar3\":1,\"sc_pB\":1,\"wait_clock\":0,\"mx_fb1_in0\":0,\"my_fb1_in0\":0,\"sc_fb1_machine\":1,\"mx_fb1_out0\":0,\"my_fb1_out0\":0,\"mx_fb2_in0\":0,\"my_fb2_in0\":0,\"sc_fb2_machine\":1,\"mx_fb2_out0\":0,\"my_fb2_out0\":0},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"beat1_caption\",\"kind\":\"text\",\"name\":\"$2^3=8$. But if you only kn…\"},{\"id\":\"q\",\"kind\":\"math\",\"name\":\"Math: 2^{x} = 8 \\\\;\\\\Longrightarrow…\"},{\"id\":\"ax\",\"kind\":\"axes\",\"name\":\"Axes 2\"},{\"id\":\"bar0\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl0\",\"kind\":\"math\",\"name\":\"Math: 1\"},{\"id\":\"hbar0\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar1\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl1\",\"kind\":\"math\",\"name\":\"Math: 2\"},{\"id\":\"hbar1\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar2\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl2\",\"kind\":\"math\",\"name\":\"Math: 4\"},{\"id\":\"hbar2\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar3\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl3\",\"kind\":\"math\",\"name\":\"Math: 8\"},{\"id\":\"hbar3\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"eG\",\"kind\":\"graph\",\"name\":\"Graph of 2^x\"},{\"id\":\"lG\",\"kind\":\"graph\",\"name\":\"Graph of ln(x)/ln(2)\"},{\"id\":\"mG\",\"kind\":\"grap"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Exponentials and logarithms\\\", 54.2s, 70 objects, 146 actions, 5 vars\",\"warnings\":[],\"data\":{\"title\":\"Exponentials and logarithms\",\"duration\":54.2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"T\":0,\"sc_bar1\":1,\"sc_bar2\":1,\"sc_bar3\":1,\"sc_pB\":1},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"beat1_caption\",\"kind\":\"text\",\"name\":\"$2^3=8$. But if you only kn…\"},{\"id\":\"q\",\"kind\":\"math\",\"name\":\"Math: 2^{x} = 8 \\\\;\\\\Longrightarrow…\"},{\"id\":\"ax\",\"kind\":\"axes\",\"name\":\"Axes 2\"},{\"id\":\"bar0\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl0\",\"kind\":\"math\",\"name\":\"Math: 1\"},{\"id\":\"hbar0\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar1\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl1\",\"kind\":\"math\",\"name\":\"Math: 2\"},{\"id\":\"hbar1\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar2\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl2\",\"kind\":\"math\",\"name\":\"Math: 4\"},{\"id\":\"hbar2\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bar3\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bl3\",\"kind\":\"math\",\"name\":\"Math: 8\"},{\"id\":\"hbar3\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"eG\",\"kind\":\"graph\",\"name\":\"Graph of 2^x\"},{\"id\":\"lG\",\"kind\":\"graph\",\"name\":\"Graph of ln(x)/ln(2)\"},{\"id\":\"mG\",\"kind\":\"graph\",\"name\":\"Graph of x\"},{\"id\":\"pA\",\"kind\":\"point\",\"name\":\"Point on Axes 2\"},{\"id\":\"pB\",\"kind\":\"point\",\"name\":\"Point on Axes 2\"},{\"id\":\"sAB\",\"kind\":\"segment\",\"name\":\"Line segment\""
   },
-  "duration: 53.4s",
+  "duration: 54.2s",
   {
    "name": "scene_save",
    "args": {
     "path": "projects/maths/curriculum-v3/s03/scene.json"
    },
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/maths/curriculum-v3/s03/scene.json` (/Users/ritwiksingh/Desktop/extra/maths/projects/maths/curriculum-v3/s03/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/projects/maths/curriculum-v3/s03/scene.json\"}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/maths/curriculum-v3/s03/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/maths/curriculum-v3/s03/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/maths/curriculum-v3/s03/scene.json\"}}"
   },
   {
    "name": "export_video",
@@ -2009,9 +2244,9 @@
     "fps": 30,
     "path": "exports/curriculum-v3/s03.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/s03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1602,\"encoded_frames\":1602,\"duration\":53.4,\"scene_duration\":53.4,\"size_bytes\":3973097,\"elapsed_s\":13.32}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/curriculum-v3/s03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1626,\"encoded_frames\":1626,\"duration\":54.2,\"scene_duration\":54.2,\"size_bytes\":4294334,\"elapsed_s\":8.13}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/s03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1602,\"encoded_frames\":1602,\"duration\":53.4,\"scene_duration\":53.4,\"size_bytes\":3973097,\"elapsed_s\":13.32}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/curriculum-v3/s03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1626,\"encoded_frames\":1626,\"duration\":54.2,\"scene_duration\":54.2,\"size_bytes\":4294334,\"elapsed_s\":8.13}",
   "done true"
  ]
 }

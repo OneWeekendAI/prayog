@@ -41,7 +41,7 @@ try {
   await call("scene_settings", { audience: "middle" });
 
   // Try-it visual: unit-square grid with the r=3 circle, count the squares.
-  const N = 6, CELL = 82, GX = 340, GY = 345;
+  const N = 6, CELL = 86, GX = 320, GY = 350;
   const fills = [];
   let inside = 0;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
@@ -54,11 +54,12 @@ try {
   out.cas++;
   assert.equal(inside, 16);
   assert.ok(Math.abs(await ev(`pi*${R}^2`) - 28.27) < 0.01);
+  await call("text_math", { id: "t4", tex: `\\color{${HEX.A}}{16}\\text{ whole squares}\\;+\\;\\color{${HEX.B}}{20}\\text{ pieces}`, at: [950, 570], size: 40 });
   await call("grid_of_squares", { id: "gr", rows: N, cols: N, at: [GX, GY], cell: CELL, fills, style: { color: "muted", width: 1.5 } });
   await call("shape_circle", { id: "gc", center: [GX, GY], radius: R * CELL, style: { color: HEX.B, width: 6 } });
-  await call("text_math", { id: "t1", tex: `r = ${R}`, at: [930, 190], size: 84 });
-  await call("text_math", { id: "t2", tex: `A = \\pi r^2 = \\pi \\cdot ${R}^2 = \\color{${HEX.C}}{9\\pi}`, at: [930, 330], size: 60 });
-  await call("text_math", { id: "t3", tex: `\\color{${HEX.good}}{\\approx 28.27}\\text{ squares}`, at: [930, 470], size: 74 });
+  await call("text_math", { id: "t1", tex: `r = ${R}`, at: [950, 150], size: 90 });
+  await call("text_math", { id: "t2", tex: `A = \\pi r^2 = \\pi \\cdot ${R}^2 = \\color{${HEX.C}}{9\\pi}`, at: [950, 300], size: 52 });
+  await call("text_math", { id: "t3", tex: `\\color{${HEX.good}}{\\approx 28.27}\\text{ squares}`, at: [950, 440], size: 66 });
   const wr2 = (target, at, duration = 1.2) => ({ tool: "anim_write", args: { target, duration }, at });
   const sb = await call("lesson_storyboard", {
     title: "Area of a circle",
@@ -76,7 +77,7 @@ try {
         steps: [
           { tool: "anim_fade_in", args: { target: "gr", duration: 1.0 }, at: 0 },
           { tool: "anim_fade_in", args: { target: "gc", duration: 1.0 }, at: 0.8 },
-          wr2("t1", 1.6, 0.8), wr2("t2", 2.6, 1.6), wr2("t3", 4.4, 1.2),
+          wr2("t1", 0.6, 0.8), wr2("t2", 2.6, 1.6), wr2("t3", 4.4, 1.2), wr2("t4", 6.0, 1.4),
         ] },
     ],
   });
