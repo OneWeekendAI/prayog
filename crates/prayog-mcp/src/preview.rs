@@ -136,13 +136,18 @@ fn mime(p: &Path) -> &'static str {
 const MISSING: &str = "<!doctype html><meta charset=utf-8><title>Prayog preview</title><body style=\"font-family:sans-serif;padding:2rem\"><h1>The web app is not built</h1><p>Run <code>cd web &amp;&amp; npm run build</code>, then reload this page.</p></body>";
 
 async fn static_file(State(st): State<AppState>, uri: Uri) -> Response {
+    serve_static(&st.dist, &uri)
+}
+
+/// Serve one file of the built web app (path-traversal safe).
+pub fn serve_static(dist: &Path, uri: &Uri) -> Response {
     let rel = uri.path().trim_start_matches('/');
     let rel = if rel.is_empty() { "index.html" } else { rel };
     let safe = Path::new(rel).components().all(|c| matches!(c, Component::Normal(_)));
     if !safe {
         return StatusCode::NOT_FOUND.into_response();
     }
-    let path = st.dist.join(rel);
+    let path = dist.join(rel);
     match std::fs::read(&path) {
         Ok(bytes) => ([(header::CONTENT_TYPE, mime(&path))], bytes).into_response(),
         Err(_) if rel == "index.html" => (StatusCode::SERVICE_UNAVAILABLE, Html(MISSING)).into_response(),

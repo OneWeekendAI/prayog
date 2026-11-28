@@ -35,6 +35,17 @@ function testOptions() {
   };
 }
 
+/** `prayog-mcp editor` serves /api/export (native H.264 encoder); any other host answers 404 and the in-browser path is used. */
+let serverExport: Promise<boolean> | undefined;
+const hasServerExport = () =>
+  (serverExport ??= fetch("/api/health").then((r) => (r.ok ? r.json() : null)).then((j) => !!j?.editor, () => false));
+
+async function exportOnServer(scene: unknown, width: number, fps: number): Promise<Blob> {
+  const r = await fetch("/api/export", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scene, args: { format: "mp4", width, fps } }) });
+  if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? `Server export failed (${r.status})`);
+  return r.blob();
+}
+
 const kb = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1000))} KB`);
 
 function download(blob: Blob, name: string) {
@@ -125,6 +136,10 @@ export default function ExportDialog(props: { open: boolean; onClose: () => void
         }
       } else if (!r) {
         throw new Error("The chosen range is empty.");
+      } else if (f === "mp4" && rangeMode() === "all" && props.hidden.length === 0 && (await hasServerExport())) {
+        setTotal(1);
+        const blob = await exportOnServer(JSON.parse(sceneJson), width, Number(fps()));
+        job = { promise: Promise.resolve({ blob, ext: "mp4", codec: "H.264 (native, local server)" }), cancel: () => {} };
       } else {
         const fpsN = Number(fps());
         setTotal(frameCount(r, fpsN));

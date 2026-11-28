@@ -21,6 +21,7 @@ use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+mod editor;
 mod export;
 mod icons;
 mod narrate;
@@ -391,7 +392,11 @@ impl ServerHandler for Prayog {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let all = std::env::args().any(|a| a == "--all");
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().map(String::as_str) == Some("editor") {
+        return editor::run(&args[1..]).await.map_err(|e| e.into());
+    }
+    let all = args.iter().any(|a| a == "--all");
     let service = Prayog::new(all).serve(rmcp::transport::stdio()).await?;
     service.waiting().await?;
     Ok(())
