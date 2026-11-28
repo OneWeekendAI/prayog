@@ -49,7 +49,7 @@ flowchart LR
     USER(["User"]) <--> EDITOR
 ```
 
-There is no AI-generation step yet. Today an LLM authors scenes through the MCP tools, and a person edits them in the editor. See [docs/](docs/README.md) for the full design.
+There is no AI-generation step yet. Today an LLM authors scenes through the MCP tools, and a person edits them in the editor.
 
 ## Install
 
@@ -90,7 +90,7 @@ cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs && (
 
 ## Status
 
-MCP-first launch (see [docs/11](docs/11-mcp-first-launch.md)): M1-M4 done, M5 done except the equation step morph, M6 (packaging) not started. Live preview, native MP4 export and TeX math are built. Curriculum eval: 32 of 32 topics pass, average visual score 3.31 of 5 (target 4); see [projects/curriculum-v2/SCORECARD.md](projects/curriculum-v2/SCORECARD.md).
+MCP-first launch: M1-M4 done, M5 done except the equation step morph, M6 (packaging) not started. Live preview, native MP4 export and TeX math are built. Curriculum eval: 32 of 32 topics pass, average visual score 3.31 of 5 (target 4); see [projects/curriculum-v2/SCORECARD.md](projects/curriculum-v2/SCORECARD.md).
 
 ## Driving Prayog from an LLM (MCP)
 
@@ -113,7 +113,7 @@ Every tool taking `scene_json` also accepts `scene_name` (a file in `web/src/sce
 
 ### Toolsets and quickstart
 
-The server also exposes the tool layer (`crates/prayog-tools`): 189 tools (checked by the registry test in `crates/prayog-tools/tests/tools.rs`), 25 of them physics tools. Only `core` is listed at start; `toolsets_enable([...])` adds more and sends `tools/list_changed` (or start with `--all`). Run `toolsets_list` for the current toolsets and counts. They include core, object, style, number, shape, text, layout, group, anim, timeline, graph, math, geometry, recipes (topic recipes), lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`), output (4: `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`). See [docs/12-tool-catalog.md](docs/12-tool-catalog.md).
+The server also exposes the tool layer (`crates/prayog-tools`): 189 tools (checked by the registry test in `crates/prayog-tools/tests/tools.rs`), 25 of them physics tools. Only `core` is listed at start; `toolsets_enable([...])` adds more and sends `tools/list_changed` (or start with `--all`). Run `toolsets_list` for the current toolsets and counts. They include core, object, style, number, shape, text, layout, group, anim, timeline, graph, math, geometry, recipes (topic recipes), lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`), output (4: `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`).
 
 ```
 toolsets_enable({"names":["shape","text","anim","timeline","graph","layout","number","recipes","lesson","output"]})
@@ -121,10 +121,10 @@ lesson_storyboard({"title":"What is a derivative?","beats":[{"caption":"The slop
 lesson_autofix({})            // then lint_scene: clean
 export_video({"preset":"720p","fps":30})   // exports/<title>.mp4, native H.264, no ffmpeg
 export_video({"format":"gif","width":640,"fps":15,"from":2,"to":7})   // exports/<title>.gif, global palette, static holds merged
-export_vtt({}) ; export_contact_sheet({"frames":12,"path":"docs/img/my-lesson.png"})
+export_vtt({}) ; export_contact_sheet({"frames":12,"path":"assets/img/my-lesson.png"})
 ```
 
-![demo contact sheet](docs/img/demo-contact-sheet.png)
+![demo contact sheet](assets/img/demo-contact-sheet.png)
 
 ## Voice-over (narration)
 
@@ -148,4 +148,4 @@ Backends: `auto` (macOS `say`, else `espeak-ng`; if neither exists it errors wit
 
 Display lists cross the wasm boundary as JSON for now; a binary path is future work.
 
-Design docs are in [docs/](docs/README.md). License: Apache-2.0.
+License: Apache-2.0.

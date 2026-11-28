@@ -1,5 +1,5 @@
 //! Contact sheet of typeset equations: `cargo run -p prayog-raster --example typeset_golden`.
-//! Writes `docs/img/typeset-golden.png` (white glyphs on the dark Prayog background).
+//! Writes `assets/img/typeset-golden.png` (white glyphs on the dark Prayog background).
 use prayog_raster::{draw_text, encode_png, parse_color};
 use prayog_typeset::{typeset, PathCmd, ShapeKind};
 use tiny_skia::{Color, FillRule, Paint, PathBuilder, Pixmap, Rect, Transform};
@@ -132,7 +132,7 @@ fn main() {
             }
         }
     }
-    let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/img/typeset-golden.png");
+    let out = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/img/typeset-golden.png");
     let png = encode_png(&pm).expect("encode png");
     std::fs::write(&out, png).expect("write png");
     println!("wrote {} ({} equations, {} failed)", out.display(), EQUATIONS.len(), failures);

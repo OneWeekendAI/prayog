@@ -1,6 +1,6 @@
 // P4 compose test: rebuild the "Derivative of sin" demo ONLY through MCP tools (server started with --all), then a
 // Riemann-sum beat on a separate mini scene. lint_scene must be clean and math_check_steps must verify
-// d/dx sin(x) = cos(x). Saves docs/img/tools-p4-compose.png (+ -frame, -riemann).
+// d/dx sin(x) = cos(x). Saves assets/img/tools-p4-compose.png (+ -frame, -riemann).
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -146,13 +146,13 @@ try {
   assert.ok(!sheet.isError, text(sheet));
   const png = pngBytes(image(sheet));
   assert.ok(png.length > 20 * 1024, "contact sheet too small");
-  mkdirSync(join(root, "docs/img"), { recursive: true });
-  writeFileSync(join(root, "docs/img/tools-p4-compose.png"), png);
+  mkdirSync(join(root, "assets/img"), { recursive: true });
+  writeFileSync(join(root, "assets/img/tools-p4-compose.png"), png);
   const summary = JSON.parse(text(await call("scene_summary", {}))).data;
   const dur = summary.duration ?? 20;
   const frame = await call("render_frame", { t: Math.min(dur, 14), width: 1280 });
   assert.ok(!frame.isError, text(frame));
-  writeFileSync(join(root, "docs/img/tools-p4-compose-frame.png"), pngBytes(image(frame)));
+  writeFileSync(join(root, "assets/img/tools-p4-compose-frame.png"), pngBytes(image(frame)));
   const objs = summary.objects.length;
 
   // ---------------- a Riemann-sum beat on a separate mini scene: n tweens from 4 to 32
@@ -178,7 +178,7 @@ try {
   const sheet2 = await call("render_contact_sheet", { frames: 6, width: 1280 });
   assert.ok(!sheet2.isError, text(sheet2));
   const png2 = pngBytes(image(sheet2));
-  writeFileSync(join(root, "docs/img/tools-p4-riemann.png"), png2);
+  writeFileSync(join(root, "assets/img/tools-p4-riemann.png"), png2);
   console.log(`tools compose p4 ok: ${p4.length} tools listed, ${objs} objects, lint clean (both scenes), cos verified, sheet ${png.length} B`);
 } catch (e) {
   console.error("tools compose p4 FAILED:", e.message);

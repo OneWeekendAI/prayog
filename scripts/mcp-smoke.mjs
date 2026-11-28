@@ -153,8 +153,8 @@ try {
   assert.ok(!sheet.isError, text(sheet));
   const sheetPng = pngBytes(image(sheet));
   assert.ok(sheetPng.length > 10 * 1024, "contact sheet too small");
-  mkdirSync(join(root, "docs/img"), { recursive: true });
-  writeFileSync(join(root, "docs/img/demo-contact-sheet.png"), sheetPng);
+  mkdirSync(join(root, "assets/img"), { recursive: true });
+  writeFileSync(join(root, "assets/img/demo-contact-sheet.png"), sheetPng);
 
   const dl = await call("display_list", { scene_json: demo, t: 6 });
   assert.ok(Array.isArray(JSON.parse(text(dl))) && JSON.parse(text(dl)).length > 10, "display list");

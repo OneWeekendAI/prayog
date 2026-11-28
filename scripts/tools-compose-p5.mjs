@@ -1,6 +1,6 @@
 // P5 compose test (server started with --all): for every recipe, make a fresh scene with defaults, require
-// lint clean and a sane length, save a contact sheet to docs/img/recipes/<name>.png, then one overview grid
-// (docs/img/recipes/overview.png, one representative frame per recipe).
+// lint clean and a sane length, save a contact sheet to assets/img/recipes/<name>.png, then one overview grid
+// (assets/img/recipes/overview.png, one representative frame per recipe).
 // Usage: node scripts/tools-compose-p5.mjs [recipe_name ...]   (names without the recipe_ prefix; no overview when filtered)
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -155,7 +155,7 @@ try {
   for (const g of GEO) assert.ok(names.has(g), `${g} is listed with --all`);
   for (const r of only.length ? chosen : RECIPES) assert.ok(names.has(`recipe_${r}`), `recipe_${r} is listed with --all`);
 
-  mkdirSync(join(root, "docs/img/recipes"), { recursive: true });
+  mkdirSync(join(root, "assets/img/recipes"), { recursive: true });
   const frames = [];
   const report = [];
   for (const name of chosen) {
@@ -173,7 +173,7 @@ try {
     assert.ok(!sheet.isError, text(sheet));
     const png = pngBytes(image(sheet));
     assert.ok(png.length > 20 * 1024, `${name}: contact sheet too small`);
-    writeFileSync(join(root, `docs/img/recipes/${name}.png`), png);
+    writeFileSync(join(root, `assets/img/recipes/${name}.png`), png);
     const fr = await call("render_frame", { t: Math.round(dur * 0.7 * 10) / 10, width: 1280 });
     assert.ok(!fr.isError, text(fr));
     frames.push(pngBytes(image(fr)));
@@ -182,7 +182,7 @@ try {
   if (!only.length) {
     const g = grid(frames, 3, 640);
     assert.ok(g.length > 50 * 1024, "overview too small");
-    writeFileSync(join(root, "docs/img/recipes/overview.png"), g);
+    writeFileSync(join(root, "assets/img/recipes/overview.png"), g);
   }
   console.log(`tools compose p5 ok: ${chosen.length} recipes lint clean, ${GEO.length} geometry tools listed\n  ${report.join("\n  ")}`);
 } catch (e) {

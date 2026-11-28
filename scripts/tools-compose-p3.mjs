@@ -1,5 +1,5 @@
 // P3 compose test: rebuild the Pythagoras figure ONLY through MCP tools (server started with --all),
-// require lint_scene to be clean, and save the contact sheet to docs/img/tools-p3-compose.png.
+// require lint_scene to be clean, and save the contact sheet to assets/img/tools-p3-compose.png.
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -145,11 +145,11 @@ try {
   assert.ok(!sheet.isError, text(sheet));
   const png = pngBytes(image(sheet));
   assert.ok(png.length > 20 * 1024, "contact sheet too small");
-  mkdirSync(join(root, "docs/img"), { recursive: true });
-  writeFileSync(join(root, "docs/img/tools-p3-compose.png"), png);
+  mkdirSync(join(root, "assets/img"), { recursive: true });
+  writeFileSync(join(root, "assets/img/tools-p3-compose.png"), png);
   const frame = await call("render_frame", { t: 22, width: 1280 });
   assert.ok(!frame.isError, text(frame));
-  writeFileSync(join(root, "docs/img/tools-p3-compose-frame.png"), pngBytes(image(frame)));
+  writeFileSync(join(root, "assets/img/tools-p3-compose-frame.png"), pngBytes(image(frame)));
   const objs = JSON.parse(text(await call("scene_summary", {}))).data.objects.length;
   console.log(`tools compose p3 ok: ${p3.length} tools listed, ${objs} objects, lint clean, sheet ${png.length} B`);
 } catch (e) {
