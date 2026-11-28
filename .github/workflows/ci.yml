@@ -1,9 +1,18 @@
 name: CI
 
+# Docs-only changes (markdown, the landing page, LICENSE) skip CI.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "site/**"
+      - "LICENSE"
   pull_request:
+    paths-ignore:
+      - "**/*.md"
+      - "site/**"
+      - "LICENSE"
 
 env:
   CARGO_TERM_COLOR: always
