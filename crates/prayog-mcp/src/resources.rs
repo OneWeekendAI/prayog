@@ -11,12 +11,12 @@ const SCHEMA_TEXT: &str = include_str!("schema.txt");
 
 /// Sample scenes embedded at compile time (web/src/scenes/*.json). A test checks none is missing.
 pub const SAMPLES: &[(&str, &str)] = &[
-    ("derivative-of-sin", include_str!("../../../web/src/scenes/derivative-of-sin.json")),
-    ("engine-features", include_str!("../../../web/src/scenes/engine-features.json")),
-    ("fourier", include_str!("../../../web/src/scenes/fourier.json")),
-    ("ftc", include_str!("../../../web/src/scenes/ftc.json")),
-    ("pythagoras", include_str!("../../../web/src/scenes/pythagoras.json")),
-    ("taylor", include_str!("../../../web/src/scenes/taylor.json")),
+    ("derivative-of-sin", include_str!("../scenes/derivative-of-sin.json")),
+    ("engine-features", include_str!("../scenes/engine-features.json")),
+    ("fourier", include_str!("../scenes/fourier.json")),
+    ("ftc", include_str!("../scenes/ftc.json")),
+    ("pythagoras", include_str!("../scenes/pythagoras.json")),
+    ("taylor", include_str!("../scenes/taylor.json")),
 ];
 
 pub struct Entry {
