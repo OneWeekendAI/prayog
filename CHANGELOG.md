@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- MCP server now identifies itself as `prayog` (was `rmcp`).
+- npm launcher published as `@prayog/mcp`.
+
 ## 0.2.0
 
 - Renamed the project from Lemma to Prayog: crates (`prayog-*`), MCP server, npm package (`prayog-mcp`), `.mcpb` manifest, web title, workflows and docs.

@@ -347,7 +347,7 @@ impl Prayog {
 
 impl ServerHandler for Prayog {
     fn get_info(&self) -> ServerConfig {
-        ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_tool_list_changed().enable_prompts().enable_resources().build()).with_instructions(
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_tool_list_changed().enable_prompts().enable_resources().build()).with_server_info(rmcp::model::Implementation::new("prayog", env!("CARGO_PKG_VERSION")).with_title("Prayog")).with_instructions(
             "Author Prayog math-animation scenes. The server holds a session scene with undo. Start with help and toolsets_list; toolsets_enable([\"object\",\"style\",\"number\"]) adds tools (the list changes). Loop: scene_new or scene_open -> edit with tools -> lint_scene -> render_frame / render_contact_sheet to look -> scene_save. scene_schema describes the IR; cas checks the math.",
         )
     }

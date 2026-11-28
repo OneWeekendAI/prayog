@@ -1,6 +1,6 @@
 [package]
 name = "prayog-mcp"
-version = "0.2.0"
+version.workspace = true
 edition = "2021"
 license = "Apache-2.0"
 repository = "https://github.com/OneWeekendAI/prayog"
@@ -11,9 +11,9 @@ name = "prayog-mcp"
 path = "src/main.rs"
 
 [dependencies]
-prayog-core = { path = "../prayog-core", version = "0.2.0" }
-prayog-raster = { path = "../prayog-raster", version = "0.2.0" }
-prayog-tools = { path = "../prayog-tools", version = "0.2.0" }
+prayog-core = { workspace = true }
+prayog-raster = { workspace = true }
+prayog-tools = { workspace = true }
 rmcp = { version = "3", features = ["server", "transport-io", "macros"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-std", "net", "sync", "time"] }
 serde = { version = "1", features = ["derive"] }

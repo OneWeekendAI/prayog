@@ -2,6 +2,19 @@
 resolver = "2"
 members = ["crates/prayog-core", "crates/prayog-wasm", "crates/prayog-raster", "crates/prayog-mcp", "crates/prayog-tools", "crates/prayog-typeset", "crates/prayog-icons"]
 
+[workspace.package]
+# The single source of truth for the Prayog version. Change it with scripts/set-version.sh.
+version = "0.2.1"
+
+[workspace.dependencies]
+prayog-core = { path = "crates/prayog-core", version = "0.2.1" }
+prayog-wasm = { path = "crates/prayog-wasm", version = "0.2.1" }
+prayog-raster = { path = "crates/prayog-raster", version = "0.2.1" }
+prayog-mcp = { path = "crates/prayog-mcp", version = "0.2.1" }
+prayog-tools = { path = "crates/prayog-tools", version = "0.2.1" }
+prayog-typeset = { path = "crates/prayog-typeset", version = "0.2.1" }
+prayog-icons = { path = "crates/prayog-icons", version = "0.2.1" }
+
 [profile.release]
 opt-level = "s"
 lto = true
