@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const require = createRequire(root + "/web/package.json");
 const { chromium } = require("@playwright/test");
 const CASES = { pythagoras: [39.3, 44.9, 50.9], balance: [3.9, 17, 33.8], derivative: [4.0, 9.5, 15.5], stress: [5.7, 6.3, 6.6] };
-const pathOf = (n) => (n === "stress" ? "exports/v1c/stress/scene.json" : `projects/v1c-${n}/scene.json`);
+const pathOf = (n) => (n === "stress" ? "exports/v1c/stress/scene.json" : `projects/maths/v1c-${n}/scene.json`);
 const W = 1280, out = `${root}/exports/v1c/parity`;
 mkdirSync(out, { recursive: true });
 const m = await start();

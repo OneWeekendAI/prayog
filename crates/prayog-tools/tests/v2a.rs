@@ -149,7 +149,7 @@ fn lint_reports_tiny_and_off_canvas_icons() {
     assert!(!issues.iter().any(|i| i["ids"].as_array().unwrap().iter().any(|x| x == "fine")), "{issues:?}");
 }
 
-/// Builds `projects/v2a-icons/scene.json` (the showcase) through the tools. Run once to (re)write the file:
+/// Builds `projects/maths/v2a-icons/scene.json` (the showcase) through the tools. Run once to (re)write the file:
 /// `cargo test -p prayog-tools --test v2a -- --ignored write_showcase`.
 #[test]
 #[ignore]
@@ -204,7 +204,7 @@ fn write_showcase() {
     run(&mut s, "scene_settings", json!({"duration": 7}));
     s.typed().unwrap();
     let json = serde_json::to_string_pretty(s.scene()).unwrap();
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/v2a-icons/scene.json");
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/maths/v2a-icons/scene.json");
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, json + "\n").unwrap();
 }

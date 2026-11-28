@@ -1,0 +1,3230 @@
+{
+ "checks": [
+  {
+   "expr": "1000*1/100",
+   "v": 10,
+   "y": 10
+  },
+  {
+   "expr": "10*9/10",
+   "v": 9,
+   "y": 9
+  },
+  {
+   "expr": "990*1/10",
+   "v": 99,
+   "y": 99
+  },
+  {
+   "expr": "9+99",
+   "v": 108,
+   "y": 108
+  },
+  {
+   "expr": "9/(9+99)",
+   "v": 0.08333333333333333,
+   "y": 0.08333333333333333
+  },
+  {
+   "expr": "1/100*9/10",
+   "v": 0.009,
+   "y": 0.009
+  },
+  {
+   "expr": "99/100*1/10",
+   "v": 0.099,
+   "y": 0.099
+  },
+  {
+   "expr": "1/100*1/10",
+   "v": 0.001,
+   "y": 0.001
+  },
+  {
+   "expr": "99/100*9/10",
+   "v": 0.891,
+   "y": 0.891
+  },
+  {
+   "expr": "0.009+0.099",
+   "v": 0.108,
+   "y": 0.108
+  },
+  {
+   "expr": "0.009+0.001+0.099+0.891",
+   "v": 1,
+   "y": 1
+  },
+  {
+   "expr": "0.009/(0.009+0.099)",
+   "v": 0.08333333333333333,
+   "y": 0.08333333333333333
+  },
+  {
+   "expr": "1/12*100",
+   "v": 8.333333333333332,
+   "y": 8.333333333333334
+  },
+  {
+   "expr": "(1/100*9/10)/(1/100*9/10+99/100*1/10)",
+   "v": 0.08333333333333333,
+   "y": 0.08333333333333333
+  },
+  {
+   "e": "(p*s)/(p*s+(1-p)*f)",
+   "o": "1/(1+(1-p)*f/(p*s))",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 1.1e-15)"
+  },
+  {
+   "op": "expand",
+   "s": "0.10800000000000001"
+  },
+  {
+   "op": "solve",
+   "s": "x = 0.009"
+  },
+  {
+   "op": "constants",
+   "s": "Error: cas failed: unknown op `constants` (derivative | simplify | evaluate | equivalent | expand | solve)\nargs: {\"op\":\""
+  }
+ ],
+ "runLog": [
+  {
+   "name": "help",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), object (6), style (3), number (3), shape (21), text (9), layout (12), group (5), anim (16), timeline (8), graph (19), linear (2), primitives (4), math (4), geometry (14), recipes (12), lesson (3), physics (13), physics_recipes (12), output (6). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (12)\",\"group (5)\",\"anim (16)\",\"timeline (8)\",\"graph (19)\",\"linear (2)\",\"primitives (4)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"physics (13)\",\"physics_recipes (12)\",\"output (6)\"]}}"
+  },
+  {
+   "name": "toolsets_list",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, core, geometry, graph, group, layout, lesson, linear, math, number, object, output, physics, physics_recipes, primitives, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"style_set\",\"style_copy\",\"palette_set\"]},{\"name\":\"number\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"var_add\",\"var_set\",\"var_list\"]},{\"name\":\"shape\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"shape_point\",\"shape_segment\",\"shape_line\",\"shape_ray\",\"shape_polyline\",\"shape_polygon\",\"shape_rect\",\"shape_square\",\"shape_regular_polygon\",\"shape_circle\",\"shape_ellipse\",\"shape_arc\",\"shape_sector\",\"shape_arrow\",\"shape_vector\",\"shape_right_angle\",\"shape_angle_mark\",\"shape_tick_marks\",\"shape_triangle\",\"shape_brace\",\"shape_dot_grid\"]},{\"name\":\"text\",\"enabled\":true,\"tools\":9,\"tool_names\":[\"text_add\",\"text_math\",\"text_title\",\"text_caption\",\"text_value\",\"text_label\",\"text_equation\",\"text_table\",\"text_list\"]},{\"n"
+  },
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "linear"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_new",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Untitled\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_settings",
+   "args": {
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"updated audience\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1000*1/100",
+    "vars": {}
+   },
+   "r": "10"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "10*9/10",
+    "vars": {}
+   },
+   "r": "9"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "990*1/10",
+    "vars": {}
+   },
+   "r": "99"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "9+99",
+    "vars": {}
+   },
+   "r": "108"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "9/(9+99)",
+    "vars": {}
+   },
+   "r": "0.08333333333333333"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/100*9/10",
+    "vars": {}
+   },
+   "r": "0.009"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "99/100*1/10",
+    "vars": {}
+   },
+   "r": "0.099"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/100*1/10",
+    "vars": {}
+   },
+   "r": "0.001"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "99/100*9/10",
+    "vars": {}
+   },
+   "r": "0.891"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.009+0.099",
+    "vars": {}
+   },
+   "r": "0.108"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.009+0.001+0.099+0.891",
+    "vars": {}
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.009/(0.009+0.099)",
+    "vars": {}
+   },
+   "r": "0.08333333333333333"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/12*100",
+    "vars": {}
+   },
+   "r": "8.333333333333332"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(1/100*9/10)/(1/100*9/10+99/100*1/10)",
+    "vars": {}
+   },
+   "r": "0.08333333333333333"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "(p*s)/(p*s+(1-p)*f)",
+    "other": "1/(1+(1-p)*f/(p*s))"
+   },
+   "r": "equivalent at 20 random points (max relative error 1.1e-15)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "expand",
+    "expr": "(1/100)*(9/10)+(99/100)*(1/10)"
+   },
+   "r": "0.10800000000000001"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "solve",
+    "expr": "x/(x+0.099) = 1/12",
+    "var": "x",
+    "lo": 0,
+    "hi": 1
+   },
+   "r": "x = 0.009"
+  },
+  "cas checks ok 18",
+  {
+   "name": "lesson_storyboard",
+   "args": {
+    "title": "Conditional probability and Bayes",
+    "audience": "secondary",
+    "recap": false,
+    "show_titles": false,
+    "title_card": false,
+    "beats": [
+     {
+      "caption": "A test says positive. Are you really ill?",
+      "steps": [
+       {
+        "tool": "text_math",
+        "args": {
+         "id": "q",
+         "tex": "P(\\text{ill}\\mid\\text{positive}) = \\,?",
+         "at": [
+          640,
+          300
+         ],
+         "size": 96
+        }
+       },
+       {
+        "tool": "anim_write",
+        "args": {
+         "target": "q",
+         "duration": 0.8
+        },
+        "at": 0.1
+       }
+      ]
+     }
+    ]
+   },
+   "r": "{\"created\":[\"beat1_caption\",\"fadein_beat1_caption\",\"q\",\"draw_q\",\"fadeout_beat1_caption\",\"fadeout_q\"],\"changed\":[],\"summary\":\"lesson \\\"Conditional probability and Bayes\\\": 1 beat(s), 4.4s, 2 objects\",\"warnings\":[],\"data\":{\"title\":\"Conditional probability and Bayes\",\"duration\":4.4,\"objects\":2,\"beats\":[{\"beat\":1,\"id\":null,\"caption\":\"A test says positive. Are you really ill?\",\"title\":null,\"kind\":\"steps\",\"start\":0,\"end\":3.2}],\"scene\":{\"title\":\"Conditional probability and Bayes\",\"duration\":4.4,\"viewport\":{\"w\":1280,\"h\":720},\"captions\":[{\"start\":0,\"text\":\"A test says positive. Are you really ill?\"}]}}}"
+  },
+  {
+   "name": "shape_dot_grid",
+   "args": {
+    "id": "w0",
+    "rows": 6,
+    "cols": 30,
+    "at": [
+     545,
+     140.5
+    ],
+    "spacing": 21,
+    "radius": 7,
+    "style": {
+     "color": "muted",
+     "opacity": 0.5
+    }
+   },
+   "r": "{\"created\":[\"w0\",\"w0_0_0\",\"w0_0_1\",\"w0_0_2\",\"w0_0_3\",\"w0_0_4\",\"w0_0_5\",\"w0_0_6\",\"w0_0_7\",\"w0_0_8\",\"w0_0_9\",\"w0_0_10\",\"w0_0_11\",\"w0_0_12\",\"w0_0_13\",\"w0_0_14\",\"w0_0_15\",\"w0_0_16\",\"w0_0_17\",\"w0_0_18\",\"w0_0_19\",\"w0_0_20\",\"w0_0_21\",\"w0_0_22\",\"w0_0_23\",\"w0_0_24\",\"w0_0_25\",\"w0_0_26\",\"w0_0_27\",\"w0_0_28\",\"w0_0_29\",\"w0_1_0\",\"w0_1_1\",\"w0_1_2\",\"w0_1_3\",\"w0_1_4\",\"w0_1_5\",\"w0_1_6\",\"w0_1_7\",\"w0_1_8\",\"w0_1_9\",\"w0_1_10\",\"w0_1_11\",\"w0_1_12\",\"w0_1_13\",\"w0_1_14\",\"w0_1_15\",\"w0_1_16\",\"w0_1_17\",\"w0_1_18\",\"w0_1_19\",\"w0_1_20\",\"w0_1_21\",\"w0_1_22\",\"w0_1_23\",\"w0_1_24\",\"w0_1_25\",\"w0_1_26\",\"w0_1_27\",\"w0_1_28\",\"w0_1_29\",\"w0_2_0\",\"w0_2_1\",\"w0_2_2\",\"w0_2_3\",\"w0_2_4\",\"w0_2_5\",\"w0_2_6\",\"w0_2_7\",\"w0_2_8\",\"w0_2_9\",\"w0_2_10\",\"w0_2_11\",\"w0_2_12\",\"w0_2_13\",\"w0_2_14\",\"w0_2_15\",\"w0_2_16\",\"w0_2_17\",\"w0_2_18\",\"w0_2_19\",\"w0_2_20\",\"w0_2_21\",\"w0_2_22\",\"w0_2_23\",\"w0_2_24\",\"w0_2_25\",\"w0_2_26\",\"w0_2_27\",\"w0_2_28\",\"w0_2_29\",\"w0_3_0\",\"w0_3_1\",\"w0_3_2\",\"w0_3_3\",\"w0_3_4\",\"w0_3_5\",\"w0_3_6\",\"w0_3_7\",\"w0_3_8\",\"w0_3_9\",\"w0_3_10\",\"w0_3_11\",\"w0_3_12\",\"w0_3_13\",\"w0_3_14\",\"w0_3_15\",\"w0_3_16\",\"w0_3_17\",\"w0_3_18\",\"w0_3_19\",\"w0_3_20\",\"w0_3_21\",\"w0_3_22\",\"w0_3_23\",\"w0_3_24\",\"w0_3_25\",\"w0_3_26\",\"w0_3_27\",\"w0_3_28\",\"w0_3_29\",\"w0_4_0\",\"w0_4_1\",\"w0_4_2\",\"w0_4_3\",\"w0_4_4\",\"w0_4_5\",\"w0_4_6\",\"w0_4_7\",\"w0_4_8\",\"w0_4_9\",\"w0_4_10\",\"w0_4_11\",\"w0_4_12\",\"w0_4_13\",\"w0_4_14\",\"w0_4_15\",\"w0_4_16\",\"w0_4_17\",\"w0_4_18\",\"w0_4_19\",\"w0_4_20\",\"w0_4_21\",\"w0_4_22\",\"w0_4_23\",\"w0_4_24\",\"w0_4_25\",\"w0_4_26\",\"w0_4_27\",\"w0_4_28\",\"w0_4_29\",\"w0_5_0\",\"w0_5_1\",\"w0_5_2\",\"w0_5_"
+  },
+  {
+   "name": "shape_dot_grid",
+   "args": {
+    "id": "w1",
+    "rows": 6,
+    "cols": 30,
+    "at": [
+     545,
+     266.5
+    ],
+    "spacing": 21,
+    "radius": 7,
+    "style": {
+     "color": "muted",
+     "opacity": 0.5
+    }
+   },
+   "r": "{\"created\":[\"w1\",\"w1_0_0\",\"w1_0_1\",\"w1_0_2\",\"w1_0_3\",\"w1_0_4\",\"w1_0_5\",\"w1_0_6\",\"w1_0_7\",\"w1_0_8\",\"w1_0_9\",\"w1_0_10\",\"w1_0_11\",\"w1_0_12\",\"w1_0_13\",\"w1_0_14\",\"w1_0_15\",\"w1_0_16\",\"w1_0_17\",\"w1_0_18\",\"w1_0_19\",\"w1_0_20\",\"w1_0_21\",\"w1_0_22\",\"w1_0_23\",\"w1_0_24\",\"w1_0_25\",\"w1_0_26\",\"w1_0_27\",\"w1_0_28\",\"w1_0_29\",\"w1_1_0\",\"w1_1_1\",\"w1_1_2\",\"w1_1_3\",\"w1_1_4\",\"w1_1_5\",\"w1_1_6\",\"w1_1_7\",\"w1_1_8\",\"w1_1_9\",\"w1_1_10\",\"w1_1_11\",\"w1_1_12\",\"w1_1_13\",\"w1_1_14\",\"w1_1_15\",\"w1_1_16\",\"w1_1_17\",\"w1_1_18\",\"w1_1_19\",\"w1_1_20\",\"w1_1_21\",\"w1_1_22\",\"w1_1_23\",\"w1_1_24\",\"w1_1_25\",\"w1_1_26\",\"w1_1_27\",\"w1_1_28\",\"w1_1_29\",\"w1_2_0\",\"w1_2_1\",\"w1_2_2\",\"w1_2_3\",\"w1_2_4\",\"w1_2_5\",\"w1_2_6\",\"w1_2_7\",\"w1_2_8\",\"w1_2_9\",\"w1_2_10\",\"w1_2_11\",\"w1_2_12\",\"w1_2_13\",\"w1_2_14\",\"w1_2_15\",\"w1_2_16\",\"w1_2_17\",\"w1_2_18\",\"w1_2_19\",\"w1_2_20\",\"w1_2_21\",\"w1_2_22\",\"w1_2_23\",\"w1_2_24\",\"w1_2_25\",\"w1_2_26\",\"w1_2_27\",\"w1_2_28\",\"w1_2_29\",\"w1_3_0\",\"w1_3_1\",\"w1_3_2\",\"w1_3_3\",\"w1_3_4\",\"w1_3_5\",\"w1_3_6\",\"w1_3_7\",\"w1_3_8\",\"w1_3_9\",\"w1_3_10\",\"w1_3_11\",\"w1_3_12\",\"w1_3_13\",\"w1_3_14\",\"w1_3_15\",\"w1_3_16\",\"w1_3_17\",\"w1_3_18\",\"w1_3_19\",\"w1_3_20\",\"w1_3_21\",\"w1_3_22\",\"w1_3_23\",\"w1_3_24\",\"w1_3_25\",\"w1_3_26\",\"w1_3_27\",\"w1_3_28\",\"w1_3_29\",\"w1_4_0\",\"w1_4_1\",\"w1_4_2\",\"w1_4_3\",\"w1_4_4\",\"w1_4_5\",\"w1_4_6\",\"w1_4_7\",\"w1_4_8\",\"w1_4_9\",\"w1_4_10\",\"w1_4_11\",\"w1_4_12\",\"w1_4_13\",\"w1_4_14\",\"w1_4_15\",\"w1_4_16\",\"w1_4_17\",\"w1_4_18\",\"w1_4_19\",\"w1_4_20\",\"w1_4_21\",\"w1_4_22\",\"w1_4_23\",\"w1_4_24\",\"w1_4_25\",\"w1_4_26\",\"w1_4_27\",\"w1_4_28\",\"w1_4_29\",\"w1_5_0\",\"w1_5_1\",\"w1_5_2\",\"w1_5_"
+  },
+  {
+   "name": "shape_dot_grid",
+   "args": {
+    "id": "w2",
+    "rows": 6,
+    "cols": 30,
+    "at": [
+     545,
+     392.5
+    ],
+    "spacing": 21,
+    "radius": 7,
+    "style": {
+     "color": "muted",
+     "opacity": 0.5
+    }
+   },
+   "r": "{\"created\":[\"w2\",\"w2_0_0\",\"w2_0_1\",\"w2_0_2\",\"w2_0_3\",\"w2_0_4\",\"w2_0_5\",\"w2_0_6\",\"w2_0_7\",\"w2_0_8\",\"w2_0_9\",\"w2_0_10\",\"w2_0_11\",\"w2_0_12\",\"w2_0_13\",\"w2_0_14\",\"w2_0_15\",\"w2_0_16\",\"w2_0_17\",\"w2_0_18\",\"w2_0_19\",\"w2_0_20\",\"w2_0_21\",\"w2_0_22\",\"w2_0_23\",\"w2_0_24\",\"w2_0_25\",\"w2_0_26\",\"w2_0_27\",\"w2_0_28\",\"w2_0_29\",\"w2_1_0\",\"w2_1_1\",\"w2_1_2\",\"w2_1_3\",\"w2_1_4\",\"w2_1_5\",\"w2_1_6\",\"w2_1_7\",\"w2_1_8\",\"w2_1_9\",\"w2_1_10\",\"w2_1_11\",\"w2_1_12\",\"w2_1_13\",\"w2_1_14\",\"w2_1_15\",\"w2_1_16\",\"w2_1_17\",\"w2_1_18\",\"w2_1_19\",\"w2_1_20\",\"w2_1_21\",\"w2_1_22\",\"w2_1_23\",\"w2_1_24\",\"w2_1_25\",\"w2_1_26\",\"w2_1_27\",\"w2_1_28\",\"w2_1_29\",\"w2_2_0\",\"w2_2_1\",\"w2_2_2\",\"w2_2_3\",\"w2_2_4\",\"w2_2_5\",\"w2_2_6\",\"w2_2_7\",\"w2_2_8\",\"w2_2_9\",\"w2_2_10\",\"w2_2_11\",\"w2_2_12\",\"w2_2_13\",\"w2_2_14\",\"w2_2_15\",\"w2_2_16\",\"w2_2_17\",\"w2_2_18\",\"w2_2_19\",\"w2_2_20\",\"w2_2_21\",\"w2_2_22\",\"w2_2_23\",\"w2_2_24\",\"w2_2_25\",\"w2_2_26\",\"w2_2_27\",\"w2_2_28\",\"w2_2_29\",\"w2_3_0\",\"w2_3_1\",\"w2_3_2\",\"w2_3_3\",\"w2_3_4\",\"w2_3_5\",\"w2_3_6\",\"w2_3_7\",\"w2_3_8\",\"w2_3_9\",\"w2_3_10\",\"w2_3_11\",\"w2_3_12\",\"w2_3_13\",\"w2_3_14\",\"w2_3_15\",\"w2_3_16\",\"w2_3_17\",\"w2_3_18\",\"w2_3_19\",\"w2_3_20\",\"w2_3_21\",\"w2_3_22\",\"w2_3_23\",\"w2_3_24\",\"w2_3_25\",\"w2_3_26\",\"w2_3_27\",\"w2_3_28\",\"w2_3_29\",\"w2_4_0\",\"w2_4_1\",\"w2_4_2\",\"w2_4_3\",\"w2_4_4\",\"w2_4_5\",\"w2_4_6\",\"w2_4_7\",\"w2_4_8\",\"w2_4_9\",\"w2_4_10\",\"w2_4_11\",\"w2_4_12\",\"w2_4_13\",\"w2_4_14\",\"w2_4_15\",\"w2_4_16\",\"w2_4_17\",\"w2_4_18\",\"w2_4_19\",\"w2_4_20\",\"w2_4_21\",\"w2_4_22\",\"w2_4_23\",\"w2_4_24\",\"w2_4_25\",\"w2_4_26\",\"w2_4_27\",\"w2_4_28\",\"w2_4_29\",\"w2_5_0\",\"w2_5_1\",\"w2_5_2\",\"w2_5_"
+  },
+  {
+   "name": "shape_dot_grid",
+   "args": {
+    "id": "w3",
+    "rows": 6,
+    "cols": 30,
+    "at": [
+     545,
+     518.5
+    ],
+    "spacing": 21,
+    "radius": 7,
+    "style": {
+     "color": "muted",
+     "opacity": 0.5
+    }
+   },
+   "r": "{\"created\":[\"w3\",\"w3_0_0\",\"w3_0_1\",\"w3_0_2\",\"w3_0_3\",\"w3_0_4\",\"w3_0_5\",\"w3_0_6\",\"w3_0_7\",\"w3_0_8\",\"w3_0_9\",\"w3_0_10\",\"w3_0_11\",\"w3_0_12\",\"w3_0_13\",\"w3_0_14\",\"w3_0_15\",\"w3_0_16\",\"w3_0_17\",\"w3_0_18\",\"w3_0_19\",\"w3_0_20\",\"w3_0_21\",\"w3_0_22\",\"w3_0_23\",\"w3_0_24\",\"w3_0_25\",\"w3_0_26\",\"w3_0_27\",\"w3_0_28\",\"w3_0_29\",\"w3_1_0\",\"w3_1_1\",\"w3_1_2\",\"w3_1_3\",\"w3_1_4\",\"w3_1_5\",\"w3_1_6\",\"w3_1_7\",\"w3_1_8\",\"w3_1_9\",\"w3_1_10\",\"w3_1_11\",\"w3_1_12\",\"w3_1_13\",\"w3_1_14\",\"w3_1_15\",\"w3_1_16\",\"w3_1_17\",\"w3_1_18\",\"w3_1_19\",\"w3_1_20\",\"w3_1_21\",\"w3_1_22\",\"w3_1_23\",\"w3_1_24\",\"w3_1_25\",\"w3_1_26\",\"w3_1_27\",\"w3_1_28\",\"w3_1_29\",\"w3_2_0\",\"w3_2_1\",\"w3_2_2\",\"w3_2_3\",\"w3_2_4\",\"w3_2_5\",\"w3_2_6\",\"w3_2_7\",\"w3_2_8\",\"w3_2_9\",\"w3_2_10\",\"w3_2_11\",\"w3_2_12\",\"w3_2_13\",\"w3_2_14\",\"w3_2_15\",\"w3_2_16\",\"w3_2_17\",\"w3_2_18\",\"w3_2_19\",\"w3_2_20\",\"w3_2_21\",\"w3_2_22\",\"w3_2_23\",\"w3_2_24\",\"w3_2_25\",\"w3_2_26\",\"w3_2_27\",\"w3_2_28\",\"w3_2_29\",\"w3_3_0\",\"w3_3_1\",\"w3_3_2\",\"w3_3_3\",\"w3_3_4\",\"w3_3_5\",\"w3_3_6\",\"w3_3_7\",\"w3_3_8\",\"w3_3_9\",\"w3_3_10\",\"w3_3_11\",\"w3_3_12\",\"w3_3_13\",\"w3_3_14\",\"w3_3_15\",\"w3_3_16\",\"w3_3_17\",\"w3_3_18\",\"w3_3_19\",\"w3_3_20\",\"w3_3_21\",\"w3_3_22\",\"w3_3_23\",\"w3_3_24\",\"w3_3_25\",\"w3_3_26\",\"w3_3_27\",\"w3_3_28\",\"w3_3_29\",\"w3_4_0\",\"w3_4_1\",\"w3_4_2\",\"w3_4_3\",\"w3_4_4\",\"w3_4_5\",\"w3_4_6\",\"w3_4_7\",\"w3_4_8\",\"w3_4_9\",\"w3_4_10\",\"w3_4_11\",\"w3_4_12\",\"w3_4_13\",\"w3_4_14\",\"w3_4_15\",\"w3_4_16\",\"w3_4_17\",\"w3_4_18\",\"w3_4_19\",\"w3_4_20\",\"w3_4_21\",\"w3_4_22\",\"w3_4_23\",\"w3_4_24\",\"w3_4_25\",\"w3_4_26\",\"w3_4_27\",\"w3_4_28\",\"w3_4_29\",\"w3_5_0\",\"w3_5_1\",\"w3_5_2\",\"w3_5_"
+  },
+  {
+   "name": "shape_dot_grid",
+   "args": {
+    "id": "w4",
+    "rows": 1,
+    "cols": 30,
+    "at": [
+     545,
+     592
+    ],
+    "spacing": 21,
+    "radius": 7,
+    "style": {
+     "color": "muted",
+     "opacity": 0.5
+    }
+   },
+   "r": "{\"created\":[\"w4\",\"w4_0_0\",\"w4_0_1\",\"w4_0_2\",\"w4_0_3\",\"w4_0_4\",\"w4_0_5\",\"w4_0_6\",\"w4_0_7\",\"w4_0_8\",\"w4_0_9\",\"w4_0_10\",\"w4_0_11\",\"w4_0_12\",\"w4_0_13\",\"w4_0_14\",\"w4_0_15\",\"w4_0_16\",\"w4_0_17\",\"w4_0_18\",\"w4_0_19\",\"w4_0_20\",\"w4_0_21\",\"w4_0_22\",\"w4_0_23\",\"w4_0_24\",\"w4_0_25\",\"w4_0_26\",\"w4_0_27\",\"w4_0_28\",\"w4_0_29\"],\"changed\":[],\"summary\":\"1 x 30 dot grid `w4`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_dot_grid",
+   "args": {
+    "id": "w5",
+    "rows": 14,
+    "cols": 1,
+    "at": [
+     30.5,
+     455.5
+    ],
+    "spacing": 21,
+    "radius": 7,
+    "style": {
+     "color": "muted",
+     "opacity": 0.5
+    }
+   },
+   "r": "{\"created\":[\"w5\",\"w5_0_0\",\"w5_1_0\",\"w5_2_0\",\"w5_3_0\",\"w5_4_0\",\"w5_5_0\",\"w5_6_0\",\"w5_7_0\",\"w5_8_0\",\"w5_9_0\",\"w5_10_0\",\"w5_11_0\",\"w5_12_0\",\"w5_13_0\"],\"changed\":[],\"summary\":\"14 x 1 dot grid `w5`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_dot_grid",
+   "args": {
+    "id": "w7",
+    "rows": 1,
+    "cols": 1,
+    "at": [
+     30.5,
+     298
+    ],
+    "spacing": 21,
+    "radius": 7,
+    "style": {
+     "color": "muted",
+     "opacity": 0.5
+    }
+   },
+   "r": "{\"created\":[\"w7\",\"w7_0_0\"],\"changed\":[],\"summary\":\"1 x 1 dot grid `w7`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_dot_grid",
+   "args": {
+    "id": "w6",
+    "rows": 14,
+    "cols": 9,
+    "at": [
+     135.5,
+     455.5
+    ],
+    "spacing": 21,
+    "radius": 7,
+    "style": {
+     "color": "muted",
+     "opacity": 0.5
+    }
+   },
+   "r": "{\"created\":[\"w6\",\"w6_0_0\",\"w6_0_1\",\"w6_0_2\",\"w6_0_3\",\"w6_0_4\",\"w6_0_5\",\"w6_0_6\",\"w6_0_7\",\"w6_0_8\",\"w6_1_0\",\"w6_1_1\",\"w6_1_2\",\"w6_1_3\",\"w6_1_4\",\"w6_1_5\",\"w6_1_6\",\"w6_1_7\",\"w6_1_8\",\"w6_2_0\",\"w6_2_1\",\"w6_2_2\",\"w6_2_3\",\"w6_2_4\",\"w6_2_5\",\"w6_2_6\",\"w6_2_7\",\"w6_2_8\",\"w6_3_0\",\"w6_3_1\",\"w6_3_2\",\"w6_3_3\",\"w6_3_4\",\"w6_3_5\",\"w6_3_6\",\"w6_3_7\",\"w6_3_8\",\"w6_4_0\",\"w6_4_1\",\"w6_4_2\",\"w6_4_3\",\"w6_4_4\",\"w6_4_5\",\"w6_4_6\",\"w6_4_7\",\"w6_4_8\",\"w6_5_0\",\"w6_5_1\",\"w6_5_2\",\"w6_5_3\",\"w6_5_4\",\"w6_5_5\",\"w6_5_6\",\"w6_5_7\",\"w6_5_8\",\"w6_6_0\",\"w6_6_1\",\"w6_6_2\",\"w6_6_3\",\"w6_6_4\",\"w6_6_5\",\"w6_6_6\",\"w6_6_7\",\"w6_6_8\",\"w6_7_0\",\"w6_7_1\",\"w6_7_2\",\"w6_7_3\",\"w6_7_4\",\"w6_7_5\",\"w6_7_6\",\"w6_7_7\",\"w6_7_8\",\"w6_8_0\",\"w6_8_1\",\"w6_8_2\",\"w6_8_3\",\"w6_8_4\",\"w6_8_5\",\"w6_8_6\",\"w6_8_7\",\"w6_8_8\",\"w6_9_0\",\"w6_9_1\",\"w6_9_2\",\"w6_9_3\",\"w6_9_4\",\"w6_9_5\",\"w6_9_6\",\"w6_9_7\",\"w6_9_8\",\"w6_10_0\",\"w6_10_1\",\"w6_10_2\",\"w6_10_3\",\"w6_10_4\",\"w6_10_5\",\"w6_10_6\",\"w6_10_7\",\"w6_10_8\",\"w6_11_0\",\"w6_11_1\",\"w6_11_2\",\"w6_11_3\",\"w6_11_4\",\"w6_11_5\",\"w6_11_6\",\"w6_11_7\",\"w6_11_8\",\"w6_12_0\",\"w6_12_1\",\"w6_12_2\",\"w6_12_3\",\"w6_12_4\",\"w6_12_5\",\"w6_12_6\",\"w6_12_7\",\"w6_12_8\",\"w6_13_0\",\"w6_13_1\",\"w6_13_2\",\"w6_13_3\",\"w6_13_4\",\"w6_13_5\",\"w6_13_6\",\"w6_13_7\",\"w6_13_8\"],\"changed\":[],\"summary\":\"14 x 9 dot grid `w6`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_dot_grid",
+   "args": {
+    "id": "fill",
+    "rows": 11,
+    "cols": 10,
+    "at": [
+     125,
+     193
+    ],
+    "spacing": 21,
+    "radius": 7,
+    "style": {
+     "color": "muted",
+     "opacity": 0.5
+    }
+   },
+   "r": "{\"created\":[\"fill\",\"fill_0_0\",\"fill_0_1\",\"fill_0_2\",\"fill_0_3\",\"fill_0_4\",\"fill_0_5\",\"fill_0_6\",\"fill_0_7\",\"fill_0_8\",\"fill_0_9\",\"fill_1_0\",\"fill_1_1\",\"fill_1_2\",\"fill_1_3\",\"fill_1_4\",\"fill_1_5\",\"fill_1_6\",\"fill_1_7\",\"fill_1_8\",\"fill_1_9\",\"fill_2_0\",\"fill_2_1\",\"fill_2_2\",\"fill_2_3\",\"fill_2_4\",\"fill_2_5\",\"fill_2_6\",\"fill_2_7\",\"fill_2_8\",\"fill_2_9\",\"fill_3_0\",\"fill_3_1\",\"fill_3_2\",\"fill_3_3\",\"fill_3_4\",\"fill_3_5\",\"fill_3_6\",\"fill_3_7\",\"fill_3_8\",\"fill_3_9\",\"fill_4_0\",\"fill_4_1\",\"fill_4_2\",\"fill_4_3\",\"fill_4_4\",\"fill_4_5\",\"fill_4_6\",\"fill_4_7\",\"fill_4_8\",\"fill_4_9\",\"fill_5_0\",\"fill_5_1\",\"fill_5_2\",\"fill_5_3\",\"fill_5_4\",\"fill_5_5\",\"fill_5_6\",\"fill_5_7\",\"fill_5_8\",\"fill_5_9\",\"fill_6_0\",\"fill_6_1\",\"fill_6_2\",\"fill_6_3\",\"fill_6_4\",\"fill_6_5\",\"fill_6_6\",\"fill_6_7\",\"fill_6_8\",\"fill_6_9\",\"fill_7_0\",\"fill_7_1\",\"fill_7_2\",\"fill_7_3\",\"fill_7_4\",\"fill_7_5\",\"fill_7_6\",\"fill_7_7\",\"fill_7_8\",\"fill_7_9\",\"fill_8_0\",\"fill_8_1\",\"fill_8_2\",\"fill_8_3\",\"fill_8_4\",\"fill_8_5\",\"fill_8_6\",\"fill_8_7\",\"fill_8_8\",\"fill_8_9\",\"fill_9_0\",\"fill_9_1\",\"fill_9_2\",\"fill_9_3\",\"fill_9_4\",\"fill_9_5\",\"fill_9_6\",\"fill_9_7\",\"fill_9_8\",\"fill_9_9\",\"fill_10_0\",\"fill_10_1\",\"fill_10_2\",\"fill_10_3\",\"fill_10_4\",\"fill_10_5\",\"fill_10_6\",\"fill_10_7\",\"fill_10_8\",\"fill_10_9\"],\"changed\":[],\"summary\":\"11 x 10 dot grid `fill`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gIP_0_0",
+    "at": [
+     30.5,
+     88
+    ],
+    "radius": 7,
+    "style": {
+     "color": "a",
+     "fill": "a"
+    }
+   },
+   "r": "{\"created\":[\"gIP_0_0\"],\"changed\":[],\"summary\":\"point `gIP_0_0` at (30.5, 88)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gIP_1_0",
+    "at": [
+     30.5,
+     109
+    ],
+    "radius": 7,
+    "style": {
+     "color": "a",
+     "fill": "a"
+    }
+   },
+   "r": "{\"created\":[\"gIP_1_0\"],\"changed\":[],\"summary\":\"point `gIP_1_0` at (30.5, 109)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gIP_2_0",
+    "at": [
+     30.5,
+     130
+    ],
+    "radius": 7,
+    "style": {
+     "color": "a",
+     "fill": "a"
+    }
+   },
+   "r": "{\"created\":[\"gIP_2_0\"],\"changed\":[],\"summary\":\"point `gIP_2_0` at (30.5, 130)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gIP_3_0",
+    "at": [
+     30.5,
+     151
+    ],
+    "radius": 7,
+    "style": {
+     "color": "a",
+     "fill": "a"
+    }
+   },
+   "r": "{\"created\":[\"gIP_3_0\"],\"changed\":[],\"summary\":\"point `gIP_3_0` at (30.5, 151)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gIP_4_0",
+    "at": [
+     30.5,
+     172
+    ],
+    "radius": 7,
+    "style": {
+     "color": "a",
+     "fill": "a"
+    }
+   },
+   "r": "{\"created\":[\"gIP_4_0\"],\"changed\":[],\"summary\":\"point `gIP_4_0` at (30.5, 172)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gIP_5_0",
+    "at": [
+     30.5,
+     193
+    ],
+    "radius": 7,
+    "style": {
+     "color": "a",
+     "fill": "a"
+    }
+   },
+   "r": "{\"created\":[\"gIP_5_0\"],\"changed\":[],\"summary\":\"point `gIP_5_0` at (30.5, 193)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gIP_6_0",
+    "at": [
+     30.5,
+     214
+    ],
+    "radius": 7,
+    "style": {
+     "color": "a",
+     "fill": "a"
+    }
+   },
+   "r": "{\"created\":[\"gIP_6_0\"],\"changed\":[],\"summary\":\"point `gIP_6_0` at (30.5, 214)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gIP_7_0",
+    "at": [
+     30.5,
+     235
+    ],
+    "radius": 7,
+    "style": {
+     "color": "a",
+     "fill": "a"
+    }
+   },
+   "r": "{\"created\":[\"gIP_7_0\"],\"changed\":[],\"summary\":\"point `gIP_7_0` at (30.5, 235)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gIP_8_0",
+    "at": [
+     30.5,
+     256
+    ],
+    "radius": 7,
+    "style": {
+     "color": "a",
+     "fill": "a"
+    }
+   },
+   "r": "{\"created\":[\"gIP_8_0\"],\"changed\":[],\"summary\":\"point `gIP_8_0` at (30.5, 256)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "group_create",
+   "args": {
+    "id": "gIP",
+    "ids": [
+     "gIP_0_0",
+     "gIP_1_0",
+     "gIP_2_0",
+     "gIP_3_0",
+     "gIP_4_0",
+     "gIP_5_0",
+     "gIP_6_0",
+     "gIP_7_0",
+     "gIP_8_0"
+    ]
+   },
+   "r": "{\"created\":[\"gIP\"],\"changed\":[],\"summary\":\"grouped 9 object(s) as `gIP`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gIN_9_0",
+    "at": [
+     30.5,
+     277
+    ],
+    "radius": 7,
+    "style": {
+     "color": "bad",
+     "fill": "bad"
+    }
+   },
+   "r": "{\"created\":[\"gIN_9_0\"],\"changed\":[],\"summary\":\"point `gIN_9_0` at (30.5, 277)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "group_create",
+   "args": {
+    "id": "gIN",
+    "ids": [
+     "gIN_9_0"
+    ]
+   },
+   "r": "{\"created\":[\"gIN\"],\"changed\":[],\"summary\":\"grouped 1 object(s) as `gIN`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_0_1",
+    "at": [
+     51.5,
+     88
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_0_1\"],\"changed\":[],\"summary\":\"point `gHP_0_1` at (51.5, 88)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_1_1",
+    "at": [
+     51.5,
+     109
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_1_1\"],\"changed\":[],\"summary\":\"point `gHP_1_1` at (51.5, 109)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_2_1",
+    "at": [
+     51.5,
+     130
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_2_1\"],\"changed\":[],\"summary\":\"point `gHP_2_1` at (51.5, 130)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_3_1",
+    "at": [
+     51.5,
+     151
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_3_1\"],\"changed\":[],\"summary\":\"point `gHP_3_1` at (51.5, 151)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_4_1",
+    "at": [
+     51.5,
+     172
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_4_1\"],\"changed\":[],\"summary\":\"point `gHP_4_1` at (51.5, 172)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_5_1",
+    "at": [
+     51.5,
+     193
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_5_1\"],\"changed\":[],\"summary\":\"point `gHP_5_1` at (51.5, 193)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_6_1",
+    "at": [
+     51.5,
+     214
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_6_1\"],\"changed\":[],\"summary\":\"point `gHP_6_1` at (51.5, 214)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_7_1",
+    "at": [
+     51.5,
+     235
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_7_1\"],\"changed\":[],\"summary\":\"point `gHP_7_1` at (51.5, 235)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_8_1",
+    "at": [
+     51.5,
+     256
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_8_1\"],\"changed\":[],\"summary\":\"point `gHP_8_1` at (51.5, 256)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_9_1",
+    "at": [
+     51.5,
+     277
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_9_1\"],\"changed\":[],\"summary\":\"point `gHP_9_1` at (51.5, 277)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_10_1",
+    "at": [
+     51.5,
+     298
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_10_1\"],\"changed\":[],\"summary\":\"point `gHP_10_1` at (51.5, 298)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_0_2",
+    "at": [
+     72.5,
+     88
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_0_2\"],\"changed\":[],\"summary\":\"point `gHP_0_2` at (72.5, 88)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_1_2",
+    "at": [
+     72.5,
+     109
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_1_2\"],\"changed\":[],\"summary\":\"point `gHP_1_2` at (72.5, 109)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_2_2",
+    "at": [
+     72.5,
+     130
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_2_2\"],\"changed\":[],\"summary\":\"point `gHP_2_2` at (72.5, 130)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_3_2",
+    "at": [
+     72.5,
+     151
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_3_2\"],\"changed\":[],\"summary\":\"point `gHP_3_2` at (72.5, 151)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_4_2",
+    "at": [
+     72.5,
+     172
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_4_2\"],\"changed\":[],\"summary\":\"point `gHP_4_2` at (72.5, 172)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_5_2",
+    "at": [
+     72.5,
+     193
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_5_2\"],\"changed\":[],\"summary\":\"point `gHP_5_2` at (72.5, 193)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_6_2",
+    "at": [
+     72.5,
+     214
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_6_2\"],\"changed\":[],\"summary\":\"point `gHP_6_2` at (72.5, 214)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_7_2",
+    "at": [
+     72.5,
+     235
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_7_2\"],\"changed\":[],\"summary\":\"point `gHP_7_2` at (72.5, 235)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_8_2",
+    "at": [
+     72.5,
+     256
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_8_2\"],\"changed\":[],\"summary\":\"point `gHP_8_2` at (72.5, 256)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_9_2",
+    "at": [
+     72.5,
+     277
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_9_2\"],\"changed\":[],\"summary\":\"point `gHP_9_2` at (72.5, 277)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_10_2",
+    "at": [
+     72.5,
+     298
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_10_2\"],\"changed\":[],\"summary\":\"point `gHP_10_2` at (72.5, 298)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_0_3",
+    "at": [
+     93.5,
+     88
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_0_3\"],\"changed\":[],\"summary\":\"point `gHP_0_3` at (93.5, 88)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_1_3",
+    "at": [
+     93.5,
+     109
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_1_3\"],\"changed\":[],\"summary\":\"point `gHP_1_3` at (93.5, 109)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_2_3",
+    "at": [
+     93.5,
+     130
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_2_3\"],\"changed\":[],\"summary\":\"point `gHP_2_3` at (93.5, 130)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_3_3",
+    "at": [
+     93.5,
+     151
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_3_3\"],\"changed\":[],\"summary\":\"point `gHP_3_3` at (93.5, 151)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_4_3",
+    "at": [
+     93.5,
+     172
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_4_3\"],\"changed\":[],\"summary\":\"point `gHP_4_3` at (93.5, 172)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_5_3",
+    "at": [
+     93.5,
+     193
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_5_3\"],\"changed\":[],\"summary\":\"point `gHP_5_3` at (93.5, 193)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_6_3",
+    "at": [
+     93.5,
+     214
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_6_3\"],\"changed\":[],\"summary\":\"point `gHP_6_3` at (93.5, 214)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_7_3",
+    "at": [
+     93.5,
+     235
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_7_3\"],\"changed\":[],\"summary\":\"point `gHP_7_3` at (93.5, 235)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_8_3",
+    "at": [
+     93.5,
+     256
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_8_3\"],\"changed\":[],\"summary\":\"point `gHP_8_3` at (93.5, 256)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_9_3",
+    "at": [
+     93.5,
+     277
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_9_3\"],\"changed\":[],\"summary\":\"point `gHP_9_3` at (93.5, 277)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_10_3",
+    "at": [
+     93.5,
+     298
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_10_3\"],\"changed\":[],\"summary\":\"point `gHP_10_3` at (93.5, 298)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_0_4",
+    "at": [
+     114.5,
+     88
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_0_4\"],\"changed\":[],\"summary\":\"point `gHP_0_4` at (114.5, 88)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_1_4",
+    "at": [
+     114.5,
+     109
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_1_4\"],\"changed\":[],\"summary\":\"point `gHP_1_4` at (114.5, 109)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_2_4",
+    "at": [
+     114.5,
+     130
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_2_4\"],\"changed\":[],\"summary\":\"point `gHP_2_4` at (114.5, 130)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_3_4",
+    "at": [
+     114.5,
+     151
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_3_4\"],\"changed\":[],\"summary\":\"point `gHP_3_4` at (114.5, 151)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_4_4",
+    "at": [
+     114.5,
+     172
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_4_4\"],\"changed\":[],\"summary\":\"point `gHP_4_4` at (114.5, 172)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_5_4",
+    "at": [
+     114.5,
+     193
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_5_4\"],\"changed\":[],\"summary\":\"point `gHP_5_4` at (114.5, 193)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_6_4",
+    "at": [
+     114.5,
+     214
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_6_4\"],\"changed\":[],\"summary\":\"point `gHP_6_4` at (114.5, 214)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_7_4",
+    "at": [
+     114.5,
+     235
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_7_4\"],\"changed\":[],\"summary\":\"point `gHP_7_4` at (114.5, 235)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_8_4",
+    "at": [
+     114.5,
+     256
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_8_4\"],\"changed\":[],\"summary\":\"point `gHP_8_4` at (114.5, 256)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_9_4",
+    "at": [
+     114.5,
+     277
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_9_4\"],\"changed\":[],\"summary\":\"point `gHP_9_4` at (114.5, 277)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_10_4",
+    "at": [
+     114.5,
+     298
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_10_4\"],\"changed\":[],\"summary\":\"point `gHP_10_4` at (114.5, 298)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_0_5",
+    "at": [
+     135.5,
+     88
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_0_5\"],\"changed\":[],\"summary\":\"point `gHP_0_5` at (135.5, 88)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_1_5",
+    "at": [
+     135.5,
+     109
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_1_5\"],\"changed\":[],\"summary\":\"point `gHP_1_5` at (135.5, 109)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_2_5",
+    "at": [
+     135.5,
+     130
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_2_5\"],\"changed\":[],\"summary\":\"point `gHP_2_5` at (135.5, 130)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_3_5",
+    "at": [
+     135.5,
+     151
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_3_5\"],\"changed\":[],\"summary\":\"point `gHP_3_5` at (135.5, 151)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_4_5",
+    "at": [
+     135.5,
+     172
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_4_5\"],\"changed\":[],\"summary\":\"point `gHP_4_5` at (135.5, 172)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_5_5",
+    "at": [
+     135.5,
+     193
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_5_5\"],\"changed\":[],\"summary\":\"point `gHP_5_5` at (135.5, 193)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_6_5",
+    "at": [
+     135.5,
+     214
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_6_5\"],\"changed\":[],\"summary\":\"point `gHP_6_5` at (135.5, 214)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_7_5",
+    "at": [
+     135.5,
+     235
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_7_5\"],\"changed\":[],\"summary\":\"point `gHP_7_5` at (135.5, 235)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_8_5",
+    "at": [
+     135.5,
+     256
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_8_5\"],\"changed\":[],\"summary\":\"point `gHP_8_5` at (135.5, 256)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_9_5",
+    "at": [
+     135.5,
+     277
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_9_5\"],\"changed\":[],\"summary\":\"point `gHP_9_5` at (135.5, 277)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_10_5",
+    "at": [
+     135.5,
+     298
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_10_5\"],\"changed\":[],\"summary\":\"point `gHP_10_5` at (135.5, 298)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_0_6",
+    "at": [
+     156.5,
+     88
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_0_6\"],\"changed\":[],\"summary\":\"point `gHP_0_6` at (156.5, 88)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_1_6",
+    "at": [
+     156.5,
+     109
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_1_6\"],\"changed\":[],\"summary\":\"point `gHP_1_6` at (156.5, 109)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_2_6",
+    "at": [
+     156.5,
+     130
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_2_6\"],\"changed\":[],\"summary\":\"point `gHP_2_6` at (156.5, 130)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_3_6",
+    "at": [
+     156.5,
+     151
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_3_6\"],\"changed\":[],\"summary\":\"point `gHP_3_6` at (156.5, 151)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_4_6",
+    "at": [
+     156.5,
+     172
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_4_6\"],\"changed\":[],\"summary\":\"point `gHP_4_6` at (156.5, 172)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_5_6",
+    "at": [
+     156.5,
+     193
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_5_6\"],\"changed\":[],\"summary\":\"point `gHP_5_6` at (156.5, 193)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_6_6",
+    "at": [
+     156.5,
+     214
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_6_6\"],\"changed\":[],\"summary\":\"point `gHP_6_6` at (156.5, 214)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_7_6",
+    "at": [
+     156.5,
+     235
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_7_6\"],\"changed\":[],\"summary\":\"point `gHP_7_6` at (156.5, 235)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_8_6",
+    "at": [
+     156.5,
+     256
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_8_6\"],\"changed\":[],\"summary\":\"point `gHP_8_6` at (156.5, 256)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_9_6",
+    "at": [
+     156.5,
+     277
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_9_6\"],\"changed\":[],\"summary\":\"point `gHP_9_6` at (156.5, 277)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_10_6",
+    "at": [
+     156.5,
+     298
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_10_6\"],\"changed\":[],\"summary\":\"point `gHP_10_6` at (156.5, 298)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_0_7",
+    "at": [
+     177.5,
+     88
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_0_7\"],\"changed\":[],\"summary\":\"point `gHP_0_7` at (177.5, 88)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_1_7",
+    "at": [
+     177.5,
+     109
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_1_7\"],\"changed\":[],\"summary\":\"point `gHP_1_7` at (177.5, 109)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_2_7",
+    "at": [
+     177.5,
+     130
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_2_7\"],\"changed\":[],\"summary\":\"point `gHP_2_7` at (177.5, 130)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_3_7",
+    "at": [
+     177.5,
+     151
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_3_7\"],\"changed\":[],\"summary\":\"point `gHP_3_7` at (177.5, 151)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_4_7",
+    "at": [
+     177.5,
+     172
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_4_7\"],\"changed\":[],\"summary\":\"point `gHP_4_7` at (177.5, 172)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_5_7",
+    "at": [
+     177.5,
+     193
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_5_7\"],\"changed\":[],\"summary\":\"point `gHP_5_7` at (177.5, 193)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_6_7",
+    "at": [
+     177.5,
+     214
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_6_7\"],\"changed\":[],\"summary\":\"point `gHP_6_7` at (177.5, 214)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_7_7",
+    "at": [
+     177.5,
+     235
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_7_7\"],\"changed\":[],\"summary\":\"point `gHP_7_7` at (177.5, 235)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_8_7",
+    "at": [
+     177.5,
+     256
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_8_7\"],\"changed\":[],\"summary\":\"point `gHP_8_7` at (177.5, 256)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_9_7",
+    "at": [
+     177.5,
+     277
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_9_7\"],\"changed\":[],\"summary\":\"point `gHP_9_7` at (177.5, 277)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_10_7",
+    "at": [
+     177.5,
+     298
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_10_7\"],\"changed\":[],\"summary\":\"point `gHP_10_7` at (177.5, 298)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_0_8",
+    "at": [
+     198.5,
+     88
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_0_8\"],\"changed\":[],\"summary\":\"point `gHP_0_8` at (198.5, 88)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_1_8",
+    "at": [
+     198.5,
+     109
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_1_8\"],\"changed\":[],\"summary\":\"point `gHP_1_8` at (198.5, 109)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_2_8",
+    "at": [
+     198.5,
+     130
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_2_8\"],\"changed\":[],\"summary\":\"point `gHP_2_8` at (198.5, 130)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_3_8",
+    "at": [
+     198.5,
+     151
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_3_8\"],\"changed\":[],\"summary\":\"point `gHP_3_8` at (198.5, 151)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_4_8",
+    "at": [
+     198.5,
+     172
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_4_8\"],\"changed\":[],\"summary\":\"point `gHP_4_8` at (198.5, 172)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_5_8",
+    "at": [
+     198.5,
+     193
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_5_8\"],\"changed\":[],\"summary\":\"point `gHP_5_8` at (198.5, 193)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_6_8",
+    "at": [
+     198.5,
+     214
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_6_8\"],\"changed\":[],\"summary\":\"point `gHP_6_8` at (198.5, 214)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_7_8",
+    "at": [
+     198.5,
+     235
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_7_8\"],\"changed\":[],\"summary\":\"point `gHP_7_8` at (198.5, 235)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_8_8",
+    "at": [
+     198.5,
+     256
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_8_8\"],\"changed\":[],\"summary\":\"point `gHP_8_8` at (198.5, 256)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_9_8",
+    "at": [
+     198.5,
+     277
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_9_8\"],\"changed\":[],\"summary\":\"point `gHP_9_8` at (198.5, 277)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_10_8",
+    "at": [
+     198.5,
+     298
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_10_8\"],\"changed\":[],\"summary\":\"point `gHP_10_8` at (198.5, 298)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_0_9",
+    "at": [
+     219.5,
+     88
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_0_9\"],\"changed\":[],\"summary\":\"point `gHP_0_9` at (219.5, 88)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_1_9",
+    "at": [
+     219.5,
+     109
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_1_9\"],\"changed\":[],\"summary\":\"point `gHP_1_9` at (219.5, 109)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_2_9",
+    "at": [
+     219.5,
+     130
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_2_9\"],\"changed\":[],\"summary\":\"point `gHP_2_9` at (219.5, 130)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_3_9",
+    "at": [
+     219.5,
+     151
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_3_9\"],\"changed\":[],\"summary\":\"point `gHP_3_9` at (219.5, 151)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_4_9",
+    "at": [
+     219.5,
+     172
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_4_9\"],\"changed\":[],\"summary\":\"point `gHP_4_9` at (219.5, 172)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_5_9",
+    "at": [
+     219.5,
+     193
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_5_9\"],\"changed\":[],\"summary\":\"point `gHP_5_9` at (219.5, 193)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_6_9",
+    "at": [
+     219.5,
+     214
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_6_9\"],\"changed\":[],\"summary\":\"point `gHP_6_9` at (219.5, 214)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_7_9",
+    "at": [
+     219.5,
+     235
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_7_9\"],\"changed\":[],\"summary\":\"point `gHP_7_9` at (219.5, 235)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_8_9",
+    "at": [
+     219.5,
+     256
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_8_9\"],\"changed\":[],\"summary\":\"point `gHP_8_9` at (219.5, 256)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_9_9",
+    "at": [
+     219.5,
+     277
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_9_9\"],\"changed\":[],\"summary\":\"point `gHP_9_9` at (219.5, 277)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "gHP_10_9",
+    "at": [
+     219.5,
+     298
+    ],
+    "radius": 7,
+    "style": {
+     "color": "c",
+     "fill": "c"
+    }
+   },
+   "r": "{\"created\":[\"gHP_10_9\"],\"changed\":[],\"summary\":\"point `gHP_10_9` at (219.5, 298)\",\"warnings\":[\"style.fill has no effect on a point\"]}"
+  },
+  {
+   "name": "group_create",
+   "args": {
+    "id": "gHP",
+    "ids": [
+     "gHP_0_1",
+     "gHP_1_1",
+     "gHP_2_1",
+     "gHP_3_1",
+     "gHP_4_1",
+     "gHP_5_1",
+     "gHP_6_1",
+     "gHP_7_1",
+     "gHP_8_1",
+     "gHP_9_1",
+     "gHP_10_1",
+     "gHP_0_2",
+     "gHP_1_2",
+     "gHP_2_2",
+     "gHP_3_2",
+     "gHP_4_2",
+     "gHP_5_2",
+     "gHP_6_2",
+     "gHP_7_2",
+     "gHP_8_2",
+     "gHP_9_2",
+     "gHP_10_2",
+     "gHP_0_3",
+     "gHP_1_3",
+     "gHP_2_3",
+     "gHP_3_3",
+     "gHP_4_3",
+     "gHP_5_3",
+     "gHP_6_3",
+     "gHP_7_3",
+     "gHP_8_3",
+     "gHP_9_3",
+     "gHP_10_3",
+     "gHP_0_4",
+     "gHP_1_4",
+     "gHP_2_4",
+     "gHP_3_4",
+     "gHP_4_4",
+     "gHP_5_4",
+     "gHP_6_4",
+     "gHP_7_4",
+     "gHP_8_4",
+     "gHP_9_4",
+     "gHP_10_4",
+     "gHP_0_5",
+     "gHP_1_5",
+     "gHP_2_5",
+     "gHP_3_5",
+     "gHP_4_5",
+     "gHP_5_5",
+     "gHP_6_5",
+     "gHP_7_5",
+     "gHP_8_5",
+     "gHP_9_5",
+     "gHP_10_5",
+     "gHP_0_6",
+     "gHP_1_6",
+     "gHP_2_6",
+     "gHP_3_6",
+     "gHP_4_6",
+     "gHP_5_6",
+     "gHP_6_6",
+     "gHP_7_6",
+     "gHP_8_6",
+     "gHP_9_6",
+     "gHP_10_6",
+     "gHP_0_7",
+     "gHP_1_7",
+     "gHP_2_7",
+     "gHP_3_7",
+     "gHP_4_7",
+     "gHP_5_7",
+     "gHP_6_7",
+     "gHP_7_7",
+     "gHP_8_7",
+     "gHP_9_7",
+     "gHP_10_7",
+     "gHP_0_8",
+     "gHP_1_8",
+     "gHP_2_8",
+     "gHP_3_8",
+     "gHP_4_8",
+     "gHP_5_8",
+     "gHP_6_8",
+     "gHP_7_8",
+     "gHP_8_8",
+     "gHP_9_8",
+     "gHP_10_8",
+     "gHP_0_9",
+     "gHP_1_9",
+     "gHP_2_9",
+     "gHP_3_9",
+     "gHP_4_9",
+     "gHP_5_9",
+     "gHP_6_9",
+     "gHP_7_9",
+     "gHP_8_9",
+     "gHP_9_9",
+     "gHP_10_9"
+    ]
+   },
+   "r": "{\"created\":[\"gHP\"],\"changed\":[],\"summary\":\"grouped 99 object(s) as `gHP`\",\"warnings\":[]}"
+  },
+  {
+   "name": "group_create",
+   "args": {
+    "id": "crowd",
+    "ids": [
+     "w0",
+     "w1",
+     "w2",
+     "w3",
+     "w4",
+     "w5",
+     "w7",
+     "w6"
+    ]
+   },
+   "r": "{\"created\":[\"crowd\"],\"changed\":[],\"summary\":\"grouped 8 object(s) as `crowd`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "n1000",
+    "tex": "1000\\text{ people}",
+    "at": [
+     1070,
+     150
+    ],
+    "size": 54
+   },
+   "r": "{\"created\":[\"n1000\"],\"changed\":[],\"summary\":\"math `n1000`: 1000\\\\text{ people}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "n10",
+    "tex": "10\\text{ ill}",
+    "at": [
+     1070,
+     150
+    ],
+    "size": 54
+   },
+   "r": "{\"created\":[\"n10\"],\"changed\":[],\"summary\":\"math `n10`: 10\\\\text{ ill}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "l9",
+    "tex": "\\color{a}{9}\\text{ ill}",
+    "at": [
+     945,
+     610
+    ],
+    "size": 42
+   },
+   "r": "{\"created\":[\"l9\"],\"changed\":[],\"summary\":\"math `l9`: \\\\color{a}{9}\\\\text{ ill}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "l99",
+    "tex": "\\color{c}{99}\\text{ healthy}",
+    "at": [
+     1120,
+     610
+    ],
+    "size": 42
+   },
+   "r": "{\"created\":[\"l99\"],\"changed\":[],\"summary\":\"math `l99`: \\\\color{c}{99}\\\\text{ healthy}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "frac",
+    "tex": "\\frac{9}{9+99}=\\frac1{12}\\approx 8\\%",
+    "at": [
+     1035,
+     120
+    ],
+    "size": 54,
+    "color": "accent"
+   },
+   "r": "{\"created\":[\"frac\"],\"changed\":[],\"summary\":\"math `frac`: \\\\frac{9}{9+99}=\\\\frac1{12}\\\\approx 8\\\\%\",\"warnings\":[]}"
+  },
+  {
+   "name": "diagram_tree",
+   "args": {
+    "id": "tree",
+    "root_label": "All",
+    "at": [
+     80,
+     70
+    ],
+    "width": 380,
+    "height": 540,
+    "label_size": 52,
+    "leaf_products": true,
+    "branches": [
+     {
+      "label": "Ill",
+      "prob": "1/100",
+      "children": [
+       {
+        "label": "Positive",
+        "prob": "9/10"
+       },
+       {
+        "label": "Negative",
+        "prob": "1/10"
+       }
+      ]
+     },
+     {
+      "label": "Healthy",
+      "prob": "99/100",
+      "children": [
+       {
+        "label": "Positive",
+        "prob": "1/10"
+       },
+       {
+        "label": "Negative",
+        "prob": "9/10"
+       }
+      ]
+     }
+    ]
+   },
+   "r": "{\"created\":[\"tree\",\"tree_e1\",\"tree_e1_1\",\"tree_e1_2\",\"tree_e2\",\"tree_e2_1\",\"tree_e2_2\",\"tree_n0\",\"tree_n1\",\"tree_n1_1\",\"tree_n1_2\",\"tree_n2\",\"tree_n2_1\",\"tree_n2_2\",\"tree_t0\",\"tree_t1\",\"tree_p1\",\"tree_t1_1\",\"tree_p1_1\",\"tree_x1_1\",\"tree_t1_2\",\"tree_p1_2\",\"tree_x1_2\",\"tree_t2\",\"tree_p2\",\"tree_t2_1\",\"tree_p2_1\",\"tree_x2_1\",\"tree_t2_2\",\"tree_p2_2\",\"tree_x2_2\"],\"changed\":[],\"summary\":\"tree `tree`: 7 nodes in 3 levels (ids <id>_n/t/e/p<path>; see data.levels and data.paths)\",\"warnings\":[],\"data\":{\"levels\":[[\"tree_n0\",\"tree_t0\"],[\"tree_e1\",\"tree_e2\",\"tree_n1\",\"tree_n2\",\"tree_t1\",\"tree_p1\",\"tree_t2\",\"tree_p2\"],[\"tree_e1_1\",\"tree_e1_2\",\"tree_e2_1\",\"tree_e2_2\",\"tree_n1_1\",\"tree_n1_2\",\"tree_n2_1\",\"tree_n2_2\",\"tree_t1_1\",\"tree_p1_1\",\"tree_x1_1\",\"tree_t1_2\",\"tree_p1_2\",\"tree_x1_2\",\"tree_t2_1\",\"tree_p2_1\",\"tree_x2_1\",\"tree_t2_2\",\"tree_p2_2\",\"tree_x2_2\"]],\"paths\":{\"1\":{\"nodes\":[\"tree_n0\",\"tree_n1\"],\"edges\":[\"tree_e1\"]},\"2\":{\"nodes\":[\"tree_n0\",\"tree_n2\"],\"edges\":[\"tree_e2\"]},\"1_1\":{\"nodes\":[\"tree_n0\",\"tree_n1\",\"tree_n1_1\"],\"edges\":[\"tree_e1\",\"tree_e1_1\"]},\"1_2\":{\"nodes\":[\"tree_n0\",\"tree_n1\",\"tree_n1_2\"],\"edges\":[\"tree_e1\",\"tree_e1_2\"]},\"2_1\":{\"nodes\":[\"tree_n0\",\"tree_n2\",\"tree_n2_1\"],\"edges\":[\"tree_e2\",\"tree_e2_1\"]},\"2_2\":{\"nodes\":[\"tree_n0\",\"tree_n2\",\"tree_n2_2\"],\"edges\":[\"tree_e2\",\"tree_e2_2\"]}}}}"
+  },
+  "paths {\"1\":{\"nodes\":[\"tree_n0\",\"tree_n1\"],\"edges\":[\"tree_e1\"]},\"2\":{\"nodes\":[\"tree_n0\",\"tree_n2\"],\"edges\":[\"tree_e2\"]},\"1_1\":{\"nodes\":[\"tree_n0\",\"tree_n1\",\"tree_n1_1\"],\"edges\":[\"tree_e1\",\"tree_e1_1\"]},\"1_2\":{\"nodes\":[\"tree_n0\",\"tree_n1\",\"tree_n1_2\"],\"edges\":[\"tree_e1\",\"tree_e1_2\"]},\"2_1\":{\"nodes\":[\"tree_n0\",\"tree_n2\",\"tree_n2_1\"],\"edges\":[\"tree_e2\",\"tree_e2_1\"]},\"2_2\":{\"nodes\":[\"tree_n0\",\"tree_n2\",\"tree_n2_2\"],\"edges\":[\"tree_e2\",\"tree_e2_2\"]}}",
+  {
+   "name": "text_math",
+   "args": {
+    "id": "e1",
+    "tex": "\\color{#58c4dd}{\\frac1{100}\\cdot\\frac9{10}} = 0.009",
+    "at": [
+     1080,
+     200
+    ],
+    "size": 48
+   },
+   "r": "{\"created\":[\"e1\"],\"changed\":[],\"summary\":\"math `e1`: \\\\color{#58c4dd}{\\\\frac1{100}\\\\cdot\\\\frac9{1\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "e2",
+    "tex": "\\color{#ffb74d}{\\frac{99}{100}\\cdot\\frac1{10}} = 0.099",
+    "at": [
+     1080,
+     380
+    ],
+    "size": 48
+   },
+   "r": "{\"created\":[\"e2\"],\"changed\":[],\"summary\":\"math `e2`: \\\\color{#ffb74d}{\\\\frac{99}{100}\\\\cdot\\\\frac\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "bay",
+    "tex": "P(\\text{ill}\\mid +) = \\frac{0.009}{0.009+0.099}",
+    "at": [
+     1080,
+     230
+    ],
+    "size": 36
+   },
+   "r": "{\"created\":[\"bay\"],\"changed\":[],\"summary\":\"math `bay`: P(\\\\text{ill}\\\\mid +) = \\\\frac{0.009}{0.009\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "ans",
+    "tex": "= \\frac1{12}\\approx 8\\%",
+    "at": [
+     1080,
+     420
+    ],
+    "size": 70,
+    "color": "accent"
+   },
+   "r": "{\"created\":[\"ans\"],\"changed\":[],\"summary\":\"math `ans`: = \\\\frac1{12}\\\\approx 8\\\\%\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "gen",
+    "tex": "P(A\\mid B)=\\frac{P(A\\text{ and }B)}{P(B)}",
+    "at": [
+     640,
+     250
+    ],
+    "size": 84
+   },
+   "r": "{\"created\":[\"gen\"],\"changed\":[],\"summary\":\"math `gen`: P(A\\\\mid B)=\\\\frac{P(A\\\\text{ and }B)}{P(B)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "gen2",
+    "tex": "P(A\\mid B)=\\frac{P(B\\mid A)\\,P(A)}{P(B)}",
+    "at": [
+     640,
+     460
+    ],
+    "size": 84,
+    "color": "accent"
+   },
+   "r": "{\"created\":[\"gen2\"],\"changed\":[],\"summary\":\"math `gen2`: P(A\\\\mid B)=\\\\frac{P(B\\\\mid A)\\\\,P(A)}{P(B)}\",\"warnings\":[]}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B2",
+    "caption": "Picture $1000$ people. About $1$ in $100$ is ill.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "q",
+       "duration": 0.5
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "crowd",
+       "duration": 0.8
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "fill",
+       "duration": 0.8
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "n1000",
+       "duration": 0.8
+      },
+      "at": 0.3
+     }
+    ],
+    "min_duration": 4
+   },
+   "r": "{\"created\":[\"B2_caption\",\"fadein_B2_caption\",\"fadeout_q_2\",\"fadein_crowd\",\"fadein_fill\",\"draw_n1000\",\"fadeout_B2_caption\"],\"changed\":[\"q\",\"crowd\",\"fill\",\"n1000\"],\"summary\":\"beat `B2` from 3.4s to 7.4s: \\\"Picture $1000$ people. About $1$ in $100$ is ill.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B2\",\"start\":3.4,\"end\":7.8,\"beat_end\":7.4}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B3",
+    "caption": "That is only $10$ ill people.",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "gIP",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "gIN",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "n1000",
+       "duration": 0.3
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "n10",
+       "duration": 0.7
+      },
+      "at": 0.3
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "gIP",
+       "duration": 0.8
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "gIN",
+       "duration": 0.8
+      },
+      "at": 1
+     }
+    ],
+    "min_duration": 3
+   },
+   "r": "{\"created\":[\"B3_caption\",\"fadein_B3_caption\",\"fadein_gIP\",\"fadein_gIN\",\"fadeout_n1000\",\"draw_n10\",\"scale_gIP\",\"sc_gIP\",\"scale_gIP_2\",\"scale_gIN\",\"sc_gIN\",\"scale_gIN_2\",\"fadeout_B3_caption\"],\"changed\":[\"gIP\",\"gIN\",\"n1000\",\"n10\"],\"summary\":\"beat `B3` from 7.8s to 10.8s: \\\"That is only $10$ ill people.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B3\",\"start\":7.8,\"end\":11.2,\"beat_end\":10.8}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B4",
+    "caption": "The test catches $9$ of the $10$: positive.",
+    "steps": [
+     {
+      "tool": "anim_highlight",
+      "args": {
+       "target": "gIP",
+       "duration": 1
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "gIP",
+       "duration": 0.8
+      },
+      "at": 0.5
+     }
+    ],
+    "min_duration": 3
+   },
+   "r": "{\"created\":[\"B4_caption\",\"fadein_B4_caption\",\"hl1\",\"draw_hl1\",\"fadeout_hl1\",\"scale_gIP_3\",\"scale_gIP_4\",\"fadeout_B4_caption\"],\"changed\":[\"gIP\"],\"summary\":\"beat `B4` from 11.2s to 14.2s: \\\"The test catches $9$ of the $10$: positive.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B4\",\"start\":11.2,\"end\":14.6,\"beat_end\":14.2}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B5",
+    "caption": "It also flags $1$ in $10$ healthy people: $99$ false alarms!",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "gHP",
+       "duration": 0.8
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "fill",
+       "duration": 0.3
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "gHP",
+       "duration": 0.8
+      },
+      "at": 0.9
+     }
+    ],
+    "min_duration": 4
+   },
+   "r": "{\"created\":[\"B5_caption\",\"fadein_B5_caption\",\"fadein_gHP\",\"fadeout_fill\",\"scale_gHP\",\"sc_gHP\",\"scale_gHP_2\",\"fadeout_B5_caption\"],\"changed\":[\"gHP\",\"fill\"],\"summary\":\"beat `B5` from 14.6s to 18.6s: \\\"It also flags $1$ in $10$ healthy people: $99$ false alarms!\\\"\",\"warnings\":[],\"data\":{\"action\":\"B5\",\"start\":14.6,\"end\":19,\"beat_end\":18.6}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B6",
+    "caption": "Only positives matter. Pull them out of the crowd.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "n10",
+       "duration": 0.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_move",
+      "args": {
+       "target": "gIP",
+       "to": [
+        945,
+        400
+       ],
+       "duration": 1.8
+      },
+      "at": 0.3
+     },
+     {
+      "tool": "anim_move",
+      "args": {
+       "target": "gHP",
+       "to": [
+        1120,
+        400
+       ],
+       "duration": 1.8
+      },
+      "at": 0.3
+     },
+     {
+      "tool": "anim_scale",
+      "args": {
+       "target": "gIP",
+       "factor": 1.3,
+       "duration": 1.8
+      },
+      "at": 0.3
+     },
+     {
+      "tool": "anim_scale",
+      "args": {
+       "target": "gHP",
+       "factor": 1.3,
+       "duration": 1.8
+      },
+      "at": 0.3
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "l9",
+       "duration": 0.6
+      },
+      "at": 2.2
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "l99",
+       "duration": 0.6
+      },
+      "at": 2.4
+     }
+    ],
+    "min_duration": 5
+   },
+   "r": "{\"created\":[\"B6_caption\",\"fadein_B6_caption\",\"fadeout_n10\",\"move_gIP\",\"mx_gIP\",\"my_gIP\",\"move_gHP\",\"mx_gHP\",\"my_gHP\",\"scale_gIP_5\",\"scale_gHP_3\",\"draw_l9\",\"draw_l99\",\"fadeout_B6_caption\"],\"changed\":[\"n10\",\"gIP\",\"gHP\",\"l9\",\"l99\"],\"summary\":\"beat `B6` from 19s to 24s: \\\"Only positives matter. Pull them out of the crowd.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B6\",\"start\":19,\"end\":24.4,\"beat_end\":24}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B6b",
+    "caption": "Among positives, only $9$ of $108$ are ill: about $\\frac1{12}$.",
+    "steps": [
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "frac",
+       "duration": 1.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "frac",
+       "duration": 0.8
+      },
+      "at": 1.5
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "gIP",
+       "duration": 0.8
+      },
+      "at": 0.4
+     }
+    ],
+    "min_duration": 5
+   },
+   "r": "{\"created\":[\"B6b_caption\",\"fadein_B6b_caption\",\"draw_frac\",\"scale_frac\",\"sc_frac\",\"scale_frac_2\",\"scale_gIP_6\",\"scale_gIP_7\",\"fadeout_B6b_caption\"],\"changed\":[\"frac\",\"gIP\"],\"summary\":\"beat `B6b` from 24.4s to 29.4s: \\\"Among positives, only $9$ of $108$ are ill: about $\\\\frac1{12}$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B6b\",\"start\":24.4,\"end\":29.8,\"beat_end\":29.4}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B7",
+    "caption": "The same story as a tree: multiply along the branches.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "crowd",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "fill",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "gIP",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "gIN",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "gHP",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "l9",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "l99",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "frac",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "tree",
+       "duration": 1
+      },
+      "at": 0.6
+     }
+    ],
+    "min_duration": 5
+   },
+   "r": "{\"created\":[\"B7_caption\",\"fadein_B7_caption\",\"fadeout_crowd\",\"fadeout_fill_2\",\"fadeout_gIP\",\"fadeout_gIN\",\"fadeout_gHP\",\"fadeout_l9\",\"fadeout_l99\",\"fadeout_frac\",\"fadein_tree\",\"fadeout_B7_caption\"],\"changed\":[\"crowd\",\"fill\",\"gIP\",\"gIN\",\"gHP\",\"l9\",\"l99\",\"frac\",\"tree\"],\"summary\":\"beat `B7` from 29.8s to 34.8s: \\\"The same story as a tree: multiply along the branches.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B7\",\"start\":29.8,\"end\":35.2,\"beat_end\":34.8}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B8",
+    "caption": "Ill and positive: $\\frac1{100}\\cdot\\frac9{10}=0.009$.",
+    "steps": [
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_n0",
+       "to": "a",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_n1",
+       "to": "a",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_n1_1",
+       "to": "a",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_e1",
+       "to": "a",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_e1_1",
+       "to": "a",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "e1",
+       "duration": 1.4
+      },
+      "at": 0.6
+     }
+    ],
+    "min_duration": 5
+   },
+   "r": "{\"created\":[\"B8_caption\",\"fadein_B8_caption\",\"recolor_tree_n0\",\"recolor_tree_n1\",\"recolor_tree_n1_1\",\"recolor_tree_e1\",\"recolor_tree_e1_1\",\"draw_e1\",\"fadeout_B8_caption\"],\"changed\":[\"tree_n0\",\"tree_n1\",\"tree_n1_1\",\"tree_e1\",\"tree_e1_1\",\"e1\"],\"summary\":\"beat `B8` from 35.2s to 40.2s: \\\"Ill and positive: $\\\\frac1{100}\\\\cdot\\\\frac9{10}=0.009$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B8\",\"start\":35.2,\"end\":40.6,\"beat_end\":40.2}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B9",
+    "caption": "Healthy but positive: $\\frac{99}{100}\\cdot\\frac1{10}=0.099$. Far more!",
+    "steps": [
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_n0",
+       "to": "c",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_n2",
+       "to": "c",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_n2_1",
+       "to": "c",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_e2",
+       "to": "c",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_e2_1",
+       "to": "c",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "e2",
+       "duration": 1.4
+      },
+      "at": 0.6
+     }
+    ],
+    "min_duration": 5
+   },
+   "r": "{\"created\":[\"B9_caption\",\"fadein_B9_caption\",\"recolor_tree_n0_2\",\"recolor_tree_n2\",\"recolor_tree_n2_1\",\"recolor_tree_e2\",\"recolor_tree_e2_1\",\"draw_e2\",\"fadeout_B9_caption\"],\"changed\":[\"tree_n0\",\"tree_n2\",\"tree_n2_1\",\"tree_e2\",\"tree_e2_1\",\"e2\"],\"summary\":\"beat `B9` from 40.6s to 45.6s: \\\"Healthy but positive: $\\\\frac{99}{100}\\\\cdot\\\\frac1{10}=0.099$. Far more!\\\"\",\"warnings\":[],\"data\":{\"action\":\"B9\",\"start\":40.6,\"end\":46,\"beat_end\":45.6}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B10",
+    "caption": "Ill share of positives: $\\frac{0.009}{0.108}=\\frac1{12}$, the same $8\\%$.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "e1",
+       "duration": 0.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "e2",
+       "duration": 0.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "bay",
+       "duration": 1.4
+      },
+      "at": 0.3
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "ans",
+       "duration": 1
+      },
+      "at": 1.9
+     }
+    ],
+    "min_duration": 7
+   },
+   "r": "{\"created\":[\"B10_caption\",\"fadein_B10_caption\",\"fadeout_e1\",\"fadeout_e2\",\"draw_bay\",\"draw_ans\",\"fadeout_B10_caption\"],\"changed\":[\"e1\",\"e2\",\"bay\",\"ans\"],\"summary\":\"beat `B10` from 46s to 53s: \\\"Ill share of positives: $\\\\frac{0.009}{0.108}=\\\\frac1{12}$, the same $8\\\\%$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B10\",\"start\":46,\"end\":53.4,\"beat_end\":53}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B11",
+    "caption": "In general, $P(A\\mid B)$ is the chance of $A$ once we know $B$. Bayes flips it around.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "tree",
+       "duration": 0.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "bay",
+       "duration": 0.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ans",
+       "duration": 0.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "gen",
+       "duration": 1.4
+      },
+      "at": 0.1
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "gen2",
+       "duration": 1.6
+      },
+      "at": 2.6
+     }
+    ],
+    "min_duration": 8
+   },
+   "r": "{\"created\":[\"B11_caption\",\"fadein_B11_caption\",\"fadeout_tree\",\"fadeout_bay\",\"fadeout_ans\",\"draw_gen\",\"draw_gen2\",\"fadeout_B11_caption\"],\"changed\":[\"tree\",\"bay\",\"ans\",\"gen\",\"gen2\"],\"summary\":\"beat `B11` from 53.4s to 61.4s: \\\"In general, $P(A\\\\mid B)$ is the chance of $A$ once we know $B$. Bayes flips it around.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B11\",\"start\":53.4,\"end\":61.8,\"beat_end\":61.4}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"6 issue(s): 0 error(s), 6 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":6,\"issues\":[{\"severity\":\"warning\",\"code\":\"empty_frame\",\"ids\":[],\"message\":\"everything has faded out from 3.3s to 3.5s while more is still to come: overlap the next reveal with the previous fade-out (start it a little earlier) or keep one object on screen\"},{\"severity\":\"warning\",\"code\":\"off_canvas\",\"ids\":[\"frac\"],\"message\":\"`frac` extends 16 units past the right edge at t=26.3s\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"bay\",\"tree_x1_2\"],\"message\":\"text of `bay` and `tree_x1_2` overlap at t=47.1s\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 22.3s to 24.0s (1.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 50.9s to 53.0s (2.1s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 59.1s to 60.8s (1.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"}]}}"
+  },
+  "lint before autofix: 6 issue(s): [?] everything has faded out from 3.3s to 3.5s while more is still to come: overlap the next reveal with the previous fade-out (start it a little earlier) or keep one object on screen | [?] `frac` extends 16 units past the right edge at t=26.3s | [?] text of `bay` and `tree_x1_2` overlap at t=47.1s | [?] dead time from 22.3s to 24.0s (1.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 50.9s to 53.0s (2.1s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 59.1s to 60.8s (1.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 4 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"empty_frame\",\"ids\":[],\"what\":\"empty frame 3.3s to 3.5s closed: the next reveal starts 0.3s earlier, overlapping the fade-out\"},{\"code\":\"off_canvas\",\"ids\":[\"frac\"],\"what\":\"moved `frac` by (-22, 0) back onto the canvas\"},{\"code\":\"text_overlap\",\"ids\":[\"bay\",\"tree_x1_2\"],\"what\":\"moved `tree_x1_2` by (0, 34) so `bay` and `tree_x1_2` no longer overlap\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (58.8s to 61.1s shortened by 1.5s; 50.6s to 52.7s shortened by 1.3s; 22.0s to 23.7s shortened by 0.9s)\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 4 issue(s); lint is clean {\"clean\":true,\"fixed\":[{\"code\":\"empty_frame\",\"ids\":[],\"what\":\"empty frame 3.3s to 3.5s closed: the next reveal starts 0.3s earlier, overlapping the fade-out\"},{\"code\":\"off_canvas\",\"ids\":[\"frac\"],\"what\":\"moved `frac` by (-22, 0) back onto the canvas\"},{\"code\":\"text_overlap\",\"ids\":[\"bay\",\"tree_x1_2\"],\"what\":\"moved `tree_x1_2` by (0, 34) so `bay` and `tree_x1_2` no longer overlap\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (58.8s to 61.1s shortened by 1.5s; 50.6s to 52.7s shortened by 1.3s; 22.0s to 23.7s shortened by 0.9s)\"}],\"remaining\":[],\"rounds\":1}",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 12 beat(s) to 15.0 chars/s: 89 action(s) moved, 58.8s to 57.6s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"A test says positive. Are you really ill?\",\"shown_before\":2.8,\"shown_after\":3.333,\"factor\":1.19},{\"caption\":\"Picture $1000$ people. About $1$ in $100$ is ill.\",\"shown_before\":4,\"shown_after\":3.867,\"factor\":0.967},{\"caption\":\"That is only $10$ ill people.\",\"shown_before\":3,\"shown_after\":2.533,\"factor\":0.844},{\"caption\":\"The test catches $9$ of the $10$: positive.\",\"shown_before\":3,\"shown_after\":3.467,\"factor\":1.156},{\"caption\":\"It also flags $1$ in $10$ healthy people: $99$ fa…\",\"shown_before\":4,\"shown_after\":4.6,\"factor\":1.15},{\"caption\":\"Only positives matter. Pull them out of the crowd.\",\"shown_before\":4.133,\"shown_after\":3.933,\"factor\":0.952},{\"caption\":\"Among positives, only $9$ of $108$ are ill: about…\",\"shown_before\":5,\"shown_after\":4.8,\"factor\":0.96},{\"caption\":\"The same story as a tree: multiply along the bran…\",\"shown_before\":5,\"shown_after\":4.2,\"factor\":0.84},{\"caption\":\"Ill and positive: $\\\\frac1{100}\\\\cdot\\\\frac9{10}=0.0…\",\"shown_before\":5,\"shown_after\":4.133,\"factor\":0.827},{\"caption\":\"Healthy but positive: $\\\\frac{99}{100}\\\\cdot\\\\frac1{…\",\"shown_before\":5,\"shown_after\":5.267,\"factor\":1.053},{\"caption\":\"Ill share of positives: $\\\\frac{0.009}{0.108}=\\\\fra…\",\"shown_before\":5.667,\"shown_after\":5.467,\"factor\":0.965},{\"caption\":\"In general, $P(A\\\\mid B)$ is the chance of $A$ onc…\",\"shown_before\":6.5"
+  },
+  "retime: retimed 12 beat(s) to 15.0 chars/s: 89 action(s) moved, 58.8s to 57.6s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Conditional probability and Bayes\\\", 57.6s, 1180 objects, 90 actions, 8 vars\",\"warnings\":[],\"data\":{\"title\":\"Conditional probability and Bayes\",\"duration\":57.6,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"sc_gIP\":1,\"sc_gIN\":1,\"sc_gHP\":1,\"mx_gIP\":0,\"my_gIP\":0,\"mx_gHP\":0,\"my_gHP\":0,\"sc_frac\":1},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"beat1_caption\",\"kind\":\"text\",\"name\":\"A test says positive. Are y…\"},{\"id\":\"q\",\"kind\":\"math\",\"name\":\"Math: P(\\\\text{ill}\\\\mid\\\\text{posit…\"},{\"id\":\"crowd\",\"kind\":\"group\",\"name\":\"Group (8 objects)\"},{\"id\":\"w0\",\"kind\":\"group\",\"name\":\"Group (180 objects)\"},{\"id\":\"w0_0_0\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"w0_0_1\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"w0_0_2\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"w0_0_3\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"w0_0_4\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"w0_0_5\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"w0_0_6\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"w0_0_7\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"w0_0_8\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"w0_0_9\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"w0_0_10\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"w0_0_11\",\"kind\""
+  },
+  "duration: 57.6s",
+  {
+   "name": "scene_save",
+   "args": {
+    "path": "projects/maths/curriculum-v3/s07/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/maths/curriculum-v3/s07/scene.json` (/Users/ritwiksingh/Desktop/extra/maths/projects/maths/curriculum-v3/s07/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/projects/maths/curriculum-v3/s07/scene.json\"}}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/curriculum-v3/s07.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/s07.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1728,\"encoded_frames\":1728,\"duration\":57.6,\"scene_duration\":57.6,\"size_bytes\":9479845,\"elapsed_s\":9.3}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/s07.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1728,\"encoded_frames\":1728,\"duration\":57.6,\"scene_duration\":57.6,\"size_bytes\":9479845,\"elapsed_s\":9.3}",
+  "done true"
+ ]
+}

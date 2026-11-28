@@ -1,4 +1,4 @@
-// V2c: build projects/v2c-icons-lesson/scene.json (compound interest, 4 Iconify libraries + one SVG file) ONLY through MCP tools,
+// V2c: build projects/maths/v2c-icons-lesson/scene.json (compound interest, 4 Iconify libraries + one SVG file) ONLY through MCP tools,
 // then export MP4 + GIF + contact sheet into exports/v2c/. Needs the network for icon_add by name (cached under .cache/icons).
 // Usage: node scripts/v2c-lesson.mjs [--no-export]
 import { start, root } from "./v1c-mcp.mjs";
@@ -22,7 +22,7 @@ for (const [q, p] of [["bank", "mdi"], ["savings", "material-symbols"], ["percen
 
 // A. bank + coin from an SVG file
 await c("icon_add", { id: "bank", name: "mdi:bank", at: [170, 210], size: 130, style: { color: "#60a5fa", preset: "raised", gradient: { kind: "linear", angle: 90, stops: ["#93c5fd", "#1d4ed8"] } } });
-await c("icon_add", { id: "coin", file: "projects/v2c-icons-lesson/coin.svg", at: [420, 210], size: 90, style: { preset: "soft" } });
+await c("icon_add", { id: "coin", file: "projects/maths/v2c-icons-lesson/coin.svg", at: [420, 210], size: 90, style: { preset: "soft" } });
 await c("anim_draw", { target: "bank", start: 1.3, duration: 1.6 });
 await c("anim_draw", { target: "coin", start: 2.0, duration: 1.2 });
 await c("anim_move", { target: "coin", to: [170, 215], start: 3.6, duration: 1.0 });
@@ -76,8 +76,8 @@ const fix = await c("lesson_autofix", {});
 console.log("autofix:", fix.summary);
 const lint = await c("lint_scene", {});
 console.log("lint clean:", lint.data.clean, lint.data.clean ? "" : JSON.stringify(lint.data.issues).slice(0, 1500));
-mkdirSync(`${root}/projects/v2c-icons-lesson`, { recursive: true });
-await c("scene_save", { path: "projects/v2c-icons-lesson/scene.json" });
+mkdirSync(`${root}/projects/maths/v2c-icons-lesson`, { recursive: true });
+await c("scene_save", { path: "projects/maths/v2c-icons-lesson/scene.json" });
 if (!noExport) {
   mkdirSync(`${root}/exports/v2c`, { recursive: true });
   console.log("sheet", JSON.stringify(await c("export_contact_sheet", { frames: 20, width: 2000, path: "exports/v2c/v2c-sheet.png" })).slice(0, 160));

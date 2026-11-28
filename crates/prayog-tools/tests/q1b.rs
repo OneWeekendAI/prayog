@@ -99,7 +99,7 @@ fn lone_glyph_stays_reported() {
 #[ignore]
 fn curriculum_before_after() {
     use std::collections::BTreeMap;
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/curriculum-v2");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/maths/curriculum-v2");
     let (mut before, mut after): (BTreeMap<String, usize>, BTreeMap<String, usize>) = Default::default();
     let mut dirs: Vec<_> = std::fs::read_dir(&root).unwrap().filter_map(|e| e.ok()).map(|e| e.path().join("scene.json")).filter(|p| p.exists()).collect();
     dirs.sort();

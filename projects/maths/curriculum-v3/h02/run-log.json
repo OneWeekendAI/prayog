@@ -1,0 +1,1283 @@
+{
+ "runLog": [
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "recipes",
+     "output"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "derivative",
+    "expr": "sin(x)"
+   },
+   "r": "cos(x)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "cos(x)",
+    "other": "cos(x)"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "cos(x)",
+    "vars": {
+     "x": 1
+    }
+   },
+   "r": "0.5403023058681398"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(sin(x+h)-sin(x))/h",
+    "vars": {
+     "x": 1,
+     "h": 1
+    }
+   },
+   "r": "0.0678264420177852"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(sin(x+h)-sin(x))/h",
+    "vars": {
+     "x": 1,
+     "h": 0.1
+    }
+   },
+   "r": "0.4973637525353891"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(sin(x+h)-sin(x))/h",
+    "vars": {
+     "x": 1,
+     "h": 0.01
+    }
+   },
+   "r": "0.536085981011869"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(sin(x+h)-sin(x))/h",
+    "vars": {
+     "x": 1,
+     "h": 0.001
+    }
+   },
+   "r": "0.5398814803603269"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "sin(x+h)-sin(x)",
+    "other": "sin(x)*(cos(h)-1)+cos(x)*sin(h)"
+   },
+   "r": "equivalent at 20 random points (max relative error 1.7e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(h)/h",
+    "vars": {
+     "h": 0.0001
+    }
+   },
+   "r": "0.9999999983333334"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(cos(h)-1)/h",
+    "vars": {
+     "h": 0.0001
+    }
+   },
+   "r": "-0.00004999999969612645"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "cos(x)",
+    "vars": {
+     "x": 1.5707963267948966
+    }
+   },
+   "r": "6.123233995736766e-17"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(x)",
+    "vars": {
+     "x": 1.5707963267948966
+    }
+   },
+   "r": "1"
+  },
+  "CAS ok (12 calls); d=cos(x); cos(1)=0.540302",
+  {
+   "name": "scene_new",
+   "args": {
+    "title": "Derivative as the slope of the tangent"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Derivative as the slope of the tangent\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_settings",
+   "args": {
+    "audience": "higher"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"updated audience\",\"warnings\":[]}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "h",
+    "value": 2
+   },
+   "r": "{\"created\":[\"h\"],\"changed\":[],\"summary\":\"added variable h = 2\",\"warnings\":[]}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "s",
+    "value": -5.7
+   },
+   "r": "{\"created\":[\"s\"],\"changed\":[],\"summary\":\"added variable s = -5.7\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "q",
+    "tex": "\\color{#ffb74d}{\\text{slope at a point}\\ =\\ ?}",
+    "at": [
+     640,
+     360
+    ],
+    "size": 120
+   },
+   "r": "{\"created\":[\"q\"],\"changed\":[],\"summary\":\"math `q`: \\\\color{#ffb74d}{\\\\text{slope at a point}\\\\\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "a1",
+    "rect": [
+     30,
+     90,
+     860,
+     540
+    ],
+    "x_range": [
+     -3.5,
+     3.5,
+     1
+    ],
+    "y_range": [
+     -1.5,
+     1.5,
+     1
+    ],
+    "tick_label_size": 28
+   },
+   "r": "{\"created\":[\"a1\"],\"changed\":[],\"summary\":\"visible axes `a1`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "f1",
+    "on": "a1",
+    "expr": "sin(x)",
+    "style": {
+     "color": "accent",
+     "width": 7
+    }
+   },
+   "r": "{\"created\":[\"f1\"],\"changed\":[],\"summary\":\"graph y = sin(x) `f1`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_secant",
+   "args": {
+    "id": "sec",
+    "graph": "f1",
+    "x1": 1,
+    "x2": "1+h",
+    "extend": 0.5,
+    "style": {
+     "color": "#ffb74d",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"sec\"],\"changed\":[],\"summary\":\"secant of `f1` between x = 1 and 1+h\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_slope_triangle",
+   "args": {
+    "id": "tri",
+    "graph": "f1",
+    "x": 1,
+    "dx": "h",
+    "style": {
+     "color": "#81c784",
+     "width": 4,
+     "fill": "#81c784",
+     "fill_opacity": 0.25
+    }
+   },
+   "r": "{\"created\":[\"tri\"],\"changed\":[],\"summary\":\"slope triangle on `f1` at x = 1\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_point_on",
+   "args": {
+    "id": "p1",
+    "graph": "f1",
+    "x": 1,
+    "radius": 12,
+    "style": {
+     "color": "#58c4dd",
+     "fill": "#58c4dd",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"p1\"],\"changed\":[],\"summary\":\"point on `f1` `p1`\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "graph_point_on",
+   "args": {
+    "id": "p2",
+    "graph": "f1",
+    "x": "1+h",
+    "radius": 12,
+    "style": {
+     "color": "#ffb74d",
+     "fill": "#ffb74d",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"p2\"],\"changed\":[],\"summary\":\"point on `f1` `p2`\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "r0",
+    "tex": "\\color{#ffb74d}{\\frac{\\Delta y}{\\Delta x}=\\frac{f(1+h)-f(1)}{h}}",
+    "at": [
+     1085,
+     170
+    ],
+    "size": 38
+   },
+   "r": "{\"created\":[\"r0\"],\"changed\":[],\"summary\":\"math `r0`: \\\\color{#ffb74d}{\\\\frac{\\\\Delta y}{\\\\Delta x\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "r1",
+    "template": "h = {h:.3f}",
+    "at": [
+     1085,
+     290
+    ],
+    "size": 48,
+    "style": {
+     "color": "#81c784"
+    }
+   },
+   "r": "{\"created\":[\"r1\"],\"changed\":[],\"summary\":\"live text `r1`: \\\"h = {h:.3f}\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "r2",
+    "template": "slope {(sin(1+h)-sin(1))/h:.4f}",
+    "at": [
+     1085,
+     380
+    ],
+    "size": 42,
+    "style": {
+     "color": "#ffb74d"
+    }
+   },
+   "r": "{\"created\":[\"r2\"],\"changed\":[],\"summary\":\"live text `r2`: \\\"slope {(sin(1+h)-sin(1))/h:.4f\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "r3",
+    "tex": "\\color{#58c4dd}{\\text{target }0.5403}",
+    "at": [
+     1085,
+     480
+    ],
+    "size": 42
+   },
+   "r": "{\"created\":[\"r3\"],\"changed\":[],\"summary\":\"math `r3`: \\\\color{#58c4dd}{\\\\text{target }0.5403}\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "bt",
+    "rect": [
+     30,
+     80,
+     1220,
+     300
+    ],
+    "x_range": [
+     -6.6,
+     6.6,
+     3.141592653589793
+    ],
+    "y_range": [
+     -1.5,
+     1.5,
+     1
+    ],
+    "tick_format": "pi",
+    "tick_label_size": 26
+   },
+   "r": "{\"created\":[\"bt\"],\"changed\":[],\"summary\":\"visible axes `bt`\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "bb",
+    "rect": [
+     30,
+     380,
+     1220,
+     270
+    ],
+    "x_range": [
+     -6.6,
+     6.6,
+     3.141592653589793
+    ],
+    "y_range": [
+     -1.5,
+     1.5,
+     1
+    ],
+    "tick_format": "pi",
+    "tick_label_size": 26
+   },
+   "r": "{\"created\":[\"bb\"],\"changed\":[],\"summary\":\"visible axes `bb`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "f2",
+    "on": "bt",
+    "expr": "sin(x)",
+    "style": {
+     "color": "accent",
+     "width": 7
+    }
+   },
+   "r": "{\"created\":[\"f2\"],\"changed\":[],\"summary\":\"graph y = sin(x) `f2`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_derivative",
+   "args": {
+    "id": "fd",
+    "of": "f2",
+    "on": "bb",
+    "helper": true
+   },
+   "r": "{\"created\":[\"fd\"],\"changed\":[],\"summary\":\"derivative of `f2` `fd`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_trace",
+   "args": {
+    "id": "trc",
+    "graph": "fd",
+    "x_from": -6.6,
+    "x_to": "s",
+    "style": {
+     "color": "#ffb74d",
+     "width": 7
+    }
+   },
+   "r": "{\"created\":[\"trc\"],\"changed\":[],\"summary\":\"trace of `fd` `trc`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_tangent",
+   "args": {
+    "id": "tg",
+    "graph": "f2",
+    "x": "s",
+    "length": 230,
+    "style": {
+     "color": "#81c784",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"tg\"],\"changed\":[],\"summary\":\"tangent to `f2` `tg`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_point_on",
+   "args": {
+    "id": "q1",
+    "graph": "f2",
+    "x": "s",
+    "radius": 12,
+    "style": {
+     "color": "#81c784",
+     "fill": "#81c784",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"q1\"],\"changed\":[],\"summary\":\"point on `f2` `q1`\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "graph_vline",
+   "args": {
+    "id": "vt",
+    "on": "bt",
+    "x": "s",
+    "style": {
+     "color": "#c9ced6",
+     "width": 3,
+     "dash": true
+    }
+   },
+   "r": "{\"created\":[\"vt\"],\"changed\":[],\"summary\":\"vertical line x = s\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_vline",
+   "args": {
+    "id": "vb",
+    "on": "bb",
+    "x": "s",
+    "style": {
+     "color": "#c9ced6",
+     "width": 3,
+     "dash": true
+    }
+   },
+   "r": "{\"created\":[\"vb\"],\"changed\":[],\"summary\":\"vertical line x = s\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_point_on",
+   "args": {
+    "id": "q2",
+    "graph": "fd",
+    "x": "s",
+    "radius": 12,
+    "style": {
+     "color": "#ffb74d",
+     "fill": "#ffb74d",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"q2\"],\"changed\":[],\"summary\":\"point on `fd` `q2`\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lf",
+    "tex": "\\color{#58c4dd}{f=\\sin x}",
+    "at": [
+     140,
+     100
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"lf\"],\"changed\":[],\"summary\":\"math `lf`: \\\\color{#58c4dd}{f=\\\\sin x}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "ld",
+    "tex": "\\color{#ffb74d}{f'=\\cos x}",
+    "at": [
+     140,
+     640
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"ld\"],\"changed\":[],\"summary\":\"math `ld`: \\\\color{#ffb74d}{f'=\\\\cos x}\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "rax",
+    "rect": [
+     630,
+     110,
+     600,
+     470
+    ],
+    "x_range": [
+     -7,
+     7,
+     3.141592653589793
+    ],
+    "y_range": [
+     -1.5,
+     1.5,
+     1
+    ],
+    "tick_format": "pi",
+    "tick_label_size": 24
+   },
+   "r": "{\"created\":[\"rax\"],\"changed\":[],\"summary\":\"visible axes `rax`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "rf",
+    "on": "rax",
+    "expr": "sin(x)",
+    "style": {
+     "color": "accent",
+     "width": 7
+    }
+   },
+   "r": "{\"created\":[\"rf\"],\"changed\":[],\"summary\":\"graph y = sin(x) `rf`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_tangent",
+   "args": {
+    "id": "rt",
+    "graph": "rf",
+    "x": 1,
+    "length": 300,
+    "style": {
+     "color": "#ffb74d",
+     "width": 6
+    }
+   },
+   "r": "{\"created\":[\"rt\"],\"changed\":[],\"summary\":\"tangent to `rf` `rt`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_tangent_triangle",
+   "args": {
+    "id": "rtri",
+    "graph": "rf",
+    "x": 1,
+    "run": 1.2,
+    "labels": false,
+    "style": {
+     "color": "#81c784"
+    }
+   },
+   "r": "{\"created\":[\"rtri\"],\"changed\":[],\"summary\":\"tangent slope triangle on `rf` at x = 1\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_point_on",
+   "args": {
+    "id": "rp",
+    "graph": "rf",
+    "x": 1,
+    "radius": 11,
+    "style": {
+     "color": "#ffb74d",
+     "fill": "#ffb74d",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"rp\"],\"changed\":[],\"summary\":\"point on `rf` `rp`\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "text_equation",
+   "args": {
+    "id": "lim",
+    "tex": true,
+    "at": [
+     310,
+     300
+    ],
+    "size": 58,
+    "line_height": 170,
+    "lines": [
+     "\\color{#ffb74d}{f'(x)}=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}",
+     "(\\sin x)'=\\color{#81c784}{\\cos x}"
+    ],
+    "align_on": "="
+   },
+   "r": "{\"created\":[\"lim\",\"lim.l0\",\"lim.l1\"],\"changed\":[],\"summary\":\"equation `lim` with 2 lines (lim.l0..lim.l1)\",\"warnings\":[]}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "I1",
+    "start": "end",
+    "caption": "How steep is a curve?",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "q",
+       "duration": 0.3
+      },
+      "at": 0
+     }
+    ],
+    "min_duration": 1.5
+   },
+   "r": "{\"created\":[\"I1_caption\",\"fadein_I1_caption\",\"fadein_q\",\"fadeout_I1_caption\"],\"changed\":[\"q\"],\"summary\":\"beat `I1` from 0s to 1.5s: \\\"How steep is a curve?\\\"\",\"warnings\":[],\"data\":{\"action\":\"I1\",\"start\":0,\"end\":1.9,\"beat_end\":1.5}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "A1",
+    "start": "end",
+    "caption": "Slide the second point in: the secant becomes the tangent.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "q",
+       "duration": 0.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "a1",
+       "duration": 0.5
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "f1",
+       "duration": 0.5
+      },
+      "at": 0.30000000000000004
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "sec",
+       "duration": 0.5
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "tri",
+       "duration": 0.5
+      },
+      "at": 0.5
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "p1",
+       "duration": 0.5
+      },
+      "at": 0.6000000000000001
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "p2",
+       "duration": 0.4
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "r0",
+       "duration": 0.5
+      },
+      "at": 0.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "r1",
+       "duration": 0.5
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "r2",
+       "duration": 0.5
+      },
+      "at": 1.2000000000000002
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "r3",
+       "duration": 0.5
+      },
+      "at": 1.4000000000000001
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "h",
+       "to": 0.01,
+       "duration": 6,
+       "ease": "smooth"
+      },
+      "at": 1.8
+     }
+    ],
+    "min_duration": 9
+   },
+   "r": "{\"created\":[\"A1_caption\",\"fadein_A1_caption\",\"fadeout_q\",\"fadein_a1\",\"fadein_f1\",\"fadein_sec\",\"fadein_tri\",\"fadein_p1\",\"fadein_p2\",\"fadein_r0\",\"fadein_r1\",\"fadein_r2\",\"fadein_r3\",\"tween_h\",\"fadeout_A1_caption\"],\"changed\":[\"q\",\"a1\",\"f1\",\"sec\",\"tri\",\"p1\",\"p2\",\"r0\",\"r1\",\"r2\",\"r3\",\"h\"],\"summary\":\"beat `A1` from 1.9s to 10.9s: \\\"Slide the second point in: the secant becomes the tangent.\\\"\",\"warnings\":[],\"data\":{\"action\":\"A1\",\"start\":1.9,\"end\":11.3,\"beat_end\":10.9}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B1",
+    "start": "end",
+    "caption": "The tangent rides along; its slope traces $f'$. Flat tangent, $f'=0$.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "a1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "f1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "sec",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "tri",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "p1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "p2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "r0",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "r1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "r2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "r3",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "bt",
+       "duration": 0.5
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "bb",
+       "duration": 0.5
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "f2",
+       "duration": 0.5
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lf",
+       "duration": 0.5
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "ld",
+       "duration": 0.5
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "trc",
+       "duration": 0.4
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "tg",
+       "duration": 0.4
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "q1",
+       "duration": 0.4
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "vt",
+       "duration": 0.4
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "vb",
+       "duration": 0.4
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "q2",
+       "duration": 0.4
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "s",
+       "to": -4.71238898038469,
+       "duration": 0.3798503921597348,
+       "ease": "linear"
+      },
+      "at": 1.6
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "q1",
+       "duration": 0.6,
+       "factor": 1.6
+      },
+      "at": 2.079850392159735
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "q2",
+       "duration": 0.6,
+       "factor": 1.6
+      },
+      "at": 2.079850392159735
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "s",
+       "to": -1.5707963267948966,
+       "duration": 1.208304866765305,
+       "ease": "linear"
+      },
+      "at": 2.8798503921597347
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "q1",
+       "duration": 0.6,
+       "factor": 1.6
+      },
+      "at": 4.18815525892504
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "q2",
+       "duration": 0.6,
+       "factor": 1.6
+      },
+      "at": 4.18815525892504
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "s",
+       "to": 1.5707963267948966,
+       "duration": 1.208304866765305,
+       "ease": "linear"
+      },
+      "at": 4.98815525892504
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "q1",
+       "duration": 0.6,
+       "factor": 1.6
+      },
+      "at": 6.296460125690345
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "q2",
+       "duration": 0.6,
+       "factor": 1.6
+      },
+      "at": 6.296460125690345
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "s",
+       "to": 4.71238898038469,
+       "duration": 1.208304866765305,
+       "ease": "linear"
+      },
+      "at": 7.096460125690346
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "q1",
+       "duration": 0.6,
+       "factor": 1.6
+      },
+      "at": 8.40476499245565
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "q2",
+       "duration": 0.6,
+       "factor": 1.6
+      },
+      "at": 8.40476499245565
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "s",
+       "to": 5.6,
+       "duration": 0.3413888536981961,
+       "ease": "linear"
+      },
+      "at": 9.204764992455651
+     }
+    ],
+    "min_duration": 11.204764992455651
+   },
+   "r": "{\"created\":[\"B1_caption\",\"fadein_B1_caption\",\"fadeout_a1\",\"fadeout_f1\",\"fadeout_sec\",\"fadeout_tri\",\"fadeout_p1\",\"fadeout_p2\",\"fadeout_r0\",\"fadeout_r1\",\"fadeout_r2\",\"fadeout_r3\",\"fadein_bt\",\"fadein_bb\",\"fadein_f2\",\"fadein_lf\",\"fadein_ld\",\"fadein_trc\",\"fadein_tg\",\"fadein_q1\",\"fadein_vt\",\"fadein_vb\",\"fadein_q2\",\"tween_s\",\"scale_q1\",\"sc_q1\",\"scale_q1_2\",\"scale_q2\",\"sc_q2\",\"scale_q2_2\",\"tween_s_2\",\"scale_q1_3\",\"scale_q1_4\",\"scale_q2_3\",\"scale_q2_4\",\"tween_s_3\",\"scale_q1_5\",\"scale_q1_6\",\"scale_q2_5\",\"scale_q2_6\",\"tween_s_4\",\"scale_q1_7\",\"scale_q1_8\",\"scale_q2_7\",\"scale_q2_8\",\"tween_s_5\",\"fadeout_B1_caption\"],\"changed\":[\"a1\",\"f1\",\"sec\",\"tri\",\"p1\",\"p2\",\"r0\",\"r1\",\"r2\",\"r3\",\"bt\",\"bb\",\"f2\",\"lf\",\"ld\",\"trc\",\"tg\",\"q1\",\"vt\",\"vb\",\"q2\",\"s\"],\"summary\":\"beat `B1` from 11.3s to 22.6s: \\\"The tangent rides alon"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "E1",
+    "start": "end",
+    "caption": "$f'(x)=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}$ is the slope of the tangent.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "bt",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "bb",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "f2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "trc",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "tg",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "q1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "vt",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "vb",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "q2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "lf",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ld",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "rax",
+       "duration": 0.5
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "rf",
+       "duration": 0.8
+      },
+      "at": 0.5
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "rt",
+       "duration": 0.5
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "rp",
+       "duration": 0.5
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "rtri",
+       "duration": 0.5
+      },
+      "at": 1.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lim",
+       "duration": 0.9
+      },
+      "at": 0.6
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"E1_caption\",\"fadein_E1_caption\",\"fadeout_bt\",\"fadeout_bb\",\"fadeout_f2\",\"fadeout_trc\",\"fadeout_tg\",\"fadeout_q1\",\"fadeout_vt\",\"fadeout_vb\",\"fadeout_q2\",\"fadeout_lf\",\"fadeout_ld\",\"fadein_rax\",\"fadein_rf\",\"fadein_rt\",\"fadein_rp\",\"fadein_rtri\",\"fadein_lim\",\"fadeout_E1_caption\"],\"changed\":[\"bt\",\"bb\",\"f2\",\"trc\",\"tg\",\"q1\",\"vt\",\"vb\",\"q2\",\"lf\",\"ld\",\"rax\",\"rf\",\"rt\",\"rp\",\"rtri\",\"lim\"],\"summary\":\"beat `E1` from 23s to 29s: \\\"$f'(x)=\\\\lim_{h\\\\to 0}\\\\frac{f(x+h)-f(x)}{h}$ is the slope of the tangent.\\\"\",\"warnings\":[],\"data\":{\"action\":\"E1\",\"start\":23,\"end\":29.4,\"beat_end\":29}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"off_canvas\",\"ids\":[\"lim.l0\"],\"message\":\"`lim.l0` extends 8 units past the left edge at t=23.9s\"},{\"severity\":\"warning\",\"code\":\"off_canvas\",\"ids\":[\"lim.l1\"],\"message\":\"`lim.l1` extends 55 units past the left edge at t=23.9s\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 20.8s to 22.6s (1.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"}]}}"
+  },
+  "lint before autofix: 3 issue(s): [?] `lim.l0` extends 8 units past the left edge at t=23.9s | [?] `lim.l1` extends 55 units past the left edge at t=23.9s | [?] dead time from 20.8s to 22.6s (1.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 4 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"off_canvas\",\"ids\":[\"lim.l0\"],\"what\":\"moved `lim` by (61, 0) back onto the canvas\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (20.8s to 22.6s shortened by 1.0s)\"},{\"code\":\"text_over_curve\",\"ids\":[\"lim.l0\",\"rf\"],\"what\":\"moved `lim.l0` by (0, -68) off the curve `rf`\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`q` appears at once at t=0\"}],\"remaining\":[],\"rounds\":2}}"
+  },
+  "autofix: fixed 4 issue(s); lint is clean",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 4 beat(s) to 15.0 chars/s: 79 action(s) moved, 29.4s to 19.4s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"How steep is a curve?\",\"shown_before\":1.5,\"shown_after\":2.1,\"factor\":1.4},{\"caption\":\"Slide the second point in: the secant becomes the…\",\"shown_before\":9,\"shown_after\":4.5,\"factor\":0.5},{\"caption\":\"The tangent rides along; its slope traces $f'$. F…\",\"shown_before\":10.346,\"shown_after\":5.2,\"factor\":0.503},{\"caption\":\"$f'(x)=\\\\lim_{h\\\\to 0}\\\\frac{f(x+h)-f(x)}{h}$ is the…\",\"shown_before\":6,\"shown_after\":5.333,\"factor\":0.889}],\"actions_moved\":79,\"duration_before\":29.4,\"duration_after\":19.4,\"dead_time_closed\":false}}"
+  },
+  "retime: retimed 4 beat(s) to 15.0 chars/s: 79 action(s) moved, 29.4s to 19.4s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "final lint clean: true",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Derivative as the slope of the tangent\\\", 19.4s, 35 objects, 80 actions, 4 vars\",\"warnings\":[],\"data\":{\"title\":\"Derivative as the slope of the tangent\",\"duration\":19.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"h\":2,\"s\":-5.7,\"sc_q1\":1,\"sc_q2\":1},\"objects\":[{\"id\":\"q\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#ffb74d}{\\\\text{slope…\"},{\"id\":\"a1\",\"kind\":\"axes\",\"name\":\"Axes 1\"},{\"id\":\"f1\",\"kind\":\"graph\",\"name\":\"Graph of sin(x)\"},{\"id\":\"sec\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"tri\",\"kind\":\"polygon\",\"name\":\"Polygon (3 points)\"},{\"id\":\"p1\",\"kind\":\"point\",\"name\":\"Point on Graph of sin(x)\"},{\"id\":\"p2\",\"kind\":\"point\",\"name\":\"Point on Graph of sin(x)\"},{\"id\":\"r0\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#ffb74d}{\\\\frac{\\\\Delt…\"},{\"id\":\"r1\",\"kind\":\"text\",\"name\":\"h = "
+  },
+  "duration: 19.4s",
+  {
+   "name": "scene_save",
+   "args": {
+    "path": "projects/maths/curriculum-v3/h02/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/maths/curriculum-v3/h02/scene.json` (/Users/ritwiksingh/Desktop/extra/maths/projects/maths/curriculum-v3/h02/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/projects/maths/curriculum-v3/h02/scene.json\"}}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/curriculum-v3/h02.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/h02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":582,\"encoded_frames\":582,\"duration\":19.4,\"scene_duration\":19.4,\"size_bytes\":2436980,\"elapsed_s\":2.94}"
+  },
+  "video: /Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/h02.mp4 1280x720 582 frames, 19.4s",
+  "done"
+ ]
+}

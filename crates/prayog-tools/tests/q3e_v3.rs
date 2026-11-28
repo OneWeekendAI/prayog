@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 #[test]
 #[ignore]
 fn v3_autofix_metrics() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/curriculum-v3");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/maths/curriculum-v3");
     let (mut moves, mut shrinks, mut max_d, mut issues_before, mut issues_after, mut n) = (0, 0, 0.0f64, 0, 0, 0);
     let mut dirs: Vec<_> = std::fs::read_dir(&root).unwrap().flatten().map(|e| e.path()).filter(|p| p.join("scene.json").exists()).collect();
     dirs.sort();

@@ -103,7 +103,7 @@ fn autofix_leaves_it_with_a_reason() {
 #[test]
 fn shipped_scenes_have_no_undefined_regions() {
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
-    let mut files = vec![format!("{root}/projects/fourier/scene.json")];
+    let mut files = vec![format!("{root}/projects/maths/fourier/scene.json")];
     for e in std::fs::read_dir(format!("{root}/web/src/scenes")).unwrap() {
         let p = e.unwrap().path();
         if p.extension().is_some_and(|x| x == "json") {

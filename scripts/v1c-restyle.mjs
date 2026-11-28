@@ -37,7 +37,7 @@ const m = await start();
 for (const [name, L] of Object.entries(LESSONS)) {
   if (only.length && !only.includes(L.src)) continue;
   console.log("==", name);
-  await m.call("scene_open", { path: `projects/curriculum-v3/${L.src}/scene.json` });
+  await m.call("scene_open", { path: `projects/maths/curriculum-v3/${L.src}/scene.json` });
   for (const [ids, style] of L.styles) {
     const r = await m.raw("style_set", { ids, style });
     console.log(" style_set", ids.join(","), r.isError ? "ERR " + m.text(r) : "ok");
@@ -50,9 +50,9 @@ for (const [name, L] of Object.entries(LESSONS)) {
   console.log(" autofix:", fix.summary);
   const lint = await m.call("lint_scene", {});
   console.log(" lint clean:", lint.data.clean, lint.data.clean ? "" : JSON.stringify(lint.data.issues).slice(0, 800));
-  mkdirSync(`${root}/projects/v1c-${name}`, { recursive: true });
+  mkdirSync(`${root}/projects/maths/v1c-${name}`, { recursive: true });
   mkdirSync(`${root}/exports/v1c`, { recursive: true });
-  await m.call("scene_save", { path: `projects/v1c-${name}/scene.json` });
+  await m.call("scene_save", { path: `projects/maths/v1c-${name}/scene.json` });
   const sh = await m.call("export_contact_sheet", { frames: 12, width: 1800, path: `exports/v1c/${name}-sheet.png` });
   const v = await m.call("export_video", { format: "mp4", preset: "720p", fps: 30, path: `exports/v1c/${name}.mp4` });
   console.log(" video:", JSON.stringify(v).slice(0, 200));

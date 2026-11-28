@@ -1,0 +1,380 @@
+{
+ "runLog": [
+  {
+   "name": "help",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), object (6), style (3), number (3), shape (21), text (9), layout (12), group (5), anim (16), timeline (8), graph (19), linear (2), math (4), geometry (14), recipes (12), lesson (3), output (6). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (12)\",\"group (5)\",\"anim (16)\",\"timeline (8)\",\"graph (19)\",\"linear (2)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"output (6)\"]}}"
+  },
+  {
+   "name": "toolsets_list",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, core, geometry, graph, group, layout, lesson, linear, math, number, object, output, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"style_set\",\"style_copy\",\"palette_se"
+  },
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "recipes",
+     "output"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "derivative",
+    "expr": "sin(x)"
+   },
+   "r": "cos(x)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "cos(x)",
+    "other": "cos(x)"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "cos(x)",
+    "vars": {
+     "x": 1
+    }
+   },
+   "r": "0.5403023058681398"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(sin(x+h)-sin(x))/h",
+    "vars": {
+     "x": 1,
+     "h": 1
+    }
+   },
+   "r": "0.0678264420177852"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(sin(x+h)-sin(x))/h",
+    "vars": {
+     "x": 1,
+     "h": 0.1
+    }
+   },
+   "r": "0.4973637525353891"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(sin(x+h)-sin(x))/h",
+    "vars": {
+     "x": 1,
+     "h": 0.01
+    }
+   },
+   "r": "0.536085981011869"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(sin(x+h)-sin(x))/h",
+    "vars": {
+     "x": 1,
+     "h": 0.001
+    }
+   },
+   "r": "0.5398814803603269"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "sin(x+h)-sin(x)",
+    "other": "sin(x)*(cos(h)-1)+cos(x)*sin(h)"
+   },
+   "r": "equivalent at 20 random points (max relative error 1.7e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(h)/h",
+    "vars": {
+     "h": 0.0001
+    }
+   },
+   "r": "0.9999999983333334"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(cos(h)-1)/h",
+    "vars": {
+     "h": 0.0001
+    }
+   },
+   "r": "-0.00004999999969612645"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "solve",
+    "expr": "cos(x)",
+    "var": "x"
+   },
+   "r": "x = -7.853981633974483, x = -4.71238898038469, x = -1.5707963267948966, x = 1.5707963267948966, x = 4.71238898038469, x = 7.853981633974483"
+  },
+  "solve cos x = 0: x = -7.853981633974483, x = -4.71238898038469, x = -1.5707963267948966, x = 1.5707963267948966, x = 4.71238898038469, x = 7.853981633974483",
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "cos(x)",
+    "vars": {
+     "x": 1.5707963267948966
+    }
+   },
+   "r": "6.123233995736766e-17"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sin(x)",
+    "vars": {
+     "x": 1.5707963267948966
+    }
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "pi/2"
+   },
+   "r": "1.5707963267948966"
+  },
+  "CAS ok; d=cos(x); cos(1)=0.540302",
+  {
+   "name": "scene_new",
+   "args": {
+    "title": "Derivative as the slope of the tangent"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Derivative as the slope of the tangent\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_settings",
+   "args": {
+    "audience": "higher"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"updated audience\",\"warnings\":[]}"
+  },
+  {
+   "name": "lesson_storyboard",
+   "args": {
+    "title": "Derivative as the slope of the tangent",
+    "append": true,
+    "title_card": false,
+    "recap": false,
+    "show_titles": false,
+    "beats": [
+     {
+      "caption": "The secant through $x$ and $x+h$ has slope $\\frac{f(x+h)-f(x)}{h}$.",
+      "steps": [
+       {
+        "tool": "text_math",
+        "args": {
+         "id": "dq",
+         "tex": "\\color{#ffb74d}{\\frac{f(x+h)-f(x)}{h}}",
+         "at": [
+          640,
+          300
+         ],
+         "size": 110
+        }
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "dq",
+         "duration": 0.4
+        },
+        "at": 0
+       }
+      ]
+     },
+     {
+      "recipe": {
+       "name": "derivative_slope",
+       "args": {
+        "f": "sin(x)",
+        "x_range": [
+         -6.283185307179586,
+         6.283185307179586
+        ],
+        "x0": 1,
+        "title": ""
+       }
+      },
+      "caption": "Where the graph rises $f'>0$, where it falls $f'<0$."
+     }
+    ]
+   },
+   "r": "{\"created\":[\"beat1_caption\",\"fadein_beat1_caption\",\"dq\",\"fadein_dq\",\"fadeout_beat1_caption\",\"fadeout_dq\",\"l2_ax1\",\"l2_ax2\",\"l2_f\",\"l2_df\",\"l2_lab1\",\"l2_lab2\",\"l2_p\",\"l2_q\",\"l2_sec\",\"l2_tan0\",\"l2_hval\",\"l2_pt\",\"l2_tan\",\"l2_pt2\",\"l2_slope\",\"beat2_caption\",\"beat3_caption\",\"beat4_caption\",\"hl1\",\"beat5_caption\",\"l2\",\"l2_caption_caption\",\"fadein_l2_caption_caption\",\"fadeout_l2_caption_caption\",\"fadein_l2\",\"fadeout_l2_ax1\",\"fadeout_l2_ax2\",\"fadeout_l2\"],\"changed\":[],\"summary\":\"lesson \\\"Derivative as the slope of the tangent\\\": 2 beat(s), 34.0s, 25 objects\",\"warnings\":[],\"data\":{\"title\":\"Derivative as the slope of the tangent\",\"duration\":34,\"objects\":25,\"beats\":[{\"beat\":1,\"caption\":\"The secant through $x$ and $x+h$ has slope $\\\\frac{f(x+h)-f(x)}{h}$.\",\"title\":null,\"kind\":\"steps\",\"start\":0,\"end\":4."
+  },
+  {
+   "name": "text_equation",
+   "args": {
+    "id": "lim",
+    "tex": true,
+    "at": [
+     640,
+     250
+    ],
+    "size": 60,
+    "line_height": 150,
+    "lines": [
+     "\\color{#ffb74d}{f'(x)}=\\lim_{h\\to 0}\\frac{\\sin(x+h)-\\sin x}{h}",
+     "=\\color{#81c784}{\\cos x}"
+    ],
+    "align_on": "="
+   },
+   "r": "{\"created\":[\"lim\",\"lim.l0\",\"lim.l1\"],\"changed\":[],\"summary\":\"equation `lim` with 2 lines (lim.l0..lim.l1)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "flat",
+    "tex": "\\color{#81c784}{f'(x)=\\cos x=0}\\ \\Rightarrow\\ x=\\pm\\frac{\\pi}{2},\\ \\pm\\frac{3\\pi}{2},\\ \\dots",
+    "at": [
+     640,
+     470
+    ],
+    "size": 56
+   },
+   "r": "{\"created\":[\"flat\"],\"changed\":[],\"summary\":\"math `flat`: \\\\color{#81c784}{f'(x)=\\\\cos x=0}\\\\ \\\\Righta\",\"warnings\":[]}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "E1",
+    "start": "end",
+    "caption": "In the limit, $f'(x)=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}$, which for $\\sin x$ is $\\cos x$.",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lim",
+       "duration": 0.6
+      },
+      "at": 0
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"E1_caption\",\"fadein_E1_caption\",\"fadein_lim\",\"fadeout_E1_caption\"],\"changed\":[\"lim\"],\"summary\":\"beat `E1` from 33s to 39s: \\\"In the limit, $f'(x)=\\\\lim_{h\\\\to 0}\\\\frac{f(x+h)-f(x)}{h}$, which for $\\\\sin x$ is $\\\\cos x$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"E1\",\"start\":33,\"end\":39.4,\"beat_end\":39}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "E2",
+    "start": "end",
+    "caption": "The tangent is flat exactly where $f'(x)=0$: at the peaks and troughs of $\\sin x$.",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "flat",
+       "duration": 1
+      },
+      "at": 0.6
+     }
+    ],
+    "min_duration": 5
+   },
+   "r": "{\"created\":[\"E2_caption\",\"fadein_E2_caption\",\"fadein_flat\",\"fadeout_E2_caption\"],\"changed\":[\"flat\"],\"summary\":\"beat `E2` from 39.4s to 44.9s: \\\"The tangent is flat exactly where $f'(x)=0$: at the peaks and troughs of $\\\\sin x$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"E2\",\"start\":39.4,\"end\":45.3,\"beat_end\":44.9}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 0 issue(s); lint is clean {\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 8 beat(s) to 15.0 chars/s: 47 action(s) moved, 46.3s to 44.0s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"The secant through $x$ and $x+h$ has slope $\\\\frac…\",\"shown_before\":4.5,\"shown_after\":5.067,\"factor\":1.126},{\"caption\":\"Here is the function f(x) = sin(x).\",\"shown_before\":4,\"shown_after\":2.933,\"factor\":0.733},{\"caption\":\"A secant joins two points. As the gap h shrinks i…\",\"shown_before\":6.5,\"shown_after\":5.333,\"factor\":0.821},{\"caption\":\"Slide the point along: the slope of the tangent i…\",\"shown_before\":8.5,\"shown_after\":5.667,\"factor\":0.667},{\"caption\":\"The slope curve is the derivative: f'(x) = cos(x).\",\"shown_before\":3.4,\"shown_after\":3.933,\"factor\":1.157},{\"caption\":\"Where the graph rises $f'>0$, where it falls $f'<…"
+  },
+  "retime: retimed 8 beat(s) to 15.0 chars/s: 47 action(s) moved, 46.3s to 44.0s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Derivative as the slope of the tangent\\\", 44s, 31 objects, 48 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Derivative as the slope of the tangent\",\"duration\":44,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"l2_t\":-4.779,\"l2_h\":2},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"beat1_caption\",\"kind\":\"text\",\"name\":\"The secant through $x$ and…\"},{\"id\":\"dq\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#ffb74d}{\\\\frac{f(x+h…\"},{\"id\":\"l2_ax1\",\"kind\":\"axes\",\"name\":\"Function axes\"},{\"id\":\"l2_ax2\",\"kind\":\"axes\",\"name\":\"Slope axes\"},{\"id\":\"l2\",\"kind\":\"group\",\"name\":\"derivative as slope\"},{\"id\":\"l2_f\",\"kind\":\"graph\",\"name\":\"Graph of sin(x)\"},{\"id\":\"l2_df\",\"kind\":\"derivative_graph\",\"name\":\"Derivative of sin(x)\"},{\"id\":\"l2_lab1\",\"kind\":\"text\""
+  },
+  "duration: 44s",
+  {
+   "name": "scene_save",
+   "args": {
+    "path": "projects/maths/curriculum-v2/h02/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/maths/curriculum-v2/h02/scene.json` (/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-a94e0439337a0eb8e/projects/maths/curriculum-v2/h02/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-a94e0439337a0eb8e/projects/maths/curriculum-v2/h02/scene.json\"}}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/curriculum-v2/h02.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-a94e0439337a0eb8e/exports/curriculum-v2/h02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1320,\"encoded_frames\":1320,\"duration\":44,\"scene_duration\":44,\"size_bytes\":3143112,\"elapsed_s\":7.98}"
+  },
+  "video: /Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-a94e0439337a0eb8e/exports/curriculum-v2/h02.mp4 1280x720 1320 frames, 44s",
+  "done"
+ ]
+}

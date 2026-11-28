@@ -86,7 +86,7 @@ fn formula_shapes_without_stroke_render_exactly_as_before() {
 
 #[test]
 fn showcase_renders_with_outline_icons_like_the_originals() {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/v2a-icons/scene.json");
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/maths/v2a-icons/scene.json");
     let s = Scene::from_json(&std::fs::read_to_string(path).unwrap()).unwrap();
     assert!(s.validate().is_empty(), "{:?}", s.validate());
     let dl = prayog_core::frame(&s, 6.8);

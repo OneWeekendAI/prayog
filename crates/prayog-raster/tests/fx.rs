@@ -143,7 +143,7 @@ fn fx_round_trips_through_json() {
 
 #[test]
 fn showcase_renders() {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/v1a-showcase/scene.json");
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/maths/v1a-showcase/scene.json");
     let s = Scene::from_json(&std::fs::read_to_string(path).unwrap()).unwrap();
     assert!(s.validate().is_empty(), "{:?}", s.validate());
     let dl = prayog_core::frame(&s, 3.0);

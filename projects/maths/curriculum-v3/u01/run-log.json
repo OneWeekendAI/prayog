@@ -1,0 +1,705 @@
+{
+ "checks": [
+  {
+   "expr": "1*2 - 1*0",
+   "v": 2,
+   "want": 2
+  },
+  {
+   "expr": "1*0 + 1*1",
+   "v": 1,
+   "want": 1
+  },
+  {
+   "expr": "0*0 + 2*1",
+   "v": 2,
+   "want": 2
+  },
+  {
+   "expr": "1*1 + 1*0",
+   "v": 1,
+   "want": 1
+  },
+  {
+   "expr": "0*1 + 2*0",
+   "v": 0,
+   "want": 0
+  },
+  {
+   "expr": "(0*0-1*0 + 1*2-2*0 + 2*2-1*2 + 1*0-0*2)/2",
+   "v": 2,
+   "want": 2
+  },
+  {
+   "expr": "1*2 - 1*2",
+   "v": 0,
+   "want": 0
+  },
+  {
+   "e": "1*2 - 1*k",
+   "o": "2 - k",
+   "ok": true,
+   "s": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "solve": "k = 2"
+  },
+  {
+   "e": "(a*d - b*c)",
+   "o": "a*d - b*c",
+   "ok": true,
+   "s": "equivalent at 20 random points (max relative error 0.0e0)"
+  }
+ ],
+ "runLog": [
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1*2 - 1*0"
+   },
+   "r": "2"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1*0 + 1*1"
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0*0 + 2*1"
+   },
+   "r": "2"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1*1 + 1*0"
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0*1 + 2*0"
+   },
+   "r": "0"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(0*0-1*0 + 1*2-2*0 + 2*2-1*2 + 1*0-0*2)/2"
+   },
+   "r": "2"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1*2 - 1*2"
+   },
+   "r": "0"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "1*2 - 1*k",
+    "other": "2 - k"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "solve",
+    "expr": "2 - k = 0",
+    "var": "k"
+   },
+   "r": "k = 2"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "(a*d - b*c)",
+    "other": "a*d - b*c"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  "cas ok 10",
+  {
+   "name": "scene_new",
+   "args": {
+    "title": "Matrices as linear transformations and the determinant",
+    "aspect": "16:9"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Matrices as linear transformations and the determinant\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_settings",
+   "args": {
+    "audience": "university"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"updated audience\",\"warnings\":[]}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "t",
+    "value": 0
+   },
+   "r": "{\"created\":[\"t\"],\"changed\":[],\"summary\":\"added variable t = 0\",\"warnings\":[]}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "k",
+    "value": 0
+   },
+   "r": "{\"created\":[\"k\"],\"changed\":[],\"summary\":\"added variable k = 0\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "ax",
+    "x_range": [
+     -5,
+     5,
+     1
+    ],
+    "y_range": [
+     -4,
+     4,
+     1
+    ],
+    "rect": [
+     30,
+     60,
+     700,
+     560
+    ],
+    "tick_format": "int"
+   },
+   "r": "{\"created\":[\"ax\"],\"changed\":[],\"summary\":\"visible axes `ax`\",\"warnings\":[]}"
+  },
+  {
+   "name": "grid_transform",
+   "args": {
+    "id": "gt",
+    "axes": "ax",
+    "matrix": [
+     [
+      1,
+      1
+     ],
+     [
+      "k",
+      2
+     ]
+    ],
+    "t": "t",
+    "range": 5
+   },
+   "r": "{\"created\":[\"gt_o_h0\",\"gt_o_v0\",\"gt_o_h1\",\"gt_o_v1\",\"gt_o_h2\",\"gt_o_v2\",\"gt_o_h3\",\"gt_o_v3\",\"gt_o_h4\",\"gt_o_v4\",\"gt_o_h5\",\"gt_o_v5\",\"gt_o_h6\",\"gt_o_v6\",\"gt_o_h7\",\"gt_o_v7\",\"gt_o_h8\",\"gt_o_v8\",\"gt_o_h9\",\"gt_o_v9\",\"gt_o_h10\",\"gt_o_v10\",\"gt_h0\",\"gt_v0\",\"gt_h1\",\"gt_v1\",\"gt_h2\",\"gt_v2\",\"gt_h3\",\"gt_v3\",\"gt_h4\",\"gt_v4\",\"gt_h5\",\"gt_v5\",\"gt_h6\",\"gt_v6\",\"gt_h7\",\"gt_v7\",\"gt_h8\",\"gt_v8\",\"gt_h9\",\"gt_v9\",\"gt_h10\",\"gt_v10\",\"gt_square\",\"gt_e1\",\"gt_e2\",\"gt\"],\"changed\":[],\"summary\":\"grid transformed by [[1, 1], [k, 2]] (morph t = t) as group `gt`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "ttl",
+    "tex": "\\text{Matrices as maps}",
+    "at": [
+     1000,
+     80
+    ],
+    "size": 54,
+    "color": "accent"
+   },
+   "r": "{\"created\":[\"ttl\"],\"changed\":[],\"summary\":\"math `ttl`: \\\\text{Matrices as maps}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "mat",
+    "tex": "A=\\begin{pmatrix}\\id{c1}{1}&\\id{c2}{1}\\\\ \\id{c1b}{0}&\\id{c2b}{2}\\end{pmatrix}",
+    "at": [
+     1000,
+     210
+    ],
+    "size": 72
+   },
+   "r": "{\"created\":[\"mat\"],\"changed\":[],\"summary\":\"math `mat`: A=\\\\begin{pmatrix}\\\\id{c1}{1}&\\\\id{c2}{1}\\\\\\\\\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "matk",
+    "tex": "A_k=\\begin{pmatrix}1&1\\\\ k&2\\end{pmatrix}",
+    "at": [
+     1000,
+     210
+    ],
+    "size": 72
+   },
+   "r": "{\"created\":[\"matk\"],\"changed\":[],\"summary\":\"math `matk`: A_k=\\\\begin{pmatrix}1&1\\\\\\\\ k&2\\\\end{pmatrix\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "map",
+    "tex": "\\mathbf{x}\\mapsto A\\mathbf{x}",
+    "at": [
+     1000,
+     350
+    ],
+    "size": 60
+   },
+   "r": "{\"created\":[\"map\"],\"changed\":[],\"summary\":\"math `map`: \\\\mathbf{x}\\\\mapsto A\\\\mathbf{x}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "ae1",
+    "tex": "A\\mathbf{e}_1=\\begin{pmatrix}1\\\\0\\end{pmatrix}",
+    "at": [
+     870,
+     480
+    ],
+    "size": 48,
+    "color": "good"
+   },
+   "r": "{\"created\":[\"ae1\"],\"changed\":[],\"summary\":\"math `ae1`: A\\\\mathbf{e}_1=\\\\begin{pmatrix}1\\\\\\\\0\\\\end{pm\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "ae2",
+    "tex": "A\\mathbf{e}_2=\\begin{pmatrix}1\\\\2\\end{pmatrix}",
+    "at": [
+     1130,
+     480
+    ],
+    "size": 48,
+    "color": "bad"
+   },
+   "r": "{\"created\":[\"ae2\"],\"changed\":[],\"summary\":\"math `ae2`: A\\\\mathbf{e}_2=\\\\begin{pmatrix}1\\\\\\\\2\\\\end{pm\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "area",
+    "template": "area = {2 - k:.2f}",
+    "at": [
+     1000,
+     590
+    ],
+    "size": 46,
+    "style": {
+     "color": "accent"
+    }
+   },
+   "r": "{\"created\":[\"area\"],\"changed\":[],\"summary\":\"live text `area`: \\\"area = {2 - k:.2f}\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "det",
+    "tex": "\\det A=\\id{ad}{1\\cdot 2}-\\id{bc}{1\\cdot 0}=2",
+    "at": [
+     1000,
+     350
+    ],
+    "size": 42
+   },
+   "r": "{\"created\":[\"det\"],\"changed\":[],\"summary\":\"math `det`: \\\\det A=\\\\id{ad}{1\\\\cdot 2}-\\\\id{bc}{1\\\\cdot \",\"warnings\":[]}"
+  },
+  {
+   "name": "ui_slider",
+   "args": {
+    "id": "sl",
+    "var": "k",
+    "min": 0,
+    "max": 2,
+    "at": [
+     830,
+     350
+    ],
+    "width": 340,
+    "label": "k"
+   },
+   "r": "{\"created\":[\"sl_track\",\"sl_knob\",\"sl_label\",\"sl\"],\"changed\":[],\"summary\":\"slider for `k` from 0 to 2 as group `sl`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_value",
+   "args": {
+    "id": "kv",
+    "template": "k = {k:.2f}",
+    "at": [
+     1000,
+     450
+    ],
+    "size": 46
+   },
+   "r": "{\"created\":[\"kv\"],\"changed\":[],\"summary\":\"live text `kv`: \\\"k = {k:.2f}\\\"\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "gen",
+    "tex": "\\det\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}=ad-bc",
+    "at": [
+     1000,
+     210
+    ],
+    "size": 52
+   },
+   "r": "{\"created\":[\"gen\"],\"changed\":[],\"summary\":\"math `gen`: \\\\det\\\\begin{pmatrix}a&b\\\\\\\\c&d\\\\end{pmatrix}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "fac",
+    "tex": "\\text{area factor}=|\\det A|",
+    "at": [
+     1000,
+     330
+    ],
+    "size": 48,
+    "color": "accent"
+   },
+   "r": "{\"created\":[\"fac\"],\"changed\":[],\"summary\":\"math `fac`: \\\\text{area factor}=|\\\\det A|\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "sing",
+    "tex": "\\det A=0\\Rightarrow\\text{plane collapses}",
+    "at": [
+     1000,
+     440
+    ],
+    "size": 44,
+    "color": "e"
+   },
+   "r": "{\"created\":[\"sing\"],\"changed\":[],\"summary\":\"math `sing`: \\\\det A=0\\\\Rightarrow\\\\text{plane collapses\",\"warnings\":[]}"
+  },
+  {
+   "name": "lesson_storyboard",
+   "args": {
+    "title": "Matrices as linear transformations and the determinant",
+    "beats": [
+     {
+      "caption": "A $2\\times 2$ matrix $A$ sends every point $\\mathbf{x}$ to $A\\mathbf{x}$. What does it do to area?",
+      "title": false,
+      "steps": [
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "ax",
+         "duration": 0
+        }
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "gt",
+         "duration": 0
+        }
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "ttl",
+         "duration": 0
+        }
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "mat"
+        }
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "map"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "The columns of $A$ are where the basis vectors land: $A\\mathbf{e}_1=(1,0)$ and $A\\mathbf{e}_2=(1,2)$.",
+      "title": false,
+      "steps": [
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "ttl"
+        }
+       },
+       {
+        "tool": "anim_recolor",
+        "args": {
+         "target": "mat",
+         "to": "good",
+         "parts": [
+          "c1",
+          "c1b"
+         ]
+        }
+       },
+       {
+        "tool": "anim_recolor",
+        "args": {
+         "target": "mat",
+         "to": "bad",
+         "parts": [
+          "c2",
+          "c2b"
+         ]
+        }
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "ae1"
+        }
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "ae2"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Applying $A$ to every point bends the grid into slanted lines that stay straight, parallel and evenly spaced.",
+      "title": false,
+      "steps": [
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "map"
+        }
+       },
+       {
+        "tool": "anim_tween_var",
+        "args": {
+         "var": "t",
+         "to": 1,
+         "duration": 5
+        }
+       }
+      ]
+     },
+     {
+      "caption": "The unit square becomes a parallelogram. Its area is the factor by which $A$ scales every area.",
+      "title": false,
+      "steps": [
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "area"
+        }
+       },
+       {
+        "tool": "anim_pulse",
+        "args": {
+         "target": "area",
+         "duration": 1
+        }
+       }
+      ]
+     },
+     {
+      "caption": "That factor is the determinant: $\\det A = ad-bc$.",
+      "title": false,
+      "steps": [
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "ae1"
+        }
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "ae2"
+        }
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "det"
+        }
+       },
+       {
+        "tool": "anim_recolor",
+        "args": {
+         "target": "det",
+         "to": "accent",
+         "parts": [
+          "ad",
+          "bc"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Slide the entry $k$ in the bottom row: $\\det = 2-k$ shrinks, and the plane flattens at $k=2$.",
+      "title": false,
+      "steps": [
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "det"
+        }
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "mat"
+        }
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "matk"
+        }
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "sl"
+        }
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "kv"
+        }
+       },
+       {
+        "tool": "anim_tween_var",
+        "args": {
+         "var": "k",
+         "to": 2,
+         "duration": 6
+        }
+       }
+      ]
+     },
+     {
+      "caption": "When $\\det A=0$ the whole plane is squashed onto a line, and no matrix can undo it.",
+      "title": false,
+      "steps": [
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "sl"
+        }
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "kv"
+        }
+       },
+       {
+        "tool": "anim_fade_out",
+        "args": {
+         "target": "matk"
+        }
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "gen"
+        }
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "fac"
+        }
+       },
+       {
+        "tool": "anim_fade_in",
+        "args": {
+         "target": "sing"
+        }
+       }
+      ]
+     }
+    ],
+    "append": true,
+    "title_card": false,
+    "recap": false,
+    "show_titles": false,
+    "pace": 1
+   },
+   "r": "{\"created\":[\"beat1_caption\",\"fadein_beat1_caption\",\"fadein_ax\",\"fadein_gt\",\"fadein_ttl\",\"fadein_mat\",\"fadein_map\",\"fadeout_beat1_caption\",\"beat2_caption\",\"fadein_beat2_caption\",\"fadeout_ttl\",\"recolor_mat\",\"recolor_mat_2\",\"fadein_ae1\",\"fadein_ae2\",\"fadeout_beat2_caption\",\"beat3_caption\",\"fadein_beat3_caption\",\"fadeout_map\",\"tween_t\",\"fadeout_beat3_caption\",\"beat4_caption\",\"fadein_beat4_caption\",\"fadein_area\",\"scale_area\",\"sc_area\",\"scale_area_2\",\"fadeout_beat4_caption\",\"beat5_caption\",\"fadein_beat5_caption\",\"fadeout_ae1\",\"fadeout_ae2\",\"fadein_det\",\"recolor_det\",\"fadeout_beat5_caption\",\"beat6_caption\",\"fadein_beat6_caption\",\"fadeout_det\",\"fadeout_mat\",\"fadein_matk\",\"fadein_sl\",\"fadein_kv\",\"tween_k\",\"fadeout_beat6_caption\",\"beat7_caption\",\"fadein_beat7_caption\",\"fadeout_sl\",\"fadeout_kv\",\"fade"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before: clean ",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix {\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 7 beat(s) to 15.0 chars/s: 42 action(s) moved, 46.1s to 50.1s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"A $2\\\\times 2$ matrix $A$ sends every point $\\\\math…\",\"shown_before\":6.6,\"shown_after\":7.133,\"factor\":1.081},{\"caption\":\"The columns of $A$ are where the basis vectors la…\",\"shown_before\":6.8,\"shown_after\":7.333,\"factor\":1.078},{\"caption\":\"Applying $A$ to every point bends the grid into s…\",\"shown_before\":7.3,\"shown_after\":7.867,\"factor\":1.078},{\"caption\":\"The unit square becomes a parallelogram. Its area…\",\"shown_before\":6.4,\"shown_after\":6.933,\"factor\":1.083},{\"caption\":\"That factor is the determinant: $\\\\det A = ad-bc$.\",\"shown_before\":3.3,\"shown_after\":3.867,\"factor\":1.172},{\"caption\":\"Slide the entry $k$ in the botto"
+  },
+  "retime retimed 7 beat(s) to 15.0 chars/s: 42 action(s) moved, 46.1s to 50.1s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after: clean ",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Matrices as linear transformations and the determinant\\\", 50.1s, 73 objects, 45 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Matrices as linear transformations and the determinant\",\"duration\":50.1,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"t\":0,\"k\":0,\"sc_area\":1},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"ax\",\"kind\":\"axes\",\"name\":\"Axes 2\"},{\"id\":\"gt\",\"kind\":\"group\",\"name\":\"Group (47 objects)\"},{\"id\":\"gt_o_h0\",\"kind\":\"parametric\",\"name\":\"Parametric curve\"},{\"id\":\"gt_o_v0\",\"kind\":\"parametric\",\"name\":\"Parametric curve\"},{\"id\":\"gt_o_h1\",\"kind\":\"parametric\",\"name\":\"Parametric curve\"},{\"id\":\"gt_o_v1\",\"kind\":\"parametric\",\"name\":\"Parametric curve\"},{\"id\":\"gt_o_h2\",\"kind\":\"parametric\",\"name\":\"Parametric curve\"},{\"id\":\"gt_"
+  },
+  "duration 50.1",
+  {
+   "name": "scene_save",
+   "args": {
+    "path": "projects/maths/curriculum-v3/u01/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/maths/curriculum-v3/u01/scene.json` (/Users/ritwiksingh/Desktop/extra/maths/projects/maths/curriculum-v3/u01/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/projects/maths/curriculum-v3/u01/scene.json\"}}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/curriculum-v3/u01.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/u01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1503,\"encoded_frames\":1503,\"duration\":50.1,\"scene_duration\":50.1,\"size_bytes\":10904240,\"elapsed_s\":9.03}"
+  },
+  "video {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/u01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1503,\"encoded_frames\":1503,\"duration\":50.1,\"scene_duration\":50.1,\"size_bytes\":10904240,\"elapsed_s\":9.03}",
+  "done"
+ ]
+}

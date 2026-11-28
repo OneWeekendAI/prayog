@@ -1,0 +1,1304 @@
+{
+ "runLog": [
+  {
+   "name": "help",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), object (6), style (3), number (3), shape (21), text (9), layout (12), group (5), anim (16), timeline (8), graph (19), linear (2), primitives (4), math (4), geometry (14), recipes (12), lesson (3), physics (13), physics_recipes (12), output (6). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (12)\",\"group (5)\",\"anim (16)\",\"timeline (8)\",\"graph (19)\",\"linear (2)\",\"primitives (4)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"physics (13)\",\"physics_recipes (12)\",\"output (6)\"]}}"
+  },
+  {
+   "name": "toolsets_list",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, core, geometry, graph, group, layout, lesson, linear, math, number, object, output, physics, physics_recipes, primitives, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\""
+  },
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "recipes",
+     "output"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "derivative",
+    "expr": "x^2+1"
+   },
+   "r": "2*x"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "2*x",
+    "other": "2*x"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "x^2+1",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "x^2+1",
+    "vars": {
+     "x": 1
+    }
+   },
+   "r": "2"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "derivative",
+    "expr": "2/3*u^(3/2)",
+    "var": "u"
+   },
+   "r": "2/3*(3/2*u^(3/2 - 1))"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "2/3*(3/2*u^(3/2 - 1))",
+    "other": "sqrt(u)"
+   },
+   "r": "equivalent at 20 random points (max relative error 1.1e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "derivative",
+    "expr": "2/3*(x^2+1)^(3/2)"
+   },
+   "r": "2/3*(3/2*(x^2 + 1)^(3/2 - 1)*(2*x))"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "2/3*(3/2*(x^2 + 1)^(3/2 - 1)*(2*x))",
+    "other": "2*x*sqrt(x^2+1)"
+   },
+   "r": "equivalent at 20 random points (max relative error 2.3e-16)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "solve",
+    "expr": "2*x*sqrt(x^2+1) = 2*x",
+    "var": "x",
+    "lo": -1,
+    "hi": 1
+   },
+   "r": "x = 0"
+  },
+  "curves meet: x = 0",
+  {
+   "name": "cas",
+   "args": {
+    "op": "expand",
+    "expr": "(2*x*sqrt(x^2+1)-2*x)"
+   },
+   "r": "-2*x + 2*x*sqrt(x^2 + 1)"
+  },
+  "expand: -2*x + 2*x*sqrt(x^2 + 1)",
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "-2*x + 2*x*sqrt(x^2 + 1)",
+    "other": "2*x*sqrt(x^2+1)-2*x"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2/3*u^(3/2)",
+    "vars": {
+     "u": 2
+    }
+   },
+   "r": "1.8856180831641267"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2/3*u^(3/2)",
+    "vars": {
+     "u": 1
+    }
+   },
+   "r": "0.6666666666666666"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "derivative",
+    "expr": "x^2"
+   },
+   "r": "2*x"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "2*x",
+    "other": "2*x"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "x^2",
+    "vars": {
+     "x": 1
+    }
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "x^2",
+    "vars": {
+     "x": 0
+    }
+   },
+   "r": "0"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "2/3*(2*sqrt(2)-1)-1",
+    "other": "(4*sqrt(2)-5)/3"
+   },
+   "r": "equivalent at 20 random points (max relative error 0.0e0)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(4*sqrt(2)-5)/3",
+    "vars": {}
+   },
+   "r": "0.2189514164974602"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*x*sqrt(x^2+1)-2*x",
+    "vars": {
+     "x": 0.1
+    }
+   },
+   "r": "0.0009975124224178011"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*x*sqrt(x^2+1)-2*x",
+    "vars": {
+     "x": 0.5
+    }
+   },
+   "r": "0.1180339887498949"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*x*sqrt(x^2+1)-2*x",
+    "vars": {
+     "x": 1
+    }
+   },
+   "r": "0.8284271247461903"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*sqrt(2)-2",
+    "vars": {}
+   },
+   "r": "0.8284271247461903"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*1*sqrt(1^2+1)-2*1",
+    "vars": {}
+   },
+   "r": "0.8284271247461903"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*sqrt(2)-2",
+    "vars": {}
+   },
+   "r": "0.8284271247461903"
+  },
+  "CAS ok",
+  {
+   "name": "scene_new",
+   "args": {
+    "title": "Area between curves with u-substitution"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Area between curves with u-substitution\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_settings",
+   "args": {
+    "audience": "higher"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"updated audience\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "ax",
+    "x_range": [
+     0,
+     1.2,
+     0.2
+    ],
+    "y_range": [
+     0,
+     3,
+     1
+    ],
+    "rect": [
+     70,
+     70,
+     620,
+     480
+    ],
+    "tick_format": "decimal"
+   },
+   "r": "{\"created\":[\"ax\"],\"changed\":[],\"summary\":\"visible axes `ax`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "gT",
+    "on": "ax",
+    "expr": "2*x*sqrt(x^2+1)",
+    "style": {
+     "color": "#58c4dd",
+     "width": 6
+    }
+   },
+   "r": "{\"created\":[\"gT\"],\"changed\":[],\"summary\":\"graph y = 2*x*sqrt(x^2+1) `gT`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "gB",
+    "on": "ax",
+    "expr": "2*x",
+    "style": {
+     "color": "#ffd166",
+     "width": 6
+    }
+   },
+   "r": "{\"created\":[\"gB\"],\"changed\":[],\"summary\":\"graph y = 2*x `gB`\",\"warnings\":[]}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "b",
+    "value": 0.001
+   },
+   "r": "{\"created\":[\"b\"],\"changed\":[],\"summary\":\"added variable b = 0.001\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_area",
+   "args": {
+    "id": "reg",
+    "graph": "gT",
+    "other": "gB",
+    "from": 0,
+    "to": "b",
+    "samples": 120,
+    "style": {
+     "fill": "#ba68c8",
+     "fill_opacity": 0.55,
+     "color": "#ba68c8",
+     "width": 0
+    }
+   },
+   "r": "{\"created\":[\"reg\"],\"changed\":[],\"summary\":\"area under `gT` from 0 to b\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_vline",
+   "args": {
+    "id": "v1",
+    "on": "ax",
+    "x": 1,
+    "style": {
+     "color": "#c9ced6",
+     "width": 2,
+     "dash": "dashed"
+    }
+   },
+   "r": "{\"created\":[\"v1\"],\"changed\":[],\"summary\":\"vertical line x = 1\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lT",
+    "tex": "\\color{#58c4dd}{y=2x\\sqrt{x^2+1}}",
+    "at": [
+     250,
+     170
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"lT\"],\"changed\":[],\"summary\":\"math `lT`: \\\\color{#58c4dd}{y=2x\\\\sqrt{x^2+1}}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lB",
+    "tex": "\\color{#ffd166}{y=2x}",
+    "at": [
+     560,
+     470
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"lB\"],\"changed\":[],\"summary\":\"math `lB`: \\\\color{#ffd166}{y=2x}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lA",
+    "tex": "\\color{#e1bee7}{A}",
+    "at": [
+     610,
+     250
+    ],
+    "size": 60
+   },
+   "r": "{\"created\":[\"lA\"],\"changed\":[],\"summary\":\"math `lA`: \\\\color{#e1bee7}{A}\",\"warnings\":[]}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "c",
+    "value": 0.001
+   },
+   "r": "{\"created\":[\"c\"],\"changed\":[],\"summary\":\"added variable c = 0.001\",\"warnings\":[]}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "d",
+    "value": 1.001
+   },
+   "r": "{\"created\":[\"d\"],\"changed\":[],\"summary\":\"added variable d = 1.001\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_area",
+   "args": {
+    "id": "reg2",
+    "graph": "gT",
+    "from": 0,
+    "to": "c",
+    "samples": 120,
+    "style": {
+     "fill": "#58c4dd",
+     "fill_opacity": 0.45,
+     "color": "#58c4dd",
+     "width": 0
+    }
+   },
+   "r": "{\"created\":[\"reg2\"],\"changed\":[],\"summary\":\"area under `gT` from 0 to c\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lx",
+    "tex": "\\color{#ffffff}{\\approx 1.219}",
+    "at": [
+     330,
+     400
+    ],
+    "size": 44
+   },
+   "r": "{\"created\":[\"lx\"],\"changed\":[],\"summary\":\"math `lx`: \\\\color{#ffffff}{\\\\approx 1.219}\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "ax3",
+    "x_range": [
+     0,
+     2.4,
+     0.5
+    ],
+    "y_range": [
+     0,
+     1.6,
+     0.5
+    ],
+    "rect": [
+     770,
+     50,
+     460,
+     250
+    ],
+    "tick_format": "decimal"
+   },
+   "r": "{\"created\":[\"ax3\"],\"changed\":[],\"summary\":\"visible axes `ax3`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "gU",
+    "on": "ax3",
+    "expr": "sqrt(x)",
+    "style": {
+     "color": "#ff8a65",
+     "width": 6
+    }
+   },
+   "r": "{\"created\":[\"gU\"],\"changed\":[],\"summary\":\"graph y = sqrt(x) `gU`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_area",
+   "args": {
+    "id": "reg3",
+    "graph": "gU",
+    "from": 1,
+    "to": "d",
+    "samples": 80,
+    "style": {
+     "fill": "#ff8a65",
+     "fill_opacity": 0.5,
+     "color": "#ff8a65",
+     "width": 0
+    }
+   },
+   "r": "{\"created\":[\"reg3\"],\"changed\":[],\"summary\":\"area under `gU` from 1 to d\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lu",
+    "tex": "\\color{#ff8a65}{y=\\sqrt{u}}",
+    "at": [
+     1000,
+     90
+    ],
+    "size": 36
+   },
+   "r": "{\"created\":[\"lu\"],\"changed\":[],\"summary\":\"math `lu`: \\\\color{#ff8a65}{y=\\\\sqrt{u}}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "lu2",
+    "tex": "\\color{#ffffff}{\\approx 1.219}",
+    "at": [
+     1060,
+     235
+    ],
+    "size": 38
+   },
+   "r": "{\"created\":[\"lu2\"],\"changed\":[],\"summary\":\"math `lu2`: \\\\color{#ffffff}{\\\\approx 1.219}\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "ttl",
+    "tex": "\\text{Area between curves, with a substitution}",
+    "at": [
+     640,
+     36
+    ],
+    "size": 40,
+    "color": "#ffffff"
+   },
+   "r": "{\"created\":[\"ttl\"],\"changed\":[],\"summary\":\"math `ttl`: \\\\text{Area between curves, with a substi\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "chk",
+    "tex": "\\text{gap at }x=1:\\ \\color{#ba68c8}{2\\sqrt{2}-2\\approx 0.83}",
+    "at": [
+     990,
+     500
+    ],
+    "size": 42
+   },
+   "r": "{\"created\":[\"chk\"],\"changed\":[],\"summary\":\"math `chk`: \\\\text{gap at }x=1:\\\\ \\\\color{#ba68c8}{2\\\\sq\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_equation",
+   "args": {
+    "id": "q",
+    "tex": true,
+    "at": [
+     990,
+     270
+    ],
+    "size": 52,
+    "line_height": 150,
+    "lines": [
+     "\\text{top: }\\color{#58c4dd}{2x\\sqrt{x^2+1}}",
+     "\\text{bottom: }\\color{#ffd166}{2x}"
+    ]
+   },
+   "r": "{\"created\":[\"q\",\"q.l0\",\"q.l1\"],\"changed\":[],\"summary\":\"equation `q` with 2 lines (q.l0..q.l1)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "a0",
+    "tex": "A=\\int_0^1\\left(\\color{#58c4dd}{2x\\sqrt{x^2+1}}-\\color{#ffd166}{2x}\\right)dx",
+    "at": [
+     990,
+     200
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"a0\"],\"changed\":[],\"summary\":\"math `a0`: A=\\\\int_0^1\\\\left(\\\\color{#58c4dd}{2x\\\\sqrt{\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "a1",
+    "tex": "=\\id{i1}{\\int_0^1 2x\\sqrt{x^2+1}\\,dx}-\\id{i2}{\\int_0^1 2x\\,dx}",
+    "at": [
+     990,
+     330
+    ],
+    "size": 40
+   },
+   "r": "{\"created\":[\"a1\"],\"changed\":[],\"summary\":\"math `a1`: =\\\\id{i1}{\\\\int_0^1 2x\\\\sqrt{x^2+1}\\\\,dx}-\\\\i\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "s0",
+    "tex": "\\color{#ff8a65}{u=x^2+1}\\ \\Rightarrow\\ du=2x\\,dx",
+    "at": [
+     990,
+     350
+    ],
+    "size": 42
+   },
+   "r": "{\"created\":[\"s0\"],\"changed\":[],\"summary\":\"math `s0`: \\\\color{#ff8a65}{u=x^2+1}\\\\ \\\\Rightarrow\\\\ d\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "s1",
+    "tex": "x=0\\mapsto u=1,\\quad x=1\\mapsto u=2",
+    "at": [
+     990,
+     430
+    ],
+    "size": 36,
+    "color": "#c9ced6"
+   },
+   "r": "{\"created\":[\"s1\"],\"changed\":[],\"summary\":\"math `s1`: x=0\\\\mapsto u=1,\\\\quad x=1\\\\mapsto u=2\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "s2",
+    "tex": "\\int_0^1\\id{p1}{\\sqrt{x^2+1}}\\,\\id{p2}{2x\\,dx}=\\int_1^2\\sqrt{u}\\,du",
+    "at": [
+     990,
+     520
+    ],
+    "size": 38
+   },
+   "r": "{\"created\":[\"s2\"],\"changed\":[],\"summary\":\"math `s2`: \\\\int_0^1\\\\id{p1}{\\\\sqrt{x^2+1}}\\\\,\\\\id{p2}{2\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_equation",
+   "args": {
+    "id": "e",
+    "tex": true,
+    "at": [
+     990,
+     420
+    ],
+    "size": 44,
+    "line_height": 100,
+    "align_on": "=",
+    "lines": [
+     "\\int_1^2\\sqrt{u}\\,du=\\left[\\tfrac{2}{3}u^{3/2}\\right]_1^2",
+     "=\\tfrac{2}{3}\\left(2\\sqrt{2}-1\\right)"
+    ]
+   },
+   "r": "{\"created\":[\"e\",\"e.l0\",\"e.l1\"],\"changed\":[],\"summary\":\"equation `e` with 2 lines (e.l0..e.l1)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "e2",
+    "tex": "\\int_0^1 2x\\,dx=\\left[x^2\\right]_0^1=1",
+    "at": [
+     990,
+     570
+    ],
+    "size": 44
+   },
+   "r": "{\"created\":[\"e2\"],\"changed\":[],\"summary\":\"math `e2`: \\\\int_0^1 2x\\\\,dx=\\\\left[x^2\\\\right]_0^1=1\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_equation",
+   "args": {
+    "id": "f",
+    "tex": true,
+    "at": [
+     990,
+     330
+    ],
+    "size": 52,
+    "line_height": 150,
+    "align_on": "=",
+    "lines": [
+     "A=\\tfrac{2}{3}\\left(2\\sqrt{2}-1\\right)-1",
+     "=\\color{#83e377}{\\dfrac{4\\sqrt{2}-5}{3}\\approx 0.219}"
+    ]
+   },
+   "r": "{\"created\":[\"f\",\"f.l0\",\"f.l1\"],\"changed\":[],\"summary\":\"equation `f` with 2 lines (f.l0..f.l1)\",\"warnings\":[]}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "S1",
+    "start": 0,
+    "caption": "Find the area between $y=2x\\sqrt{x^2+1}$ and the line $y=2x$ for $0\\le x\\le 1$.",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "ax",
+       "duration": 0.01
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lT",
+       "duration": 0.01
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lB",
+       "duration": 0.01
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "ttl",
+       "duration": 0.01
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "gT",
+       "duration": 1.3
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "gB",
+       "duration": 1
+      },
+      "at": 0.9
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "q",
+       "duration": 0.2
+      },
+      "at": 0
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"S1_caption\",\"fadein_S1_caption\",\"fadein_ax\",\"fadein_lT\",\"fadein_lB\",\"fadein_ttl\",\"draw_gT\",\"draw_gB\",\"fadein_q\",\"fadeout_S1_caption\"],\"changed\":[\"ax\",\"lT\",\"lB\",\"ttl\",\"gT\",\"gB\",\"q\"],\"summary\":\"beat `S1` from 0s to 6s: \\\"Find the area between $y=2x\\\\sqrt{x^2+1}$ and the line $y=2x$ for $0\\\\le x\\\\le 1$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"S1\",\"start\":0,\"end\":6.4,\"beat_end\":6}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "S2",
+    "start": "end",
+    "caption": "Sweep the region: area is the integral of top minus bottom, split into two integrals.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "q",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "reg",
+       "duration": 0.3
+      },
+      "at": 0.1
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "b",
+       "to": 1,
+       "duration": 2.2
+      },
+      "at": 0.3
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "v1",
+       "duration": 0.6
+      },
+      "at": 2.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lA",
+       "duration": 0.6
+      },
+      "at": 2.4
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "a0",
+       "duration": 1.8
+      },
+      "at": 2.6
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "a1",
+       "duration": 1.8
+      },
+      "at": 4.6
+     }
+    ],
+    "min_duration": 8
+   },
+   "r": "{\"created\":[\"S2_caption\",\"fadein_S2_caption\",\"fadeout_q\",\"fadein_reg\",\"tween_b\",\"fadein_v1\",\"fadein_lA\",\"draw_a0\",\"draw_a1\",\"fadeout_S2_caption\"],\"changed\":[\"q\",\"reg\",\"b\",\"v1\",\"lA\",\"a0\",\"a1\"],\"summary\":\"beat `S2` from 6.4s to 14.4s: \\\"Sweep the region: area is the integral of top minus bottom, split into two integrals.\\\"\",\"warnings\":[],\"data\":{\"action\":\"S2\",\"start\":6.4,\"end\":14.8,\"beat_end\":14.4}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "S3",
+    "start": "end",
+    "caption": "Substitute $u=x^2+1$, so $du=2x\\,dx$, and the limits $0,1$ become $1,2$.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "a0",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "a1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "lA",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "reg",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "ax3",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "gU",
+       "duration": 0.6
+      },
+      "at": 0.5
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lu",
+       "duration": 0.6
+      },
+      "at": 0.8
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "s0",
+       "duration": 1.6
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "s1",
+       "duration": 1.4
+      },
+      "at": 2.4
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "s2",
+       "duration": 2
+      },
+      "at": 4
+     },
+     {
+      "tool": "anim_highlight",
+      "args": {
+       "target": "s2",
+       "parts": [
+        "p1"
+       ],
+       "color": "#ff8a65",
+       "duration": 1
+      },
+      "at": 6.2
+     },
+     {
+      "tool": "anim_highlight",
+      "args": {
+       "target": "s2",
+       "parts": [
+        "p2"
+       ],
+       "color": "#ffd166",
+       "duration": 1
+      },
+      "at": 6.8
+     }
+    ],
+    "min_duration": 9
+   },
+   "r": "{\"created\":[\"S3_caption\",\"fadein_S3_caption\",\"fadeout_a0\",\"fadeout_a1\",\"fadeout_lA\",\"fadeout_reg\",\"fadein_ax3\",\"fadein_gU\",\"fadein_lu\",\"draw_s0\",\"draw_s1\",\"draw_s2\",\"recolor_s2\",\"recolor_s2_2\",\"recolor_s2_3\",\"recolor_s2_4\",\"fadeout_S3_caption\"],\"changed\":[\"a0\",\"a1\",\"lA\",\"reg\",\"ax3\",\"gU\",\"lu\",\"s0\",\"s1\",\"s2\"],\"summary\":\"beat `S3` from 14.8s to 23.8s: \\\"Substitute $u=x^2+1$, so $du=2x\\\\,dx$, and the limits $0,1$ become $1,2$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"S3\",\"start\":14.8,\"end\":24.2,\"beat_end\":23.8}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "S3b",
+    "start": "end",
+    "caption": "Same area, simpler shape: both pictures give $1.219$.",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "reg2",
+       "duration": 0.3
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "c",
+       "to": 1,
+       "duration": 2.4
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "d",
+       "to": 2,
+       "duration": 2.4
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "reg3",
+       "duration": 0.3
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lx",
+       "duration": 0.6
+      },
+      "at": 2.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lu2",
+       "duration": 0.6
+      },
+      "at": 2.6
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "reg2",
+       "duration": 0.8
+      },
+      "at": 3.4
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "reg3",
+       "duration": 0.8
+      },
+      "at": 3.4
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"S3b_caption\",\"fadein_S3b_caption\",\"fadein_reg2\",\"tween_c\",\"tween_d\",\"fadein_reg3\",\"fadein_lx\",\"fadein_lu2\",\"scale_reg2\",\"sc_reg2\",\"scale_reg2_2\",\"scale_reg3\",\"sc_reg3\",\"scale_reg3_2\",\"fadeout_S3b_caption\"],\"changed\":[\"reg2\",\"c\",\"d\",\"reg3\",\"lx\",\"lu2\"],\"summary\":\"beat `S3b` from 24.2s to 30.2s: \\\"Same area, simpler shape: both pictures give $1.219$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"S3b\",\"start\":24.2,\"end\":30.6,\"beat_end\":30.2}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "S4",
+    "start": "end",
+    "caption": "Now it is a power rule, and the straight line integrates to $1$.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "s0",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "s1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "s2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "lx",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "lu2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ax3",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "gU",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "reg3",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "lu",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "reg2",
+       "duration": 0.5
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "reg",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "lA",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "e",
+       "duration": 3
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "e2",
+       "duration": 1.8
+      },
+      "at": 4
+     }
+    ],
+    "min_duration": 8
+   },
+   "r": "{\"created\":[\"S4_caption\",\"fadein_S4_caption\",\"fadeout_s0\",\"fadeout_s1\",\"fadeout_s2\",\"fadeout_lx\",\"fadeout_lu2\",\"fadeout_ax3\",\"fadeout_gU\",\"fadeout_reg3\",\"fadeout_lu\",\"fadeout_reg2\",\"fadein_reg_2\",\"fadein_lA_2\",\"draw_e\",\"draw_e2\",\"fadeout_S4_caption\"],\"changed\":[\"s0\",\"s1\",\"s2\",\"lx\",\"lu2\",\"ax3\",\"gU\",\"reg3\",\"lu\",\"reg2\",\"reg\",\"lA\",\"e\",\"e2\"],\"summary\":\"beat `S4` from 30.6s to 38.6s: \\\"Now it is a power rule, and the straight line integrates to $1$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"S4\",\"start\":30.6,\"end\":39,\"beat_end\":38.6}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "S5",
+    "start": "end",
+    "caption": "Subtract: $A=\\frac{4\\sqrt{2}-5}{3}\\approx 0.219$ square units.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "e",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "e2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "f",
+       "duration": 3
+      },
+      "at": 0.7
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "reg",
+       "duration": 1
+      },
+      "at": 4.2
+     },
+     {
+      "tool": "anim_highlight",
+      "args": {
+       "target": "lA",
+       "color": "#ba68c8",
+       "duration": 1
+      },
+      "at": 4.4
+     }
+    ],
+    "min_duration": 7
+   },
+   "r": "{\"created\":[\"S5_caption\",\"fadein_S5_caption\",\"fadeout_e\",\"fadeout_e2\",\"draw_f\",\"scale_reg\",\"sc_reg\",\"scale_reg_2\",\"hl1\",\"draw_hl1\",\"fadeout_hl1\",\"fadeout_S5_caption\"],\"changed\":[\"e\",\"e2\",\"f\",\"reg\"],\"summary\":\"beat `S5` from 39s to 46s: \\\"Subtract: $A=\\\\frac{4\\\\sqrt{2}-5}{3}\\\\approx 0.219$ square units.\\\"\",\"warnings\":[],\"data\":{\"action\":\"S5\",\"start\":39,\"end\":46.4,\"beat_end\":46}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "S6",
+    "start": "end",
+    "caption": "Sanity check: the gap grows from $0$ to $0.83$, so $0.22$ is plausible.",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "chk",
+       "duration": 1
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_pulse",
+      "args": {
+       "target": "reg",
+       "duration": 1
+      },
+      "at": 1.8
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"S6_caption\",\"fadein_S6_caption\",\"fadein_chk\",\"scale_reg_3\",\"scale_reg_4\",\"fadeout_S6_caption\"],\"changed\":[\"chk\",\"reg\"],\"summary\":\"beat `S6` from 46.4s to 52.4s: \\\"Sanity check: the gap grows from $0$ to $0.83$, so $0.22$ is plausible.\\\"\",\"warnings\":[],\"data\":{\"action\":\"S6\",\"start\":46.4,\"end\":52.8,\"beat_end\":52.4}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"8 issue(s): 0 error(s), 8 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":8,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_over_curve\",\"ids\":[\"lA\",\"gB\"],\"message\":\"text `lA` sits on the curve `gB` at t=9.1s: move the text clear of the line (an offset beside the curve, or give it a background)\"},{\"severity\":\"warning\",\"code\":\"text_over_curve\",\"ids\":[\"lx\",\"gB\"],\"message\":\"text `lx` sits on the curve `gB` at t=27.1s: move the text clear of the line (an offset beside the curve, or give it a background)\"},{\"severity\":\"warning\",\"code\":\"text_over_curve\",\"ids\":[\"lx\",\"gT\"],\"message\":\"text `lx` sits on the curve `gT` at t=27.1s: move the text clear of the line (an offset beside the curve, or give it a background)\"},{\"severity\":\"warning\",\"code\""
+  },
+  "lint before autofix: 8 issue(s): [?] text `lA` sits on the curve `gB` at t=9.1s: move the text clear of the line (an offset beside the curve, or give it a background) | [?] text `lx` sits on the curve `gB` at t=27.1s: move the text clear of the line (an offset beside the curve, or give it a background) | [?] text `lx` sits on the curve `gT` at t=27.1s: move the text clear of the line (an offset beside the curve, or give it a background) | [?] text `s0` overlaps the tick labels of axes `ax3` at t=16.1s | [?] dead time from 12.8s to 14.4s (1.6s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 28.4s to 30.2s (1.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 36.4s to 38.6s (2.2s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 44.4s to 46.0s (1.6s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 5 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_over_curve\",\"ids\":[\"lA\",\"gB\"],\"what\":\"moved `lA` by (0, 28) off the curve `gB`\"},{\"code\":\"text_over_curve\",\"ids\":[\"lx\",\"gB\"],\"what\":\"moved `lx` by (0, 68) off the curve `gB`\"},{\"code\":\"tick_overlap\",\"ids\":[\"s0\",\"ax3\"],\"what\":\"moved `s0` by (0, 27) off the tick labels of `ax3`\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (44.4s to 46.0s shortened by 0.8s; 36.4s to 38.6s shortened by 1.4s; 28.4s to 30.2s shortened by 1.0s; 12.8s to 14.4s shortened by 0.8s)\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`ax` appears at once at t=0\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 5 issue(s); lint is clean {\"clean\":true,\"fixed\":[{\"code\":\"text_over_curve\",\"ids\":[\"lA\",\"gB\"],\"what\":\"moved `lA` by (0, 28) off the curve `gB`\"},{\"code\":\"text_over_curve\",\"ids\":[\"lx\",\"gB\"],\"what\":\"moved `lx` by (0, 68) off the curve `gB`\"},{\"code\":\"tick_overlap\",\"ids\":[\"s0\",\"ax3\"],\"what\":\"moved `s0` by (0, 27) off the tick labels of `ax3`\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (44.4s to 46.0s shortened by 0.8s; 36.4s to 38.6s shortened by 1.4s; 28.4s to 30.2s shortened by 1.0s; 12.8s to 14.4s shortened by",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 7 beat(s) to 15.0 chars/s: 76 action(s) moved, 49.8s to 39.9s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"Find the area between $y=2x\\\\sqrt{x^2+1}$ and the…\",\"shown_before\":6,\"shown_after\":5.867,\"factor\":0.978},{\"caption\":\"Sweep the region: area is the integral of top min…\",\"shown_before\":7.2,\"shown_after\":6.267,\"factor\":0.87},{\"caption\":\"Substitute $u=x^2+1$, so $du=2x\\\\,dx$, and the lim…\",\"shown_before\":9,\"shown_after\":5.4,\"factor\":0.6},{\"caption\":\"Same area, simpler shape: both pictures give $1.2…\",\"shown_before\":5,\"shown_after\":4.133,\"factor\":0.827},{\"caption\":\"Now it is a power rule, and the straight line int…\",\"shown_before\":6.6,\"shown_after\":4.867,\"factor\":0.737},{\"caption\":\"Subtract: $A=\\\\frac{4\\\\sqrt{2}-5}{3}\\\\approx"
+  },
+  "retime: retimed 7 beat(s) to 15.0 chars/s: 76 action(s) moved, 49.8s to 39.9s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Area between curves with u-substitution\\\", 39.9s, 41 objects, 80 actions, 6 vars\",\"warnings\":[],\"data\":{\"title\":\"Area between curves with u-substitution\",\"duration\":39.9,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"b\":0.001,\"c\":0.001,\"d\":1.001,\"sc_reg2\":1,\"sc_reg3\":1,\"sc_reg\":1},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"ax\",\"kind\":\"axes\",\"name\":\"Axes 2\"},{\"id\":\"gT\",\"kind\":\"graph\",\"name\":\"Graph of 2*x*sqrt(x^2+1)\"},{\"id\":\"gB\",\"kind\":\"graph\",\"name\":\"Graph of 2*x\"},{\"id\":\"reg\",\"kind\":\"polygon\",\"name\":\"Polygon (242 points)\"},{\"id\":\"v1\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"lT\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#58c4dd}{y=2x\\\\sqrt{x…\"},{\"id\":\"lB\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#ffd166}{y=2x}\"},{\"id\":\"lA\",\""
+  },
+  "duration: 39.9s",
+  {
+   "name": "scene_save",
+   "args": {
+    "path": "projects/maths/curriculum-v3/h05/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/maths/curriculum-v3/h05/scene.json` (/Users/ritwiksingh/Desktop/extra/maths/projects/maths/curriculum-v3/h05/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/projects/maths/curriculum-v3/h05/scene.json\"}}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/curriculum-v3/h05.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/h05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1197,\"encoded_frames\":1197,\"duration\":39.9,\"scene_duration\":39.9,\"size_bytes\":3509370,\"elapsed_s\":8}"
+  },
+  "video: /Users/ritwiksingh/Desktop/extra/maths/exports/curriculum-v3/h05.mp4 1280x720 1197 frames, 39.9s",
+  "done"
+ ]
+}

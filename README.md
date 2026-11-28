@@ -90,7 +90,7 @@ cargo test --workspace && ./scripts/build-wasm.sh && node scripts/smoke.mjs && (
 
 ## Status
 
-MCP-first launch: M1-M4 done, M5 done except the equation step morph, M6 (packaging) not started. Live preview, native MP4 export and TeX math are built. Curriculum eval: 32 of 32 topics pass, average visual score 3.31 of 5 (target 4); see [projects/curriculum-v2/SCORECARD.md](projects/curriculum-v2/SCORECARD.md).
+MCP-first launch: M1-M4 done, M5 done except the equation step morph, M6 (packaging) not started. Live preview, native MP4 export and TeX math are built. Curriculum eval: 32 of 32 topics pass, average visual score 3.31 of 5 (target 4); see [projects/maths/curriculum-v2/SCORECARD.md](projects/maths/curriculum-v2/SCORECARD.md).
 
 ## Driving Prayog from an LLM (MCP)
 

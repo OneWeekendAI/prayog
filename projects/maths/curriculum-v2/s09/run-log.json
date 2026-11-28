@@ -1,0 +1,778 @@
+{
+ "checks": [
+  {
+   "expr": "3+2",
+   "v": 5,
+   "y": 5
+  },
+  {
+   "expr": "1+3",
+   "v": 4,
+   "y": 4
+  },
+  {
+   "expr": "2+3",
+   "v": 5,
+   "y": 5
+  },
+  {
+   "expr": "3+1",
+   "v": 4,
+   "y": 4
+  },
+  {
+   "expr": "sqrt(5^2+4^2)",
+   "v": 6.4031242374328485,
+   "y": 6.4031242374328485
+  },
+  {
+   "expr": "2*2",
+   "v": 4,
+   "y": 4
+  },
+  {
+   "expr": "2*1",
+   "v": 2,
+   "y": 2
+  },
+  {
+   "expr": "0.5*2",
+   "v": 1,
+   "y": 1
+  },
+  {
+   "expr": "0.5*1",
+   "v": 0.5,
+   "y": 0.5
+  },
+  {
+   "expr": "-1*2",
+   "v": -2,
+   "y": -2
+  },
+  {
+   "expr": "-1*1",
+   "v": -1,
+   "y": -1
+  },
+  {
+   "expr": "3*2",
+   "v": 6,
+   "y": 6
+  },
+  {
+   "expr": "3*1",
+   "v": 3,
+   "y": 3
+  },
+  {
+   "expr": "sqrt((2*2)^2+2^2)",
+   "v": 4.47213595499958,
+   "y": 4.47213595499958
+  },
+  {
+   "expr": "2*sqrt(2^2+1^2)",
+   "v": 4.47213595499958,
+   "y": 4.47213595499958
+  },
+  {
+   "op": "expand",
+   "s": "10"
+  },
+  {
+   "op": "solve",
+   "s": "k = 2"
+  }
+ ],
+ "runLog": [
+  {
+   "name": "help",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), object (6), style (3), number (3), shape (21), text (9), layout (12), group (5), anim (16), timeline (8), graph (19), linear (2), math (4), geometry (14), recipes (12), lesson (3), output (6). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (12)\",\"group (5)\",\"anim (16)\",\"timeline (8)\",\"graph (19)\",\"linear (2)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"output (6)\"]}}"
+  },
+  {
+   "name": "toolsets_list",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, core, geometry, graph, group, layout, lesson, linear, math, number, object, output, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"style_set\",\"style_copy\",\"palette_set\"]},{\"name\":\"number\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"var_add\",\"var_set\",\"var_list\"]},{\"name\":\"shape\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"shape_point\",\"shape_segment\",\"shape_line\",\"shape_ray\",\"shape_polyline\",\"shape_polygon\",\"shape_rect\",\"shape_square\",\"shape_regular_polygon\",\"shape_circle\",\"shape_ellipse\",\"shape_arc\",\"shape_sector\",\"shape_arrow\",\"shape_vector\",\"shape_right_angle\",\"shape_angle_mark\",\"shape_tick_marks\",\"shape_triangle\",\"shape_brace\",\"shape_dot_grid\"]},{\"name\":\"text\",\"enabled\":true,\"tools\":9,\"tool_names\":[\"text_add\",\"text_math\",\"text_title\",\"text_caption\",\"text_value\",\"text_label\",\"text_equation\",\"text_table\",\"text_list\"]},{\"name\":\"layout\",\"enabled\":true,\"tools\":1"
+  },
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "linear",
+     "recipes",
+     "geometry"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_new",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Untitled\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_settings",
+   "args": {
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"updated audience\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "3+2",
+    "vars": {}
+   },
+   "r": "5"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1+3",
+    "vars": {}
+   },
+   "r": "4"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2+3",
+    "vars": {}
+   },
+   "r": "5"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "3+1",
+    "vars": {}
+   },
+   "r": "4"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(5^2+4^2)",
+    "vars": {}
+   },
+   "r": "6.4031242374328485"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*2",
+    "vars": {}
+   },
+   "r": "4"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*1",
+    "vars": {}
+   },
+   "r": "2"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.5*2",
+    "vars": {}
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.5*1",
+    "vars": {}
+   },
+   "r": "0.5"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "-1*2",
+    "vars": {}
+   },
+   "r": "-2"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "-1*1",
+    "vars": {}
+   },
+   "r": "-1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "3*2",
+    "vars": {}
+   },
+   "r": "6"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "3*1",
+    "vars": {}
+   },
+   "r": "3"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt((2*2)^2+2^2)",
+    "vars": {}
+   },
+   "r": "4.47213595499958"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*sqrt(2^2+1^2)",
+    "vars": {}
+   },
+   "r": "4.47213595499958"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "expand",
+    "expr": "2*(3+2)"
+   },
+   "r": "10"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "solve",
+    "expr": "2*k = 4",
+    "var": "k"
+   },
+   "r": "k = 2"
+  },
+  "cas checks ok 17",
+  {
+   "name": "lesson_storyboard",
+   "args": {
+    "title": "Vectors: adding and scaling",
+    "audience": "secondary",
+    "recap": false,
+    "show_titles": false,
+    "beats": [
+     {
+      "caption": "A vector has a size and a direction. Add $\\vec{u}=(3,1)$ and $\\vec{v}=(2,3)$ tip to tail: the sum is $(5,4)$.",
+      "recipe": {
+       "name": "recipe_vector_addition",
+       "args": {
+        "id": "va",
+        "u": [
+         3,
+         1
+        ],
+        "v": [
+         2,
+         3
+        ],
+        "title": "",
+        "color": "a",
+        "accent": "accent"
+       }
+      }
+     }
+    ]
+   },
+   "r": "{\"created\":[\"card_title\",\"fadein_card_title\",\"wait\",\"wait_clock\",\"fadeout_card_title\",\"va_ax\",\"va_u\",\"va_v\",\"va_v0\",\"va_u0\",\"va_w\",\"va_tu\",\"va_tv\",\"va_tw\",\"va_l1\",\"va_l2\",\"va_l3\",\"va_l4\",\"beat1_caption\",\"beat2_caption\",\"beat3_caption\",\"beat4_caption\",\"va\",\"l1_caption_caption\",\"fadein_l1_caption_caption\",\"fadeout_l1_caption_caption\",\"fadein_va\",\"fadeout_va_ax\",\"fadeout_va\"],\"changed\":[],\"summary\":\"lesson \\\"Vectors: adding and scaling\\\": 1 beat(s) plus title card, 29.1s, 20 objects\",\"warnings\":[],\"data\":{\"title\":\"Vectors: adding and scaling\",\"duration\":29.1,\"objects\":20,\"beats\":[{\"beat\":1,\"caption\":\"A vector has a size and a direction. Add $\\\\vec{u}=(3,1)$ and $\\\\vec{v}=(2,3)$ tip to tail: the sum is $(5,4)$.\",\"title\":null,\"kind\":\"recipe vector_addition\",\"start\":1.6,\"end\":27.9}],\"scene\":{\"title\":\"Vectors: adding and scaling\",\"duration\":29.1,\"viewport\":{\"w\":1280,\"h\":720},\"captions\":[{\"start\":1.6,\"text\":\"Draw the first vector u from the origin.\"},{\"start\":6,\"text\":\"Start the second vector v where u ends: tip to tail.\"},{\"start\":10.4,\"text\":\"u + v goes from the start of u to the tip of v, closing a parallelogram.\"},{\"start\":16.3,\"text\":\"In components, add x with x and y with y.\"},{\"start\":20.2,\"text\":\"A vector has a size and a direction. Add $\\\\vec{u}=(3,1)$ and $\\\\vec{v}=(2,3)$ tip to tail: the sum is $(5,4)$.\"}]}}}"
+  },
+  {
+   "name": "var_add",
+   "args": {
+    "name": "k",
+    "value": 1
+   },
+   "r": "{\"created\":[\"k\"],\"changed\":[],\"summary\":\"added variable k = 1\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "sp",
+    "x_range": [
+     -3,
+     6,
+     1
+    ],
+    "y_range": [
+     -2,
+     4,
+     1
+    ],
+    "rect": [
+     70,
+     60,
+     810,
+     540
+    ]
+   },
+   "r": "{\"created\":[\"sp\"],\"changed\":[],\"summary\":\"visible axes `sp`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_vector",
+   "args": {
+    "id": "wv",
+    "space": "sp",
+    "components": [
+     2,
+     1
+    ],
+    "style": {
+     "color": "#ba68c8",
+     "width": 6,
+     "dash": [
+      10,
+      8
+     ]
+    }
+   },
+   "r": "{\"created\":[\"wv\"],\"changed\":[],\"summary\":\"vector `wv`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_vector",
+   "args": {
+    "id": "kwv",
+    "space": "sp",
+    "components": [
+     "2*k",
+     "k"
+    ],
+    "style": {
+     "color": "#ff8a65",
+     "width": 8
+    }
+   },
+   "r": "{\"created\":[\"kwv\"],\"changed\":[],\"summary\":\"vector `kwv`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "wl",
+    "tex": "\\vec{w}",
+    "space": "sp",
+    "at": [
+     0.5,
+     1.1
+    ],
+    "size": 40,
+    "color": "#ba68c8"
+   },
+   "r": "{\"created\":[\"wl\"],\"changed\":[],\"summary\":\"math `wl`: \\\\vec{w}\",\"warnings\":[]}"
+  },
+  {
+   "name": "ui_slider",
+   "args": {
+    "id": "ks",
+    "var": "k",
+    "min": -1,
+    "max": 3,
+    "at": [
+     950,
+     200
+    ],
+    "width": 260,
+    "name": "k"
+   },
+   "r": "{\"created\":[\"ks_track\",\"ks_knob\",\"ks_label\",\"ks\"],\"changed\":[],\"summary\":\"slider for `k` from -1 to 3 as group `ks`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "kf",
+    "tex": "k\\vec{w}=(2k,\\ k)",
+    "at": [
+     1090,
+     330
+    ],
+    "size": 40,
+    "color": "#ff8a65"
+   },
+   "r": "{\"created\":[\"kf\"],\"changed\":[],\"summary\":\"math `kf`: k\\\\vec{w}=(2k,\\\\ k)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "kf2",
+    "tex": "\\vec{w}=(2,\\ 1)",
+    "at": [
+     1090,
+     420
+    ],
+    "size": 40,
+    "color": "#ba68c8"
+   },
+   "r": "{\"created\":[\"kf2\"],\"changed\":[],\"summary\":\"math `kf2`: \\\\vec{w}=(2,\\\\ 1)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "s1",
+    "tex": "\\color{#81c784}{\\vec{u}+\\vec{v}} = (3+2,\\ 1+3) = (5,\\ 4)",
+    "at": [
+     640,
+     250
+    ],
+    "size": 64
+   },
+   "r": "{\"created\":[\"s1\"],\"changed\":[],\"summary\":\"math `s1`: \\\\color{#81c784}{\\\\vec{u}+\\\\vec{v}} = (3+2,\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "s2",
+    "tex": "\\color{#ff8a65}{k\\vec{w}} = (k\\cdot 2,\\ k\\cdot 1)",
+    "at": [
+     640,
+     400
+    ],
+    "size": 64
+   },
+   "r": "{\"created\":[\"s2\"],\"changed\":[],\"summary\":\"math `s2`: \\\\color{#ff8a65}{k\\\\vec{w}} = (k\\\\cdot 2,\\\\ \",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "s3",
+    "tex": "\\text{Add the components. Scale every component.}",
+    "at": [
+     640,
+     520
+    ],
+    "size": 44
+   },
+   "r": "{\"created\":[\"s3\"],\"changed\":[],\"summary\":\"math `s3`: \\\\text{Add the components. Scale every co\",\"warnings\":[]}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B2",
+    "caption": "Multiply by a number $k$: every component is scaled, so $k\\vec{w}=(2k,\\,k)$ stretches or shrinks $\\vec{w}$.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "va",
+       "duration": 0.6
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "sp",
+       "duration": 0.8
+      },
+      "at": 0.5
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "wv",
+       "duration": 0.6
+      },
+      "at": 1.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "wl",
+       "duration": 0.6
+      },
+      "at": 1.6
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "kwv",
+       "duration": 0.6
+      },
+      "at": 1.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "ks_track",
+       "duration": 0.6
+      },
+      "at": 2.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "ks_knob",
+       "duration": 0.6
+      },
+      "at": 2.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "ks_label",
+       "duration": 0.6
+      },
+      "at": 2.4
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "kf2",
+       "duration": 0.8
+      },
+      "at": 2.6
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "kf",
+       "duration": 1.2
+      },
+      "at": 3.2
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "k",
+       "to": 2.5,
+       "duration": 2.5
+      },
+      "at": 4.5
+     },
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "k",
+       "to": 0.5,
+       "duration": 2.2
+      },
+      "at": 7.2
+     }
+    ],
+    "min_duration": 9.6
+   },
+   "r": "{\"created\":[\"B2_caption\",\"fadein_B2_caption\",\"fadeout_va_2\",\"draw_sp\",\"draw_wv\",\"fadein_wl\",\"draw_kwv\",\"fadein_ks_track\",\"fadein_ks_knob\",\"fadein_ks_label\",\"draw_kf2\",\"draw_kf\",\"tween_k\",\"tween_k_2\",\"fadeout_B2_caption\"],\"changed\":[\"va\",\"sp\",\"wv\",\"wl\",\"kwv\",\"ks_track\",\"ks_knob\",\"ks_label\",\"kf2\",\"kf\",\"k\"],\"summary\":\"beat `B2` from 28.1s to 37.8s: \\\"Multiply by a number $k$: every component is scaled, so $k\\\\vec{w}=(2k,\\\\,k)$ stretches or shrinks $\\\\vec{w}$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B2\",\"start\":28.1,\"end\":38.2,\"beat_end\":37.8}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B3",
+    "caption": "A negative $k$ flips the vector round to point the opposite way: $k=-1$ gives $(-2,-1)$.",
+    "steps": [
+     {
+      "tool": "anim_tween_var",
+      "args": {
+       "var": "k",
+       "to": -1,
+       "duration": 2.8
+      },
+      "at": 0.6
+     }
+    ],
+    "min_duration": 5
+   },
+   "r": "{\"created\":[\"B3_caption\",\"fadein_B3_caption\",\"tween_k_3\",\"fadeout_B3_caption\"],\"changed\":[\"k\"],\"summary\":\"beat `B3` from 38.2s to 44.1s: \\\"A negative $k$ flips the vector round to point the opposite way: $k=-1$ gives $(-2,-1)$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B3\",\"start\":38.2,\"end\":44.5,\"beat_end\":44.1}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B4",
+    "caption": "Add vectors by adding components. Scale a vector by scaling each component.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "sp",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "wv",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "kwv",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "wl",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ks_track",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ks_knob",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ks_label",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "kf",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "kf2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "s1",
+       "duration": 1.4
+      },
+      "at": 0.25
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "s2",
+       "duration": 1.4
+      },
+      "at": 1.9
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "s3",
+       "duration": 1.2
+      },
+      "at": 3.5
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B4_caption\",\"fadein_B4_caption\",\"fadeout_sp\",\"fadeout_wv\",\"fadeout_kwv\",\"fadeout_wl\",\"fadeout_ks_track\",\"fadeout_ks_knob\",\"fadeout_ks_label\",\"fadeout_kf\",\"fadeout_kf2\",\"draw_s1\",\"draw_s2\",\"draw_s3\",\"fadeout_B4_caption\"],\"changed\":[\"sp\",\"wv\",\"kwv\",\"wl\",\"ks_track\",\"ks_knob\",\"ks_label\",\"kf\",\"kf2\",\"s1\",\"s2\",\"s3\"],\"summary\":\"beat `B4` from 44.5s to 50.5s: \\\"Add vectors by adding components. Scale a vector by scaling each component.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B4\",\"start\":44.5,\"end\":50.9,\"beat_end\":50.5}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 0 issue(s); lint is clean {\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 8 beat(s) to 15.0 chars/s: 59 action(s) moved, 51.9s to 49.6s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"Draw the first vector u from the origin.\",\"shown_before\":4,\"shown_after\":3.267,\"factor\":0.817},{\"caption\":\"Start the second vector v where u ends: tip to ta…\",\"shown_before\":4,\"shown_after\":4.067,\"factor\":1.017},{\"caption\":\"u + v goes from the start of u to the tip of v, c…\",\"shown_before\":5.5,\"shown_after\":5.4,\"factor\":0.982},{\"caption\":\"In components, add x with x and y with y.\",\"shown_before\":3.5,\"shown_after\":3.333,\"factor\":0.952},{\"caption\":\"A vector has a size and a direction. Add $\\\\vec{u}…\",\"shown_before\":7.3,\"shown_after\":7.867,\"factor\":1.078},{\"caption\":\"Multiply by a number $k$: every component is scal…\",\"shown_before\":9.7,\"shown_after\":7.733,\"factor\":0.797},{\"caption\":\"A negative $k$ flips the vector round to point th…\",\"shown_before\":5.9,\"shown_after\":6.467,\"factor\":1.096},{\"caption\":\"Add vectors by adding components. Scale a vector…\",\"shown_before\":6,\"shown_after\":5.6,\"factor\":0.933}],\"actions_moved\":59,\"duration_before\":51.9,\"duration_after\":49.6,\"dead_time_closed\":false}}"
+  },
+  "retime: retimed 8 beat(s) to 15.0 chars/s: 59 action(s) moved, 51.9s to 49.6s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Vectors: adding and scaling\\\", 49.6s, 37 objects, 62 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Vectors: adding and scaling\",\"duration\":49.6,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"wait_clock\":0,\"sc_va_w\":1,\"k\":1},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"card_title\",\"kind\":\"text\",\"name\":\"Vectors: adding and scaling\"},{\"id\":\"va_ax\",\"kind\":\"axes\",\"name\":\"Axes\"},{\"id\":\"va\",\"kind\":\"group\",\"name\":\"vector addition\"},{\"id\":\"va_u\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"va_v\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"va_v0\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"va_u0\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"va_w\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"va_tu\",\"kind\":\"text\",\"name\":\"u\"},{\"id\":\"va_tv\",\"kind\":\"text\",\"name\":\"v\"},{\"id\":\"va_tw\",\"kind\":\"text\",\"name\":\"u + v\"},{\"id\":\"va_l1\",\"kind\":\"text\",\"name\":\"u = (3, 1)\"},{\"id\":\"va_l2\",\"kind\":\"text\",\"name\":\"v = (2, 3)\"},{\"id\":\"va_l3\",\"kind\":\"text\",\"name\":\"u + v = (3 + 2, 1 + 3)\"},{\"id\":\"va_l4\",\"kind\":\"text\",\"name\":\"= (5, 4)\"},{\"id\":\"beat1_caption\",\"kind\":\"text\",\"name\":\"Draw the first vector u fro…\"},{\"id\":\"beat2_caption\",\"kind\":\"text\",\"name\":\"Start the second vector v w…\"},{\"id\":\"beat3_caption\",\"kind\":\"text\",\"name\":\"u + v goes from the start o…\"},{\"id\":\"beat4_caption\",\"kind\":\"text\",\"name\":\"In components, add x with x…\"},{\"id\":\"l1_caption_caption\",\"kind\":\"text\",\"name\":\"A vector has a size and a d…\"},{\"id\":\"sp\",\"kind\":\"axes\""
+  },
+  "duration: 49.6s",
+  {
+   "name": "scene_save",
+   "args": {
+    "path": "projects/maths/curriculum-v2/s09/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/maths/curriculum-v2/s09/scene.json` (/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/projects/maths/curriculum-v2/s09/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/projects/maths/curriculum-v2/s09/scene.json\"}}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/curriculum-v2/s09.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/exports/curriculum-v2/s09.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1488,\"encoded_frames\":1488,\"duration\":49.6,\"scene_duration\":49.6,\"size_bytes\":2735719,\"elapsed_s\":15.89}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/exports/curriculum-v2/s09.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1488,\"encoded_frames\":1488,\"duration\":49.6,\"scene_duration\":49.6,\"size_bytes\":2735719,\"elapsed_s\":15.89}",
+  "done true"
+ ]
+}

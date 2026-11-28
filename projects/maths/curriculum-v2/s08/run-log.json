@@ -1,0 +1,2114 @@
+{
+ "checks": [
+  {
+   "expr": "2+4+4+4+5+5+7+9",
+   "v": 40,
+   "y": 40
+  },
+  {
+   "expr": "40/8",
+   "v": 5,
+   "y": 5
+  },
+  {
+   "expr": "(2-5)^2",
+   "v": 9,
+   "y": 9
+  },
+  {
+   "expr": "(4-5)^2",
+   "v": 1,
+   "y": 1
+  },
+  {
+   "expr": "(4-5)^2",
+   "v": 1,
+   "y": 1
+  },
+  {
+   "expr": "(4-5)^2",
+   "v": 1,
+   "y": 1
+  },
+  {
+   "expr": "(5-5)^2",
+   "v": 0,
+   "y": 0
+  },
+  {
+   "expr": "(5-5)^2",
+   "v": 0,
+   "y": 0
+  },
+  {
+   "expr": "(7-5)^2",
+   "v": 4,
+   "y": 4
+  },
+  {
+   "expr": "(9-5)^2",
+   "v": 16,
+   "y": 16
+  },
+  {
+   "expr": "(2-5)+(4-5)+(4-5)+(4-5)+(5-5)+(5-5)+(7-5)+(9-5)",
+   "v": 0,
+   "y": 0
+  },
+  {
+   "expr": "9+1+1+1+0+0+4+16",
+   "v": 32,
+   "y": 32
+  },
+  {
+   "expr": "32/8",
+   "v": 4,
+   "y": 4
+  },
+  {
+   "expr": "sqrt(4)",
+   "v": 2,
+   "y": 2
+  },
+  {
+   "expr": "5-2",
+   "v": 3,
+   "y": 3
+  },
+  {
+   "expr": "5+2",
+   "v": 7,
+   "y": 7
+  },
+  {
+   "expr": "5-2*2",
+   "v": 1,
+   "y": 1
+  },
+  {
+   "expr": "5+2*2",
+   "v": 9,
+   "y": 9
+  },
+  {
+   "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+   "v": 0.19947114020071635,
+   "y": 0.19947114
+  },
+  {
+   "e": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+   "o": "1/(2*sqrt(2*pi))*exp(-((x-5)/2)^2/2)",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 6.6e-18)"
+  },
+  {
+   "a1": null,
+   "a2": null
+  },
+  {
+   "op": "expand",
+   "s": "32"
+  },
+  {
+   "op": "solve",
+   "s": "x = 3, x = 7"
+  },
+  {
+   "op": "constants",
+   "s": "Error: cas failed: unknown op `constants` (derivative | simplify | evaluate | equivalent | expand | solve)\nargs: {\"op\":\"constants\",\"expr\":\"exp(-(x-5)^2/8)/(2*sq"
+  }
+ ],
+ "runLog": [
+  {
+   "name": "help",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), object (6), style (3), number (3), shape (21), text (9), layout (12), group (5), anim (16), timeline (8), graph (19), linear (2), math (4), geometry (14), recipes (12), lesson (3), output (6). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (12)\",\"group (5)\",\"anim (16)\",\"timeline (8)\",\"graph (19)\",\"linear (2)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"output (6)\"]}}"
+  },
+  {
+   "name": "toolsets_list",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, core, geometry, graph, group, layout, lesson, linear, math, number, object, output, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"style_set\",\"style_copy\",\"palette_set\"]},{\"name\":\"number\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"var_add\",\"var_set\",\"var_list\"]},{\"name\":\"shape\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"shape_point\",\"shape_segment\",\"shape_line\",\"shape_ray\",\"shape_polyline\",\"shape_polygon\",\"shape_rect\",\"shape_square\",\"shape_regular_polygon\",\"shape_circle\",\"shape_ellipse\",\"shape_arc\",\"shape_sector\",\"shape_arrow\",\"shape_vector\",\"shape_right_angle\",\"shape_angle_mark\",\"shape_tick_marks\",\"shape_triangle\",\"shape_brace\",\"shape_dot_grid\"]},{\"name\":\"text\",\"enabled\":true,\"tools\":9,\"tool_names\":[\"text_add\",\"text_math\",\"text_title\",\"text_caption\",\"text_value\",\"text_label\",\"text_equation\",\"text_table\",\"text_list\"]},{\"name\":\"layout\",\"enabled\":true,\"tools\":1"
+  },
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "linear"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_new",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Untitled\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_settings",
+   "args": {
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"updated audience\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2+4+4+4+5+5+7+9",
+    "vars": {}
+   },
+   "r": "40"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "40/8",
+    "vars": {}
+   },
+   "r": "5"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(2-5)^2",
+    "vars": {}
+   },
+   "r": "9"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(4-5)^2",
+    "vars": {}
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(4-5)^2",
+    "vars": {}
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(4-5)^2",
+    "vars": {}
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(5-5)^2",
+    "vars": {}
+   },
+   "r": "0"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(5-5)^2",
+    "vars": {}
+   },
+   "r": "0"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(7-5)^2",
+    "vars": {}
+   },
+   "r": "4"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(9-5)^2",
+    "vars": {}
+   },
+   "r": "16"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(2-5)+(4-5)+(4-5)+(4-5)+(5-5)+(5-5)+(7-5)+(9-5)",
+    "vars": {}
+   },
+   "r": "0"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "9+1+1+1+0+0+4+16",
+    "vars": {}
+   },
+   "r": "32"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "32/8",
+    "vars": {}
+   },
+   "r": "4"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(4)",
+    "vars": {}
+   },
+   "r": "2"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "5-2",
+    "vars": {}
+   },
+   "r": "3"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "5+2",
+    "vars": {}
+   },
+   "r": "7"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "5-2*2",
+    "vars": {}
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "5+2*2",
+    "vars": {}
+   },
+   "r": "9"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 5
+    }
+   },
+   "r": "0.19947114020071635"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "other": "1/(2*sqrt(2*pi))*exp(-((x-5)/2)^2/2)"
+   },
+   "r": "equivalent at 20 random points (max relative error 6.6e-18)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 3
+    }
+   },
+   "r": "0.12098536225957168"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 3.2
+    }
+   },
+   "r": "0.13304262494937744"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 3.4
+    }
+   },
+   "r": "0.14484577638074136"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 3.6
+    }
+   },
+   "r": "0.15612696668338064"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 3.8
+    }
+   },
+   "r": "0.16661230144589984"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 4
+    }
+   },
+   "r": "0.17603266338214976"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 4.2
+    }
+   },
+   "r": "0.1841350701516617"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 4.4
+    }
+   },
+   "r": "0.19069390773026207"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 4.6
+    }
+   },
+   "r": "0.19552134698772794"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 4.8
+    }
+   },
+   "r": "0.1984762737385059"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 5
+    }
+   },
+   "r": "0.19947114020071635"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 5.2
+    }
+   },
+   "r": "0.1984762737385059"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 5.4
+    }
+   },
+   "r": "0.19552134698772794"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 5.6
+    }
+   },
+   "r": "0.19069390773026207"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 5.800000000000001
+    }
+   },
+   "r": "0.18413507015166164"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 6
+    }
+   },
+   "r": "0.17603266338214976"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 6.2
+    }
+   },
+   "r": "0.16661230144589984"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 6.4
+    }
+   },
+   "r": "0.1561269666833806"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 6.6
+    }
+   },
+   "r": "0.14484577638074142"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 6.800000000000001
+    }
+   },
+   "r": "0.13304262494937738"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 7
+    }
+   },
+   "r": "0.12098536225957168"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 1
+    }
+   },
+   "r": "0.02699548325659403"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 1.4
+    }
+   },
+   "r": "0.039475079150447075"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 1.8
+    }
+   },
+   "r": "0.05546041733972777"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 2.2
+    }
+   },
+   "r": "0.07486373281787244"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 2.6
+    }
+   },
+   "r": "0.09709302749160649"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 3
+    }
+   },
+   "r": "0.12098536225957168"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 3.4000000000000004
+    }
+   },
+   "r": "0.14484577638074142"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 3.8000000000000003
+    }
+   },
+   "r": "0.16661230144589984"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 4.2
+    }
+   },
+   "r": "0.1841350701516617"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 4.6
+    }
+   },
+   "r": "0.19552134698772794"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 5
+    }
+   },
+   "r": "0.19947114020071635"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 5.4
+    }
+   },
+   "r": "0.19552134698772794"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 5.800000000000001
+    }
+   },
+   "r": "0.18413507015166164"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 6.2
+    }
+   },
+   "r": "0.16661230144589984"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 6.6000000000000005
+    }
+   },
+   "r": "0.14484577638074134"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 7
+    }
+   },
+   "r": "0.12098536225957168"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 7.4
+    }
+   },
+   "r": "0.09709302749160646"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 7.800000000000001
+    }
+   },
+   "r": "0.0748637328178724"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 8.2
+    }
+   },
+   "r": "0.05546041733972782"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 8.600000000000001
+    }
+   },
+   "r": "0.03947507915044703"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "vars": {
+     "x": 9
+    }
+   },
+   "r": "0.02699548325659403"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "expand",
+    "expr": "(2-5)^2+(4-5)^2*3+(5-5)^2*2+(7-5)^2+(9-5)^2"
+   },
+   "r": "32"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "solve",
+    "expr": "(x-5)^2 = 4",
+    "var": "x"
+   },
+   "r": "x = 3, x = 7"
+  },
+  "cas checks ok 24",
+  {
+   "name": "lesson_storyboard",
+   "args": {
+    "title": "Mean, variance and the normal curve",
+    "audience": "secondary",
+    "recap": false,
+    "show_titles": false,
+    "beats": [
+     {
+      "caption": "How do we describe a whole set of numbers? With a centre, $\\mu$, and a spread, $\\sigma$.",
+      "steps": [
+       {
+        "tool": "text_math",
+        "args": {
+         "id": "q",
+         "tex": "\\mu,\\ \\sigma^2,\\ \\text{bell curve}",
+         "at": [
+          640,
+          320
+         ],
+         "size": 90
+        }
+       },
+       {
+        "tool": "anim_write",
+        "args": {
+         "target": "q",
+         "duration": 1.4
+        },
+        "at": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "r": "{\"created\":[\"card_title\",\"fadein_card_title\",\"wait\",\"wait_clock\",\"fadeout_card_title\",\"beat1_caption\",\"fadein_beat1_caption\",\"q\",\"draw_q\",\"fadeout_beat1_caption\",\"fadeout_q\"],\"changed\":[],\"summary\":\"lesson \\\"Mean, variance and the normal curve\\\": 1 beat(s) plus title card, 9.1s, 3 objects\",\"warnings\":[],\"data\":{\"title\":\"Mean, variance and the normal curve\",\"duration\":9.1,\"objects\":3,\"beats\":[{\"beat\":1,\"caption\":\"How do we describe a whole set of numbers? With a centre, $\\\\mu$, and a spread, $\\\\sigma$.\",\"title\":null,\"kind\":\"steps\",\"start\":1.6,\"end\":7.9}],\"scene\":{\"title\":\"Mean, variance and the normal curve\",\"duration\":9.1,\"viewport\":{\"w\":1280,\"h\":720},\"captions\":[{\"start\":1.6,\"text\":\"How do we describe a whole set of numbers? With a centre, $\\\\mu$, and a spread, $\\\\sigma$.\"}]}}}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "dp",
+    "x_range": [
+     0,
+     10,
+     1
+    ],
+    "y_range": [
+     0,
+     3.5,
+     1
+    ],
+    "rect": [
+     90,
+     70,
+     1100,
+     340
+    ]
+   },
+   "r": "{\"created\":[\"dp\"],\"changed\":[],\"summary\":\"visible axes `dp`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "d0",
+    "space": "dp",
+    "at": [
+     2,
+     0.5
+    ],
+    "radius": 22,
+    "style": {
+     "color": "#58c4dd",
+     "fill": "#58c4dd",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"d0\"],\"changed\":[],\"summary\":\"point `d0` at (2, 0.5)\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "d1",
+    "space": "dp",
+    "at": [
+     4,
+     0.5
+    ],
+    "radius": 22,
+    "style": {
+     "color": "#58c4dd",
+     "fill": "#58c4dd",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"d1\"],\"changed\":[],\"summary\":\"point `d1` at (4, 0.5)\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "d2",
+    "space": "dp",
+    "at": [
+     4,
+     1.5
+    ],
+    "radius": 22,
+    "style": {
+     "color": "#58c4dd",
+     "fill": "#58c4dd",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"d2\"],\"changed\":[],\"summary\":\"point `d2` at (4, 1.5)\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "d3",
+    "space": "dp",
+    "at": [
+     4,
+     2.5
+    ],
+    "radius": 22,
+    "style": {
+     "color": "#58c4dd",
+     "fill": "#58c4dd",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"d3\"],\"changed\":[],\"summary\":\"point `d3` at (4, 2.5)\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "d4",
+    "space": "dp",
+    "at": [
+     5,
+     0.5
+    ],
+    "radius": 22,
+    "style": {
+     "color": "#58c4dd",
+     "fill": "#58c4dd",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"d4\"],\"changed\":[],\"summary\":\"point `d4` at (5, 0.5)\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "d5",
+    "space": "dp",
+    "at": [
+     5,
+     1.5
+    ],
+    "radius": 22,
+    "style": {
+     "color": "#58c4dd",
+     "fill": "#58c4dd",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"d5\"],\"changed\":[],\"summary\":\"point `d5` at (5, 1.5)\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "d6",
+    "space": "dp",
+    "at": [
+     7,
+     0.5
+    ],
+    "radius": 22,
+    "style": {
+     "color": "#58c4dd",
+     "fill": "#58c4dd",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"d6\"],\"changed\":[],\"summary\":\"point `d6` at (7, 0.5)\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "shape_point",
+   "args": {
+    "id": "d7",
+    "space": "dp",
+    "at": [
+     9,
+     0.5
+    ],
+    "radius": 22,
+    "style": {
+     "color": "#58c4dd",
+     "fill": "#58c4dd",
+     "fill_opacity": 1
+    }
+   },
+   "r": "{\"created\":[\"d7\"],\"changed\":[],\"summary\":\"point `d7` at (9, 0.5)\",\"warnings\":[\"style.fill has no effect on a point\",\"style.fill_opacity has no effect on a point\"]}"
+  },
+  {
+   "name": "graph_vline",
+   "args": {
+    "id": "meanL",
+    "on": "dp",
+    "x": 5,
+    "style": {
+     "color": "#ffd166",
+     "width": 4,
+     "dash": [
+      8,
+      6
+     ]
+    }
+   },
+   "r": "{\"created\":[\"meanL\"],\"changed\":[],\"summary\":\"vertical line x = 5\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "meanT",
+    "tex": "\\mu = 5",
+    "at": [
+     640,
+     62
+    ],
+    "size": 38,
+    "color": "#ffd166"
+   },
+   "r": "{\"created\":[\"meanT\"],\"changed\":[],\"summary\":\"math `meanT`: \\\\mu = 5\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "eqMean",
+    "tex": "\\color{#ffd166}{\\mu} = \\frac{2+4+4+4+5+5+7+9}{8} = \\frac{40}{8} = \\color{#ffd166}{5}",
+    "at": [
+     640,
+     560
+    ],
+    "size": 56
+   },
+   "r": "{\"created\":[\"eqMean\"],\"changed\":[],\"summary\":\"math `eqMean`: \\\\color{#ffd166}{\\\\mu} = \\\\frac{2+4+4+4+5+5\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_arrow",
+   "args": {
+    "id": "ad0",
+    "space": "dp",
+    "from": [
+     2,
+     0.5
+    ],
+    "to": [
+     5,
+     0.5
+    ],
+    "style": {
+     "color": "#ef5350",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"ad0\"],\"changed\":[],\"summary\":\"arrow `ad0`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_arrow",
+   "args": {
+    "id": "ad1",
+    "space": "dp",
+    "from": [
+     4,
+     0.5
+    ],
+    "to": [
+     5,
+     0.5
+    ],
+    "style": {
+     "color": "#ef5350",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"ad1\"],\"changed\":[],\"summary\":\"arrow `ad1`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_arrow",
+   "args": {
+    "id": "ad2",
+    "space": "dp",
+    "from": [
+     4,
+     1.5
+    ],
+    "to": [
+     5,
+     1.5
+    ],
+    "style": {
+     "color": "#ef5350",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"ad2\"],\"changed\":[],\"summary\":\"arrow `ad2`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_arrow",
+   "args": {
+    "id": "ad3",
+    "space": "dp",
+    "from": [
+     4,
+     2.5
+    ],
+    "to": [
+     5,
+     2.5
+    ],
+    "style": {
+     "color": "#ef5350",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"ad3\"],\"changed\":[],\"summary\":\"arrow `ad3`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_arrow",
+   "args": {
+    "id": "ad6",
+    "space": "dp",
+    "from": [
+     7,
+     0.5
+    ],
+    "to": [
+     5,
+     0.5
+    ],
+    "style": {
+     "color": "#81c784",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"ad6\"],\"changed\":[],\"summary\":\"arrow `ad6`\",\"warnings\":[]}"
+  },
+  {
+   "name": "shape_arrow",
+   "args": {
+    "id": "ad7",
+    "space": "dp",
+    "from": [
+     9,
+     0.5
+    ],
+    "to": [
+     5,
+     0.5
+    ],
+    "style": {
+     "color": "#81c784",
+     "width": 5
+    }
+   },
+   "r": "{\"created\":[\"ad7\"],\"changed\":[],\"summary\":\"arrow `ad7`\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "eqDev",
+    "tex": "x - \\mu:\\ \\color{#ef5350}{-3,\\,-1,\\,-1,\\,-1,}\\ 0,\\,0,\\ \\color{#81c784}{2,\\,4} \\qquad \\text{sum} = 0",
+    "at": [
+     640,
+     560
+    ],
+    "size": 52
+   },
+   "r": "{\"created\":[\"eqDev\"],\"changed\":[],\"summary\":\"math `eqDev`: x - \\\\mu:\\\\ \\\\color{#ef5350}{-3,\\\\,-1,\\\\,-1,\\\\\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "eqVar",
+    "tex": "\\sigma^2 = \\frac{9+1+1+1+0+0+4+16}{8} = \\frac{32}{8} = \\color{#ff8a65}{4}",
+    "at": [
+     640,
+     520
+    ],
+    "size": 50
+   },
+   "r": "{\"created\":[\"eqVar\"],\"changed\":[],\"summary\":\"math `eqVar`: \\\\sigma^2 = \\\\frac{9+1+1+1+0+0+4+16}{8} = \",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "eqSig",
+    "tex": "\\sigma = \\sqrt{4} = \\color{#ff8a65}{2}",
+    "at": [
+     640,
+     600
+    ],
+    "size": 50
+   },
+   "r": "{\"created\":[\"eqSig\"],\"changed\":[],\"summary\":\"math `eqSig`: \\\\sigma = \\\\sqrt{4} = \\\\color{#ff8a65}{2}\",\"warnings\":[]}"
+  },
+  {
+   "name": "layout_axes",
+   "args": {
+    "id": "bell",
+    "x_range": [
+     0,
+     10,
+     1
+    ],
+    "y_range": [
+     0,
+     0.25,
+     0.05
+    ],
+    "rect": [
+     90,
+     70,
+     1100,
+     340
+    ]
+   },
+   "r": "{\"created\":[\"bell\"],\"changed\":[],\"summary\":\"visible axes `bell`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_function",
+   "args": {
+    "id": "bellG",
+    "on": "bell",
+    "expr": "exp(-(x-5)^2/8)/(2*sqrt(2*pi))",
+    "style": {
+     "color": "#58c4dd",
+     "width": 7
+    }
+   },
+   "r": "{\"created\":[\"bellG\"],\"changed\":[],\"summary\":\"graph y = exp(-(x-5)^2/8)/(2*sqrt(2*pi)) `bellG`\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_vline",
+   "args": {
+    "id": "bm",
+    "on": "bell",
+    "x": 5,
+    "y_range": [
+     0,
+     0.2
+    ],
+    "style": {
+     "color": "#ffd166",
+     "width": 4,
+     "dash": [
+      8,
+      6
+     ]
+    }
+   },
+   "r": "{\"created\":[\"bm\"],\"changed\":[],\"summary\":\"vertical line x = 5\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_area",
+   "args": {
+    "id": "ar2",
+    "graph": "bellG",
+    "from": 1,
+    "to": 9,
+    "samples": 120,
+    "style": {
+     "fill": "#ba68c8",
+     "fill_opacity": 0.4,
+     "color": "#ba68c8",
+     "width": 0
+    }
+   },
+   "r": "{\"created\":[\"ar2\"],\"changed\":[],\"summary\":\"area under `bellG` from 1 to 9\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_area",
+   "args": {
+    "id": "ar1",
+    "graph": "bellG",
+    "from": 3,
+    "to": 7,
+    "samples": 120,
+    "style": {
+     "fill": "#58c4dd",
+     "fill_opacity": 0.5,
+     "color": "#58c4dd",
+     "width": 0
+    }
+   },
+   "r": "{\"created\":[\"ar1\"],\"changed\":[],\"summary\":\"area under `bellG` from 3 to 7\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_vline",
+   "args": {
+    "id": "v3",
+    "on": "bell",
+    "x": 3,
+    "y_range": [
+     0,
+     0.13
+    ],
+    "style": {
+     "color": "#58c4dd",
+     "width": 4
+    }
+   },
+   "r": "{\"created\":[\"v3\"],\"changed\":[],\"summary\":\"vertical line x = 3\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_vline",
+   "args": {
+    "id": "v7",
+    "on": "bell",
+    "x": 7,
+    "y_range": [
+     0,
+     0.13
+    ],
+    "style": {
+     "color": "#58c4dd",
+     "width": 4
+    }
+   },
+   "r": "{\"created\":[\"v7\"],\"changed\":[],\"summary\":\"vertical line x = 7\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_vline",
+   "args": {
+    "id": "v1",
+    "on": "bell",
+    "x": 1,
+    "y_range": [
+     0,
+     0.06
+    ],
+    "style": {
+     "color": "#ba68c8",
+     "width": 4
+    }
+   },
+   "r": "{\"created\":[\"v1\"],\"changed\":[],\"summary\":\"vertical line x = 1\",\"warnings\":[]}"
+  },
+  {
+   "name": "graph_vline",
+   "args": {
+    "id": "v9",
+    "on": "bell",
+    "x": 9,
+    "y_range": [
+     0,
+     0.06
+    ],
+    "style": {
+     "color": "#ba68c8",
+     "width": 4
+    }
+   },
+   "r": "{\"created\":[\"v9\"],\"changed\":[],\"summary\":\"vertical line x = 9\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "bandL1",
+    "tex": "\\mu-\\sigma",
+    "at": [
+     3,
+     0.232
+    ],
+    "size": 34,
+    "color": "#58c4dd",
+    "space": "bell"
+   },
+   "r": "{\"created\":[\"bandL1\"],\"changed\":[],\"summary\":\"math `bandL1`: \\\\mu-\\\\sigma\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "bandR1",
+    "tex": "\\mu+\\sigma",
+    "at": [
+     7,
+     0.232
+    ],
+    "size": 34,
+    "color": "#58c4dd",
+    "space": "bell"
+   },
+   "r": "{\"created\":[\"bandR1\"],\"changed\":[],\"summary\":\"math `bandR1`: \\\\mu+\\\\sigma\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "bandL2",
+    "tex": "\\mu-2\\sigma",
+    "at": [
+     1,
+     0.232
+    ],
+    "size": 34,
+    "color": "#ba68c8",
+    "space": "bell"
+   },
+   "r": "{\"created\":[\"bandL2\"],\"changed\":[],\"summary\":\"math `bandL2`: \\\\mu-2\\\\sigma\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "bandR2",
+    "tex": "\\mu+2\\sigma",
+    "at": [
+     9,
+     0.232
+    ],
+    "size": 34,
+    "color": "#ba68c8",
+    "space": "bell"
+   },
+   "r": "{\"created\":[\"bandR2\"],\"changed\":[],\"summary\":\"math `bandR2`: \\\\mu+2\\\\sigma\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "bandM",
+    "tex": "\\mu",
+    "at": [
+     5,
+     0.232
+    ],
+    "size": 34,
+    "color": "#ffd166",
+    "space": "bell"
+   },
+   "r": "{\"created\":[\"bandM\"],\"changed\":[],\"summary\":\"math `bandM`: \\\\mu\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "p68",
+    "tex": "\\approx 68\\%",
+    "at": [
+     5,
+     0.07
+    ],
+    "size": 48,
+    "color": "#ffffff",
+    "space": "bell"
+   },
+   "r": "{\"created\":[\"p68\"],\"changed\":[],\"summary\":\"math `p68`: \\\\approx 68\\\\%\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "eq68",
+    "tex": "\\color{#58c4dd}{\\mu \\pm \\sigma}\\ \\text{holds about}\\ \\color{#58c4dd}{68\\%}",
+    "at": [
+     640,
+     535
+    ],
+    "size": 50
+   },
+   "r": "{\"created\":[\"eq68\"],\"changed\":[],\"summary\":\"math `eq68`: \\\\color{#58c4dd}{\\\\mu \\\\pm \\\\sigma}\\\\ \\\\text{h\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "eq95",
+    "tex": "\\color{#ba68c8}{\\mu \\pm 2\\sigma}\\ \\text{holds about}\\ \\color{#ba68c8}{95\\%}",
+    "at": [
+     640,
+     605
+    ],
+    "size": 50
+   },
+   "r": "{\"created\":[\"eq95\"],\"changed\":[],\"summary\":\"math `eq95`: \\\\color{#ba68c8}{\\\\mu \\\\pm 2\\\\sigma}\\\\ \\\\text{\",\"warnings\":[]}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B1",
+    "caption": "Eight test scores on a dot plot. The mean is the balance point: $40 \\div 8 = 5$.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "q",
+       "duration": 0.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "dp",
+       "duration": 0.8
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "d0",
+       "duration": 0.4
+      },
+      "at": 0.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "d1",
+       "duration": 0.4
+      },
+      "at": 1
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "d2",
+       "duration": 0.4
+      },
+      "at": 1.2000000000000002
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "d3",
+       "duration": 0.4
+      },
+      "at": 1.4000000000000001
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "d4",
+       "duration": 0.4
+      },
+      "at": 1.6
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "d5",
+       "duration": 0.4
+      },
+      "at": 1.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "d6",
+       "duration": 0.4
+      },
+      "at": 2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "d7",
+       "duration": 0.4
+      },
+      "at": 2.2
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "meanL",
+       "duration": 0.7
+      },
+      "at": 2.8
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "meanT",
+       "duration": 0.6
+      },
+      "at": 3.2
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "eqMean",
+       "duration": 1.6
+      },
+      "at": 3.4
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B1_caption\",\"fadein_B1_caption\",\"fadeout_q_2\",\"draw_dp\",\"fadein_d0\",\"fadein_d1\",\"fadein_d2\",\"fadein_d3\",\"fadein_d4\",\"fadein_d5\",\"fadein_d6\",\"fadein_d7\",\"draw_meanL\",\"fadein_meanT\",\"draw_eqMean\",\"fadeout_B1_caption\"],\"changed\":[\"q\",\"dp\",\"d0\",\"d1\",\"d2\",\"d3\",\"d4\",\"d5\",\"d6\",\"d7\",\"meanL\",\"meanT\",\"eqMean\"],\"summary\":\"beat `B1` from 8.1s to 14.1s: \\\"Eight test scores on a dot plot. The mean is the balance point: $40 \\\\div 8 = 5$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B1\",\"start\":8.1,\"end\":14.5,\"beat_end\":14.1}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B2",
+    "caption": "Deviations: how far each score sits from the mean, $x-\\mu$. They add up to zero.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "eqMean",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ad0",
+       "duration": 0.5
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ad1",
+       "duration": 0.5
+      },
+      "at": 0.65
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ad2",
+       "duration": 0.5
+      },
+      "at": 0.9
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ad3",
+       "duration": 0.5
+      },
+      "at": 1.15
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ad6",
+       "duration": 0.5
+      },
+      "at": 1.4
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "ad7",
+       "duration": 0.5
+      },
+      "at": 1.65
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "eqDev",
+       "duration": 1.6
+      },
+      "at": 2.2
+     }
+    ],
+    "min_duration": 5
+   },
+   "r": "{\"created\":[\"B2_caption\",\"fadein_B2_caption\",\"fadeout_eqMean\",\"draw_ad0\",\"draw_ad1\",\"draw_ad2\",\"draw_ad3\",\"draw_ad6\",\"draw_ad7\",\"draw_eqDev\",\"fadeout_B2_caption\"],\"changed\":[\"eqMean\",\"ad0\",\"ad1\",\"ad2\",\"ad3\",\"ad6\",\"ad7\",\"eqDev\"],\"summary\":\"beat `B2` from 14.5s to 19.9s: \\\"Deviations: how far each score sits from the mean, $x-\\\\mu$. They add up to zero.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B2\",\"start\":14.5,\"end\":20.3,\"beat_end\":19.9}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B3",
+    "caption": "Average the squared deviations to get the variance $\\sigma^2=4$. Its root is $\\sigma=2$.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "eqDev",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "eqVar",
+       "duration": 1.6
+      },
+      "at": 0.5
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "eqSig",
+       "duration": 1
+      },
+      "at": 2.4
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B3_caption\",\"fadein_B3_caption\",\"fadeout_eqDev\",\"draw_eqVar\",\"draw_eqSig\",\"fadeout_B3_caption\"],\"changed\":[\"eqDev\",\"eqVar\",\"eqSig\"],\"summary\":\"beat `B3` from 20.3s to 26.3s: \\\"Average the squared deviations to get the variance $\\\\sigma^2=4$. Its root is $\\\\sigma=2$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B3\",\"start\":20.3,\"end\":26.7,\"beat_end\":26.3}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B4",
+    "caption": "Real data often forms a bell, the normal curve, centred at $\\mu=5$ with $\\sigma=2$.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "d0",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "d1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "d2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "d3",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "d4",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "d5",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "d6",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "d7",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ad0",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ad1",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ad2",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ad3",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ad6",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ad7",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "dp",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "meanL",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "meanT",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "eqVar",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "eqSig",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "bell",
+       "duration": 0.8
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "bellG",
+       "duration": 1.8
+      },
+      "at": 1.2
+     },
+     {
+      "tool": "anim_draw",
+      "args": {
+       "target": "bm",
+       "duration": 0.6
+      },
+      "at": 2.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "bandM",
+       "duration": 0.6
+      },
+      "at": 2.6
+     }
+    ],
+    "min_duration": 5
+   },
+   "r": "{\"created\":[\"B4_caption\",\"fadein_B4_caption\",\"fadeout_d0\",\"fadeout_d1\",\"fadeout_d2\",\"fadeout_d3\",\"fadeout_d4\",\"fadeout_d5\",\"fadeout_d6\",\"fadeout_d7\",\"fadeout_ad0\",\"fadeout_ad1\",\"fadeout_ad2\",\"fadeout_ad3\",\"fadeout_ad6\",\"fadeout_ad7\",\"fadeout_dp\",\"fadeout_meanL\",\"fadeout_meanT\",\"fadeout_eqVar\",\"fadeout_eqSig\",\"draw_bell\",\"draw_bellG\",\"draw_bm\",\"fadein_bandM\",\"fadeout_B4_caption\"],\"changed\":[\"d0\",\"d1\",\"d2\",\"d3\",\"d4\",\"d5\",\"d6\",\"d7\",\"ad0\",\"ad1\",\"ad2\",\"ad3\",\"ad6\",\"ad7\",\"dp\",\"meanL\",\"meanT\",\"eqVar\",\"eqSig\",\"bell\",\"bellG\",\"bm\",\"bandM\"],\"summary\":\"beat `B4` from 26.7s to 32.3s: \\\"Real data often forms a bell, the normal curve, centred at $\\\\mu=5$ with $\\\\sigma=2$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B4\",\"start\":26.7,\"end\":32.7,\"beat_end\":32.3}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B5",
+    "caption": "About $68\\%$ of the data lies within one $\\sigma$ of the mean.",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "ar1",
+       "duration": 0.8
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "v3",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "v7",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "bandL1",
+       "duration": 0.6
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "bandR1",
+       "duration": 0.6
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "p68",
+       "duration": 0.6
+      },
+      "at": 0.8
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "eq68",
+       "duration": 1.6
+      },
+      "at": 0.8
+     }
+    ],
+    "min_duration": 4
+   },
+   "r": "{\"created\":[\"B5_caption\",\"fadein_B5_caption\",\"fadein_ar1\",\"fadein_v3\",\"fadein_v7\",\"fadein_bandL1\",\"fadein_bandR1\",\"fadein_p68\",\"draw_eq68\",\"fadeout_B5_caption\"],\"changed\":[\"ar1\",\"v3\",\"v7\",\"bandL1\",\"bandR1\",\"p68\",\"eq68\"],\"summary\":\"beat `B5` from 32.7s to 36.9s: \\\"About $68\\\\%$ of the data lies within one $\\\\sigma$ of the mean.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B5\",\"start\":32.7,\"end\":37.3,\"beat_end\":36.9}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B6",
+    "caption": "And about $95\\%$ lies within two $\\sigma$.",
+    "steps": [
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "ar2",
+       "duration": 0.8
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "v1",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "v9",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "bandL2",
+       "duration": 0.6
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "bandR2",
+       "duration": 0.6
+      },
+      "at": 0.4
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "eq95",
+       "duration": 1.6
+      },
+      "at": 0.8
+     }
+    ],
+    "min_duration": 4
+   },
+   "r": "{\"created\":[\"B6_caption\",\"fadein_B6_caption\",\"fadein_ar2\",\"fadein_v1\",\"fadein_v9\",\"fadein_bandL2\",\"fadein_bandR2\",\"draw_eq95\",\"fadeout_B6_caption\"],\"changed\":[\"ar2\",\"v1\",\"v9\",\"bandL2\",\"bandR2\",\"eq95\"],\"summary\":\"beat `B6` from 37.3s to 41.3s: \\\"And about $95\\\\%$ lies within two $\\\\sigma$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B6\",\"start\":37.3,\"end\":41.7,\"beat_end\":41.3}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 0 issue(s); lint is clean {\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 7 beat(s) to 15.0 chars/s: 76 action(s) moved, 42.7s to 44.8s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"How do we describe a whole set of numbers? With a…\",\"shown_before\":5.9,\"shown_after\":6.467,\"factor\":1.096},{\"caption\":\"Eight test scores on a dot plot. The mean is the…\",\"shown_before\":6,\"shown_after\":5.933,\"factor\":0.989},{\"caption\":\"Deviations: how far each score sits from the mean…\",\"shown_before\":5.4,\"shown_after\":5.933,\"factor\":1.099},{\"caption\":\"Average the squared deviations to get the varianc…\",\"shown_before\":6,\"shown_after\":6.467,\"factor\":1.078},{\"caption\":\"Real data often forms a bell, the normal curve, c…\",\"shown_before\":5.6,\"shown_after\":6.133,\"factor\":1.095},{\"caption\":\"About $68\\\\%$ of the data lies within one $\\\\sigma$…\",\"shown_before\":4.2,\"shown_after\":4.733,\"factor\":1.127},{\"caption\":\"And about $95\\\\%$ lies within two $\\\\sigma$.\",\"shown_before\":4,\"shown_after\":3.4,\"factor\":0.85}],\"actions_moved\":76,\"duration_before\":42.7,\"duration_after\":44.8,\"dead_time_closed\":false}}"
+  },
+  "retime: retimed 7 beat(s) to 15.0 chars/s: 76 action(s) moved, 42.7s to 44.8s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Mean, variance and the normal curve\\\", 44.8s, 47 objects, 79 actions, 1 vars\",\"warnings\":[],\"data\":{\"title\":\"Mean, variance and the normal curve\",\"duration\":44.8,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"wait_clock\":0},\"objects\":[{\"id\":\"card_title\",\"kind\":\"text\",\"name\":\"Mean, variance and the norm…\"},{\"id\":\"beat1_caption\",\"kind\":\"text\",\"name\":\"How do we describe a whole…\"},{\"id\":\"q\",\"kind\":\"math\",\"name\":\"Math: \\\\mu,\\\\ \\\\sigma^2,\\\\ \\\\text{bell…\"},{\"id\":\"dp\",\"kind\":\"axes\",\"name\":\"Axes 1\"},{\"id\":\"d0\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"d1\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"d2\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"d3\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"d4\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"d5\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"d6\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"d7\",\"kind\":\"point\",\"name\":\"Point on Axes 1\"},{\"id\":\"meanL\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"meanT\",\"kind\":\"math\",\"name\":\"Math: \\\\mu = 5\"},{\"id\":\"eqMean\",\"kind\":\"math\",\"name\":\"Math: \\\\color{#ffd166}{\\\\mu} = \\\\fra…\"},{\"id\":\"ad0\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"ad1\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"ad2\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"ad3\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"ad6\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"ad7\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"eqDev\",\"kind\":\"math\",\"name\":\"Math: x - \\\\mu:\\\\ \\\\col"
+  },
+  "duration: 44.8s",
+  {
+   "name": "scene_save",
+   "args": {
+    "path": "projects/maths/curriculum-v2/s08/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/maths/curriculum-v2/s08/scene.json` (/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/projects/maths/curriculum-v2/s08/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/projects/maths/curriculum-v2/s08/scene.json\"}}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/curriculum-v2/s08.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/exports/curriculum-v2/s08.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1344,\"encoded_frames\":1344,\"duration\":44.8,\"scene_duration\":44.8,\"size_bytes\":2631725,\"elapsed_s\":15.61}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/exports/curriculum-v2/s08.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1344,\"encoded_frames\":1344,\"duration\":44.8,\"scene_duration\":44.8,\"size_bytes\":2631725,\"elapsed_s\":15.61}",
+  "done true"
+ ]
+}

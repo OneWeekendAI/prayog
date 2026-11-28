@@ -14,7 +14,7 @@ fn session_with(scene: Value) -> Session {
 }
 
 fn v3(name: &str) -> Value {
-    let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/curriculum-v3").join(name).join("scene.json");
+    let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/maths/curriculum-v3").join(name).join("scene.json");
     serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap()
 }
 

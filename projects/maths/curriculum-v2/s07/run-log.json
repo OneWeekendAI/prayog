@@ -1,0 +1,695 @@
+{
+ "checks": [
+  {
+   "expr": "1/100*9/10",
+   "v": 0.009,
+   "y": 0.009
+  },
+  {
+   "expr": "99/100*1/10",
+   "v": 0.099,
+   "y": 0.099
+  },
+  {
+   "expr": "1/100*1/10",
+   "v": 0.001,
+   "y": 0.001
+  },
+  {
+   "expr": "99/100*9/10",
+   "v": 0.891,
+   "y": 0.891
+  },
+  {
+   "expr": "0.009+0.099",
+   "v": 0.108,
+   "y": 0.108
+  },
+  {
+   "expr": "0.009+0.001+0.099+0.891",
+   "v": 1,
+   "y": 1
+  },
+  {
+   "expr": "0.009/(0.009+0.099)",
+   "v": 0.08333333333333333,
+   "y": 0.08333333333333333
+  },
+  {
+   "expr": "1/12*100",
+   "v": 8.333333333333332,
+   "y": 8.333333333333334
+  },
+  {
+   "expr": "(1/100*9/10)/(1/100*9/10+99/100*1/10)",
+   "v": 0.08333333333333333,
+   "y": 0.08333333333333333
+  },
+  {
+   "e": "(p*s)/(p*s+(1-p)*f)",
+   "o": "1/(1+(1-p)*f/(p*s))",
+   "ok": true,
+   "r": "equivalent at 20 random points (max relative error 1.1e-15)"
+  },
+  {
+   "op": "expand",
+   "s": "0.10800000000000001"
+  },
+  {
+   "op": "solve",
+   "s": "x = 0.009"
+  },
+  {
+   "op": "constants",
+   "s": "Error: cas failed: unknown op `constants` (derivative | simplify | evaluate | equivalent | expand | solve)\nargs: {\"op\":\""
+  }
+ ],
+ "runLog": [
+  {
+   "name": "help",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"toolsets: core (21), object (6), style (3), number (3), shape (21), text (9), layout (12), group (5), anim (16), timeline (8), graph (19), linear (2), math (4), geometry (14), recipes (12), lesson (3), output (6). help {topic} for a tool or toolset; toolsets_enable to turn one on\",\"warnings\":[],\"data\":{\"toolsets\":[\"core (21)\",\"object (6)\",\"style (3)\",\"number (3)\",\"shape (21)\",\"text (9)\",\"layout (12)\",\"group (5)\",\"anim (16)\",\"timeline (8)\",\"graph (19)\",\"linear (2)\",\"math (4)\",\"geometry (14)\",\"recipes (12)\",\"lesson (3)\",\"output (6)\"]}}"
+  },
+  {
+   "name": "toolsets_list",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled: anim, core, geometry, graph, group, layout, lesson, linear, math, number, object, output, recipes, shape, style, text, timeline\",\"warnings\":[],\"data\":{\"toolsets\":[{\"name\":\"core\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"scene_new\",\"scene_open\",\"scene_save\",\"scene_list\",\"scene_summary\",\"scene_settings\",\"undo\",\"redo\",\"toolsets_list\",\"toolsets_enable\",\"toolsets_disable\",\"help\",\"scene_schema\",\"validate_scene\",\"render_frame\",\"render_contact_sheet\",\"display_list\",\"cas\",\"save_scene\",\"list_scenes\",\"lint_scene\"]},{\"name\":\"object\",\"enabled\":true,\"tools\":6,\"tool_names\":[\"object_delete\",\"object_duplicate\",\"object_rename\",\"object_set\",\"object_find\",\"object_inspect\"]},{\"name\":\"style\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"style_set\",\"style_copy\",\"palette_set\"]},{\"name\":\"number\",\"enabled\":true,\"tools\":3,\"tool_names\":[\"var_add\",\"var_set\",\"var_list\"]},{\"name\":\"shape\",\"enabled\":true,\"tools\":21,\"tool_names\":[\"shape_point\",\"shape_segment\",\"shape_line\",\"shape_ray\",\"shape_polyline\",\"shape_polygon\",\"shape_rect\",\"shape_square\",\"shape_regular_polygon\",\"shape_circle\",\"shape_ellipse\",\"shape_arc\",\"shape_sector\",\"shape_arrow\",\"shape_vector\",\"shape_right_angle\",\"shape_angle_mark\",\"shape_tick_marks\",\"shape_triangle\",\"shape_brace\",\"shape_dot_grid\"]},{\"name\":\"text\",\"enabled\":true,\"tools\":9,\"tool_names\":[\"text_add\",\"text_math\",\"text_title\",\"text_caption\",\"text_value\",\"text_label\",\"text_equation\",\"text_table\",\"text_list\"]},{\"name\":\"layout\",\"enabled\":true,\"tools\":1"
+  },
+  {
+   "name": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "linear"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_new",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Untitled\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "name": "scene_settings",
+   "args": {
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"updated audience\",\"warnings\":[]}"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/100*9/10",
+    "vars": {}
+   },
+   "r": "0.009"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "99/100*1/10",
+    "vars": {}
+   },
+   "r": "0.099"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/100*1/10",
+    "vars": {}
+   },
+   "r": "0.001"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "99/100*9/10",
+    "vars": {}
+   },
+   "r": "0.891"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.009+0.099",
+    "vars": {}
+   },
+   "r": "0.108"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.009+0.001+0.099+0.891",
+    "vars": {}
+   },
+   "r": "1"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "0.009/(0.009+0.099)",
+    "vars": {}
+   },
+   "r": "0.08333333333333333"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/12*100",
+    "vars": {}
+   },
+   "r": "8.333333333333332"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(1/100*9/10)/(1/100*9/10+99/100*1/10)",
+    "vars": {}
+   },
+   "r": "0.08333333333333333"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "equivalent",
+    "expr": "(p*s)/(p*s+(1-p)*f)",
+    "other": "1/(1+(1-p)*f/(p*s))"
+   },
+   "r": "equivalent at 20 random points (max relative error 1.1e-15)"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "expand",
+    "expr": "(1/100)*(9/10)+(99/100)*(1/10)"
+   },
+   "r": "0.10800000000000001"
+  },
+  {
+   "name": "cas",
+   "args": {
+    "op": "solve",
+    "expr": "x/(x+0.099) = 1/12",
+    "var": "x",
+    "lo": 0,
+    "hi": 1
+   },
+   "r": "x = 0.009"
+  },
+  "cas checks ok 13",
+  {
+   "name": "lesson_storyboard",
+   "args": {
+    "title": "Conditional probability and Bayes",
+    "audience": "secondary",
+    "recap": false,
+    "show_titles": false,
+    "beats": [
+     {
+      "caption": "A medical test says positive. How likely is it that you are really ill?",
+      "steps": [
+       {
+        "tool": "text_math",
+        "args": {
+         "id": "q",
+         "tex": "P(\\text{ill}\\mid\\text{positive}) = \\;?",
+         "at": [
+          640,
+          320
+         ],
+         "size": 90
+        }
+       },
+       {
+        "tool": "anim_write",
+        "args": {
+         "target": "q",
+         "duration": 1.4
+        },
+        "at": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   "r": "{\"created\":[\"card_title\",\"fadein_card_title\",\"wait\",\"wait_clock\",\"fadeout_card_title\",\"beat1_caption\",\"fadein_beat1_caption\",\"q\",\"draw_q\",\"fadeout_beat1_caption\",\"fadeout_q\"],\"changed\":[],\"summary\":\"lesson \\\"Conditional probability and Bayes\\\": 1 beat(s) plus title card, 8.0s, 3 objects\",\"warnings\":[],\"data\":{\"title\":\"Conditional probability and Bayes\",\"duration\":8,\"objects\":3,\"beats\":[{\"beat\":1,\"caption\":\"A medical test says positive. How likely is it that you are really ill?\",\"title\":null,\"kind\":\"steps\",\"start\":1.6,\"end\":6.8}],\"scene\":{\"title\":\"Conditional probability and Bayes\",\"duration\":8,\"viewport\":{\"w\":1280,\"h\":720},\"captions\":[{\"start\":1.6,\"text\":\"A medical test says positive. How likely is it that you are really ill?\"}]}}}"
+  },
+  {
+   "name": "diagram_tree",
+   "args": {
+    "id": "tree",
+    "root_label": "All",
+    "at": [
+     140,
+     110
+    ],
+    "width": 380,
+    "height": 500,
+    "label_size": 40,
+    "leaf_products": true,
+    "branches": [
+     {
+      "label": "Ill",
+      "prob": "1/100",
+      "children": [
+       {
+        "label": "Positive",
+        "prob": "9/10"
+       },
+       {
+        "label": "Negative",
+        "prob": "1/10"
+       }
+      ]
+     },
+     {
+      "label": "Healthy",
+      "prob": "99/100",
+      "children": [
+       {
+        "label": "Positive",
+        "prob": "1/10"
+       },
+       {
+        "label": "Negative",
+        "prob": "9/10"
+       }
+      ]
+     }
+    ]
+   },
+   "r": "{\"created\":[\"tree\",\"tree_e1\",\"tree_e1_1\",\"tree_e1_2\",\"tree_e2\",\"tree_e2_1\",\"tree_e2_2\",\"tree_n0\",\"tree_n1\",\"tree_n1_1\",\"tree_n1_2\",\"tree_n2\",\"tree_n2_1\",\"tree_n2_2\",\"tree_t0\",\"tree_t1\",\"tree_p1\",\"tree_t1_1\",\"tree_p1_1\",\"tree_x1_1\",\"tree_t1_2\",\"tree_p1_2\",\"tree_x1_2\",\"tree_t2\",\"tree_p2\",\"tree_t2_1\",\"tree_p2_1\",\"tree_x2_1\",\"tree_t2_2\",\"tree_p2_2\",\"tree_x2_2\"],\"changed\":[],\"summary\":\"tree `tree`: 7 nodes in 3 levels (ids <id>_n/t/e/p<path>; see data.levels and data.paths)\",\"warnings\":[],\"data\":{\"levels\":[[\"tree_n0\",\"tree_t0\"],[\"tree_e1\",\"tree_e2\",\"tree_n1\",\"tree_n2\",\"tree_t1\",\"tree_p1\",\"tree_t2\",\"tree_p2\"],[\"tree_e1_1\",\"tree_e1_2\",\"tree_e2_1\",\"tree_e2_2\",\"tree_n1_1\",\"tree_n1_2\",\"tree_n2_1\",\"tree_n2_2\",\"tree_t1_1\",\"tree_p1_1\",\"tree_x1_1\",\"tree_t1_2\",\"tree_p1_2\",\"tree_x1_2\",\"tree_t2_1\",\"tree_p2_1\",\"tree_x2_1\",\"tree_t2_2\",\"tree_p2_2\",\"tree_x2_2\"]],\"paths\":{\"1\":{\"nodes\":[\"tree_n0\",\"tree_n1\"],\"edges\":[\"tree_e1\"]},\"2\":{\"nodes\":[\"tree_n0\",\"tree_n2\"],\"edges\":[\"tree_e2\"]},\"1_1\":{\"nodes\":[\"tree_n0\",\"tree_n1\",\"tree_n1_1\"],\"edges\":[\"tree_e1\",\"tree_e1_1\"]},\"1_2\":{\"nodes\":[\"tree_n0\",\"tree_n1\",\"tree_n1_2\"],\"edges\":[\"tree_e1\",\"tree_e1_2\"]},\"2_1\":{\"nodes\":[\"tree_n0\",\"tree_n2\",\"tree_n2_1\"],\"edges\":[\"tree_e2\",\"tree_e2_1\"]},\"2_2\":{\"nodes\":[\"tree_n0\",\"tree_n2\",\"tree_n2_2\"],\"edges\":[\"tree_e2\",\"tree_e2_2\"]}}}}"
+  },
+  "tree data {\"levels\":[[\"tree_n0\",\"tree_t0\"],[\"tree_e1\",\"tree_e2\",\"tree_n1\",\"tree_n2\",\"tree_t1\",\"tree_p1\",\"tree_t2\",\"tree_p2\"],[\"tree_e1_1\",\"tree_e1_2\",\"tree_e2_1\",\"tree_e2_2\",\"tree_n1_1\",\"tree_n1_2\",\"tree_n2_1\",\"tree_n2_2\",\"tree_t1_1\",\"tree_p1_1\",\"tree_x1_1\",\"tree_t1_2\",\"tree_p1_2\",\"tree_x1_2\",\"tree_t2_1\",\"tree_p2_1\",\"tree_x2_1\",\"tree_t2_2\",\"tree_p2_2\",\"tree_x2_2\"]],\"paths\":{\"1\":{\"nodes\":[\"tree_n0\",\"tree_n1\"],\"edges\":[\"tree_e1\"]},\"2\":{\"nodes\":[\"tree_n0\",\"tree_n2\"],\"edges\":[\"tree_e2\"]},\"1_1\":{\"nodes\":[\"tree_n0\",\"tree_n1\",\"tree_n1_1\"],\"edges\":[\"tree_e1\",\"tree_e1_1\"]},\"1_2\":{\"nodes\":[\"tree_n0\",\"tree_n1\",\"tree_n1_2\"],\"edges\":[\"tree_e1\",\"tree_e1_2\"]},\"2_1\":{\"nodes\":[\"tree_n0\",\"tree_n2\",\"tree_n2_1\"],\"edges\":[\"tree_e2\",\"tree_e2_1\"]},\"2_2\":{\"nodes\":[\"tree_n0\",\"tree_n2\",\"tree_n2_2\"],\"edges\":[\"tree_e2\",\"tree_e2_2\"]}}}",
+  "levels [[\"tree_n0\",\"tree_t0\"],[\"tree_e1\",\"tree_e2\",\"tree_n1\",\"tree_n2\",\"tree_t1\",\"tree_p1\",\"tree_t2\",\"tree_p2\"],[\"tree_e1_1\",\"tree_e1_2\",\"tree_e2_1\",\"tree_e2_2\",\"tree_n1_1\",\"tree_n1_2\",\"tree_n2_1\",\"tree_n2_2\",\"tree_t1_1\",\"tree_p1_1\",\"tree_x1_1\",\"tree_t1_2\",\"tree_p1_2\",\"tree_x1_2\",\"tree_t2_1\",\"tree_p2_1\",\"tree_x2_1\",\"tree_t2_2\",\"tree_p2_2\",\"tree_x2_2\"]]",
+  "paths {\"1\":{\"nodes\":[\"tree_n0\",\"tree_n1\"],\"edges\":[\"tree_e1\"]},\"2\":{\"nodes\":[\"tree_n0\",\"tree_n2\"],\"edges\":[\"tree_e2\"]},\"1_1\":{\"nodes\":[\"tree_n0\",\"tree_n1\",\"tree_n1_1\"],\"edges\":[\"tree_e1\",\"tree_e1_1\"]},\"1_2\":{\"nodes\":[\"tree_n0\",\"tree_n1\",\"tree_n1_2\"],\"edges\":[\"tree_e1\",\"tree_e1_2\"]},\"2_1\":{\"nodes\":[\"tree_n0\",\"tree_n2\",\"tree_n2_1\"],\"edges\":[\"tree_e2\",\"tree_e2_1\"]},\"2_2\":{\"nodes\":[\"tree_n0\",\"tree_n2\",\"tree_n2_2\"],\"edges\":[\"tree_e2\",\"tree_e2_2\"]}}",
+  {
+   "name": "text_math",
+   "args": {
+    "id": "e1",
+    "tex": "\\color{#58c4dd}{\\frac1{100}\\cdot\\frac9{10}} = 0.009",
+    "at": [
+     1110,
+     190
+    ],
+    "size": 46
+   },
+   "r": "{\"created\":[\"e1\"],\"changed\":[],\"summary\":\"math `e1`: \\\\color{#58c4dd}{\\\\frac1{100}\\\\cdot\\\\frac9{1\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "e2",
+    "tex": "\\color{#ffb74d}{\\frac{99}{100}\\cdot\\frac1{10}} = 0.099",
+    "at": [
+     1110,
+     330
+    ],
+    "size": 46
+   },
+   "r": "{\"created\":[\"e2\"],\"changed\":[],\"summary\":\"math `e2`: \\\\color{#ffb74d}{\\\\frac{99}{100}\\\\cdot\\\\frac\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "bay",
+    "tex": "P(\\text{ill}\\mid +) = \\frac{0.009}{0.009+0.099}",
+    "at": [
+     1110,
+     190
+    ],
+    "size": 38
+   },
+   "r": "{\"created\":[\"bay\"],\"changed\":[],\"summary\":\"math `bay`: P(\\\\text{ill}\\\\mid +) = \\\\frac{0.009}{0.009\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "ans",
+    "tex": "= \\frac1{12}\\approx 8\\%",
+    "at": [
+     1110,
+     330
+    ],
+    "size": 64,
+    "color": "accent"
+   },
+   "r": "{\"created\":[\"ans\"],\"changed\":[],\"summary\":\"math `ans`: = \\\\frac1{12}\\\\approx 8\\\\%\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "gen",
+    "tex": "P(A\\mid B)=\\frac{P(A\\text{ and }B)}{P(B)}",
+    "at": [
+     640,
+     300
+    ],
+    "size": 80
+   },
+   "r": "{\"created\":[\"gen\"],\"changed\":[],\"summary\":\"math `gen`: P(A\\\\mid B)=\\\\frac{P(A\\\\text{ and }B)}{P(B)\",\"warnings\":[]}"
+  },
+  {
+   "name": "text_math",
+   "args": {
+    "id": "gen2",
+    "tex": "P(A\\mid B)=\\frac{P(B\\mid A)\\,P(A)}{P(B)}",
+    "at": [
+     640,
+     480
+    ],
+    "size": 80,
+    "color": "accent"
+   },
+   "r": "{\"created\":[\"gen2\"],\"changed\":[],\"summary\":\"math `gen2`: P(A\\\\mid B)=\\\\frac{P(B\\\\mid A)\\\\,P(A)}{P(B)}\",\"warnings\":[]}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B2",
+    "caption": "Say $1$ in $100$ people is ill. The test spots $9$ in $10$ ill people, but also flags $1$ in $10$ healthy ones.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "q",
+       "duration": 0.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_in",
+      "args": {
+       "target": "tree",
+       "duration": 1
+      },
+      "at": 0.2
+     }
+    ],
+    "min_duration": 8
+   },
+   "r": "{\"created\":[\"B2_caption\",\"fadein_B2_caption\",\"fadeout_q_2\",\"fadein_tree\",\"fadeout_B2_caption\"],\"changed\":[\"q\",\"tree\"],\"summary\":\"beat `B2` from 7s to 15s: \\\"Say $1$ in $100$ people is ill. The test spots $9$ in $10$ ill people, but also flags $1$ in $10$ healthy ones.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B2\",\"start\":7,\"end\":15.4,\"beat_end\":15}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B3",
+    "caption": "Ill and positive: multiply along the branches, $\\frac1{100}\\cdot\\frac9{10}=0.009$.",
+    "steps": [
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_n0",
+       "to": "a",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_n1",
+       "to": "a",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_n1_1",
+       "to": "a",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_e1",
+       "to": "a",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_e1_1",
+       "to": "a",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "e1",
+       "duration": 1.4
+      },
+      "at": 0.6
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B3_caption\",\"fadein_B3_caption\",\"recolor_tree_n0\",\"recolor_tree_n1\",\"recolor_tree_n1_1\",\"recolor_tree_e1\",\"recolor_tree_e1_1\",\"draw_e1\",\"fadeout_B3_caption\"],\"changed\":[\"tree_n0\",\"tree_n1\",\"tree_n1_1\",\"tree_e1\",\"tree_e1_1\",\"e1\"],\"summary\":\"beat `B3` from 15.4s to 21.4s: \\\"Ill and positive: multiply along the branches, $\\\\frac1{100}\\\\cdot\\\\frac9{10}=0.009$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B3\",\"start\":15.4,\"end\":21.8,\"beat_end\":21.4}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B4",
+    "caption": "Healthy but positive: $\\frac{99}{100}\\cdot\\frac1{10}=0.099$. Far more people!",
+    "steps": [
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_n0",
+       "to": "c",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_n2",
+       "to": "c",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_n2_1",
+       "to": "c",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_e2",
+       "to": "c",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_recolor",
+      "args": {
+       "target": "tree_e2_1",
+       "to": "c",
+       "duration": 0.6
+      },
+      "at": 0.2
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "e2",
+       "duration": 1.4
+      },
+      "at": 0.6
+     }
+    ],
+    "min_duration": 6
+   },
+   "r": "{\"created\":[\"B4_caption\",\"fadein_B4_caption\",\"recolor_tree_n0_2\",\"recolor_tree_n2\",\"recolor_tree_n2_1\",\"recolor_tree_e2\",\"recolor_tree_e2_1\",\"draw_e2\",\"fadeout_B4_caption\"],\"changed\":[\"tree_n0\",\"tree_n2\",\"tree_n2_1\",\"tree_e2\",\"tree_e2_1\",\"e2\"],\"summary\":\"beat `B4` from 21.8s to 27.8s: \\\"Healthy but positive: $\\\\frac{99}{100}\\\\cdot\\\\frac1{10}=0.099$. Far more people!\\\"\",\"warnings\":[],\"data\":{\"action\":\"B4\",\"start\":21.8,\"end\":28.2,\"beat_end\":27.8}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B5",
+    "caption": "Among positives, the ill share is $\\frac{0.009}{0.009+0.099}=\\frac1{12}$, only about $8\\%$.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "e1",
+       "duration": 0.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "e2",
+       "duration": 0.4
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "bay",
+       "duration": 1.6
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "ans",
+       "duration": 1.2
+      },
+      "at": 2.6
+     }
+    ],
+    "min_duration": 8
+   },
+   "r": "{\"created\":[\"B5_caption\",\"fadein_B5_caption\",\"fadeout_e1\",\"fadeout_e2\",\"draw_bay\",\"draw_ans\",\"fadeout_B5_caption\"],\"changed\":[\"e1\",\"e2\",\"bay\",\"ans\"],\"summary\":\"beat `B5` from 28.2s to 36.2s: \\\"Among positives, the ill share is $\\\\frac{0.009}{0.009+0.099}=\\\\frac1{12}$, only about $8\\\\%$.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B5\",\"start\":28.2,\"end\":36.6,\"beat_end\":36.2}}"
+  },
+  {
+   "name": "timeline_beat",
+   "args": {
+    "id": "B6",
+    "caption": "In general, $P(A\\mid B)$ is the chance of $A$ once we know $B$. Bayes flips it around.",
+    "steps": [
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "tree",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "bay",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_fade_out",
+      "args": {
+       "target": "ans",
+       "duration": 0.5
+      },
+      "at": 0
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "gen",
+       "duration": 1.6
+      },
+      "at": 0.6
+     },
+     {
+      "tool": "anim_write",
+      "args": {
+       "target": "gen2",
+       "duration": 1.8
+      },
+      "at": 3
+     }
+    ],
+    "min_duration": 8
+   },
+   "r": "{\"created\":[\"B6_caption\",\"fadein_B6_caption\",\"fadeout_tree\",\"fadeout_bay\",\"fadeout_ans\",\"draw_gen\",\"draw_gen2\",\"fadeout_B6_caption\"],\"changed\":[\"tree\",\"bay\",\"ans\",\"gen\",\"gen2\"],\"summary\":\"beat `B6` from 36.6s to 44.6s: \\\"In general, $P(A\\\\mid B)$ is the chance of $A$ once we know $B$. Bayes flips it around.\\\"\",\"warnings\":[],\"data\":{\"action\":\"B6\",\"start\":36.6,\"end\":45,\"beat_end\":44.6}}"
+  },
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"5 issue(s): 0 error(s), 5 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":5,\"issues\":[{\"severity\":\"warning\",\"code\":\"off_canvas\",\"ids\":[\"bay\"],\"message\":\"`bay` extends 31 units past the right edge at t=29.9s\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"B2_caption\",\"tree_t2_2\"],\"message\":\"text of `B2_caption` and `tree_t2_2` overlap at t=8.1s\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"B2_caption\",\"tree_x2_2\"],\"message\":\"text of `B2_caption` and `tree_x2_2` overlap at t=8.1s\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 34.3s to 36.2s (1.9s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 42.3s to 44.0s (1.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"}]}}"
+  },
+  "lint before autofix: 5 issue(s): [?] `bay` extends 31 units past the right edge at t=29.9s | [?] text of `B2_caption` and `tree_t2_2` overlap at t=8.1s | [?] text of `B2_caption` and `tree_x2_2` overlap at t=8.1s | [?] dead time from 34.3s to 36.2s (1.9s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 42.3s to 44.0s (1.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
+  {
+   "name": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 4 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"off_canvas\",\"ids\":[\"bay\"],\"what\":\"moved `bay` by (-37, 0) back onto the canvas\"},{\"code\":\"text_overlap\",\"ids\":[\"B2_caption\",\"tree_t2_2\"],\"what\":\"moved `tree_t2_2` by (0, -15) so `B2_caption` and `tree_t2_2` no longer overlap\"},{\"code\":\"text_overlap\",\"ids\":[\"B2_caption\",\"tree_x2_2\"],\"what\":\"moved `tree_x2_2` by (0, -15) so `B2_caption` and `tree_x2_2` no longer overlap\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (42.3s to 44.6s shortened by 1.5s; 34.3s to 36.2s shortened by 1.1s)\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 4 issue(s); lint is clean {\"clean\":true,\"fixed\":[{\"code\":\"off_canvas\",\"ids\":[\"bay\"],\"what\":\"moved `bay` by (-37, 0) back onto the canvas\"},{\"code\":\"text_overlap\",\"ids\":[\"B2_caption\",\"tree_t2_2\"],\"what\":\"moved `tree_t2_2` by (0, -15) so `B2_caption` and `tree_t2_2` no longer overlap\"},{\"code\":\"text_overlap\",\"ids\":[\"B2_caption\",\"tree_x2_2\"],\"what\":\"moved `tree_x2_2` by (0, -15) so `B2_caption` and `tree_x2_2` no longer overlap\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (42.3s to 44.6s shortened by 1.5s; 34.3s to 36.2s shortened by 1.1s)\"}],\"remaining\":[],\"rounds\":1}",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "name": "lesson_retime",
+   "args": {
+    "chars_per_sec": 15
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"retimed 6 beat(s) to 15.0 chars/s: 37 action(s) moved, 43.4s to 43.4s\",\"warnings\":[],\"data\":{\"chars_per_sec\":15,\"beats\":[{\"caption\":\"A medical test says positive. How likely is it th…\",\"shown_before\":4.8,\"shown_after\":5.333,\"factor\":1.111},{\"caption\":\"Say $1$ in $100$ people is ill. The test spots $9…\",\"shown_before\":8,\"shown_after\":8,\"factor\":1},{\"caption\":\"Ill and positive: multiply along the branches, $\\\\…\",\"shown_before\":6,\"shown_after\":6.067,\"factor\":1.011},{\"caption\":\"Healthy but positive: $\\\\frac{99}{100}\\\\cdot\\\\frac1{…\",\"shown_before\":6,\"shown_after\":5.733,\"factor\":0.956},{\"caption\":\"Among positives, the ill share is $\\\\frac{0.009}{0…\",\"shown_before\":6.867,\"shown_after\":6.667,\"factor\":0.971},{\"caption\":\"In general, $P(A\\\\mid B)$ is the chance of $A$ onc…\",\"shown_before\":6.533,\"shown_after\":6.333,\"factor\":0.969}],\"actions_moved\":37,\"duration_before\":43.4,\"duration_after\":43.4,\"dead_time_closed\":false}}"
+  },
+  "retime: retimed 6 beat(s) to 15.0 chars/s: 37 action(s) moved, 43.4s to 43.4s",
+  {
+   "name": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after retime: clean",
+  {
+   "name": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Conditional probability and Bayes\\\", 43.4s, 46 objects, 40 actions, 1 vars\",\"warnings\":[],\"data\":{\"title\":\"Conditional probability and Bayes\",\"duration\":43.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"wait_clock\":0},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"card_title\",\"kind\":\"text\",\"name\":\"Conditional probability and…\"},{\"id\":\"beat1_caption\",\"kind\":\"text\",\"name\":\"A medical test says positiv…\"},{\"id\":\"q\",\"kind\":\"math\",\"name\":\"Math: P(\\\\text{ill}\\\\mid\\\\text{posit…\"},{\"id\":\"tree\",\"kind\":\"group\",\"name\":\"Group (30 objects)\"},{\"id\":\"tree_e1\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"tree_e1_1\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"tree_e1_2\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"tree_e2\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"tree_e2_1\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"tree_e2_2\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"tree_n0\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"tree_n1\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"tree_n1_1\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"tree_n1_2\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"tree_n2\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"tree_n2_1\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"tree_n2_2\",\"kind\":\"point\",\"name\":\"Point on Canvas frame (invisible)\"},{\"id\":\"tree_t0\",\"kin"
+  },
+  "duration: 43.4s",
+  {
+   "name": "scene_save",
+   "args": {
+    "path": "projects/maths/curriculum-v2/s07/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/maths/curriculum-v2/s07/scene.json` (/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/projects/maths/curriculum-v2/s07/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/projects/maths/curriculum-v2/s07/scene.json\"}}"
+  },
+  {
+   "name": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/curriculum-v2/s07.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/exports/curriculum-v2/s07.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1302,\"encoded_frames\":1302,\"duration\":43.4,\"scene_duration\":43.4,\"size_bytes\":3011753,\"elapsed_s\":14.67}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths/.claude/worktrees/agent-aab8232353f6d4a6d/exports/curriculum-v2/s07.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1302,\"encoded_frames\":1302,\"duration\":43.4,\"scene_duration\":43.4,\"size_bytes\":3011753,\"elapsed_s\":14.67}",
+  "done true"
+ ]
+}

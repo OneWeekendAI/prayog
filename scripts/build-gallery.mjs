@@ -1,4 +1,4 @@
-// Static gallery: site/gallery/index.html from projects/curriculum-v3/*/result.json + contact sheets (+ short GIF clips).
+// Static gallery: site/gallery/index.html from projects/maths/curriculum-v3/*/result.json + contact sheets (+ short GIF clips).
 // Usage: node scripts/build-gallery.mjs [--no-gif] [--max-mb=60]
 //   PRAYOG_MCP_BIN (default target/release/prayog-mcp) makes the GIFs through the export_video tool.
 //   Needs web/dist (cd web && npm run build) for the interactive player pages. Output (site/) is gitignored.
@@ -8,7 +8,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const srcDir = join(root, "projects/curriculum-v3");
+const srcDir = join(root, "projects/maths/curriculum-v3");
 const out = join(root, "site/gallery");
 const noGif = process.argv.includes("--no-gif");
 const maxMb = Number((process.argv.find((a) => a.startsWith("--max-mb=")) || "--max-mb=60").split("=")[1]);
@@ -78,7 +78,7 @@ async function makeClips() {
   for (const fps of [12, 8]) {
     for (const t of topics) {
       const from = Math.max(0, Math.min(t.duration_s * 0.4, t.duration_s - CLIP_S));
-      await call("scene_open", { path: `projects/curriculum-v3/${t.dir}/scene.json` });
+      await call("scene_open", { path: `projects/maths/curriculum-v3/${t.dir}/scene.json` });
       await call("export_video", { format: "gif", width: CLIP_W, fps, from, to: from + CLIP_S, path: `site/gallery/clips/${t.id}.gif` });
     }
     const mb = topics.reduce((s, t) => s + statSync(join(out, "clips", `${t.id}.gif`)).size, 0) / 1e6;

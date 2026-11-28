@@ -52,7 +52,7 @@ fn with_mode(s: &Scene, mode: &str) -> Scene {
 #[test]
 fn curriculum_v2_lone_fragments() {
     let mut files = Vec::new();
-    walk(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/curriculum-v2"), &mut files);
+    walk(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/maths/curriculum-v2"), &mut files);
     let (mut before, mut after) = (0, 0);
     for f in files {
         let Ok(s) = Scene::from_json(&std::fs::read_to_string(&f).unwrap()) else { continue };
