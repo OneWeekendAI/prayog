@@ -1,4 +1,4 @@
-// Eval s04 (rebuilt for R1-R4): three phys_free_body runs: at rest, pushed with friction (slides), pushed without friction (slides faster). CAS checks.
+// Eval s04: three phys_free_body runs chained with duration + fade_out: at rest, pushed with friction (slides), pushed without friction (slides faster). Live a/v readouts.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { lesson } from "../../lib.mjs";
@@ -7,37 +7,36 @@ const m = 5, g = 9.81, push = 40, mu = 0.3, rest = 10;
 await lesson("eval/s04", async ({ call, check, caption, log, prompt, here }) => {
   writeFileSync(join(here, "prompt.txt"), await prompt("make_physics_lesson", { topic: "Forces and free-body diagrams", length: "30", audience: "high school" }));
   await call("scene_new", { title: "Forces and free-body diagrams", aspect: "16:9", audience: "secondary" });
-  await call("text_title", { id: "title", text: "Free-body diagram: forces on a block" });
-  await call("anim_fade_in", { target: "title", start: 0, duration: 0.05 });
   const W = m * g, f = mu * W;
+  const common = { mass: m, g, mu, scale: 3.2 };
   // Part 1: block at rest, gentle push balanced by static friction
-  const a = await call("phys_free_body", { id: "fa", mass: m, g, applied: rest, mu, start: 0 });
+  const a = await call("phys_free_body", { ...common, id: "fa", applied: rest, start: 0, duration: 8, fade_out: true });
   await check("W = m g", "m*g", { m, g }, W);
   await check("N = W", "m*g", { m, g }, a.data.normal);
   await check("static friction f = F (F < mu N)", "F", { F: rest }, Math.abs(a.data.friction_along_slope));
   await check("net = 0", "F - F", { F: rest }, a.data.net_force);
-  await caption("c1", `A ${m} kg block: weight W = m g = ${W.toFixed(1)} N down, N = ${W.toFixed(1)} N up.`, 0.3, 4.2);
-  await caption("c2", `A ${rest} N push is below mu N = ${f.toFixed(1)} N, so friction matches it: net force 0.`, 3.8, 8.6);
-  const endA = 9.2;
+  log(JSON.stringify(a.data).slice(0, 500));
+  const endA = a.data.end;
+  await caption("c1", `A ${m} kg block: weight W = m g = ${W.toFixed(1)} N, normal N = ${W.toFixed(1)} N.`, 0.3, 4.2);
+  await caption("c2", `A ${rest} N push is below mu N = ${f.toFixed(1)} N: friction matches it, net 0.`, 4.4, endA - 0.4);
   // Part 2: bigger push, with friction
-  for (const x of ["plane", "block", "mass", "w", "w_lbl", "n", "n_lbl", "fa", "fa_lbl", "net", "net_lbl", "f", "f_lbl"]) {
-    try { await call("anim_fade_out", { target: `fa_${x}`, start: endA - 0.5, duration: 0.4 }); } catch {}
-  }
-  const b = await call("phys_free_body", { id: "fb", mass: m, g, applied: push, mu, slide: 4, start: endA });
+  const b = await call("phys_free_body", { ...common, id: "fb", applied: push, slide: 4, start: endA - 0.45, duration: 9, fade_out: true });
   const net = push - f;
   await check("friction f = mu N", "mu*m*g", { mu, m, g }, b.data.friction);
   await check("net force = F - f", "F - mu*m*g", { F: push, mu, m, g }, b.data.net_force);
   await check("a = (F - f)/m", "(F - mu*m*g)/m", { F: push, mu, m, g }, b.data.acceleration);
-  await caption("c3", `Push ${push} N beats friction f = mu N = ${f.toFixed(1)} N: net = ${net.toFixed(1)} N.`, endA + 0.3, endA + 4.8);
-  await caption("c4", `a = net / m = ${(net / m).toFixed(2)} m/s²: the block speeds up.`, endA + 4.9, b.data.slide_end + 0.2);
-  const endB = b.data.end + 1.0;
-  log(`endA ${endA} b ${JSON.stringify(b.data)}`);
-  for (const x of ["plane", "block", "mass", "w", "w_lbl", "n", "n_lbl", "fa", "fa_lbl", "net", "net_lbl", "f", "f_lbl"]) {
-    try { await call("anim_fade_out", { target: `fb_${x}`, start: endB - 0.5, duration: 0.4 }); } catch {}
-  }
+  log(JSON.stringify(b.data).slice(0, 500));
+  const endB = b.data.end;
+  await call("text_value", { id: "rd_b", template: `net = ${net.toFixed(1)} N\na = ${(net / m).toFixed(2)} m/s²\nv = {${(net / m).toFixed(3)}*fb_t:.1f} m/s`, at: [1120, 110], size: 34, align: "center", reveal: false });
+  await call("anim_fade_in", { target: "rd_b", start: b.data.slide_start ?? endA + 2.5, duration: 0.4 });
+  await call("anim_fade_out", { target: "rd_b", start: b.data.slide_end ?? endB - 1, duration: 0.4 });
+  await caption("c3", `Push ${push} N beats friction f = mu N = ${f.toFixed(1)} N: net = ${net.toFixed(1)} N.`, endA + 0.3, endA + 4.5);
+  await caption("c4", `a = net / m = ${(net / m).toFixed(2)} m/s²: the block speeds up.`, endA + 4.7, endB - 0.4);
   // Part 3: no friction
-  const c = await call("phys_free_body", { id: "fc", mass: m, g, applied: push, mu: 0, slide: 4, start: endB });
+  const c = await call("phys_free_body", { ...common, id: "fc", mu: 0, applied: push, slide: 4, start: endB - 0.45, duration: 9 });
   await check("a = F/m without friction", "F/m", { F: push, m }, c.data.acceleration);
-  await caption("c5", `No friction: net = ${push} N, a = F/m = ${(push / m).toFixed(1)} m/s², it speeds up faster.`, endB + 0.3, c.data.slide_end + 0.2);
-  log(`endB ${endB} c ${JSON.stringify(c.data)}`);
+  log(JSON.stringify(c.data).slice(0, 500));
+  await call("text_value", { id: "rd_c", template: `net = ${push} N\na = ${(push / m).toFixed(2)} m/s²\nv = {${(push / m).toFixed(3)}*fc_t:.1f} m/s`, at: [1120, 110], size: 34, align: "center", reveal: false });
+  await call("anim_fade_in", { target: "rd_c", start: c.data.slide_start ?? endB + 2.5, duration: 0.4 });
+  await caption("c5", `No friction: net = ${push} N, a = F/m = ${(push / m).toFixed(1)} m/s², it speeds up faster.`, endB + 0.3, c.data.end - 0.3);
 });

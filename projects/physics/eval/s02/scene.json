@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Free fall",
-  "duration": 23.1,
+  "duration": 14.5,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -14,37 +14,24 @@
   },
   "objects": [
     {
-      "id": "title",
-      "type": "text",
-      "text": "Free fall: s = u t + a t² / 2",
-      "pos": [
-        640.0,
-        58.0
-      ],
-      "size": 38.0,
-      "align": "center",
-      "role": "title",
-      "max_width": 1152.0
-    },
-    {
       "id": "world",
       "label": "Physics world",
       "type": "axes",
       "x_range": [
         0.0,
-        36.0,
-        5.0
+        20.0,
+        2.0
       ],
       "y_range": [
-        -1.5,
+        -3.0,
         22.0,
         5.0
       ],
       "rect": [
-        265.0,
-        95.0,
-        751.0,
-        490.0
+        80.0,
+        40.0,
+        560.0,
+        480.0
       ],
       "show": true,
       "clip": true,
@@ -59,7 +46,7 @@
         "0"
       ],
       "to": [
-        "36",
+        "20",
         "0"
       ],
       "color": "#a1887f",
@@ -71,11 +58,11 @@
       "on": "world",
       "from": [
         "0",
-        "-4.569388"
+        "-6.333333"
       ],
       "to": [
-        "5",
-        "-4.569388"
+        "2",
+        "-6.333333"
       ],
       "color": "#c9ced6",
       "width": 4.0
@@ -83,7 +70,7 @@
     {
       "id": "world_scale_lbl",
       "type": "text",
-      "text": "5 m",
+      "text": "2 m",
       "pos": [
         0,
         0
@@ -92,8 +79,8 @@
       "align": "left",
       "on": "world",
       "at": [
-        "5.671105",
-        "-4.569388"
+        "2.5",
+        "-6.333333"
       ],
       "color": "#c9ced6"
     },
@@ -109,8 +96,8 @@
       "align": "right",
       "on": "world",
       "at": [
-        "36",
-        "-4.569388"
+        "20",
+        "-6.333333"
       ],
       "color": "#c9ced6"
     },
@@ -126,8 +113,8 @@
       "align": "left",
       "on": "world",
       "at": [
-        "0.54",
-        "22.94"
+        "0.3",
+        "23"
       ],
       "color": "#c9ced6"
     },
@@ -137,7 +124,7 @@
       "on": "world",
       "x": "0",
       "y": "0",
-      "radius": 22.947222222222223,
+      "radius": 28.0,
       "color": "#ffd166"
     },
     {
@@ -149,8 +136,97 @@
       ],
       "transform": {
         "translate": [
-          "(20.861111)*((9)+(0)*earth_t)",
-          "(-20.851064)*(19.6+(-0.01)*earth_t-4.905*earth_t^2)"
+          "140",
+          "(-19.2)*(19.6+(0)*earth_t-4.905*earth_t^2)"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      },
+      "style": {
+        "preset": "raised",
+        "gradient": {
+          "kind": "radial",
+          "stops": [
+            "lighter:0.55",
+            "darker:0.25"
+          ]
+        }
+      }
+    },
+    {
+      "id": "earth_mark1",
+      "type": "point",
+      "on": "world",
+      "x": "5",
+      "y": "14.695",
+      "radius": 15.400000000000002,
+      "color": "#ffd166",
+      "opacity": "0.45"
+    },
+    {
+      "id": "earth_mark1_lbl",
+      "type": "text",
+      "text": "t = 1 s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "6.357143",
+        "14.695"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "earth_v_arrow",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "0",
+        "(0.318715)*(((0)-9.81*earth_t))"
+      ],
+      "color": "#58c4dd",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "earth_v_label",
+      "type": "text",
+      "text": "v",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 22.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "sign(0)*(max(abs(0),1)+0.446777)",
+        "sign((0.318715)*(((0)-9.81*earth_t)))*max(abs((0.318715)*(((0)-9.81*earth_t))),1.458333)+(15*sign((0.318715)*(((0)-9.81*earth_t)))-7)*0.052083"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "earth_v",
+      "label": "vector v",
+      "type": "group",
+      "children": [
+        "earth_v_arrow",
+        "earth_v_label"
+      ],
+      "transform": {
+        "translate": [
+          "140",
+          "(-19.2)*(19.6+(0)*earth_t-4.905*earth_t^2)"
         ],
         "origin": [
           "0",
@@ -159,31 +235,13 @@
       }
     },
     {
-      "id": "earth_path",
-      "label": "trajectory",
-      "type": "parametric",
-      "on": "world",
-      "x": "(9)+(0)*s",
-      "y": "19.6+(-0.01)*s-4.905*s^2",
-      "s_range": [
-        0,
-        "earth_t"
-      ],
-      "color": "#ffd166",
-      "width": 3,
-      "dash": [
-        8,
-        6
-      ]
-    },
-    {
       "id": "moon_shape",
       "type": "point",
       "on": "world",
       "x": "0",
       "y": "0",
-      "radius": 22.947222222222223,
-      "color": "#ffd166"
+      "radius": 28.0,
+      "color": "#9ad1ff"
     },
     {
       "id": "moon",
@@ -194,35 +252,135 @@
       ],
       "transform": {
         "translate": [
-          "(20.861111)*((27)+(0)*moon_t)",
-          "(-20.851064)*(19.6+(-0.01)*moon_t-0.81*moon_t^2)"
+          "420",
+          "(-19.2)*(19.6+(0)*moon_t-0.81*moon_t^2)"
         ],
         "origin": [
           "0",
           "0"
         ]
+      },
+      "style": {
+        "preset": "raised",
+        "gradient": {
+          "kind": "radial",
+          "stops": [
+            "lighter:0.55",
+            "darker:0.25"
+          ]
+        }
       }
     },
     {
-      "id": "moon_path",
-      "label": "trajectory",
-      "type": "parametric",
+      "id": "moon_mark1",
+      "type": "point",
       "on": "world",
-      "x": "(27)+(0)*s",
-      "y": "19.6+(-0.01)*s-0.81*s^2",
-      "s_range": [
-        0,
-        "moon_t"
-      ],
-      "color": "#ffd166",
-      "width": 3,
-      "dash": [
-        8,
-        6
-      ]
+      "x": "15",
+      "y": "18.79",
+      "radius": 15.400000000000002,
+      "color": "#9ad1ff",
+      "opacity": "0.45"
     },
     {
-      "id": "v_earth_arrow",
+      "id": "moon_mark1_lbl",
+      "type": "text",
+      "text": "t = 1 s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "16.357143",
+        "18.79"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "moon_mark2",
+      "type": "point",
+      "on": "world",
+      "x": "15",
+      "y": "16.36",
+      "radius": 15.400000000000002,
+      "color": "#9ad1ff",
+      "opacity": "0.45"
+    },
+    {
+      "id": "moon_mark2_lbl",
+      "type": "text",
+      "text": "t = 2 s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "16.357143",
+        "16.36"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "moon_mark3",
+      "type": "point",
+      "on": "world",
+      "x": "15",
+      "y": "12.31",
+      "radius": 15.400000000000002,
+      "color": "#9ad1ff",
+      "opacity": "0.45"
+    },
+    {
+      "id": "moon_mark3_lbl",
+      "type": "text",
+      "text": "t = 3 s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "16.357143",
+        "12.31"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "moon_mark4",
+      "type": "point",
+      "on": "world",
+      "x": "15",
+      "y": "6.64",
+      "radius": 15.400000000000002,
+      "color": "#9ad1ff",
+      "opacity": "0.45"
+    },
+    {
+      "id": "moon_mark4_lbl",
+      "type": "text",
+      "text": "t = 4 s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 20.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "16.357143",
+        "6.64"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "moon_v_arrow",
       "type": "segment",
       "on": "world",
       "from": [
@@ -231,14 +389,14 @@
       ],
       "to": [
         "0",
-        "(0.15)*(-9.81*earth_t)"
+        "(0.784295)*(((0)-1.62*moon_t))"
       ],
       "color": "#58c4dd",
       "width": 5.0,
       "arrow": "end"
     },
     {
-      "id": "v_earth_label",
+      "id": "moon_v_label",
       "type": "text",
       "text": "v",
       "pos": [
@@ -249,75 +407,23 @@
       "align": "center",
       "on": "world",
       "at": [
-        "sign(0)*(max(abs(0),1.1)+0.599669)",
-        "sign((0.15)*(-9.81*earth_t))*max(abs((0.15)*(-9.81*earth_t)),1.10053)+(15*sign((0.15)*(-9.81*earth_t))-7)*0.047959"
+        "sign(0)*(max(abs(0),1)+0.446777)",
+        "sign((0.784295)*(((0)-1.62*moon_t)))*max(abs((0.784295)*(((0)-1.62*moon_t))),1.458333)+(15*sign((0.784295)*(((0)-1.62*moon_t)))-7)*0.052083"
       ],
       "color": "#58c4dd"
     },
     {
-      "id": "v_earth",
+      "id": "moon_v",
       "label": "vector v",
       "type": "group",
       "children": [
-        "v_earth_arrow",
-        "v_earth_label"
+        "moon_v_arrow",
+        "moon_v_label"
       ],
       "transform": {
         "translate": [
-          "(20.861111)*((9)+(0)*earth_t)",
-          "(-20.851064)*(19.6+(-0.01)*earth_t-4.905*earth_t^2)"
-        ],
-        "origin": [
-          "0",
-          "0"
-        ]
-      }
-    },
-    {
-      "id": "v_moon_arrow",
-      "type": "segment",
-      "on": "world",
-      "from": [
-        "0",
-        "0"
-      ],
-      "to": [
-        "0",
-        "(0.15)*(-1.62*moon_t)"
-      ],
-      "color": "#58c4dd",
-      "width": 5.0,
-      "arrow": "end"
-    },
-    {
-      "id": "v_moon_label",
-      "type": "text",
-      "text": "v",
-      "pos": [
-        0,
-        0
-      ],
-      "size": 22.0,
-      "align": "center",
-      "on": "world",
-      "at": [
-        "sign(0)*(max(abs(0),1.1)+0.599669)",
-        "sign((0.15)*(-1.62*moon_t))*max(abs((0.15)*(-1.62*moon_t)),1.10053)+(15*sign((0.15)*(-1.62*moon_t))-7)*0.047959"
-      ],
-      "color": "#58c4dd"
-    },
-    {
-      "id": "v_moon",
-      "label": "vector v",
-      "type": "group",
-      "children": [
-        "v_moon_arrow",
-        "v_moon_label"
-      ],
-      "transform": {
-        "translate": [
-          "(20.861111)*((27)+(0)*moon_t)",
-          "(-20.851064)*(19.6+(-0.01)*moon_t-0.81*moon_t^2)"
+          "420",
+          "(-19.2)*(19.6+(0)*moon_t-0.81*moon_t^2)"
         ],
         "origin": [
           "0",
@@ -328,29 +434,31 @@
     {
       "id": "rd_earth",
       "type": "text",
-      "text": "Earth  g = 9.81 m/s²\nt = {earth_t:.1f} s\nv = {9.81*earth_t:.1f} m/s\ns = {0.5*9.81*earth_t^2:.1f} m",
+      "text": "Earth   g = 9.81 m/s²\nt = {earth_t:.1f} s\nv = {9.81*earth_t:.1f} m/s\ns = {0.5*9.81*earth_t^2:.1f} m",
       "pos": [
-        500.0,
-        200.0
+        720.0,
+        130.0
       ],
-      "size": 28.0,
-      "align": "left"
+      "size": 34.0,
+      "align": "left",
+      "color": "#ffd166"
     },
     {
       "id": "rd_moon",
       "type": "text",
-      "text": "Moon  g = 1.62 m/s²\nt = {moon_t:.1f} s\nv = {1.62*moon_t:.1f} m/s\ns = {0.5*1.62*moon_t^2:.1f} m",
+      "text": "Moon   g = 1.62 m/s²\nt = {moon_t:.1f} s\nv = {1.62*moon_t:.1f} m/s\ns = {0.5*1.62*moon_t^2:.1f} m",
       "pos": [
-        880.0,
-        200.0
+        720.0,
+        330.0
       ],
-      "size": 28.0,
-      "align": "left"
+      "size": 34.0,
+      "align": "left",
+      "color": "#9ad1ff"
     },
     {
       "id": "c1",
       "type": "text",
-      "text": "Drop two balls from 19.6 m, one on Earth, one on the Moon. Start at rest: u = 0.",
+      "text": "Drop two balls from 19.6 m, on Earth and on the Moon. Start at rest.",
       "pos": [
         640.0,
         680.0
@@ -363,7 +471,7 @@
     {
       "id": "c2",
       "type": "text",
-      "text": "Only gravity acts: a = g, so v = g t grows every second.",
+      "text": "Only gravity acts: v = g t and s = g t²/2.",
       "pos": [
         640.0,
         680.0
@@ -371,25 +479,18 @@
       "size": 28.0,
       "align": "center",
       "role": "caption",
-      "max_width": 1152.0
+      "max_width": 1152.0,
+      "transform": {
+        "translate": [
+          "0",
+          "-34"
+        ]
+      }
     },
     {
       "id": "c3",
       "type": "text",
-      "text": "Distance fallen: s = u t + a t²/2 = g t²/2. Earth lands after 2.0 s at 19.6 m/s.",
-      "pos": [
-        640.0,
-        680.0
-      ],
-      "size": 28.0,
-      "align": "center",
-      "role": "caption",
-      "max_width": 1152.0
-    },
-    {
-      "id": "c4",
-      "type": "text",
-      "text": "Moon gravity is 1.62 m/s², so the same drop takes 4.9 s: t = √(2h/g).",
+      "text": "Earth: 2.0 s, 19.6 m/s.  Moon: 4.9 s, 8.0 m/s.  t = √(2h/g)",
       "pos": [
         640.0,
         680.0
@@ -402,19 +503,11 @@
   ],
   "timeline": [
     {
-      "id": "fadein_title",
-      "action": "fade_in",
-      "target": "title",
-      "start": 0.0,
-      "duration": 0.0,
-      "ease": "smooth"
-    },
-    {
       "id": "create_world",
       "action": "create",
       "target": "world",
       "start": 0.0,
-      "duration": 0.8,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -422,7 +515,7 @@
       "action": "create",
       "target": "world_ground",
       "start": 0.0,
-      "duration": 0.8,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -462,15 +555,39 @@
       "action": "fade_in",
       "target": "earth",
       "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_earth_mark1",
+      "action": "fade_in",
+      "target": "earth_mark1",
+      "start": 2.801,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_earth_mark1_lbl",
+      "action": "fade_in",
+      "target": "earth_mark1_lbl",
+      "start": 2.801,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_earth_v",
+      "action": "fade_in",
+      "target": "earth_v",
+      "start": 0.3,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_earth_path",
-      "action": "fade_in",
-      "target": "earth_path",
-      "start": 0.0,
-      "duration": 0.3,
+      "id": "fade_out_earth_v",
+      "action": "fade_out",
+      "target": "earth_v",
+      "start": 5.0,
+      "duration": 0.4,
       "ease": "smooth"
     },
     {
@@ -478,9 +595,9 @@
       "action": "tween",
       "tracker": "earth_t",
       "from": 0.0,
-      "to": 1.997961,
+      "to": 1.99898,
       "start": 0.6,
-      "duration": 8.391437,
+      "duration": 4.4,
       "ease": "linear"
     },
     {
@@ -488,15 +605,87 @@
       "action": "fade_in",
       "target": "moon",
       "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_moon_mark1",
+      "action": "fade_in",
+      "target": "moon_mark1",
+      "start": 2.801,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_moon_mark1_lbl",
+      "action": "fade_in",
+      "target": "moon_mark1_lbl",
+      "start": 2.801,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_moon_mark2",
+      "action": "fade_in",
+      "target": "moon_mark2",
+      "start": 5.102,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_moon_mark2_lbl",
+      "action": "fade_in",
+      "target": "moon_mark2_lbl",
+      "start": 5.102,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_moon_mark3",
+      "action": "fade_in",
+      "target": "moon_mark3",
+      "start": 7.303,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_moon_mark3_lbl",
+      "action": "fade_in",
+      "target": "moon_mark3_lbl",
+      "start": 7.303,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_moon_mark4",
+      "action": "fade_in",
+      "target": "moon_mark4",
+      "start": 9.504,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_moon_mark4_lbl",
+      "action": "fade_in",
+      "target": "moon_mark4_lbl",
+      "start": 9.504,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_moon_v",
+      "action": "fade_in",
+      "target": "moon_v",
+      "start": 0.3,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_moon_path",
-      "action": "fade_in",
-      "target": "moon_path",
-      "start": 0.0,
-      "duration": 0.3,
+      "id": "fade_out_moon_v",
+      "action": "fade_out",
+      "target": "moon_v",
+      "start": 11.428,
+      "duration": 0.4,
       "ease": "smooth"
     },
     {
@@ -504,64 +693,32 @@
       "action": "tween",
       "tracker": "moon_t",
       "from": 0.0,
-      "to": 4.91293,
+      "to": 4.919099,
       "start": 0.6,
-      "duration": 20.634304,
+      "duration": 10.827537,
       "ease": "linear"
-    },
-    {
-      "id": "fade_in_v_earth",
-      "action": "fade_in",
-      "target": "v_earth",
-      "start": 0.3,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_v_earth",
-      "action": "fade_out",
-      "target": "v_earth",
-      "start": 9.191,
-      "duration": 0.4,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_in_v_moon",
-      "action": "fade_in",
-      "target": "v_moon",
-      "start": 0.3,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_v_moon",
-      "action": "fade_out",
-      "target": "v_moon",
-      "start": 21.434,
-      "duration": 0.4,
-      "ease": "smooth"
     },
     {
       "id": "fadein_rd_earth",
       "action": "fade_in",
       "target": "rd_earth",
-      "start": 0.2,
-      "duration": 0.0,
+      "start": 0.0,
+      "duration": 0.4,
       "ease": "smooth"
     },
     {
       "id": "fadein_rd_moon",
       "action": "fade_in",
       "target": "rd_moon",
-      "start": 0.2,
-      "duration": 0.0,
+      "start": 0.0,
+      "duration": 0.4,
       "ease": "smooth"
     },
     {
       "id": "fadein_c1",
       "action": "fade_in",
       "target": "c1",
-      "start": 0.3,
+      "start": 0.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -569,7 +726,7 @@
       "id": "fadeout_c1",
       "action": "fade_out",
       "target": "c1",
-      "start": 5.7,
+      "start": 4.7,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -577,7 +734,7 @@
       "id": "fadein_c2",
       "action": "fade_in",
       "target": "c2",
-      "start": 5.8,
+      "start": 5.7,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -585,7 +742,7 @@
       "id": "fadeout_c2",
       "action": "fade_out",
       "target": "c2",
-      "start": 10.7,
+      "start": 9.5,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -593,7 +750,7 @@
       "id": "fadein_c3",
       "action": "fade_in",
       "target": "c3",
-      "start": 10.8,
+      "start": 9.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -601,23 +758,7 @@
       "id": "fadeout_c3",
       "action": "fade_out",
       "target": "c3",
-      "start": 16.7,
-      "duration": 0.4,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadein_c4",
-      "action": "fade_in",
-      "target": "c4",
-      "start": 16.8,
-      "duration": 0.4,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_c4",
-      "action": "fade_out",
-      "target": "c4",
-      "start": 21.734,
+      "start": 13.128,
       "duration": 0.4,
       "ease": "smooth"
     }

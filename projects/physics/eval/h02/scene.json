@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Inelastic collision",
-  "duration": 24.3,
+  "duration": 14.1,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -13,37 +13,24 @@
   },
   "objects": [
     {
-      "id": "title",
-      "type": "text",
-      "text": "Perfectly inelastic collision",
-      "pos": [
-        640.0,
-        58.0
-      ],
-      "size": 38.0,
-      "align": "center",
-      "role": "title",
-      "max_width": 1152.0
-    },
-    {
       "id": "world",
       "label": "Physics world",
       "type": "axes",
       "x_range": [
         0.0,
-        16.0,
+        14.0,
         2.0
       ],
       "y_range": [
         0.0,
-        4.5,
+        5.5,
         1.0
       ],
       "rect": [
         30.0,
-        160.0,
-        940.0,
-        440.0
+        120.0,
+        880.0,
+        352.0
       ],
       "show": true,
       "clip": true,
@@ -58,7 +45,7 @@
         "0"
       ],
       "to": [
-        "16",
+        "14",
         "0"
       ],
       "color": "#a1887f",
@@ -76,8 +63,8 @@
       "align": "right",
       "on": "world",
       "at": [
-        "16",
-        "-0.654545"
+        "14",
+        "-1"
       ],
       "color": "#c9ced6"
     },
@@ -93,8 +80,8 @@
       "align": "left",
       "on": "world",
       "at": [
-        "0.24",
-        "4.68"
+        "0.21",
+        "5.72"
       ],
       "color": "#c9ced6"
     },
@@ -109,20 +96,20 @@
       "fill_opacity": 0.35,
       "points": [
         [
-          "-1.26",
-          "-0.234"
+          "-1.33",
+          "-0.247"
         ],
         [
-          "1.26",
-          "-0.234"
+          "1.33",
+          "-0.247"
         ],
         [
-          "1.26",
-          "0.666"
+          "1.33",
+          "0.703"
         ],
         [
-          "-1.26",
-          "0.666"
+          "-1.33",
+          "0.703"
         ]
       ]
     },
@@ -130,19 +117,37 @@
       "id": "coll_a_wheel1",
       "type": "point",
       "on": "world",
-      "x": "-0.693",
-      "y": "-0.45",
-      "radius": 12.69,
-      "color": "#ffd166"
+      "x": "-0.7315",
+      "y": "-0.475",
+      "radius": 14.33142857142857,
+      "color": "#3a4049"
+    },
+    {
+      "id": "coll_a_hub1",
+      "type": "point",
+      "on": "world",
+      "x": "-0.7315",
+      "y": "-0.475",
+      "radius": 5.732571428571428,
+      "color": "#b8bfca"
     },
     {
       "id": "coll_a_wheel2",
       "type": "point",
       "on": "world",
-      "x": "0.693",
-      "y": "-0.45",
-      "radius": 12.69,
-      "color": "#ffd166"
+      "x": "0.7315",
+      "y": "-0.475",
+      "radius": 14.33142857142857,
+      "color": "#3a4049"
+    },
+    {
+      "id": "coll_a_hub2",
+      "type": "point",
+      "on": "world",
+      "x": "0.7315",
+      "y": "-0.475",
+      "radius": 5.732571428571428,
+      "color": "#b8bfca"
     },
     {
       "id": "coll_a_label",
@@ -156,8 +161,8 @@
       "align": "center",
       "on": "world",
       "at": [
-        "max(0,0.801164-(((1.66)+(3)*coll_t+(-1)*max(0,coll_t-1.1))-0))",
-        "0.850091"
+        "max(0,0.748815-(((1.73)+(3)*coll_t+(-1)*max(0,coll_t-1.3))-0))",
+        "0.98425"
       ],
       "color": "#e8eaed"
     },
@@ -168,18 +173,23 @@
       "children": [
         "coll_a_shape",
         "coll_a_wheel1",
+        "coll_a_hub1",
         "coll_a_wheel2",
+        "coll_a_hub2",
         "coll_a_label"
       ],
       "transform": {
         "translate": [
-          "(58.75)*((1.66)+(3)*coll_t+(-1)*max(0,coll_t-1.1))",
-          "-65.12"
+          "(62.857143)*((1.73)+(3)*coll_t+(-1)*max(0,coll_t-1.3))",
+          "-44.992"
         ],
         "origin": [
           "0",
           "0"
         ]
+      },
+      "style": {
+        "preset": "raised"
       }
     },
     {
@@ -193,20 +203,20 @@
       "fill_opacity": 0.35,
       "points": [
         [
-          "-1.000063",
-          "-0.185726"
+          "-1.055622",
+          "-0.196044"
         ],
         [
-          "1.000063",
-          "-0.185726"
+          "1.055622",
+          "-0.196044"
         ],
         [
-          "1.000063",
-          "0.528605"
+          "1.055622",
+          "0.557971"
         ],
         [
-          "-1.000063",
-          "0.528605"
+          "-1.055622",
+          "0.557971"
         ]
       ]
     },
@@ -214,19 +224,37 @@
       "id": "coll_b_wheel1",
       "type": "point",
       "on": "world",
-      "x": "-0.550034",
-      "y": "-0.357165",
-      "radius": 10.072059674738226,
-      "color": "#b39ddb"
+      "x": "-0.580592",
+      "y": "-0.377008",
+      "radius": 11.374862395246412,
+      "color": "#3a4049"
+    },
+    {
+      "id": "coll_b_hub1",
+      "type": "point",
+      "on": "world",
+      "x": "-0.580592",
+      "y": "-0.377008",
+      "radius": 4.549944958098565,
+      "color": "#b8bfca"
     },
     {
       "id": "coll_b_wheel2",
       "type": "point",
       "on": "world",
-      "x": "0.550034",
-      "y": "-0.357165",
-      "radius": 10.072059674738226,
-      "color": "#b39ddb"
+      "x": "0.580592",
+      "y": "-0.377008",
+      "radius": 11.374862395246412,
+      "color": "#3a4049"
+    },
+    {
+      "id": "coll_b_hub2",
+      "type": "point",
+      "on": "world",
+      "x": "0.580592",
+      "y": "-0.377008",
+      "radius": 4.549944958098565,
+      "color": "#b8bfca"
     },
     {
       "id": "coll_b_label",
@@ -240,8 +268,8 @@
       "align": "center",
       "on": "world",
       "at": [
-        "max(0,0.801496-(((7.220063)+(0)*coll_t+(2)*max(0,coll_t-1.1))-0))",
-        "0.978605"
+        "max(0,0.749126-(((8.015622)+(0)*coll_t+(2)*max(0,coll_t-1.3))-0))",
+        "1.245471"
       ],
       "color": "#e8eaed"
     },
@@ -252,18 +280,23 @@
       "children": [
         "coll_b_shape",
         "coll_b_wheel1",
+        "coll_b_hub1",
         "coll_b_wheel2",
+        "coll_b_hub2",
         "coll_b_label"
       ],
       "transform": {
         "translate": [
-          "(58.75)*((7.220063)+(0)*coll_t+(2)*max(0,coll_t-1.1))",
-          "-51.685822"
+          "(62.857143)*((8.015622)+(0)*coll_t+(2)*max(0,coll_t-1.3))",
+          "-35.710144"
         ],
         "origin": [
           "0",
           "0"
         ]
+      },
+      "style": {
+        "preset": "raised"
       }
     },
     {
@@ -275,7 +308,7 @@
         "0"
       ],
       "to": [
-        "(0.864)*((3)+(-1)*step(coll_t-1.1))",
+        "(0.84)*((3)+(-1)*step(coll_t-1.3))",
         "0"
       ],
       "color": "#58c4dd",
@@ -294,8 +327,8 @@
       "align": "center",
       "on": "world",
       "at": [
-        "sign((0.864)*((3)+(-1)*step(coll_t-1.1)))*(max(abs((0.864)*((3)+(-1)*step(coll_t-1.1))),0)+0.341016)",
-        "sign(0)*max(abs(0),0)+(15*sign(0)-7)*0.010227"
+        "sign((0.84)*((3)+(-1)*step(coll_t-1.3)))*(max(abs((0.84)*((3)+(-1)*step(coll_t-1.3))),0)+0.318733)",
+        "sign(0)*max(abs(0),0)+(15*sign(0)-7)*0.015625"
       ],
       "color": "#58c4dd"
     },
@@ -309,8 +342,8 @@
       ],
       "transform": {
         "translate": [
-          "(58.75)*((1.66)+(3)*coll_t+(-1)*max(0,coll_t-1.1))",
-          "-222.239991"
+          "(62.857143)*((1.73)+(3)*coll_t+(-1)*max(0,coll_t-1.3))",
+          "-181.984"
         ],
         "origin": [
           "0",
@@ -327,7 +360,7 @@
         "0"
       ],
       "to": [
-        "(0.864)*((0)+(2)*step(coll_t-1.1))",
+        "(0.84)*((0)+(2)*step(coll_t-1.3))",
         "0"
       ],
       "color": "#58c4dd",
@@ -346,8 +379,8 @@
       "align": "center",
       "on": "world",
       "at": [
-        "sign((0.864)*((0)+(2)*step(coll_t-1.1)))*(max(abs((0.864)*((0)+(2)*step(coll_t-1.1))),0)+0.341381)",
-        "sign(0)*max(abs(0),0)+(15*sign(0)-7)*0.010227"
+        "sign((0.84)*((0)+(2)*step(coll_t-1.3)))*(max(abs((0.84)*((0)+(2)*step(coll_t-1.3))),0)+0.319075)",
+        "sign(0)*max(abs(0),0)+(15*sign(0)-7)*0.015625"
       ],
       "color": "#58c4dd"
     },
@@ -361,8 +394,8 @@
       ],
       "transform": {
         "translate": [
-          "(58.75)*((7.220063)+(0)*coll_t+(2)*max(0,coll_t-1.1))",
-          "-260.239956"
+          "(62.857143)*((8.015622)+(0)*coll_t+(2)*max(0,coll_t-1.3))",
+          "-219.984"
         ],
         "origin": [
           "0",
@@ -385,10 +418,10 @@
         2.0
       ],
       "rect": [
-        1000.0,
-        130.0,
-        250.0,
-        220.0
+        940.0,
+        110.0,
+        300.0,
+        210.0
       ],
       "show": true,
       "show_x_axis": false,
@@ -415,11 +448,11 @@
         ],
         [
           "0.85",
-          "(2)*((3)+(-1)*step(coll_t-1.1))"
+          "(2)*((3)+(-1)*step(coll_t-1.3))"
         ],
         [
           "0.15",
-          "(2)*((3)+(-1)*step(coll_t-1.1))"
+          "(2)*((3)+(-1)*step(coll_t-1.3))"
         ]
       ]
     },
@@ -461,11 +494,11 @@
         ],
         [
           "1.85",
-          "(1)*((0)+(2)*step(coll_t-1.1))"
+          "(1)*((0)+(2)*step(coll_t-1.3))"
         ],
         [
           "1.15",
-          "(1)*((0)+(2)*step(coll_t-1.1))"
+          "(1)*((0)+(2)*step(coll_t-1.3))"
         ]
       ]
     },
@@ -507,11 +540,11 @@
         ],
         [
           "2.85",
-          "((2)*((3)+(-1)*step(coll_t-1.1)))+((1)*((0)+(2)*step(coll_t-1.1)))"
+          "((2)*((3)+(-1)*step(coll_t-1.3)))+((1)*((0)+(2)*step(coll_t-1.3)))"
         ],
         [
           "2.15",
-          "((2)*((3)+(-1)*step(coll_t-1.1)))+((1)*((0)+(2)*step(coll_t-1.1)))"
+          "((2)*((3)+(-1)*step(coll_t-1.3)))+((1)*((0)+(2)*step(coll_t-1.3)))"
         ]
       ]
     },
@@ -564,10 +597,10 @@
         2.0
       ],
       "rect": [
-        1000.0,
-        420.0,
-        250.0,
-        220.0
+        940.0,
+        390.0,
+        300.0,
+        210.0
       ],
       "show": true,
       "show_x_axis": false,
@@ -594,11 +627,11 @@
         ],
         [
           "0.85",
-          "1*((3)+(-1)*step(coll_t-1.1))^2"
+          "1*((3)+(-1)*step(coll_t-1.3))^2"
         ],
         [
           "0.15",
-          "1*((3)+(-1)*step(coll_t-1.1))^2"
+          "1*((3)+(-1)*step(coll_t-1.3))^2"
         ]
       ]
     },
@@ -640,11 +673,11 @@
         ],
         [
           "1.85",
-          "0.5*((0)+(2)*step(coll_t-1.1))^2"
+          "0.5*((0)+(2)*step(coll_t-1.3))^2"
         ],
         [
           "1.15",
-          "0.5*((0)+(2)*step(coll_t-1.1))^2"
+          "0.5*((0)+(2)*step(coll_t-1.3))^2"
         ]
       ]
     },
@@ -686,11 +719,11 @@
         ],
         [
           "2.85",
-          "(1*((3)+(-1)*step(coll_t-1.1))^2)+(0.5*((0)+(2)*step(coll_t-1.1))^2)"
+          "(1*((3)+(-1)*step(coll_t-1.3))^2)+(0.5*((0)+(2)*step(coll_t-1.3))^2)"
         ],
         [
           "2.15",
-          "(1*((3)+(-1)*step(coll_t-1.1))^2)+(0.5*((0)+(2)*step(coll_t-1.1))^2)"
+          "(1*((3)+(-1)*step(coll_t-1.3))^2)+(0.5*((0)+(2)*step(coll_t-1.3))^2)"
         ]
       ]
     },
@@ -729,9 +762,33 @@
       "color": "#c9ced6"
     },
     {
+      "id": "rd_before",
+      "type": "text",
+      "text": "Before: KE = 9 J",
+      "pos": [
+        470.0,
+        540.0
+      ],
+      "size": 36.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "rd_after",
+      "type": "text",
+      "text": "After: KE = 6 J,  lost 3 J",
+      "pos": [
+        470.0,
+        540.0
+      ],
+      "size": 36.0,
+      "align": "center",
+      "color": "#ff6b6b"
+    },
+    {
       "id": "k1",
       "type": "text",
-      "text": "A 2 kg cart at 3 m/s hits a 1 kg cart at rest. They stick together.",
+      "text": "A 2 kg cart at 3 m/s hits a 1 kg cart at rest. They stick.",
       "pos": [
         640.0,
         680.0
@@ -739,18 +796,12 @@
       "size": 28.0,
       "align": "center",
       "role": "caption",
-      "max_width": 1152.0,
-      "transform": {
-        "translate": [
-          "0",
-          "16.399939"
-        ]
-      }
+      "max_width": 1152.0
     },
     {
       "id": "k2",
       "type": "text",
-      "text": "Momentum is conserved: v = (m1 v1 + m2 v2)/(m1 + m2) = 2 m/s.",
+      "text": "Momentum is kept: v = (m1 v1 + m2 v2)/(m1 + m2) = 2 m/s.",
       "pos": [
         640.0,
         680.0
@@ -758,18 +809,12 @@
       "size": 28.0,
       "align": "center",
       "role": "caption",
-      "max_width": 1152.0,
-      "transform": {
-        "translate": [
-          "0",
-          "16.399939"
-        ]
-      }
+      "max_width": 1152.0
     },
     {
       "id": "k3",
       "type": "text",
-      "text": "But KE falls from 9 J to 6 J: 3 J becomes heat and deformation.",
+      "text": "KE falls from 9 J to 6 J: 3 J becomes heat.",
       "pos": [
         640.0,
         680.0
@@ -777,30 +822,16 @@
       "size": 28.0,
       "align": "center",
       "role": "caption",
-      "max_width": 1152.0,
-      "transform": {
-        "translate": [
-          "0",
-          "16.399939"
-        ]
-      }
+      "max_width": 1152.0
     }
   ],
   "timeline": [
-    {
-      "id": "fadein_title",
-      "action": "fade_in",
-      "target": "title",
-      "start": 0.0,
-      "duration": 0.0,
-      "ease": "smooth"
-    },
     {
       "id": "create_world",
       "action": "create",
       "target": "world",
       "start": 0.0,
-      "duration": 0.8,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -808,7 +839,7 @@
       "action": "create",
       "target": "world_ground",
       "start": 0.0,
-      "duration": 0.8,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -832,7 +863,7 @@
       "action": "fade_in",
       "target": "coll_a",
       "start": 0.0,
-      "duration": 0.5,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -840,7 +871,7 @@
       "action": "fade_in",
       "target": "coll_b",
       "start": 0.0,
-      "duration": 0.5,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -855,7 +886,7 @@
       "id": "fade_out_coll_va",
       "action": "fade_out",
       "target": "coll_va",
-      "start": 21.7,
+      "start": 9.7,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -863,7 +894,7 @@
       "id": "fade_in_coll_vb",
       "action": "fade_in",
       "target": "coll_vb",
-      "start": 6.033,
+      "start": 4.934,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -871,7 +902,7 @@
       "id": "fade_out_coll_vb",
       "action": "fade_out",
       "target": "coll_vb",
-      "start": 21.7,
+      "start": 9.7,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -880,7 +911,7 @@
       "action": "create",
       "target": "coll_p",
       "start": 0.0,
-      "duration": 0.6,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -944,7 +975,7 @@
       "action": "create",
       "target": "coll_ke",
       "start": 0.0,
-      "duration": 0.6,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -1008,16 +1039,40 @@
       "action": "tween",
       "tracker": "coll_t",
       "from": 0.0,
-      "to": 4.5,
+      "to": 2.9,
       "start": 0.9,
-      "duration": 21.0,
+      "duration": 9.0,
       "ease": "linear"
+    },
+    {
+      "id": "fadein_rd_before",
+      "action": "fade_in",
+      "target": "rd_before",
+      "start": 0.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_rd_before",
+      "action": "fade_out",
+      "target": "rd_before",
+      "start": 4.734,
+      "duration": 0.3,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_rd_after",
+      "action": "fade_in",
+      "target": "rd_after",
+      "start": 5.134,
+      "duration": 0.4,
+      "ease": "smooth"
     },
     {
       "id": "fadein_k1",
       "action": "fade_in",
       "target": "k1",
-      "start": 0.8,
+      "start": 0.2,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1025,7 +1080,7 @@
       "id": "fadeout_k1",
       "action": "fade_out",
       "target": "k1",
-      "start": 5.733,
+      "start": 4.734,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1033,7 +1088,7 @@
       "id": "fadein_k2",
       "action": "fade_in",
       "target": "k2",
-      "start": 6.033,
+      "start": 5.134,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1041,7 +1096,7 @@
       "id": "fadeout_k2",
       "action": "fade_out",
       "target": "k2",
-      "start": 12.033,
+      "start": 9.534,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1049,7 +1104,7 @@
       "id": "fadein_k3",
       "action": "fade_in",
       "target": "k3",
-      "start": 12.533,
+      "start": 9.734,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1057,7 +1112,7 @@
       "id": "fadeout_k3",
       "action": "fade_out",
       "target": "k3",
-      "start": 22.9,
+      "start": 12.7,
       "duration": 0.4,
       "ease": "smooth"
     }

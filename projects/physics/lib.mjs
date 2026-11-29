@@ -1,7 +1,7 @@
 // Shared helpers for the physics sample lessons: MCP tool calls only (no hand-edited JSON).
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { connect, root } from "../taylor/mcp.mjs";
+import { connect, root } from "../maths/taylor/mcp.mjs";
 
 export { root };
 
@@ -59,11 +59,7 @@ export async function lesson(name, build) {
     if (img) writeFileSync(join(here, "contact-sheet.png"), Buffer.from(img.data, "base64"));
     else log(`contact sheet: ${c.text(sheet).slice(0, 300)}`);
     if (!sheetOnly) {
-      await call("scene_save", { name: `physics-${flat}` });
-      const { copyFileSync, unlinkSync } = await import("node:fs");
-      const src = join(root, `web/src/scenes/physics-${flat}.json`);
-      copyFileSync(src, join(here, "scene.json"));
-      unlinkSync(src); // web/src/scenes is shared and test-checked: keep only the copy under projects/physics
+      await call("scene_save", { path: `projects/physics/${name}/scene.json` });
       const vid = await call("export_video", { format: "mp4", preset: "720p", fps: 30, path: `exports/physics/${name}.mp4` });
       log(`video: ${JSON.stringify(vid).slice(0, 300)}`);
     }
