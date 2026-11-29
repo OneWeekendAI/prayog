@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Energy conservation",
-  "duration": 24.3,
+  "duration": 26.7,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -25,13 +25,7 @@
       "size": 38.0,
       "align": "center",
       "role": "title",
-      "max_width": 1152.0,
-      "transform": {
-        "translate": [
-          "0",
-          "-14.245135"
-        ]
-      }
+      "max_width": 1152.0
     },
     {
       "id": "w",
@@ -81,7 +75,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "right",
       "on": "w",
       "at": [
@@ -98,7 +92,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "left",
       "on": "w",
       "at": [
@@ -205,7 +199,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "eA",
       "at": [
@@ -251,7 +245,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "eA",
       "at": [
@@ -297,7 +291,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "eA",
       "at": [
@@ -314,7 +308,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "left",
       "on": "eA",
       "at": [
@@ -347,14 +341,15 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "center",
       "on": "w",
       "at": [
-        "sign(0)*(max(abs(0),1.7)+0.364868)",
-        "sign((0.1)*(0-9.81*tA))*max(abs((0.1)*(0-9.81*tA)),3.576623)+(15*sign((0.1)*(0-9.81*tA))-7)*0.061364"
+        "sign(0)*(max(abs(0),1.7)+0.39939)+step(4-abs(0)*34.285714)*0.457723",
+        "sign((0.1)*(0-9.81*tA))*max(abs((0.1)*(0-9.81*tA)),3.576623)+(20*sign((0.1)*(0-9.81*tA))-9)*0.061364"
       ],
-      "color": "#58c4dd"
+      "color": "#58c4dd",
+      "opacity": "step(abs(0)*34.285714+abs((0.1)*(0-9.81*tA))*16.296296-6)"
     },
     {
       "id": "vA",
@@ -495,7 +490,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "eB",
       "at": [
@@ -541,7 +536,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "eB",
       "at": [
@@ -587,7 +582,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "eB",
       "at": [
@@ -604,7 +599,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "left",
       "on": "eB",
       "at": [
@@ -637,14 +632,15 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "center",
       "on": "w",
       "at": [
-        "sign(0)*(max(abs(0),1.7)+0.364868)",
-        "sign((0.1)*(10-9.81*tB))*max(abs((0.1)*(10-9.81*tB)),3.576623)+(15*sign((0.1)*(10-9.81*tB))-7)*0.061364"
+        "sign(0)*(max(abs(0),1.7)+0.39939)+step(4-abs(0)*34.285714)*0.457723",
+        "sign((0.1)*(10-9.81*tB))*max(abs((0.1)*(10-9.81*tB)),3.576623)+(20*sign((0.1)*(10-9.81*tB))-9)*0.061364"
       ],
-      "color": "#58c4dd"
+      "color": "#58c4dd",
+      "opacity": "step(abs(0)*34.285714+abs((0.1)*(10-9.81*tB))*16.296296-6)"
     },
     {
       "id": "vB",
@@ -785,7 +781,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "eC",
       "at": [
@@ -831,7 +827,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "eC",
       "at": [
@@ -877,7 +873,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "eC",
       "at": [
@@ -894,7 +890,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "left",
       "on": "eC",
       "at": [
@@ -927,14 +923,15 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "center",
       "on": "w",
       "at": [
-        "sign(0)*(max(abs(0),1.7)+0.364868)",
-        "sign((0.1)*(0-9.81*tC))*max(abs((0.1)*(0-9.81*tC)),3.576623)+(15*sign((0.1)*(0-9.81*tC))-7)*0.061364"
+        "sign(0)*(max(abs(0),1.7)+0.39939)+step(4-abs(0)*34.285714)*0.457723",
+        "sign((0.1)*(0-9.81*tC))*max(abs((0.1)*(0-9.81*tC)),3.576623)+(20*sign((0.1)*(0-9.81*tC))-9)*0.061364"
       ],
-      "color": "#58c4dd"
+      "color": "#58c4dd",
+      "opacity": "step(abs(0)*34.285714+abs((0.1)*(0-9.81*tC))*16.296296-6)"
     },
     {
       "id": "vC",
@@ -1001,13 +998,7 @@
       "size": 28.0,
       "align": "center",
       "role": "caption",
-      "max_width": 1152.0,
-      "transform": {
-        "translate": [
-          "0",
-          "-34"
-        ]
-      }
+      "max_width": 1152.0
     },
     {
       "id": "c3",
@@ -1046,13 +1037,7 @@
       "size": 28.0,
       "align": "center",
       "role": "caption",
-      "max_width": 1152.0,
-      "transform": {
-        "translate": [
-          "0",
-          "-34"
-        ]
-      }
+      "max_width": 1152.0
     },
     {
       "id": "c6",
@@ -1193,7 +1178,7 @@
       "id": "fade_out_vA",
       "action": "fade_out",
       "target": "vA",
-      "start": 6.557,
+      "start": 4.625,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1299,7 +1284,7 @@
       "id": "fade_in_vB",
       "action": "fade_in",
       "target": "vB",
-      "start": 7.3,
+      "start": 8.7,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -1307,7 +1292,7 @@
       "id": "fade_out_vB",
       "action": "fade_out",
       "target": "vB",
-      "start": 14.917,
+      "start": 14.891,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1333,7 +1318,7 @@
       "tracker": "tB",
       "from": 0.0,
       "to": 3.281355,
-      "start": 7.6,
+      "start": 9.0,
       "duration": 7.2,
       "ease": "linear"
     },
@@ -1413,7 +1398,7 @@
       "id": "fade_in_vC",
       "action": "fade_in",
       "target": "vC",
-      "start": 15.4,
+      "start": 17.7,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -1421,7 +1406,7 @@
       "id": "fade_out_vC",
       "action": "fade_out",
       "target": "vC",
-      "start": 20.957,
+      "start": 21.025,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1447,7 +1432,7 @@
       "tracker": "tC",
       "from": 0.0,
       "to": 2.019275,
-      "start": 15.7,
+      "start": 18.0,
       "duration": 6.0,
       "ease": "linear"
     },
@@ -1471,7 +1456,7 @@
       "id": "fadein_c2",
       "action": "fade_in",
       "target": "c2",
-      "start": 4.1,
+      "start": 4.5,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1479,7 +1464,7 @@
       "id": "fadeout_c2",
       "action": "fade_out",
       "target": "c2",
-      "start": 8.3,
+      "start": 8.7,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1487,7 +1472,7 @@
       "id": "fadein_c3",
       "action": "fade_in",
       "target": "c3",
-      "start": 7.1,
+      "start": 9.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1495,7 +1480,7 @@
       "id": "fadeout_c3",
       "action": "fade_out",
       "target": "c3",
-      "start": 11.4,
+      "start": 13.0,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1503,7 +1488,7 @@
       "id": "fadein_c4",
       "action": "fade_in",
       "target": "c4",
-      "start": 11.8,
+      "start": 13.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1511,7 +1496,7 @@
       "id": "fadeout_c4",
       "action": "fade_out",
       "target": "c4",
-      "start": 15.8,
+      "start": 17.7,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1519,7 +1504,7 @@
       "id": "fadein_c5",
       "action": "fade_in",
       "target": "c5",
-      "start": 15.3,
+      "start": 18.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1527,7 +1512,7 @@
       "id": "fadeout_c5",
       "action": "fade_out",
       "target": "c5",
-      "start": 18.7,
+      "start": 20.7,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1535,7 +1520,7 @@
       "id": "fadein_c6",
       "action": "fade_in",
       "target": "c6",
-      "start": 19.1,
+      "start": 21.5,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1543,7 +1528,7 @@
       "id": "fadeout_c6",
       "action": "fade_out",
       "target": "c6",
-      "start": 22.9,
+      "start": 25.3,
       "duration": 0.4,
       "ease": "smooth"
     }

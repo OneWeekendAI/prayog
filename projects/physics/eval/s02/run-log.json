@@ -308,10 +308,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c1",
-    "start": 5,
+    "start": 4.6,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":5,\"end\":5.4}}"
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 4.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":4.6,\"end\":5}}"
   },
   {
    "tool": "text_caption",
@@ -334,10 +334,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c2",
-    "start": 8,
+    "start": 7.6,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":8,\"end\":8.4}}"
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 7.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":7.6,\"end\":8}}"
   },
   {
    "tool": "text_caption",
@@ -360,23 +360,23 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 11.428,
+    "start": 11.028,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 11.428s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":11.428,\"end\":11.828}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 11.028s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":11.028,\"end\":11.428}}"
   },
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 4.5s but needs 4.5s to read or hear (68 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 2.4s but needs 2.8s to read or hear (42 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 2.8s but needs 3.1s to read or hear (46 chars)\"}]}}"
   },
-  "lint before autofix: clean",
+  "lint before autofix: 3 issue(s): [?] caption `c1` is shown for 4.5s but needs 4.5s to read or hear (68 chars) | [?] caption `c2` is shown for 2.4s but needs 2.8s to read or hear (42 chars) | [?] caption `c3` is shown for 2.8s but needs 3.1s to read or hear (46 chars)",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.1s longer (needs 4.5s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.5s longer (needs 2.8s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 0.3s longer (needs 3.1s to read)\"}],\"remaining\":[],\"rounds\":1}}"
   },
-  "autofix: fixed 0 issue(s); lint is clean",
+  "autofix: fixed 3 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -386,9 +386,9 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Free fall\\\", 12.8s, 23 objects, 26 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Free fall\",\"duration\":12.8,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"earth_t\":0,\"moon_t\":0},\"objects\":[{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"earth_shape\",\"kind\":\"point\",\"name\":\"Point on Physics world\"},{\"id\":\"earth\",\"kind\":\"group\",\"name\":\"ball earth\"},{\"id\":\"earth_mark1\",\"kind\":\"point\",\"nam"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Free fall\\\", 13.3s, 23 objects, 26 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Free fall\",\"duration\":13.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"earth_t\":0,\"moon_t\":0},\"objects\":[{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"earth_shape\",\"kind\":\"point\",\"name\":\"Point on Physics world\"},{\"id\":\"earth\",\"kind\":\"group\",\"name\":\"ball earth\"},{\"id\":\"earth_mark1\",\"kind\":\"point\",\"nam"
   },
-  "duration: 12.8s",
+  "duration: 13.3s",
   {
    "tool": "scene_save",
    "args": {
@@ -404,9 +404,9 @@
     "fps": 30,
     "path": "exports/physics/eval/s02.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":384,\"encoded_frames\":384,\"duration\":12.8,\"scene_duration\":12.8,\"size_bytes\":1302719,\"elapsed_s\":3.4}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":399,\"encoded_frames\":399,\"duration\":13.3,\"scene_duration\":13.3,\"size_bytes\":1321313,\"elapsed_s\":2.19}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":384,\"encoded_frames\":384,\"duration\":12.8,\"scene_duration\":12.8,\"size_bytes\":1302719,\"elapsed_s\":3.4}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":399,\"encoded_frames\":399,\"duration\":13.3,\"scene_duration\":13.3,\"size_bytes\":1321313,\"elapsed_s\":2.19}",
   "done"
  ]
 }

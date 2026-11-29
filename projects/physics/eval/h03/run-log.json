@@ -234,10 +234,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c1",
-    "start": 4.7,
+    "start": 4.3,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 4.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":4.7,\"end\":5.1}}"
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 4.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":4.3,\"end\":4.7}}"
   },
   {
    "tool": "text_caption",
@@ -260,10 +260,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c2",
-    "start": 8,
+    "start": 7.6,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":8,\"end\":8.4}}"
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 7.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":7.6,\"end\":8}}"
   },
   {
    "tool": "text_caption",
@@ -286,23 +286,23 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 11.9,
+    "start": 11.5,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 11.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":11.9,\"end\":12.3}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 11.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":11.5,\"end\":11.9}}"
   },
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"2 issue(s): 0 error(s), 2 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":2,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 2.9s but needs 2.9s to read or hear (44 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 3.5s but needs 3.7s to read or hear (55 chars)\"}]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 4.1s but needs 4.1s to read or hear (62 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 2.5s but needs 2.9s to read or hear (44 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 3.1s but needs 3.7s to read or hear (55 chars)\"}]}}"
   },
-  "lint before autofix: 2 issue(s): [?] caption `c2` is shown for 2.9s but needs 2.9s to read or hear (44 chars) | [?] caption `c3` is shown for 3.5s but needs 3.7s to read or hear (55 chars)",
+  "lint before autofix: 3 issue(s): [?] caption `c1` is shown for 4.1s but needs 4.1s to read or hear (62 chars) | [?] caption `c2` is shown for 2.5s but needs 2.9s to read or hear (44 chars) | [?] caption `c3` is shown for 3.1s but needs 3.7s to read or hear (55 chars)",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.1s longer (needs 2.9s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 0.3s longer (needs 3.7s to read)\"}],\"remaining\":[],\"rounds\":1}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.1s longer (needs 4.1s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.5s longer (needs 2.9s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 0.7s longer (needs 3.7s to read)\"}],\"remaining\":[],\"rounds\":1}}"
   },
-  "autofix: fixed 2 issue(s); lint is clean",
+  "autofix: fixed 3 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -312,9 +312,9 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Coefficient of restitution\\\", 13.7s, 45 objects, 35 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Coefficient of restitution\",\"duration\":13.7,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"col_t\":0},\"objects\":[{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"col_a_shape\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"col_a_wheel1\",\"kind\":\"polygon\",\"name\":\"Polygon (24 points)\"},{\"id\":\"col_a_hub1\",\"kind\":\"polygon\",\"name\":\"Polygon"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Coefficient of restitution\\\", 14.2s, 45 objects, 35 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Coefficient of restitution\",\"duration\":14.2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"col_t\":0},\"objects\":[{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"col_a_shape\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"col_a_wheel1\",\"kind\":\"polygon\",\"name\":\"Polygon (24 points)\"},{\"id\":\"col_a_hub1\",\"kind\":\"polygon\",\"name\":\"Polygon"
   },
-  "duration: 13.7s",
+  "duration: 14.2s",
   {
    "tool": "scene_save",
    "args": {
@@ -330,9 +330,9 @@
     "fps": 30,
     "path": "exports/physics/eval/h03.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/h03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":411,\"encoded_frames\":411,\"duration\":13.7,\"scene_duration\":13.7,\"size_bytes\":1281071,\"elapsed_s\":3.84}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/h03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":426,\"encoded_frames\":426,\"duration\":14.2,\"scene_duration\":14.2,\"size_bytes\":1378689,\"elapsed_s\":2.58}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/h03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":411,\"encoded_frames\":411,\"duration\":13.7,\"scene_duration\":13.7,\"size_bytes\":1281071,\"elapsed_s\":3.84}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/h03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":426,\"encoded_frames\":426,\"duration\":14.2,\"scene_duration\":14.2,\"size_bytes\":1378689,\"elapsed_s\":2.58}",
   "done"
  ]
 }

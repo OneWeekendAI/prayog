@@ -215,8 +215,11 @@ pub fn default_start(d: &Doc, start: Option<f64>) -> f64 {
     start.unwrap_or_else(|| (timeline_end(d) * 10.0).round() / 10.0)
 }
 
+/// Physics label sizes below were tuned for full-size viewing; this keeps them readable at contact-sheet / phone scale.
+pub const LABEL_SCALE: f64 = 1.2;
+
 pub fn text_obj(id: &str, world: &str, text: &str, at: [String; 2], size: f64, color: &str, align: &str) -> Value {
-    json!({"id": id, "type": "text", "text": text, "pos": [0, 0], "size": size, "align": align, "on": world, "at": at, "color": color})
+    json!({"id": id, "type": "text", "text": text, "pos": [0, 0], "size": (size * LABEL_SCALE).round(), "align": align, "on": world, "at": at, "color": color})
 }
 
 pub fn seg_obj(id: &str, world: &str, from: [String; 2], to: [String; 2], color: &str, width: f64, arrow: bool) -> Value {
@@ -413,6 +416,15 @@ pub fn body_left_reach(kind: &str, size: f64) -> f64 {
     }
 }
 
+/// Height of a body in metres of world `w`. A cart is drawn with pixel proportions (width `1.4 size` metres, wheels round),
+/// so on a world whose x and y scales differ its height in metres is converted with `sx / sy`.
+pub fn body_height_in(kind: &str, size: f64, w: &World) -> f64 {
+    match kind {
+        "cart" => body_height(kind, size) * w.sx / w.sy,
+        _ => body_height(kind, size),
+    }
+}
+
 pub fn body_height(kind: &str, size: f64) -> f64 {
     match kind {
         "ball" => size,
@@ -483,7 +495,7 @@ pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
     fresh_check(d, &id)?;
     let w = get_world(d, &wid)?;
     let col = color_of(&a.color, d, C_BODY)?;
-    let h = body_height(&kind, size);
+    let h = body_height_in(&kind, size, &w);
     let x = opt_expr(d, &a.x, "0")?;
     let y = match &a.y {
         Some(c) => expr_of(d, c)?,
@@ -515,7 +527,9 @@ pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
         _ => {
             let hw = size * 0.7;
             let wr = size * 0.16;
-            let (b0, b1) = (-h / 2.0 + wr * 2.0, h / 2.0);
+            // pixel proportions: a metre of height may be a different length than a metre of width
+            let ky = w.sx / w.sy;
+            let (b0, b1) = (-h / 2.0 + wr * ky * 2.0, h / 2.0);
             put(d, json!({"id": shape, "type": "polygon", "on": wid, "closed": true, "color": col, "width": 3, "fill": col, "fill_opacity": 0.35,
                 "points": [[n(-hw), n(b0)], [n(hw), n(b0)], [n(hw), n(b1)], [n(-hw), n(b1)]]}));
             kids.push(shape.clone());
@@ -523,7 +537,7 @@ pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
                 let wheel = format!("{id}_wheel{}", i + 1);
                 fresh_check(d, &wheel)?;
                 // wheels are polygons, not points: a point whose group-relative y is below the world's y_min is culled
-                let ring = |rad: f64| -> Vec<[String; 2]> { (0..24).map(|k| { let t = std::f64::consts::TAU * k as f64 / 24.0; [n(wx + rad * t.cos()), n(-h / 2.0 + wr + rad * t.sin())] }).collect() };
+                let ring = |rad: f64| -> Vec<[String; 2]> { (0..24).map(|k| { let t = std::f64::consts::TAU * k as f64 / 24.0; [n(wx + rad * t.cos()), n(-h / 2.0 + (wr + rad * t.sin()) * ky)] }).collect() };
                 put(d, json!({"id": wheel, "type": "polygon", "on": wid, "closed": true, "color": C_WHEEL, "width": 2, "fill": C_WHEEL, "fill_opacity": 0.9, "points": ring(wr)}));
                 kids.push(wheel);
                 let hub = format!("{id}_hub{}", i + 1);
@@ -537,7 +551,7 @@ pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
         let lid = format!("{id}_label");
         fresh_check(d, &lid)?;
         // keep the label off the y axis: when the body is within half a label of the left edge, shift the label right
-        let need = (prayog_core::text::text_width(l, 20.0) as f64 / 2.0 + 12.0) / w.sx;
+        let need = (prayog_core::text::text_width(l, (20.0 * LABEL_SCALE).round() as f32) as f64 / 2.0 + 12.0) / w.sx;
         let near = match eval0(d, &x) {
             Some(x0) if as_num(&x).is_some() => x0 - w.x[0] < need,
             _ => true,
@@ -567,7 +581,7 @@ fn phys_body(s: &mut Session, a: BodyArgs) -> Result<Outcome> {
     s.edit(|d| make_body(d, &a))?;
     let d = s.doc();
     let (x0, y0) = (eval0(d, &opt_expr(d, &a.x, "0")?), a.y.as_ref().and_then(|c| expr_of(d, c).ok()).and_then(|e| eval0(d, &e)));
-    Ok(Outcome::new(format!("{kind} `{id}` on world `{wid}`")).created(vec![id]).data(json!({"x0": x0, "y0": y0, "height_m": r4(body_height(&kind, size))})))
+    Ok(Outcome::new(format!("{kind} `{id}` on world `{wid}`")).created(vec![id]).data(json!({"x0": x0, "y0": y0, "height_m": r4(get_world(d, &wid).map_or_else(|_| body_height(&kind, size), |w| body_height_in(&kind, size, &w)))})))
 }
 
 // ---------------------------------------------------------------- phys_vector
@@ -677,11 +691,15 @@ pub fn build_vector(d: &mut Doc, v: &VecSpec) -> Result<()> {
     // label a little beyond the tip, on the side the arrow points
     let w = get_world(d, &v.world)?;
     // The label sits just beyond the tip, and never closer to the tail than the body's edge plus the label itself.
-    let half_w = prayog_core::text::text_width(&v.label, 22.0) as f64 / 2.0;
-    let lx = format!("sign({tx})*(max(abs({tx}),{})+{})", n(v.clear[0]), n((half_w + 6.0) / w.sx));
+    let half_w = prayog_core::text::text_width(&v.label, (22.0 * LABEL_SCALE).round() as f32) as f64 / 2.0;
+    // a (nearly) vertical arrow keeps its label to the right of the shaft, clear of the y axis and the arrow itself
+    let lx = format!("sign({tx})*(max(abs({tx}),{})+{})+step(4-abs({tx})*{})*{}", n(v.clear[0]), n((half_w + 6.0) / w.sx), n(w.sx), n((half_w + 8.0) / w.sx));
     // text is drawn above its baseline: 8 px above an up-pointing tip, 22 px below a down-pointing one, centred on a horizontal arrow
-    let ly = format!("sign({ty})*max(abs({ty}),{})+(15*sign({ty})-7)*{}", n(v.clear[1]), n(1.0 / w.sy));
-    put(d, text_obj(&lid, &v.world, &v.label, [lx, ly], 22.0, &v.color, "center"));
+    let ly = format!("sign({ty})*max(abs({ty}),{})+(20*sign({ty})-9)*{}", n(v.clear[1]), n(1.0 / w.sy));
+    let mut lbl = text_obj(&lid, &v.world, &v.label, [lx, ly], 22.0, &v.color, "center");
+    // an arrow shorter than 6 px has nothing to name: hide its label (e.g. vA when vA = 0)
+    lbl["opacity"] = json!(format!("step(abs({tx})*{}+abs({ty})*{}-6)", n(w.sx), n(w.sy)));
+    put(d, lbl);
     kids.push(lid);
     if v.components {
         for (suffix, to) in [("x", [tx.clone(), "0".to_string()]), ("y", ["0".to_string(), ty.clone()])] {

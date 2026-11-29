@@ -196,12 +196,12 @@ fn phys_collision(s: &mut Session, a: CollisionArgs) -> Result<Outcome> {
             created.push(bid.clone());
         }
         // B's label rides higher than A's so the two never meet when the carts touch
-        let lift = n(body_height("cart", s2) / 2.0 + 44.0 / w.sy);
+        let lift = n(body_height_in("cart", s2, &w) / 2.0 + 44.0 / w.sy);
         let lbl = format!("{ib}_label");
         d.objects_mut().iter_mut().filter(|o| o["id"] == lbl.as_str()).for_each(|o| o["at"][1] = json!(lift));
         let t0 = start + 0.9;
         let dur = (tc + tpost) * slow;
-        let (ha, hb) = (body_height("cart", s1), body_height("cart", s2));
+        let (ha, hb) = (body_height_in("cart", s1, &w), body_height_in("cart", s2, &w));
         if a.arrows.unwrap_or(true) {
             let vmax = v1.abs().max(v2.abs()).max(u1.abs()).max(u2.abs()).max(1e-9);
             let k = 0.18 * (w.x[1] - w.x[0]).min(8.0 * base) / vmax;
@@ -241,6 +241,7 @@ fn phys_collision(s: &mut Session, a: CollisionArgs) -> Result<Outcome> {
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, t0 + dur);
             data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
         }
         Ok(())
     })?;
@@ -359,6 +360,7 @@ fn phys_circular(s: &mut Session, a: CircularArgs) -> Result<Outcome> {
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, t0 + dur);
             data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
         }
         Ok(())
     })?;

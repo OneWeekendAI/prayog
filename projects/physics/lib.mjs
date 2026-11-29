@@ -35,10 +35,15 @@ export async function lesson(name, build) {
     /** The MCP prompt text a client would follow (the lesson is built by those steps). */
     ctx.prompt = async (name, args) => (await c.request("prompts/get", { name, arguments: args })).messages[0].content.text;
     // captions: fade in/out with the shared helper
+    // A caption fades out so that it is gone at `to`, and never starts before the previous caption has finished fading.
+    let lastCaptionEnd = -1;
     ctx.caption = async (id, text, from, to) => {
+      const start = Math.max(from, lastCaptionEnd);
+      const outAt = Math.max(to - 0.4, start + 0.5);
+      lastCaptionEnd = outAt + 0.4;
       await call("text_caption", { id, text });
-      await call("anim_fade_in", { target: id, start: from, duration: 0.4 });
-      await call("anim_fade_out", { target: id, start: to, duration: 0.4 });
+      await call("anim_fade_in", { target: id, start, duration: 0.4 });
+      await call("anim_fade_out", { target: id, start: outAt, duration: 0.4 });
     };
     await build(ctx);
     const lintLog = async (tag) => {

@@ -402,6 +402,7 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, t0 + dur);
             data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
         }
         if let (Some(o), Some(e)) = (data.as_object_mut(), extra.as_object()) {
             o.extend(e.clone());

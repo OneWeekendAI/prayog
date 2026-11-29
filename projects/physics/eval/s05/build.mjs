@@ -12,7 +12,7 @@ await lesson("eval/s05", async ({ call, check, caption, log, prompt, here }) => 
   await call("scene_new", { title: "Newton's second law", aspect: "16:9", audience: "secondary" });
   await call("text_title", { id: "title", text: "Newton's second law: F = m a" });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0.05 });
-  const lanes = [["A", A, 62], ["B", B, 232], ["C", C, 402]];
+  const lanes = [["A", A, 50], ["B", B, 240], ["C", C, 430]];
   for (const [k, L, y] of lanes) {
     await call("phys_world", { id: "w" + k, x_max: 8, y_max: 1.33, rect: [50, y, 900, 150], y_axis: false, start: 0, scale_bar: false, axis_labels: true });
     await call("var_add", { name: "t" + k, value: 0 });

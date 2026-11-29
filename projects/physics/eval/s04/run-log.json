@@ -133,7 +133,7 @@
     "mu": 0.3,
     "size": 115,
     "at": [
-     600,
+     540,
      300
     ],
     "instant": true,
@@ -216,10 +216,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c1",
-    "start": 4.2,
+    "start": 3.8000000000000003,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 4.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":4.2,\"end\":4.6}}"
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 3.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":3.8,\"end\":4.2}}"
   },
   {
    "tool": "text_caption",
@@ -242,10 +242,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c2",
-    "start": 8.6,
+    "start": 8.2,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 8.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":8.6,\"end\":9}}"
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 8.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":8.2,\"end\":8.6}}"
   },
   {
    "tool": "anim_fade_out",
@@ -363,7 +363,7 @@
     "mu": 0.3,
     "size": 115,
     "at": [
-     600,
+     540,
      300
     ],
     "instant": true,
@@ -474,10 +474,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 13.3,
+    "start": 12.9,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 13.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":13.3,\"end\":13.7}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 12.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":12.9,\"end\":13.3}}"
   },
   {
    "tool": "text_caption",
@@ -500,10 +500,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c4",
-    "start": 17.3,
+    "start": 16.900000000000002,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 17.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":17.3,\"end\":17.7}}"
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 16.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":16.9,\"end\":17.3}}"
   },
   {
    "tool": "anim_fade_out",
@@ -630,7 +630,7 @@
     "mu": 0,
     "size": 115,
     "at": [
-     600,
+     540,
      300
     ],
     "instant": true,
@@ -701,23 +701,23 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c5",
-    "start": 26.099999999999998,
+    "start": 25.7,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 26.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":26.1,\"end\":26.5}}"
+   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 25.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":25.7,\"end\":26.1}}"
   },
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"2 issue(s): 0 error(s), 2 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":2,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 3.5s but needs 3.8s to read or hear (57 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 3.8s but needs 4.2s to read or hear (63 chars)\"}]}}"
   },
-  "lint before autofix: clean",
+  "lint before autofix: 2 issue(s): [?] caption `c1` is shown for 3.5s but needs 3.8s to read or hear (57 chars) | [?] caption `c2` is shown for 3.8s but needs 4.2s to read or hear (63 chars)",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.4s longer (needs 3.8s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.5s longer (needs 4.2s to read)\"}],\"remaining\":[],\"rounds\":1}}"
   },
-  "autofix: fixed 0 issue(s); lint is clean",
+  "autofix: fixed 2 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -727,9 +727,9 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Forces and free-body diagrams\\\", 27.5s, 46 objects, 76 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Forces and free-body diagrams\",\"duration\":27.5,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"fb_t\":0,\"fc_t\":0},\"objects\":[{\"id\":\"fa_ax\",\"kind\":\"axes\",\"name\":\"free-body frame (1 unit = 1 px)\"},{\"id\":\"fa_plane\",\"kind\":\"polygon\",\"name\":\"ground\"},{\"id\":\"fa_block\",\"kind\":\"polygon\",\"name\":\"block\"},{\"id\":\"fa_mass\",\"kind\":\"text\",\"name\":\"5 kg\"},{\"id\":\"fa_w\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"fa_w_lbl\",\"kind\":\"text\",\"name\":\"mg = 49.05 N\"},{\"id\":\"fa_n\",\"kind\""
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Forces and free-body diagrams\\\", 28s, 46 objects, 76 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Forces and free-body diagrams\",\"duration\":28,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"fb_t\":0,\"fc_t\":0},\"objects\":[{\"id\":\"fa_ax\",\"kind\":\"axes\",\"name\":\"free-body frame (1 unit = 1 px)\"},{\"id\":\"fa_plane\",\"kind\":\"polygon\",\"name\":\"ground\"},{\"id\":\"fa_block\",\"kind\":\"polygon\",\"name\":\"block\"},{\"id\":\"fa_mass\",\"kind\":\"text\",\"name\":\"5 kg\"},{\"id\":\"fa_w\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"fa_w_lbl\",\"kind\":\"text\",\"name\":\"mg = 49.05 N\"},{\"id\":\"fa_n\",\"kind\":\"se"
   },
-  "duration: 27.5s",
+  "duration: 28s",
   {
    "tool": "scene_save",
    "args": {
@@ -745,9 +745,9 @@
     "fps": 30,
     "path": "exports/physics/eval/s04.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":825,\"encoded_frames\":825,\"duration\":27.5,\"scene_duration\":27.5,\"size_bytes\":2641317,\"elapsed_s\":7.53}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":840,\"encoded_frames\":840,\"duration\":28,\"scene_duration\":28,\"size_bytes\":2787343,\"elapsed_s\":4.23}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":825,\"encoded_frames\":825,\"duration\":27.5,\"scene_duration\":27.5,\"size_bytes\":2641317,\"elapsed_s\":7.53}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":840,\"encoded_frames\":840,\"duration\":28,\"scene_duration\":28,\"size_bytes\":2787343,\"elapsed_s\":4.23}",
   "done"
  ]
 }

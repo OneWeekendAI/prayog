@@ -249,6 +249,7 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, t_end);
             data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
         }
         Ok(())
     })?;

@@ -13,7 +13,7 @@ await lesson("eval/s07", async ({ call, check, caption, log, prompt, here }) => 
   await call("scene_new", { title: "Energy conservation", aspect: "16:9", audience: "secondary" });
   await call("text_title", { id: "title", text: "Energy conservation: KE + PE = constant" });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0.05 });
-  const tc = (r) => { let t = r.T; while (h + r.v0 * t - 0.5 * g * t * t < 4.5) t -= 0.01; return t; }; // time the ball is 4.5 m up, so the arrow clears the ground labels
+  const tc = (r) => { let t = r.T; while (h + r.v0 * t - 0.5 * g * t * t < 9) t -= 0.01; return t; }; // time the ball is 4.5 m up, so the arrow clears the ground labels
    // per run: flight time, impact speed, total energy
   await call("phys_world", { id: "w", x_max: 14, y_max: ymax, g, rect: [60, 110, 480, 440], start: 0, scale_bar: false });
   let x = 75, t = 0.6;
@@ -29,7 +29,7 @@ await lesson("eval/s07", async ({ call, check, caption, log, prompt, here }) => 
     await call("var_add", { name: "t" + r.k, value: 0 });
     await call("phys_body", { id: "b" + r.k, world: "w", x: 3.5 + 3.5 * runs.indexOf(r), y: ye, size: 3.4, kind: "ball", start: 0 });
     await call("phys_energy_bars", { id: "e" + r.k, mass: r.m, speed: sp, height: ye, g, e_max: emax, rect: [gx, 120, 200, 330], start: 0 });
-    await call("phys_vector", { id: "v" + r.k, world: "w", body: "b" + r.k, vx: 0, vy: `${r.v0}-${g}*t${r.k}`, kind: "velocity", label: "v", scale: 0.1, start: r.t0 - 0.3, until: r.t0 + r.dur * tc(r) / r.T, fade_at_rest: false });
+    await call("phys_vector", { id: "v" + r.k, world: "w", body: "b" + r.k, vx: 0, vy: `${r.v0}-${g}*t${r.k}`, kind: "velocity", label: "v", scale: 0.1, start: r.t0 - 0.3, until: r.t0 + r.dur * tc(r) / r.T - 1.5, fade_at_rest: false });
     await call("text_add", { id: "h" + r.k, text: r.head, at: [gx + 100, 520], size: 17, reveal: false });
     await call("text_value", { id: "r" + r.k, template: `v = {abs(${r.v0}-${g}*t${r.k}):.1f} m/s\nE = {${r.m}*${g}*(${ye})+0.5*${r.m}*(${sp})^2:.0f} J`, at: [gx + 100, 565], size: 22, align: "center", reveal: false });
     await call("anim_fade_in", { target: "h" + r.k, start: 0, duration: 0.3 });

@@ -13,6 +13,30 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
+/// Label collision rule: boxes are `[x0, x1, y0, y1]` in the frame's px (y up). While the new label (width from the text,
+/// height ~1.2 x size, baseline at `y`) overlaps a placed one it moves 4 px past it, away from the centre (down if y < 0), then it is recorded.
+/// Returns the final y.
+pub fn nudge_label(boxes: &mut Vec<[f64; 4]>, x: f64, mut y: f64, text: &str, size: f64, align: &str) -> f64 {
+    let size = (size * LABEL_SCALE).round();
+    let w = prayog_core::text::text_width(text, size as f32) as f64;
+    let (x0, x1) = match align {
+        "left" => (x, x + w),
+        "right" => (x - w, x),
+        _ => (x - w / 2.0, x + w / 2.0),
+    };
+    let h = 1.2 * size;
+    let dir = if y >= 0.0 { 1.0 } else { -1.0 };
+    for _ in 0..8 {
+        let hit = boxes.iter().find(|b| x0 < b[1] && x1 > b[0] && y < b[3] && y + h > b[2]).copied();
+        match hit {
+            Some(b) => y = if dir > 0.0 { b[3] + 4.0 } else { b[2] - 4.0 - h },
+            None => break,
+        }
+    }
+    boxes.push([x0, x1, y, y + h]);
+    y
+}
+
 pub fn defs() -> Vec<ToolDef> {
     vec![
         tool!("phys_free_body", "physics", 2, "A free-body diagram: a block on a flat or inclined plane with labelled weight, normal, friction and applied forces, plus the net-force arrow. Returns every force and the acceleration.", FreeBodyArgs, r#"{"mass":2,"angle":30,"mu":0.2,"id":"fbd"}"#, phys_free_body),
@@ -356,6 +380,7 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             forces.push(("f", format!("f = {} N", fmt_n(f_u.abs())), [u[0] * f_u, u[1] * f_u], "#ffb74d"));
         }
         let net = [u[0] * net_u, u[1] * net_u];
+        let mut boxes: Vec<[f64; 4]> = vec![];
         let mut t = if inst { start } else { start + 0.9 };
         for (suffix, label, v, col) in &forces {
             let (aid, lid) = (format!("{id}_{suffix}"), format!("{id}_{suffix}_lbl"));
@@ -371,7 +396,9 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             let (lx, ly) = (tip[0] / mag * (reach + 14.0 * f), tip[1] / mag * (reach + 22.0 * f));
             // a (nearly) vertical downward arrow gets its label to the right: centred, it would run into the angle label
             let (lx, align) = if lx < -20.0 { (lx, "right") } else if lx > 20.0 { (lx, "left") } else if ly < 0.0 { (lx + 12.0 * f, "left") } else { (lx, "center") };
-            put(d, text_obj(&lid, &ax, label, mv([lx, ly]), 22.0 * f.sqrt(), col, align));
+            let fs = 22.0 * f.sqrt();
+            let ly = nudge_label(&mut boxes, lx, ly, label, fs, align);
+            put(d, text_obj(&lid, &ax, label, mv([lx, ly]), fs, col, align));
             reveal(d, &aid, t, rv(0.5), false);
             reveal(d, &lid, if inst { t } else { t + 0.2 }, rv(0.4), false);
             created.extend([aid, lid]);
@@ -388,7 +415,9 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
                 let mut o = seg_obj(&cid, &ax, mv(e0), mv(tip), C_FORCE, 3.0, true);
                 o["dash"] = json!([8, 6]);
                 put(d, o);
-                put(d, text_obj(&lid, &ax, &label, mv([tip[0], tip[1] - 22.0]), 20.0, C_FORCE, if tip[0] < 0.0 { "right" } else { "left" }));
+                let al = if tip[0] < 0.0 { "right" } else { "left" };
+                let ly = nudge_label(&mut boxes, tip[0], tip[1] - 22.0, &label, 20.0, al);
+                put(d, text_obj(&lid, &ax, &label, mv([tip[0], ly]), 20.0, C_FORCE, al));
                 reveal(d, &cid, t, rv(0.5), false);
                 reveal(d, &lid, if inst { t } else { t + 0.2 }, rv(0.4), false);
                 created.extend([cid, lid]);
@@ -411,7 +440,10 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             let reach = mag.max(0.75 * sz);
             let (lx, ly) = (tip[0] / mag * reach + nn[0] * 44.0 * f, tip[1] / mag * reach + nn[1] * 44.0 * f);
             let align = if lx < -20.0 { "right" } else if lx > 20.0 { "left" } else { "center" };
-            put(d, text_obj(&nl, &ax, &format!("F_net = {} N", fmt_n(net_u.abs())), mv([lx, ly]), 22.0 * f.sqrt(), C_NET, align));
+            let txt = format!("F_net = {} N", fmt_n(net_u.abs()));
+            let fs = 22.0 * f.sqrt();
+            let ly = nudge_label(&mut boxes, lx, ly, &txt, fs, align);
+            put(d, text_obj(&nl, &ax, &txt, mv([lx, ly]), fs, C_NET, align));
         } else {
             put(d, text_obj(&nl, &ax, "F_net = 0 (in equilibrium)", [n(0.0), n(at[1] - 135.0)], 24.0, C_NET, "center"));
         }
@@ -462,6 +494,7 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, "", end);
             data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
         }
         Ok(())
     })?;

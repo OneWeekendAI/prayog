@@ -14,7 +14,7 @@ await lesson("eval/s04", async ({ call, check, caption, log, prompt, here }) => 
   writeFileSync(join(here, "prompt.txt"), await prompt("make_physics_lesson", { topic: "Forces and free-body diagrams", length: "30", audience: "high school" }));
   await call("scene_new", { title: "Forces and free-body diagrams", aspect: "16:9", audience: "secondary" });
   const W = m * g, f = mu * W;
-  const common = { mass: m, g, mu, size: 115, at: [600, 300], instant: true };
+  const common = { mass: m, g, mu, size: 115, at: [540, 300], instant: true };
   // Part 1: block at rest, gentle push balanced by static friction
   const a = await call("phys_free_body", { ...common, id: "fa", applied: rest, start: 0, duration: 9 });
   await check("W = m g", "m*g", { m, g }, W);

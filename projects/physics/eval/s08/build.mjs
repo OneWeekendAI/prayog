@@ -4,7 +4,7 @@ import { lesson } from "../../lib.mjs";
 const phase = async (call, check, caption, log, o) => {
   const { tag, m1, v1, m2, v2, t0, title, k } = o;
   await call("text_title", { id: `${tag}_title`, text: title });
-  await call("anim_fade_in", { target: `${tag}_title`, start: t0, duration: 0 });
+  await call("anim_fade_in", { target: `${tag}_title`, start: t0 + 0.3, duration: 0.3 });
   const w = await call("phys_world", { id: `${tag}_w`, x_max: 18, y_max: 6.5, rect: [40, 140, 720, 292], scale_bar: false, y_axis: false, start: t0 });
   const cr = await call("phys_collision", { id: tag, world: `${tag}_w`, m1, v1, m2, v2, kind: "elastic", approach: o.ap, after: o.af, duration: 10, size: 3, bars_rect: [830, 110, 420, 520], readout: true, fade_out: true, start: t0 });
   const d = cr.data;
@@ -28,6 +28,6 @@ await lesson("eval/s08", async ({ call, check, caption, log, prompt, here }) => 
   await call("scene_new", { title: "Momentum and an elastic collision", aspect: "16:9", audience: "secondary" });
   const d = await phase(call, check, caption, log, { tag: "a", ap: 0.9, af: 1.5, m1: 2, v1: 3, m2: 1, v2: 0, t0: 0, title: "Elastic collision: 2 kg hits 1 kg",
     k: [(d) => `Cart A (2 kg) at 3 m/s hits cart B (1 kg) at rest.`, (d) => `p = ${d.p_before} kg·m/s before and after.`, (d) => `KE kept (${d.ke_before} J): ${d.v1_after} and ${d.v2_after} m/s.`] });
-  await phase(call, check, caption, log, { tag: "b", ap: 0.8, af: 1.0, m1: 1, v1: 4, m2: 1, v2: 0, t0: d.motion_end + 0.05, title: "Equal masses swap velocities",
+  await phase(call, check, caption, log, { tag: "b", ap: 0.8, af: 1.0, m1: 1, v1: 4, m2: 1, v2: 0, t0: d.chain_start + 0.2, title: "Equal masses swap velocities",
     k: [(d) => `Equal carts, 1 kg each: A at 4 m/s hits B at rest.`, (d) => `p = ${d.p_before} kg·m/s before and after.`, (d) => `They swap: A ${d.v1_after}, B ${d.v2_after} m/s.`] });
 });

@@ -200,6 +200,7 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, t0 + flight * slow);
             data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
         }
         Ok(())
     })?;
@@ -299,7 +300,7 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         let tr = format!("{id}_t");
         ensure_tracker(d, &tr, 0.0)?;
         let xb = format!("({})+({})*cos({}*{tr})", n(xeq), n(a.amplitude), n(omega));
-        let ym = body_height(&bk, bw) / 2.0;
+        let ym = body_height_in(&bk, bw, &w) / 2.0;
         let start = default_start(d, a.start);
         // wall
         let wl = format!("{id}_wall");
@@ -414,6 +415,7 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, t0 + dur);
             data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
         }
         Ok(())
     })?;
@@ -601,6 +603,7 @@ fn phys_pendulum(s: &mut Session, a: PendulumArgs) -> Result<Outcome> {
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, show_end);
             data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
         }
         Ok(())
     })?;
@@ -665,7 +668,7 @@ pub struct KinematicsArgs {
 /// Axis range `[lo, hi, step]` that contains `[lo, hi]` with nice ends.
 fn nice_range(lo: f64, hi: f64) -> [f64; 3] {
     let span = (hi - lo).max(1e-6);
-    let step = nice_step(span / 4.0);
+    let step = nice_step(span / 3.0);
     let (l, h) = ((lo / step).floor() * step, (hi / step).ceil() * step);
     let h = if h - l < 1e-9 { l + step } else { h };
     [r6(l), r6(h), r6(step)]
@@ -714,7 +717,7 @@ fn phys_kinematics(s: &mut Session, a: KinematicsArgs) -> Result<Outcome> {
         make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk.clone()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: None, size: Some(size), label: Some(bk.clone()), color: None, start: Some(start), reveal: Some(true), style: None })?;
         created.push(id.clone());
         let t0 = start + 0.8;
-        let h = body_height("cart", size);
+        let h = body_height_in("cart", size, &w);
         if vectors {
             let clear = body_half_extent(d, &id, &w);
             if vmax.abs().max(vmin.abs()) > 1e-9 {
@@ -743,18 +746,21 @@ fn phys_kinematics(s: &mut Session, a: KinematicsArgs) -> Result<Outcome> {
                     [w.rect[0], y, w.rect[2], vh - y - 150.0]
                 }
             };
+            if area[3] < 110.0 {
+                return Err(ToolError(format!("graph_rect is only {} px tall: the x-t and v-t graphs need at least 110 px (make the world shorter or the rect taller)", r3_s(area[3]))));
+            }
             let gap = 100.0;
             let gw = (area[2] - gap) / 2.0;
             let xs = nice_range(x0 + dmin, x0 + dmax);
             let vs = nice_range(vmin.min(0.0), vmax.max(0.0));
-            let tstep = nice_step(tt / 5.0);
+            let tstep = nice_step(tt / 3.0);
             for (k, (kind, lab, rng, expr)) in [("xt", "x (m)", xs, format!("({})+({})*x+({})*x^2", n(x0), n(u), n(0.5 * acc))), ("vt", "v (m/s)", vs, format!("({})+({})*x", n(u), n(acc)))].into_iter().enumerate() {
                 let (gid, cur, dot) = (format!("{id}_{kind}_axes"), format!("{id}_{kind}"), format!("{id}_{kind}_dot"));
                 let (xl_, yl_) = (format!("{id}_{kind}_xlab"), format!("{id}_{kind}_ylab"));
                 for i in [&gid, &cur, &dot, &xl_, &yl_] {
                     fresh_check(d, i)?;
                 }
-                put(d, json!({"id": gid, "label": format!("{kind} graph"), "type": "axes", "x_range": [0, r6(tt), tstep], "y_range": rng, "rect": [area[0] + k as f64 * (gw + gap), area[1], gw, area[3]], "show": true, "tick_format": "decimal"}));
+                put(d, json!({"id": gid, "label": format!("{kind} graph"), "type": "axes", "x_range": [0, r6(tt), tstep], "y_range": rng, "rect": [area[0] + k as f64 * (gw + gap), area[1], gw, area[3]], "show": true, "tick_format": "decimal", "tick_label_size": 22}));
                 reveal(d, &gid, start, 0.6, false);
                 put(d, json!({"id": cur, "label": format!("{kind} curve"), "type": "graph", "on": gid, "expr": expr, "x_range": [0, tr], "color": if k == 0 { C_BODY } else { C_VEL }, "width": 3}));
                 put(d, json!({"id": dot, "type": "point", "on": gid, "x": tr, "y": expr.replace('x', &tr), "radius": 6, "color": if k == 0 { C_BODY } else { C_VEL }}));
@@ -775,6 +781,7 @@ fn phys_kinematics(s: &mut Session, a: KinematicsArgs) -> Result<Outcome> {
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, t0 + dur);
             data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
         }
         Ok(())
     })?;
@@ -900,6 +907,7 @@ fn phys_free_fall(s: &mut Session, a: FreeFallArgs) -> Result<Outcome> {
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, t0 + fall * slow);
             data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
         }
         Ok(())
     })?;

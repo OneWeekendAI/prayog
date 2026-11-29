@@ -626,7 +626,7 @@ fn newton_second_law(s: &mut Session, a: NewtonArgs) -> Result<Outcome> {
     }
     let acc = net / a.mass;
     let (v, dist) = (acc * time, 0.5 * acc * time * time);
-    let x0 = 1.0;
+    let x0 = 3.0;
     // After `time` seconds the push stops (force arrow and a arrow fade) and the block coasts: at constant
     // velocity, or, with friction, slowing down at mu*g. The motion never ends while a force arrow is shown.
     let d_fric = mu * g;
