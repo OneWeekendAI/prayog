@@ -365,7 +365,7 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
 pub struct BodyArgs {
     /// Id of the body group (children are `<id>_shape`, `<id>_label` ...).
     pub id: String,
-    /// `ball` (default), `block` or `cart`.
+    /// `ball` (default), `block`, `cart` (body with two wheels) or `spring_end` (mass block with a hook on its left face, where a spring attaches).
     pub kind: Option<String>,
     /// World id (default `world`).
     pub world: Option<String>,
@@ -387,10 +387,31 @@ pub struct BodyArgs {
     pub style: Option<String>,
 }
 
+/// Body kinds `phys_body` can draw.
+pub const BODY_KINDS: [&str; 4] = ["ball", "block", "cart", "spring_end"];
+
+/// The `body` option of the motion tools: the icon drawn for the moving body. `default` when absent; an error listing `allowed` otherwise.
+pub fn body_kind(arg: &Option<String>, default: &str, allowed: &[&str]) -> Result<String> {
+    match arg.as_deref() {
+        None => Ok(default.to_string()),
+        Some(k) if allowed.contains(&k) => Ok(k.to_string()),
+        Some(k) => Err(ToolError(format!("unknown body `{k}` (one of: {})", allowed.join(", ")))),
+    }
+}
+
+/// How far the body reaches left of its centre, in metres (where a spring ends).
+pub fn body_left_reach(kind: &str, size: f64) -> f64 {
+    match kind {
+        "cart" => size * 0.7,
+        "spring_end" => size * 0.5 + size * 0.15,
+        _ => size * 0.5,
+    }
+}
+
 pub fn body_height(kind: &str, size: f64) -> f64 {
     match kind {
         "ball" => size,
-        "block" => size * 0.6,
+        "block" | "spring_end" => size * 0.6,
         _ => size * 0.5 + size * 0.24,
     }
 }
@@ -447,8 +468,8 @@ pub fn add_readout(d: &mut Doc, id: &str, wid: &str, w: &World, arg: &Option<Rea
 /// Build a body group into `d` (shared with the motion tools).
 pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
     let kind = a.kind.clone().unwrap_or_else(|| "ball".into());
-    if !["ball", "block", "cart"].contains(&kind.as_str()) {
-        return Err(ToolError(format!("unknown body kind `{kind}` (ball, block or cart)")));
+    if !BODY_KINDS.contains(&kind.as_str()) {
+        return Err(ToolError(format!("unknown body kind `{kind}` (ball, block, cart or spring_end)")));
     }
     let size = a.size.unwrap_or(0.6);
     check_pos(size, "size")?;
@@ -471,11 +492,20 @@ pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
             put(d, json!({"id": shape, "type": "point", "on": wid, "x": "0", "y": "0", "radius": r, "color": col}));
             kids.push(shape.clone());
         }
-        "block" => {
+        "block" | "spring_end" => {
             let (hw, hh) = (size / 2.0, h / 2.0);
             put(d, json!({"id": shape, "type": "polygon", "on": wid, "closed": true, "color": col, "width": 3, "fill": col, "fill_opacity": 0.35,
                 "points": [[n(-hw), n(-hh)], [n(hw), n(-hh)], [n(hw), n(hh)], [n(-hw), n(hh)]]}));
             kids.push(shape.clone());
+            if kind == "spring_end" {
+                // a hook on the left face: out, up and back, like the eye a spring catches on
+                let hook = format!("{id}_hook");
+                fresh_check(d, &hook)?;
+                let (o, u) = (size * 0.15, size * 0.12);
+                put(d, json!({"id": hook, "type": "polyline", "on": wid, "closed": false, "color": C_HUB, "width": 3,
+                    "points": [[n(-hw), n(0.0)], [n(-hw - o), n(0.0)], [n(-hw - o), n(u)], [n(-hw - o * 0.3), n(u)]]}));
+                kids.push(hook);
+            }
         }
         _ => {
             let hw = size * 0.7;

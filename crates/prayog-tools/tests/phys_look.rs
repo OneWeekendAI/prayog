@@ -201,3 +201,69 @@ fn readout_is_off_by_default_and_rejects_unknown_placeholders() {
     assert!(call(&mut s, "phys_projectile", json!({"id": "p2", "speed": 15, "angle": 45, "readout": "z = {zzz:.1f}"})).is_err());
     assert!(call(&mut s, "phys_projectile", json!({"id": "p3", "speed": 15, "angle": 45, "readout": false})).is_ok());
 }
+
+// ------------------------------------------------------------------ 0g icons
+
+fn has(s: &Session, id: &str) -> bool {
+    s.scene()["objects"].as_array().unwrap().iter().any(|o| o["id"] == id)
+}
+
+fn shm_world() -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 20, "y_max": 4, "rect": [100, 100, 1080, 216], "start": 0})).unwrap();
+    s
+}
+
+#[test]
+fn spring_end_body_has_a_hook_and_the_others_do_not() {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 20, "y_max": 8, "start": 0})).unwrap();
+    call(&mut s, "phys_body", json!({"id": "se", "kind": "spring_end", "x": 4, "start": 0})).unwrap();
+    call(&mut s, "phys_body", json!({"id": "bl", "kind": "block", "x": 8, "start": 0})).unwrap();
+    assert_eq!(obj(&s, "se_hook")["type"], "polyline");
+    assert!(obj(&s, "se")["children"].as_array().unwrap().iter().any(|c| c == "se_hook"));
+    assert!(obj(&s, "se")["style"]["preset"].is_string(), "styled like the other bodies");
+    assert!(!has(&s, "bl_hook"));
+    assert!(call(&mut s, "phys_body", json!({"id": "x", "kind": "spoon"})).is_err());
+    valid(&s);
+}
+
+#[test]
+fn shm_body_icon() {
+    let mut a = shm_world();
+    call(&mut a, "phys_shm", json!({"id": "a", "mass": 1, "k": 4, "amplitude": 1, "start": 0})).unwrap();
+    assert!(!has(&a, "a_hook"), "default unchanged");
+    assert_eq!(obj(&a, "a")["label"], "block a");
+    let mut b = shm_world();
+    call(&mut b, "phys_shm", json!({"id": "a", "body": "spring_end", "mass": 1, "k": 4, "amplitude": 1, "start": 0})).unwrap();
+    assert_eq!(obj(&b, "a_hook")["type"], "polyline");
+    assert_eq!(obj(&b, "a")["label"], "spring_end a");
+    assert_ne!(obj(&a, "a_spring")["points"], obj(&b, "a_spring")["points"], "spring ends at the hook tip");
+    valid(&b);
+    let mut c = shm_world();
+    call(&mut c, "phys_shm", json!({"id": "a", "body": "cart", "mass": 1, "k": 4, "amplitude": 1, "start": 0})).unwrap();
+    assert!(has(&c, "a_wheel1"));
+    assert!(call(&mut c, "phys_shm", json!({"id": "b", "body": "spoon", "mass": 1, "k": 4, "amplitude": 1})).is_err());
+    valid(&c);
+}
+
+#[test]
+fn projectile_free_fall_and_kinematics_body_icon() {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 30, "y_max": 12, "start": 0})).unwrap();
+    call(&mut s, "phys_projectile", json!({"id": "p", "speed": 15, "angle": 45, "start": 0})).unwrap();
+    assert_eq!(obj(&s, "p")["label"], "ball p");
+    call(&mut s, "phys_projectile", json!({"id": "q", "speed": 15, "angle": 45, "body": "cart", "start": 0})).unwrap();
+    assert!(has(&s, "q_wheel2"));
+    assert!(call(&mut s, "phys_projectile", json!({"id": "r", "speed": 15, "angle": 45, "body": "spring_end"})).is_err());
+    call(&mut s, "phys_free_fall", json!({"id": "ff", "height": 10, "body": "block", "start": 0})).unwrap();
+    assert_eq!(obj(&s, "ff")["label"], "block ff");
+    valid(&s);
+    let mut s = shm_world();
+    call(&mut s, "phys_kinematics", json!({"id": "k1", "u": 1, "a": 1, "time": 3, "start": 0})).unwrap();
+    assert_eq!(obj(&s, "k1")["label"], "cart k1");
+    call(&mut s, "phys_kinematics", json!({"id": "k2", "u": 1, "a": 1, "time": 3, "body": "ball", "start": 0})).unwrap();
+    assert_eq!(obj(&s, "k2")["label"], "ball k2");
+    assert_eq!(obj(&s, "k2")["style"]["gradient"]["kind"], "radial");
+    valid(&s);
+}

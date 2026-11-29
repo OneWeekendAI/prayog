@@ -74,6 +74,8 @@ pub struct ProjectileArgs {
     pub markers: Option<bool>,
     /// Growing dashed trail behind the ball (default true).
     pub trail: Option<bool>,
+    /// Icon for the moving body: `ball`, `block` or `cart` (default `ball`).
+    pub body: Option<String>,
     /// Ball diameter in metres (default 0.4).
     pub size: Option<f64>,
     /// Palette role or hex for the whole run: ball, trail, peak/range markers and run label (default: yellow ball, green markers).
@@ -131,7 +133,8 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
         let start = default_start(d, a.start);
         let run_col = color_of(&a.color, d, C_BODY)?;
         let mark_col = color_of(&a.color, d, C_ACC)?;
-        make_body(d, &BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: a.color.clone(), start: Some(start), reveal: Some(true), style: None })?;
+        let bk = body_kind(&a.body, "ball", &["ball", "block", "cart"])?;
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: a.color.clone(), start: Some(start), reveal: Some(true), style: None })?;
         created.push(id.clone());
         let t0 = start + 0.6;
         if a.trail.unwrap_or(true) {
@@ -213,6 +216,8 @@ fn r3_s(v: f64) -> String {
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ShmArgs {
+    /// Icon for the oscillating mass: `block` (default), `spring_end` (block with a hook the spring attaches to), `cart` (with wheels) or `ball`.
+    pub body: Option<String>,
     /// Id of the block group (default `spring`); parts are `<id>_spring`, `<id>_graph` ...
     pub id: Option<String>,
     /// World id (default `world`).
@@ -279,11 +284,13 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         let bw = a.block_size.unwrap_or(0.8);
         check_pos(bw, "block_size")?;
         let bh = bw * 0.6;
+        let bk = body_kind(&a.body, "block", &["block", "spring_end", "cart", "ball"])?;
+        let reach = body_left_reach(&bk, bw);
         let wall = a.wall_x.unwrap_or(w.x[0] + 0.4);
         let xeq = a.x_eq.unwrap_or(wall + a.amplitude + 2.2);
         let min_gap = 0.5;
-        if xeq - a.amplitude - bw / 2.0 < wall + min_gap {
-            return Err(ToolError(format!("the block would hit the wall: x_eq - amplitude - half width = {} m but the wall is at {wall} m (move x_eq right or reduce the amplitude)", r3_s(xeq - a.amplitude - bw / 2.0))));
+        if xeq - a.amplitude - reach < wall + min_gap {
+            return Err(ToolError(format!("the block would hit the wall: x_eq - amplitude - half width = {} m but the wall is at {wall} m (move x_eq right or reduce the amplitude)", r3_s(xeq - a.amplitude - reach))));
         }
         if xeq + a.amplitude + bw / 2.0 > w.x[1] {
             return Err(ToolError("the block would leave the world on the right (enlarge x_max or reduce the amplitude)".into()));
@@ -292,7 +299,7 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         let tr = format!("{id}_t");
         ensure_tracker(d, &tr, 0.0)?;
         let xb = format!("({})+({})*cos({}*{tr})", n(xeq), n(a.amplitude), n(omega));
-        let ym = bh / 2.0;
+        let ym = body_height(&bk, bw) / 2.0;
         let start = default_start(d, a.start);
         // wall
         let wl = format!("{id}_wall");
@@ -304,7 +311,7 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         let coils = 8usize;
         let amp = (bh * 0.35).max(0.12);
         let verts = coils * 2;
-        let xl = format!("({xb})-{}", n(bw / 2.0));
+        let xl = format!("({xb})-{}", n(reach));
         let mut pts: Vec<[String; 2]> = vec![[n(wall), n(ym)]];
         for j in 1..=verts {
             let f = j as f64 / (verts + 1) as f64;
@@ -330,7 +337,7 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         reveal(d, &eql, start, 0.5, false);
         created.extend([eq, eql]);
         // block
-        make_body(d, &BodyArgs { id: id.clone(), kind: Some("block".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xb.clone())), y: Some(Coord::Num(ym)), size: Some(bw), label: Some(format!("m = {} kg", r3_s(a.mass))), color: None, start: Some(start), reveal: Some(true), style: None })?;
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk.clone()), world: Some(wid.clone()), x: Some(Coord::Expr(xb.clone())), y: Some(Coord::Num(ym)), size: Some(bw), label: Some(format!("m = {} kg", r3_s(a.mass))), color: None, start: Some(start), reveal: Some(true), style: None })?;
         created.push(id.clone());
         let t0 = start + 0.8;
         let dur = periods * period * slow;
@@ -621,6 +628,8 @@ pub fn _unused(_: &Doc) {}
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct KinematicsArgs {
+    /// Icon for the moving body: `cart`, `block` or `ball` (default `cart`).
+    pub body: Option<String>,
     /// Id of the cart (default `kin`); parts are `<id>_v`, `<id>_a`, `<id>_xt`, `<id>_vt` ...
     pub id: Option<String>,
     /// World id (default `world`).
@@ -701,7 +710,8 @@ fn phys_kinematics(s: &mut Session, a: KinematicsArgs) -> Result<Outcome> {
         ensure_tracker(d, &tr, 0.0)?;
         let xe = format!("({})+({})*{tr}+({})*{tr}^2", n(x0), n(u), n(0.5 * acc));
         let start = default_start(d, a.start);
-        make_body(d, &BodyArgs { id: id.clone(), kind: Some("cart".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: None, size: Some(size), label: Some("cart".into()), color: None, start: Some(start), reveal: Some(true), style: None })?;
+        let bk = body_kind(&a.body, "cart", &["cart", "block", "ball"])?;
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk.clone()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: None, size: Some(size), label: Some(bk.clone()), color: None, start: Some(start), reveal: Some(true), style: None })?;
         created.push(id.clone());
         let t0 = start + 0.8;
         let h = body_height("cart", size);
@@ -776,6 +786,8 @@ fn phys_kinematics(s: &mut Session, a: KinematicsArgs) -> Result<Outcome> {
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct FreeFallArgs {
+    /// Icon for the moving body: `ball`, `block` or `cart` (default `ball`).
+    pub body: Option<String>,
     /// Id of the ball group (default `ff`); other parts are `<id>_mark1`, `<id>_v` ... and the tracker `<id>_t` (physical seconds).
     pub id: Option<String>,
     /// World id (default `world`).
@@ -854,7 +866,8 @@ fn phys_free_fall(s: &mut Session, a: FreeFallArgs) -> Result<Outcome> {
         let ye = format!("{}+({})*{tr}-{}*{tr}^2", n(h), n(v0), n(0.5 * g));
         let start = default_start(d, a.start);
         let col = color_of(&a.color, d, C_BODY)?;
-        make_body(d, &BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Num(x)), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: a.color.clone(), start: Some(start), reveal: Some(true), style: None })?;
+        let bk = body_kind(&a.body, "ball", &["ball", "block", "cart"])?;
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk), world: Some(wid.clone()), x: Some(Coord::Num(x)), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: a.color.clone(), start: Some(start), reveal: Some(true), style: None })?;
         created.push(id.clone());
         let t0 = start + 0.6;
         let r_px = (size * w.sx / 2.0).clamp(5.0, 60.0);
