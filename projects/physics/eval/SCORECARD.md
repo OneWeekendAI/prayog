@@ -1,4 +1,23 @@
-# Physics scorecard (2026-11-26)
+# Physics scorecard
+
+## Phase 0 rescore (2026-11-30)
+
+All 20 topics rebuilt on the Phase 0 tools (duration/fade_out on direct tools, full first frame, `size`, projectile colour + overlays, `phys_free_fall`, period/wavelength/amplitude marks, signed energy bars, 2.5D style, body icons, live `text_value` readouts, `phys_world.y_axis`, collision readout column). Every contact sheet was viewed by the coordinator after its last rebuild; all are lint clean and cas "check ok".
+
+| id | visual | | id | visual | | id | visual |
+|---|---|---|---|---|---|---|---|
+| s01 | 4 | | h01 | 4 | | u01 | 4 |
+| s02 | 4 | | h02 | 4 | | u02 | 4 |
+| s03 | 4 | | h03 | 4 | | u03 | 4 |
+| s04 | 4 | | h04 | 4 | | u04 | 4 |
+| s05 | 4 | | h05 | 4 | | u05 | 4 |
+| s06 | 4 | | h06 | 4 | | | |
+| s07 | 4 | | h07 | 4 | | | |
+| s08 | 4 | | | | | | |
+
+**Average 4.0 (was 2.95 at R6), none below 4.** Known small leftovers: force labels on s06 are fixed-size in `phys_free_body`; a dim crossfade frame in u05 (~10.7 s); some end tails ~2 s (h02, h03) because autofix stretches captions.
+
+## R6 scorecard (2026-11-26)
 
 20 topics, school to university (docs/17-physics-eval-topics.md), each built as a 23-37 s video by a fresh Sonnet agent using only the MCP tools (make_physics_lesson prompt, phys_* tools and recipes, cas checks, lint, autofix, contact sheet, MP4 export). No tool code was changed. The coordinator reviewed contact sheets (s01 and u04 viewed directly) and lowered u04 from 3 to 2: after about 5 s nothing moves, the planet marker is not visible, only a trail and static wedges. Builders' own scores for s04 (2.5), s06 (2), u05 (2) were kept.
 
