@@ -13,8 +13,8 @@ web="${4:-}"
 arch="${MCPB_ARCH:-$(uname -m)}"
 [ -f "$bin" ] || { echo "no such binary: $bin" >&2; exit 1; }
 ver="$(python3 -c "import json,sys; print(json.load(open('$here/packaging/mcpb/manifest.json'))['version'])")"
-cargo_ver="$(sed -n 's/^version = "\(.*\)"/\1/p' "$here/crates/prayog-mcp/Cargo.toml" | head -1)"
-[ "$ver" = "$cargo_ver" ] || { echo "manifest version $ver != crates/prayog-mcp version $cargo_ver" >&2; exit 1; }
+cargo_ver="$(python3 -c "import tomllib; print(tomllib.load(open('$here/Cargo.toml','rb'))['workspace']['package']['version'])")"
+[ -n "$cargo_ver" ] && [ "$ver" = "$cargo_ver" ] || { echo "manifest version $ver != workspace version '$cargo_ver' (run scripts/set-version.sh --check)" >&2; exit 1; }
 stage="$(mktemp -d)"; trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/server" "$out"
 out="$(cd "$out" && pwd)" # absolute: the zip step below runs from the stage dir
