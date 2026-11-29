@@ -160,10 +160,10 @@ impl<'a> Pr<'a> {
             }
             None => (bw / dx).min(bh / dy),
         };
-        let (w, h) = ((dx * k).ceil(), (dy * k).ceil());
+        let (w, h) = if args.get("stretch").and_then(Value::as_bool).unwrap_or(false) { (bw.ceil(), bh.ceil()) } else { ((dx * k).ceil(), (dy * k).ceil()) };
         args["rect"] = json!([(boxr[0] + (boxr[2] - w) / 2.0).round(), (boxr[1] + (boxr[3] - h) / 2.0).round(), w, h]);
         if let Some(o) = args.as_object_mut() {
-            for key in ["rect_max", "subject", "uncapped"] {
+            for key in ["rect_max", "subject", "uncapped", "stretch"] {
                 o.remove(key);
             }
         }
@@ -964,8 +964,12 @@ rargs!(
     StandRArgs {
         /// Amplitude of each travelling wave in metres.
         pub amplitude: f64,
-        /// Wavelength in metres.
-        pub wavelength: f64,
+        /// Wavelength in metres (or give the harmonic `n` instead).
+        pub wavelength: Option<f64>,
+        /// Harmonic number n = 1, 2, 3 ... on a string fixed at both ends of length `length`: lambda = 2 L / n, nodes at both ends (n = 1: half a wavelength fits the string). Replaces `wavelength`.
+        pub n: Option<u32>,
+        /// With `n`: the fixed string's length in metres (default: `wavelength` x n / 2 if given, else 8).
+        pub length: Option<f64>,
         /// Frequency in Hz.
         pub frequency: f64,
         /// Periods to play (default 2).
@@ -975,15 +979,37 @@ rargs!(
 
 fn standing_wave(s: &mut Session, a: StandRArgs) -> Result<Outcome> {
     positive(a.amplitude, "amplitude")?;
-    positive(a.wavelength, "wavelength")?;
     positive(a.frequency, "frequency")?;
+    // a fixed string (harmonic n): the world is exactly the string, nodes at both ends; otherwise 3 wavelengths as before
+    let (wavelength, x_max, harmonic) = match (a.wavelength, a.n) {
+        (None, None) => return Err(ToolError("give `wavelength` in metres, or the harmonic number `n` (with the string `length`)".into())),
+        (wl, Some(nh)) => {
+            if nh == 0 {
+                return Err(ToolError("n must be 1 or more (n = 1 is the fundamental)".into()));
+            }
+            let len = a.length.unwrap_or_else(|| wl.map_or(8.0, |w| w * nh as f64 / 2.0));
+            positive(len, "length")?;
+            if let Some(w) = wl {
+                if (w - 2.0 * len / nh as f64).abs() > 1e-6 * w {
+                    return Err(ToolError(format!("wavelength {} m does not fit n = {nh} on a {} m string (lambda = 2 L / n = {} m): give one of them", fmt(w, 3), fmt(len, 3), fmt(2.0 * len / nh as f64, 3))));
+                }
+            }
+            (2.0 * len / nh as f64, len, Some(nh))
+        }
+        (Some(w), None) => {
+            if a.length.is_some() {
+                return Err(ToolError("`length` goes with the harmonic `n`".into()));
+            }
+            positive(w, "wavelength")?;
+            (w, ceil_to(3.0 * w, 1.0).max(8.0), None)
+        }
+    };
     let ymax = ceil_to(2.0 * a.amplitude * 1.7, 1.0).max(2.0);
-    let x_max = ceil_to(3.0 * a.wavelength, 1.0).max(8.0);
-    let v = a.frequency * a.wavelength;
+    let v = a.frequency * wavelength;
     let caps = [
         "Two equal waves run in opposite directions and add up.".to_string(),
         format!("Nodes never move; antinodes swing up to {} m.", fmt(2.0 * a.amplitude, 2)),
-        format!("Nodes are λ/2 = {} m apart. v = fλ = {} m/s.", fmt(a.wavelength / 2.0, 2), fmt(v, 2)),
+        format!("Nodes are λ/2 = {} m apart. v = fλ = {} m/s.", fmt(wavelength / 2.0, 2), fmt(v, 2)),
     ];
     let read: f64 = caps.iter().map(|c| read_secs(c) + 0.45).sum();
     let mut periods = a.periods.unwrap_or(2.0).max(((read - 0.5) / 2.5).ceil());
@@ -993,17 +1019,18 @@ fn standing_wave(s: &mut Session, a: StandRArgs) -> Result<Outcome> {
     }
     let mut r = Pr::new(s, "recipe_standing_wave", &a.id, "stand", a.start, a.captions)?.opts(a.duration, a.fade_out).sized(a.size)?;
     r.title(&a.title, "Standing waves")?;
-    r.world(json!({"x_max": x_max, "y_min": -ymax, "y_max": ymax, "ground": false, "scale_bar": false}))?;
+    // a fixed string fills the whole width (the vertical scale is exaggerated, as on any string diagram)
+    r.world(json!({"x_max": x_max, "y_min": -ymax, "y_max": ymax, "ground": false, "scale_bar": false, "stretch": harmonic.is_some()}))?;
     let wid = r.wid();
     let t_wave = r.at(0.5);
-    let o = r.call("phys_wave", json!({"id": r.id("w"), "world": wid, "mode": "standing", "amplitude": a.amplitude, "wavelength": a.wavelength, "frequency": a.frequency, "periods": periods, "start": t_wave}))?;
+    let o = r.call("phys_wave", json!({"id": r.id("w"), "world": wid, "mode": "standing", "amplitude": a.amplitude, "frequency": a.frequency, "periods": periods, "start": t_wave, "wavelength": if harmonic.is_some() { Value::Null } else { json!(wavelength) }, "n": harmonic, "length": if harmonic.is_some() { json!(x_max) } else { Value::Null }}))?;
     let (ms, me) = (o.data["motion_starts"].as_f64().unwrap_or(t_wave + 0.8), o.data["end"].as_f64().unwrap_or(t_wave + 6.0));
     r.caption(&caps[0], r.t0 + 0.3, 0.0)?;
     r.caption(&caps[1], ms, 0.0)?;
     r.caption(&caps[2], ms + 3.0, me - 0.2)?;
     r.end = r.end.max(me + 0.6);
-    let data = json!({"speed": r6(v), "node_spacing": r6(a.wavelength / 2.0), "nodes": o.data["nodes"], "antinodes": o.data["antinodes"], "period": r6(1.0 / a.frequency), "motion_end": r3(me)});
-    r.finish(&format!("standing wave: v = {} m/s, nodes {} m apart", fmt(v, 3), fmt(a.wavelength / 2.0, 3)), data)
+    let data = json!({"speed": r6(v), "node_spacing": r6(wavelength / 2.0), "wavelength": r6(wavelength), "nodes": o.data["nodes"], "antinodes": o.data["antinodes"], "period": r6(1.0 / a.frequency), "motion_end": r3(me)});
+    r.finish(&format!("standing wave: v = {} m/s, nodes {} m apart", fmt(v, 3), fmt(wavelength / 2.0, 3)), data)
 }
 
 // ---------------------------------------------------------------- elastic_collision

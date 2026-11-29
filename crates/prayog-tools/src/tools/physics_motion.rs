@@ -239,12 +239,21 @@ pub struct ShmArgs {
     pub block_size: Option<f64>,
     /// Draw the synced x(t) graph (default true).
     pub graph: Option<bool>,
+    /// Mark the period on the x(t) graph: a double arrow between two successive peaks labelled `T = 3.14 s` (the true 2 pi sqrt(m/k)), shown once those peaks are drawn (default true; needs the graph and at least one period).
+    pub period_mark: Option<bool>,
     /// `[x, y, w, h]` of the graph axes (default: below the world).
     pub graph_rect: Option<[f64; 4]>,
     /// Live readout at the world top-right: `true` for `t` and `x`, or a template such as `v = {v:.2f} m/s` (placeholders t, x, v). Default false.
     pub readout: Option<ReadoutArg>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
+}
+
+/// `3.14 s`, `2.0 s`: two decimals, but at least one.
+fn fmt_period(t: f64) -> String {
+    let s = format!("{t:.2}");
+    let s = if s.ends_with('0') { s[..s.len() - 1].to_string() } else { s };
+    format!("{s} s")
 }
 
 fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
@@ -342,7 +351,8 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
             fresh_check(d, &gid)?;
             let tmax = periods * period;
             let tstep = crate::tools::physics::nice_step(tmax / 6.0);
-            let ya = a.amplitude * 1.3;
+            let mark = a.period_mark.unwrap_or(true) && periods >= 1.0;
+            let ya = a.amplitude * if mark { 1.7 } else { 1.3 };
             put(d, json!({"id": gid, "label": "x(t) graph", "type": "axes", "x_range": [0, r6(tmax), tstep], "y_range": [r6(-ya), r6(ya), r6(nice_step(ya))], "rect": gr, "show": true, "tick_format": "decimal"}));
             reveal(d, &gid, start, 0.6, false);
             let (cur, dot) = (format!("{id}_xt"), format!("{id}_xt_dot"));
@@ -358,9 +368,35 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
             reveal(d, &dot, t0, 0.2, true);
             reveal(d, &xl_, start, 0.5, false);
             reveal(d, &yl_, start, 0.5, false);
+            if mark {
+                // two successive peaks (the 2nd and 3rd when there are two periods or more, so the label clears the axis title) at t = j T
+                let j = if periods >= 2.0 { 1.0 } else { 0.0 };
+                let (ta, tb) = (j * period, (j + 1.0) * period);
+                let ym = a.amplitude * 1.2;
+                let (pa, pl, pt1, pt2) = (format!("{id}_period"), format!("{id}_period_lbl"), format!("{id}_period_l"), format!("{id}_period_r"));
+                for i in [&pa, &pl, &pt1, &pt2] {
+                    fresh_check(d, i)?;
+                }
+                let mut seg = seg_obj(&pa, &gid, [n(ta), n(ym)], [n(tb), n(ym)], C_ACC, 3.0, true);
+                seg["arrow"] = json!("both");
+                put(d, seg);
+                for (tid, tt) in [(&pt1, ta), (&pt2, tb)] {
+                    let mut o = seg_obj(tid, &gid, [n(tt), n(a.amplitude)], [n(tt), n(ym + 0.08 * a.amplitude)], C_MUTED, 2.0, false);
+                    o["dash"] = json!([5, 5]);
+                    put(d, o);
+                }
+                let pxu = gr[3] / (2.0 * ya);
+                let ptxt = format!("T = {}", fmt_period(period));
+                put(d, text_obj(&pl, &gid, &ptxt, [n((ta + tb) / 2.0), n(ym + 0.1 * a.amplitude + 22.0 / pxu)], 20.0, C_ACC, "center"));
+                let t_show = t0 + tb * slow;
+                for i in [&pa, &pl, &pt1, &pt2] {
+                    reveal(d, i, t_show, 0.4, false);
+                }
+                created.extend([pa, pl, pt1, pt2]);
+            }
             created.extend([gid, cur, dot, xl_, yl_]);
         }
-        let sv = format!("(-({})*{}*sin({}*{tr}))", n(a.amplitude), n(omega), n(omega));
+        let sv =format!("(-({})*{}*sin({}*{tr}))", n(a.amplitude), n(omega), n(omega));
         add_readout(d, &id, &wid, &w, &a.readout, &[("t", tr.clone()), ("x", format!("(({})*cos({}*{tr}))", n(a.amplitude), n(omega))), ("v", sv)], "t = {t:.1f} s   x = {x:.2f} m", start, &mut created)?;
         tween(d, &tr, 0.0, periods * period, t0, dur)?;
         let (vmax, amax) = (a.amplitude * omega, a.amplitude * omega * omega);

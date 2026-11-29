@@ -81,6 +81,14 @@ pub fn build_energy_bars(d: &mut Doc, e: &EnergySpec) -> Result<Vec<String>> {
         reveal(d, &lid, e.start + 0.3, 0.4, false);
         created.extend([bid, lid]);
     }
+    if e.e_min < 0.0 {
+        // bars can go below zero: draw the zero line across the plot so they visibly start from it
+        let zl = format!("{id}_zero");
+        fresh_check(d, &zl)?;
+        put(d, seg_obj(&zl, id, ["0".into(), "0".into()], [n(nb as f64), "0".into()], C_MUTED, 2.5, false));
+        reveal(d, &zl, e.start + 0.3, 0.4, false);
+        created.push(zl);
+    }
     let yl = format!("{id}_ylab");
     fresh_check(d, &yl)?;
     put(d, text_obj(&yl, id, "E (J)", ["0.1".into(), n(e.e_max + 0.08 * span)], 20.0, C_MUTED, "left"));
@@ -126,6 +134,8 @@ pub struct EnergyBarsArgs {
     pub e_max: Option<f64>,
     /// Lowest energy on the axis in joules, 0 or negative (default 0: bars are clamped at zero). Give a negative value to show negative potential energy such as -GMm/r.
     pub e_min: Option<f64>,
+    /// Let the bars go negative (default: true when `e_min` is below 0, else false). Draws the zero line across the plot; with no `e_min` the axis runs from -e_max to e_max, and `e_max` defaults to 1.15 x the largest of |KE|, |PE| and |total| at the start (so a bound orbit's negative PE and total fit).
+    pub allow_negative: Option<bool>,
     /// `[x, y, w, h]` of the axes (default: right side of the viewport).
     pub rect: Option<[f64; 4]>,
     /// Reveal time (default: end of the timeline).
@@ -159,13 +169,15 @@ fn phys_energy_bars(s: &mut Session, a: EnergyBarsArgs) -> Result<Outcome> {
         }
         let x0: f64 = extra.iter().map(|(_, ex, _)| eval0(d, ex).unwrap_or(0.0)).sum();
         let (k0, p0) = (eval0(d, &ke), eval0(d, &pe));
+        let signed = a.allow_negative.unwrap_or(a.e_min.is_some_and(|m| m < 0.0));
         let e_max = match (a.e_max, k0, p0) {
             (Some(e), _, _) => e,
+            (None, Some(k), Some(p)) if signed && (k + p + x0).abs().max(k.abs()).max(p.abs()) > 0.0 => 1.15 * (k + p + x0).abs().max(k.abs()).max(p.abs()),
             (None, Some(k), Some(p)) if k + p + x0 > 0.0 => 1.15 * (k + p + x0),
             _ => return Err(ToolError("e_max (full-scale energy in joules) is needed: the energy at the starting values could not be computed".into())),
         };
         let start = default_start(d, a.start);
-        let created = build_energy_bars(d, &EnergySpec { id: id.clone(), ke: ke.clone(), pe: pe.clone(), e_max, e_min: a.e_min.unwrap_or(0.0), rect: a.rect, start, extra, total: a.total.unwrap_or(true) })?;
+        let created = build_energy_bars(d, &EnergySpec { id: id.clone(), ke: ke.clone(), pe: pe.clone(), e_max, e_min: if signed { a.e_min.unwrap_or(-e_max) } else { a.e_min.unwrap_or(0.0) }, rect: a.rect, start, extra, total: a.total.unwrap_or(true) })?;
         data = json!({"ke_expr": ke, "pe_expr": pe, "e_max": r6(e_max), "ke0": k0.map(r6), "pe0": p0.map(r6), "total0": k0.zip(p0).map(|(k, p)| r6(k + p + x0))});
         Ok(created)
     })?;
