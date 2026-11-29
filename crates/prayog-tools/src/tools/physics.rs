@@ -21,6 +21,9 @@ pub const C_BODY: &str = "#ffd166";
 pub const C_GROUND: &str = "#a1887f";
 pub const C_TEXT: &str = "#e8eaed";
 pub const C_MUTED: &str = "#c9ced6";
+/// Cart wheels and hubs: dark tyre, light hub, so a cart reads as a cart whatever the body colour.
+pub const C_WHEEL: &str = "#3a4049";
+pub const C_HUB: &str = "#b8bfca";
 pub const C_NET: &str = "#ba68c8";
 
 pub fn defs() -> Vec<ToolDef> {
@@ -379,6 +382,9 @@ pub struct BodyArgs {
     /// Reveal time in seconds (default: end of the timeline); `reveal:false` skips the reveal.
     pub start: Option<f64>,
     pub reveal: Option<bool>,
+    /// 2.5D look: a style preset (`flat`, `soft`, `raised`, `extruded`, `glass`) or `none` for a flat, unstyled body.
+    /// Default: `raised` (a ball also gets a radial-gradient shading).
+    pub style: Option<String>,
 }
 
 pub fn body_height(kind: &str, size: f64) -> f64 {
@@ -387,6 +393,55 @@ pub fn body_height(kind: &str, size: f64) -> f64 {
         "block" => size * 0.6,
         _ => size * 0.5 + size * 0.24,
     }
+}
+
+/// The group style of a body: `raised` by default (a ball is shaded with a radial gradient so it reads as a sphere),
+/// `none` for no style, or any preset name.
+fn body_style(kind: &str, style: &Option<String>) -> Result<Option<Value>> {
+    match style.as_deref() {
+        Some("none") => Ok(None),
+        Some(p) => {
+            let m = json!({"preset": p});
+            crate::look::check_look(m.as_object().unwrap())?;
+            Ok(Some(m))
+        }
+        None if kind == "ball" => Ok(Some(json!({"preset": "raised", "gradient": {"kind": "radial", "stops": ["lighter:0.55", "darker:0.25"]}}))),
+        None => Ok(Some(json!({"preset": "raised"}))),
+    }
+}
+
+/// `readout` option of the motion tools: `true` (default text) or a template with named placeholders.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub enum ReadoutArg {
+    On(bool),
+    Template(String),
+}
+
+/// Add a live text readout at the world's top-right corner when `arg` asks for one. `vars` maps placeholder names
+/// (`{t}`, `{v}` ...) to expressions of the tool's tracker; `{name}` or `{name:.1f}` become live values.
+// mirrors the tool's local state
+#[allow(clippy::too_many_arguments)]
+pub fn add_readout(d: &mut Doc, id: &str, wid: &str, w: &World, arg: &Option<ReadoutArg>, vars: &[(&str, String)], default: &str, start: f64, created: &mut Vec<String>) -> Result<()> {
+    let mut text = match arg {
+        None | Some(ReadoutArg::On(false)) => return Ok(()),
+        Some(ReadoutArg::On(true)) => default.to_string(),
+        Some(ReadoutArg::Template(t)) => t.clone(),
+    };
+    for (name, expr) in vars {
+        text = text.replace(&format!("{{{name}}}"), &format!("{{({expr}):.2f}}")).replace(&format!("{{{name}:"), &format!("{{({expr}):"));
+    }
+    if !text.contains('{') {
+        return Err(ToolError("readout needs at least one {placeholder}, e.g. \"v = {v:.1f} m/s\"".into()));
+    }
+    let known: Vec<&str> = vars.iter().map(|v| v.0).collect();
+    crate::tools::text::check_template(d, &text).map_err(|e| ToolError(format!("{} (readout placeholders here: {})", e.0, known.join(", "))))?;
+    let rid = format!("{id}_readout");
+    fresh_check(d, &rid)?;
+    put(d, text_obj(&rid, wid, &text, [n(w.x[1] - 10.0 / w.sx), n(w.y[1] - 22.0 / w.sy)], 26.0, C_MUTED, "right"));
+    reveal(d, &rid, start, 0.5, false);
+    created.push(rid);
+    Ok(())
 }
 
 /// Build a body group into `d` (shared with the motion tools).
@@ -433,8 +488,12 @@ pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
                 let wheel = format!("{id}_wheel{}", i + 1);
                 fresh_check(d, &wheel)?;
                 let r = (wr * w.sx).clamp(3.0, 30.0);
-                put(d, json!({"id": wheel, "type": "point", "on": wid, "x": n(*wx), "y": n(-h / 2.0 + wr), "radius": r, "color": col}));
+                put(d, json!({"id": wheel, "type": "point", "on": wid, "x": n(*wx), "y": n(-h / 2.0 + wr), "radius": r, "color": C_WHEEL}));
                 kids.push(wheel);
+                let hub = format!("{id}_hub{}", i + 1);
+                fresh_check(d, &hub)?;
+                put(d, json!({"id": hub, "type": "point", "on": wid, "x": n(*wx), "y": n(-h / 2.0 + wr), "radius": (r * 0.4).max(1.5), "color": C_HUB}));
+                kids.push(hub);
             }
         }
     }
@@ -452,7 +511,11 @@ pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
         kids.push(lid);
     }
     let tr = translate(&w, &x, &y);
-    put(d, json!({"id": id, "label": format!("{kind} {id}"), "type": "group", "children": kids, "transform": {"translate": tr, "origin": ["0", "0"]}}));
+    let mut grp = json!({"id": id, "label": format!("{kind} {id}"), "type": "group", "children": kids, "transform": {"translate": tr, "origin": ["0", "0"]}});
+    if let Some(st) = body_style(&kind, &a.style)? {
+        grp["style"] = st;
+    }
+    put(d, grp);
     if a.reveal.unwrap_or(true) {
         let st = default_start(d, a.start);
         reveal(d, &id, st, 0.5, true);

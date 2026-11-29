@@ -17,6 +17,7 @@ use serde_json::{json, Value};
 pub fn defs() -> Vec<ToolDef> {
     vec![
         tool!("phys_projectile", "physics", 2, "A projectile with a closed-form path: launch speed, angle (degrees) and height. Draws the moving ball, a growing trail, optional velocity vector with components, and peak and range markers. Returns range, peak height, flight time.", ProjectileArgs, r#"{"speed":20,"angle":45,"height":0,"id":"proj","show_components":true}"#, phys_projectile),
+        tool!("phys_free_fall", "physics", 2, "Vertical free fall (dropped, or thrown up/down with v0) from a height: y = h + v0 t - g t^2 / 2. Ghost dots of the ball's position every `mark_every` seconds (default 0.5) labelled t = 0.5 s ..., optional velocity arrow and live readout; the tracker `<id>_t` counts physical seconds. Returns fall time and impact speed (v^2 = v0^2 + 2 g h).", FreeFallArgs, r#"{"height":20,"id":"ff","mark_every":0.5,"velocity":true}"#, phys_free_fall),
         tool!("phys_kinematics", "physics", 2, "1D constant-acceleration motion: a cart on the world's ground with its velocity and acceleration arrows, and synced x-t and v-t graphs (curve grows, a dot rides on it). x = x0 + u t + a t^2 / 2, v = u + a t. The tracker `<id>_t` counts physical seconds, so text_value can show t, v, x live. Returns displacement, final speed and the tracker.", KinematicsArgs, r#"{"u":2,"a":1.5,"time":4,"id":"kin"}"#, phys_kinematics),
         tool!("phys_shm", "physics", 2, "A spring-mass system on the ground: a zig-zag spring that stretches with the block, and a synced x(t) graph. T = 2*pi*sqrt(m/k). Returns period, omega, max speed and acceleration.", ShmArgs, r#"{"mass":1,"k":4,"amplitude":1,"id":"spring"}"#, phys_shm),
         tool!("phys_pendulum", "physics", 2, "A pendulum: small-angle closed form or RK4 keyframes for large angles (mode auto picks by angle). Optional energy bars. Returns the period (measured from the RK4 trace in rk4 mode), the small-angle period and the energy drift.", PendulumArgs, r#"{"length":1.5,"angle":30,"id":"pend","periods":2}"#, phys_pendulum),
@@ -75,6 +76,14 @@ pub struct ProjectileArgs {
     pub trail: Option<bool>,
     /// Ball diameter in metres (default 0.4).
     pub size: Option<f64>,
+    /// Palette role or hex for the whole run: ball, trail, peak/range markers and run label (default: yellow ball, green markers).
+    pub color: Option<String>,
+    /// Text beside the run, in its colour, drawn above the apex (e.g. `30 deg`). To compare runs in one world: call the tool once per run with
+    /// distinct ids (`start: 0` plays them together), a `color` and a `label` each, and `markers: false` where the peak/range labels would collide.
+    pub label: Option<String>,
+    /// Live readout at the world's top-right: `true` for `t` and speed, or a template such as `v = {v:.1f} m/s`
+    /// (placeholders t, v, vx, vy, x, y). Default false.
+    pub readout: Option<ReadoutArg>,
     /// Reveal time of the ball (default: end of the timeline); the flight starts 0.6 s later.
     pub start: Option<f64>,
 }
@@ -120,14 +129,16 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
         ensure_tracker(d, &tr, 0.0)?;
         let (xe, ye) = (lin(x0, vx, &tr), format!("{}+({})*{tr}-{}*{tr}^2", n(h), n(vy0), n(0.5 * g)));
         let start = default_start(d, a.start);
-        make_body(d, &BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: None, start: Some(start), reveal: Some(true) })?;
+        let run_col = color_of(&a.color, d, C_BODY)?;
+        let mark_col = color_of(&a.color, d, C_ACC)?;
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: a.color.clone(), start: Some(start), reveal: Some(true), style: None })?;
         created.push(id.clone());
         let t0 = start + 0.6;
         if a.trail.unwrap_or(true) {
             let pid = format!("{id}_path");
             fresh_check(d, &pid)?;
             put(d, json!({"id": pid, "label": "trajectory", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
-                "y": format!("{}+({})*s-{}*s^2", n(h), n(vy0), n(0.5 * g)), "s_range": [0, tr], "color": C_BODY, "width": 3, "dash": [8, 6]}));
+                "y": format!("{}+({})*s-{}*s^2", n(h), n(vy0), n(0.5 * g)), "s_range": [0, tr], "color": run_col, "width": 3, "dash": [8, 6]}));
             reveal(d, &pid, start, 0.3, true);
             created.push(pid);
         }
@@ -145,9 +156,9 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
             for i in [&pk, &pl, &rg, &rl] {
                 fresh_check(d, i)?;
             }
-            put(d, json!({"id": pk, "type": "point", "on": wid, "x": n(x0 + vx * t_peak), "y": n(peak), "radius": 5, "color": C_ACC}));
-            put(d, text_obj(&pl, &wid, &hlab, [n(x0 + vx * t_peak), n(peak + 22.0 / w.sy)], 22.0, C_ACC, "center"));
-            put(d, json!({"id": rg, "type": "point", "on": wid, "x": n(x0 + range), "y": "0", "radius": 3, "color": C_ACC}));
+            put(d, json!({"id": pk, "type": "point", "on": wid, "x": n(x0 + vx * t_peak), "y": n(peak), "radius": 5, "color": mark_col}));
+            put(d, text_obj(&pl, &wid, &hlab, [n(x0 + vx * t_peak), n(peak + 22.0 / w.sy)], 22.0, &mark_col, "center"));
+            put(d, json!({"id": rg, "type": "point", "on": wid, "x": n(x0 + range), "y": "0", "radius": 3, "color": mark_col}));
             // the trajectory comes down onto the landing point: put the label beside it, not on the descending line.
             // Right of the point when there is room; otherwise left of it and above the line (it descends to the right).
             let rtxt = format!("R = {} m", r3_s(range));
@@ -159,13 +170,24 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
                 let slope_px = ((vy0 - g * flight) / vx.abs().max(1e-9)).abs() * w.sy / w.sx;
                 (land - 6.0 / w.sx - rhalf, (14.0 + slope_px * (rw_px + 10.0)) / w.sy)
             };
-            put(d, text_obj(&rl, &wid, &rtxt, [n(rx), n(ry)], 22.0, C_ACC, "center"));
+            put(d, text_obj(&rl, &wid, &rtxt, [n(rx), n(ry)], 22.0, &mark_col, "center"));
             reveal(d, &pk, hit, 0.3, true);
             reveal(d, &pl, hit, 0.3, true);
             reveal(d, &rg, t0 + flight * slow, 0.3, true);
             reveal(d, &rl, t0 + flight * slow, 0.3, true);
             created.extend([pk, pl, rg, rl]);
         }
+        if let Some(l) = &a.label {
+            // above the apex; above the peak label when the markers are on
+            let lid = format!("{id}_label");
+            fresh_check(d, &lid)?;
+            let lift = if a.markers.unwrap_or(true) { 46.0 } else { 24.0 };
+            put(d, text_obj(&lid, &wid, l, [n(x0 + vx * t_peak), n(peak + lift / w.sy)], 22.0, &run_col, "center"));
+            reveal(d, &lid, start, 0.4, false);
+            created.push(lid);
+        }
+        let pv = format!("sqrt(({})^2+(({})-{}*{tr})^2)", n(vx), n(vy0), n(g));
+        add_readout(d, &id, &wid, &w, &a.readout, &[("t", tr.clone()), ("v", pv), ("vx", n(vx)), ("vy", format!("(({})-{}*{tr})", n(vy0), n(g))), ("x", format!("({xe})")), ("y", format!("({ye})"))], "t = {t:.1f} s   v = {v:.1f} m/s", start, &mut created)?;
         tween(d, &tr, 0.0, flight, t0, flight * slow)?;
         let (imp_vx, imp_vy) = (vx, vy0 - g * flight);
         data = json!({"id": id, "time": tr, "range": r6(range), "peak_height": r6(peak), "flight_time": r6(flight), "time_to_peak": r6(t_peak),
@@ -219,6 +241,8 @@ pub struct ShmArgs {
     pub graph: Option<bool>,
     /// `[x, y, w, h]` of the graph axes (default: below the world).
     pub graph_rect: Option<[f64; 4]>,
+    /// Live readout at the world top-right: `true` for `t` and `x`, or a template such as `v = {v:.2f} m/s` (placeholders t, x, v). Default false.
+    pub readout: Option<ReadoutArg>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
 }
@@ -297,7 +321,7 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         reveal(d, &eql, start, 0.5, false);
         created.extend([eq, eql]);
         // block
-        make_body(d, &BodyArgs { id: id.clone(), kind: Some("block".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xb.clone())), y: Some(Coord::Num(ym)), size: Some(bw), label: Some(format!("m = {} kg", r3_s(a.mass))), color: None, start: Some(start), reveal: Some(true) })?;
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some("block".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xb.clone())), y: Some(Coord::Num(ym)), size: Some(bw), label: Some(format!("m = {} kg", r3_s(a.mass))), color: None, start: Some(start), reveal: Some(true), style: None })?;
         created.push(id.clone());
         let t0 = start + 0.8;
         let dur = periods * period * slow;
@@ -336,6 +360,8 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
             reveal(d, &yl_, start, 0.5, false);
             created.extend([gid, cur, dot, xl_, yl_]);
         }
+        let sv = format!("(-({})*{}*sin({}*{tr}))", n(a.amplitude), n(omega), n(omega));
+        add_readout(d, &id, &wid, &w, &a.readout, &[("t", tr.clone()), ("x", format!("(({})*cos({}*{tr}))", n(a.amplitude), n(omega))), ("v", sv)], "t = {t:.1f} s   x = {x:.2f} m", start, &mut created)?;
         tween(d, &tr, 0.0, periods * period, t0, dur)?;
         let (vmax, amax) = (a.amplitude * omega, a.amplitude * omega * omega);
         data = json!({"id": id, "time": tr, "period": r6(period), "omega": r6(omega), "frequency": r6(1.0 / period), "amplitude": a.amplitude,
@@ -516,7 +542,7 @@ fn phys_pendulum(s: &mut Session, a: PendulumArgs) -> Result<Outcome> {
         }
         reveal(d, &pv, start, 0.5, true);
         created.extend([ceil, rod, pv]);
-        make_body(d, &BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(bx.clone())), y: Some(Coord::Expr(by.clone())), size: a.size.or(Some(0.4)), label: None, color: None, start: Some(start), reveal: Some(true) })?;
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(bx.clone())), y: Some(Coord::Expr(by.clone())), size: a.size.or(Some(0.4)), label: None, color: None, start: Some(start), reveal: Some(true), style: None })?;
         created.push(id.clone());
         // energy: PE = m g L (1 - cos th), KE = 1/2 m L^2 om^2
         let (pe, ke) = (format!("{}*(1-cos({th_expr}))", n(mass * g * l)), format!("{}*({om_expr})^2", n(0.5 * mass * l * l)));
@@ -585,6 +611,8 @@ pub struct KinematicsArgs {
     pub vectors: Option<bool>,
     /// `[x, y, w, h]` of the area for the two graphs (default: below the world).
     pub graph_rect: Option<[f64; 4]>,
+    /// Live readout at the world top-right: `true` for `t` and `v`, or a template such as `x = {x:.1f} m` (placeholders t, x, v). Default false.
+    pub readout: Option<ReadoutArg>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
 }
@@ -637,7 +665,7 @@ fn phys_kinematics(s: &mut Session, a: KinematicsArgs) -> Result<Outcome> {
         ensure_tracker(d, &tr, 0.0)?;
         let xe = format!("({})+({})*{tr}+({})*{tr}^2", n(x0), n(u), n(0.5 * acc));
         let start = default_start(d, a.start);
-        make_body(d, &BodyArgs { id: id.clone(), kind: Some("cart".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: None, size: Some(size), label: Some("cart".into()), color: None, start: Some(start), reveal: Some(true) })?;
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some("cart".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: None, size: Some(size), label: Some("cart".into()), color: None, start: Some(start), reveal: Some(true), style: None })?;
         created.push(id.clone());
         let t0 = start + 0.8;
         let h = body_height("cart", size);
@@ -694,6 +722,7 @@ fn phys_kinematics(s: &mut Session, a: KinematicsArgs) -> Result<Outcome> {
             }
         }
         let dur = tt * slow;
+        add_readout(d, &id, &wid, &w, &a.readout, &[("t", tr.clone()), ("x", format!("({xe})")), ("v", format!("(({})+({})*{tr})", n(u), n(acc)))], "t = {t:.1f} s   v = {v:.1f} m/s", start, &mut created)?;
         tween(d, &tr, 0.0, tt, t0, dur)?;
         data = json!({"id": id, "time_tracker": tr, "u": u, "a": acc, "duration": tt, "x0": r6(x0), "displacement": r6(disp(tt)), "final_position": r6(x0 + disp(tt)), "final_speed": r6(v_end),
             "x_expr": xe, "v_expr": format!("({})+({})*{tr}", n(u), n(acc)), "start": start, "motion_starts": r3(t0), "end": r3(t0 + dur), "time_scale": r6(slow)});
@@ -704,4 +733,126 @@ fn phys_kinematics(s: &mut Session, a: KinematicsArgs) -> Result<Outcome> {
         Ok(())
     })?;
     Ok(Outcome::new(format!("kinematics `{id}`: s = {} m, v = {} m/s after {} s", data["displacement"], data["final_speed"], r3_s(tt))).created(created).data(data))
+}
+
+// ---------------------------------------------------------------- phys_free_fall
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct FreeFallArgs {
+    /// Id of the ball group (default `ff`); other parts are `<id>_mark1`, `<id>_v` ... and the tracker `<id>_t` (physical seconds).
+    pub id: Option<String>,
+    /// World id (default `world`).
+    pub world: Option<String>,
+    /// Start height of the ball's centre above the ground in metres (> 0, or >= 0 when thrown up).
+    pub height: f64,
+    /// Initial velocity in m/s, positive up (default 0: dropped). Negative throws it down.
+    pub v0: Option<f64>,
+    /// x of the fall in metres (default: the middle of the world).
+    pub x: Option<f64>,
+    /// Gravity in m/s^2 (default: the world's `g`).
+    pub g: Option<f64>,
+    /// Ghost dots of the ball's position every this many physical seconds, each labelled `t = 0.5 s` (default 0.5; 0 = none).
+    pub mark_every: Option<f64>,
+    /// Draw the velocity arrow on the ball (default false).
+    pub velocity: Option<bool>,
+    /// Playback seconds per physical second (default 1).
+    pub time_scale: Option<f64>,
+    /// Seconds the motion lasts on screen; sets the playback speed, so it replaces `time_scale` (give one of the two).
+    pub duration: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
+    pub fade_out: Option<bool>,
+    /// Palette role or hex for the ball and its ghost dots (default yellow).
+    pub color: Option<String>,
+    /// Ball diameter in metres (default 0.5).
+    pub size: Option<f64>,
+    /// Live readout at the world top-right: `true` for `t` and speed, or a template such as `v = {v:.1f} m/s` (placeholders t, y, v (speed), vy). Default false.
+    pub readout: Option<ReadoutArg>,
+    /// Reveal time of the ball (default: end of the timeline); the fall starts 0.6 s later.
+    pub start: Option<f64>,
+}
+
+fn phys_free_fall(s: &mut Session, a: FreeFallArgs) -> Result<Outcome> {
+    let id = a.id.clone().unwrap_or_else(|| "ff".into());
+    let wid = a.world.clone().unwrap_or_else(|| "world".into());
+    let (h, v0) = (a.height, a.v0.unwrap_or(0.0));
+    finite(h, "height")?;
+    finite(v0, "v0")?;
+    if h < 0.0 || (h == 0.0 && v0 <= 0.0) {
+        return Err(ToolError("height must be > 0 (metres above the ground), or >= 0 with a positive v0 (thrown up from the ground)".into()));
+    }
+    check_duration(a.duration, a.time_scale)?;
+    let slow_arg = a.time_scale.unwrap_or(1.0);
+    check_pos(slow_arg, "time_scale")?;
+    let every = a.mark_every.unwrap_or(0.5);
+    if !(every.is_finite() && every >= 0.0) {
+        return Err(ToolError("mark_every must be >= 0 seconds (0 = no ghost dots)".into()));
+    }
+    let size = a.size.unwrap_or(0.5);
+    check_pos(size, "size")?;
+    let mut data = json!({});
+    let mut created = vec![];
+    s.edit(|d| {
+        let w = get_world(d, &wid)?;
+        let g = gval(d, a.g);
+        check_pos(g, "g")?;
+        let fall = (v0 + (v0 * v0 + 2.0 * g * h).sqrt()) / g;
+        let impact = (v0 * v0 + 2.0 * g * h).sqrt();
+        let peak = if v0 > 0.0 { h + v0 * v0 / (2.0 * g) } else { h };
+        if peak > w.y[1] + 1e-9 {
+            return Err(ToolError(format!("the ball reaches y = {} m but the world ends at y_max {} m: enlarge the world (y_max >= {})", n(r6(peak)), n(w.y[1]), n(peak.ceil()))));
+        }
+        let x = a.x.unwrap_or((w.x[0] + w.x[1]) / 2.0);
+        finite(x, "x")?;
+        if x < w.x[0] || x > w.x[1] {
+            return Err(ToolError(format!("x = {} m is outside the world ({} to {} m)", n(x), n(w.x[0]), n(w.x[1]))));
+        }
+        let slow = a.duration.map_or(slow_arg, |dd| dd / fall);
+        let nmarks = if every > 0.0 { ((fall - 1e-9) / every).floor() as usize } else { 0 };
+        if nmarks > 40 {
+            return Err(ToolError(format!("mark_every {} s would draw {nmarks} ghost dots (max 40): raise it", n(every))));
+        }
+        fresh_check(d, &id)?;
+        let tr = format!("{id}_t");
+        ensure_tracker(d, &tr, 0.0)?;
+        let ye = format!("{}+({})*{tr}-{}*{tr}^2", n(h), n(v0), n(0.5 * g));
+        let start = default_start(d, a.start);
+        let col = color_of(&a.color, d, C_BODY)?;
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Num(x)), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: a.color.clone(), start: Some(start), reveal: Some(true), style: None })?;
+        created.push(id.clone());
+        let t0 = start + 0.6;
+        let r_px = (size * w.sx / 2.0).clamp(5.0, 60.0);
+        for k in 1..=nmarks {
+            let tk = k as f64 * every;
+            let yk = h + v0 * tk - 0.5 * g * tk * tk;
+            let (dot, lbl) = (format!("{id}_mark{k}"), format!("{id}_mark{k}_lbl"));
+            fresh_check(d, &dot)?;
+            fresh_check(d, &lbl)?;
+            put(d, json!({"id": dot, "type": "point", "on": wid, "x": n(x), "y": n(yk), "radius": (r_px * 0.55).max(3.0), "color": col, "opacity": "0.45"}));
+            put(d, text_obj(&lbl, &wid, &format!("t = {} s", r3_s(tk)), [n(x + (r_px + 10.0) / w.sx), n(yk)], 20.0, C_MUTED, "left"));
+            let at = t0 + tk * slow;
+            reveal(d, &dot, at, 0.2, true);
+            reveal(d, &lbl, at, 0.2, true);
+            created.extend([dot, lbl]);
+        }
+        let vexp = format!("(({})-{}*{tr})", n(v0), n(g));
+        if a.velocity.unwrap_or(false) {
+            let vid = format!("{id}_v");
+            let vmax = v0.abs().max(impact);
+            let k = (0.25 * (w.y[1] - w.y[0]) / vmax).max(1e-6);
+            let translate = body_translate(d, &id)?;
+            build_vector(d, &VecSpec { id: vid.clone(), world: wid.clone(), translate, vx: "0".into(), vy: vexp.clone(), color: C_VEL.into(), label: "v".into(), scale: k, components: false, start: start + 0.3, until: Some((t0 + fall * slow - 0.1).max(start + 0.8)), clear: body_half_extent(d, &id, &w) })?;
+            created.push(vid);
+        }
+        add_readout(d, &id, &wid, &w, &a.readout, &[("t", tr.clone()), ("y", format!("({ye})")), ("v", format!("sqrt({vexp}^2)")), ("vy", vexp.clone())], "t = {t:.1f} s   v = {v:.1f} m/s", start, &mut created)?;
+        tween(d, &tr, 0.0, fall, t0, fall * slow)?;
+        data = json!({"id": id, "time": tr, "fall_time": r6(fall), "impact_speed": r6(impact), "height": h, "v0": v0, "g": g, "x": x, "peak_height": r6(peak),
+            "y_expr": ye, "velocity_expr": vexp, "marks": nmarks, "start": start, "fall_starts": r3(t0), "end": r3(t0 + fall * slow), "time_scale": r6(slow)});
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, &wid, t0 + fall * slow);
+            data["fade_out_at"] = json!(f);
+        }
+        Ok(())
+    })?;
+    Ok(Outcome::new(format!("free fall `{id}`: falls for {} s, hits the ground at {} m/s", data["fall_time"], data["impact_speed"])).created(created).data(data))
 }

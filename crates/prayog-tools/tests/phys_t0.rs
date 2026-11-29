@@ -28,6 +28,7 @@ fn cases() -> Vec<Case> {
             json!({"id": "vec1", "body": "ball", "vx": 3, "vy": 2, "start": 0}),
         ),
         ("phys_projectile", "proj", big.clone(), vec![], json!({"id": "proj", "speed": 12, "angle": 45, "height": 0, "start": 0})),
+        ("phys_free_fall", "ff", json!({"x_max": 6, "y_max": 22, "start": 0}), vec![], json!({"id": "ff", "height": 20, "start": 0})),
         ("phys_kinematics", "kin", json!({"x_max": 20, "y_max": 4, "rect": [100, 100, 1080, 216], "start": 0}), vec![], json!({"id": "kin", "u": 1, "a": 1, "time": 3, "start": 0})),
         ("phys_shm", "spring", json!({"x_max": 20, "y_max": 4, "rect": [100, 100, 1080, 216], "start": 0}), vec![], json!({"id": "spring", "mass": 1, "k": 4, "amplitude": 1, "start": 0})),
         (
@@ -62,7 +63,7 @@ fn cases() -> Vec<Case> {
 fn every_phys_tool_is_visible_at_t0() {
     let mut failures = vec![];
     let cs = cases();
-    assert_eq!(cs.len(), 13, "all 13 phys tools");
+    assert_eq!(cs.len(), 14, "all 14 phys tools");
     for (tool, prefix, wargs, setup, args) in cs {
         let mut s = all_on();
         call(&mut s, "text_title", json!({"id": "title", "text": "T"})).unwrap();

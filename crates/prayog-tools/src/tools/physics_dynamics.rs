@@ -190,7 +190,7 @@ fn phys_collision(s: &mut Session, a: CollisionArgs) -> Result<Outcome> {
         let start = default_start(d, a.start);
         let (ia, ib) = (format!("{id}_a"), format!("{id}_b"));
         for (bid, x, sz, m, col, nm) in [(&ia, &xa, s1, m1, None, "A"), (&ib, &xb, s2, m2, Some("#b39ddb".to_string()), "B")] {
-            super::physics::make_body(d, &super::physics::BodyArgs { id: bid.clone(), kind: Some("cart".into()), world: Some(wid.clone()), x: Some(Coord::Expr(x.clone())), y: None, size: Some(sz), label: Some(format!("{nm}: {} kg", fmt(m, 2))), color: col, start: Some(start), reveal: Some(true) })?;
+            super::physics::make_body(d, &super::physics::BodyArgs { id: bid.clone(), kind: Some("cart".into()), world: Some(wid.clone()), x: Some(Coord::Expr(x.clone())), y: None, size: Some(sz), label: Some(format!("{nm}: {} kg", fmt(m, 2))), color: col, start: Some(start), reveal: Some(true), style: None })?;
             created.push(bid.clone());
         }
         // B's label rides higher than A's so the two never meet when the carts touch
@@ -328,7 +328,7 @@ fn phys_circular(s: &mut Session, a: CircularArgs) -> Result<Outcome> {
         reveal(d, &pa, start, 0.6, false);
         reveal(d, &ce, start, 0.4, true);
         created.extend([pa, ce]);
-        super::physics::make_body(d, &super::physics::BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(0.2 * r), label: None, color: None, start: Some(start + 0.2), reveal: Some(true) })?;
+        super::physics::make_body(d, &super::physics::BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(0.2 * r), label: None, color: None, start: Some(start + 0.2), reveal: Some(true), style: None })?;
         created.push(id.clone());
         let dur = revs * a.period * slow;
         // phi(t) = sgn * w t; the velocity is tangent, the acceleration points to the centre

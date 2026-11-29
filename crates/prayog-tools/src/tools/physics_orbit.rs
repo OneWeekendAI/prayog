@@ -180,7 +180,7 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
             created.push(tid);
         }
         let size = a.size.unwrap_or(0.028 * (w.x[1] - w.x[0]));
-        super::physics::make_body(d, &super::physics::BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: Some(C_TEXT.into()), start: Some(start + 0.3), reveal: Some(true) })?;
+        super::physics::make_body(d, &super::physics::BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: Some(C_TEXT.into()), start: Some(start + 0.3), reveal: Some(true), style: None })?;
         created.push(id.clone());
         // velocity arrow (length proportional to speed) and static speed marks at perihelion / aphelion
         let nmean = (gm / (sa * sa * sa)).sqrt();
