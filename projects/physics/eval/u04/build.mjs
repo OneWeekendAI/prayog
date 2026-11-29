@@ -20,7 +20,7 @@ await lesson("eval/u04", async ({ call, check, caption, log, prompt, here }) => 
   const ts = 2.4;
   await call("text_title", { id: "t2", text: "Kepler's third law: T² = 4π² a³ / (G M)", reveal: false });
   await call("anim_fade_in", { target: "t2", start: s, duration: 0.01 });
-  await call("phys_world", { id: "w2", x_min: -5, x_max: 5, y_min: -3.2, y_max: 3.2, ground: false, scale_bar: false, axis_labels: false, rect: [40, 185, 720, 461], start: s - 0.3 });
+  await call("phys_world", { id: "w2", x_min: -5, x_max: 5, y_min: -3.2, y_max: 3.2, ground: false, scale_bar: false, axis_labels: false, rect: [30, 150, 790, 505], start: s - 0.3 });
   const orb = async (id, a, orbits, color) => {
     const o = await call("phys_orbit", { id, world: "w2", a, e: 0.5, gm: GM, orbits, time_scale: ts, sun: [0, 0], hide_axes: true, wedges: 0, marks: false, velocity_arrow: false, start: s - 0.3 });
     await call("style_set", { ids: [`${id}_path`, `${id}_trail`], style: { color } });
@@ -32,12 +32,18 @@ await lesson("eval/u04", async ({ call, check, caption, log, prompt, here }) => 
   };
   const p2 = await orb("o2", 2, 2, "#4fc3f7");
   const p3 = await orb("o3", 3, 1, "#ffb74d");
+  await call("style_set", { ids: ["o2_shape"], style: { color: "#4fc3f7" } });
+  await call("style_set", { ids: ["o3_shape"], style: { color: "#ffb74d" } });
   await call("style_set", { ids: ["o2_sun_lbl", "o2_info", "o3_info"], style: { opacity: 0 } });
   
   for (const [id, a, y, col] of [["lg2", 2, 135, "#4fc3f7"], ["lg3", 3, 168, "#ffb74d"]]) {
-    await call("text_add", { id, text: `a = ${a} m: T = ${(a === 2 ? p2 : p3).period.toFixed(2)} s`, at: [250, y], max_width: 400, style: { color: col } });
+    await call("text_add", { id, text: `a = ${a} m: T = ${(a === 2 ? p2 : p3).period.toFixed(2)} s`, at: [300, y], max_width: 400, style: { color: col } });
     await call("anim_fade_in", { target: id, start: s + 0.3, duration: 0.5 });
   }
+  await call("var_add", { name: "tp", value: 0 });
+  await call("anim_tween_var", { var: "tp", from: 0, to: 15.5, start: s - 0.3, duration: 15.5, ease: "linear" });
+  await call("text_value", { id: "ro2", template: "orbits: a = 2 m  {tp*2.4/2.8284:.1f}   a = 3 m  {tp*2.4/5.1962:.1f}", at: [415, 612], size: 28, align: "center", reveal: false });
+  await call("anim_fade_in", { target: "ro2", start: s + 0.5, duration: 0.3 });
   // T^2 vs a^3 plot
   const x3 = (a) => a ** 3;
   await call("layout_axes", { id: "ax", x_range: [0, 30, 10], y_range: [0, 30, 10], rect: [880, 160, 340, 340], tick_format: "int" });
@@ -50,7 +56,7 @@ await lesson("eval/u04", async ({ call, check, caption, log, prompt, here }) => 
   const dot = async (id, a, t2, color, at) => {
     await call("shape_point", { id, at: [x3(a), t2], space: "ax", radius: 9, style: { color } });
     await call("anim_fade_in", { target: id, start: at, duration: 0.5 });
-    await call("text_add", { id: id + "l", text: `a = ${a} m: T² = ${t2.toFixed(1)} s²` , at: a === 2 ? [1090, 445] : [1040, 215], max_width: 300 });
+    await call("text_add", { id: id + "l", text: `a = ${a} m: T² = ${t2.toFixed(1)} s²` , at: a === 2 ? [1090, 445] : [985, 232], max_width: 300 });
     await call("anim_fade_in", { target: id + "l", start: at, duration: 0.5 });
   };
   await dot("d2", 2, t2a, "#4fc3f7", s + 6);

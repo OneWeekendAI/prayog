@@ -8,20 +8,7 @@
     "g": 9.81
    },
    "cas": 2.0060666807106475,
-   "tool": 2.006067,
-   "ok": true
-  },
-  {
-   "what": "E = m g L (1 - cos a)",
-   "expr": "m*g*L*(1-cos(a*pi/180))",
-   "vars": {
-    "m": 1,
-    "g": 9.81,
-    "L": 1,
-    "a": 60
-   },
-   "cas": 4.904999999999999,
-   "tool": 4.905,
+   "tool": 2.0060666807106475,
    "ok": true
   },
   {
@@ -71,19 +58,276 @@
    "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"The large-angle pendulum\\\" 1280x720\",\"warnings\":[]}"
   },
   {
-   "tool": "recipe_pendulum_period",
+   "tool": "text_title",
    "args": {
+    "id": "title",
+    "text": "The large-angle pendulum"
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"The large-angle pendulum\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "id": "w",
+    "x_min": -2.1,
+    "x_max": 2.1,
+    "y_min": 0,
+    "y_max": 1.6,
+    "rect": [
+     75,
+     70,
+     1129,
+     430
+    ],
+    "y_axis": false,
+    "ground": false,
+    "scale_bar": false,
+    "axis_labels": true,
+    "start": 0
+   },
+   "r": "{\"created\":[\"w\",\"w_xlab\"],\"changed\":[],\"summary\":\"world `w`: x -2.1..2.1 m, y 0..1.6 m, g = 9.81 m/s^2, 268.8 px per metre\",\"warnings\":[],\"data\":{\"world\":\"w\",\"x_range\":[-2.1,2.1],\"y_range\":[0,1.6],\"rect\":[75,70,1129,430],\"px_per_m\":[268.8095,268.75],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_pendulum",
+   "args": {
+    "world": "w",
     "length": 1,
     "angle": 60,
     "g": 9.81,
-    "periods": 8,
-    "duration": 27,
-    "id": "pd",
-    "title": "The large-angle pendulum"
+    "size": 0.34,
+    "time_scale": 1.5,
+    "start": 0,
+    "id": "sm",
+    "mode": "small",
+    "pivot": [
+     -1.05,
+     1.35
+    ],
+    "periods": 7.975806663780494
    },
-   "r": "{\"created\":[\"pd_title\",\"fadein_pd_title\",\"pd_world\",\"pd_world_ground\",\"pd_world_scale\",\"pd_world_scale_lbl\",\"pd_world_xlab\",\"pd_world_ylab\",\"pd_pd_ceiling\",\"pd_pd_rod\",\"pd_pd_pivot\",\"pd_pd\",\"pd_pd_bars\",\"pd_pd_bars_ke\",\"pd_pd_bars_ke_lbl\",\"pd_pd_bars_pe\",\"pd_pd_bars_pe_lbl\",\"pd_pd_bars_tot\",\"pd_pd_bars_tot_lbl\",\"pd_pd_bars_ylab\",\"pd_c1\",\"fadein_pd_c1\",\"fadeout_pd_c1\",\"pd_c2\",\"fadein_pd_c2\",\"fadeout_pd_c2\",\"pd_c3\",\"fadein_pd_c3\",\"fadeout_pd_c3\"],\"changed\":[],\"summary\":\"pendulum: T = 2.153 s (small angle 2.006 s)\",\"warnings\":[],\"data\":{\"period\":2.152875,\"period_small_angle\":2.006067,\"mode\":\"rk4\""
+   "r": "{\"created\":[\"sm_ceiling\",\"sm_rod\",\"sm_pivot\",\"sm\"],\"changed\":[],\"summary\":\"pendulum `sm` (\\\"small\\\"): T = 2.006067 s, small-angle T = 2.006067 s\",\"warnings\":[\"small-angle closed form at 60 degrees is only approximate: use mode rk4 or auto for the true motion\"],\"data\":{\"id\":\"sm\",\"mode\":\"small\",\"period\":2.006067,\"period_small_angle\":2.006067,\"omega_small\":3.132092,\"theta0_rad\":1.047198,\"pivot_y\":1.35,\"energy_drift\":0,\"keyframes\":0,\"trackers\":[\"sm_t\"],\"mass\":1,\"total_energy\":4.905,\"max_speed\":3.132092,\"ke_expr\":\"0.5*(-(1.047198)*3.132092*sin(3.132092*sm_t))^2\",\"pe_expr\":\"9.81*(1-cos((1.047198)*co"
   },
-  "recipe data: {\"period\":2.152875,\"period_small_angle\":2.006067,\"mode\":\"rk4\",\"energy_drift\":1.0144790206666569e-9,\"total_energy\":4.905,\"max_speed\":3.132092,\"length\":1,\"angle\":60,\"g\":9.81,\"motion_end\":26.4,\"time_scale_factor\":1.029875,\"prefix\":\"pd\",\"world\":\"pd_world\",\"start\":0,\"end\":27,\"objects\":[\"pd_title\",\"fadein_pd_title\",\"pd_world\",\"pd_world_ground\",\"pd_world_scale\",\"pd_world_scale_lbl\",\"pd_world_xlab\",\"pd_world_ylab\",\"pd_pd_ceiling\",\"pd_pd_rod\",\"pd_pd_pivot\",\"pd_pd\",\"pd_pd_bars\",\"pd_pd_bars_ke\",\"pd_pd_bars_ke_lbl\",\"pd_pd_bars_pe\",\"pd_pd_bars_pe_lbl\",\"pd_pd_bars_tot\",\"pd_pd_bars_tot_lbl\",\"pd_pd_bars_ylab\",\"pd_c1\",\"fadein_pd_c1\",\"fadeout_pd_c1\",\"pd_c2\",\"fadein_pd_c2\",\"fadeout_pd_c2\",\"pd_c3\",\"fadein_pd_c3",
+  {
+   "tool": "phys_pendulum",
+   "args": {
+    "world": "w",
+    "length": 1,
+    "angle": 60,
+    "g": 9.81,
+    "size": 0.34,
+    "time_scale": 1.5,
+    "start": 0,
+    "id": "rk",
+    "mode": "rk4",
+    "pivot": [
+     1.05,
+     1.35
+    ],
+    "periods": 7.431923579268907
+   },
+   "r": "{\"created\":[\"rk_ceiling\",\"rk_rod\",\"rk_pivot\",\"rk\"],\"changed\":[],\"summary\":\"pendulum `rk` (\\\"rk4\\\"): T = 2.152875 s, small-angle T = 2.006067 s\",\"warnings\":[],\"data\":{\"id\":\"rk\",\"mode\":\"rk4\",\"period\":2.152875,\"period_small_angle\":2.006067,\"omega_small\":3.132092,\"theta0_rad\":1.047198,\"pivot_y\":1.35,\"energy_drift\":9.721946659198446e-10,\"keyframes\":400,\"trackers\":[\"rk_th\",\"rk_om\"],\"mass\":1,\"total_energy\":4.905,\"max_speed\":3.132092,\"ke_expr\":\"0.5*(rk_om)^2\",\"pe_expr\":\"9.81*(1-cos(rk_th))\",\"start\":0,\"swing_starts\":0.8,\"end\":24.8,\"time_scale\":1.5}}"
+  },
+  "small {\"id\":\"sm\",\"mode\":\"small\",\"period\":2.006067,\"period_small_angle\":2.006067,\"omega_small\":3.132092,\"theta0_rad\":1.047198,\"pivot_y\":1.35,\"energy_drift\":0,\"keyframes\":0,\"trackers\":[\"sm_t\"],\"mass\":1,\"total_energy\":4.905,\"max_speed\":3.132092,\"ke_expr\":\"0.5*(-(1.047198)*3.132092*sin(3.132092*sm_t))^2\",\"pe_",
+  "rk4 {\"id\":\"rk\",\"mode\":\"rk4\",\"period\":2.152875,\"period_small_angle\":2.006067,\"omega_small\":3.132092,\"theta0_rad\":1.047198,\"pivot_y\":1.35,\"energy_drift\":9.721946659198446e-10,\"keyframes\":400,\"trackers\":[\"rk_th\",\"rk_om\"],\"mass\":1,\"total_energy\":4.905,\"max_speed\":3.132092,\"ke_expr\":\"0.5*(rk_om)^2\",\"pe_expr\"",
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "lblL",
+    "text": "Small-angle formula",
+    "at": [
+     340,
+     92
+    ],
+    "size": 30,
+    "align": "center"
+   },
+   "r": "{\"created\":[\"lblL\"],\"changed\":[],\"summary\":\"text `lblL`: \\\"Small-angle formula\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "lblR",
+    "text": "Real swing (RK4)",
+    "at": [
+     940,
+     92
+    ],
+    "size": 30,
+    "align": "center"
+   },
+   "r": "{\"created\":[\"lblR\"],\"changed\":[],\"summary\":\"text `lblR`: \\\"Real swing (RK4)\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "var_add",
+   "args": {
+    "name": "tp",
+    "value": 0
+   },
+   "r": "{\"created\":[\"tp\"],\"changed\":[],\"summary\":\"added variable tp = 0\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_tween_var",
+   "args": {
+    "var": "tp",
+    "from": 0,
+    "to": 16,
+    "start": 0.8,
+    "duration": 24,
+    "ease": "linear"
+   },
+   "r": "{\"created\":[\"tween_tp\"],\"changed\":[\"tp\"],\"summary\":\"tween `tp` to 16 at 0.8s for 24s\",\"warnings\":[],\"data\":{\"action\":\"tween_tp\",\"start\":0.8,\"end\":24.8}}"
+  },
+  {
+   "tool": "text_value",
+   "args": {
+    "id": "roL",
+    "template": "swings: {tp/2.00607:.2f}   T = 2.01 s",
+    "at": [
+     340,
+     570
+    ],
+    "size": 34,
+    "align": "center",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"roL\"],\"changed\":[],\"summary\":\"live text `roL`: \\\"swings: {tp/2.00607:.2f}   T =\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_value",
+   "args": {
+    "id": "roR",
+    "template": "swings: {tp/2.15287:.2f}   T = 2.15 s",
+    "at": [
+     940,
+     570
+    ],
+    "size": 34,
+    "align": "center",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"roR\"],\"changed\":[],\"summary\":\"live text `roR`: \\\"swings: {tp/2.15287:.2f}   T =\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_value",
+   "args": {
+    "id": "roD",
+    "template": "real pendulum lags by {tp/2.00607-tp/2.15287:.2f} swings",
+    "at": [
+     640,
+     618
+    ],
+    "size": 36,
+    "align": "center",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"roD\"],\"changed\":[],\"summary\":\"live text `roD`: \\\"real pendulum lags by {tp/2.00\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "lblL",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_lblL\"],\"changed\":[\"lblL\"],\"summary\":\"fade in `lblL` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_lblL\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "lblR",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_lblR\"],\"changed\":[\"lblR\"],\"summary\":\"fade in `lblR` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_lblR\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "roL",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_roL\"],\"changed\":[\"roL\"],\"summary\":\"fade in `roL` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_roL\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "roR",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_roR\"],\"changed\":[\"roR\"],\"summary\":\"fade in `roR` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_roR\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "roD",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_roD\"],\"changed\":[\"roD\"],\"summary\":\"fade in `roD` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_roD\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Same 1 m pendulum, same 60° release: the formula T = 2π√(L/g) says 2.01 s."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Same 1 m pendulum, same 60° re\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.3,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.3,\"end\":0.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 8.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 8.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":8.6,\"end\":9}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "But the real swing takes 2.15 s, 7% longer, so it falls behind every swing."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"But the real swing takes 2.15 \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 9.3,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 9.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":9.3,\"end\":9.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 24.400000000000002,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 24.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":24.4,\"end\":24.8}}"
+  },
   {
    "tool": "cas",
    "args": {
@@ -101,35 +345,6 @@
    "tool": "cas",
    "args": {
     "op": "evaluate",
-    "expr": "m*g*L*(1-cos(a*pi/180))",
-    "vars": {
-     "m": 1,
-     "g": 9.81,
-     "L": 1,
-     "a": 60
-    }
-   },
-   "r": "4.904999999999999"
-  },
-  "check ok: E = m g L (1 - cos a) = 4.904999999999999",
-  {
-   "tool": "cas",
-   "args": {
-    "op": "evaluate",
-    "expr": "2*pi*sqrt(L/g)*(1+(a*pi/180)^2/16)",
-    "vars": {
-     "L": 1,
-     "g": 9.81,
-     "a": 60
-    }
-   },
-   "r": "2.1435603233552345"
-  },
-  "series 2.1436 vs RK4 2.1529 (ratio 1.0732)",
-  {
-   "tool": "cas",
-   "args": {
-    "op": "evaluate",
     "expr": "2*pi*sqrt(L/g)*(1+(a*pi/180)^2/16)",
     "vars": {
      "L": 1,
@@ -140,19 +355,19 @@
    "r": "2.1435603233552345"
   },
   "check ok: T ~ T0 (1 + th0^2/16) within 1% of RK4 period = 2.1435603233552345",
-  "end 27 motion_end 26.4 factor 1.029875",
+  "T0 2.0060666807106475 Tr 2.152874666880516 measured 2.152875 end 24.8 24.8",
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"roR\",\"w_xlab\"],\"message\":\"text of `roR` and `w_xlab` overlap at t=0.6s\"}]}}"
   },
-  "lint before autofix: clean",
+  "lint before autofix: 1 issue(s): [?] text of `roR` and `w_xlab` overlap at t=0.6s",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_overlap\",\"ids\":[\"roR\",\"w_xlab\"],\"what\":\"moved `roR` by (-17, 0) so `roR` and `w_xlab` no longer overlap\"}],\"remaining\":[],\"rounds\":1}}"
   },
-  "autofix: fixed 0 issue(s); lint is clean",
+  "autofix: fixed 1 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -162,15 +377,15 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"The large-angle pendulum\\\", 27.8s, 23 objects, 823 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"The large-angle pendulum\",\"duration\":27.8,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"pd_pd_th\":1.0471975511965976,\"pd_pd_om\":0},\"objects\":[{\"id\":\"pd_title\",\"kind\":\"text\",\"name\":\"The large-angle pendulum\"},{\"id\":\"pd_world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"pd_world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"pd_world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"pd_world_scale_lbl\",\"kind\":\"text\",\"name\":\"1 m\"},{\"id\":\"pd_worl"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"The large-angle pendulum\\\", 25.8s, 20 objects, 820 actions, 5 vars\",\"warnings\":[],\"data\":{\"title\":\"The large-angle pendulum\",\"duration\":25.8,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"sm_t\":0,\"rk_th\":1.0471975511965976,\"rk_om\":0,\"tp\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"The large-angle pendulum\"},{\"id\":\"w\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"w_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"sm_ceiling\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"sm_rod\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"sm_pivot\",\"kind\":\"point\",\"name"
   },
-  "duration: 27.8s",
+  "duration: 25.8s",
   {
    "tool": "scene_save",
    "args": {
-    "name": "physics-eval-u01"
+    "path": "projects/physics/eval/u01/scene.json"
    },
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-u01` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-u01.json)\",\"warnings\":[]}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/u01/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/projects/physics/eval/u01/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/projects/physics/eval/u01/scene.json\"}}"
   },
   {
    "tool": "export_video",
@@ -180,9 +395,9 @@
     "fps": 30,
     "path": "exports/physics/eval/u01.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":834,\"encoded_frames\":834,\"duration\":27.8,\"scene_duration\":27.8,\"size_bytes\":1958838,\"elapsed_s\":8.47}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/u01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":774,\"encoded_frames\":774,\"duration\":25.8,\"scene_duration\":25.8,\"size_bytes\":4321263,\"elapsed_s\":4.5}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":834,\"encoded_frames\":834,\"duration\":27.8,\"scene_duration\":27.8,\"size_bytes\":1958838,\"elapsed_s\":8.47}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/u01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":774,\"encoded_frames\":774,\"duration\":25.8,\"scene_duration\":25.8,\"size_bytes\":4321263,\"elapsed_s\":4.5}",
   "done"
  ]
 }

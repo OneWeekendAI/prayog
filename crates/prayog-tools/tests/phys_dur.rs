@@ -130,3 +130,17 @@ fn without_fade_out_nothing_fades_at_the_end() {
         }
     }
 }
+
+#[test]
+fn kinematics_time_label_clears_a_curve_that_ends_on_the_baseline() {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 22, "y_max": 3, "rect": [60, 100, 1160, 250], "start": 0})).unwrap();
+    // braking to rest: v-t ends at 0, the axis baseline
+    call(&mut s, "phys_kinematics", json!({"id": "kin", "u": 6, "a": -1.5, "time": 4, "x0": 4, "size": 2, "graph_rect": [60, 372, 700, 240], "start": 0})).unwrap();
+    let find = |s: &Session, id: &str| s.scene()["objects"].as_array().unwrap().iter().find(|o| o["id"] == id).cloned().unwrap();
+    let y = |o: &Value| o["at"][1].as_str().unwrap().parse::<f64>().unwrap();
+    let (vt, xt) = (find(&s, "kin_vt_xlab"), find(&s, "kin_xt_xlab"));
+    assert!(y(&vt) > 6.0, "v-t label must leave the baseline where the curve ends (y = {})", y(&vt));
+    // x-t keeps rising, so its label stays on the baseline
+    assert!(y(&xt) < 6.0, "x-t label stays at the bottom (y = {})", y(&xt));
+}

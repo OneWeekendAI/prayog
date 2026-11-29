@@ -209,9 +209,18 @@
    "args": {
     "id": "ttl",
     "text": "Orbital energy and speed",
-    "reveal": true
+    "reveal": false
    },
    "r": "{\"created\":[\"ttl\"],\"changed\":[],\"summary\":\"title `ttl`: \\\"Orbital energy and speed\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ttl",
+    "start": 0,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadein_ttl\"],\"changed\":[\"ttl\"],\"summary\":\"fade in `ttl` at 0s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ttl\",\"start\":0,\"end\":0.05}}"
   },
   {
    "tool": "phys_world",
@@ -358,6 +367,19 @@
    "r": "{\"created\":[],\"changed\":[\"o2_aph\"],\"summary\":\"set size on `o2_aph`\",\"warnings\":[]}"
   },
   {
+   "tool": "object_set",
+   "args": {
+    "id": "o2_peri",
+    "fields": {
+     "at": [
+      "7.95",
+      "2.55"
+     ]
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"o2_peri\"],\"summary\":\"set at on `o2_peri`\",\"warnings\":[]}"
+  },
+  {
    "tool": "text_value",
    "args": {
     "id": "rd1",
@@ -400,33 +422,6 @@
    "r": "{\"created\":[\"rd3\"],\"changed\":[],\"summary\":\"live text `rd3`: \\\"E = {39.47841760435743*(1/(2*(\\\"\",\"warnings\":[]}"
   },
   {
-   "tool": "anim_fade_in",
-   "args": {
-    "target": "rd1",
-    "start": 0.3,
-    "duration": 0.4
-   },
-   "r": "{\"created\":[\"fadein_rd1\"],\"changed\":[\"rd1\"],\"summary\":\"fade in `rd1` at 0.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd1\",\"start\":0.3,\"end\":0.7}}"
-  },
-  {
-   "tool": "anim_fade_in",
-   "args": {
-    "target": "rd2",
-    "start": 0.3,
-    "duration": 0.4
-   },
-   "r": "{\"created\":[\"fadein_rd2\"],\"changed\":[\"rd2\"],\"summary\":\"fade in `rd2` at 0.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd2\",\"start\":0.3,\"end\":0.7}}"
-  },
-  {
-   "tool": "anim_fade_in",
-   "args": {
-    "target": "rd3",
-    "start": 0.3,
-    "duration": 0.4
-   },
-   "r": "{\"created\":[\"fadein_rd3\"],\"changed\":[\"rd3\"],\"summary\":\"fade in `rd3` at 0.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd3\",\"start\":0.3,\"end\":0.7}}"
-  },
-  {
    "tool": "style_set",
    "args": {
     "ids": [
@@ -440,6 +435,33 @@
     }
    },
    "r": "{\"created\":[],\"changed\":[\"o1_sun\",\"o1_sun_lbl\",\"o1_info\",\"o1_v_label\"],\"summary\":\"styled 4 object(s): opacity\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "rd1",
+    "start": 0,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadein_rd1\"],\"changed\":[\"rd1\"],\"summary\":\"fade in `rd1` at 0s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd1\",\"start\":0,\"end\":0.05}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "rd2",
+    "start": 0,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadein_rd2\"],\"changed\":[\"rd2\"],\"summary\":\"fade in `rd2` at 0s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd2\",\"start\":0,\"end\":0.05}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "rd3",
+    "start": 0,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadein_rd3\"],\"changed\":[\"rd3\"],\"summary\":\"fade in `rd3` at 0s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd3\",\"start\":0,\"end\":0.05}}"
   },
   "end 25.8",
   {
@@ -663,10 +685,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c1",
-    "start": 7,
+    "start": 6.6,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":7,\"end\":7.4}}"
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 6.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":6.6,\"end\":7}}"
   },
   {
    "tool": "text_caption",
@@ -689,10 +711,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c2",
-    "start": 13.4,
+    "start": 13,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 13.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":13.4,\"end\":13.8}}"
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 13s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":13,\"end\":13.4}}"
   },
   {
    "tool": "text_caption",
@@ -715,10 +737,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 19.5,
+    "start": 19.1,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 19.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":19.5,\"end\":19.9}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 19.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":19.1,\"end\":19.5}}"
   },
   {
    "tool": "text_caption",
@@ -741,10 +763,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c4",
-    "start": 25.2,
+    "start": 24.8,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 25.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":25.2,\"end\":25.6}}"
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 24.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":24.8,\"end\":25.2}}"
   },
   {
    "tool": "lint_scene",
@@ -755,9 +777,9 @@
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`ttl` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
   },
-  "autofix: fixed 1 issue(s); lint is clean",
+  "autofix: fixed 0 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -773,9 +795,9 @@
   {
    "tool": "scene_save",
    "args": {
-    "name": "physics-eval-u05"
+    "path": "projects/physics/eval/u05/scene.json"
    },
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-u05` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-u05.json)\",\"warnings\":[]}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/u05/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/projects/physics/eval/u05/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/projects/physics/eval/u05/scene.json\"}}"
   },
   {
    "tool": "export_video",
@@ -785,9 +807,9 @@
     "fps": 30,
     "path": "exports/physics/eval/u05.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":804,\"encoded_frames\":804,\"duration\":26.8,\"scene_duration\":26.8,\"size_bytes\":5082569,\"elapsed_s\":9.6}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":804,\"encoded_frames\":804,\"duration\":26.8,\"scene_duration\":26.8,\"size_bytes\":5198093,\"elapsed_s\":4.64}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":804,\"encoded_frames\":804,\"duration\":26.8,\"scene_duration\":26.8,\"size_bytes\":5082569,\"elapsed_s\":9.6}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":804,\"encoded_frames\":804,\"duration\":26.8,\"scene_duration\":26.8,\"size_bytes\":5198093,\"elapsed_s\":4.64}",
   "done"
  ]
 }

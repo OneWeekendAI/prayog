@@ -361,7 +361,7 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                     let cid = format!("{id}_{suffix}");
                     fresh_check(d, &cid)?;
                     put(d, curve(&cid, label, expr, col, wd, dash));
-                    reveal(d, &cid, if suffix == "sum" { start + 0.4 } else { start }, 0.8, false);
+                    reveal(d, &cid, start, 0.8, false);
                     created.push(cid);
                 }
                 // the key sits in one row at the top, right to left, clear of the info text on the left
@@ -370,9 +370,9 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                     let lid = format!("{id}_key{}", 3 - i);
                     fresh_check(d, &lid)?;
                     put(d, text_obj(&lid, &wid, txt, [n(xr), n(w.y[1] - 0.07 * (w.y[1] - w.y[0]))], 22.0, col, "right"));
-                    reveal(d, &lid, start + 0.6, 0.4, false);
+                    reveal(d, &lid, start, 0.4, false);
                     created.push(lid);
-                    xr -= (prayog_core::text::text_width(txt, 22.0) as f64 + 28.0) / w.sx;
+                    xr -= (prayog_core::text::text_width(txt, 22.0) as f64 + 36.0) / w.sx;
                 }
                 info_lines.push(format!("v = fλ: {} m/s and {} m/s", r4(w1.f * w1.lam), r4(w2.f * w2.lam)));
                 extra["speed2"] = json!(r6(w2.f * w2.lam));

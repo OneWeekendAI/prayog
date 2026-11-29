@@ -764,7 +764,11 @@ fn phys_kinematics(s: &mut Session, a: KinematicsArgs) -> Result<Outcome> {
                 reveal(d, &gid, start, 0.6, false);
                 put(d, json!({"id": cur, "label": format!("{kind} curve"), "type": "graph", "on": gid, "expr": expr, "x_range": [0, tr], "color": if k == 0 { C_BODY } else { C_VEL }, "width": 3}));
                 put(d, json!({"id": dot, "type": "point", "on": gid, "x": tr, "y": expr.replace('x', &tr), "radius": 6, "color": if k == 0 { C_BODY } else { C_VEL }}));
-                put(d, text_obj(&xl_, &gid, "t (s)", [n(tt), n(rng[0] - 0.0)], 20.0, C_MUTED, "right"));
+                // the curve's end value: when it finishes on the baseline (a body braking to rest) the "t (s)" label would sit on it, so it moves to the free top-right corner
+                let end_val = if k == 0 { x0 + disp(tt) } else { v_end };
+                let on_baseline = end_val - rng[0] < 0.2 * (rng[1] - rng[0]);
+                let xl_y = if on_baseline { rng[1] + 0.08 * (rng[1] - rng[0]) } else { rng[0] };
+                put(d, text_obj(&xl_, &gid, "t (s)", [n(tt), n(xl_y)], 20.0, C_MUTED, "right"));
                 put(d, text_obj(&yl_, &gid, lab, [n(tt * 0.01), n(rng[1] + 0.08 * (rng[1] - rng[0]))], 20.0, C_MUTED, "left"));
                 reveal(d, &cur, t0, 0.2, true);
                 reveal(d, &dot, t0, 0.2, true);

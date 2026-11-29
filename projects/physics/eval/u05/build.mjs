@@ -7,7 +7,8 @@ const GM = 4 * Math.PI ** 2, a = 2, e = 0.6, ORB = 5, TP = 5; // 5 orbits, 5 s p
 await lesson("eval/u05", async ({ call, check, caption, log, prompt, here }) => {
   writeFileSync(join(here, "prompt.txt"), await prompt("make_physics_lesson", { topic: "Orbital energy and circular orbit speed", length: "30", audience: "university" }));
   await call("scene_new", { title: "Orbital energy and circular orbit speed", aspect: "16:9", audience: "university" });
-  await call("text_title", { id: "ttl", text: "Orbital energy and speed", reveal: true });
+  await call("text_title", { id: "ttl", text: "Orbital energy and speed", reveal: false });
+  await call("anim_fade_in", { target: "ttl", start: 0, duration: 0.05 });
   await call("phys_world", { id: "world", x_max: 12, y_max: 4.4, rect: [30, 100, 1220, 450], ground: false, scale_bar: false, axis_labels: false, start: 0 });
   const sun = [5.7, 2.2];
   const T = 2 * Math.PI * Math.sqrt(a ** 3 / GM);
@@ -25,13 +26,14 @@ await lesson("eval/u05", async ({ call, check, caption, log, prompt, here }) => 
   await call("object_set", { id: "eb_pe_lbl", fields: { text: "-PE" } });
   await call("object_set", { id: "eb_ylab", fields: { text: "E (J/kg)" } });
   for (const id of ["o2_peri", "o2_aph"]) await call("object_set", { id, fields: { size: 18 } });
+  await call("object_set", { id: "o2_peri", fields: { at: ["7.95", "2.55"] } }); // outside the circle
   const KE = `${GM}*(1/${rE}-1/(2*${a}))`, PE = `${GM}/${rE}`;
   await call("text_value", { id: "rd1", template: `KE = {${KE}:.1f} J/kg`, at: [1085, 520], size: 18, align: "left" });
   await call("text_value", { id: "rd2", template: `-PE = {${PE}:.1f} J/kg`, at: [1085, 547], size: 18, align: "left" });
   await call("text_value", { id: "rd3", template: `E = {${KE}-${PE}:.2f} J/kg`, at: [1085, 574], size: 18, align: "left" });
-  for (const id of ["rd1", "rd2", "rd3"]) await call("anim_fade_in", { target: id, start: 0.3, duration: 0.4 });
   // one Sun is enough: hide the second copy of the Sun, its label and the second info line
   await call("style_set", { ids: ["o1_sun", "o1_sun_lbl", "o1_info", "o1_v_label"], style: { opacity: 0 } });
+  for (const id of ["rd1", "rd2", "rd3"]) await call("anim_fade_in", { target: id, start: 0, duration: 0.05 });
   const end = o2.end;
   log("end " + end);
 
