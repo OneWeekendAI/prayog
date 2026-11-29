@@ -9,8 +9,9 @@ await lesson("eval/s01", async ({ call, check, caption, log, prompt, here }) => 
   await call("scene_new", { title: "Speed, velocity and acceleration", aspect: "16:9", audience: "secondary" });
   await call("text_title", { id: "title", text: "Velocity and acceleration", reveal: false });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
-  await call("phys_world", { x_max: 125, y_max: 20, y_axis: false, scale_bar: false, axis_labels: true, rect: [60, 125, 1160, 195], start: 0 });
-  const k = await call("phys_kinematics", { u, a, time: T, duration: 15, fade_out: false, size: 14, graph_rect: [60, 385, 1160, 230], id: "kin", start: 0 });
+  await call("phys_world", { x_max: 140, y_max: 24, y_axis: false, scale_bar: false, axis_labels: true, rect: [60, 120, 1160, 235], start: 0 });
+  const k = await call("phys_kinematics", { u, a, time: T, duration: 15, fade_out: false, size: 22, graph_rect: [60, 430, 1160, 190], id: "kin", start: 0 });
+  await call("anim_fade_out", { target: "kin_label", start: 0, duration: 0 });
   log(JSON.stringify(k.data).slice(0, 400));
   const tEnd = k.data.end;
   await call("text_value", { id: "readout", template: "t = {kin_t:.1f} s     v = {" + u + "+" + a + "*kin_t:.1f} m/s     x = {" + u + "*kin_t+0.5*" + a + "*kin_t^2:.1f} m", at: [640, 102], size: 26, align: "center", reveal: false });
