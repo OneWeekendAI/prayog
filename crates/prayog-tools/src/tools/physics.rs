@@ -22,7 +22,7 @@ pub const C_GROUND: &str = "#a1887f";
 pub const C_TEXT: &str = "#e8eaed";
 pub const C_MUTED: &str = "#c9ced6";
 /// Cart wheels and hubs: dark tyre, light hub, so a cart reads as a cart whatever the body colour.
-pub const C_WHEEL: &str = "#3a4049";
+pub const C_WHEEL: &str = "#6b7480";
 pub const C_HUB: &str = "#b8bfca";
 pub const C_NET: &str = "#ba68c8";
 
@@ -279,6 +279,8 @@ pub struct WorldArgs {
     pub scale_bar: Option<bool>,
     /// Draw the `x (m)` and `y (m)` axis labels (default true).
     pub axis_labels: Option<bool>,
+    /// Draw the vertical (y) axis with its ticks and `y (m)` label (default true). Use `false` for 1-D motion along x, where height means nothing.
+    pub y_axis: Option<bool>,
     /// Start time of the reveal in seconds (default: end of the timeline).
     pub start: Option<f64>,
 }
@@ -313,7 +315,7 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
         let step = nice_step(dx.max(dy) / 8.0);
         let ystep = nice_step(dy / 6.0);
         put(d, json!({"id": id, "label": "Physics world", "type": "axes", "x_range": [x0, x1, step.max(nice_step(dx / 8.0))], "y_range": [y0, y1, ystep],
-            "rect": rect, "show": true, "clip": true, "tick_format": "decimal"}));
+            "rect": rect, "show": true, "clip": true, "tick_format": "decimal", "show_y_axis": a.y_axis.unwrap_or(true)}));
         let start = default_start(d, a.start);
         ensure_tracker(d, "g", g)?;
         d.trackers_mut().insert("g".into(), json!(g));
@@ -344,10 +346,13 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
             fresh_check(d, &xl)?;
             fresh_check(d, &yl)?;
             put(d, text_obj(&xl, &id, "x (m)", [n(x1), n(y0 - 64.0 / sxy[1])], 20.0, C_MUTED, "right"));
-            put(d, text_obj(&yl, &id, "y (m)", [n(x0 + 0.015 * dx), n(y1 + 0.04 * dy)], 20.0, C_MUTED, "left"));
             reveal(d, &xl, start + 0.4, 0.6, false);
-            reveal(d, &yl, start + 0.4, 0.6, false);
-            created.extend([xl, yl]);
+            created.push(xl);
+            if a.y_axis.unwrap_or(true) {
+                put(d, text_obj(&yl, &id, "y (m)", [n(x0 + 0.015 * dx), n(y1 + 0.04 * dy)], 20.0, C_MUTED, "left"));
+                reveal(d, &yl, start + 0.4, 0.6, false);
+                created.push(yl);
+            }
         }
         Ok((created, rect, sxy, start))
     })?;
@@ -412,7 +417,7 @@ pub fn body_height(kind: &str, size: f64) -> f64 {
     match kind {
         "ball" => size,
         "block" | "spring_end" => size * 0.6,
-        _ => size * 0.5 + size * 0.24,
+        _ => size * 0.5 + size * 0.32,
     }
 }
 
@@ -509,7 +514,7 @@ pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
         }
         _ => {
             let hw = size * 0.7;
-            let wr = size * 0.12;
+            let wr = size * 0.16;
             let (b0, b1) = (-h / 2.0 + wr * 2.0, h / 2.0);
             put(d, json!({"id": shape, "type": "polygon", "on": wid, "closed": true, "color": col, "width": 3, "fill": col, "fill_opacity": 0.35,
                 "points": [[n(-hw), n(b0)], [n(hw), n(b0)], [n(hw), n(b1)], [n(-hw), n(b1)]]}));
@@ -517,12 +522,13 @@ pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
             for (i, wx) in [-hw * 0.55, hw * 0.55].iter().enumerate() {
                 let wheel = format!("{id}_wheel{}", i + 1);
                 fresh_check(d, &wheel)?;
-                let r = (wr * w.sx).clamp(3.0, 30.0);
-                put(d, json!({"id": wheel, "type": "point", "on": wid, "x": n(*wx), "y": n(-h / 2.0 + wr), "radius": r, "color": C_WHEEL}));
+                // wheels are polygons, not points: a point whose group-relative y is below the world's y_min is culled
+                let ring = |rad: f64| -> Vec<[String; 2]> { (0..24).map(|k| { let t = std::f64::consts::TAU * k as f64 / 24.0; [n(wx + rad * t.cos()), n(-h / 2.0 + wr + rad * t.sin())] }).collect() };
+                put(d, json!({"id": wheel, "type": "polygon", "on": wid, "closed": true, "color": C_WHEEL, "width": 2, "fill": C_WHEEL, "fill_opacity": 0.9, "points": ring(wr)}));
                 kids.push(wheel);
                 let hub = format!("{id}_hub{}", i + 1);
                 fresh_check(d, &hub)?;
-                put(d, json!({"id": hub, "type": "point", "on": wid, "x": n(*wx), "y": n(-h / 2.0 + wr), "radius": (r * 0.4).max(1.5), "color": C_HUB}));
+                put(d, json!({"id": hub, "type": "polygon", "on": wid, "closed": true, "color": C_HUB, "width": 1, "fill": C_HUB, "fill_opacity": 1.0, "points": ring(wr * 0.4)}));
                 kids.push(hub);
             }
         }

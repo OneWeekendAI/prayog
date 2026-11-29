@@ -203,6 +203,8 @@ pub struct FreeBodyArgs {
     pub g: Option<f64>,
     /// Centre of the block in scene units `[x, y]` (y down; default the middle of the canvas).
     pub at: Option<[f64; 2]>,
+    /// Side of the block in scene pixels (default 64). Arrows, labels and the sliding scale (1 block side = 1 m) grow with it, so `size: 150` fills the frame.
+    pub size: Option<f64>,
     /// Arrow pixels per newton (default: the weight arrow is 90 px long outside the block).
     pub scale: Option<f64>,
     /// Also draw the dashed components of the weight along and across the plane (default false).
@@ -237,6 +239,11 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
     if !fa.is_finite() {
         return Err(ToolError("applied must be a finite number of newtons".into()));
     }
+    let sz = a.size.unwrap_or(64.0);
+    if !(16.0..=300.0).contains(&sz) {
+        return Err(ToolError("size is the block side in pixels, 16 to 300".into()));
+    }
+    let f = sz / 64.0;
     if let Some(t) = a.slide {
         check_pos(t, "slide")?;
     }
@@ -266,18 +273,17 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         let half_h = ext * al.sin();
         // default: the weight arrow is 90 px, but the longest force arrow never exceeds 300 px
         let fmax = weight.max(normal).max(fa.abs()).max(f_u.abs()).max(net_u.abs());
-        let k = a.scale.unwrap_or_else(|| (90.0 / weight).min(300.0 / fmax));
+        let k = a.scale.unwrap_or_else(|| (90.0 * f / weight).min(300.0 * f.sqrt() / fmax));
         let (u, nn) = ([al.cos(), al.sin()], [-al.sin(), al.cos()]);
         let at = a.at.unwrap_or([640.0, (300.0 + 0.5 * (208.0 - half_h)).round()]);
-        let (aw, ah) = (460.0, 300.0);
+        let (aw, ah) = (460.0 * f.max(1.0), 300.0 * f.max(1.0));
         // sliding: every moving part is shifted along the plane by c * t^2 (px, signed along +u)
         let trk = format!("{id}_t");
-        let sz = 64.0;
         let slide_t = a.slide.filter(|_| sliding);
         // world scale while sliding: the 64 px block is 1 m wide, so the slope (up to 760 px) is up to about 11.9 m long. The block starts
         // 100 px up-run (so it has room) and the slide stops at the slope's foot (or top): the physical time is capped
         // by the room left, and the video is slowed down to `slide` seconds (max 4 s) if it is.
-        let pxm = 64.0;
+        let pxm = sz;
         let sgn = if accel < 0.0 { -1.0 } else { 1.0 };
         let off = -sgn * ext * 0.4167;
         let room_m = ext * 1.1667 / pxm;
@@ -328,7 +334,7 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             "points": corners.iter().map(|p| json!(mv(*p))).collect::<Vec<_>>()}));
         let ml = format!("{id}_mass");
         fresh_check(d, &ml)?;
-        put(d, text_obj(&ml, &ax, &format!("{} kg", fmt_n(m)), mv([0.0, -7.0]), 20.0, C_TEXT, "center"));
+        put(d, text_obj(&ml, &ax, &format!("{} kg", fmt_n(m)), mv([0.0, -7.0 * f]), 20.0 * f.sqrt(), C_TEXT, "center"));
         reveal(d, &blk, start + 0.3, 0.5, true);
         reveal(d, &ml, start + 0.3, 0.5, false);
         created.extend([blk, ml]);
@@ -355,11 +361,11 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             put(d, seg_obj(&aid, &ax, mv(e0), mv(tip), col, 5.0, true));
             let mag = (tip[0] * tip[0] + tip[1] * tip[1]).sqrt().max(1e-9);
             // short arrows: the label still starts outside the block (its corners reach 45 px from the centre)
-            let reach = mag.max(48.0);
-            let (lx, ly) = (tip[0] / mag * (reach + 14.0), tip[1] / mag * (reach + 22.0));
+            let reach = mag.max(0.75 * sz);
+            let (lx, ly) = (tip[0] / mag * (reach + 14.0 * f), tip[1] / mag * (reach + 22.0 * f));
             // a (nearly) vertical downward arrow gets its label to the right: centred, it would run into the angle label
-            let (lx, align) = if lx < -20.0 { (lx, "right") } else if lx > 20.0 { (lx, "left") } else if ly < 0.0 { (lx + 12.0, "left") } else { (lx, "center") };
-            put(d, text_obj(&lid, &ax, label, mv([lx, ly]), 22.0, col, align));
+            let (lx, align) = if lx < -20.0 { (lx, "right") } else if lx > 20.0 { (lx, "left") } else if ly < 0.0 { (lx + 12.0 * f, "left") } else { (lx, "center") };
+            put(d, text_obj(&lid, &ax, label, mv([lx, ly]), 22.0 * f.sqrt(), col, align));
             reveal(d, &aid, t, 0.5, false);
             reveal(d, &lid, t + 0.2, 0.4, false);
             created.extend([aid, lid]);
@@ -396,10 +402,10 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             put(d, o);
             // beside the arrow's tip, on the side away from the plane, and at least outside the block
             let mag = (tip[0] * tip[0] + tip[1] * tip[1]).sqrt().max(1e-9);
-            let reach = mag.max(48.0);
-            let (lx, ly) = (tip[0] / mag * reach + nn[0] * 44.0, tip[1] / mag * reach + nn[1] * 44.0);
+            let reach = mag.max(0.75 * sz);
+            let (lx, ly) = (tip[0] / mag * reach + nn[0] * 44.0 * f, tip[1] / mag * reach + nn[1] * 44.0 * f);
             let align = if lx < -20.0 { "right" } else if lx > 20.0 { "left" } else { "center" };
-            put(d, text_obj(&nl, &ax, &format!("F_net = {} N", fmt_n(net_u.abs())), mv([lx, ly]), 22.0, C_NET, align));
+            put(d, text_obj(&nl, &ax, &format!("F_net = {} N", fmt_n(net_u.abs())), mv([lx, ly]), 22.0 * f.sqrt(), C_NET, align));
         } else {
             put(d, text_obj(&nl, &ax, "F_net = 0 (in equilibrium)", [n(0.0), n(at[1] - 135.0)], 24.0, C_NET, "center"));
         }

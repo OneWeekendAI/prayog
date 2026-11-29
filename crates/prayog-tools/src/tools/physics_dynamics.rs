@@ -108,14 +108,16 @@ pub struct CollisionArgs {
     pub duration: Option<f64>,
     /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
     pub fade_out: Option<bool>,
-    /// Draw momentum and KE bars (default true) at `bars_rect` (default the right side of the viewport).
+    /// Draw momentum and KE bars (default true) at `bars_rect` (default: their own column right of the world, 70 px clear of its end label).
     pub bars: Option<bool>,
-    /// `[x, y, w, h]` of the area for the two bar panels (default `[vw - 300, 100, 260, 500]`).
+    /// `[x, y, w, h]` of the area for the two bar panels (default: a column starting 70 px right of the world, 100 px down, 500 px tall).
     pub bars_rect: Option<[f64; 4]>,
     /// Cart size in metres, for the heaviest cart (default 1.0).
     pub size: Option<f64>,
     /// Draw the velocity arrows (default true).
     pub arrows: Option<bool>,
+    /// Live readout of the cart velocities at the world's top-right corner: `true` (`vA = .. m/s  vB = .. m/s`) or a template using `{va}` and `{vb}`, e.g. `"v = {va:.1f} m/s"`.
+    pub readout: Option<ReadoutArg>,
     /// Reveal time (default: end of the timeline); the motion starts 0.9 s later.
     pub start: Option<f64>,
 }
@@ -216,7 +218,8 @@ fn phys_collision(s: &mut Session, a: CollisionArgs) -> Result<Outcome> {
         }
         if a.bars.unwrap_or(true) {
             let vw = d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0);
-            let br = a.bars_rect.unwrap_or([vw - 300.0, 100.0, 260.0, 500.0]);
+            let col_x = w.rect[0] + w.rect[2] + 70.0;
+            let br = a.bars_rect.unwrap_or(if vw - 20.0 - col_x >= 200.0 { [col_x, 100.0, vw - 20.0 - col_x, 500.0] } else { [vw - 300.0, 100.0, 260.0, 500.0] });
             let ph = (br[3] - 80.0) / 2.0;
             let pmax = [m1 * v1, m2 * v2, m1 * u1, m2 * u2, p0].iter().fold(0.0f64, |m, p| m.max(p.abs())) * 1.25;
             let (pmin, pmaxx) = if [m1 * v1, m2 * v2, m1 * u1, m2 * u2].iter().any(|p| *p < -1e-9) { (-pmax, pmax) } else { (0.0, pmax) };
@@ -228,6 +231,7 @@ fn phys_collision(s: &mut Session, a: CollisionArgs) -> Result<Outcome> {
             let ktot = format!("({ka})+({kb})");
             created.extend(signed_bars(d, &format!("{id}_ke"), "Energy", "KE (J)", &[("A", ka, C_VEL), ("B", kb, "#b39ddb"), ("total", ktot, C_ACC)], 0.0, kmax, [br[0], br[1] + ph + 80.0, br[2], ph - 10.0], start)?);
         }
+        add_readout(d, &id, &wid, &w, &a.readout, &[("va", va.clone()), ("vb", vb.clone())], "vA = {va:.1f} m/s    vB = {vb:.1f} m/s", start + 0.5, &mut created)?;
         tween(d, &tr, 0.0, tc + tpost, t0, dur)?;
         let tcoll = t0 + tc * slow;
         data = json!({"id": id, "kind": kind, "e": e, "time": tr, "v1": v1, "v2": v2, "v1_after": r6(u1), "v2_after": r6(u2), "p_before": r6(p0), "p_after": r6(p1),
