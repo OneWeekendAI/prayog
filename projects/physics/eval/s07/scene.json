@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Energy conservation",
-  "duration": 27.1,
+  "duration": 24.3,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -25,15 +25,21 @@
       "size": 38.0,
       "align": "center",
       "role": "title",
-      "max_width": 1152.0
+      "max_width": 1152.0,
+      "transform": {
+        "translate": [
+          "0",
+          "-14.245135"
+        ]
+      }
     },
     {
-      "id": "wA",
+      "id": "w",
       "label": "Physics world",
       "type": "axes",
       "x_range": [
         0.0,
-        8.0,
+        14.0,
         2.0
       ],
       "y_range": [
@@ -42,32 +48,33 @@
         5.0
       ],
       "rect": [
-        75.0,
-        112.0,
-        118.51851851851852,
-        400.0
+        60.0,
+        110.0,
+        480.0,
+        440.0
       ],
       "show": true,
       "clip": true,
-      "tick_format": "decimal"
+      "tick_format": "decimal",
+      "show_y_axis": true
     },
     {
-      "id": "wA_ground",
+      "id": "w_ground",
       "type": "segment",
-      "on": "wA",
+      "on": "w",
       "from": [
         "0",
         "0"
       ],
       "to": [
-        "8",
+        "14",
         "0"
       ],
       "color": "#a1887f",
       "width": 5.0
     },
     {
-      "id": "wA_xlab",
+      "id": "w_xlab",
       "type": "text",
       "text": "x (m)",
       "pos": [
@@ -76,15 +83,15 @@
       ],
       "size": 20.0,
       "align": "right",
-      "on": "wA",
+      "on": "w",
       "at": [
-        "8",
-        "-4.32"
+        "14",
+        "-3.927273"
       ],
       "color": "#c9ced6"
     },
     {
-      "id": "wA_ylab",
+      "id": "w_ylab",
       "type": "text",
       "text": "y (m)",
       "pos": [
@@ -93,9 +100,9 @@
       ],
       "size": 20.0,
       "align": "left",
-      "on": "wA",
+      "on": "w",
       "at": [
-        "0.12",
+        "0.21",
         "28.08"
       ],
       "color": "#c9ced6"
@@ -103,10 +110,10 @@
     {
       "id": "bA_shape",
       "type": "point",
-      "on": "wA",
+      "on": "w",
       "x": "0",
       "y": "0",
-      "radius": 16.296296296296298,
+      "radius": 58.285714285714285,
       "color": "#ffd166"
     },
     {
@@ -118,13 +125,23 @@
       ],
       "transform": {
         "translate": [
-          "81.481481",
-          "(-14.814815)*(20+0*tA-4.905*tA^2)"
+          "120",
+          "(-16.296296)*(20+0*tA-4.905*tA^2)"
         ],
         "origin": [
           "0",
           "0"
         ]
+      },
+      "style": {
+        "preset": "raised",
+        "gradient": {
+          "kind": "radial",
+          "stops": [
+            "lighter:0.55",
+            "darker:0.25"
+          ]
+        }
       }
     },
     {
@@ -137,15 +154,15 @@
         1
       ],
       "y_range": [
-        0,
+        0.0,
         900.0,
         200.0
       ],
       "rect": [
-        250.0,
-        125.0,
+        590.0,
+        120.0,
         200.0,
-        370.0
+        330.0
       ],
       "show": true,
       "show_x_axis": false,
@@ -309,7 +326,7 @@
     {
       "id": "vA_arrow",
       "type": "segment",
-      "on": "wA",
+      "on": "w",
       "from": [
         "0",
         "0"
@@ -332,10 +349,10 @@
       ],
       "size": 22.0,
       "align": "center",
-      "on": "wA",
+      "on": "w",
       "at": [
-        "sign(0)*(max(abs(0),1.1)+0.844409)",
-        "sign((0.1)*(0-9.81*tA))*max(abs((0.1)*(0-9.81*tA)),1.1)+(15*sign((0.1)*(0-9.81*tA))-7)*0.0675"
+        "sign(0)*(max(abs(0),1.7)+0.364868)",
+        "sign((0.1)*(0-9.81*tA))*max(abs((0.1)*(0-9.81*tA)),3.576623)+(15*sign((0.1)*(0-9.81*tA))-7)*0.061364"
       ],
       "color": "#58c4dd"
     },
@@ -349,8 +366,8 @@
       ],
       "transform": {
         "translate": [
-          "81.481481",
-          "(-14.814815)*(20+0*tA-4.905*tA^2)"
+          "120",
+          "(-16.296296)*(20+0*tA-4.905*tA^2)"
         ],
         "origin": [
           "0",
@@ -363,103 +380,30 @@
       "type": "text",
       "text": "A: 2 kg dropped",
       "pos": [
-        265.0,
-        595.0
+        690.0,
+        520.0
       ],
-      "size": 24.0,
+      "size": 20.0,
       "align": "center"
     },
     {
       "id": "rA",
       "type": "text",
-      "text": "v = {abs(0-9.81*tA):.1f} m/s   E = {2*9.81*(20+0*tA-4.905*tA^2)+0.5*2*(abs(0-9.81*tA))^2:.0f} J",
+      "text": "v = {abs(0-9.81*tA):.1f} m/s\nE = {2*9.81*(20+0*tA-4.905*tA^2)+0.5*2*(abs(0-9.81*tA))^2:.0f} J",
       "pos": [
-        265.0,
-        628.0
+        690.0,
+        565.0
       ],
-      "size": 24.0,
+      "size": 22.0,
       "align": "center"
-    },
-    {
-      "id": "wB",
-      "label": "Physics world",
-      "type": "axes",
-      "x_range": [
-        0.0,
-        8.0,
-        2.0
-      ],
-      "y_range": [
-        0.0,
-        27.0,
-        5.0
-      ],
-      "rect": [
-        480.0,
-        112.0,
-        118.51851851851852,
-        400.0
-      ],
-      "show": true,
-      "clip": true,
-      "tick_format": "decimal"
-    },
-    {
-      "id": "wB_ground",
-      "type": "segment",
-      "on": "wB",
-      "from": [
-        "0",
-        "0"
-      ],
-      "to": [
-        "8",
-        "0"
-      ],
-      "color": "#a1887f",
-      "width": 5.0
-    },
-    {
-      "id": "wB_xlab",
-      "type": "text",
-      "text": "x (m)",
-      "pos": [
-        0,
-        0
-      ],
-      "size": 20.0,
-      "align": "right",
-      "on": "wB",
-      "at": [
-        "8",
-        "-4.32"
-      ],
-      "color": "#c9ced6"
-    },
-    {
-      "id": "wB_ylab",
-      "type": "text",
-      "text": "y (m)",
-      "pos": [
-        0,
-        0
-      ],
-      "size": 20.0,
-      "align": "left",
-      "on": "wB",
-      "at": [
-        "0.12",
-        "28.08"
-      ],
-      "color": "#c9ced6"
     },
     {
       "id": "bB_shape",
       "type": "point",
-      "on": "wB",
+      "on": "w",
       "x": "0",
       "y": "0",
-      "radius": 16.296296296296298,
+      "radius": 58.285714285714285,
       "color": "#ffd166"
     },
     {
@@ -471,13 +415,23 @@
       ],
       "transform": {
         "translate": [
-          "81.481481",
-          "(-14.814815)*(20+10*tB-4.905*tB^2)"
+          "240",
+          "(-16.296296)*(20+10*tB-4.905*tB^2)"
         ],
         "origin": [
           "0",
           "0"
         ]
+      },
+      "style": {
+        "preset": "raised",
+        "gradient": {
+          "kind": "radial",
+          "stops": [
+            "lighter:0.55",
+            "darker:0.25"
+          ]
+        }
       }
     },
     {
@@ -490,15 +444,15 @@
         1
       ],
       "y_range": [
-        0,
+        0.0,
         900.0,
         200.0
       ],
       "rect": [
-        655.0,
-        125.0,
+        815.0,
+        120.0,
         200.0,
-        370.0
+        330.0
       ],
       "show": true,
       "show_x_axis": false,
@@ -662,7 +616,7 @@
     {
       "id": "vB_arrow",
       "type": "segment",
-      "on": "wB",
+      "on": "w",
       "from": [
         "0",
         "0"
@@ -685,10 +639,10 @@
       ],
       "size": 22.0,
       "align": "center",
-      "on": "wB",
+      "on": "w",
       "at": [
-        "sign(0)*(max(abs(0),1.1)+0.844409)",
-        "sign((0.1)*(10-9.81*tB))*max(abs((0.1)*(10-9.81*tB)),1.1)+(15*sign((0.1)*(10-9.81*tB))-7)*0.0675"
+        "sign(0)*(max(abs(0),1.7)+0.364868)",
+        "sign((0.1)*(10-9.81*tB))*max(abs((0.1)*(10-9.81*tB)),3.576623)+(15*sign((0.1)*(10-9.81*tB))-7)*0.061364"
       ],
       "color": "#58c4dd"
     },
@@ -702,8 +656,8 @@
       ],
       "transform": {
         "translate": [
-          "81.481481",
-          "(-14.814815)*(20+10*tB-4.905*tB^2)"
+          "240",
+          "(-16.296296)*(20+10*tB-4.905*tB^2)"
         ],
         "origin": [
           "0",
@@ -714,111 +668,32 @@
     {
       "id": "hB",
       "type": "text",
-      "text": "B: 2 kg thrown up at 10 m/s",
+      "text": "B: 2 kg, thrown up 10 m/s",
       "pos": [
-        670.0,
-        595.0
+        915.0,
+        520.0
       ],
-      "size": 24.0,
-      "align": "center",
-      "transform": {
-        "translate": [
-          "0",
-          "10.2"
-        ]
-      }
+      "size": 20.0,
+      "align": "center"
     },
     {
       "id": "rB",
       "type": "text",
-      "text": "v = {abs(10-9.81*tB):.1f} m/s   E = {2*9.81*(20+10*tB-4.905*tB^2)+0.5*2*(abs(10-9.81*tB))^2:.0f} J",
+      "text": "v = {abs(10-9.81*tB):.1f} m/s\nE = {2*9.81*(20+10*tB-4.905*tB^2)+0.5*2*(abs(10-9.81*tB))^2:.0f} J",
       "pos": [
-        670.0,
-        628.0
+        915.0,
+        565.0
       ],
-      "size": 24.0,
+      "size": 22.0,
       "align": "center"
-    },
-    {
-      "id": "wC",
-      "label": "Physics world",
-      "type": "axes",
-      "x_range": [
-        0.0,
-        8.0,
-        2.0
-      ],
-      "y_range": [
-        0.0,
-        27.0,
-        5.0
-      ],
-      "rect": [
-        885.0,
-        112.0,
-        118.51851851851852,
-        400.0
-      ],
-      "show": true,
-      "clip": true,
-      "tick_format": "decimal"
-    },
-    {
-      "id": "wC_ground",
-      "type": "segment",
-      "on": "wC",
-      "from": [
-        "0",
-        "0"
-      ],
-      "to": [
-        "8",
-        "0"
-      ],
-      "color": "#a1887f",
-      "width": 5.0
-    },
-    {
-      "id": "wC_xlab",
-      "type": "text",
-      "text": "x (m)",
-      "pos": [
-        0,
-        0
-      ],
-      "size": 20.0,
-      "align": "right",
-      "on": "wC",
-      "at": [
-        "8",
-        "-4.32"
-      ],
-      "color": "#c9ced6"
-    },
-    {
-      "id": "wC_ylab",
-      "type": "text",
-      "text": "y (m)",
-      "pos": [
-        0,
-        0
-      ],
-      "size": 20.0,
-      "align": "left",
-      "on": "wC",
-      "at": [
-        "0.12",
-        "28.08"
-      ],
-      "color": "#c9ced6"
     },
     {
       "id": "bC_shape",
       "type": "point",
-      "on": "wC",
+      "on": "w",
       "x": "0",
       "y": "0",
-      "radius": 16.296296296296298,
+      "radius": 58.285714285714285,
       "color": "#ffd166"
     },
     {
@@ -830,13 +705,23 @@
       ],
       "transform": {
         "translate": [
-          "81.481481",
-          "(-14.814815)*(20+0*tC-4.905*tC^2)"
+          "360",
+          "(-16.296296)*(20+0*tC-4.905*tC^2)"
         ],
         "origin": [
           "0",
           "0"
         ]
+      },
+      "style": {
+        "preset": "raised",
+        "gradient": {
+          "kind": "radial",
+          "stops": [
+            "lighter:0.55",
+            "darker:0.25"
+          ]
+        }
       }
     },
     {
@@ -849,15 +734,15 @@
         1
       ],
       "y_range": [
-        0,
+        0.0,
         900.0,
         200.0
       ],
       "rect": [
-        1060.0,
-        125.0,
+        1040.0,
+        120.0,
         200.0,
-        370.0
+        330.0
       ],
       "show": true,
       "show_x_axis": false,
@@ -1021,7 +906,7 @@
     {
       "id": "vC_arrow",
       "type": "segment",
-      "on": "wC",
+      "on": "w",
       "from": [
         "0",
         "0"
@@ -1044,10 +929,10 @@
       ],
       "size": 22.0,
       "align": "center",
-      "on": "wC",
+      "on": "w",
       "at": [
-        "sign(0)*(max(abs(0),1.1)+0.844409)",
-        "sign((0.1)*(0-9.81*tC))*max(abs((0.1)*(0-9.81*tC)),1.1)+(15*sign((0.1)*(0-9.81*tC))-7)*0.0675"
+        "sign(0)*(max(abs(0),1.7)+0.364868)",
+        "sign((0.1)*(0-9.81*tC))*max(abs((0.1)*(0-9.81*tC)),3.576623)+(15*sign((0.1)*(0-9.81*tC))-7)*0.061364"
       ],
       "color": "#58c4dd"
     },
@@ -1061,8 +946,8 @@
       ],
       "transform": {
         "translate": [
-          "81.481481",
-          "(-14.814815)*(20+0*tC-4.905*tC^2)"
+          "360",
+          "(-16.296296)*(20+0*tC-4.905*tC^2)"
         ],
         "origin": [
           "0",
@@ -1075,21 +960,21 @@
       "type": "text",
       "text": "C: 4 kg dropped",
       "pos": [
-        1075.0,
-        595.0
+        1140.0,
+        520.0
       ],
-      "size": 24.0,
+      "size": 20.0,
       "align": "center"
     },
     {
       "id": "rC",
       "type": "text",
-      "text": "v = {abs(0-9.81*tC):.1f} m/s   E = {4*9.81*(20+0*tC-4.905*tC^2)+0.5*4*(abs(0-9.81*tC))^2:.0f} J",
+      "text": "v = {abs(0-9.81*tC):.1f} m/s\nE = {4*9.81*(20+0*tC-4.905*tC^2)+0.5*4*(abs(0-9.81*tC))^2:.0f} J",
       "pos": [
-        1075.0,
-        628.0
+        1140.0,
+        565.0
       ],
-      "size": 24.0,
+      "size": 22.0,
       "align": "center"
     },
     {
@@ -1116,7 +1001,13 @@
       "size": 28.0,
       "align": "center",
       "role": "caption",
-      "max_width": 1152.0
+      "max_width": 1152.0,
+      "transform": {
+        "translate": [
+          "0",
+          "-34"
+        ]
+      }
     },
     {
       "id": "c3",
@@ -1155,7 +1046,13 @@
       "size": 28.0,
       "align": "center",
       "role": "caption",
-      "max_width": 1152.0
+      "max_width": 1152.0,
+      "transform": {
+        "translate": [
+          "0",
+          "-34"
+        ]
+      }
     },
     {
       "id": "c6",
@@ -1177,37 +1074,37 @@
       "action": "fade_in",
       "target": "title",
       "start": 0.0,
+      "duration": 0.05,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_w",
+      "action": "create",
+      "target": "w",
+      "start": 0.0,
       "duration": 0.0,
       "ease": "smooth"
     },
     {
-      "id": "create_wA",
+      "id": "create_w_ground",
       "action": "create",
-      "target": "wA",
+      "target": "w_ground",
       "start": 0.0,
-      "duration": 0.8,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
-      "id": "create_wA_ground",
+      "id": "create_w_xlab",
       "action": "create",
-      "target": "wA_ground",
-      "start": 0.0,
-      "duration": 0.8,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_wA_xlab",
-      "action": "create",
-      "target": "wA_xlab",
+      "target": "w_xlab",
       "start": 0.4,
       "duration": 0.6,
       "ease": "smooth"
     },
     {
-      "id": "create_wA_ylab",
+      "id": "create_w_ylab",
       "action": "create",
-      "target": "wA_ylab",
+      "target": "w_ylab",
       "start": 0.4,
       "duration": 0.6,
       "ease": "smooth"
@@ -1217,7 +1114,7 @@
       "action": "fade_in",
       "target": "bA",
       "start": 0.0,
-      "duration": 0.5,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -1225,7 +1122,7 @@
       "action": "create",
       "target": "eA",
       "start": 0.0,
-      "duration": 0.6,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -1288,7 +1185,7 @@
       "id": "fade_in_vA",
       "action": "fade_in",
       "target": "vA",
-      "start": 0.7,
+      "start": 0.3,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -1296,7 +1193,7 @@
       "id": "fade_out_vA",
       "action": "fade_out",
       "target": "vA",
-      "start": 6.908,
+      "start": 6.557,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1312,7 +1209,7 @@
       "id": "fadein_rA",
       "action": "fade_in",
       "target": "rA",
-      "start": 0.2,
+      "start": 0.1,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -1322,48 +1219,16 @@
       "tracker": "tA",
       "from": 0.0,
       "to": 2.019275,
-      "start": 1.0,
-      "duration": 6.4,
+      "start": 0.6,
+      "duration": 6.0,
       "ease": "linear"
-    },
-    {
-      "id": "create_wB",
-      "action": "create",
-      "target": "wB",
-      "start": 0.0,
-      "duration": 0.8,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_wB_ground",
-      "action": "create",
-      "target": "wB_ground",
-      "start": 0.0,
-      "duration": 0.8,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_wB_xlab",
-      "action": "create",
-      "target": "wB_xlab",
-      "start": 0.4,
-      "duration": 0.6,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_wB_ylab",
-      "action": "create",
-      "target": "wB_ylab",
-      "start": 0.4,
-      "duration": 0.6,
-      "ease": "smooth"
     },
     {
       "id": "fade_in_bB",
       "action": "fade_in",
       "target": "bB",
       "start": 0.0,
-      "duration": 0.5,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -1371,7 +1236,7 @@
       "action": "create",
       "target": "eB",
       "start": 0.0,
-      "duration": 0.6,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -1434,7 +1299,7 @@
       "id": "fade_in_vB",
       "action": "fade_in",
       "target": "vB",
-      "start": 8.8,
+      "start": 7.3,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -1442,7 +1307,7 @@
       "id": "fade_out_vB",
       "action": "fade_out",
       "target": "vB",
-      "start": 16.39,
+      "start": 14.917,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1458,7 +1323,7 @@
       "id": "fadein_rB",
       "action": "fade_in",
       "target": "rB",
-      "start": 0.2,
+      "start": 0.1,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -1468,48 +1333,16 @@
       "tracker": "tB",
       "from": 0.0,
       "to": 3.281355,
-      "start": 9.1,
-      "duration": 7.6,
+      "start": 7.6,
+      "duration": 7.2,
       "ease": "linear"
-    },
-    {
-      "id": "create_wC",
-      "action": "create",
-      "target": "wC",
-      "start": 0.0,
-      "duration": 0.8,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_wC_ground",
-      "action": "create",
-      "target": "wC_ground",
-      "start": 0.0,
-      "duration": 0.8,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_wC_xlab",
-      "action": "create",
-      "target": "wC_xlab",
-      "start": 0.4,
-      "duration": 0.6,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_wC_ylab",
-      "action": "create",
-      "target": "wC_ylab",
-      "start": 0.4,
-      "duration": 0.6,
-      "ease": "smooth"
     },
     {
       "id": "fade_in_bC",
       "action": "fade_in",
       "target": "bC",
       "start": 0.0,
-      "duration": 0.5,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -1517,7 +1350,7 @@
       "action": "create",
       "target": "eC",
       "start": 0.0,
-      "duration": 0.6,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -1580,7 +1413,7 @@
       "id": "fade_in_vC",
       "action": "fade_in",
       "target": "vC",
-      "start": 17.8,
+      "start": 15.4,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -1588,7 +1421,7 @@
       "id": "fade_out_vC",
       "action": "fade_out",
       "target": "vC",
-      "start": 23.708,
+      "start": 20.957,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1604,7 +1437,7 @@
       "id": "fadein_rC",
       "action": "fade_in",
       "target": "rC",
-      "start": 0.2,
+      "start": 0.1,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -1614,8 +1447,8 @@
       "tracker": "tC",
       "from": 0.0,
       "to": 2.019275,
-      "start": 18.1,
-      "duration": 6.4,
+      "start": 15.7,
+      "duration": 6.0,
       "ease": "linear"
     },
     {
@@ -1654,7 +1487,7 @@
       "id": "fadein_c3",
       "action": "fade_in",
       "target": "c3",
-      "start": 8.6,
+      "start": 7.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1662,7 +1495,7 @@
       "id": "fadeout_c3",
       "action": "fade_out",
       "target": "c3",
-      "start": 12.5,
+      "start": 11.4,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1670,7 +1503,7 @@
       "id": "fadein_c4",
       "action": "fade_in",
       "target": "c4",
-      "start": 12.9,
+      "start": 11.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1678,7 +1511,7 @@
       "id": "fadeout_c4",
       "action": "fade_out",
       "target": "c4",
-      "start": 17.3,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1686,7 +1519,7 @@
       "id": "fadein_c5",
       "action": "fade_in",
       "target": "c5",
-      "start": 17.7,
+      "start": 15.3,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1694,7 +1527,7 @@
       "id": "fadeout_c5",
       "action": "fade_out",
       "target": "c5",
-      "start": 21.1,
+      "start": 18.7,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1702,7 +1535,7 @@
       "id": "fadein_c6",
       "action": "fade_in",
       "target": "c6",
-      "start": 21.5,
+      "start": 19.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1710,7 +1543,7 @@
       "id": "fadeout_c6",
       "action": "fade_out",
       "target": "c6",
-      "start": 25.7,
+      "start": 22.9,
       "duration": 0.4,
       "ease": "smooth"
     }

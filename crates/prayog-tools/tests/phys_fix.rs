@@ -57,7 +57,7 @@ fn collision_readout_and_bars_column() {
     assert!(ro["text"].as_str().unwrap().contains("c_t"), "readout is not live: {ro}");
     // the bar panels start clear of the world's right end (rect x + w = 740)
     let bars = objs.iter().find(|o| o["id"] == "c_p").unwrap();
-    assert!(num(&bars["rect"][0]) >= 740.0 + 60.0, "bars overlap the world's end label: {}", bars["rect"]);
+    assert!(num(&bars["rect"][0]) >= 740.0 + 100.0, "bars overlap the world's end label: {}", bars["rect"]);
 }
 
 #[test]
@@ -78,4 +78,19 @@ fn free_body_size_scales_the_block() {
     assert!((big - 128.0).abs() < 0.5, "size 128 gives {big}");
     let mut s = all_on();
     assert!(call(&mut s, "phys_free_body", json!({"mass": 1, "size": 5})).is_err(), "size 5 px must be refused");
+}
+
+#[test]
+fn free_body_instant_shows_everything_from_the_first_frame() {
+    let vis = |instant: bool| -> usize {
+        let mut s = all_on();
+        let mut a = json!({"id": "f", "mass": 5, "mu": 0.3, "applied": 40, "start": 0, "duration": 6});
+        if instant {
+            a["instant"] = json!(true);
+        }
+        call(&mut s, "phys_free_body", a).unwrap();
+        items(&s, 0.3).iter().filter(|i| i["id"].as_str().is_some_and(|d| d.starts_with("f_")) && i["opacity"].as_f64().unwrap_or(1.0) > 0.5).count()
+    };
+    assert!(vis(true) >= 8, "instant diagram has {} visible parts at 0.3 s", vis(true));
+    assert!(vis(false) < vis(true), "staged diagram should still be building up at 0.3 s");
 }

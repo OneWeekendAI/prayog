@@ -55,17 +55,6 @@
    "cas": 3.205858157774931,
    "tool": 3.205858,
    "ok": true
-  },
-  {
-   "what": "a at 45 deg",
-   "expr": "g*(sin(45*pi/180)-mu*cos(45*pi/180))",
-   "vars": {
-    "g": 9.81,
-    "mu": 0.2
-   },
-   "cas": 5.549374018752024,
-   "tool": 5.549374,
-   "ok": true
   }
  ],
  "runLog": [
@@ -110,8 +99,9 @@
     "mu": 0.2,
     "g": 9.81,
     "title": "The inclined plane",
-    "duration": 22,
-    "fade_out": true
+    "duration": 28,
+    "fade_out": true,
+    "size": 1
    },
    "r": "{\"created\":[\"r1_title\",\"fadein_r1_title\",\"r1_fbd_plane\",\"r1_fbd_angle\",\"r1_fbd_block\",\"r1_fbd_mass\",\"r1_fbd_w\",\"r1_fbd_w_lbl\",\"r1_fbd_n\",\"r1_fbd_n_lbl\",\"r1_fbd_f\",\"r1_fbd_f_lbl\",\"r1_fbd_wpar\",\"r1_fbd_wpar_lbl\",\"r1_fbd_wperp\",\"r1_fbd_wperp_lbl\",\"r1_fbd_net\",\"r1_fbd_net_lbl\",\"r1_c1\",\"fadein_r1_c1\",\"fadeout_r1_c1\",\"r1_c2\",\"fadein_r1_c2\",\"fadeout_r1_c2\",\"r1_c3\",\"fadein_r1_c3\",\"fadeout_r1_c3\",\"r1_readout\",\"fadein_r1_readout\",\"r1_c4\",\"fadein_r1_c4\",\"fadeout_r1_c4\"],\"changed\":[],\"summary\":\"incline: a = -3.206 m/s^2\",\"warnings\":[],\"data\":{\"weight\":49.05,\"normal\":42.478546,\"friction\":8.495709,\"weight_a"
   },
@@ -182,34 +172,6 @@
   },
   "check ok: a = g(sin t - mu cos t) = 3.205858157774931",
   {
-   "tool": "recipe_inclined_plane",
-   "args": {
-    "id": "r2",
-    "mass": 5,
-    "angle": 45,
-    "mu": 0.2,
-    "g": 9.81,
-    "title": "A steeper slope",
-    "start": 22
-   },
-   "r": "{\"created\":[\"r2_title\",\"fadein_r2_title\",\"r2_fbd_plane\",\"r2_fbd_angle\",\"r2_fbd_block\",\"r2_fbd_mass\",\"r2_fbd_w\",\"r2_fbd_w_lbl\",\"r2_fbd_n\",\"r2_fbd_n_lbl\",\"r2_fbd_f\",\"r2_fbd_f_lbl\",\"r2_fbd_wpar\",\"r2_fbd_wpar_lbl\",\"r2_fbd_wperp\",\"r2_fbd_wperp_lbl\",\"r2_fbd_net\",\"r2_fbd_net_lbl\",\"r2_c1\",\"fadein_r2_c1\",\"fadeout_r2_c1\",\"r2_c2\",\"fadein_r2_c2\",\"fadeout_r2_c2\",\"r2_c3\",\"fadein_r2_c3\",\"fadeout_r2_c3\",\"r2_readout\",\"fadein_r2_readout\",\"r2_c4\",\"fadein_r2_c4\",\"fadeout_r2_c4\"],\"changed\":[],\"summary\":\"incline: a = -5.549 m/s^2\",\"warnings\":[],\"data\":{\"weight\":49.05,\"normal\":34.683588,\"friction\":6.936718,\"weight_a"
-  },
-  "{\"weight\":49.05,\"normal\":34.683588,\"friction\":6.936718,\"weight_along_slope\":34.683588,\"weight_into_slope\":34.683588,\"net_force\":27.74687,\"acceleration\":-5.549374,\"sliding\":true,\"direction\":\"down the slope\",\"mass\":5,\"angle\":45,\"mu\":0.2,\"g\":9.81,\"distance\":5.36238,\"final_speed\":7.714642,\"slide_start\":27.2,\"slide_time\":1.390182,\"px_per_m\":64,\"slope_length_m\":9.192388,\"stopped_at_foot\":true,\"motion_end\":43.933,\"time_scale_factor\":4.183333,\"prefix\":\"r2\",\"world\":\"r2_world\",\"start\":22,\"end\":45.433,\"objects\":[\"r2_title\",\"fadein_r2_title\",\"r2_fbd_plane\",\"r2_fbd_angle\",\"r2_fbd_block\",\"r2_fbd_mass\",\"r2_fbd_w\",\"r2_fbd_w_lbl\",\"r2_fbd_n\",\"r2_fbd_n_lbl\",\"r2_fbd_f\",\"r2_fbd_f_lbl\",\"r2_fbd_wpar\",\"r2_fbd_wpar_lbl\",\"r2_fbd_wperp\",\"r2_fbd_wperp_lbl\",\"r2_fbd_net\",\"r2_fbd_net_lbl\",\"r2_c1\",\"fadein_r2_c1\",\"fadeout",
-  {
-   "tool": "cas",
-   "args": {
-    "op": "evaluate",
-    "expr": "g*(sin(45*pi/180)-mu*cos(45*pi/180))",
-    "vars": {
-     "g": 9.81,
-     "mu": 0.2
-    }
-   },
-   "r": "5.549374018752024"
-  },
-  "check ok: a at 45 deg = 5.549374018752024",
-  "end2 45.433",
-  {
    "tool": "lint_scene",
    "args": {},
    "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
@@ -230,15 +192,15 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"The inclined plane\\\", 46.4s, 46 objects, 73 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"The inclined plane\",\"duration\":46.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"r1_fbd_t\":0,\"r2_fbd_t\":0},\"objects\":[{\"id\":\"r1_title\",\"kind\":\"text\",\"name\":\"The inclined plane\"},{\"id\":\"r1_fbd_ax\",\"kind\":\"axes\",\"name\":\"free-body frame (1 unit = 1 px)\"},{\"id\":\"r1_fbd_plane\",\"kind\":\"polygon\",\"name\":\"incline\"},{\"id\":\"r1_fbd_angle\",\"kind\":\"text\",\"name\":\"30 deg\"},{\"id\":\"r1_fbd_block\",\"kind\":\"polygon\",\"name\":\"block\"},{\"id\":\"r1_fbd_mass\",\"kind\":\"text\",\"name\":\"5 kg\"},{\"id\":\"r1_f"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"The inclined plane\\\", 29s, 23 objects, 45 actions, 1 vars\",\"warnings\":[],\"data\":{\"title\":\"The inclined plane\",\"duration\":29,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"r1_fbd_t\":0},\"objects\":[{\"id\":\"r1_title\",\"kind\":\"text\",\"name\":\"The inclined plane\"},{\"id\":\"r1_fbd_ax\",\"kind\":\"axes\",\"name\":\"free-body frame (1 unit = 1 px)\"},{\"id\":\"r1_fbd_plane\",\"kind\":\"polygon\",\"name\":\"incline\"},{\"id\":\"r1_fbd_angle\",\"kind\":\"text\",\"name\":\"30 deg\"},{\"id\":\"r1_fbd_block\",\"kind\":\"polygon\",\"name\":\"block\"},{\"id\":\"r1_fbd_mass\",\"kind\":\"text\",\"name\":\"5 kg\"},{\"id\":\"r1_fbd_w\",\"kind\":\"seg"
   },
-  "duration: 46.4s",
+  "duration: 29s",
   {
    "tool": "scene_save",
    "args": {
-    "name": "physics-eval-s06"
+    "path": "projects/physics/eval/s06/scene.json"
    },
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-s06` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-s06.json)\",\"warnings\":[]}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/s06/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/projects/physics/eval/s06/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/projects/physics/eval/s06/scene.json\"}}"
   },
   {
    "tool": "export_video",
@@ -248,9 +210,9 @@
     "fps": 30,
     "path": "exports/physics/eval/s06.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1392,\"encoded_frames\":1392,\"duration\":46.4,\"scene_duration\":46.4,\"size_bytes\":7342194,\"elapsed_s\":15.94}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":870,\"encoded_frames\":870,\"duration\":29,\"scene_duration\":29,\"size_bytes\":4728997,\"elapsed_s\":8.1}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1392,\"encoded_frames\":1392,\"duration\":46.4,\"scene_duration\":46.4,\"size_bytes\":7342194,\"elapsed_s\":15.94}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":870,\"encoded_frames\":870,\"duration\":29,\"scene_duration\":29,\"size_bytes\":4728997,\"elapsed_s\":8.1}",
   "done"
  ]
 }

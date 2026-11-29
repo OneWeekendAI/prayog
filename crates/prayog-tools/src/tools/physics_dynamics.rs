@@ -108,7 +108,7 @@ pub struct CollisionArgs {
     pub duration: Option<f64>,
     /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
     pub fade_out: Option<bool>,
-    /// Draw momentum and KE bars (default true) at `bars_rect` (default: their own column right of the world, 70 px clear of its end label).
+    /// Draw momentum and KE bars (default true) at `bars_rect` (default: their own column right of the world, 110 px clear of its end label).
     pub bars: Option<bool>,
     /// `[x, y, w, h]` of the area for the two bar panels (default: a column starting 70 px right of the world, 100 px down, 500 px tall).
     pub bars_rect: Option<[f64; 4]>,
@@ -218,7 +218,7 @@ fn phys_collision(s: &mut Session, a: CollisionArgs) -> Result<Outcome> {
         }
         if a.bars.unwrap_or(true) {
             let vw = d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0);
-            let col_x = w.rect[0] + w.rect[2] + 70.0;
+            let col_x = w.rect[0] + w.rect[2] + 110.0;
             let br = a.bars_rect.unwrap_or(if vw - 20.0 - col_x >= 200.0 { [col_x, 100.0, vw - 20.0 - col_x, 500.0] } else { [vw - 300.0, 100.0, 260.0, 500.0] });
             let ph = (br[3] - 80.0) / 2.0;
             let pmax = [m1 * v1, m2 * v2, m1 * u1, m2 * u2, p0].iter().fold(0.0f64, |m, p| m.max(p.abs())) * 1.25;

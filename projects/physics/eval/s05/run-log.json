@@ -174,27 +174,28 @@
    "args": {
     "target": "title",
     "start": 0,
-    "duration": 0.3
+    "duration": 0.05
    },
-   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0.3}}"
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0.05}}"
   },
   {
    "tool": "phys_world",
    "args": {
     "id": "wA",
-    "x_max": 10,
-    "y_max": 1.43,
+    "x_max": 8,
+    "y_max": 1.33,
     "rect": [
-     60,
-     90,
-     980,
-     140
+     50,
+     62,
+     900,
+     150
     ],
+    "y_axis": false,
     "start": 0,
     "scale_bar": false,
     "axis_labels": true
    },
-   "r": "{\"created\":[\"wA\",\"wA_ground\",\"wA_xlab\",\"wA_ylab\"],\"changed\":[],\"summary\":\"world `wA`: x 0..10 m, y 0..1.43 m, g = 9.81 m/s^2, 98.0 px per metre\",\"warnings\":[],\"data\":{\"world\":\"wA\",\"x_range\":[0,10],\"y_range\":[0,1.43],\"rect\":[60,90,980,140],\"px_per_m\":[98,97.9021],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+   "r": "{\"created\":[\"wA\",\"wA_ground\",\"wA_xlab\"],\"changed\":[],\"summary\":\"world `wA`: x 0..8 m, y 0..1.33 m, g = 9.81 m/s^2, 112.5 px per metre\",\"warnings\":[],\"data\":{\"world\":\"wA\",\"x_range\":[0,8],\"y_range\":[0,1.33],\"rect\":[50,62,900,150],\"px_per_m\":[112.5,112.782],\"g\":9.81,\"start\":0,\"end\":1.2}}"
   },
   {
    "tool": "var_add",
@@ -211,11 +212,11 @@
     "world": "wA",
     "kind": "block",
     "x": "0.9+0.5*1*tA^2",
-    "size": 0.9,
+    "size": 1.1,
     "label": "m = 2 kg",
     "start": 0
    },
-   "r": "{\"created\":[\"bA\"],\"changed\":[],\"summary\":\"block `bA` on world `wA`\",\"warnings\":[],\"data\":{\"x0\":0.9,\"y0\":null,\"height_m\":0.54}}"
+   "r": "{\"created\":[\"bA\"],\"changed\":[],\"summary\":\"block `bA` on world `wA`\",\"warnings\":[],\"data\":{\"x0\":0.9,\"y0\":null,\"height_m\":0.66}}"
   },
   {
    "tool": "phys_vector",
@@ -228,8 +229,8 @@
     "kind": "force",
     "label": "F = 2 N",
     "scale": 0.3,
-    "start": 0.3,
-    "until": 23.799999999999997,
+    "start": 0.1,
+    "until": 23.7,
     "fade_at_rest": false
    },
    "r": "{\"created\":[\"fA\"],\"changed\":[],\"summary\":\"force vector `fA`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":2,\"length_m_at_start\":0.6}}"
@@ -241,18 +242,18 @@
     "world": "wA",
     "at": [
      "0.9+0.5*1*tA^2",
-     1
+     0.72
     ],
     "vx": 1,
     "vy": 0,
     "kind": "acceleration",
     "label": "a = 1 m/s²",
-    "scale": 0.6,
-    "start": 0.3,
-    "until": 23.799999999999997,
+    "scale": 0.45,
+    "start": 0.1,
+    "until": 23.7,
     "fade_at_rest": false
    },
-   "r": "{\"created\":[\"aA\"],\"changed\":[],\"summary\":\"acceleration vector `aA`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":1,\"length_m_at_start\":0.6}}"
+   "r": "{\"created\":[\"aA\"],\"changed\":[],\"summary\":\"acceleration vector `aA`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":1,\"length_m_at_start\":0.45}}"
   },
   {
    "tool": "text_value",
@@ -260,10 +261,10 @@
     "id": "roA",
     "template": "v = {1*tA:.1f} m/s\nx = {0.5*1*tA^2:.1f} m",
     "at": [
-     1065,
-     130
+     995,
+     102
     ],
-    "size": 26,
+    "size": 30,
     "align": "left",
     "reveal": false
    },
@@ -273,28 +274,29 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "roA",
-    "start": 0.3,
-    "duration": 0.3
+    "start": 0,
+    "duration": 0.2
    },
-   "r": "{\"created\":[\"fadein_roA\"],\"changed\":[\"roA\"],\"summary\":\"fade in `roA` at 0.3s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadein_roA\",\"start\":0.3,\"end\":0.6}}"
+   "r": "{\"created\":[\"fadein_roA\"],\"changed\":[\"roA\"],\"summary\":\"fade in `roA` at 0s for 0.2s\",\"warnings\":[],\"data\":{\"action\":\"fadein_roA\",\"start\":0,\"end\":0.2}}"
   },
   {
    "tool": "phys_world",
    "args": {
     "id": "wB",
-    "x_max": 10,
-    "y_max": 1.43,
+    "x_max": 8,
+    "y_max": 1.33,
     "rect": [
-     60,
-     270,
-     980,
-     140
+     50,
+     232,
+     900,
+     150
     ],
+    "y_axis": false,
     "start": 0,
     "scale_bar": false,
     "axis_labels": true
    },
-   "r": "{\"created\":[\"wB\",\"wB_ground\",\"wB_xlab\",\"wB_ylab\"],\"changed\":[],\"summary\":\"world `wB`: x 0..10 m, y 0..1.43 m, g = 9.81 m/s^2, 98.0 px per metre\",\"warnings\":[],\"data\":{\"world\":\"wB\",\"x_range\":[0,10],\"y_range\":[0,1.43],\"rect\":[60,270,980,140],\"px_per_m\":[98,97.9021],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+   "r": "{\"created\":[\"wB\",\"wB_ground\",\"wB_xlab\"],\"changed\":[],\"summary\":\"world `wB`: x 0..8 m, y 0..1.33 m, g = 9.81 m/s^2, 112.5 px per metre\",\"warnings\":[],\"data\":{\"world\":\"wB\",\"x_range\":[0,8],\"y_range\":[0,1.33],\"rect\":[50,232,900,150],\"px_per_m\":[112.5,112.782],\"g\":9.81,\"start\":0,\"end\":1.2}}"
   },
   {
    "tool": "var_add",
@@ -311,11 +313,11 @@
     "world": "wB",
     "kind": "block",
     "x": "0.9+0.5*2*tB^2",
-    "size": 0.9,
+    "size": 1.1,
     "label": "m = 2 kg",
     "start": 0
    },
-   "r": "{\"created\":[\"bB\"],\"changed\":[],\"summary\":\"block `bB` on world `wB`\",\"warnings\":[],\"data\":{\"x0\":0.9,\"y0\":null,\"height_m\":0.54}}"
+   "r": "{\"created\":[\"bB\"],\"changed\":[],\"summary\":\"block `bB` on world `wB`\",\"warnings\":[],\"data\":{\"x0\":0.9,\"y0\":null,\"height_m\":0.66}}"
   },
   {
    "tool": "phys_vector",
@@ -328,7 +330,7 @@
     "kind": "force",
     "label": "F = 4 N",
     "scale": 0.3,
-    "start": 0.3,
+    "start": 0.1,
     "until": 12.9,
     "fade_at_rest": false
    },
@@ -341,18 +343,18 @@
     "world": "wB",
     "at": [
      "0.9+0.5*2*tB^2",
-     1
+     0.72
     ],
     "vx": 2,
     "vy": 0,
     "kind": "acceleration",
     "label": "a = 2 m/s²",
-    "scale": 0.6,
-    "start": 0.3,
+    "scale": 0.45,
+    "start": 0.1,
     "until": 12.9,
     "fade_at_rest": false
    },
-   "r": "{\"created\":[\"aB\"],\"changed\":[],\"summary\":\"acceleration vector `aB`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":2,\"length_m_at_start\":1.2}}"
+   "r": "{\"created\":[\"aB\"],\"changed\":[],\"summary\":\"acceleration vector `aB`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":2,\"length_m_at_start\":0.9}}"
   },
   {
    "tool": "text_value",
@@ -360,10 +362,10 @@
     "id": "roB",
     "template": "v = {2*tB:.1f} m/s\nx = {0.5*2*tB^2:.1f} m",
     "at": [
-     1065,
-     310
+     995,
+     272
     ],
-    "size": 26,
+    "size": 30,
     "align": "left",
     "reveal": false
    },
@@ -373,28 +375,29 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "roB",
-    "start": 0.3,
-    "duration": 0.3
+    "start": 0,
+    "duration": 0.2
    },
-   "r": "{\"created\":[\"fadein_roB\"],\"changed\":[\"roB\"],\"summary\":\"fade in `roB` at 0.3s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadein_roB\",\"start\":0.3,\"end\":0.6}}"
+   "r": "{\"created\":[\"fadein_roB\"],\"changed\":[\"roB\"],\"summary\":\"fade in `roB` at 0s for 0.2s\",\"warnings\":[],\"data\":{\"action\":\"fadein_roB\",\"start\":0,\"end\":0.2}}"
   },
   {
    "tool": "phys_world",
    "args": {
     "id": "wC",
-    "x_max": 10,
-    "y_max": 1.43,
+    "x_max": 8,
+    "y_max": 1.33,
     "rect": [
-     60,
-     450,
-     980,
-     140
+     50,
+     402,
+     900,
+     150
     ],
+    "y_axis": false,
     "start": 0,
     "scale_bar": false,
     "axis_labels": true
    },
-   "r": "{\"created\":[\"wC\",\"wC_ground\",\"wC_xlab\",\"wC_ylab\"],\"changed\":[],\"summary\":\"world `wC`: x 0..10 m, y 0..1.43 m, g = 9.81 m/s^2, 98.0 px per metre\",\"warnings\":[],\"data\":{\"world\":\"wC\",\"x_range\":[0,10],\"y_range\":[0,1.43],\"rect\":[60,450,980,140],\"px_per_m\":[98,97.9021],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+   "r": "{\"created\":[\"wC\",\"wC_ground\",\"wC_xlab\"],\"changed\":[],\"summary\":\"world `wC`: x 0..8 m, y 0..1.33 m, g = 9.81 m/s^2, 112.5 px per metre\",\"warnings\":[],\"data\":{\"world\":\"wC\",\"x_range\":[0,8],\"y_range\":[0,1.33],\"rect\":[50,402,900,150],\"px_per_m\":[112.5,112.782],\"g\":9.81,\"start\":0,\"end\":1.2}}"
   },
   {
    "tool": "var_add",
@@ -411,11 +414,11 @@
     "world": "wC",
     "kind": "block",
     "x": "0.9+0.5*0.5*tC^2",
-    "size": 0.9,
+    "size": 1.1,
     "label": "m = 4 kg",
     "start": 0
    },
-   "r": "{\"created\":[\"bC\"],\"changed\":[],\"summary\":\"block `bC` on world `wC`\",\"warnings\":[],\"data\":{\"x0\":0.9,\"y0\":null,\"height_m\":0.54}}"
+   "r": "{\"created\":[\"bC\"],\"changed\":[],\"summary\":\"block `bC` on world `wC`\",\"warnings\":[],\"data\":{\"x0\":0.9,\"y0\":null,\"height_m\":0.66}}"
   },
   {
    "tool": "phys_vector",
@@ -429,7 +432,7 @@
     "label": "F = 2 N",
     "scale": 0.3,
     "start": 13.9,
-    "until": 23.799999999999997,
+    "until": 23.7,
     "fade_at_rest": false
    },
    "r": "{\"created\":[\"fC\"],\"changed\":[],\"summary\":\"force vector `fC`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":2,\"length_m_at_start\":0.6}}"
@@ -441,18 +444,18 @@
     "world": "wC",
     "at": [
      "0.9+0.5*0.5*tC^2",
-     1
+     0.72
     ],
     "vx": 0.5,
     "vy": 0,
     "kind": "acceleration",
     "label": "a = 0.5 m/s²",
-    "scale": 0.6,
+    "scale": 0.45,
     "start": 13.9,
-    "until": 23.799999999999997,
+    "until": 23.7,
     "fade_at_rest": false
    },
-   "r": "{\"created\":[\"aC\"],\"changed\":[],\"summary\":\"acceleration vector `aC`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":0.5,\"length_m_at_start\":0.3}}"
+   "r": "{\"created\":[\"aC\"],\"changed\":[],\"summary\":\"acceleration vector `aC`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":0.5,\"length_m_at_start\":0.225}}"
   },
   {
    "tool": "text_value",
@@ -460,10 +463,10 @@
     "id": "roC",
     "template": "v = {0.5*tC:.1f} m/s\nx = {0.5*0.5*tC^2:.1f} m",
     "at": [
-     1065,
-     490
+     995,
+     442
     ],
-    "size": 26,
+    "size": 30,
     "align": "left",
     "reveal": false
    },
@@ -474,9 +477,9 @@
    "args": {
     "target": "roC",
     "start": 13.9,
-    "duration": 0.3
+    "duration": 0.2
    },
-   "r": "{\"created\":[\"fadein_roC\"],\"changed\":[\"roC\"],\"summary\":\"fade in `roC` at 13.9s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadein_roC\",\"start\":13.9,\"end\":14.2}}"
+   "r": "{\"created\":[\"fadein_roC\"],\"changed\":[\"roC\"],\"summary\":\"fade in `roC` at 13.9s for 0.2s\",\"warnings\":[],\"data\":{\"action\":\"fadein_roC\",\"start\":13.9,\"end\":14.1}}"
   },
   {
    "tool": "anim_tween_var",
@@ -833,13 +836,13 @@
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"aB_label\",\"roB\"],\"message\":\"text of `aB_label` and `roB` overlap at t=12.4s\"}]}}"
   },
-  "lint before autofix: clean",
+  "lint before autofix: 1 issue(s): [?] text of `aB_label` and `roB` overlap at t=12.4s",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_overlap\",\"ids\":[\"aB_label\",\"roB\"],\"what\":\"moved `roB` by (0, -31) so `aB_label` and `roB` no longer overlap\"}],\"remaining\":[],\"rounds\":1}}"
   },
   "autofix: fixed 1 issue(s); lint is clean",
   {
@@ -851,15 +854,15 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Newton's second law\\\", 25.2s, 48 objects, 47 actions, 4 vars\",\"warnings\":[],\"data\":{\"title\":\"Newton's second law\",\"duration\":25.2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"tA\":0,\"tB\":0,\"tC\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Newton's second law: F = m a\"},{\"id\":\"wA\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"wA_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"wA_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"wA_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"bA_shape\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bA_label\",\"kin"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Newton's second law\\\", 25.2s, 45 objects, 44 actions, 4 vars\",\"warnings\":[],\"data\":{\"title\":\"Newton's second law\",\"duration\":25.2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"tA\":0,\"tB\":0,\"tC\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Newton's second law: F = m a\"},{\"id\":\"wA\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"wA_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"wA_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"bA_shape\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"bA_label\",\"kind\":\"text\",\"name\":\"m = 2 kg\"},{\"id\":\"bA\",\"kind\""
   },
   "duration: 25.2s",
   {
    "tool": "scene_save",
    "args": {
-    "name": "physics-eval-s05"
+    "path": "projects/physics/eval/s05/scene.json"
    },
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-eval-s05` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-eval-s05.json)\",\"warnings\":[]}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/s05/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/projects/physics/eval/s05/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/projects/physics/eval/s05/scene.json\"}}"
   },
   {
    "tool": "export_video",
@@ -869,9 +872,9 @@
     "fps": 30,
     "path": "exports/physics/eval/s05.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":756,\"encoded_frames\":756,\"duration\":25.2,\"scene_duration\":25.2,\"size_bytes\":2711287,\"elapsed_s\":8.75}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":756,\"encoded_frames\":756,\"duration\":25.2,\"scene_duration\":25.2,\"size_bytes\":2246114,\"elapsed_s\":7.28}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/eval/s05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":756,\"encoded_frames\":756,\"duration\":25.2,\"scene_duration\":25.2,\"size_bytes\":2711287,\"elapsed_s\":8.75}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":756,\"encoded_frames\":756,\"duration\":25.2,\"scene_duration\":25.2,\"size_bytes\":2246114,\"elapsed_s\":7.28}",
   "done"
  ]
 }

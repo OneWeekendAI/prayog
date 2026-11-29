@@ -298,6 +298,15 @@ fn p2d_missing_units_axes() {
 }
 
 #[test]
+fn p2d_missing_units_hidden_y_axis() {
+    // a world without a y axis needs only the x unit label
+    let mut ok = world_scene(json!({"y_axis": false}));
+    assert!(!has(&mut ok, "missing_units"), "{:?}", issues(&mut ok));
+    let mut bad = world_scene(json!({"y_axis": false, "axis_labels": false}));
+    assert!(has(&mut bad, "missing_units"));
+}
+
+#[test]
 fn p2d_missing_units_values() {
     let mut ok = world_scene(json!({}));
     caption(&mut ok, "c", "The ball moves 12 m at 9.8 m/s, so T = 2π√(L/g) = 2 s.");

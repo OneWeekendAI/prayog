@@ -217,6 +217,8 @@ pub struct FreeBodyArgs {
     pub duration: Option<f64>,
     /// Fade every object this tool created out over 0.45 s, ending when the diagram ends (default false).
     pub fade_out: Option<bool>,
+    /// Show the whole diagram (ground, block, every force) at `start` in one 0.05 s fade instead of building it up piece by piece (default false). Use it to start a lesson on a full picture, or to cross-fade into the next diagram without an empty frame.
+    pub instant: Option<bool>,
 }
 
 fn fmt_n(v: f64) -> String {
@@ -302,6 +304,9 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         put(d, json!({"id": ax, "label": "free-body frame (1 unit = 1 px)", "type": "axes", "x_range": [-aw, aw, 100], "y_range": [-ah, ah, 100],
             "rect": [at[0] - aw, at[1] - ah, 2.0 * aw, 2.0 * ah], "show": false}));
         let start = default_start(d, a.start);
+        let inst = a.instant.unwrap_or(false);
+        let rv = |x: f64| if inst { 0.05 } else { x };
+        let gap = if inst { 0.0 } else { 0.6 };
         // arrows start on the block's edge (not its centre), so they never run across the block's own label
         let edge = |dir: [f64; 2]| -> [f64; 2] {
             let m = dir[0].hypot(dir[1]).max(1e-9);
@@ -316,13 +321,13 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         let pts: Vec<[f64; 2]> = if ang < 0.5 { vec![p1, p2, [p2[0], p2[1] - 26.0], [p1[0], p1[1] - 26.0]] } else { vec![p1, p2, [p2[0], p1[1]]] };
         put(d, json!({"id": plane, "label": if ang < 0.5 { "ground" } else { "incline" }, "type": "polygon", "on": ax, "closed": true, "color": C_GROUND, "width": 4,
             "fill": C_GROUND, "fill_opacity": 0.25, "points": pts.iter().map(|p| json!([n(p[0]), n(p[1])])).collect::<Vec<_>>()}));
-        reveal(d, &plane, start, 0.6, false);
+        reveal(d, &plane, start, rv(0.6), false);
         created.push(plane);
         if ang >= 0.5 {
             let al_id = format!("{id}_angle");
             fresh_check(d, &al_id)?;
             put(d, text_obj(&al_id, &ax, &format!("{} deg", fmt_n(ang)), [n(p1[0] + 66.0), n(p1[1] + 12.0)], 22.0, C_MUTED, "left"));
-            reveal(d, &al_id, start + 0.2, 0.4, false);
+            reveal(d, &al_id, if inst { start } else { start + 0.2 }, rv(0.4), false);
             created.push(al_id);
         }
         // block, rotated to sit on the plane
@@ -335,8 +340,9 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         let ml = format!("{id}_mass");
         fresh_check(d, &ml)?;
         put(d, text_obj(&ml, &ax, &format!("{} kg", fmt_n(m)), mv([0.0, -7.0 * f]), 20.0 * f.sqrt(), C_TEXT, "center"));
-        reveal(d, &blk, start + 0.3, 0.5, true);
-        reveal(d, &ml, start + 0.3, 0.5, false);
+        let bs = if inst { start } else { start + 0.3 };
+        reveal(d, &blk, bs, rv(0.5), true);
+        reveal(d, &ml, bs, rv(0.5), false);
         created.extend([blk, ml]);
         // forces: (suffix, label, vector in newtons (x, y up), colour)
         let mut forces: Vec<(&str, String, [f64; 2], &str)> = vec![
@@ -350,7 +356,7 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             forces.push(("f", format!("f = {} N", fmt_n(f_u.abs())), [u[0] * f_u, u[1] * f_u], "#ffb74d"));
         }
         let net = [u[0] * net_u, u[1] * net_u];
-        let mut t = start + 0.9;
+        let mut t = if inst { start } else { start + 0.9 };
         for (suffix, label, v, col) in &forces {
             let (aid, lid) = (format!("{id}_{suffix}"), format!("{id}_{suffix}_lbl"));
             fresh_check(d, &aid)?;
@@ -366,10 +372,10 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             // a (nearly) vertical downward arrow gets its label to the right: centred, it would run into the angle label
             let (lx, align) = if lx < -20.0 { (lx, "right") } else if lx > 20.0 { (lx, "left") } else if ly < 0.0 { (lx + 12.0 * f, "left") } else { (lx, "center") };
             put(d, text_obj(&lid, &ax, label, mv([lx, ly]), 22.0 * f.sqrt(), col, align));
-            reveal(d, &aid, t, 0.5, false);
-            reveal(d, &lid, t + 0.2, 0.4, false);
+            reveal(d, &aid, t, rv(0.5), false);
+            reveal(d, &lid, if inst { t } else { t + 0.2 }, rv(0.4), false);
             created.extend([aid, lid]);
-            t += 0.6;
+            t += gap;
         }
         if a.components.unwrap_or(false) && ang >= 0.5 {
             for (suffix, label, v) in [("wpar", format!("mg sin = {} N", fmt_n(weight * al.sin())), [-u[0] * weight * al.sin(), -u[1] * weight * al.sin()]), ("wperp", format!("mg cos = {} N", fmt_n(weight * al.cos())), [-nn[0] * weight * al.cos(), -nn[1] * weight * al.cos()])] {
@@ -383,10 +389,10 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
                 o["dash"] = json!([8, 6]);
                 put(d, o);
                 put(d, text_obj(&lid, &ax, &label, mv([tip[0], tip[1] - 22.0]), 20.0, C_FORCE, if tip[0] < 0.0 { "right" } else { "left" }));
-                reveal(d, &cid, t, 0.5, false);
-                reveal(d, &lid, t + 0.2, 0.4, false);
+                reveal(d, &cid, t, rv(0.5), false);
+                reveal(d, &lid, if inst { t } else { t + 0.2 }, rv(0.4), false);
                 created.extend([cid, lid]);
-                t += 0.6;
+                t += gap;
             }
         }
         // net force
@@ -410,12 +416,12 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             put(d, text_obj(&nl, &ax, "F_net = 0 (in equilibrium)", [n(0.0), n(at[1] - 135.0)], 24.0, C_NET, "center"));
         }
         if sliding {
-            reveal(d, &nid, t + 0.2, 0.6, false);
+            reveal(d, &nid, if inst { t } else { t + 0.2 }, rv(0.6), false);
             created.push(nid);
         }
-        reveal(d, &nl, t + 0.4, 0.5, false);
+        reveal(d, &nl, if inst { t } else { t + 0.4 }, rv(0.5), false);
         created.push(nl);
-        let mut end = t + 1.2;
+        let mut end = if inst { t + 0.6 } else { t + 1.2 };
         if let Some(dd) = a.duration {
             if slide_t.is_none() || phys_t.is_none() {
                 if start + dd < end - 1e-9 {
