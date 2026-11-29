@@ -182,20 +182,20 @@
    "tool": "phys_world",
    "args": {
     "id": "wA",
-    "x_max": 8,
-    "y_max": 1.1,
+    "x_max": 9,
+    "y_max": 1.8,
     "rect": [
-     50,
-     75,
-     980,
-     134
+     40,
+     76,
+     740,
+     150
     ],
     "y_axis": false,
     "start": 0,
     "scale_bar": false,
     "axis_labels": true
    },
-   "r": "{\"created\":[\"wA\",\"wA_ground\",\"wA_xlab\"],\"changed\":[],\"summary\":\"world `wA`: x 0..8 m, y 0..1.1 m, g = 9.81 m/s^2, 122.5 px per metre\",\"warnings\":[],\"data\":{\"world\":\"wA\",\"x_range\":[0,8],\"y_range\":[0,1.1],\"rect\":[50,75,980,134],\"px_per_m\":[122.5,121.8182],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+   "r": "{\"created\":[\"wA\",\"wA_ground\",\"wA_xlab\"],\"changed\":[],\"summary\":\"world `wA`: x 0..9 m, y 0..1.8 m, g = 9.81 m/s^2, 82.2 px per metre\",\"warnings\":[],\"data\":{\"world\":\"wA\",\"x_range\":[0,9],\"y_range\":[0,1.8],\"rect\":[40,76,740,150],\"px_per_m\":[82.2222,83.3333],\"g\":9.81,\"start\":0,\"end\":1.2}}"
   },
   {
    "tool": "var_add",
@@ -211,11 +211,11 @@
     "id": "bA",
     "world": "wA",
     "kind": "block",
-    "x": "0.9+0.5*1*tA^2",
-    "size": 1.2,
+    "x": "1.1+0.5*1*tA^2",
+    "size": 1.8,
     "start": 0
    },
-   "r": "{\"created\":[\"bA\"],\"changed\":[],\"summary\":\"block `bA` on world `wA`\",\"warnings\":[],\"data\":{\"x0\":0.9,\"y0\":null,\"height_m\":0.72}}"
+   "r": "{\"created\":[\"bA\"],\"changed\":[],\"summary\":\"block `bA` on world `wA`\",\"warnings\":[],\"data\":{\"x0\":1.1,\"y0\":null,\"height_m\":1.08}}"
   },
   {
    "tool": "phys_vector",
@@ -227,12 +227,12 @@
     "vy": 0,
     "kind": "force",
     "label": "F = 2 N",
-    "scale": 0.24,
+    "scale": 0.6,
     "start": 0,
     "until": 23.7,
     "fade_at_rest": false
    },
-   "r": "{\"created\":[\"fA\"],\"changed\":[],\"summary\":\"force vector `fA`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":2,\"length_m_at_start\":0.48}}"
+   "r": "{\"created\":[\"fA\"],\"changed\":[],\"summary\":\"force vector `fA`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":2,\"length_m_at_start\":1.2}}"
   },
   {
    "tool": "phys_vector",
@@ -240,19 +240,19 @@
     "id": "aA",
     "world": "wA",
     "at": [
-     "0.9+0.5*1*tA^2",
-     0.82
+     "1.1+0.5*1*tA^2",
+     1.12
     ],
     "vx": 1,
     "vy": 0,
     "kind": "acceleration",
     "label": "a = 1 m/s²",
-    "scale": 0.35,
+    "scale": 0.7,
     "start": 0,
     "until": 23.7,
     "fade_at_rest": false
    },
-   "r": "{\"created\":[\"aA\"],\"changed\":[],\"summary\":\"acceleration vector `aA`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":1,\"length_m_at_start\":0.35}}"
+   "r": "{\"created\":[\"aA\"],\"changed\":[],\"summary\":\"acceleration vector `aA`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":1,\"length_m_at_start\":0.7}}"
   },
   {
    "tool": "text_value",
@@ -260,10 +260,10 @@
     "id": "roA",
     "template": "m = 2 kg\nv = {1*tA:.1f} m/s\nx = {0.5*1*tA^2:.1f} m",
     "at": [
-     1075,
-     130
+     820,
+     138
     ],
-    "size": 26,
+    "size": 46,
     "align": "left",
     "reveal": false
    },
@@ -282,20 +282,20 @@
    "tool": "phys_world",
    "args": {
     "id": "wB",
-    "x_max": 8,
-    "y_max": 1.1,
+    "x_max": 9,
+    "y_max": 1.8,
     "rect": [
-     50,
-     255,
-     980,
-     134
+     40,
+     252,
+     740,
+     150
     ],
     "y_axis": false,
     "start": 0,
     "scale_bar": false,
     "axis_labels": true
    },
-   "r": "{\"created\":[\"wB\",\"wB_ground\",\"wB_xlab\"],\"changed\":[],\"summary\":\"world `wB`: x 0..8 m, y 0..1.1 m, g = 9.81 m/s^2, 122.5 px per metre\",\"warnings\":[],\"data\":{\"world\":\"wB\",\"x_range\":[0,8],\"y_range\":[0,1.1],\"rect\":[50,255,980,134],\"px_per_m\":[122.5,121.8182],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+   "r": "{\"created\":[\"wB\",\"wB_ground\",\"wB_xlab\"],\"changed\":[],\"summary\":\"world `wB`: x 0..9 m, y 0..1.8 m, g = 9.81 m/s^2, 82.2 px per metre\",\"warnings\":[],\"data\":{\"world\":\"wB\",\"x_range\":[0,9],\"y_range\":[0,1.8],\"rect\":[40,252,740,150],\"px_per_m\":[82.2222,83.3333],\"g\":9.81,\"start\":0,\"end\":1.2}}"
   },
   {
    "tool": "var_add",
@@ -311,11 +311,11 @@
     "id": "bB",
     "world": "wB",
     "kind": "block",
-    "x": "0.9+0.5*2*tB^2",
-    "size": 1.2,
+    "x": "1.1+0.5*2*tB^2",
+    "size": 1.8,
     "start": 0
    },
-   "r": "{\"created\":[\"bB\"],\"changed\":[],\"summary\":\"block `bB` on world `wB`\",\"warnings\":[],\"data\":{\"x0\":0.9,\"y0\":null,\"height_m\":0.72}}"
+   "r": "{\"created\":[\"bB\"],\"changed\":[],\"summary\":\"block `bB` on world `wB`\",\"warnings\":[],\"data\":{\"x0\":1.1,\"y0\":null,\"height_m\":1.08}}"
   },
   {
    "tool": "phys_vector",
@@ -327,12 +327,12 @@
     "vy": 0,
     "kind": "force",
     "label": "F = 4 N",
-    "scale": 0.24,
+    "scale": 0.6,
     "start": 0,
     "until": 12.9,
     "fade_at_rest": false
    },
-   "r": "{\"created\":[\"fB\"],\"changed\":[],\"summary\":\"force vector `fB`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":4,\"length_m_at_start\":0.96}}"
+   "r": "{\"created\":[\"fB\"],\"changed\":[],\"summary\":\"force vector `fB`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":4,\"length_m_at_start\":2.4}}"
   },
   {
    "tool": "phys_vector",
@@ -340,19 +340,19 @@
     "id": "aB",
     "world": "wB",
     "at": [
-     "0.9+0.5*2*tB^2",
-     0.82
+     "1.1+0.5*2*tB^2",
+     1.12
     ],
     "vx": 2,
     "vy": 0,
     "kind": "acceleration",
     "label": "a = 2 m/s²",
-    "scale": 0.35,
+    "scale": 0.7,
     "start": 0,
     "until": 12.9,
     "fade_at_rest": false
    },
-   "r": "{\"created\":[\"aB\"],\"changed\":[],\"summary\":\"acceleration vector `aB`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":2,\"length_m_at_start\":0.7}}"
+   "r": "{\"created\":[\"aB\"],\"changed\":[],\"summary\":\"acceleration vector `aB`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":2,\"length_m_at_start\":1.4}}"
   },
   {
    "tool": "text_value",
@@ -360,10 +360,10 @@
     "id": "roB",
     "template": "m = 2 kg\nv = {2*tB:.1f} m/s\nx = {0.5*2*tB^2:.1f} m",
     "at": [
-     1075,
-     310
+     820,
+     314
     ],
-    "size": 26,
+    "size": 46,
     "align": "left",
     "reveal": false
    },
@@ -382,20 +382,20 @@
    "tool": "phys_world",
    "args": {
     "id": "wC",
-    "x_max": 8,
-    "y_max": 1.1,
+    "x_max": 9,
+    "y_max": 1.8,
     "rect": [
-     50,
-     435,
-     980,
-     134
+     40,
+     428,
+     740,
+     150
     ],
     "y_axis": false,
     "start": 0,
     "scale_bar": false,
     "axis_labels": true
    },
-   "r": "{\"created\":[\"wC\",\"wC_ground\",\"wC_xlab\"],\"changed\":[],\"summary\":\"world `wC`: x 0..8 m, y 0..1.1 m, g = 9.81 m/s^2, 122.5 px per metre\",\"warnings\":[],\"data\":{\"world\":\"wC\",\"x_range\":[0,8],\"y_range\":[0,1.1],\"rect\":[50,435,980,134],\"px_per_m\":[122.5,121.8182],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+   "r": "{\"created\":[\"wC\",\"wC_ground\",\"wC_xlab\"],\"changed\":[],\"summary\":\"world `wC`: x 0..9 m, y 0..1.8 m, g = 9.81 m/s^2, 82.2 px per metre\",\"warnings\":[],\"data\":{\"world\":\"wC\",\"x_range\":[0,9],\"y_range\":[0,1.8],\"rect\":[40,428,740,150],\"px_per_m\":[82.2222,83.3333],\"g\":9.81,\"start\":0,\"end\":1.2}}"
   },
   {
    "tool": "var_add",
@@ -411,11 +411,11 @@
     "id": "bC",
     "world": "wC",
     "kind": "block",
-    "x": "0.9+0.5*0.5*tC^2",
-    "size": 1.2,
+    "x": "1.1+0.5*0.5*tC^2",
+    "size": 1.8,
     "start": 0
    },
-   "r": "{\"created\":[\"bC\"],\"changed\":[],\"summary\":\"block `bC` on world `wC`\",\"warnings\":[],\"data\":{\"x0\":0.9,\"y0\":null,\"height_m\":0.72}}"
+   "r": "{\"created\":[\"bC\"],\"changed\":[],\"summary\":\"block `bC` on world `wC`\",\"warnings\":[],\"data\":{\"x0\":1.1,\"y0\":null,\"height_m\":1.08}}"
   },
   {
    "tool": "phys_vector",
@@ -427,12 +427,12 @@
     "vy": 0,
     "kind": "force",
     "label": "F = 2 N",
-    "scale": 0.24,
+    "scale": 0.6,
     "start": 13.9,
     "until": 23.7,
     "fade_at_rest": false
    },
-   "r": "{\"created\":[\"fC\"],\"changed\":[],\"summary\":\"force vector `fC`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":2,\"length_m_at_start\":0.48}}"
+   "r": "{\"created\":[\"fC\"],\"changed\":[],\"summary\":\"force vector `fC`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":2,\"length_m_at_start\":1.2}}"
   },
   {
    "tool": "phys_vector",
@@ -440,19 +440,19 @@
     "id": "aC",
     "world": "wC",
     "at": [
-     "0.9+0.5*0.5*tC^2",
-     0.82
+     "1.1+0.5*0.5*tC^2",
+     1.12
     ],
     "vx": 0.5,
     "vy": 0,
     "kind": "acceleration",
     "label": "a = 0.5 m/s²",
-    "scale": 0.35,
+    "scale": 0.7,
     "start": 13.9,
     "until": 23.7,
     "fade_at_rest": false
    },
-   "r": "{\"created\":[\"aC\"],\"changed\":[],\"summary\":\"acceleration vector `aC`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":0.5,\"length_m_at_start\":0.175}}"
+   "r": "{\"created\":[\"aC\"],\"changed\":[],\"summary\":\"acceleration vector `aC`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":0.5,\"length_m_at_start\":0.35}}"
   },
   {
    "tool": "text_value",
@@ -460,10 +460,10 @@
     "id": "roC",
     "template": "m = 4 kg\nv = {0.5*tC:.1f} m/s\nx = {0.5*0.5*tC^2:.1f} m",
     "at": [
-     1075,
+     820,
      490
     ],
-    "size": 26,
+    "size": 46,
     "align": "left",
     "reveal": false
    },
@@ -833,13 +833,13 @@
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"4 issue(s): 0 error(s), 4 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":4,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 3.2s but needs 3.6s to read or hear (54 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 1.5s but needs 1.8s to read or hear (27 chars)\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"aB_label\",\"roB\"],\"message\":\"text of `aB_label` and `roB` overlap at t=12.4s\"},{\"severity\":\"warning\",\"code\""
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"4 issue(s): 0 error(s), 4 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":4,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 3.2s but needs 3.6s to read or hear (54 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 1.5s but needs 1.8s to read or hear (27 chars)\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"aB_label\",\"roB\"],\"message\":\"text of `aB_label` and `roB` overlap at t=12.0s\"},{\"severity\":\"warning\",\"code\""
   },
-  "lint before autofix: 4 issue(s): [?] caption `c1` is shown for 3.2s but needs 3.6s to read or hear (54 chars) | [?] caption `c3` is shown for 1.5s but needs 1.8s to read or hear (27 chars) | [?] text of `aB_label` and `roB` overlap at t=12.4s | [?] text of `fB_label` and `roB` overlap at t=12.4s",
+  "lint before autofix: 4 issue(s): [?] caption `c1` is shown for 3.2s but needs 3.6s to read or hear (54 chars) | [?] caption `c3` is shown for 1.5s but needs 1.8s to read or hear (27 chars) | [?] text of `aB_label` and `roB` overlap at t=12.0s | [?] text of `fB_label` and `roB` overlap at t=11.9s",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 4 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.5s longer (needs 3.6s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 0.4s longer (needs 1.8s to read)\"},{\"code\":\"text_overlap\",\"ids\":[\"aB_label\",\"roB\"],\"what\":\"moved `roB` by (0, 20) so `aB_label` and `roB` no longer overlap\"},{\"code\":\"text_overlap\",\"ids\":[\"fB_label\",\"roB\"],\"what\":\"moved `roB` by (0, 56) so `fB_label` and `roB` no longer overlap\"}],\"remaining\":[],\"rounds\":"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 4 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.5s longer (needs 3.6s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 0.4s longer (needs 1.8s to read)\"},{\"code\":\"text_overlap\",\"ids\":[\"aB_label\",\"roB\"],\"what\":\"moved `roB` by (89, 0) so `aB_label` and `roB` no longer overlap\"},{\"code\":\"text_overlap\",\"ids\":[\"fB_label\",\"roB\"],\"what\":\"moved `roB` by (43, 0) so `fB_label` and `roB` no longer overlap\"}],\"remaining\":[],\"rounds\":"
   },
   "autofix: fixed 4 issue(s); lint is clean",
   {
@@ -869,9 +869,9 @@
     "fps": 30,
     "path": "exports/physics/eval/s05.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":780,\"encoded_frames\":780,\"duration\":26,\"scene_duration\":26,\"size_bytes\":2404657,\"elapsed_s\":5.84}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":780,\"encoded_frames\":780,\"duration\":26,\"scene_duration\":26,\"size_bytes\":2690955,\"elapsed_s\":13.56}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":780,\"encoded_frames\":780,\"duration\":26,\"scene_duration\":26,\"size_bytes\":2404657,\"elapsed_s\":5.84}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":780,\"encoded_frames\":780,\"duration\":26,\"scene_duration\":26,\"size_bytes\":2690955,\"elapsed_s\":13.56}",
   "done"
  ]
 }

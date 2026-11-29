@@ -117,10 +117,10 @@
     "g": 9.81,
     "components": true,
     "slide": 5,
-    "size": 84,
+    "size": 88,
     "at": [
-     700,
-     320
+     630,
+     315
     ],
     "instant": true,
     "start": 0,
@@ -129,7 +129,7 @@
    },
    "r": "{\"created\":[\"fbd_plane\",\"fbd_angle\",\"fbd_block\",\"fbd_mass\",\"fbd_w\",\"fbd_w_lbl\",\"fbd_n\",\"fbd_n_lbl\",\"fbd_f\",\"fbd_f_lbl\",\"fbd_wpar\",\"fbd_wpar_lbl\",\"fbd_wperp\",\"fbd_wperp_lbl\",\"fbd_net\",\"fbd_net_lbl\"],\"changed\":[],\"summary\":\"free-body diagram `fbd`: net 16.029291 N, a = -3.205858 m/s^2\",\"warnings\":[],\"data\":{\"weight\":49.05,\"normal\":42.478546,\"friction\":8.495709,\"friction_along_slope\":8.495709,\"applied\":0,\"weight_along_slope\":24.525,\"weight_into_slope\":42.478546,\"net_force\":16.029291,\"net_along_slope\":-16.029291,\"acceleration\":-3.205858,\"sliding\":true,\"direction\":\"down the slope\",\"px_per_newton\":2"
   },
-  "data {\"ss\":1,\"se\":23.6,\"end\":24,\"tr\":\"fbd_t\",\"dist\":5.277929,\"t\":1.814574,\"v\":5.817266,\"px\":84}",
+  "data {\"ss\":1,\"se\":23.6,\"end\":24,\"tr\":\"fbd_t\",\"dist\":5.038023,\"t\":1.772854,\"v\":5.683518,\"px\":88}",
   {
    "tool": "text_caption",
    "args": {
@@ -212,9 +212,9 @@
    "tool": "text_caption",
    "args": {
     "id": "c4",
-    "text": "After 1.8 s it has slid 5.3 m at the end of the slope and reached 5.8 m/s."
+    "text": "After 1.8 s it has slid 5.0 m at the end of the slope and reached 5.7 m/s."
    },
-   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"After 1.8 s it has slid 5.3 m \\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"After 1.8 s it has slid 5.0 m \\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
@@ -240,10 +240,10 @@
     "id": "rd",
     "template": "t = {fbd_t:.1f} s\nv = {3.205858*fbd_t:.1f} m/s\ns = {1.602929*fbd_t^2:.1f} m",
     "at": [
-     1085,
+     1040,
      330
     ],
-    "size": 30,
+    "size": 46,
     "align": "left",
     "reveal": false
    },
@@ -327,15 +327,15 @@
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"2 issue(s): 0 error(s), 2 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":2,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 4.9s but needs 5.0s to read or hear (75 chars)\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"c4\",\"fbd_w_lbl\"],\"message\":\"text of `c4` and `fbd_w_lbl` overlap at t=23.6s\"}]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"4 issue(s): 0 error(s), 4 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":4,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 4.9s but needs 5.0s to read or hear (75 chars)\"},{\"severity\":\"warning\",\"code\":\"off_canvas\",\"ids\":[\"rd\"],\"message\":\"`rd` extends 27 units past the right edge at t=0.0s\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"c4\",\"fbd_w_lbl\"],\"message\":\"text of `c4` and `fbd_w_lbl` overlap at t=23.5s\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"fbd_"
   },
-  "lint before autofix: 2 issue(s): [?] caption `c2` is shown for 4.9s but needs 5.0s to read or hear (75 chars) | [?] text of `c4` and `fbd_w_lbl` overlap at t=23.6s",
+  "lint before autofix: 4 issue(s): [?] caption `c2` is shown for 4.9s but needs 5.0s to read or hear (75 chars) | [?] `rd` extends 27 units past the right edge at t=0.0s | [?] text of `c4` and `fbd_w_lbl` overlap at t=23.5s | [?] text of `fbd_n_lbl` and `title` overlap at t=0.0s",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.2s longer (needs 5.0s to read)\"},{\"code\":\"text_overlap\",\"ids\":[\"c4\",\"fbd_w_lbl\"],\"what\":\"moved `c4` by (0, 12) so `c4` and `fbd_w_lbl` no longer overlap\"}],\"remaining\":[],\"rounds\":1}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 5 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.2s longer (needs 5.0s to read)\"},{\"code\":\"off_canvas\",\"ids\":[\"rd\"],\"what\":\"moved `rd` by (-33, 0) back onto the canvas\"},{\"code\":\"text_overlap\",\"ids\":[\"c4\",\"fbd_w_lbl\"],\"what\":\"moved `c4` by (0, 17) so `c4` and `fbd_w_lbl` no longer overlap\"},{\"code\":\"text_overlap\",\"ids\":[\"fbd_n_lbl\",\"title\"],\"what\":\"moved `title` by (0, -18) so `fbd_n_lbl` and `title` no longer overlap\"},{\"code\":\"text_overlap\",\"ids\":[\"fbd_w"
   },
-  "autofix: fixed 2 issue(s); lint is clean",
+  "autofix: fixed 5 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -363,9 +363,9 @@
     "fps": 30,
     "path": "exports/physics/eval/s06.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":753,\"encoded_frames\":753,\"duration\":25.1,\"scene_duration\":25.1,\"size_bytes\":5578329,\"elapsed_s\":4.95}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":753,\"encoded_frames\":753,\"duration\":25.1,\"scene_duration\":25.1,\"size_bytes\":5839086,\"elapsed_s\":11.53}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":753,\"encoded_frames\":753,\"duration\":25.1,\"scene_duration\":25.1,\"size_bytes\":5578329,\"elapsed_s\":4.95}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":753,\"encoded_frames\":753,\"duration\":25.1,\"scene_duration\":25.1,\"size_bytes\":5839086,\"elapsed_s\":11.53}",
   "done"
  ]
 }
