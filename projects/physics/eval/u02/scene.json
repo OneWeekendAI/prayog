@@ -35,8 +35,8 @@
         2.0
       ],
       "y_range": [
-        -3.0,
-        3.0,
+        -3.2,
+        3.2,
         1.0
       ],
       "rect": [
@@ -78,7 +78,7 @@
       "on": "bw",
       "at": [
         "12",
-        "-3.817021"
+        "-4.071489"
       ],
       "color": "#c9ced6"
     },
@@ -93,11 +93,12 @@
         "12"
       ],
       "color": "#58c4dd",
-      "width": 2.5,
+      "width": 1.5,
       "dash": [
         10,
         8
-      ]
+      ],
+      "opacity": "0.55"
     },
     {
       "id": "bt_w2",
@@ -110,11 +111,12 @@
         "12"
       ],
       "color": "#ff8a65",
-      "width": 2.5,
+      "width": 1.5,
       "dash": [
         10,
         8
-      ]
+      ],
+      "opacity": "0.55"
     },
     {
       "id": "bt_sum",
@@ -142,7 +144,7 @@
       "on": "bw",
       "at": [
         "11.76",
-        "2.58"
+        "2.752"
       ],
       "color": "#ffd166"
     },
@@ -159,7 +161,7 @@
       "on": "bw",
       "at": [
         "10.931641",
-        "2.58"
+        "2.752"
       ],
       "color": "#ff8a65"
     },
@@ -176,26 +178,85 @@
       "on": "bw",
       "at": [
         "9.136807",
-        "2.58"
+        "2.752"
       ],
       "color": "#58c4dd"
     },
     {
-      "id": "bt_info",
+      "id": "env_up",
+      "type": "graph",
+      "on": "bw",
+      "expr": "2*abs(cos(0.523599*x-1.570796*bt_t))",
+      "x_range": [
+        0.0,
+        12.0
+      ],
+      "color": "#ffffff",
+      "width": 3.0,
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "env_dn",
+      "type": "graph",
+      "on": "bw",
+      "expr": "-2*abs(cos(0.523599*x-1.570796*bt_t))",
+      "x_range": [
+        0.0,
+        12.0
+      ],
+      "color": "#ffffff",
+      "width": 3.0,
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "env_lbl",
       "type": "text",
-      "text": "v = fλ: 3 m/s and 3 m/s",
+      "text": "envelope ±2A",
       "pos": [
-        0,
-        0
+        60.0,
+        100.0
       ],
       "size": 26.0,
       "align": "left",
+      "color": "#ffffff"
+    },
+    {
+      "id": "bl",
+      "type": "polyline",
+      "on": "bw",
+      "points": [
+        [
+          "mod(3*bt_t,6)",
+          "-2.65"
+        ],
+        [
+          "mod(3*bt_t,6)+6",
+          "-2.65"
+        ]
+      ],
+      "closed": false,
+      "arrow": "both",
+      "color": "#81c784",
+      "width": 3.0
+    },
+    {
+      "id": "bl_lbl",
+      "type": "text",
+      "text": "beat length = 6 m",
       "on": "bw",
       "at": [
-        "0.24",
-        "2.4"
+        "mod(3*bt_t,6)+3",
+        "-2.98"
       ],
-      "color": "#e8eaed"
+      "size": 24.0,
+      "align": "center",
+      "color": "#81c784"
     },
     {
       "id": "ro",
@@ -203,7 +264,7 @@
       "text": "t = {bt_t*1:.1f} s\ny(x = 6 m) = {(1)*sin(1.570796*(6)-(4.712389)*bt_t)+(1)*sin(2.617994*(6)-(7.853982)*bt_t):.2f} m",
       "pos": [
         60.0,
-        575.0
+        600.0
       ],
       "size": 30.0,
       "align": "left"
@@ -214,10 +275,16 @@
       "text": "f_beat = |f1 - f2| = 0.5 Hz  (T = 2 s)",
       "pos": [
         700.0,
-        575.0
+        600.0
       ],
       "size": 30.0,
-      "align": "left"
+      "align": "left",
+      "transform": {
+        "translate": [
+          "0",
+          "-27.2"
+        ]
+      }
     },
     {
       "id": "c1",
@@ -278,7 +345,7 @@
       "action": "fade_in",
       "target": "title",
       "start": 0.0,
-      "duration": 0.05,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -354,14 +421,6 @@
       "ease": "smooth"
     },
     {
-      "id": "create_bt_info",
-      "action": "create",
-      "target": "bt_info",
-      "start": 0.6,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
       "id": "tween_bt_t",
       "action": "tween",
       "tracker": "bt_t",
@@ -372,11 +431,51 @@
       "ease": "linear"
     },
     {
+      "id": "fadein_env_up",
+      "action": "fade_in",
+      "target": "env_up",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_env_dn",
+      "action": "fade_in",
+      "target": "env_dn",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_env_lbl",
+      "action": "fade_in",
+      "target": "env_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_bl",
+      "action": "fade_in",
+      "target": "bl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_bl_lbl",
+      "action": "fade_in",
+      "target": "bl_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
       "id": "fadein_ro",
       "action": "fade_in",
       "target": "ro",
       "start": 0.0,
-      "duration": 0.05,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
