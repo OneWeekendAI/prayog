@@ -208,8 +208,7 @@
    "tool": "text_title",
    "args": {
     "id": "ttl",
-    "text": "Orbital energy and speed",
-    "reveal": false
+    "text": "Orbital energy and speed"
    },
    "r": "{\"created\":[\"ttl\"],\"changed\":[],\"summary\":\"title `ttl`: \\\"Orbital energy and speed\\\"\",\"warnings\":[]}"
   },
@@ -218,28 +217,28 @@
    "args": {
     "target": "ttl",
     "start": 0,
-    "duration": 0.05
+    "duration": 0
    },
-   "r": "{\"created\":[\"fadein_ttl\"],\"changed\":[\"ttl\"],\"summary\":\"fade in `ttl` at 0s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ttl\",\"start\":0,\"end\":0.05}}"
+   "r": "{\"created\":[\"fadein_ttl\"],\"changed\":[\"ttl\"],\"summary\":\"fade in `ttl` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ttl\",\"start\":0,\"end\":0}}"
   },
   {
    "tool": "phys_world",
    "args": {
     "id": "world",
-    "x_max": 12,
+    "x_max": 10,
     "y_max": 4.4,
     "rect": [
      30,
-     100,
-     1220,
-     450
+     110,
+     960,
+     422
     ],
     "ground": false,
     "scale_bar": false,
     "axis_labels": false,
     "start": 0
    },
-   "r": "{\"created\":[\"world\"],\"changed\":[],\"summary\":\"world `world`: x 0..12 m, y 0..4.4 m, g = 9.81 m/s^2, 101.7 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,12],\"y_range\":[0,4.4],\"rect\":[30,100,1220,450],\"px_per_m\":[101.6667,102.2727],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+   "r": "{\"created\":[\"world\"],\"changed\":[],\"summary\":\"world `world`: x 0..10 m, y 0..4.4 m, g = 9.81 m/s^2, 96.0 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,10],\"y_range\":[0,4.4],\"rect\":[30,110,960,422],\"px_per_m\":[96,95.9091],\"g\":9.81,\"start\":0,\"end\":1.2}}"
   },
   {
    "tool": "phys_orbit",
@@ -248,18 +247,19 @@
     "a": 2,
     "e": 0,
     "gm": 39.47841760435743,
-    "orbits": 5,
+    "orbits": 2,
     "hide_axes": true,
     "marks": false,
     "sun": [
      5.7,
      2.2
     ],
-    "size": 0.4,
+    "size": 0.5,
     "time_scale": 1.7677669529663689,
-    "start": 0
+    "start": 0,
+    "fade_out": true
    },
-   "r": "{\"created\":[\"o1_sun\",\"o1_sun_lbl\",\"o1_path\",\"o1_trail\",\"o1\",\"o1_v\",\"o1_info\"],\"changed\":[],\"summary\":\"orbit `o1`: T = 2.828427 s (Kepler 2.828427 s), energy drift 1.80e-14\",\"warnings\":[],\"data\":{\"id\":\"o1\",\"e_tracker\":\"o1_E\",\"a\":2,\"b\":2,\"eccentricity\":0,\"gm\":39.47841760435743,\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":1.799825775391955e-14,\"angular_momentum_drift\":8.995967132789888e-15,\"max_ellipse_error\":5.047169603183571e-14,\"perihelion\":2,\"aphelion\":2,\"speed_perihelion\":4.442883,\"speed_aphelion\":4.442883,\"total_energy\":-9.869604,\"wedge_areas\""
+   "r": "{\"created\":[\"o1_sun\",\"o1_sun_lbl\",\"o1_path\",\"o1_trail\",\"o1\",\"o1_v\",\"o1_info\"],\"changed\":[],\"summary\":\"orbit `o1`: T = 2.828427 s (Kepler 2.828427 s), energy drift 1.58e-14\",\"warnings\":[],\"data\":{\"id\":\"o1\",\"e_tracker\":\"o1_E\",\"a\":2,\"b\":2,\"eccentricity\":0,\"gm\":39.47841760435743,\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":1.5838466823449203e-14,\"angular_momentum_drift\":7.796504848417903e-15,\"max_ellipse_error\":5.385211140539194e-14,\"perihelion\":2,\"aphelion\":2,\"speed_perihelion\":4.442883,\"speed_aphelion\":4.442883,\"total_energy\":-9.869604,\"wedge_areas"
   },
   {
    "tool": "phys_orbit",
@@ -268,20 +268,20 @@
     "a": 2,
     "e": 0.6,
     "gm": 39.47841760435743,
-    "orbits": 5,
+    "orbits": 3,
     "hide_axes": true,
     "sun": [
      5.7,
      2.2
     ],
-    "size": 0.4,
+    "size": 0.5,
     "time_scale": 1.7677669529663689,
-    "start": 0
+    "start": 10.5
    },
-   "r": "{\"created\":[\"o2_sun\",\"o2_sun_lbl\",\"o2_path\",\"o2_trail\",\"o2\",\"o2_v\",\"o2_peri\",\"o2_aph\",\"o2_info\"],\"changed\":[],\"summary\":\"orbit `o2`: T = 2.828427 s (Kepler 2.828427 s), energy drift 8.94e-12\",\"warnings\":[],\"data\":{\"id\":\"o2\",\"e_tracker\":\"o2_E\",\"a\":2,\"b\":1.6,\"eccentricity\":0.6,\"gm\":39.47841760435743,\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":8.942974312767549e-12,\"angular_momentum_drift\":1.5355616119720519e-13,\"max_ellipse_error\":7.907047722024462e-11,\"perihelion\":0.8,\"aphelion\":3.2,\"speed_perihelion\":8.885766,\"speed_aphelion\":2.221441,\"total_ene"
+   "r": "{\"created\":[\"o2_sun\",\"o2_sun_lbl\",\"o2_path\",\"o2_trail\",\"o2\",\"o2_v\",\"o2_peri\",\"o2_aph\",\"o2_info\"],\"changed\":[],\"summary\":\"orbit `o2`: T = 2.828427 s (Kepler 2.828427 s), energy drift 8.43e-12\",\"warnings\":[],\"data\":{\"id\":\"o2\",\"e_tracker\":\"o2_E\",\"a\":2,\"b\":1.6,\"eccentricity\":0.6,\"gm\":39.47841760435743,\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":8.431643809978694e-12,\"angular_momentum_drift\":1.0257901411139582e-13,\"max_ellipse_error\":4.82753286606724e-11,\"perihelion\":0.8,\"aphelion\":3.2,\"speed_perihelion\":8.885766,\"speed_aphelion\":2.221441,\"total_ener"
   },
-  "o1 {\"id\":\"o1\",\"e_tracker\":\"o1_E\",\"a\":2,\"b\":2,\"eccentricity\":0,\"gm\":39.47841760435743,\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":1.799825775391955e-14,\"angular_momentum_drift\":8.995967132789888e-15,\"max_ellipse_error\":5.047169603183571e-14,\"perihelion\":2",
-  "o2 {\"id\":\"o2\",\"e_tracker\":\"o2_E\",\"a\":2,\"b\":1.6,\"eccentricity\":0.6,\"gm\":39.47841760435743,\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":8.942974312767549e-12,\"angular_momentum_drift\":1.5355616119720519e-13,\"max_ellipse_error\":7.907047722024462e-11,\"periheli",
+  "o1 {\"id\":\"o1\",\"e_tracker\":\"o1_E\",\"a\":2,\"b\":2,\"eccentricity\":0,\"gm\":39.47841760435743,\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":1.5838466823449203e-14,\"angular_momentum_drift\":7.796504848417903e-15,\"max_ellipse_error\":5.385211140539194e-14,\"perihelion\":",
+  "o2 {\"id\":\"o2\",\"e_tracker\":\"o2_E\",\"a\":2,\"b\":1.6,\"eccentricity\":0.6,\"gm\":39.47841760435743,\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":8.431643809978694e-12,\"angular_momentum_drift\":1.0257901411139582e-13,\"max_ellipse_error\":4.82753286606724e-11,\"perihelio",
   {
    "tool": "style_set",
    "args": {
@@ -311,122 +311,193 @@
   {
    "tool": "phys_energy_bars",
    "args": {
+    "id": "eb1",
+    "ke": "9.869604401089358",
+    "pe": "19.739208802178716",
+    "total": false,
+    "e_max": 50,
+    "rect": [
+     1010,
+     120,
+     230,
+     330
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"eb1\",\"eb1_ke\",\"eb1_ke_lbl\",\"eb1_pe\",\"eb1_pe_lbl\",\"eb1_ylab\"],\"changed\":[],\"summary\":\"energy bars `eb1`\",\"warnings\":[],\"data\":{\"ke_expr\":\"9.869604401089358\",\"pe_expr\":\"19.739208802178716\",\"e_max\":50,\"ke0\":9.869604,\"pe0\":19.739209,\"total0\":29.608813}}"
+  },
+  {
+   "tool": "phys_energy_bars",
+   "args": {
     "id": "eb",
     "ke": "39.47841760435743*(1/(2*(1-0.6*cos(o2_E)))-1/(2*2))",
     "pe": "39.47841760435743/(2*(1-0.6*cos(o2_E)))",
     "total": false,
     "e_max": 50,
     "rect": [
-     1080,
-     130,
-     170,
+     1010,
+     120,
+     230,
      330
     ],
-    "start": 0
+    "start": 10.6
    },
    "r": "{\"created\":[\"eb\",\"eb_ke\",\"eb_ke_lbl\",\"eb_pe\",\"eb_pe_lbl\",\"eb_ylab\"],\"changed\":[],\"summary\":\"energy bars `eb`\",\"warnings\":[],\"data\":{\"ke_expr\":\"39.47841760435743*(1/(2*(1-0.6*cos(o2_E)))-1/(2*2))\",\"pe_expr\":\"39.47841760435743/(2*(1-0.6*cos(o2_E)))\",\"e_max\":50,\"ke0\":39.478418,\"pe0\":49.348022,\"total0\":88.82644}}"
   },
   {
    "tool": "object_set",
    "args": {
-    "id": "eb_pe_lbl",
+    "id": "eb1_pe_lbl",
     "fields": {
-     "text": "-PE"
+     "text": "-PE",
+     "size": 26
     }
    },
-   "r": "{\"created\":[],\"changed\":[\"eb_pe_lbl\"],\"summary\":\"set text on `eb_pe_lbl`\",\"warnings\":[]}"
+   "r": "{\"created\":[],\"changed\":[\"eb1_pe_lbl\"],\"summary\":\"set text, size on `eb1_pe_lbl`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "eb1_ylab",
+    "fields": {
+     "text": "E (J/kg)",
+     "size": 26
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"eb1_ylab\"],\"summary\":\"set text, size on `eb1_ylab`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "eb_pe_lbl",
+    "fields": {
+     "text": "-PE",
+     "size": 26
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"eb_pe_lbl\"],\"summary\":\"set text, size on `eb_pe_lbl`\",\"warnings\":[]}"
   },
   {
    "tool": "object_set",
    "args": {
     "id": "eb_ylab",
     "fields": {
-     "text": "E (J/kg)"
+     "text": "E (J/kg)",
+     "size": 26
     }
    },
-   "r": "{\"created\":[],\"changed\":[\"eb_ylab\"],\"summary\":\"set text on `eb_ylab`\",\"warnings\":[]}"
+   "r": "{\"created\":[],\"changed\":[\"eb_ylab\"],\"summary\":\"set text, size on `eb_ylab`\",\"warnings\":[]}"
   },
   {
    "tool": "object_set",
    "args": {
     "id": "o2_peri",
     "fields": {
-     "size": 18
+     "size": 20,
+     "text": "perihelion 8.89 m/s"
     }
    },
-   "r": "{\"created\":[],\"changed\":[\"o2_peri\"],\"summary\":\"set size on `o2_peri`\",\"warnings\":[]}"
+   "r": "{\"created\":[],\"changed\":[\"o2_peri\"],\"summary\":\"set size, text on `o2_peri`\",\"warnings\":[]}"
   },
   {
    "tool": "object_set",
    "args": {
     "id": "o2_aph",
     "fields": {
-     "size": 18
+     "size": 20,
+     "text": "aphelion 2.22 m/s"
     }
    },
-   "r": "{\"created\":[],\"changed\":[\"o2_aph\"],\"summary\":\"set size on `o2_aph`\",\"warnings\":[]}"
+   "r": "{\"created\":[],\"changed\":[\"o2_aph\"],\"summary\":\"set size, text on `o2_aph`\",\"warnings\":[]}"
   },
   {
-   "tool": "object_set",
-   "args": {
-    "id": "o2_peri",
-    "fields": {
-     "at": [
-      "7.95",
-      "2.55"
-     ]
-    }
-   },
-   "r": "{\"created\":[],\"changed\":[\"o2_peri\"],\"summary\":\"set at on `o2_peri`\",\"warnings\":[]}"
-  },
-  {
-   "tool": "text_value",
+   "tool": "text_add",
    "args": {
     "id": "rd1",
-    "template": "KE = {39.47841760435743*(1/(2*(1-0.6*cos(o2_E)))-1/(2*2)):.1f} J/kg",
+    "text": "KE = 9.9 J/kg",
     "at": [
-     1085,
-     520
+     1010,
+     505
     ],
-    "size": 18,
+    "size": 28,
     "align": "left"
    },
-   "r": "{\"created\":[\"rd1\"],\"changed\":[],\"summary\":\"live text `rd1`: \\\"KE = {39.47841760435743*(1/(2*\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"rd1\"],\"changed\":[],\"summary\":\"text `rd1`: \\\"KE = 9.9 J/kg\\\"\",\"warnings\":[]}"
   },
   {
-   "tool": "text_value",
+   "tool": "text_add",
    "args": {
     "id": "rd2",
-    "template": "-PE = {39.47841760435743/(2*(1-0.6*cos(o2_E))):.1f} J/kg",
+    "text": "-PE = 19.7 J/kg",
     "at": [
-     1085,
-     547
+     1010,
+     543
     ],
-    "size": 18,
+    "size": 28,
     "align": "left"
    },
-   "r": "{\"created\":[\"rd2\"],\"changed\":[],\"summary\":\"live text `rd2`: \\\"-PE = {39.47841760435743/(2*(1\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"rd2\"],\"changed\":[],\"summary\":\"text `rd2`: \\\"-PE = 19.7 J/kg\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "rd3",
+    "text": "E = -9.87 J/kg",
+    "at": [
+     1010,
+     581
+    ],
+    "size": 28,
+    "align": "left"
+   },
+   "r": "{\"created\":[\"rd3\"],\"changed\":[],\"summary\":\"text `rd3`: \\\"E = -9.87 J/kg\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "text_value",
    "args": {
-    "id": "rd3",
-    "template": "E = {39.47841760435743*(1/(2*(1-0.6*cos(o2_E)))-1/(2*2))-39.47841760435743/(2*(1-0.6*cos(o2_E))):.2f} J/kg",
+    "id": "re1",
+    "template": "KE = {39.47841760435743*(1/(2*(1-0.6*cos(o2_E)))-1/(2*2)):.1f} J/kg",
     "at": [
-     1085,
-     574
+     1010,
+     505
     ],
-    "size": 18,
+    "size": 28,
     "align": "left"
    },
-   "r": "{\"created\":[\"rd3\"],\"changed\":[],\"summary\":\"live text `rd3`: \\\"E = {39.47841760435743*(1/(2*(\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"re1\"],\"changed\":[],\"summary\":\"live text `re1`: \\\"KE = {39.47841760435743*(1/(2*\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_value",
+   "args": {
+    "id": "re2",
+    "template": "-PE = {39.47841760435743/(2*(1-0.6*cos(o2_E))):.1f} J/kg",
+    "at": [
+     1010,
+     543
+    ],
+    "size": 28,
+    "align": "left"
+   },
+   "r": "{\"created\":[\"re2\"],\"changed\":[],\"summary\":\"live text `re2`: \\\"-PE = {39.47841760435743/(2*(1\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_value",
+   "args": {
+    "id": "re3",
+    "template": "E = {39.47841760435743*(1/(2*(1-0.6*cos(o2_E)))-1/(2*2))-39.47841760435743/(2*(1-0.6*cos(o2_E))):.2f} J/kg",
+    "at": [
+     1010,
+     581
+    ],
+    "size": 28,
+    "align": "left"
+   },
+   "r": "{\"created\":[\"re3\"],\"changed\":[],\"summary\":\"live text `re3`: \\\"E = {39.47841760435743*(1/(2*(\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "style_set",
    "args": {
     "ids": [
-     "o1_sun",
-     "o1_sun_lbl",
      "o1_info",
      "o1_v_label"
     ],
@@ -434,36 +505,144 @@
      "opacity": 0
     }
    },
-   "r": "{\"created\":[],\"changed\":[\"o1_sun\",\"o1_sun_lbl\",\"o1_info\",\"o1_v_label\"],\"summary\":\"styled 4 object(s): opacity\",\"warnings\":[]}"
+   "r": "{\"created\":[],\"changed\":[\"o1_info\",\"o1_v_label\"],\"summary\":\"styled 2 object(s): opacity\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "rd1",
     "start": 0,
-    "duration": 0.05
+    "duration": 0
    },
-   "r": "{\"created\":[\"fadein_rd1\"],\"changed\":[\"rd1\"],\"summary\":\"fade in `rd1` at 0s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd1\",\"start\":0,\"end\":0.05}}"
+   "r": "{\"created\":[\"fadein_rd1\"],\"changed\":[\"rd1\"],\"summary\":\"fade in `rd1` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd1\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "rd1",
+    "start": 10.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_rd1\"],\"changed\":[\"rd1\"],\"summary\":\"fade out `rd1` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_rd1\",\"start\":10.2,\"end\":10.5}}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "rd2",
     "start": 0,
-    "duration": 0.05
+    "duration": 0
    },
-   "r": "{\"created\":[\"fadein_rd2\"],\"changed\":[\"rd2\"],\"summary\":\"fade in `rd2` at 0s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd2\",\"start\":0,\"end\":0.05}}"
+   "r": "{\"created\":[\"fadein_rd2\"],\"changed\":[\"rd2\"],\"summary\":\"fade in `rd2` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd2\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "rd2",
+    "start": 10.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_rd2\"],\"changed\":[\"rd2\"],\"summary\":\"fade out `rd2` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_rd2\",\"start\":10.2,\"end\":10.5}}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "rd3",
     "start": 0,
-    "duration": 0.05
+    "duration": 0
    },
-   "r": "{\"created\":[\"fadein_rd3\"],\"changed\":[\"rd3\"],\"summary\":\"fade in `rd3` at 0s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd3\",\"start\":0,\"end\":0.05}}"
+   "r": "{\"created\":[\"fadein_rd3\"],\"changed\":[\"rd3\"],\"summary\":\"fade in `rd3` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd3\",\"start\":0,\"end\":0}}"
   },
-  "end 25.8",
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "rd3",
+    "start": 10.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_rd3\"],\"changed\":[\"rd3\"],\"summary\":\"fade out `rd3` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_rd3\",\"start\":10.2,\"end\":10.5}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "re1",
+    "start": 10.6,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_re1\"],\"changed\":[\"re1\"],\"summary\":\"fade in `re1` at 10.6s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_re1\",\"start\":10.6,\"end\":10.6}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "re2",
+    "start": 10.6,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_re2\"],\"changed\":[\"re2\"],\"summary\":\"fade in `re2` at 10.6s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_re2\",\"start\":10.6,\"end\":10.6}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "re3",
+    "start": 10.6,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_re3\"],\"changed\":[\"re3\"],\"summary\":\"fade in `re3` at 10.6s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_re3\",\"start\":10.6,\"end\":10.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "eb1",
+    "start": 10.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_eb1\"],\"changed\":[\"eb1\"],\"summary\":\"fade out `eb1` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1\",\"start\":10.2,\"end\":10.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "eb1_ke",
+    "start": 10.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_eb1_ke\"],\"changed\":[\"eb1_ke\"],\"summary\":\"fade out `eb1_ke` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_ke\",\"start\":10.2,\"end\":10.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "eb1_pe",
+    "start": 10.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_eb1_pe\"],\"changed\":[\"eb1_pe\"],\"summary\":\"fade out `eb1_pe` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_pe\",\"start\":10.2,\"end\":10.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "eb1_ke_lbl",
+    "start": 10.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_eb1_ke_lbl\"],\"changed\":[\"eb1_ke_lbl\"],\"summary\":\"fade out `eb1_ke_lbl` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_ke_lbl\",\"start\":10.2,\"end\":10.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "eb1_pe_lbl",
+    "start": 10.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_eb1_pe_lbl\"],\"changed\":[\"eb1_pe_lbl\"],\"summary\":\"fade out `eb1_pe_lbl` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_pe_lbl\",\"start\":10.2,\"end\":10.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "eb1_ylab",
+    "start": 10.2,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadeout_eb1_ylab\"],\"changed\":[\"eb1_ylab\"],\"summary\":\"fade out `eb1_ylab` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_ylab\",\"start\":10.2,\"end\":10.5}}"
+  },
+  "end 26.3",
   {
    "tool": "cas",
    "args": {
@@ -685,10 +864,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c1",
-    "start": 6.6,
+    "start": 9.5,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 6.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":6.6,\"end\":7}}"
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 9.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":9.5,\"end\":9.9}}"
   },
   {
    "tool": "text_caption",
@@ -702,19 +881,19 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "c2",
-    "start": 7.4,
+    "start": 10.8,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 7.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":7.4,\"end\":7.8}}"
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 10.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":10.8,\"end\":11.2}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c2",
-    "start": 13,
+    "start": 16.1,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 13s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":13,\"end\":13.4}}"
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 16.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":16.1,\"end\":16.5}}"
   },
   {
    "tool": "text_caption",
@@ -728,45 +907,45 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "c3",
-    "start": 13.8,
+    "start": 16.9,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 13.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":13.8,\"end\":14.2}}"
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 16.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":16.9,\"end\":17.3}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 19.1,
+    "start": 20.5,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 19.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":19.1,\"end\":19.5}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 20.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":20.5,\"end\":20.9}}"
   },
   {
    "tool": "text_caption",
    "args": {
     "id": "c4",
-    "text": "Perihelion 8.89 m/s, aphelion 2.22 m/s: KE and PE trade, E stays."
+    "text": "Fast at perihelion, slow at aphelion: E stays."
    },
-   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Perihelion 8.89 m/s, aphelion \\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Fast at perihelion, slow at ap\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "c4",
-    "start": 19.9,
+    "start": 21.3,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 19.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":19.9,\"end\":20.3}}"
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 21.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":21.3,\"end\":21.7}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c4",
-    "start": 24.8,
+    "start": 25.6,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 24.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":24.8,\"end\":25.2}}"
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 25.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":25.6,\"end\":26}}"
   },
   {
    "tool": "lint_scene",
@@ -789,9 +968,9 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Orbital energy and circular orbit speed\\\", 26.8s, 37 objects, 1235 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Orbital energy and circular orbit speed\",\"duration\":26.8,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"o1_E\":0,\"o2_E\":0},\"objects\":[{\"id\":\"ttl\",\"kind\":\"text\",\"name\":\"Orbital energy and speed\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"o1_sun\",\"kind\":\"point\",\"name\":\"sun\"},{\"id\":\"o1_sun_lbl\",\"kind\":\"text\",\"name\":\"Sun\"},{\"id\":\"o1_path\",\"kind\":\"parametric\",\"name\":\"orbit\"},{\"id\":\"o1_trail\",\"kind\":\"parametric\",\"name\":\"trail\"},{\""
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Orbital energy and circular orbit speed\\\", 27.3s, 46 objects, 660 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Orbital energy and circular orbit speed\",\"duration\":27.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"o1_E\":0,\"o2_E\":0},\"objects\":[{\"id\":\"ttl\",\"kind\":\"text\",\"name\":\"Orbital energy and speed\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"o1_sun\",\"kind\":\"point\",\"name\":\"sun\"},{\"id\":\"o1_sun_lbl\",\"kind\":\"text\",\"name\":\"Sun\"},{\"id\":\"o1_path\",\"kind\":\"parametric\",\"name\":\"orbit\"},{\"id\":\"o1_trail\",\"kind\":\"parametric\",\"name\":\"trail\"},{\"i"
   },
-  "duration: 26.8s",
+  "duration: 27.3s",
   {
    "tool": "scene_save",
    "args": {
@@ -807,9 +986,9 @@
     "fps": 30,
     "path": "exports/physics/eval/u05.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":804,\"encoded_frames\":804,\"duration\":26.8,\"scene_duration\":26.8,\"size_bytes\":5198093,\"elapsed_s\":4.64}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":819,\"encoded_frames\":819,\"duration\":27.3,\"scene_duration\":27.3,\"size_bytes\":2742487,\"elapsed_s\":15.45}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":804,\"encoded_frames\":804,\"duration\":26.8,\"scene_duration\":26.8,\"size_bytes\":5198093,\"elapsed_s\":4.64}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":819,\"encoded_frames\":819,\"duration\":27.3,\"scene_duration\":27.3,\"size_bytes\":2742487,\"elapsed_s\":15.45}",
   "done"
  ]
 }
