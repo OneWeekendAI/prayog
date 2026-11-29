@@ -108,15 +108,15 @@
     "y_max": 21.5,
     "g": 9.81,
     "rect": [
-     70,
      50,
-     322,
-     530
+     40,
+     760,
+     540
     ],
     "scale_bar": false,
     "start": 0
    },
-   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..14 m, y -1.5..21.5 m, g = 9.81 m/s^2, 23.0 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,14],\"y_range\":[-1.5,21.5],\"rect\":[70,50,322,530],\"px_per_m\":[23,23.0435],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..14 m, y -1.5..21.5 m, g = 9.81 m/s^2, 54.3 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (54.3 px/m horizontally, 23.5 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,14],\"y_range\":[-1.5,21.5],\"rect\":[50,40,760,540],\"px_per_m\":[54.2857,23.4783],\"g\":9.81,\"start\":0,\"end\":1.2}}"
   },
   {
    "tool": "phys_free_fall",
@@ -127,7 +127,7 @@
     "x": 3.5,
     "duration": 4.4,
     "color": "#ffd166",
-    "size": 3,
+    "size": 5,
     "mark_every": 1,
     "velocity": false,
     "readout": false,
@@ -145,7 +145,7 @@
     "x": 10.5,
     "duration": 10.827536910837827,
     "color": "#9ad1ff",
-    "size": 3,
+    "size": 5,
     "mark_every": 1,
     "velocity": false,
     "readout": false,
@@ -161,10 +161,10 @@
     "id": "rd_earth",
     "template": "Earth   g = 9.81 m/s²\nt = {earth_t:.1f} s\nv = {9.81*earth_t:.1f} m/s\ns = {0.5*9.81*earth_t^2:.1f} m",
     "at": [
-     620,
-     150
+     860,
+     190
     ],
-    "size": 34,
+    "size": 38,
     "align": "left",
     "reveal": false,
     "style": {
@@ -178,9 +178,9 @@
    "args": {
     "target": "rd_earth",
     "start": 0,
-    "duration": 0.4
+    "duration": 0
    },
-   "r": "{\"created\":[\"fadein_rd_earth\"],\"changed\":[\"rd_earth\"],\"summary\":\"fade in `rd_earth` at 0s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd_earth\",\"start\":0,\"end\":0.4}}"
+   "r": "{\"created\":[\"fadein_rd_earth\"],\"changed\":[\"rd_earth\"],\"summary\":\"fade in `rd_earth` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd_earth\",\"start\":0,\"end\":0}}"
   },
   {
    "tool": "text_value",
@@ -188,10 +188,10 @@
     "id": "rd_moon",
     "template": "Moon   g = 1.62 m/s²\nt = {moon_t:.1f} s\nv = {1.62*moon_t:.1f} m/s\ns = {0.5*1.62*moon_t^2:.1f} m",
     "at": [
-     620,
-     350
+     860,
+     400
     ],
-    "size": 34,
+    "size": 38,
     "align": "left",
     "reveal": false,
     "style": {
@@ -205,9 +205,9 @@
    "args": {
     "target": "rd_moon",
     "start": 0,
-    "duration": 0.4
+    "duration": 0
    },
-   "r": "{\"created\":[\"fadein_rd_moon\"],\"changed\":[\"rd_moon\"],\"summary\":\"fade in `rd_moon` at 0s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd_moon\",\"start\":0,\"end\":0.4}}"
+   "r": "{\"created\":[\"fadein_rd_moon\"],\"changed\":[\"rd_moon\"],\"summary\":\"fade in `rd_moon` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd_moon\",\"start\":0,\"end\":0}}"
   },
   {
    "tool": "cas",
@@ -360,21 +360,21 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 11.028,
+    "start": 10.028,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 11.028s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":11.028,\"end\":11.428}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 10.028s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":10.028,\"end\":10.428}}"
   },
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 4.5s but needs 4.5s to read or hear (68 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 2.4s but needs 2.8s to read or hear (42 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 2.8s but needs 3.1s to read or hear (46 chars)\"}]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 4.5s but needs 4.5s to read or hear (68 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 2.4s but needs 2.8s to read or hear (42 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 1.8s but needs 3.1s to read or hear (46 chars)\"}]}}"
   },
-  "lint before autofix: 3 issue(s): [?] caption `c1` is shown for 4.5s but needs 4.5s to read or hear (68 chars) | [?] caption `c2` is shown for 2.4s but needs 2.8s to read or hear (42 chars) | [?] caption `c3` is shown for 2.8s but needs 3.1s to read or hear (46 chars)",
+  "lint before autofix: 3 issue(s): [?] caption `c1` is shown for 4.5s but needs 4.5s to read or hear (68 chars) | [?] caption `c2` is shown for 2.4s but needs 2.8s to read or hear (42 chars) | [?] caption `c3` is shown for 1.8s but needs 3.1s to read or hear (46 chars)",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.1s longer (needs 4.5s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.5s longer (needs 2.8s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 0.3s longer (needs 3.1s to read)\"}],\"remaining\":[],\"rounds\":1}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.1s longer (needs 4.5s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.5s longer (needs 2.8s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 1.3s longer (needs 3.1s to read)\"}],\"remaining\":[],\"rounds\":1}}"
   },
   "autofix: fixed 3 issue(s); lint is clean",
   {
@@ -404,9 +404,9 @@
     "fps": 30,
     "path": "exports/physics/eval/s02.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":399,\"encoded_frames\":399,\"duration\":13.3,\"scene_duration\":13.3,\"size_bytes\":1321313,\"elapsed_s\":2.19}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":399,\"encoded_frames\":399,\"duration\":13.3,\"scene_duration\":13.3,\"size_bytes\":1545977,\"elapsed_s\":3.29}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":399,\"encoded_frames\":399,\"duration\":13.3,\"scene_duration\":13.3,\"size_bytes\":1321313,\"elapsed_s\":2.19}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":399,\"encoded_frames\":399,\"duration\":13.3,\"scene_duration\":13.3,\"size_bytes\":1545977,\"elapsed_s\":3.29}",
   "done"
  ]
 }
