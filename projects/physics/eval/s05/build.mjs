@@ -21,7 +21,7 @@ await lesson("eval/s05", async ({ call, check, caption, log, prompt, here }) => 
     const on = k === "C" ? rew + 1 : 0, off = k === "B" ? rew : r2End + 0.3;
     await call("phys_vector", { id: "f" + k, world: "w" + k, body: "b" + k, vx: L.F, vy: 0, kind: "force", label: `F = ${L.F} N`, scale: 0.6, start: on, until: off, fade_at_rest: false });
     await call("phys_vector", { id: "a" + k, world: "w" + k, at: [xe, 1.12], vx: L.a, vy: 0, kind: "acceleration", label: `a = ${L.a} m/s²`, scale: 0.7, start: on, until: off, fade_at_rest: false });
-    await call("text_value", { id: "ro" + k, template: `m = ${L.m} kg\nv = {${L.a}*t${k}:.1f} m/s\nx = {0.5*${L.a}*t${k}^2:.1f} m`, at: [820, y + 62], size: 46, align: "left", reveal: false });
+    await call("text_value", { id: "ro" + k, template: `m = ${L.m} kg\nv = {${L.a}*t${k}:.1f} m/s\nx = {0.5*${L.a}*t${k}^2:.1f} m`, at: [980, y + 40], size: 46, align: "left", reveal: false });
     await call("anim_fade_in", { target: "ro" + k, start: 0, duration: 0 });
   }
   const run = async (k, t0) => call("anim_tween_var", { var: "t" + k, from: 0, to: T, start: t0, duration: T * slow, ease: "linear" });
