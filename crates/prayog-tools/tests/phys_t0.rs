@@ -1,0 +1,110 @@
+//! Every phys_* tool started at t = 0 must be visibly on screen at t = 0 (no invisible first frame).
+use prayog_core::{frame, Scene};
+use prayog_tools::{call, Session};
+use serde_json::{json, Value};
+
+fn all_on() -> Session {
+    let mut s = Session::default();
+    s.enabled = prayog_tools::toolsets().iter().map(|t| t.0.to_string()).collect();
+    call(&mut s, "scene_new", json!({})).unwrap();
+    s
+}
+
+type Case = (&'static str, &'static str, Value, Vec<(&'static str, Value)>, Value);
+
+/// (tool, id prefix of its own objects, world args, extra setup calls, tool args)
+fn cases() -> Vec<Case> {
+    let big = json!({"x_max": 20, "y_max": 8, "start": 0});
+    let sq = json!({"x_min": -5, "x_max": 5, "y_min": -5, "y_max": 5, "start": 0});
+    let wave_w = json!({"x_max": 8, "y_min": -2, "y_max": 2, "start": 0});
+    vec![
+        ("phys_world", "world", json!(null), vec![], json!(null)),
+        ("phys_body", "ball", big.clone(), vec![], json!({"id": "ball", "x": 2, "y": 1, "label": "m", "start": 0})),
+        (
+            "phys_vector",
+            "vec1",
+            big.clone(),
+            vec![("phys_body", json!({"id": "ball", "x": 2, "y": 1, "start": 0}))],
+            json!({"id": "vec1", "body": "ball", "vx": 3, "vy": 2, "start": 0}),
+        ),
+        ("phys_projectile", "proj", big.clone(), vec![], json!({"id": "proj", "speed": 12, "angle": 45, "height": 0, "start": 0})),
+        ("phys_kinematics", "kin", json!({"x_max": 20, "y_max": 4, "rect": [100, 100, 1080, 216], "start": 0}), vec![], json!({"id": "kin", "u": 1, "a": 1, "time": 3, "start": 0})),
+        ("phys_shm", "spring", json!({"x_max": 20, "y_max": 4, "rect": [100, 100, 1080, 216], "start": 0}), vec![], json!({"id": "spring", "mass": 1, "k": 4, "amplitude": 1, "start": 0})),
+        (
+            "phys_pendulum",
+            "pend",
+            json!({"x_min": -3, "x_max": 3, "y_min": 0, "y_max": 4, "start": 0}),
+            vec![],
+            json!({"id": "pend", "length": 1.5, "angle": 30, "periods": 1, "start": 0}),
+        ),
+        ("phys_free_body", "fbd", big.clone(), vec![], json!({"id": "fbd", "mass": 2, "angle": 30, "mu": 0.2, "start": 0})),
+        (
+            "phys_energy_bars",
+            "eb",
+            big.clone(),
+            vec![("var_add", json!({"name": "y", "value": 1}))],
+            json!({"id": "eb", "mass": 1, "speed": "sqrt(2*9.81*(2-y))", "height": "y", "e_max": 25, "start": 0}),
+        ),
+        ("phys_collision", "coll", big.clone(), vec![], json!({"id": "coll", "m1": 2, "v1": 3, "m2": 1, "v2": 0, "kind": "elastic", "start": 0})),
+        ("phys_circular", "circ", sq.clone(), vec![], json!({"id": "circ", "radius": 2, "period": 2, "mass": 1, "start": 0})),
+        ("phys_orbit", "orbit", sq, vec![], json!({"id": "orbit", "a": 3, "e": 0.5, "orbits": 1, "start": 0})),
+        (
+            "phys_wave",
+            "wave",
+            wave_w,
+            vec![],
+            json!({"id": "wave", "mode": "travelling", "amplitude": 1, "wavelength": 4, "frequency": 0.5, "start": 0}),
+        ),
+    ]
+}
+
+#[test]
+fn every_phys_tool_is_visible_at_t0() {
+    let mut failures = vec![];
+    let cs = cases();
+    assert_eq!(cs.len(), 13, "all 13 phys tools");
+    for (tool, prefix, wargs, setup, args) in cs {
+        let mut s = all_on();
+        call(&mut s, "text_title", json!({"id": "title", "text": "T"})).unwrap();
+        if tool == "phys_world" {
+            if let Err(e) = call(&mut s, "phys_world", json!({"start": 0})) {
+                failures.push(format!("{tool}: {e}"));
+                continue;
+            }
+        } else {
+            let r = call(&mut s, "phys_world", wargs).and_then(|_| {
+                for (t, a) in setup {
+                    call(&mut s, t, a)?;
+                }
+                call(&mut s, tool, args)
+            });
+            if let Err(e) = r {
+                failures.push(format!("{tool}: setup failed: {e}"));
+                continue;
+            }
+        }
+        let sc: Scene = serde_json::from_value(s.scene().clone()).unwrap();
+        let items: Vec<Value> = frame(&sc, 0.0).into_iter().map(|i| serde_json::to_value(i).unwrap()).collect();
+        let vis = |pred: &dyn Fn(&str) -> bool| {
+            items.iter().any(|i| {
+                let id = i["id"].as_str().unwrap_or("");
+                i["opacity"].as_f64().unwrap_or(0.0) > 0.01 && id != "title" && pred(id)
+            })
+        };
+        if tool == "phys_world" {
+            for need in ["world", "world_ground"] {
+                if !vis(&|id| id == need) {
+                    failures.push(format!("{tool}: `{need}` invisible at t=0"));
+                }
+            }
+        } else {
+            if !vis(&|id| id.starts_with(prefix)) {
+                failures.push(format!("{tool}: no visible `{prefix}*` item at t=0"));
+            }
+            if !vis(&|id| id == "world") {
+                failures.push(format!("{tool}: world axes invisible at t=0"));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "invisible at t=0:\n{}", failures.join("\n"));
+}

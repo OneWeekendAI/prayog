@@ -136,6 +136,8 @@ pub fn action_id(d: &Doc, base: &str) -> String {
 
 /// `create` (draw, for strokes and text) or `fade_in` (for groups and fills).
 pub fn reveal(d: &mut Doc, id: &str, start: f64, dur: f64, fade: bool) {
+    // an object that starts with the scene (t = 0) is on screen from the first frame: no reveal animation
+    let dur = if start <= 1e-9 { 0.0 } else { dur };
     let aid = action_id(d, &format!("{}_{}", if fade { "fade_in" } else { "create" }, id.replace('.', "_")));
     d.timeline_mut().push(json!({"id": aid, "action": if fade { "fade_in" } else { "create" }, "target": id, "start": r3(start), "duration": dur, "ease": "smooth"}));
 }
