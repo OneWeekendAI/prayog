@@ -102,7 +102,7 @@ fn larger_size_gives_a_larger_picture() {
         let a = share(tool, args.clone(), Some(0.5));
         let b = share(tool, args.clone(), Some(0.95));
         // the incline's slope is capped at 12 m by the slide checks, so size cannot grow it
-        if tool != "recipe_inclined_plane" && !(b.0.max(b.1) > a.0.max(a.1) * 1.01) {
+        if tool != "recipe_inclined_plane" && b.0.max(b.1) <= a.0.max(a.1) * 1.01 {
             bad.push(format!("{tool}: size 0.5 -> {:.2}x{:.2}, 0.95 -> {:.2}x{:.2}", a.0, a.1, b.0, b.1));
         }
         if !(a.0 >= 0.5 - 0.01 || a.1 >= 0.5 - 0.01) {
