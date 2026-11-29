@@ -70,6 +70,8 @@ struct Pr<'a> {
     duration: Option<f64>,
     /// Fade every part out at the end so the next recipe can start on a clean screen.
     fade_out: bool,
+    /// Picture size 0.5..=1.0 (see `size` in the recipe arguments).
+    size: f64,
     /// Number of timeline actions before the recipe began.
     n_act0: usize,
     /// Captions as requested: (id, wanted start, wanted minimum end, reading time).
@@ -88,13 +90,23 @@ impl<'a> Pr<'a> {
         }
         let n_act0 = s.doc().scene.get("timeline").and_then(Value::as_array).map_or(0, |a| a.len());
         let t0 = start.unwrap_or_else(|| (timeline_end(s.doc()) * 10.0).round() / 10.0);
-        Ok(Pr { s, caller, p, objs: vec![], t0, cap_free: t0 + 0.3, ncap: 0, captions: captions.unwrap_or(true), end: t0, duration: None, fade_out: false, n_act0, cap_req: vec![] })
+        Ok(Pr { s, caller, p, objs: vec![], t0, cap_free: t0 + 0.3, ncap: 0, captions: captions.unwrap_or(true), end: t0, duration: None, fade_out: false, size: 1.0, n_act0, cap_req: vec![] })
     }
 
     fn opts(mut self, duration: Option<f64>, fade_out: Option<bool>) -> Self {
         self.duration = duration;
         self.fade_out = fade_out.unwrap_or(false);
         self
+    }
+
+    fn sized(mut self, size: Option<f64>) -> Result<Self> {
+        if let Some(z) = size {
+            if !(0.5..=1.0).contains(&z) {
+                return Err(ToolError(format!("size must be between 0.5 and 1.0 (the main picture's share of the frame; 1 = as large as the layout allows), got {}", fmt(z, 3))));
+            }
+            self.size = z;
+        }
+        Ok(self)
     }
 
     fn id(&self, name: &str) -> String {
@@ -128,7 +140,33 @@ impl<'a> Pr<'a> {
         r3(self.t0 + rel)
     }
 
+    /// Create the world. Its rectangle is fitted by `size`: the largest equal-scale rectangle inside the layout box
+    /// (`rect_max`, or the explicit `rect`, default the 1120 x 490 band between title and captions) that is at most
+    /// `size` x the frame wide and tall. With `subject` = [w, h] in world units the *subject* (not the whole world) is what
+    /// takes that share, but the world still stays inside the box unless `uncapped` is set.
     fn world(&mut self, mut args: Value) -> Result<Outcome> {
+        let f = |v: &Value, k: &str, d: f64| v.get(k).and_then(Value::as_f64).unwrap_or(d);
+        let (vw, vh) = (self.s.scene().pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0), self.s.scene().pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0));
+        let boxr = args.get("rect_max").or_else(|| args.get("rect")).and_then(Value::as_array).map(|a| a.iter().map(|v| v.as_f64().unwrap_or(0.0)).collect::<Vec<f64>>()).unwrap_or_else(|| vec![80.0, 95.0, vw - 160.0, vh - 230.0]);
+        let subject = args.get("subject").and_then(Value::as_array).map(|a| (a[0].as_f64().unwrap_or(1.0), a[1].as_f64().unwrap_or(1.0)));
+        let uncapped = args.get("uncapped").and_then(Value::as_bool).unwrap_or(false);
+        let (dx, dy) = (f(&args, "x_max", 20.0) - f(&args, "x_min", 0.0), f(&args, "y_max", 8.0) - f(&args, "y_min", 0.0));
+        let (bw, bh) = ((self.size * vw).min(boxr[2]), (self.size * vh).min(boxr[3]));
+        let cap = (boxr[2] / dx).min(boxr[3] / dy);
+        let k = match subject {
+            Some((sw, sh)) => {
+                let ks = (bw / sw).min(bh / sh);
+                if uncapped { ks } else { ks.min(cap) }
+            }
+            None => (bw / dx).min(bh / dy),
+        };
+        let (w, h) = ((dx * k).ceil(), (dy * k).ceil());
+        args["rect"] = json!([(boxr[0] + (boxr[2] - w) / 2.0).round(), (boxr[1] + (boxr[3] - h) / 2.0).round(), w, h]);
+        if let Some(o) = args.as_object_mut() {
+            for key in ["rect_max", "subject", "uncapped"] {
+                o.remove(key);
+            }
+        }
         args["id"] = json!(self.id("world"));
         args["start"] = json!(self.at(0.2));
         self.call("phys_world", args)
@@ -337,6 +375,8 @@ macro_rules! rargs {
             pub start: Option<f64>,
             /// Add the explanatory captions (default true).
             pub captions: Option<bool>,
+            /// Size of the main picture, 0.5 to 1.0 (default 1; the inclined plane's slope is already at its limit and ignores it): the share of the frame's width or height it takes, up to the room the layout leaves between title and captions (1 = as large as that allows, 0.5 = half the frame).
+            pub size: Option<f64>,
             /// Total length of the recipe in seconds, setup and closing caption included: the motion is stretched (or squeezed) to fit. Default: the natural length.
             pub duration: Option<f64>,
             /// Fade every part out at the end (default false) so the next recipe can start on a clean screen without a helper.
@@ -381,7 +421,7 @@ fn projectile_range(s: &mut Session, a: ProjArgs) -> Result<Outcome> {
     let x_max = ceil_to(range * 1.1, if range > 20.0 { 5.0 } else { 1.0 }).max(4.0);
     let y_max = ceil_to(peak * 1.35, if peak > 10.0 { 2.0 } else { 1.0 }).max(2.0);
     let slow = (7.5 / flight).clamp(1.0, 4.0);
-    let mut r = Pr::new(s, "recipe_projectile_range", &a.id, "proj", a.start, a.captions)?.opts(a.duration, a.fade_out);
+    let mut r = Pr::new(s, "recipe_projectile_range", &a.id, "proj", a.start, a.captions)?.opts(a.duration, a.fade_out).sized(a.size)?;
     r.title(&a.title, "Projectile motion")?;
     r.world(json!({"x_max": x_max, "y_max": y_max, "g": g}))?;
     let (wid, bid) = (r.wid(), r.id("ball"));
@@ -430,9 +470,9 @@ fn shm_spring(s: &mut Session, a: ShmRArgs) -> Result<Outcome> {
     let vmax = a.amplitude * omega;
     // phys_shm needs 2.6 + 2A + bw/2 <= x_max with bw = 0.8 * x_max / 12
     let x_max = 12f64.max(ceil_to(4.0 + 2.0 * a.amplitude, 1.0)).max(ceil_to((3.1 + 2.0 * a.amplitude) / (1.0 - 1.0 / 30.0), 1.0));
-    let mut r = Pr::new(s, "recipe_shm_spring", &a.id, "shm", a.start, a.captions)?.opts(a.duration, a.fade_out);
+    let mut r = Pr::new(s, "recipe_shm_spring", &a.id, "shm", a.start, a.captions)?.opts(a.duration, a.fade_out).sized(a.size)?;
     r.title(&a.title, "Mass on a spring")?;
-    r.world(json!({"x_max": x_max, "y_max": x_max / 5.0, "rect": [80, 90, 1120, 224], "scale_bar": false}))?;
+    r.world(json!({"x_max": x_max, "y_max": x_max / 5.0, "rect_max": [80, 90, 1120, 224], "scale_bar": false}))?;
     let (wid, sid) = (r.wid(), r.id("sp"));
     let t_start = r.at(0.4);
     let p = r.call("phys_shm", json!({"id": sid, "world": wid, "mass": a.mass, "k": a.k, "amplitude": a.amplitude, "periods": a.periods.unwrap_or(3.0), "time_scale": r4(2.6 / period), "block_size": r4(0.8 * x_max / 12.0), "graph_rect": [80, 400, 1120, 200], "start": t_start}))?;
@@ -467,12 +507,13 @@ fn pendulum_period(s: &mut Session, a: PendArgs) -> Result<Outcome> {
     }
     let g = a.g.unwrap_or(9.81);
     positive(g, "g")?;
-    let y_max = r4(a.length + 1.2);
-    let wx = r4(1.25 * y_max);
+    let y_max = r4(a.length + 0.6);
+    let swing = 2.0 * a.length * a.angle.to_radians().sin();
+    let wx = r4((0.7 * y_max).max(0.5 * swing + 0.45));
     let t_small = 2.0 * PI * (a.length / g).sqrt();
-    let mut r = Pr::new(s, "recipe_pendulum_period", &a.id, "pend", a.start, a.captions)?.opts(a.duration, a.fade_out);
+    let mut r = Pr::new(s, "recipe_pendulum_period", &a.id, "pend", a.start, a.captions)?.opts(a.duration, a.fade_out).sized(a.size)?;
     r.title(&a.title, "The pendulum")?;
-    r.world(json!({"x_min": -wx, "x_max": wx, "y_max": y_max, "g": g, "rect": [60, 100, 760, 304]}))?;
+    r.world(json!({"x_min": -wx, "x_max": wx, "y_max": y_max, "g": g, "rect_max": [40, 100, 840, 480], "subject": [swing.max(0.2), a.length]}))?;
     let (wid, pid) = (r.wid(), r.id("pd"));
     let t_start = r.at(0.4);
     let p = r.call("phys_pendulum", json!({"id": pid, "world": wid, "length": a.length, "angle": a.angle, "g": g, "periods": a.periods.unwrap_or(3.0), "time_scale": r4(2.5 / t_small * 1.14), "energy_bars": true, "bars_rect": [900, 110, 300, 300], "start": t_start}))?;
@@ -514,7 +555,7 @@ fn inclined_plane(s: &mut Session, a: InclArgs) -> Result<Outcome> {
     }
     let (g, mu) = (a.g.unwrap_or(9.81), a.mu.unwrap_or(0.0));
     positive(g, "g")?;
-    let mut r = Pr::new(s, "recipe_inclined_plane", &a.id, "incl", a.start, a.captions)?.opts(a.duration, a.fade_out);
+    let mut r = Pr::new(s, "recipe_inclined_plane", &a.id, "incl", a.start, a.captions)?.opts(a.duration, a.fade_out).sized(a.size)?;
     r.title(&a.title, "Block on an inclined plane")?;
     let fid = r.id("fbd");
     let t_start = r.at(0.3);
@@ -595,7 +636,7 @@ fn newton_second_law(s: &mut Session, a: NewtonArgs) -> Result<Outcome> {
     let y_max = (x_max / 4.0).max(3.0);
     let size = r4(0.05 * x_max);
     let slow = 2.5;
-    let mut r = Pr::new(s, "recipe_newton_second_law", &a.id, "n2", a.start, a.captions)?.opts(a.duration, a.fade_out);
+    let mut r = Pr::new(s, "recipe_newton_second_law", &a.id, "n2", a.start, a.captions)?.opts(a.duration, a.fade_out).sized(a.size)?;
     r.title(&a.title, "Newton's second law")?;
     r.world(json!({"x_max": x_max, "y_max": y_max, "g": g}))?;
     let (wid, bid, tr) = (r.wid(), r.id("blk"), r.id("t"));
@@ -684,7 +725,7 @@ fn momentum_collision(s: &mut Session, a: CollArgs) -> Result<Outcome> {
     let (x_min, x_max) = ((lo - 1.0).floor().min(0.0), ceil_to(hi + 1.0, 2.0));
     let y_max = ((x_max - x_min) / 4.0).max(3.5);
     let (xa, xb) = (format!("{}+{}*{{t}}+{}*max(0,{{t}}-{})", fmt(x10, 4), fmt(v1, 6), fmt(u1 - v1, 6), fmt(tc, 4)), format!("{}+{}*{{t}}+{}*max(0,{{t}}-{})", fmt(x20, 4), fmt(v2, 6), fmt(u2 - v2, 6), fmt(tc, 4)));
-    let mut r = Pr::new(s, "recipe_momentum_collision", &a.id, "coll", a.start, a.captions)?.opts(a.duration, a.fade_out);
+    let mut r = Pr::new(s, "recipe_momentum_collision", &a.id, "coll", a.start, a.captions)?.opts(a.duration, a.fade_out).sized(a.size)?;
     r.title(&a.title, if kind == "elastic" { "Elastic collision" } else { "Inelastic collision" })?;
     r.world(json!({"x_min": x_min, "x_max": x_max, "y_max": y_max}))?;
     let (wid, tr) = (r.wid(), r.id("t"));
@@ -755,10 +796,10 @@ fn circular_motion(s: &mut Session, a: CircArgs) -> Result<Outcome> {
     let read: f64 = caps.iter().map(|c| read_secs(c) + 0.45).sum();
     let revs = revs.max(((read - 1.5) / (a.period * slow)).ceil());
     let dur = revs * a.period * slow;
-    let (wx, wy) = (2.2 * rad, 1.45 * rad);
-    let mut r = Pr::new(s, "recipe_circular_motion", &a.id, "circ", a.start, a.captions)?.opts(a.duration, a.fade_out);
+    let (wx, wy) = (2.2 * rad, 1.2 * rad);
+    let mut r = Pr::new(s, "recipe_circular_motion", &a.id, "circ", a.start, a.captions)?.opts(a.duration, a.fade_out).sized(a.size)?;
     r.title(&a.title, "Circular motion")?;
-    r.world(json!({"x_min": -wx, "x_max": wx, "y_min": -wy, "y_max": wy, "ground": false, "scale_bar": false, "axis_labels": false}))?;
+    r.world(json!({"x_min": -wx, "x_max": wx, "y_min": -wy, "y_max": wy, "ground": false, "scale_bar": false, "axis_labels": false, "rect_max": [80, 125, 1120, 460], "subject": [2.0 * rad, 2.0 * rad], "uncapped": true}))?;
     let (wid, ph) = (r.wid(), r.id("phi"));
     // the axes would cross at the centre with tick labels everywhere: keep only the coordinate frame
     r.s.edit(|d| {
@@ -771,7 +812,7 @@ fn circular_motion(s: &mut Session, a: CircArgs) -> Result<Outcome> {
     r.s.edit(|d| {
         put(d, json!({"id": path, "label": "circular path", "type": "parametric", "on": wid, "x": format!("{}*cos(s)", fmt(rad, 6)), "y": format!("{}*sin(s)", fmt(rad, 6)), "s_range": [0, std::f64::consts::TAU], "color": C_MUTED, "width": 2, "dash": [8, 6]}));
         put(d, json!({"id": cen, "type": "point", "on": wid, "x": "0", "y": "0", "radius": 4, "color": C_MUTED}));
-        put(d, text_obj(&rad_lbl, &wid, &format!("r = {} m, T = {} s", fmt(rad, 2), fmt(a.period, 2)), [n_(-2.1 * rad), n_(1.2 * rad)], 22.0, C_MUTED, "left"));
+        put(d, text_obj(&rad_lbl, &wid, &format!("r = {} m, T = {} s", fmt(rad, 2), fmt(a.period, 2)), [n_(-2.1 * rad), n_(0.9 * rad)], 22.0, C_MUTED, "left"));
         reveal(d, &path, t_obj, 0.6, false);
         reveal(d, &cen, t_obj, 0.4, true);
         reveal(d, &rad_lbl, t_obj + 0.3, 0.5, false);
@@ -831,9 +872,9 @@ fn energy_conservation(s: &mut Session, a: EnergyArgs) -> Result<Outcome> {
     let wmet = 4.0;
     let (rw, rx) = (wmet * ppm, 490.0 - wmet * ppm / 2.0);
     let slow = (4.5 / flight).clamp(1.0, 5.0);
-    let mut r = Pr::new(s, "recipe_energy_conservation", &a.id, "energy", a.start, a.captions)?.opts(a.duration, a.fade_out);
+    let mut r = Pr::new(s, "recipe_energy_conservation", &a.id, "energy", a.start, a.captions)?.opts(a.duration, a.fade_out).sized(a.size)?;
     r.title(&a.title, "Conservation of energy")?;
-    r.world(json!({"x_max": wmet, "y_max": y_max, "g": g, "rect": [r4(rx), 100, r4(rw), 440], "scale_bar": false}))?;
+    r.world(json!({"x_max": wmet, "y_max": y_max, "g": g, "rect_max": [r4(rx), 100, r4(rw), 440], "scale_bar": false}))?;
     let (wid, tr, bid) = (r.wid(), r.id("t"), r.id("ball"));
     r.s.edit(|d| ensure_tracker(d, &tr, 0.0))?;
     let ye = format!("{}+{}*{tr}-{}*{tr}^2", fmt(h, 6), fmt(v0, 6), fmt(0.5 * g, 6));
@@ -900,7 +941,7 @@ fn wave_superposition(s: &mut Session, a: WaveSupArgs) -> Result<Outcome> {
     // the motion lasts as long as the captions need to be read (2.5 s per period)
     let read: f64 = [&c1, &c2, &c3].iter().map(|c| read_secs(c) + 0.45).sum();
     let periods = a.periods.unwrap_or(2.0).max(((read - 0.5) / 2.5).ceil());
-    let mut r = Pr::new(s, "recipe_wave_superposition", &a.id, "sup", a.start, a.captions)?.opts(a.duration, a.fade_out);
+    let mut r = Pr::new(s, "recipe_wave_superposition", &a.id, "sup", a.start, a.captions)?.opts(a.duration, a.fade_out).sized(a.size)?;
     r.title(&a.title, "Superposition of waves")?;
     r.world(json!({"x_max": x_max, "y_min": -ymax, "y_max": ymax, "ground": false, "scale_bar": false}))?;
     let wid = r.wid();
@@ -950,7 +991,7 @@ fn standing_wave(s: &mut Session, a: StandRArgs) -> Result<Outcome> {
     if let Some(d) = a.duration {
         periods = periods.max((d - 1.9) / 2.5);
     }
-    let mut r = Pr::new(s, "recipe_standing_wave", &a.id, "stand", a.start, a.captions)?.opts(a.duration, a.fade_out);
+    let mut r = Pr::new(s, "recipe_standing_wave", &a.id, "stand", a.start, a.captions)?.opts(a.duration, a.fade_out).sized(a.size)?;
     r.title(&a.title, "Standing waves")?;
     r.world(json!({"x_max": x_max, "y_min": -ymax, "y_max": ymax, "ground": false, "scale_bar": false}))?;
     let wid = r.wid();
@@ -996,16 +1037,18 @@ fn elastic_collision(s: &mut Session, a: ElasticArgs) -> Result<Outcome> {
     // world: 700 px wide, carts 1 m: size the x range to the whole motion
     let (_, _, _, hi) = crate::tools::physics_dynamics::collision_layout(m1, v1, m2, v2, 1.0, (m1 / m1.max(m2)).cbrt().max(0.6), (m2 / m1.max(m2)).cbrt().max(0.6), tc, tpost, 0.0);
     let x_max = ceil_to(hi + 0.5, 1.0).max(8.0);
-    let sx = 700.0 / x_max;
+    let sx_full = 880.0 / x_max;
+    // the arrows need `0.74 sx + 150` px of height: size the world's y range for the scale it will actually be drawn at
+    let sx = 880f64.min(a.size.unwrap_or(1.0).clamp(0.5, 1.0) * 1280.0) / x_max;
     let y_max = ceil_to((0.74 * sx + 150.0) / sx, 1.0);
     let cap = [
         format!("Cart A ({} kg) at {} m/s hits cart B ({} kg){}.", fmt(m1, 2), fmt(v1, 1), fmt(m2, 2), if v2 == 0.0 { " at rest".to_string() } else { format!(" moving at {} m/s", fmt(v2, 1)) }),
         format!("Momentum is conserved: p = {} kg·m/s before and after.", fmt(p0, 2)),
         format!("Elastic: KE is conserved too ({} J). Now vA = {} m/s, vB = {} m/s.", fmt(k0, 1), fmt(u1, 2), fmt(u2, 2)),
     ];
-    let mut r = Pr::new(s, "recipe_elastic_collision", &a.id, "elas", a.start, a.captions)?.opts(a.duration, a.fade_out);
+    let mut r = Pr::new(s, "recipe_elastic_collision", &a.id, "elas", a.start, a.captions)?.opts(a.duration, a.fade_out).sized(a.size)?;
     r.title(&a.title, "Elastic collision")?;
-    r.world(json!({"x_max": x_max, "y_max": y_max, "rect": [80, 190, 700, r4(sx * y_max)], "scale_bar": false}))?;
+    r.world(json!({"x_max": x_max, "y_max": y_max, "rect_max": [60, 190, 880, r4(sx_full * y_max)], "scale_bar": false}))?;
     let wid = r.wid();
     let t_c = r.at(0.5);
     let o = r.call("phys_collision", json!({"id": r.id("c"), "world": wid, "m1": m1, "v1": v1, "m2": m2, "v2": v2, "kind": "elastic", "approach": tc, "after": tpost, "size": 1.0, "start": t_c,
@@ -1054,9 +1097,9 @@ fn kepler_orbit(s: &mut Session, a: KeplerArgs) -> Result<Outcome> {
     let read: f64 = [format!("A planet circles the Sun on an ellipse, a = {} m.", fmt(a.a, 2)), "Close to the Sun it moves fast, far away it slows down.".into(), "Equal times sweep out equal areas.".into(), format!("Kepler's third law: T² = {} a³, so T = {} s.", "0.000", "00.00")]
         .iter().map(|c| read_secs(c) + 0.45).sum();
     let orbits = a.orbits.unwrap_or(2.0).max(((read - 0.3) / 4.0).ceil());
-    let mut r = Pr::new(s, "recipe_kepler_orbit", &a.id, "kep", a.start, a.captions)?.opts(a.duration, a.fade_out);
+    let mut r = Pr::new(s, "recipe_kepler_orbit", &a.id, "kep", a.start, a.captions)?.opts(a.duration, a.fade_out).sized(a.size)?;
     r.title(&a.title, "Kepler's laws")?;
-    r.world(json!({"x_min": r4(-hx), "x_max": r4(hx), "y_min": r4(-hy), "y_max": r4(hy), "ground": false, "scale_bar": false, "axis_labels": false}))?;
+    r.world(json!({"x_min": r4(-hx), "x_max": r4(hx), "y_min": r4(-hy), "y_max": r4(hy), "ground": false, "scale_bar": false, "axis_labels": false, "subject": [2.0 * a.a, 2.0 * b]}))?;
     let wid = r.wid();
     let t_orb = r.at(0.2);
     let o = r.call("phys_orbit", json!({"id": r.id("p"), "world": wid, "a": a.a, "e": a.e, "gm": gm, "orbits": orbits, "wedges": nw, "hide_axes": true, "start": t_orb}))?;
