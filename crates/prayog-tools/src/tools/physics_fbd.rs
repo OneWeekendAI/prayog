@@ -199,6 +199,10 @@ pub struct FreeBodyArgs {
     pub start: Option<f64>,
     /// Seconds of sliding to animate once the forces are drawn (only if the block does slide). The block and its arrows move down (or up) the slope with s = a t^2 / 2, so friction visibly shortens the run; the tracker `<id>_t` counts physical seconds. Default: no sliding.
     pub slide: Option<f64>,
+    /// Seconds the whole diagram lasts on screen, from `start` to the end (default: as long as the forces and any slide take). With a slide, the slide is played in the time left after the forces are drawn; without one the finished diagram is held until then.
+    pub duration: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the diagram ends (default false).
+    pub fade_out: Option<bool>,
 }
 
 fn fmt_n(v: f64) -> String {
@@ -223,6 +227,9 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
     }
     if let Some(t) = a.slide {
         check_pos(t, "slide")?;
+    }
+    if let Some(dd) = a.duration {
+        check_pos(dd, "duration")?;
     }
     let mut data = json!({});
     let mut created = vec![];
@@ -391,11 +398,25 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         reveal(d, &nl, t + 0.4, 0.5, false);
         created.push(nl);
         let mut end = t + 1.2;
+        if let Some(dd) = a.duration {
+            if slide_t.is_none() || phys_t.is_none() {
+                if start + dd < end - 1e-9 {
+                    return Err(ToolError(format!("`duration` is too short: the forces take {} s (give {} or more)", r3(end - start), r3(end - start))));
+                }
+                end = start + dd;
+            }
+        }
         let mut slide_info = json!({});
         if let (Some(req), Some(tt)) = (slide_t, phys_t) {
             let t_slide = t + 1.0;
             // slow motion only when the slope is too short for `req` real seconds
-            let video = if tt < req { req.min(4.0).max(tt) } else { tt };
+            let mut video = if tt < req { req.min(4.0).max(tt) } else { tt };
+            if let Some(dd) = a.duration {
+                video = dd - (t_slide - start) - 0.4;
+                if video < 0.1 {
+                    return Err(ToolError(format!("`duration` is too short: the forces take {} s and the slide needs at least 0.1 s more (give {} or more)", r3(t_slide - start + 0.4), r3(t_slide - start + 0.5))));
+                }
+            }
             tween(d, &trk, 0.0, tt, t_slide, video)?;
             // the angle label has done its job and the sliding block would run into it
             if ang >= 0.5 {
@@ -413,6 +434,10 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             for (k2, v2) in m {
                 data[k2] = v2.clone();
             }
+        }
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, "", end);
+            data["fade_out_at"] = json!(f);
         }
         Ok(())
     })?;

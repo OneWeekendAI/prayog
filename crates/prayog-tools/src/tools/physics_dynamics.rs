@@ -106,6 +106,8 @@ pub struct CollisionArgs {
     pub time_scale: Option<f64>,
     /// Seconds the motion (approach plus after) lasts on screen; sets the playback speed, so it replaces `time_scale` (give one of the two).
     pub duration: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
+    pub fade_out: Option<bool>,
     /// Draw momentum and KE bars (default true) at `bars_rect` (default the right side of the viewport).
     pub bars: Option<bool>,
     /// `[x, y, w, h]` of the area for the two bar panels (default `[vw - 300, 100, 260, 500]`).
@@ -232,6 +234,10 @@ fn phys_collision(s: &mut Session, a: CollisionArgs) -> Result<Outcome> {
             "ke_before": r6(k0), "ke_after": r6(k1), "ke_lost": r6(k0 - k1), "e_measured": r6((u2 - u1) / (v1 - v2)), "collision_time": r3(tcoll),
             "x1_expr": xa, "x2_expr": xb, "v1_expr": va, "v2_expr": vb, "size1": r4(s1), "size2": r4(s2),
             "start": start, "motion_starts": r3(t0), "motion_end": r3(t0 + dur), "end": r3(t0 + dur), "time_scale": slow});
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, &wid, t0 + dur);
+            data["fade_out_at"] = json!(f);
+        }
         Ok(())
     })?;
     Ok(Outcome::new(format!("{kind} collision `{id}`: v_A' = {} m/s, v_B' = {} m/s, p = {} kg m/s", data["v1_after"], data["v2_after"], data["p_after"])).created(created).data(data))
@@ -258,6 +264,8 @@ pub struct CircularArgs {
     pub revolutions: Option<f64>,
     /// Playback seconds per physical second (default: one revolution lasts 3.5 s).
     pub time_scale: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
+    pub fade_out: Option<bool>,
     /// Anticlockwise (default true) or clockwise.
     pub anticlockwise: Option<bool>,
     /// Draw the centripetal force too, F = m a (default false).
@@ -344,6 +352,10 @@ fn phys_circular(s: &mut Session, a: CircularArgs) -> Result<Outcome> {
         data = json!({"id": id, "phi": ph, "radius": r, "period": a.period, "mass": m, "speed": r6(v), "omega": r6(w), "centripetal_acceleration": r6(ac), "centripetal_force": r6(m * ac),
             "x_expr": xe, "y_expr": ye, "vx_expr": format!("-({})*sin({ph})", n(sgn * v)), "vy_expr": format!("({})*cos({ph})", n(sgn * v)), "ax_expr": ax, "ay_expr": ay,
             "time_scale": r6(slow), "start": start, "motion_starts": r3(t0), "motion_end": r3(t0 + dur), "end": r3(t0 + dur)});
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, &wid, t0 + dur);
+            data["fade_out_at"] = json!(f);
+        }
         Ok(())
     })?;
     Ok(Outcome::new(format!("circular motion `{id}`: v = {} m/s, a = v^2/r = {} m/s^2", data["speed"], data["centripetal_acceleration"])).created(created).data(data))

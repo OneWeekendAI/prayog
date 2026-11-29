@@ -41,6 +41,10 @@ pub struct OrbitArgs {
     pub sun: Option<[f64; 2]>,
     /// Playback seconds per physical second (default: one orbit lasts 4 s).
     pub time_scale: Option<f64>,
+    /// Seconds the motion lasts on screen; sets the playback speed, so it replaces `time_scale` (give one of the two).
+    pub duration: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
+    pub fade_out: Option<bool>,
     /// RK4 steps per orbit (default 6000).
     pub steps_per_orbit: Option<usize>,
     /// Keyframes of the body's motion per orbit (default 120).
@@ -88,8 +92,9 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
     let (sa, se) = (a.a, a.e);
     let sb = sa * (1.0 - se * se).sqrt();
     let t_kepler = 2.0 * PI * (sa * sa * sa / gm).sqrt();
-    let slow = a.time_scale.unwrap_or(4.0 / t_kepler);
-    check_pos(slow, "time_scale")?;
+    check_duration(a.duration, a.time_scale)?;
+    let slow_arg = a.time_scale.unwrap_or(4.0 / t_kepler);
+    check_pos(slow_arg, "time_scale")?;
     // ---- RK4 two-body from perihelion
     let (rp, vp) = (sa * (1.0 - se), (gm * (1.0 + se) / (sa * (1.0 - se))).sqrt());
     // always integrate at least one full orbit: the period is measured from it
@@ -205,6 +210,7 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
         let nk = ((orbits * kpo as f64).round() as usize).max(1);
         let ek: Vec<f64> = (0..=nk).map(|k| 2.0 * PI * orbits * k as f64 / nk as f64).collect();
         let tk: Vec<f64> = ek.iter().map(|e| interp(&te, *e)).collect();
+        let slow = a.duration.map_or(slow_arg, |dd| dd / tk[nk]);
         for k in 0..nk {
             tween(d, &et, ek[k], ek[k + 1], t0 + tk[k] * slow, (tk[k + 1] - tk[k]) * slow)?;
         }
@@ -240,6 +246,10 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
             "max_ellipse_error": ellipse_err, "perihelion": r6(rp), "aphelion": r6(sa * (1.0 + se)), "speed_perihelion": r6(vp), "speed_aphelion": r6((gm * (1.0 - se) / (sa * (1.0 + se))).sqrt()),
             "total_energy": r6(e0), "wedge_areas": areas, "wedge_duration": r6(dt_w), "keyframes": nk, "x_expr": xe, "y_expr": ye,
             "start": start, "motion_starts": r3(t0), "motion_end": r3(t_end), "end": r3(t_end), "time_scale": r6(slow)});
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, &wid, t_end);
+            data["fade_out_at"] = json!(f);
+        }
         Ok(())
     })?;
     Ok(Outcome::new(format!("orbit `{id}`: T = {} s (Kepler {} s), energy drift {:.2e}", data["period"], data["period_kepler"], drift)).created(created).data(data))

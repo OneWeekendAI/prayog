@@ -63,6 +63,10 @@ pub struct ProjectileArgs {
     pub g: Option<f64>,
     /// Playback seconds per physical second (default 1; 2 = slow motion).
     pub time_scale: Option<f64>,
+    /// Seconds the motion lasts on screen; sets the playback speed, so it replaces `time_scale` (give one of the two).
+    pub duration: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
+    pub fade_out: Option<bool>,
     /// Draw the velocity vector with its x and y components (default false).
     pub show_components: Option<bool>,
     /// Peak and range markers with labels (default true).
@@ -87,8 +91,9 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
     if !(h >= 0.0 && h.is_finite()) {
         return Err(ToolError("height must be >= 0 (metres above the ground)".into()));
     }
-    let slow = a.time_scale.unwrap_or(1.0);
-    check_pos(slow, "time_scale")?;
+    check_duration(a.duration, a.time_scale)?;
+    let slow_arg = a.time_scale.unwrap_or(1.0);
+    check_pos(slow_arg, "time_scale")?;
     let size = a.size.unwrap_or(0.4);
     let mut data = json!({});
     let mut created = vec![];
@@ -102,6 +107,7 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
         if flight <= 1e-9 {
             return Err(ToolError("the projectile has no flight: it starts on the ground and is not going up".into()));
         }
+        let slow = a.duration.map_or(slow_arg, |dd| dd / flight);
         let x0 = a.x0.unwrap_or(w.x[0]);
         let range = vx * flight;
         let t_peak = (vy0 / g).max(0.0);
@@ -165,7 +171,11 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
         data = json!({"id": id, "time": tr, "range": r6(range), "peak_height": r6(peak), "flight_time": r6(flight), "time_to_peak": r6(t_peak),
             "vx": r6(vx), "vy0": r6(vy0), "impact_speed": r6(imp_vx.hypot(imp_vy)), "g": g, "x0": x0,
             "x_expr": xe, "y_expr": ye, "speed_expr": format!("sqrt(({})^2+(({})-{}*{tr})^2)", n(vx), n(vy0), n(g)), "height_expr": ye,
-            "start": start, "flight_starts": r3(t0), "end": r3(t0 + flight * slow)});
+            "start": start, "flight_starts": r3(t0), "end": r3(t0 + flight * slow), "time_scale": r6(slow)});
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, &wid, t0 + flight * slow);
+            data["fade_out_at"] = json!(f);
+        }
         Ok(())
     })?;
     Ok(Outcome::new(format!("projectile `{id}`: range {} m, peak {} m, flight {} s", data["range"], data["peak_height"], data["flight_time"])).created(created).data(data))
@@ -199,6 +209,10 @@ pub struct ShmArgs {
     pub periods: Option<f64>,
     /// Playback seconds per physical second (default: one period lasts about 2 s).
     pub time_scale: Option<f64>,
+    /// Seconds the motion lasts on screen; sets the playback speed, so it replaces `time_scale` (give one of the two).
+    pub duration: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
+    pub fade_out: Option<bool>,
     /// Block width in metres (default 0.8).
     pub block_size: Option<f64>,
     /// Draw the synced x(t) graph (default true).
@@ -219,7 +233,11 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
     check_pos(periods, "periods")?;
     let omega = (a.k / a.mass).sqrt();
     let period = 2.0 * std::f64::consts::PI / omega;
-    let slow = a.time_scale.unwrap_or(2.0 / period);
+    check_duration(a.duration, a.time_scale)?;
+    let slow = match a.duration {
+        Some(dd) => dd / (periods * period),
+        None => a.time_scale.unwrap_or(2.0 / period),
+    };
     check_pos(slow, "time_scale")?;
     let mut created = vec![];
     let mut data = json!({});
@@ -324,6 +342,10 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
             "max_speed": r6(vmax), "max_acceleration": r6(amax), "total_energy": r6(0.5 * a.k * a.amplitude * a.amplitude), "x_eq": xeq,
             "x_expr": xb, "speed_expr": format!("({})*{}*abs(sin({}*{tr}))", n(a.amplitude), n(omega), n(omega)),
             "start": start, "motion_starts": r3(t0), "end": r3(t0 + dur), "time_scale": r6(slow)});
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, &wid, t0 + dur);
+            data["fade_out_at"] = json!(f);
+        }
         Ok(())
     })?;
     Ok(Outcome::new(format!("spring-mass `{id}`: T = {} s (2*pi*sqrt(m/k)), omega = {} rad/s", data["period"], data["omega"])).created(created).data(data))
@@ -352,6 +374,10 @@ pub struct PendulumArgs {
     pub periods: Option<f64>,
     /// Playback seconds per physical second (default: one period lasts about 2.5 s).
     pub time_scale: Option<f64>,
+    /// Seconds the motion lasts on screen; sets the playback speed, so it replaces `time_scale` (give one of the two).
+    pub duration: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
+    pub fade_out: Option<bool>,
     /// Bob mass in kg (default 1; used by the energy bars).
     pub mass: Option<f64>,
     /// Bob diameter in metres (default 0.4).
@@ -413,8 +439,10 @@ fn phys_pendulum(s: &mut Session, a: PendulumArgs) -> Result<Outcome> {
         let t_small = 2.0 * std::f64::consts::PI / omega0;
         let start = default_start(d, a.start);
         let t0 = start + 0.8;
-        let slow = a.time_scale.unwrap_or(2.5 / t_small);
-        check_pos(slow, "time_scale")?;
+        check_duration(a.duration, a.time_scale)?;
+        let slow_arg = a.time_scale.unwrap_or(2.5 / t_small);
+        check_pos(slow_arg, "time_scale")?;
+        let slow;
         let (px_, py_) = (n(pivot[0]), n(pivot[1]));
         // ---- motion
         let (th_expr, period, drift, nkeys, show_end, om_expr, tracker_names);
@@ -437,6 +465,7 @@ fn phys_pendulum(s: &mut Session, a: PendulumArgs) -> Result<Outcome> {
             let cross = upward_zero_crossings(&neg_theta);
             sim_period = if cross.len() >= 2 { cross[1] - cross[0] } else { t_est };
             let show = periods * sim_period;
+            slow = a.duration.map_or(slow_arg, |dd| dd / show);
             let th_tr: Vec<(f64, f64)> = tr.iter().filter(|r| r.0 <= show + 1e-9).map(|r| (r.0, r.1[0])).collect();
             let om_tr: Vec<(f64, f64)> = tr.iter().filter(|r| r.0 <= show + 1e-9).map(|r| (r.0, r.1[1])).collect();
             let th_k = sample_trace(&th_tr, budget);
@@ -460,6 +489,7 @@ fn phys_pendulum(s: &mut Session, a: PendulumArgs) -> Result<Outcome> {
             let tr = format!("{id}_t");
             ensure_tracker(d, &tr, 0.0)?;
             let show = periods * t_small;
+            slow = a.duration.map_or(slow_arg, |dd| dd / show);
             tween(d, &tr, 0.0, show, t0, show * slow)?;
             th_expr = format!("({})*cos({}*{tr})", n(th0), n(omega0));
             om_expr = format!("-({})*{}*sin({}*{tr})", n(th0), n(omega0), n(omega0));
@@ -499,6 +529,10 @@ fn phys_pendulum(s: &mut Session, a: PendulumArgs) -> Result<Outcome> {
         data = json!({"id": id, "mode": if rk { "rk4" } else { "small" }, "period": r6(period), "period_small_angle": r6(t_small), "omega_small": r6(omega0),
             "theta0_rad": r6(th0), "pivot_y": r6(pivot[1]), "energy_drift": drift, "keyframes": nkeys, "trackers": tracker_names, "mass": mass, "total_energy": r6(e0),
             "max_speed": r6((2.0 * e0 / mass).sqrt()), "ke_expr": ke, "pe_expr": pe, "start": start, "swing_starts": r3(t0), "end": r3(show_end), "time_scale": r6(slow)});
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, &wid, show_end);
+            data["fade_out_at"] = json!(f);
+        }
         Ok(())
     })?;
     Ok(Outcome::new(format!("pendulum `{id}` ({}): T = {} s, small-angle T = {} s", data["mode"], data["period"], data["period_small_angle"])).created(created).warnings(warns).data(data))
@@ -539,6 +573,10 @@ pub struct KinematicsArgs {
     pub x0: Option<f64>,
     /// Playback seconds per physical second (default 1).
     pub time_scale: Option<f64>,
+    /// Seconds the motion lasts on screen; sets the playback speed, so it replaces `time_scale` (give one of the two).
+    pub duration: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
+    pub fade_out: Option<bool>,
     /// Cart size in metres (default 8% of the world width).
     pub size: Option<f64>,
     /// Draw the x-t and v-t graphs below the world (default true).
@@ -567,9 +605,10 @@ fn phys_kinematics(s: &mut Session, a: KinematicsArgs) -> Result<Outcome> {
     let (u, acc) = (a.u.unwrap_or(0.0), a.a.unwrap_or(0.0));
     finite(u, "u")?;
     finite(acc, "a")?;
-    let slow = a.time_scale.unwrap_or(1.0);
-    check_pos(slow, "time_scale")?;
+    check_duration(a.duration, a.time_scale)?;
     let tt = a.time;
+    let slow = a.duration.map_or_else(|| a.time_scale.unwrap_or(1.0), |dd| dd / tt);
+    check_pos(slow, "time_scale")?;
     // extremes of the displacement and velocity over the run
     let disp = |t: f64| u * t + 0.5 * acc * t * t;
     let mut ts = vec![0.0, tt];
@@ -658,6 +697,10 @@ fn phys_kinematics(s: &mut Session, a: KinematicsArgs) -> Result<Outcome> {
         tween(d, &tr, 0.0, tt, t0, dur)?;
         data = json!({"id": id, "time_tracker": tr, "u": u, "a": acc, "duration": tt, "x0": r6(x0), "displacement": r6(disp(tt)), "final_position": r6(x0 + disp(tt)), "final_speed": r6(v_end),
             "x_expr": xe, "v_expr": format!("({})+({})*{tr}", n(u), n(acc)), "start": start, "motion_starts": r3(t0), "end": r3(t0 + dur), "time_scale": r6(slow)});
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, &wid, t0 + dur);
+            data["fade_out_at"] = json!(f);
+        }
         Ok(())
     })?;
     Ok(Outcome::new(format!("kinematics `{id}`: s = {} m, v = {} m/s after {} s", data["displacement"], data["final_speed"], r3_s(tt))).created(created).data(data))

@@ -147,6 +147,44 @@ pub fn fade_out(d: &mut Doc, id: &str, start: f64, dur: f64) {
     d.timeline_mut().push(json!({"id": aid, "action": "fade_out", "target": id, "start": r3(start), "duration": dur, "ease": "smooth"}));
 }
 
+/// Shared by the motion tools: `duration` (seconds the motion lasts) replaces `time_scale`; both is an error.
+pub fn check_duration(duration: Option<f64>, time_scale: Option<f64>) -> Result<()> {
+    if duration.is_some() && time_scale.is_some() {
+        return Err(ToolError("give `duration` or `time_scale`, not both".into()));
+    }
+    if let Some(dd) = duration {
+        check_pos(dd, "duration")?;
+    }
+    Ok(())
+}
+
+/// `fade_out: true` helper: fade every object in `created` (not the shared world, not group children: the group
+/// carries them) over 0.45 s ending at `end`. Returns the time the fade starts.
+pub fn fade_created(d: &mut Doc, created: &[String], world: &str, end: f64) -> f64 {
+    let mut children: Vec<String> = vec![];
+    let mut faded: Vec<String> = vec![];
+    for o in d.scene.get("objects").and_then(Value::as_array).into_iter().flatten() {
+        for c in o.get("children").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str) {
+            children.push(c.to_string());
+        }
+    }
+    for a in d.scene.get("timeline").and_then(Value::as_array).into_iter().flatten() {
+        if a["action"] == "fade_out" {
+            if let Some(t) = a["target"].as_str() {
+                faded.push(t.to_string());
+            }
+        }
+    }
+    let at = r3((end - 0.45).max(0.0));
+    for id in created {
+        if id == world || children.contains(id) || faded.contains(id) || find_object(&d.scene, id).is_none() {
+            continue;
+        }
+        fade_out(d, id, at, 0.45);
+    }
+    at
+}
+
 /// Linear tween of a tracker; creates the tracker (at `from`) when missing.
 pub fn tween(d: &mut Doc, tracker: &str, from: f64, to: f64, start: f64, dur: f64) -> Result<()> {
     ensure_tracker(d, tracker, from)?;

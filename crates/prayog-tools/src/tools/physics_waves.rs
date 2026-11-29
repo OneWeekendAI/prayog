@@ -48,6 +48,8 @@ pub struct WaveArgs {
     pub time_scale: Option<f64>,
     /// Seconds the motion lasts on screen (`periods` periods are played in exactly this time); replaces `time_scale` (give one of the two).
     pub duration: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
+    pub fade_out: Option<bool>,
     /// Travelling: x of the tracked particle in metres (default: about 1.25 wavelengths from the left edge). `particle:false` hides it.
     pub particle: Option<Value>,
     /// Standing: also draw the two travelling waves that make it, dashed (default true). Superposition always draws its two waves.
@@ -294,6 +296,10 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
         tween(d, &tr, 0.0, periods * period, t0, dur)?;
         data = json!({"id": id, "mode": mode, "time": tr, "speed": r6(w1.f * w1.lam), "period": r6(period), "frequency": w1.f, "wavelength": w1.lam,
             "wave_number": r6(w1.k()), "omega": r6(w1.w()), "amplitude": w1.a, "y_expr": y_expr, "start": start, "motion_starts": r3(t0), "end": r3(t0 + dur), "time_scale": r6(slow)});
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, &wid, t0 + dur);
+            data["fade_out_at"] = json!(f);
+        }
         if let (Some(o), Some(e)) = (data.as_object_mut(), extra.as_object()) {
             o.extend(e.clone());
         }
