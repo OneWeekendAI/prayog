@@ -1,18 +1,16 @@
 name: CI
 
-# Docs-only changes (markdown, the landing page, LICENSE) skip CI.
+# Docs-only pushes (markdown, the landing page, LICENSE) skip CI.
+# Pull requests always run every check: main requires them to pass before merge.
 on:
   push:
-    branches: [main]
+    branches: [dev]
     paths-ignore:
       - "**/*.md"
       - "site/**"
       - "LICENSE"
   pull_request:
-    paths-ignore:
-      - "**/*.md"
-      - "site/**"
-      - "LICENSE"
+    branches: [main]
 
 env:
   CARGO_TERM_COLOR: always

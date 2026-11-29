@@ -31,3 +31,10 @@ Change it with `scripts/set-version.sh X.Y.Z`; it syncs the npm launcher, the
   `.mcpb` bundles, `cargo publish` all crates in order, hand the owner the
   `npm publish` command (needs their browser auth), verify `npx -y @prayog/mcp`
   from an empty folder, update README/release notes/site if needed, and report.
+
+## Branches: work on dev, merge by pull request
+- All work is committed and pushed to `dev`. Never push to `main`.
+- `main` changes only through a pull request from `dev`, after every CI check
+  passes (rust, wasm, web, launcher ubuntu + windows). GitHub enforces this.
+- Release tags are cut from `main` after the PR is merged (and only on the
+  owner's go, see above).
