@@ -41,6 +41,10 @@ pub struct OrbitArgs {
     pub sun: Option<[f64; 2]>,
     /// Playback seconds per physical second (default: one orbit lasts 4 s).
     pub time_scale: Option<f64>,
+    /// Seconds the motion lasts on screen; sets the playback speed, so it replaces `time_scale` (give one of the two).
+    pub duration: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
+    pub fade_out: Option<bool>,
     /// RK4 steps per orbit (default 6000).
     pub steps_per_orbit: Option<usize>,
     /// Keyframes of the body's motion per orbit (default 120).
@@ -88,8 +92,9 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
     let (sa, se) = (a.a, a.e);
     let sb = sa * (1.0 - se * se).sqrt();
     let t_kepler = 2.0 * PI * (sa * sa * sa / gm).sqrt();
-    let slow = a.time_scale.unwrap_or(4.0 / t_kepler);
-    check_pos(slow, "time_scale")?;
+    check_duration(a.duration, a.time_scale)?;
+    let slow_arg = a.time_scale.unwrap_or(4.0 / t_kepler);
+    check_pos(slow_arg, "time_scale")?;
     // ---- RK4 two-body from perihelion
     let (rp, vp) = (sa * (1.0 - se), (gm * (1.0 + se) / (sa * (1.0 - se))).sqrt());
     // always integrate at least one full orbit: the period is measured from it
@@ -149,6 +154,8 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
         }
         let start = default_start(d, a.start);
         let t0 = start + 0.8;
+        // an orbit that starts with the scene (t = 0) shows its whole picture on the first frame
+        let ro = |x: f64| if start <= 1e-9 { 0.0 } else { x };
         let et = format!("{id}_E");
         ensure_tracker(d, &et, 0.0)?;
         let (fx, fy) = (n(sun[0]), n(sun[1]));
@@ -164,18 +171,18 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
             "s_range": [0, std::f64::consts::TAU], "color": C_MUTED, "width": 2, "dash": [8, 6]}));
         reveal(d, &sid, start, 0.5, true);
         reveal(d, &sl, start, 0.5, false);
-        reveal(d, &pid, start + 0.2, 0.8, false);
+        reveal(d, &pid, start + ro(0.2), 0.8, false);
         created.extend([sid, sl, pid]);
         if a.trail.unwrap_or(true) {
             let tid = format!("{id}_trail");
             fresh_check(d, &tid)?;
             put(d, json!({"id": tid, "label": "trail", "type": "parametric", "on": wid, "x": format!("({fx})+({})*(cos(s)-({}))", n(sa), n(se)), "y": format!("({fy})+({})*sin(s)", n(sb)),
                 "s_range": [0, et], "color": C_MUTED, "width": 3}));
-            reveal(d, &tid, start + 0.6, 0.3, true);
+            reveal(d, &tid, start + ro(0.6), 0.3, true);
             created.push(tid);
         }
         let size = a.size.unwrap_or(0.028 * (w.x[1] - w.x[0]));
-        super::physics::make_body(d, &super::physics::BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: Some(C_TEXT.into()), start: Some(start + 0.3), reveal: Some(true) })?;
+        super::physics::make_body(d, &super::physics::BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: Some(C_TEXT.into()), start: Some(start + ro(0.3)), reveal: Some(true), style: None })?;
         created.push(id.clone());
         // velocity arrow (length proportional to speed) and static speed marks at perihelion / aphelion
         let nmean = (gm / (sa * sa * sa)).sqrt();
@@ -186,7 +193,7 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
             let (vxe, vye) = (format!("-({})*sin({et})/{den}", n(sa * nmean)), format!("({})*cos({et})/{den}", n(sb * nmean)));
             let translate = body_translate(d, &id)?;
             let clear = body_half_extent(d, &id, &w);
-            build_vector(d, &VecSpec { id: vid.clone(), world: wid.clone(), translate, vx: vxe, vy: vye, color: C_VEL.to_string(), label: "v".into(), scale: 0.6 * sa / v_peri, components: false, start: start + 0.6, until: None, clear })?;
+            build_vector(d, &VecSpec { id: vid.clone(), world: wid.clone(), translate, vx: vxe, vy: vye, color: C_VEL.to_string(), label: "v".into(), scale: 0.6 * sa / v_peri, components: false, start: start + ro(0.6), until: None, clear })?;
             created.push(vid);
         }
         if a.marks.unwrap_or(a.hide_axes.unwrap_or(false) && se > 0.0) {
@@ -197,14 +204,15 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
             let (px, ax) = (sun[0] + sa * (1.0 - se), sun[0] - sa * (1.0 + se));
             put(d, text_obj(&pl, &wid, &format!("perihelion: v = {} m/s", fmtv(v_peri)), [n(px + 70.0 / w.sx), n(sun[1])], 22.0, C_FORCE, "left"));
             put(d, text_obj(&al, &wid, &format!("aphelion: v = {} m/s", fmtv(v_aph)), [n(ax - 70.0 / w.sx), n(sun[1])], 22.0, C_FORCE, "right"));
-            reveal(d, &pl, start + 0.8, 0.5, false);
-            reveal(d, &al, start + 0.8, 0.5, false);
+            reveal(d, &pl, start + ro(0.8), 0.5, false);
+            reveal(d, &al, start + ro(0.8), 0.5, false);
             created.extend([pl, al]);
         }
         // keyframes: uniform in E, times from the RK4 trace
         let nk = ((orbits * kpo as f64).round() as usize).max(1);
         let ek: Vec<f64> = (0..=nk).map(|k| 2.0 * PI * orbits * k as f64 / nk as f64).collect();
         let tk: Vec<f64> = ek.iter().map(|e| interp(&te, *e)).collect();
+        let slow = a.duration.map_or(slow_arg, |dd| dd / tk[nk]);
         for k in 0..nk {
             tween(d, &et, ek[k], ek[k + 1], t0 + tk[k] * slow, (tk[k + 1] - tk[k]) * slow)?;
         }
@@ -233,13 +241,18 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
         let iid = format!("{id}_info");
         fresh_check(d, &iid)?;
         put(d, text_obj(&iid, &wid, &format!("a = {} m,  T = {} s", r4(sa), (period * 100.0).round() / 100.0), [n(w.x[0] + 0.02 * (w.x[1] - w.x[0])), n(w.y[1] - 0.07 * (w.y[1] - w.y[0]))], 22.0, C_TEXT, "left"));
-        reveal(d, &iid, start + 0.6, 0.5, false);
+        reveal(d, &iid, start + ro(0.6), 0.5, false);
         created.push(iid);
         data = json!({"id": id, "e_tracker": et, "a": sa, "b": r6(sb), "eccentricity": se, "gm": gm, "period": r6(period), "period_kepler": r6(t_kepler),
             "t2_over_a3": r6(period * period / (sa * sa * sa)), "kepler_constant": r6(4.0 * PI * PI / gm), "energy_drift": drift, "angular_momentum_drift": l_drift,
             "max_ellipse_error": ellipse_err, "perihelion": r6(rp), "aphelion": r6(sa * (1.0 + se)), "speed_perihelion": r6(vp), "speed_aphelion": r6((gm * (1.0 - se) / (sa * (1.0 + se))).sqrt()),
             "total_energy": r6(e0), "wedge_areas": areas, "wedge_duration": r6(dt_w), "keyframes": nk, "x_expr": xe, "y_expr": ye,
             "start": start, "motion_starts": r3(t0), "motion_end": r3(t_end), "end": r3(t_end), "time_scale": r6(slow)});
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, &wid, t_end);
+            data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
+        }
         Ok(())
     })?;
     Ok(Outcome::new(format!("orbit `{id}`: T = {} s (Kepler {} s), energy drift {:.2e}", data["period"], data["period_kepler"], drift)).created(created).data(data))

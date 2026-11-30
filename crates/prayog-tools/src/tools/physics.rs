@@ -21,6 +21,9 @@ pub const C_BODY: &str = "#ffd166";
 pub const C_GROUND: &str = "#a1887f";
 pub const C_TEXT: &str = "#e8eaed";
 pub const C_MUTED: &str = "#c9ced6";
+/// Cart wheels and hubs: dark tyre, light hub, so a cart reads as a cart whatever the body colour.
+pub const C_WHEEL: &str = "#6b7480";
+pub const C_HUB: &str = "#b8bfca";
 pub const C_NET: &str = "#ba68c8";
 
 pub fn defs() -> Vec<ToolDef> {
@@ -136,6 +139,8 @@ pub fn action_id(d: &Doc, base: &str) -> String {
 
 /// `create` (draw, for strokes and text) or `fade_in` (for groups and fills).
 pub fn reveal(d: &mut Doc, id: &str, start: f64, dur: f64, fade: bool) {
+    // an object that starts with the scene (t = 0) is on screen from the first frame: no reveal animation
+    let dur = if start <= 1e-9 { 0.0 } else { dur };
     let aid = action_id(d, &format!("{}_{}", if fade { "fade_in" } else { "create" }, id.replace('.', "_")));
     d.timeline_mut().push(json!({"id": aid, "action": if fade { "fade_in" } else { "create" }, "target": id, "start": r3(start), "duration": dur, "ease": "smooth"}));
 }
@@ -143,6 +148,44 @@ pub fn reveal(d: &mut Doc, id: &str, start: f64, dur: f64, fade: bool) {
 pub fn fade_out(d: &mut Doc, id: &str, start: f64, dur: f64) {
     let aid = action_id(d, &format!("fade_out_{}", id.replace('.', "_")));
     d.timeline_mut().push(json!({"id": aid, "action": "fade_out", "target": id, "start": r3(start), "duration": dur, "ease": "smooth"}));
+}
+
+/// Shared by the motion tools: `duration` (seconds the motion lasts) replaces `time_scale`; both is an error.
+pub fn check_duration(duration: Option<f64>, time_scale: Option<f64>) -> Result<()> {
+    if duration.is_some() && time_scale.is_some() {
+        return Err(ToolError("give `duration` or `time_scale`, not both".into()));
+    }
+    if let Some(dd) = duration {
+        check_pos(dd, "duration")?;
+    }
+    Ok(())
+}
+
+/// `fade_out: true` helper: fade every object in `created` (not the shared world, not group children: the group
+/// carries them) over 0.45 s ending at `end`. Returns the time the fade starts.
+pub fn fade_created(d: &mut Doc, created: &[String], world: &str, end: f64) -> f64 {
+    let mut children: Vec<String> = vec![];
+    let mut faded: Vec<String> = vec![];
+    for o in d.scene.get("objects").and_then(Value::as_array).into_iter().flatten() {
+        for c in o.get("children").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str) {
+            children.push(c.to_string());
+        }
+    }
+    for a in d.scene.get("timeline").and_then(Value::as_array).into_iter().flatten() {
+        if a["action"] == "fade_out" {
+            if let Some(t) = a["target"].as_str() {
+                faded.push(t.to_string());
+            }
+        }
+    }
+    let at = r3((end - 0.45).max(0.0));
+    for id in created {
+        if id == world || children.contains(id) || faded.contains(id) || find_object(&d.scene, id).is_none() {
+            continue;
+        }
+        fade_out(d, id, at, 0.45);
+    }
+    at
 }
 
 /// Linear tween of a tracker; creates the tracker (at `from`) when missing.
@@ -172,8 +215,11 @@ pub fn default_start(d: &Doc, start: Option<f64>) -> f64 {
     start.unwrap_or_else(|| (timeline_end(d) * 10.0).round() / 10.0)
 }
 
+/// Physics label sizes below were tuned for full-size viewing; this keeps them readable at contact-sheet / phone scale.
+pub const LABEL_SCALE: f64 = 1.2;
+
 pub fn text_obj(id: &str, world: &str, text: &str, at: [String; 2], size: f64, color: &str, align: &str) -> Value {
-    json!({"id": id, "type": "text", "text": text, "pos": [0, 0], "size": size, "align": align, "on": world, "at": at, "color": color})
+    json!({"id": id, "type": "text", "text": text, "pos": [0, 0], "size": (size * LABEL_SCALE).round(), "align": align, "on": world, "at": at, "color": color})
 }
 
 pub fn seg_obj(id: &str, world: &str, from: [String; 2], to: [String; 2], color: &str, width: f64, arrow: bool) -> Value {
@@ -236,6 +282,8 @@ pub struct WorldArgs {
     pub scale_bar: Option<bool>,
     /// Draw the `x (m)` and `y (m)` axis labels (default true).
     pub axis_labels: Option<bool>,
+    /// Draw the vertical (y) axis with its ticks and `y (m)` label (default true). Use `false` for 1-D motion along x, where height means nothing.
+    pub y_axis: Option<bool>,
     /// Start time of the reveal in seconds (default: end of the timeline).
     pub start: Option<f64>,
 }
@@ -270,7 +318,7 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
         let step = nice_step(dx.max(dy) / 8.0);
         let ystep = nice_step(dy / 6.0);
         put(d, json!({"id": id, "label": "Physics world", "type": "axes", "x_range": [x0, x1, step.max(nice_step(dx / 8.0))], "y_range": [y0, y1, ystep],
-            "rect": rect, "show": true, "clip": true, "tick_format": "decimal"}));
+            "rect": rect, "show": true, "clip": true, "tick_format": "decimal", "show_y_axis": a.y_axis.unwrap_or(true)}));
         let start = default_start(d, a.start);
         ensure_tracker(d, "g", g)?;
         d.trackers_mut().insert("g".into(), json!(g));
@@ -301,10 +349,13 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
             fresh_check(d, &xl)?;
             fresh_check(d, &yl)?;
             put(d, text_obj(&xl, &id, "x (m)", [n(x1), n(y0 - 64.0 / sxy[1])], 20.0, C_MUTED, "right"));
-            put(d, text_obj(&yl, &id, "y (m)", [n(x0 + 0.015 * dx), n(y1 + 0.04 * dy)], 20.0, C_MUTED, "left"));
             reveal(d, &xl, start + 0.4, 0.6, false);
-            reveal(d, &yl, start + 0.4, 0.6, false);
-            created.extend([xl, yl]);
+            created.push(xl);
+            if a.y_axis.unwrap_or(true) {
+                put(d, text_obj(&yl, &id, "y (m)", [n(x0 + 0.015 * dx), n(y1 + 0.04 * dy)], 20.0, C_MUTED, "left"));
+                reveal(d, &yl, start + 0.4, 0.6, false);
+                created.push(yl);
+            }
         }
         Ok((created, rect, sxy, start))
     })?;
@@ -322,7 +373,7 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
 pub struct BodyArgs {
     /// Id of the body group (children are `<id>_shape`, `<id>_label` ...).
     pub id: String,
-    /// `ball` (default), `block` or `cart`.
+    /// `ball` (default), `block`, `cart` (body with two wheels) or `spring_end` (mass block with a hook on its left face, where a spring attaches).
     pub kind: Option<String>,
     /// World id (default `world`).
     pub world: Option<String>,
@@ -339,21 +390,103 @@ pub struct BodyArgs {
     /// Reveal time in seconds (default: end of the timeline); `reveal:false` skips the reveal.
     pub start: Option<f64>,
     pub reveal: Option<bool>,
+    /// 2.5D look: a style preset (`flat`, `soft`, `raised`, `extruded`, `glass`) or `none` for a flat, unstyled body.
+    /// Default: `raised` (a ball also gets a radial-gradient shading).
+    pub style: Option<String>,
+}
+
+/// Body kinds `phys_body` can draw.
+pub const BODY_KINDS: [&str; 4] = ["ball", "block", "cart", "spring_end"];
+
+/// The `body` option of the motion tools: the icon drawn for the moving body. `default` when absent; an error listing `allowed` otherwise.
+pub fn body_kind(arg: &Option<String>, default: &str, allowed: &[&str]) -> Result<String> {
+    match arg.as_deref() {
+        None => Ok(default.to_string()),
+        Some(k) if allowed.contains(&k) => Ok(k.to_string()),
+        Some(k) => Err(ToolError(format!("unknown body `{k}` (one of: {})", allowed.join(", ")))),
+    }
+}
+
+/// How far the body reaches left of its centre, in metres (where a spring ends).
+pub fn body_left_reach(kind: &str, size: f64) -> f64 {
+    match kind {
+        "cart" => size * 0.7,
+        "spring_end" => size * 0.5 + size * 0.15,
+        _ => size * 0.5,
+    }
+}
+
+/// Height of a body in metres of world `w`. A cart is drawn with pixel proportions (width `1.4 size` metres, wheels round),
+/// so on a world whose x and y scales differ its height in metres is converted with `sx / sy`.
+pub fn body_height_in(kind: &str, size: f64, w: &World) -> f64 {
+    match kind {
+        "cart" => body_height(kind, size) * w.sx / w.sy,
+        _ => body_height(kind, size),
+    }
 }
 
 pub fn body_height(kind: &str, size: f64) -> f64 {
     match kind {
         "ball" => size,
-        "block" => size * 0.6,
-        _ => size * 0.5 + size * 0.24,
+        "block" | "spring_end" => size * 0.6,
+        _ => size * 0.5 + size * 0.32,
     }
+}
+
+/// The group style of a body: `raised` by default (a ball is shaded with a radial gradient so it reads as a sphere),
+/// `none` for no style, or any preset name.
+fn body_style(kind: &str, style: &Option<String>) -> Result<Option<Value>> {
+    match style.as_deref() {
+        Some("none") => Ok(None),
+        Some(p) => {
+            let m = json!({"preset": p});
+            crate::look::check_look(m.as_object().unwrap())?;
+            Ok(Some(m))
+        }
+        None if kind == "ball" => Ok(Some(json!({"preset": "raised", "gradient": {"kind": "radial", "stops": ["lighter:0.55", "darker:0.25"]}}))),
+        None => Ok(Some(json!({"preset": "raised"}))),
+    }
+}
+
+/// `readout` option of the motion tools: `true` (default text) or a template with named placeholders.
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub enum ReadoutArg {
+    On(bool),
+    Template(String),
+}
+
+/// Add a live text readout at the world's top-right corner when `arg` asks for one. `vars` maps placeholder names
+/// (`{t}`, `{v}` ...) to expressions of the tool's tracker; `{name}` or `{name:.1f}` become live values.
+// mirrors the tool's local state
+#[allow(clippy::too_many_arguments)]
+pub fn add_readout(d: &mut Doc, id: &str, wid: &str, w: &World, arg: &Option<ReadoutArg>, vars: &[(&str, String)], default: &str, start: f64, created: &mut Vec<String>) -> Result<()> {
+    let mut text = match arg {
+        None | Some(ReadoutArg::On(false)) => return Ok(()),
+        Some(ReadoutArg::On(true)) => default.to_string(),
+        Some(ReadoutArg::Template(t)) => t.clone(),
+    };
+    for (name, expr) in vars {
+        text = text.replace(&format!("{{{name}}}"), &format!("{{({expr}):.2f}}")).replace(&format!("{{{name}:"), &format!("{{({expr}):"));
+    }
+    if !text.contains('{') {
+        return Err(ToolError("readout needs at least one {placeholder}, e.g. \"v = {v:.1f} m/s\"".into()));
+    }
+    let known: Vec<&str> = vars.iter().map(|v| v.0).collect();
+    crate::tools::text::check_template(d, &text).map_err(|e| ToolError(format!("{} (readout placeholders here: {})", e.0, known.join(", "))))?;
+    let rid = format!("{id}_readout");
+    fresh_check(d, &rid)?;
+    put(d, text_obj(&rid, wid, &text, [n(w.x[1] - 10.0 / w.sx), n(w.y[1] - 22.0 / w.sy)], 26.0, C_MUTED, "right"));
+    reveal(d, &rid, start, 0.5, false);
+    created.push(rid);
+    Ok(())
 }
 
 /// Build a body group into `d` (shared with the motion tools).
 pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
     let kind = a.kind.clone().unwrap_or_else(|| "ball".into());
-    if !["ball", "block", "cart"].contains(&kind.as_str()) {
-        return Err(ToolError(format!("unknown body kind `{kind}` (ball, block or cart)")));
+    if !BODY_KINDS.contains(&kind.as_str()) {
+        return Err(ToolError(format!("unknown body kind `{kind}` (ball, block, cart or spring_end)")));
     }
     let size = a.size.unwrap_or(0.6);
     check_pos(size, "size")?;
@@ -362,7 +495,7 @@ pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
     fresh_check(d, &id)?;
     let w = get_world(d, &wid)?;
     let col = color_of(&a.color, d, C_BODY)?;
-    let h = body_height(&kind, size);
+    let h = body_height_in(&kind, size, &w);
     let x = opt_expr(d, &a.x, "0")?;
     let y = match &a.y {
         Some(c) => expr_of(d, c)?,
@@ -376,25 +509,41 @@ pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
             put(d, json!({"id": shape, "type": "point", "on": wid, "x": "0", "y": "0", "radius": r, "color": col}));
             kids.push(shape.clone());
         }
-        "block" => {
+        "block" | "spring_end" => {
             let (hw, hh) = (size / 2.0, h / 2.0);
             put(d, json!({"id": shape, "type": "polygon", "on": wid, "closed": true, "color": col, "width": 3, "fill": col, "fill_opacity": 0.35,
                 "points": [[n(-hw), n(-hh)], [n(hw), n(-hh)], [n(hw), n(hh)], [n(-hw), n(hh)]]}));
             kids.push(shape.clone());
+            if kind == "spring_end" {
+                // a hook on the left face: out, up and back, like the eye a spring catches on
+                let hook = format!("{id}_hook");
+                fresh_check(d, &hook)?;
+                let (o, u) = (size * 0.15, size * 0.12);
+                put(d, json!({"id": hook, "type": "polyline", "on": wid, "closed": false, "color": C_HUB, "width": 3,
+                    "points": [[n(-hw), n(0.0)], [n(-hw - o), n(0.0)], [n(-hw - o), n(u)], [n(-hw - o * 0.3), n(u)]]}));
+                kids.push(hook);
+            }
         }
         _ => {
             let hw = size * 0.7;
-            let wr = size * 0.12;
-            let (b0, b1) = (-h / 2.0 + wr * 2.0, h / 2.0);
+            let wr = size * 0.16;
+            // pixel proportions: a metre of height may be a different length than a metre of width
+            let ky = w.sx / w.sy;
+            let (b0, b1) = (-h / 2.0 + wr * ky * 2.0, h / 2.0);
             put(d, json!({"id": shape, "type": "polygon", "on": wid, "closed": true, "color": col, "width": 3, "fill": col, "fill_opacity": 0.35,
                 "points": [[n(-hw), n(b0)], [n(hw), n(b0)], [n(hw), n(b1)], [n(-hw), n(b1)]]}));
             kids.push(shape.clone());
             for (i, wx) in [-hw * 0.55, hw * 0.55].iter().enumerate() {
                 let wheel = format!("{id}_wheel{}", i + 1);
                 fresh_check(d, &wheel)?;
-                let r = (wr * w.sx).clamp(3.0, 30.0);
-                put(d, json!({"id": wheel, "type": "point", "on": wid, "x": n(*wx), "y": n(-h / 2.0 + wr), "radius": r, "color": col}));
+                // wheels are polygons, not points: a point whose group-relative y is below the world's y_min is culled
+                let ring = |rad: f64| -> Vec<[String; 2]> { (0..24).map(|k| { let t = std::f64::consts::TAU * k as f64 / 24.0; [n(wx + rad * t.cos()), n(-h / 2.0 + (wr + rad * t.sin()) * ky)] }).collect() };
+                put(d, json!({"id": wheel, "type": "polygon", "on": wid, "closed": true, "color": C_WHEEL, "width": 2, "fill": C_WHEEL, "fill_opacity": 0.9, "points": ring(wr)}));
                 kids.push(wheel);
+                let hub = format!("{id}_hub{}", i + 1);
+                fresh_check(d, &hub)?;
+                put(d, json!({"id": hub, "type": "polygon", "on": wid, "closed": true, "color": C_HUB, "width": 1, "fill": C_HUB, "fill_opacity": 1.0, "points": ring(wr * 0.4)}));
+                kids.push(hub);
             }
         }
     }
@@ -402,7 +551,7 @@ pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
         let lid = format!("{id}_label");
         fresh_check(d, &lid)?;
         // keep the label off the y axis: when the body is within half a label of the left edge, shift the label right
-        let need = (prayog_core::text::text_width(l, 20.0) as f64 / 2.0 + 12.0) / w.sx;
+        let need = (prayog_core::text::text_width(l, (20.0 * LABEL_SCALE).round() as f32) as f64 / 2.0 + 12.0) / w.sx;
         let near = match eval0(d, &x) {
             Some(x0) if as_num(&x).is_some() => x0 - w.x[0] < need,
             _ => true,
@@ -412,7 +561,11 @@ pub fn make_body(d: &mut Doc, a: &BodyArgs) -> Result<()> {
         kids.push(lid);
     }
     let tr = translate(&w, &x, &y);
-    put(d, json!({"id": id, "label": format!("{kind} {id}"), "type": "group", "children": kids, "transform": {"translate": tr, "origin": ["0", "0"]}}));
+    let mut grp = json!({"id": id, "label": format!("{kind} {id}"), "type": "group", "children": kids, "transform": {"translate": tr, "origin": ["0", "0"]}});
+    if let Some(st) = body_style(&kind, &a.style)? {
+        grp["style"] = st;
+    }
+    put(d, grp);
     if a.reveal.unwrap_or(true) {
         let st = default_start(d, a.start);
         reveal(d, &id, st, 0.5, true);
@@ -428,7 +581,7 @@ fn phys_body(s: &mut Session, a: BodyArgs) -> Result<Outcome> {
     s.edit(|d| make_body(d, &a))?;
     let d = s.doc();
     let (x0, y0) = (eval0(d, &opt_expr(d, &a.x, "0")?), a.y.as_ref().and_then(|c| expr_of(d, c).ok()).and_then(|e| eval0(d, &e)));
-    Ok(Outcome::new(format!("{kind} `{id}` on world `{wid}`")).created(vec![id]).data(json!({"x0": x0, "y0": y0, "height_m": r4(body_height(&kind, size))})))
+    Ok(Outcome::new(format!("{kind} `{id}` on world `{wid}`")).created(vec![id]).data(json!({"x0": x0, "y0": y0, "height_m": r4(get_world(d, &wid).map_or_else(|_| body_height(&kind, size), |w| body_height_in(&kind, size, &w)))})))
 }
 
 // ---------------------------------------------------------------- phys_vector
@@ -538,11 +691,15 @@ pub fn build_vector(d: &mut Doc, v: &VecSpec) -> Result<()> {
     // label a little beyond the tip, on the side the arrow points
     let w = get_world(d, &v.world)?;
     // The label sits just beyond the tip, and never closer to the tail than the body's edge plus the label itself.
-    let half_w = prayog_core::text::text_width(&v.label, 22.0) as f64 / 2.0;
-    let lx = format!("sign({tx})*(max(abs({tx}),{})+{})", n(v.clear[0]), n((half_w + 6.0) / w.sx));
+    let half_w = prayog_core::text::text_width(&v.label, (22.0 * LABEL_SCALE).round() as f32) as f64 / 2.0;
+    // a (nearly) vertical arrow keeps its label to the right of the shaft, clear of the y axis and the arrow itself
+    let lx = format!("sign({tx})*(max(abs({tx}),{})+{})+step(4-abs({tx})*{})*{}", n(v.clear[0]), n((half_w + 6.0) / w.sx), n(w.sx), n((half_w + 8.0) / w.sx));
     // text is drawn above its baseline: 8 px above an up-pointing tip, 22 px below a down-pointing one, centred on a horizontal arrow
-    let ly = format!("sign({ty})*max(abs({ty}),{})+(15*sign({ty})-7)*{}", n(v.clear[1]), n(1.0 / w.sy));
-    put(d, text_obj(&lid, &v.world, &v.label, [lx, ly], 22.0, &v.color, "center"));
+    let ly = format!("sign({ty})*max(abs({ty}),{})+(20*sign({ty})-9)*{}", n(v.clear[1]), n(1.0 / w.sy));
+    let mut lbl = text_obj(&lid, &v.world, &v.label, [lx, ly], 22.0, &v.color, "center");
+    // an arrow shorter than 6 px has nothing to name: hide its label (e.g. vA when vA = 0)
+    lbl["opacity"] = json!(format!("step(abs({tx})*{}+abs({ty})*{}-6)", n(w.sx), n(w.sy)));
+    put(d, lbl);
     kids.push(lid);
     if v.components {
         for (suffix, to) in [("x", [tx.clone(), "0".to_string()]), ("y", ["0".to_string(), ty.clone()])] {

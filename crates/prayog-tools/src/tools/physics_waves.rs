@@ -28,8 +28,14 @@ pub struct WaveArgs {
     pub mode: Option<String>,
     /// Amplitude of the first wave in metres.
     pub amplitude: f64,
-    /// Wavelength in metres.
-    pub wavelength: f64,
+    /// Wavelength in metres (give this, or `n` for a standing wave on a fixed string).
+    pub wavelength: Option<f64>,
+    /// Standing wave on a string fixed at both ends: the harmonic number n = 1, 2, 3 ... Then lambda = 2 L / n with nodes at both ends (n = 1 is the fundamental, half a wavelength between the ends), the string running from the world's left edge for `length` metres. Replaces `wavelength`.
+    pub n: Option<u32>,
+    /// With `n`: length L of the fixed string in metres (default: the width of the world).
+    pub length: Option<f64>,
+    /// Mark lambda (a dimension line between two crests, `λ = 4 m`) and the amplitude (a vertical dimension from the axis to a crest, `A = 1 m`; for a standing wave `2A`, the antinode's swing). Travelling and standing modes; default true when the world has room for them.
+    pub marks: Option<bool>,
     /// Frequency in Hz.
     pub frequency: f64,
     /// `right` (default) or `left`: direction of the (first) travelling wave.
@@ -48,6 +54,8 @@ pub struct WaveArgs {
     pub time_scale: Option<f64>,
     /// Seconds the motion lasts on screen (`periods` periods are played in exactly this time); replaces `time_scale` (give one of the two).
     pub duration: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
+    pub fade_out: Option<bool>,
     /// Travelling: x of the tracked particle in metres (default: about 1.25 wavelengths from the left edge). `particle:false` hides it.
     pub particle: Option<Value>,
     /// Standing: also draw the two travelling waves that make it, dashed (default true). Superposition always draws its two waves.
@@ -92,15 +100,41 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
     if !["travelling", "standing", "superposition"].contains(&mode.as_str()) {
         return Err(ToolError(format!("unknown mode `{mode}` (travelling, standing or superposition)")));
     }
-    for (v, w) in [(a.amplitude, "amplitude"), (a.wavelength, "wavelength"), (a.frequency, "frequency")] {
+    // wavelength: given, or from the harmonic n on a fixed string (lambda = 2 L / n)
+    let (lam, string_len) = match (a.wavelength, a.n) {
+        (Some(_), Some(_)) => return Err(ToolError("give `wavelength` or `n`, not both (with `n`, lambda = 2 L / n)".into())),
+        (None, None) => return Err(ToolError("give `wavelength` (m) or, for a standing wave on a fixed string, the harmonic number `n`".into())),
+        (Some(l), None) => {
+            if a.length.is_some() {
+                return Err(ToolError("`length` goes with `n` (the fixed string's length)".into()));
+            }
+            (l, None)
+        }
+        (None, Some(nh)) => {
+            if mode != "standing" {
+                return Err(ToolError("`n` (harmonic number) is for mode `standing`".into()));
+            }
+            if nh == 0 {
+                return Err(ToolError("n must be 1 or more (n = 1 is the fundamental)".into()));
+            }
+            let wd = get_world(s.doc(), &wid)?;
+            let len = a.length.unwrap_or(wd.x[1] - wd.x[0]);
+            check_pos(len, "length")?;
+            if len > wd.x[1] - wd.x[0] + 1e-9 {
+                return Err(ToolError(format!("the string is {} m long but the world is only {} m wide", n(len), n(wd.x[1] - wd.x[0]))));
+            }
+            (2.0 * len / nh as f64, Some((len, nh)))
+        }
+    };
+    for (v, w) in [(a.amplitude, "amplitude"), (lam, "wavelength"), (a.frequency, "frequency")] {
         check_pos(v, w)?;
     }
     let periods = a.periods.unwrap_or(2.0);
     check_pos(periods, "periods")?;
-    let w1 = Wv { a: a.amplitude, lam: a.wavelength, f: a.frequency, dir: dir_of(&a.direction, "direction")? };
+    let w1 = Wv { a: a.amplitude, lam, f: a.frequency, dir: dir_of(&a.direction, "direction")? };
     let w2 = Wv {
         a: a.amplitude2.unwrap_or(a.amplitude),
-        lam: a.wavelength2.unwrap_or(a.wavelength * 0.75),
+        lam: a.wavelength2.unwrap_or(lam * 0.75),
         f: a.frequency2.unwrap_or(a.frequency),
         dir: if a.direction2.is_some() { dir_of(&a.direction2, "direction2")? } else { w1.dir },
     };
@@ -143,8 +177,15 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
         let t0 = start + 0.8;
         let tr = format!("{id}_t");
         ensure_tracker(d, &tr, 0.0)?;
+        // a fixed string (harmonic `n`) has its nodes at both ends: it runs from the left edge for its length
+        let (xo, xe) = match string_len {
+            Some((l, _)) => (x0, x0 + l),
+            None => (0.0, x1),
+        };
+        let (cx0, cx1) = if string_len.is_some() { (x0, xe) } else { (x0, x1) };
+        let xs = if xo == 0.0 { "x".to_string() } else { format!("(x-{})", n(xo)) };
         let curve = |id: &str, label: &str, expr: String, col: &str, width: f64, dash: bool| -> Value {
-            let mut o = json!({"id": id, "label": label, "type": "graph", "on": wid, "expr": expr, "x_range": [n(x0), n(x1)], "color": col, "width": width});
+            let mut o = json!({"id": id, "label": label, "type": "graph", "on": wid, "expr": expr, "x_range": [n(cx0), n(cx1)], "color": col, "width": width});
             if dash {
                 o["dash"] = json!([10, 8]);
             }
@@ -179,11 +220,40 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                     extra["particle_x"] = json!(xp);
                     extra["particle_max_speed"] = json!(r6(w1.a * w1.w()));
                 }
+                // marks riding on a crest (they follow it, wrapping back one wavelength to the next crest): lambda to the
+                // next crest above the wave, and the amplitude from the axis up to the crest
+                if a.marks.unwrap_or(true) && w.y[1] >= amax * 1.4 + 46.0 / w.sy {
+                    let lam = w1.lam;
+                    let xb = x0 + 0.3 * lam;
+                    let xc = format!("(({})+mod({}+({})*{tr}-({}),{}))", n(xb), n(lam / 4.0), n(w1.dir * w1.f * lam), n(xb), n(lam));
+                    let (ml, mll, ma, mal) = (format!("{id}_lam"), format!("{id}_lam_lbl"), format!("{id}_amp"), format!("{id}_amp_lbl"));
+                    let ya = amax * 1.4;
+                    if x1 >= xb + 2.0 * lam {
+                        for i in [&ml, &mll] {
+                            fresh_check(d, i)?;
+                        }
+                        let mut seg = seg_obj(&ml, &wid, [xc.clone(), n(ya)], [format!("{xc}+{}", n(lam)), n(ya)], C_ACC, 3.0, true);
+                        seg["arrow"] = json!("both");
+                        put(d, seg);
+                        put(d, text_obj(&mll, &wid, &format!("λ = {} m", r4(lam)), [format!("{xc}+{}", n(lam / 2.0)), n(ya + 26.0 / w.sy)], 20.0, C_ACC, "center"));
+                        reveal(d, &ml, start + 0.6, 0.5, false);
+                        reveal(d, &mll, start + 0.6, 0.5, false);
+                        created.extend([ml, mll]);
+                    }
+                    for i in [&ma, &mal] {
+                        fresh_check(d, i)?;
+                    }
+                    put(d, seg_obj(&ma, &wid, [xc.clone(), "0".into()], [xc.clone(), n(w1.a)], C_ACC, 3.0, true));
+                    put(d, text_obj(&mal, &wid, &format!("A = {} m", r4(w1.a)), [xc.clone(), n(w1.a + 22.0 / w.sy)], 20.0, C_ACC, "center"));
+                    reveal(d, &ma, start + 0.6, 0.5, false);
+                    reveal(d, &mal, start + 0.6, 0.5, false);
+                    created.extend([ma, mal]);
+                }
                 info_lines.push(format!("λ = {} m,  f = {} Hz,  v = fλ = {} m/s", r4(w1.lam), r4(w1.f), r4(w1.f * w1.lam)));
             }
             "standing" => {
                 let (k, om) = (w1.k(), w1.w());
-                y_expr = format!("({})*sin({}*x)*cos({}*{tr})", n(2.0 * w1.a), n(k), n(om));
+                y_expr = format!("({})*sin({}*{xs})*cos({}*{tr})", n(2.0 * w1.a), n(k), n(om));
                 let cid = format!("{id}_w1");
                 fresh_check(d, &cid)?;
                 put(d, curve(&cid, "standing wave", y_expr.clone(), C_BODY, 4.0, false));
@@ -194,7 +264,7 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                         let cid = format!("{id}_{suffix}");
                         fresh_check(d, &cid)?;
                         let comp = Wv { a: w1.a, lam: w1.lam, f: w1.f, dir };
-                        let mut o = curve(&cid, if dir > 0.0 { "wave to the right" } else { "wave to the left" }, comp.expr("x", &tr), col, 2.0, true);
+                        let mut o = curve(&cid, if dir > 0.0 { "wave to the right" } else { "wave to the left" }, comp.expr(&xs, &tr), col, 2.0, true);
                         o["opacity"] = json!("0.6");
                         put(d, o);
                         reveal(d, &cid, start + 0.2, 0.6, false);
@@ -204,15 +274,20 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                 // nodes at n lambda/2, antinodes at (n + 1/2) lambda/2
                 let half = w1.lam / 2.0;
                 let (mut nodes, mut anti) = (vec![], vec![]);
-                let mut j = (x0 / half).ceil() as i64;
-                while (j as f64) * half <= x1 + 1e-9 {
-                    nodes.push(r6(j as f64 * half));
-                    j += 1;
-                }
-                let mut j = ((x0 / half) - 0.5).ceil() as i64;
-                while (j as f64 + 0.5) * half <= x1 + 1e-9 {
-                    anti.push(r6((j as f64 + 0.5) * half));
-                    j += 1;
+                if let Some((_, nh)) = string_len {
+                    nodes = (0..=nh).map(|j| r6(xo + j as f64 * half)).collect();
+                    anti = (0..nh).map(|j| r6(xo + (j as f64 + 0.5) * half)).collect();
+                } else {
+                    let mut j = (x0 / half).ceil() as i64;
+                    while (j as f64) * half <= x1 + 1e-9 {
+                        nodes.push(r6(j as f64 * half));
+                        j += 1;
+                    }
+                    let mut j = ((x0 / half) - 0.5).ceil() as i64;
+                    while (j as f64 + 0.5) * half <= x1 + 1e-9 {
+                        anti.push(r6((j as f64 + 0.5) * half));
+                        j += 1;
+                    }
                 }
                 for (i, x) in nodes.iter().enumerate() {
                     let pid = format!("{id}_n{}", i + 1);
@@ -224,7 +299,7 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                 for (i, x) in anti.iter().enumerate() {
                     let pid = format!("{id}_a{}", i + 1);
                     fresh_check(d, &pid)?;
-                    let sg = (k * x).sin().signum();
+                    let sg = (k * (x - xo)).sin().signum();
                     put(d, json!({"id": pid, "label": "antinode", "type": "point", "on": wid, "x": n(*x), "y": format!("({})*cos({}*{tr})", n(2.0 * w1.a * sg), n(om)), "radius": 7, "color": C_ACC}));
                     reveal(d, &pid, start + 0.6, 0.4, true);
                     created.push(pid);
@@ -244,6 +319,36 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                     reveal(d, &bl, t0 + 0.2, 0.5, false);
                     created.extend([br, bl]);
                 }
+                // marks: lambda between two crests (same-sign antinodes, a wavelength apart) and the antinode's swing 2A
+                if a.marks.unwrap_or(true) && w.y[1] >= amax * 1.6 {
+                    let lam = w1.lam;
+                    let crest = anti.iter().copied().find(|x| (k * (x - xo)).sin() > 0.0 && anti.iter().any(|y| (y - x - lam).abs() < 1e-6));
+                    let (ml, mll, ma, mal) = (format!("{id}_lam"), format!("{id}_lam_lbl"), format!("{id}_amp"), format!("{id}_amp_lbl"));
+                    let ya = amax * 1.35;
+                    if let Some(xa) = crest {
+                        for i in [&ml, &mll] {
+                            fresh_check(d, i)?;
+                        }
+                        let mut seg = seg_obj(&ml, &wid, [n(xa), n(ya)], [n(xa + lam), n(ya)], C_ACC, 3.0, true);
+                        seg["arrow"] = json!("both");
+                        put(d, seg);
+                        put(d, text_obj(&mll, &wid, &format!("λ = {} m", r4(lam)), [n(xa + lam / 2.0), n(ya + 26.0 / w.sy)], 20.0, C_ACC, "center"));
+                        reveal(d, &ml, t0 + 0.2, 0.5, false);
+                        reveal(d, &mll, t0 + 0.2, 0.5, false);
+                        created.extend([ml, mll]);
+                    }
+                    // the amplitude of the standing wave at an antinode is 2A: from the axis to the antinode's highest point
+                    if let Some(xa) = anti.iter().copied().find(|x| (k * (x - xo)).sin() > 0.0).or(anti.first().copied()) {
+                        for i in [&ma, &mal] {
+                            fresh_check(d, i)?;
+                        }
+                        put(d, seg_obj(&ma, &wid, [n(xa), "0".into()], [n(xa), n(amax)], C_ACC, 3.0, true));
+                        put(d, text_obj(&mal, &wid, &format!("2A = {} m", r4(amax)), [n(xa), n(amax + 22.0 / w.sy)], 20.0, C_ACC, "center"));
+                        reveal(d, &ma, t0 + 0.2, 0.5, false);
+                        reveal(d, &mal, t0 + 0.2, 0.5, false);
+                        created.extend([ma, mal]);
+                    }
+                }
                 info_lines.push(format!("λ = {} m,  f = {} Hz,  v = fλ = {} m/s", r4(w1.lam), r4(w1.f), r4(w1.f * w1.lam)));
                 extra["nodes"] = json!(nodes);
                 extra["antinodes"] = json!(anti);
@@ -256,7 +361,7 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                     let cid = format!("{id}_{suffix}");
                     fresh_check(d, &cid)?;
                     put(d, curve(&cid, label, expr, col, wd, dash));
-                    reveal(d, &cid, if suffix == "sum" { start + 0.4 } else { start }, 0.8, false);
+                    reveal(d, &cid, start, 0.8, false);
                     created.push(cid);
                 }
                 // the key sits in one row at the top, right to left, clear of the info text on the left
@@ -265,9 +370,9 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                     let lid = format!("{id}_key{}", 3 - i);
                     fresh_check(d, &lid)?;
                     put(d, text_obj(&lid, &wid, txt, [n(xr), n(w.y[1] - 0.07 * (w.y[1] - w.y[0]))], 22.0, col, "right"));
-                    reveal(d, &lid, start + 0.6, 0.4, false);
+                    reveal(d, &lid, start, 0.4, false);
                     created.push(lid);
-                    xr -= (prayog_core::text::text_width(txt, 22.0) as f64 + 28.0) / w.sx;
+                    xr -= (prayog_core::text::text_width(txt, 22.0) as f64 + 36.0) / w.sx;
                 }
                 info_lines.push(format!("v = fλ: {} m/s and {} m/s", r4(w1.f * w1.lam), r4(w2.f * w2.lam)));
                 extra["speed2"] = json!(r6(w2.f * w2.lam));
@@ -294,6 +399,11 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
         tween(d, &tr, 0.0, periods * period, t0, dur)?;
         data = json!({"id": id, "mode": mode, "time": tr, "speed": r6(w1.f * w1.lam), "period": r6(period), "frequency": w1.f, "wavelength": w1.lam,
             "wave_number": r6(w1.k()), "omega": r6(w1.w()), "amplitude": w1.a, "y_expr": y_expr, "start": start, "motion_starts": r3(t0), "end": r3(t0 + dur), "time_scale": r6(slow)});
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, &wid, t0 + dur);
+            data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
+        }
         if let (Some(o), Some(e)) = (data.as_object_mut(), extra.as_object()) {
             o.extend(e.clone());
         }

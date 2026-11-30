@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Kepler's laws",
-  "duration": 29.1,
+  "duration": 30.6,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -11,7 +11,8 @@
     "g": 9.81,
     "k1_p_E": 0.0,
     "o2_E": 0.0,
-    "o3_E": 0.0
+    "o3_E": 0.0,
+    "tp": 0.0
   },
   "objects": [
     {
@@ -44,12 +45,13 @@
       "rect": [
         81.0,
         95.0,
-        1117.0,
+        1118.0,
         490.0
       ],
       "show": false,
       "clip": true,
-      "tick_format": "decimal"
+      "tick_format": "decimal",
+      "show_y_axis": true
     },
     {
       "id": "k1_p_sun",
@@ -69,7 +71,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "k1_world",
       "at": [
@@ -87,7 +89,7 @@
       "y": "(0)+(1.732051)*sin(s)",
       "s_range": [
         0,
-        6.283185
+        6.283185307179586
       ],
       "color": "#c9ced6",
       "width": 2,
@@ -116,7 +118,7 @@
       "on": "k1_world",
       "x": "0",
       "y": "0",
-      "radius": 15.638,
+      "radius": 15.652,
       "color": "#e8eaed"
     },
     {
@@ -128,13 +130,23 @@
       ],
       "transform": {
         "translate": [
-          "(117.854354)*((1)+(2)*(cos(k1_p_E)-(0.5)))",
+          "(117.959864)*((1)+(2)*(cos(k1_p_E)-(0.5)))",
           "(-117.873466)*((0)+(1.732051)*sin(k1_p_E))"
         ],
         "origin": [
           "0",
           "0"
         ]
+      },
+      "style": {
+        "preset": "raised",
+        "gradient": {
+          "kind": "radial",
+          "stops": [
+            "lighter:0.55",
+            "darker:0.25"
+          ]
+        }
       }
     },
     {
@@ -149,7 +161,7 @@
         "(0.155939)*(-(4.442883)*sin(k1_p_E)/(1-(0.5)*cos(k1_p_E)))",
         "(0.155939)*((3.847649)*cos(k1_p_E)/(1-(0.5)*cos(k1_p_E)))"
       ],
-      "color": "#81c784",
+      "color": "#58c4dd",
       "width": 5.0,
       "arrow": "end"
     },
@@ -161,14 +173,15 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "center",
       "on": "k1_world",
       "at": [
-        "sign((0.155939)*(-(4.442883)*sin(k1_p_E)/(1-(0.5)*cos(k1_p_E))))*(max(abs((0.155939)*(-(4.442883)*sin(k1_p_E)/(1-(0.5)*cos(k1_p_E)))),0.132689)+0.106146)",
-        "sign((0.155939)*((3.847649)*cos(k1_p_E)/(1-(0.5)*cos(k1_p_E))))*max(abs((0.155939)*((3.847649)*cos(k1_p_E)/(1-(0.5)*cos(k1_p_E)))),0.132668)+(15*sign((0.155939)*((3.847649)*cos(k1_p_E)/(1-(0.5)*cos(k1_p_E))))-7)*0.008484"
+        "sign((0.155939)*(-(4.442883)*sin(k1_p_E)/(1-(0.5)*cos(k1_p_E))))*(max(abs((0.155939)*(-(4.442883)*sin(k1_p_E)/(1-(0.5)*cos(k1_p_E)))),0.132689)+0.116085)+step(4-abs((0.155939)*(-(4.442883)*sin(k1_p_E)/(1-(0.5)*cos(k1_p_E))))*117.959864)*0.13304",
+        "sign((0.155939)*((3.847649)*cos(k1_p_E)/(1-(0.5)*cos(k1_p_E))))*max(abs((0.155939)*((3.847649)*cos(k1_p_E)/(1-(0.5)*cos(k1_p_E)))),0.132786)+(20*sign((0.155939)*((3.847649)*cos(k1_p_E)/(1-(0.5)*cos(k1_p_E))))-9)*0.008484"
       ],
-      "color": "#81c784"
+      "color": "#58c4dd",
+      "opacity": "step(abs((0.155939)*(-(4.442883)*sin(k1_p_E)/(1-(0.5)*cos(k1_p_E))))*117.959864+abs((0.155939)*((3.847649)*cos(k1_p_E)/(1-(0.5)*cos(k1_p_E))))*117.873466-6)"
     },
     {
       "id": "k1_p_v",
@@ -180,7 +193,7 @@
       ],
       "transform": {
         "translate": [
-          "(117.854354)*((1)+(2)*(cos(k1_p_E)-(0.5)))",
+          "(117.959864)*((1)+(2)*(cos(k1_p_E)-(0.5)))",
           "(-117.873466)*((0)+(1.732051)*sin(k1_p_E))"
         ],
         "origin": [
@@ -197,11 +210,11 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "left",
       "on": "k1_world",
       "at": [
-        "2.593953",
+        "2.593422",
         "0"
       ],
       "color": "#ff8a65"
@@ -214,11 +227,11 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "right",
       "on": "k1_world",
       "at": [
-        "-2.593953",
+        "-2.593422",
         "0"
       ],
       "color": "#ff8a65"
@@ -486,7 +499,7 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "left",
       "on": "k1_world",
       "at": [
@@ -549,14 +562,15 @@
         1.0
       ],
       "rect": [
-        40.0,
-        185.0,
-        720.0,
-        461.0
+        30.0,
+        150.0,
+        790.0,
+        505.0
       ],
       "show": false,
       "clip": true,
-      "tick_format": "decimal"
+      "tick_format": "decimal",
+      "show_y_axis": true
     },
     {
       "id": "o2_sun",
@@ -576,12 +590,12 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "w2",
       "at": [
         "0",
-        "0.333189"
+        "0.304158"
       ],
       "color": "#c9ced6",
       "opacity": "0"
@@ -595,7 +609,7 @@
       "y": "(0)+(1.732051)*sin(s)",
       "s_range": [
         0,
-        6.283185
+        6.283185307179586
       ],
       "color": "#4fc3f7",
       "width": 2,
@@ -624,8 +638,8 @@
       "on": "w2",
       "x": "0",
       "y": "0",
-      "radius": 10.080000000000002,
-      "color": "#e8eaed"
+      "radius": 11.06,
+      "color": "#4fc3f7"
     },
     {
       "id": "o2",
@@ -636,13 +650,23 @@
       ],
       "transform": {
         "translate": [
-          "(72)*((0)+(2)*(cos(o2_E)-(0.5)))",
-          "(-72.03125)*((0)+(1.732051)*sin(o2_E))"
+          "(79)*((0)+(2)*(cos(o2_E)-(0.5)))",
+          "(-78.90625)*((0)+(1.732051)*sin(o2_E))"
         ],
         "origin": [
           "0",
           "0"
         ]
+      },
+      "style": {
+        "preset": "raised",
+        "gradient": {
+          "kind": "radial",
+          "stops": [
+            "lighter:0.55",
+            "darker:0.25"
+          ]
+        }
       }
     },
     {
@@ -653,7 +677,7 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "left",
       "on": "w2",
       "at": [
@@ -681,12 +705,12 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "w2",
       "at": [
         "0",
-        "0.333189"
+        "0.304158"
       ],
       "color": "#c9ced6"
     },
@@ -699,7 +723,7 @@
       "y": "(0)+(2.598076)*sin(s)",
       "s_range": [
         0,
-        6.283185
+        6.283185307179586
       ],
       "color": "#ffb74d",
       "width": 2,
@@ -728,8 +752,8 @@
       "on": "w2",
       "x": "0",
       "y": "0",
-      "radius": 10.080000000000002,
-      "color": "#e8eaed"
+      "radius": 11.06,
+      "color": "#ffb74d"
     },
     {
       "id": "o3",
@@ -740,13 +764,23 @@
       ],
       "transform": {
         "translate": [
-          "(72)*((0)+(3)*(cos(o3_E)-(0.5)))",
-          "(-72.03125)*((0)+(2.598076)*sin(o3_E))"
+          "(79)*((0)+(3)*(cos(o3_E)-(0.5)))",
+          "(-78.90625)*((0)+(2.598076)*sin(o3_E))"
         ],
         "origin": [
           "0",
           "0"
         ]
+      },
+      "style": {
+        "preset": "raised",
+        "gradient": {
+          "kind": "radial",
+          "stops": [
+            "lighter:0.55",
+            "darker:0.25"
+          ]
+        }
       }
     },
     {
@@ -757,7 +791,7 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "left",
       "on": "w2",
       "at": [
@@ -772,7 +806,7 @@
       "type": "text",
       "text": "a = 2 m: T = 2.83 s",
       "pos": [
-        250.0,
+        300.0,
         135.0
       ],
       "size": 28.0,
@@ -785,13 +819,30 @@
       "type": "text",
       "text": "a = 3 m: T = 5.20 s",
       "pos": [
-        250.0,
+        300.0,
         168.0
       ],
       "size": 28.0,
       "align": "center",
       "max_width": 400.0,
       "color": "#ffb74d"
+    },
+    {
+      "id": "ro2",
+      "type": "text",
+      "text": "orbits: a = 2 m  {tp*2.4/2.8284:.1f}   a = 3 m  {tp*2.4/5.1962:.1f}",
+      "pos": [
+        415.0,
+        612.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "transform": {
+        "translate": [
+          "0",
+          "24"
+        ]
+      }
     },
     {
       "id": "ax",
@@ -883,8 +934,8 @@
       "type": "text",
       "text": "a = 3 m: T² = 27.0 s²",
       "pos": [
-        1040.0,
-        215.0
+        985.0,
+        232.0
       ],
       "size": 28.0,
       "align": "center",
@@ -2494,7 +2545,7 @@
       "tracker": "k1_p_E",
       "from": 7.801622,
       "to": 7.853982,
-      "start": 4.603,
+      "start": 5.003,
       "duration": 0.025495,
       "ease": "linear"
     },
@@ -2504,7 +2555,7 @@
       "tracker": "k1_p_E",
       "from": 7.853982,
       "to": 7.906342,
-      "start": 4.629,
+      "start": 5.029,
       "duration": 0.026172,
       "ease": "linear"
     },
@@ -2514,7 +2565,7 @@
       "tracker": "k1_p_E",
       "from": 7.906342,
       "to": 7.958701,
-      "start": 4.654,
+      "start": 5.054,
       "duration": 0.026847,
       "ease": "linear"
     },
@@ -2524,7 +2575,7 @@
       "tracker": "k1_p_E",
       "from": 7.958701,
       "to": 8.011061,
-      "start": 4.681,
+      "start": 5.081,
       "duration": 0.027519,
       "ease": "linear"
     },
@@ -2534,7 +2585,7 @@
       "tracker": "k1_p_E",
       "from": 8.011061,
       "to": 8.063421,
-      "start": 4.709,
+      "start": 5.109,
       "duration": 0.028187,
       "ease": "linear"
     },
@@ -2544,7 +2595,7 @@
       "tracker": "k1_p_E",
       "from": 8.063421,
       "to": 8.115781,
-      "start": 4.737,
+      "start": 5.137,
       "duration": 0.028849,
       "ease": "linear"
     },
@@ -2554,7 +2605,7 @@
       "tracker": "k1_p_E",
       "from": 8.115781,
       "to": 8.168141,
-      "start": 4.766,
+      "start": 5.166,
       "duration": 0.029501,
       "ease": "linear"
     },
@@ -2564,7 +2615,7 @@
       "tracker": "k1_p_E",
       "from": 8.168141,
       "to": 8.220501,
-      "start": 4.795,
+      "start": 5.195,
       "duration": 0.030144,
       "ease": "linear"
     },
@@ -2574,7 +2625,7 @@
       "tracker": "k1_p_E",
       "from": 8.220501,
       "to": 8.272861,
-      "start": 4.825,
+      "start": 5.225,
       "duration": 0.030776,
       "ease": "linear"
     },
@@ -2584,7 +2635,7 @@
       "tracker": "k1_p_E",
       "from": 8.272861,
       "to": 8.325221,
-      "start": 4.856,
+      "start": 5.256,
       "duration": 0.031394,
       "ease": "linear"
     },
@@ -2594,7 +2645,7 @@
       "tracker": "k1_p_E",
       "from": 8.325221,
       "to": 8.37758,
-      "start": 4.887,
+      "start": 5.287,
       "duration": 0.031996,
       "ease": "linear"
     },
@@ -2604,7 +2655,7 @@
       "tracker": "k1_p_E",
       "from": 8.37758,
       "to": 8.42994,
-      "start": 4.92,
+      "start": 5.32,
       "duration": 0.032582,
       "ease": "linear"
     },
@@ -2614,7 +2665,7 @@
       "tracker": "k1_p_E",
       "from": 8.42994,
       "to": 8.4823,
-      "start": 4.953,
+      "start": 5.353,
       "duration": 0.033148,
       "ease": "linear"
     },
@@ -2624,7 +2675,7 @@
       "tracker": "k1_p_E",
       "from": 8.4823,
       "to": 8.53466,
-      "start": 4.985,
+      "start": 5.385,
       "duration": 0.033695,
       "ease": "linear"
     },
@@ -2634,7 +2685,7 @@
       "tracker": "k1_p_E",
       "from": 8.53466,
       "to": 8.58702,
-      "start": 5.019,
+      "start": 5.419,
       "duration": 0.034221,
       "ease": "linear"
     },
@@ -2644,7 +2695,7 @@
       "tracker": "k1_p_E",
       "from": 8.58702,
       "to": 8.63938,
-      "start": 5.053,
+      "start": 5.453,
       "duration": 0.034724,
       "ease": "linear"
     },
@@ -2654,7 +2705,7 @@
       "tracker": "k1_p_E",
       "from": 8.63938,
       "to": 8.69174,
-      "start": 5.088,
+      "start": 5.488,
       "duration": 0.035202,
       "ease": "linear"
     },
@@ -2664,7 +2715,7 @@
       "tracker": "k1_p_E",
       "from": 8.69174,
       "to": 8.7441,
-      "start": 5.123,
+      "start": 5.523,
       "duration": 0.035654,
       "ease": "linear"
     },
@@ -2674,7 +2725,7 @@
       "tracker": "k1_p_E",
       "from": 8.7441,
       "to": 8.796459,
-      "start": 5.159,
+      "start": 5.559,
       "duration": 0.036079,
       "ease": "linear"
     },
@@ -2684,7 +2735,7 @@
       "tracker": "k1_p_E",
       "from": 8.796459,
       "to": 8.848819,
-      "start": 5.195,
+      "start": 5.595,
       "duration": 0.036477,
       "ease": "linear"
     },
@@ -2694,7 +2745,7 @@
       "tracker": "k1_p_E",
       "from": 8.848819,
       "to": 8.901179,
-      "start": 5.232,
+      "start": 5.632,
       "duration": 0.036845,
       "ease": "linear"
     },
@@ -2704,7 +2755,7 @@
       "tracker": "k1_p_E",
       "from": 8.901179,
       "to": 8.953539,
-      "start": 5.269,
+      "start": 5.669,
       "duration": 0.037184,
       "ease": "linear"
     },
@@ -2714,7 +2765,7 @@
       "tracker": "k1_p_E",
       "from": 8.953539,
       "to": 9.005899,
-      "start": 5.305,
+      "start": 5.705,
       "duration": 0.037491,
       "ease": "linear"
     },
@@ -2724,7 +2775,7 @@
       "tracker": "k1_p_E",
       "from": 9.005899,
       "to": 9.058259,
-      "start": 5.343,
+      "start": 5.743,
       "duration": 0.037766,
       "ease": "linear"
     },
@@ -2734,7 +2785,7 @@
       "tracker": "k1_p_E",
       "from": 9.058259,
       "to": 9.110619,
-      "start": 5.381,
+      "start": 5.781,
       "duration": 0.038008,
       "ease": "linear"
     },
@@ -2744,7 +2795,7 @@
       "tracker": "k1_p_E",
       "from": 9.110619,
       "to": 9.162979,
-      "start": 5.419,
+      "start": 5.819,
       "duration": 0.038217,
       "ease": "linear"
     },
@@ -2754,7 +2805,7 @@
       "tracker": "k1_p_E",
       "from": 9.162979,
       "to": 9.215338,
-      "start": 5.457,
+      "start": 5.857,
       "duration": 0.038392,
       "ease": "linear"
     },
@@ -2764,7 +2815,7 @@
       "tracker": "k1_p_E",
       "from": 9.215338,
       "to": 9.267698,
-      "start": 5.495,
+      "start": 5.895,
       "duration": 0.038532,
       "ease": "linear"
     },
@@ -2774,7 +2825,7 @@
       "tracker": "k1_p_E",
       "from": 9.267698,
       "to": 9.320058,
-      "start": 5.534,
+      "start": 5.934,
       "duration": 0.038638,
       "ease": "linear"
     },
@@ -2784,7 +2835,7 @@
       "tracker": "k1_p_E",
       "from": 9.320058,
       "to": 9.372418,
-      "start": 5.573,
+      "start": 5.973,
       "duration": 0.038709,
       "ease": "linear"
     },
@@ -2794,7 +2845,7 @@
       "tracker": "k1_p_E",
       "from": 9.372418,
       "to": 9.424778,
-      "start": 5.611,
+      "start": 6.011,
       "duration": 0.038744,
       "ease": "linear"
     },
@@ -2804,7 +2855,7 @@
       "tracker": "k1_p_E",
       "from": 9.424778,
       "to": 9.477138,
-      "start": 5.65,
+      "start": 6.05,
       "duration": 0.038744,
       "ease": "linear"
     },
@@ -2814,7 +2865,7 @@
       "tracker": "k1_p_E",
       "from": 9.477138,
       "to": 9.529498,
-      "start": 5.689,
+      "start": 6.089,
       "duration": 0.038709,
       "ease": "linear"
     },
@@ -2824,7 +2875,7 @@
       "tracker": "k1_p_E",
       "from": 9.529498,
       "to": 9.581858,
-      "start": 5.728,
+      "start": 6.128,
       "duration": 0.038638,
       "ease": "linear"
     },
@@ -2834,7 +2885,7 @@
       "tracker": "k1_p_E",
       "from": 9.581858,
       "to": 9.634217,
-      "start": 5.766,
+      "start": 6.166,
       "duration": 0.038532,
       "ease": "linear"
     },
@@ -2844,7 +2895,7 @@
       "tracker": "k1_p_E",
       "from": 9.634217,
       "to": 9.686577,
-      "start": 5.805,
+      "start": 6.205,
       "duration": 0.038392,
       "ease": "linear"
     },
@@ -2854,7 +2905,7 @@
       "tracker": "k1_p_E",
       "from": 9.686577,
       "to": 9.738937,
-      "start": 5.843,
+      "start": 6.243,
       "duration": 0.038217,
       "ease": "linear"
     },
@@ -2864,7 +2915,7 @@
       "tracker": "k1_p_E",
       "from": 9.738937,
       "to": 9.791297,
-      "start": 5.881,
+      "start": 6.281,
       "duration": 0.038008,
       "ease": "linear"
     },
@@ -2874,7 +2925,7 @@
       "tracker": "k1_p_E",
       "from": 9.791297,
       "to": 9.843657,
-      "start": 5.919,
+      "start": 6.319,
       "duration": 0.037766,
       "ease": "linear"
     },
@@ -2884,7 +2935,7 @@
       "tracker": "k1_p_E",
       "from": 9.843657,
       "to": 9.896017,
-      "start": 5.957,
+      "start": 6.357,
       "duration": 0.037491,
       "ease": "linear"
     },
@@ -2894,7 +2945,7 @@
       "tracker": "k1_p_E",
       "from": 9.896017,
       "to": 9.948377,
-      "start": 5.995,
+      "start": 6.395,
       "duration": 0.037184,
       "ease": "linear"
     },
@@ -2904,7 +2955,7 @@
       "tracker": "k1_p_E",
       "from": 9.948377,
       "to": 10.000737,
-      "start": 6.031,
+      "start": 6.431,
       "duration": 0.036845,
       "ease": "linear"
     },
@@ -2914,7 +2965,7 @@
       "tracker": "k1_p_E",
       "from": 10.000737,
       "to": 10.053096,
-      "start": 6.069,
+      "start": 6.469,
       "duration": 0.036477,
       "ease": "linear"
     },
@@ -2924,7 +2975,7 @@
       "tracker": "k1_p_E",
       "from": 10.053096,
       "to": 10.105456,
-      "start": 6.105,
+      "start": 6.505,
       "duration": 0.036079,
       "ease": "linear"
     },
@@ -2934,7 +2985,7 @@
       "tracker": "k1_p_E",
       "from": 10.105456,
       "to": 10.157816,
-      "start": 6.141,
+      "start": 6.541,
       "duration": 0.035654,
       "ease": "linear"
     },
@@ -2944,7 +2995,7 @@
       "tracker": "k1_p_E",
       "from": 10.157816,
       "to": 10.210176,
-      "start": 6.177,
+      "start": 6.577,
       "duration": 0.035202,
       "ease": "linear"
     },
@@ -2954,7 +3005,7 @@
       "tracker": "k1_p_E",
       "from": 10.210176,
       "to": 10.262536,
-      "start": 6.212,
+      "start": 6.612,
       "duration": 0.034724,
       "ease": "linear"
     },
@@ -2964,7 +3015,7 @@
       "tracker": "k1_p_E",
       "from": 10.262536,
       "to": 10.314896,
-      "start": 6.247,
+      "start": 6.647,
       "duration": 0.034221,
       "ease": "linear"
     },
@@ -2974,7 +3025,7 @@
       "tracker": "k1_p_E",
       "from": 10.314896,
       "to": 10.367256,
-      "start": 6.281,
+      "start": 6.681,
       "duration": 0.033695,
       "ease": "linear"
     },
@@ -2984,7 +3035,7 @@
       "tracker": "k1_p_E",
       "from": 10.367256,
       "to": 10.419616,
-      "start": 6.315,
+      "start": 6.715,
       "duration": 0.033148,
       "ease": "linear"
     },
@@ -2994,7 +3045,7 @@
       "tracker": "k1_p_E",
       "from": 10.419616,
       "to": 10.471976,
-      "start": 6.348,
+      "start": 6.748,
       "duration": 0.032582,
       "ease": "linear"
     },
@@ -3004,7 +3055,7 @@
       "tracker": "k1_p_E",
       "from": 10.471976,
       "to": 10.524335,
-      "start": 6.38,
+      "start": 6.78,
       "duration": 0.031996,
       "ease": "linear"
     },
@@ -3014,7 +3065,7 @@
       "tracker": "k1_p_E",
       "from": 10.524335,
       "to": 10.576695,
-      "start": 6.413,
+      "start": 6.813,
       "duration": 0.031394,
       "ease": "linear"
     },
@@ -3024,7 +3075,7 @@
       "tracker": "k1_p_E",
       "from": 10.576695,
       "to": 10.629055,
-      "start": 6.444,
+      "start": 6.844,
       "duration": 0.030776,
       "ease": "linear"
     },
@@ -3034,7 +3085,7 @@
       "tracker": "k1_p_E",
       "from": 10.629055,
       "to": 10.681415,
-      "start": 6.475,
+      "start": 6.875,
       "duration": 0.030144,
       "ease": "linear"
     },
@@ -3044,7 +3095,7 @@
       "tracker": "k1_p_E",
       "from": 10.681415,
       "to": 10.733775,
-      "start": 6.505,
+      "start": 6.905,
       "duration": 0.029501,
       "ease": "linear"
     },
@@ -3054,7 +3105,7 @@
       "tracker": "k1_p_E",
       "from": 10.733775,
       "to": 10.786135,
-      "start": 6.534,
+      "start": 6.934,
       "duration": 0.028849,
       "ease": "linear"
     },
@@ -3064,7 +3115,7 @@
       "tracker": "k1_p_E",
       "from": 10.786135,
       "to": 10.838495,
-      "start": 6.563,
+      "start": 6.963,
       "duration": 0.028187,
       "ease": "linear"
     },
@@ -3074,7 +3125,7 @@
       "tracker": "k1_p_E",
       "from": 10.838495,
       "to": 10.890855,
-      "start": 6.591,
+      "start": 6.991,
       "duration": 0.027519,
       "ease": "linear"
     },
@@ -3084,7 +3135,7 @@
       "tracker": "k1_p_E",
       "from": 10.890855,
       "to": 10.943214,
-      "start": 6.619,
+      "start": 7.019,
       "duration": 0.026847,
       "ease": "linear"
     },
@@ -3094,7 +3145,7 @@
       "tracker": "k1_p_E",
       "from": 10.943214,
       "to": 10.995574,
-      "start": 6.646,
+      "start": 7.046,
       "duration": 0.026172,
       "ease": "linear"
     },
@@ -3104,7 +3155,7 @@
       "tracker": "k1_p_E",
       "from": 10.995574,
       "to": 11.047934,
-      "start": 6.671,
+      "start": 7.071,
       "duration": 0.025495,
       "ease": "linear"
     },
@@ -3114,7 +3165,7 @@
       "tracker": "k1_p_E",
       "from": 11.047934,
       "to": 11.100294,
-      "start": 6.697,
+      "start": 7.097,
       "duration": 0.02482,
       "ease": "linear"
     },
@@ -3124,7 +3175,7 @@
       "tracker": "k1_p_E",
       "from": 11.100294,
       "to": 11.152654,
-      "start": 6.722,
+      "start": 7.122,
       "duration": 0.024147,
       "ease": "linear"
     },
@@ -3134,7 +3185,7 @@
       "tracker": "k1_p_E",
       "from": 11.152654,
       "to": 11.205014,
-      "start": 6.746,
+      "start": 7.146,
       "duration": 0.023479,
       "ease": "linear"
     },
@@ -3144,7 +3195,7 @@
       "tracker": "k1_p_E",
       "from": 11.205014,
       "to": 11.257374,
-      "start": 6.77,
+      "start": 7.17,
       "duration": 0.022818,
       "ease": "linear"
     },
@@ -3154,7 +3205,7 @@
       "tracker": "k1_p_E",
       "from": 11.257374,
       "to": 11.309734,
-      "start": 6.792,
+      "start": 7.192,
       "duration": 0.022165,
       "ease": "linear"
     },
@@ -3164,7 +3215,7 @@
       "tracker": "k1_p_E",
       "from": 11.309734,
       "to": 11.362093,
-      "start": 6.815,
+      "start": 7.215,
       "duration": 0.021522,
       "ease": "linear"
     },
@@ -3174,7 +3225,7 @@
       "tracker": "k1_p_E",
       "from": 11.362093,
       "to": 11.414453,
-      "start": 6.837,
+      "start": 7.237,
       "duration": 0.020891,
       "ease": "linear"
     },
@@ -3184,7 +3235,7 @@
       "tracker": "k1_p_E",
       "from": 11.414453,
       "to": 11.466813,
-      "start": 6.857,
+      "start": 7.257,
       "duration": 0.020273,
       "ease": "linear"
     },
@@ -3194,7 +3245,7 @@
       "tracker": "k1_p_E",
       "from": 11.466813,
       "to": 11.519173,
-      "start": 6.878,
+      "start": 7.278,
       "duration": 0.019671,
       "ease": "linear"
     },
@@ -3204,7 +3255,7 @@
       "tracker": "k1_p_E",
       "from": 11.519173,
       "to": 11.571533,
-      "start": 6.897,
+      "start": 7.297,
       "duration": 0.019085,
       "ease": "linear"
     },
@@ -3214,7 +3265,7 @@
       "tracker": "k1_p_E",
       "from": 11.571533,
       "to": 11.623893,
-      "start": 6.916,
+      "start": 7.316,
       "duration": 0.018518,
       "ease": "linear"
     },
@@ -3224,7 +3275,7 @@
       "tracker": "k1_p_E",
       "from": 11.623893,
       "to": 11.676253,
-      "start": 6.935,
+      "start": 7.335,
       "duration": 0.017971,
       "ease": "linear"
     },
@@ -3234,7 +3285,7 @@
       "tracker": "k1_p_E",
       "from": 11.676253,
       "to": 11.728613,
-      "start": 6.953,
+      "start": 7.353,
       "duration": 0.017445,
       "ease": "linear"
     },
@@ -3244,7 +3295,7 @@
       "tracker": "k1_p_E",
       "from": 11.728613,
       "to": 11.780972,
-      "start": 6.97,
+      "start": 7.37,
       "duration": 0.016943,
       "ease": "linear"
     },
@@ -3254,7 +3305,7 @@
       "tracker": "k1_p_E",
       "from": 11.780972,
       "to": 11.833332,
-      "start": 6.987,
+      "start": 7.387,
       "duration": 0.016465,
       "ease": "linear"
     },
@@ -3264,7 +3315,7 @@
       "tracker": "k1_p_E",
       "from": 11.833332,
       "to": 11.885692,
-      "start": 7.003,
+      "start": 7.403,
       "duration": 0.016012,
       "ease": "linear"
     },
@@ -3274,7 +3325,7 @@
       "tracker": "k1_p_E",
       "from": 11.885692,
       "to": 11.938052,
-      "start": 7.019,
+      "start": 7.419,
       "duration": 0.015587,
       "ease": "linear"
     },
@@ -3284,7 +3335,7 @@
       "tracker": "k1_p_E",
       "from": 11.938052,
       "to": 11.990412,
-      "start": 7.035,
+      "start": 7.435,
       "duration": 0.01519,
       "ease": "linear"
     },
@@ -3294,7 +3345,7 @@
       "tracker": "k1_p_E",
       "from": 11.990412,
       "to": 12.042772,
-      "start": 7.05,
+      "start": 7.45,
       "duration": 0.014821,
       "ease": "linear"
     },
@@ -3304,7 +3355,7 @@
       "tracker": "k1_p_E",
       "from": 12.042772,
       "to": 12.095132,
-      "start": 7.065,
+      "start": 7.465,
       "duration": 0.014483,
       "ease": "linear"
     },
@@ -3314,7 +3365,7 @@
       "tracker": "k1_p_E",
       "from": 12.095132,
       "to": 12.147492,
-      "start": 7.08,
+      "start": 7.48,
       "duration": 0.014176,
       "ease": "linear"
     },
@@ -3324,7 +3375,7 @@
       "tracker": "k1_p_E",
       "from": 12.147492,
       "to": 12.199851,
-      "start": 7.094,
+      "start": 7.494,
       "duration": 0.013901,
       "ease": "linear"
     },
@@ -3334,7 +3385,7 @@
       "tracker": "k1_p_E",
       "from": 12.199851,
       "to": 12.252211,
-      "start": 7.108,
+      "start": 7.508,
       "duration": 0.013659,
       "ease": "linear"
     },
@@ -3344,7 +3395,7 @@
       "tracker": "k1_p_E",
       "from": 12.252211,
       "to": 12.304571,
-      "start": 7.121,
+      "start": 7.521,
       "duration": 0.01345,
       "ease": "linear"
     },
@@ -3354,7 +3405,7 @@
       "tracker": "k1_p_E",
       "from": 12.304571,
       "to": 12.356931,
-      "start": 7.135,
+      "start": 7.535,
       "duration": 0.013275,
       "ease": "linear"
     },
@@ -3364,7 +3415,7 @@
       "tracker": "k1_p_E",
       "from": 12.356931,
       "to": 12.409291,
-      "start": 7.148,
+      "start": 7.548,
       "duration": 0.013135,
       "ease": "linear"
     },
@@ -3374,7 +3425,7 @@
       "tracker": "k1_p_E",
       "from": 12.409291,
       "to": 12.461651,
-      "start": 7.161,
+      "start": 7.561,
       "duration": 0.013029,
       "ease": "linear"
     },
@@ -3384,7 +3435,7 @@
       "tracker": "k1_p_E",
       "from": 12.461651,
       "to": 12.514011,
-      "start": 7.174,
+      "start": 7.574,
       "duration": 0.012958,
       "ease": "linear"
     },
@@ -3394,7 +3445,7 @@
       "tracker": "k1_p_E",
       "from": 12.514011,
       "to": 12.566371,
-      "start": 7.187,
+      "start": 7.587,
       "duration": 0.012922,
       "ease": "linear"
     },
@@ -3404,7 +3455,7 @@
       "tracker": "k1_p_E",
       "from": 12.566371,
       "to": 12.61873,
-      "start": 7.2,
+      "start": 7.6,
       "duration": 0.012922,
       "ease": "linear"
     },
@@ -3414,7 +3465,7 @@
       "tracker": "k1_p_E",
       "from": 12.61873,
       "to": 12.67109,
-      "start": 7.213,
+      "start": 7.613,
       "duration": 0.012958,
       "ease": "linear"
     },
@@ -3424,7 +3475,7 @@
       "tracker": "k1_p_E",
       "from": 12.67109,
       "to": 12.72345,
-      "start": 7.226,
+      "start": 7.626,
       "duration": 0.013029,
       "ease": "linear"
     },
@@ -3434,7 +3485,7 @@
       "tracker": "k1_p_E",
       "from": 12.72345,
       "to": 12.77581,
-      "start": 7.239,
+      "start": 7.639,
       "duration": 0.013135,
       "ease": "linear"
     },
@@ -3444,7 +3495,7 @@
       "tracker": "k1_p_E",
       "from": 12.77581,
       "to": 12.82817,
-      "start": 7.252,
+      "start": 7.652,
       "duration": 0.013275,
       "ease": "linear"
     },
@@ -3454,7 +3505,7 @@
       "tracker": "k1_p_E",
       "from": 12.82817,
       "to": 12.88053,
-      "start": 7.265,
+      "start": 7.665,
       "duration": 0.01345,
       "ease": "linear"
     },
@@ -3464,7 +3515,7 @@
       "tracker": "k1_p_E",
       "from": 12.88053,
       "to": 12.93289,
-      "start": 7.279,
+      "start": 7.679,
       "duration": 0.013659,
       "ease": "linear"
     },
@@ -3474,7 +3525,7 @@
       "tracker": "k1_p_E",
       "from": 12.93289,
       "to": 12.98525,
-      "start": 7.292,
+      "start": 7.692,
       "duration": 0.013901,
       "ease": "linear"
     },
@@ -3484,7 +3535,7 @@
       "tracker": "k1_p_E",
       "from": 12.98525,
       "to": 13.03761,
-      "start": 7.306,
+      "start": 7.706,
       "duration": 0.014176,
       "ease": "linear"
     },
@@ -3494,7 +3545,7 @@
       "tracker": "k1_p_E",
       "from": 13.03761,
       "to": 13.089969,
-      "start": 7.32,
+      "start": 7.72,
       "duration": 0.014483,
       "ease": "linear"
     },
@@ -3504,7 +3555,7 @@
       "tracker": "k1_p_E",
       "from": 13.089969,
       "to": 13.142329,
-      "start": 7.335,
+      "start": 7.735,
       "duration": 0.014821,
       "ease": "linear"
     },
@@ -3514,7 +3565,7 @@
       "tracker": "k1_p_E",
       "from": 13.142329,
       "to": 13.194689,
-      "start": 7.35,
+      "start": 7.75,
       "duration": 0.01519,
       "ease": "linear"
     },
@@ -3524,7 +3575,7 @@
       "tracker": "k1_p_E",
       "from": 13.194689,
       "to": 13.247049,
-      "start": 7.365,
+      "start": 7.765,
       "duration": 0.015587,
       "ease": "linear"
     },
@@ -3534,7 +3585,7 @@
       "tracker": "k1_p_E",
       "from": 13.247049,
       "to": 13.299409,
-      "start": 7.381,
+      "start": 7.781,
       "duration": 0.016012,
       "ease": "linear"
     },
@@ -3544,7 +3595,7 @@
       "tracker": "k1_p_E",
       "from": 13.299409,
       "to": 13.351769,
-      "start": 7.397,
+      "start": 7.797,
       "duration": 0.016465,
       "ease": "linear"
     },
@@ -3554,7 +3605,7 @@
       "tracker": "k1_p_E",
       "from": 13.351769,
       "to": 13.404129,
-      "start": 7.413,
+      "start": 7.813,
       "duration": 0.016943,
       "ease": "linear"
     },
@@ -3564,7 +3615,7 @@
       "tracker": "k1_p_E",
       "from": 13.404129,
       "to": 13.456489,
-      "start": 7.43,
+      "start": 7.83,
       "duration": 0.017445,
       "ease": "linear"
     },
@@ -3574,7 +3625,7 @@
       "tracker": "k1_p_E",
       "from": 13.456489,
       "to": 13.508848,
-      "start": 7.447,
+      "start": 7.847,
       "duration": 0.017971,
       "ease": "linear"
     },
@@ -3584,7 +3635,7 @@
       "tracker": "k1_p_E",
       "from": 13.508848,
       "to": 13.561208,
-      "start": 7.465,
+      "start": 7.865,
       "duration": 0.018518,
       "ease": "linear"
     },
@@ -3594,7 +3645,7 @@
       "tracker": "k1_p_E",
       "from": 13.561208,
       "to": 13.613568,
-      "start": 7.484,
+      "start": 7.884,
       "duration": 0.019085,
       "ease": "linear"
     },
@@ -3604,7 +3655,7 @@
       "tracker": "k1_p_E",
       "from": 13.613568,
       "to": 13.665928,
-      "start": 7.503,
+      "start": 7.903,
       "duration": 0.019671,
       "ease": "linear"
     },
@@ -3614,7 +3665,7 @@
       "tracker": "k1_p_E",
       "from": 13.665928,
       "to": 13.718288,
-      "start": 7.522,
+      "start": 7.922,
       "duration": 0.020273,
       "ease": "linear"
     },
@@ -3624,7 +3675,7 @@
       "tracker": "k1_p_E",
       "from": 13.718288,
       "to": 13.770648,
-      "start": 7.543,
+      "start": 7.943,
       "duration": 0.020891,
       "ease": "linear"
     },
@@ -3634,7 +3685,7 @@
       "tracker": "k1_p_E",
       "from": 13.770648,
       "to": 13.823008,
-      "start": 7.563,
+      "start": 7.963,
       "duration": 0.021522,
       "ease": "linear"
     },
@@ -3644,7 +3695,7 @@
       "tracker": "k1_p_E",
       "from": 13.823008,
       "to": 13.875368,
-      "start": 7.585,
+      "start": 7.985,
       "duration": 0.022165,
       "ease": "linear"
     },
@@ -3654,7 +3705,7 @@
       "tracker": "k1_p_E",
       "from": 13.875368,
       "to": 13.927727,
-      "start": 7.608,
+      "start": 8.008,
       "duration": 0.022818,
       "ease": "linear"
     },
@@ -3664,7 +3715,7 @@
       "tracker": "k1_p_E",
       "from": 13.927727,
       "to": 13.980087,
-      "start": 7.63,
+      "start": 8.03,
       "duration": 0.023479,
       "ease": "linear"
     },
@@ -3674,7 +3725,7 @@
       "tracker": "k1_p_E",
       "from": 13.980087,
       "to": 14.032447,
-      "start": 7.654,
+      "start": 8.054,
       "duration": 0.024147,
       "ease": "linear"
     },
@@ -3684,7 +3735,7 @@
       "tracker": "k1_p_E",
       "from": 14.032447,
       "to": 14.084807,
-      "start": 7.678,
+      "start": 8.078,
       "duration": 0.02482,
       "ease": "linear"
     },
@@ -3694,7 +3745,7 @@
       "tracker": "k1_p_E",
       "from": 14.084807,
       "to": 14.137167,
-      "start": 7.703,
+      "start": 8.103,
       "duration": 0.025495,
       "ease": "linear"
     },
@@ -3704,7 +3755,7 @@
       "tracker": "k1_p_E",
       "from": 14.137167,
       "to": 14.189527,
-      "start": 7.729,
+      "start": 8.129,
       "duration": 0.026172,
       "ease": "linear"
     },
@@ -3714,7 +3765,7 @@
       "tracker": "k1_p_E",
       "from": 14.189527,
       "to": 14.241887,
-      "start": 7.754,
+      "start": 8.154,
       "duration": 0.026847,
       "ease": "linear"
     },
@@ -3724,7 +3775,7 @@
       "tracker": "k1_p_E",
       "from": 14.241887,
       "to": 14.294247,
-      "start": 7.781,
+      "start": 8.181,
       "duration": 0.027519,
       "ease": "linear"
     },
@@ -3734,7 +3785,7 @@
       "tracker": "k1_p_E",
       "from": 14.294247,
       "to": 14.346606,
-      "start": 7.809,
+      "start": 8.209,
       "duration": 0.028187,
       "ease": "linear"
     },
@@ -3744,7 +3795,7 @@
       "tracker": "k1_p_E",
       "from": 14.346606,
       "to": 14.398966,
-      "start": 7.837,
+      "start": 8.237,
       "duration": 0.028849,
       "ease": "linear"
     },
@@ -3754,7 +3805,7 @@
       "tracker": "k1_p_E",
       "from": 14.398966,
       "to": 14.451326,
-      "start": 7.866,
+      "start": 8.266,
       "duration": 0.029501,
       "ease": "linear"
     },
@@ -3764,7 +3815,7 @@
       "tracker": "k1_p_E",
       "from": 14.451326,
       "to": 14.503686,
-      "start": 7.895,
+      "start": 8.295,
       "duration": 0.030144,
       "ease": "linear"
     },
@@ -3774,7 +3825,7 @@
       "tracker": "k1_p_E",
       "from": 14.503686,
       "to": 14.556046,
-      "start": 7.925,
+      "start": 8.325,
       "duration": 0.030776,
       "ease": "linear"
     },
@@ -3784,7 +3835,7 @@
       "tracker": "k1_p_E",
       "from": 14.556046,
       "to": 14.608406,
-      "start": 7.956,
+      "start": 8.356,
       "duration": 0.031394,
       "ease": "linear"
     },
@@ -3794,7 +3845,7 @@
       "tracker": "k1_p_E",
       "from": 14.608406,
       "to": 14.660766,
-      "start": 7.987,
+      "start": 8.387,
       "duration": 0.031996,
       "ease": "linear"
     },
@@ -3804,7 +3855,7 @@
       "tracker": "k1_p_E",
       "from": 14.660766,
       "to": 14.713126,
-      "start": 8.02,
+      "start": 8.42,
       "duration": 0.032582,
       "ease": "linear"
     },
@@ -3814,7 +3865,7 @@
       "tracker": "k1_p_E",
       "from": 14.713126,
       "to": 14.765485,
-      "start": 8.053,
+      "start": 8.453,
       "duration": 0.033148,
       "ease": "linear"
     },
@@ -3824,7 +3875,7 @@
       "tracker": "k1_p_E",
       "from": 14.765485,
       "to": 14.817845,
-      "start": 8.085,
+      "start": 8.485,
       "duration": 0.033695,
       "ease": "linear"
     },
@@ -3834,7 +3885,7 @@
       "tracker": "k1_p_E",
       "from": 14.817845,
       "to": 14.870205,
-      "start": 8.119,
+      "start": 8.519,
       "duration": 0.034221,
       "ease": "linear"
     },
@@ -3844,7 +3895,7 @@
       "tracker": "k1_p_E",
       "from": 14.870205,
       "to": 14.922565,
-      "start": 8.153,
+      "start": 8.553,
       "duration": 0.034724,
       "ease": "linear"
     },
@@ -3854,7 +3905,7 @@
       "tracker": "k1_p_E",
       "from": 14.922565,
       "to": 14.974925,
-      "start": 8.188,
+      "start": 8.588,
       "duration": 0.035202,
       "ease": "linear"
     },
@@ -3864,7 +3915,7 @@
       "tracker": "k1_p_E",
       "from": 14.974925,
       "to": 15.027285,
-      "start": 8.223,
+      "start": 8.623,
       "duration": 0.035654,
       "ease": "linear"
     },
@@ -3874,7 +3925,7 @@
       "tracker": "k1_p_E",
       "from": 15.027285,
       "to": 15.079645,
-      "start": 8.259,
+      "start": 8.659,
       "duration": 0.036079,
       "ease": "linear"
     },
@@ -3884,7 +3935,7 @@
       "tracker": "k1_p_E",
       "from": 15.079645,
       "to": 15.132005,
-      "start": 8.295,
+      "start": 8.695,
       "duration": 0.036477,
       "ease": "linear"
     },
@@ -3894,7 +3945,7 @@
       "tracker": "k1_p_E",
       "from": 15.132005,
       "to": 15.184364,
-      "start": 8.332,
+      "start": 8.732,
       "duration": 0.036845,
       "ease": "linear"
     },
@@ -3904,7 +3955,7 @@
       "tracker": "k1_p_E",
       "from": 15.184364,
       "to": 15.236724,
-      "start": 8.369,
+      "start": 8.769,
       "duration": 0.037184,
       "ease": "linear"
     },
@@ -3914,7 +3965,7 @@
       "tracker": "k1_p_E",
       "from": 15.236724,
       "to": 15.289084,
-      "start": 8.405,
+      "start": 8.805,
       "duration": 0.037491,
       "ease": "linear"
     },
@@ -3924,7 +3975,7 @@
       "tracker": "k1_p_E",
       "from": 15.289084,
       "to": 15.341444,
-      "start": 8.443,
+      "start": 8.843,
       "duration": 0.037766,
       "ease": "linear"
     },
@@ -3934,7 +3985,7 @@
       "tracker": "k1_p_E",
       "from": 15.341444,
       "to": 15.393804,
-      "start": 8.481,
+      "start": 8.881,
       "duration": 0.038008,
       "ease": "linear"
     },
@@ -3944,7 +3995,7 @@
       "tracker": "k1_p_E",
       "from": 15.393804,
       "to": 15.446164,
-      "start": 8.519,
+      "start": 8.919,
       "duration": 0.038217,
       "ease": "linear"
     },
@@ -3954,7 +4005,7 @@
       "tracker": "k1_p_E",
       "from": 15.446164,
       "to": 15.498524,
-      "start": 8.557,
+      "start": 8.957,
       "duration": 0.038392,
       "ease": "linear"
     },
@@ -3964,7 +4015,7 @@
       "tracker": "k1_p_E",
       "from": 15.498524,
       "to": 15.550884,
-      "start": 8.595,
+      "start": 8.995,
       "duration": 0.038532,
       "ease": "linear"
     },
@@ -3974,7 +4025,7 @@
       "tracker": "k1_p_E",
       "from": 15.550884,
       "to": 15.603244,
-      "start": 8.634,
+      "start": 9.034,
       "duration": 0.038638,
       "ease": "linear"
     },
@@ -3984,7 +4035,7 @@
       "tracker": "k1_p_E",
       "from": 15.603244,
       "to": 15.655603,
-      "start": 8.673,
+      "start": 9.073,
       "duration": 0.038709,
       "ease": "linear"
     },
@@ -3994,7 +4045,7 @@
       "tracker": "k1_p_E",
       "from": 15.655603,
       "to": 15.707963,
-      "start": 8.711,
+      "start": 9.111,
       "duration": 0.038744,
       "ease": "linear"
     },
@@ -4004,7 +4055,7 @@
       "tracker": "k1_p_E",
       "from": 15.707963,
       "to": 15.760323,
-      "start": 8.75,
+      "start": 9.15,
       "duration": 0.038744,
       "ease": "linear"
     },
@@ -4014,7 +4065,7 @@
       "tracker": "k1_p_E",
       "from": 15.760323,
       "to": 15.812683,
-      "start": 8.789,
+      "start": 9.189,
       "duration": 0.038709,
       "ease": "linear"
     },
@@ -4024,7 +4075,7 @@
       "tracker": "k1_p_E",
       "from": 15.812683,
       "to": 15.865043,
-      "start": 8.828,
+      "start": 9.228,
       "duration": 0.038638,
       "ease": "linear"
     },
@@ -4034,7 +4085,7 @@
       "tracker": "k1_p_E",
       "from": 15.865043,
       "to": 15.917403,
-      "start": 8.866,
+      "start": 9.266,
       "duration": 0.038532,
       "ease": "linear"
     },
@@ -4044,7 +4095,7 @@
       "tracker": "k1_p_E",
       "from": 15.917403,
       "to": 15.969763,
-      "start": 8.905,
+      "start": 9.305,
       "duration": 0.038392,
       "ease": "linear"
     },
@@ -4054,7 +4105,7 @@
       "tracker": "k1_p_E",
       "from": 15.969763,
       "to": 16.022123,
-      "start": 8.943,
+      "start": 9.343,
       "duration": 0.038217,
       "ease": "linear"
     },
@@ -4064,7 +4115,7 @@
       "tracker": "k1_p_E",
       "from": 16.022123,
       "to": 16.074482,
-      "start": 8.981,
+      "start": 9.381,
       "duration": 0.038008,
       "ease": "linear"
     },
@@ -4074,7 +4125,7 @@
       "tracker": "k1_p_E",
       "from": 16.074482,
       "to": 16.126842,
-      "start": 9.019,
+      "start": 9.419,
       "duration": 0.037766,
       "ease": "linear"
     },
@@ -4084,7 +4135,7 @@
       "tracker": "k1_p_E",
       "from": 16.126842,
       "to": 16.179202,
-      "start": 9.057,
+      "start": 9.457,
       "duration": 0.037491,
       "ease": "linear"
     },
@@ -4094,7 +4145,7 @@
       "tracker": "k1_p_E",
       "from": 16.179202,
       "to": 16.231562,
-      "start": 9.095,
+      "start": 9.495,
       "duration": 0.037184,
       "ease": "linear"
     },
@@ -4104,7 +4155,7 @@
       "tracker": "k1_p_E",
       "from": 16.231562,
       "to": 16.283922,
-      "start": 9.131,
+      "start": 9.531,
       "duration": 0.036845,
       "ease": "linear"
     },
@@ -4114,7 +4165,7 @@
       "tracker": "k1_p_E",
       "from": 16.283922,
       "to": 16.336282,
-      "start": 9.169,
+      "start": 9.569,
       "duration": 0.036477,
       "ease": "linear"
     },
@@ -4124,7 +4175,7 @@
       "tracker": "k1_p_E",
       "from": 16.336282,
       "to": 16.388642,
-      "start": 9.205,
+      "start": 9.605,
       "duration": 0.036079,
       "ease": "linear"
     },
@@ -4134,7 +4185,7 @@
       "tracker": "k1_p_E",
       "from": 16.388642,
       "to": 16.441002,
-      "start": 9.241,
+      "start": 9.641,
       "duration": 0.035654,
       "ease": "linear"
     },
@@ -4144,7 +4195,7 @@
       "tracker": "k1_p_E",
       "from": 16.441002,
       "to": 16.493361,
-      "start": 9.277,
+      "start": 9.677,
       "duration": 0.035202,
       "ease": "linear"
     },
@@ -4154,7 +4205,7 @@
       "tracker": "k1_p_E",
       "from": 16.493361,
       "to": 16.545721,
-      "start": 9.312,
+      "start": 9.712,
       "duration": 0.034724,
       "ease": "linear"
     },
@@ -4164,7 +4215,7 @@
       "tracker": "k1_p_E",
       "from": 16.545721,
       "to": 16.598081,
-      "start": 9.347,
+      "start": 9.747,
       "duration": 0.034221,
       "ease": "linear"
     },
@@ -4174,7 +4225,7 @@
       "tracker": "k1_p_E",
       "from": 16.598081,
       "to": 16.650441,
-      "start": 9.381,
+      "start": 9.781,
       "duration": 0.033695,
       "ease": "linear"
     },
@@ -4184,7 +4235,7 @@
       "tracker": "k1_p_E",
       "from": 16.650441,
       "to": 16.702801,
-      "start": 9.415,
+      "start": 9.815,
       "duration": 0.033148,
       "ease": "linear"
     },
@@ -4194,7 +4245,7 @@
       "tracker": "k1_p_E",
       "from": 16.702801,
       "to": 16.755161,
-      "start": 9.448,
+      "start": 9.848,
       "duration": 0.032582,
       "ease": "linear"
     },
@@ -4204,7 +4255,7 @@
       "tracker": "k1_p_E",
       "from": 16.755161,
       "to": 16.807521,
-      "start": 9.48,
+      "start": 9.88,
       "duration": 0.031996,
       "ease": "linear"
     },
@@ -4214,7 +4265,7 @@
       "tracker": "k1_p_E",
       "from": 16.807521,
       "to": 16.859881,
-      "start": 9.513,
+      "start": 9.913,
       "duration": 0.031394,
       "ease": "linear"
     },
@@ -4224,7 +4275,7 @@
       "tracker": "k1_p_E",
       "from": 16.859881,
       "to": 16.91224,
-      "start": 9.544,
+      "start": 9.944,
       "duration": 0.030776,
       "ease": "linear"
     },
@@ -4234,7 +4285,7 @@
       "tracker": "k1_p_E",
       "from": 16.91224,
       "to": 16.9646,
-      "start": 9.575,
+      "start": 9.975,
       "duration": 0.030144,
       "ease": "linear"
     },
@@ -4244,7 +4295,7 @@
       "tracker": "k1_p_E",
       "from": 16.9646,
       "to": 17.01696,
-      "start": 9.605,
+      "start": 10.005,
       "duration": 0.029501,
       "ease": "linear"
     },
@@ -4254,7 +4305,7 @@
       "tracker": "k1_p_E",
       "from": 17.01696,
       "to": 17.06932,
-      "start": 9.634,
+      "start": 10.034,
       "duration": 0.028849,
       "ease": "linear"
     },
@@ -4264,7 +4315,7 @@
       "tracker": "k1_p_E",
       "from": 17.06932,
       "to": 17.12168,
-      "start": 9.663,
+      "start": 10.063,
       "duration": 0.028187,
       "ease": "linear"
     },
@@ -4274,7 +4325,7 @@
       "tracker": "k1_p_E",
       "from": 17.12168,
       "to": 17.17404,
-      "start": 9.691,
+      "start": 10.091,
       "duration": 0.027519,
       "ease": "linear"
     },
@@ -4284,7 +4335,7 @@
       "tracker": "k1_p_E",
       "from": 17.17404,
       "to": 17.2264,
-      "start": 9.719,
+      "start": 10.119,
       "duration": 0.026847,
       "ease": "linear"
     },
@@ -4294,7 +4345,7 @@
       "tracker": "k1_p_E",
       "from": 17.2264,
       "to": 17.27876,
-      "start": 9.746,
+      "start": 10.146,
       "duration": 0.026172,
       "ease": "linear"
     },
@@ -4304,7 +4355,7 @@
       "tracker": "k1_p_E",
       "from": 17.27876,
       "to": 17.331119,
-      "start": 9.771,
+      "start": 10.171,
       "duration": 0.025495,
       "ease": "linear"
     },
@@ -4314,7 +4365,7 @@
       "tracker": "k1_p_E",
       "from": 17.331119,
       "to": 17.383479,
-      "start": 9.797,
+      "start": 10.197,
       "duration": 0.02482,
       "ease": "linear"
     },
@@ -4324,7 +4375,7 @@
       "tracker": "k1_p_E",
       "from": 17.383479,
       "to": 17.435839,
-      "start": 9.822,
+      "start": 10.222,
       "duration": 0.024147,
       "ease": "linear"
     },
@@ -4334,7 +4385,7 @@
       "tracker": "k1_p_E",
       "from": 17.435839,
       "to": 17.488199,
-      "start": 9.846,
+      "start": 10.246,
       "duration": 0.023479,
       "ease": "linear"
     },
@@ -4344,7 +4395,7 @@
       "tracker": "k1_p_E",
       "from": 17.488199,
       "to": 17.540559,
-      "start": 9.87,
+      "start": 10.27,
       "duration": 0.022818,
       "ease": "linear"
     },
@@ -4354,7 +4405,7 @@
       "tracker": "k1_p_E",
       "from": 17.540559,
       "to": 17.592919,
-      "start": 9.892,
+      "start": 10.292,
       "duration": 0.022165,
       "ease": "linear"
     },
@@ -4364,7 +4415,7 @@
       "tracker": "k1_p_E",
       "from": 17.592919,
       "to": 17.645279,
-      "start": 9.915,
+      "start": 10.315,
       "duration": 0.021522,
       "ease": "linear"
     },
@@ -4374,7 +4425,7 @@
       "tracker": "k1_p_E",
       "from": 17.645279,
       "to": 17.697639,
-      "start": 9.937,
+      "start": 10.337,
       "duration": 0.020891,
       "ease": "linear"
     },
@@ -4384,7 +4435,7 @@
       "tracker": "k1_p_E",
       "from": 17.697639,
       "to": 17.749998,
-      "start": 9.957,
+      "start": 10.357,
       "duration": 0.020273,
       "ease": "linear"
     },
@@ -4394,7 +4445,7 @@
       "tracker": "k1_p_E",
       "from": 17.749998,
       "to": 17.802358,
-      "start": 9.978,
+      "start": 10.378,
       "duration": 0.019671,
       "ease": "linear"
     },
@@ -4404,7 +4455,7 @@
       "tracker": "k1_p_E",
       "from": 17.802358,
       "to": 17.854718,
-      "start": 9.997,
+      "start": 10.397,
       "duration": 0.019085,
       "ease": "linear"
     },
@@ -4414,7 +4465,7 @@
       "tracker": "k1_p_E",
       "from": 17.854718,
       "to": 17.907078,
-      "start": 10.016,
+      "start": 10.416,
       "duration": 0.018518,
       "ease": "linear"
     },
@@ -4424,7 +4475,7 @@
       "tracker": "k1_p_E",
       "from": 17.907078,
       "to": 17.959438,
-      "start": 10.035,
+      "start": 10.435,
       "duration": 0.017971,
       "ease": "linear"
     },
@@ -4434,7 +4485,7 @@
       "tracker": "k1_p_E",
       "from": 17.959438,
       "to": 18.011798,
-      "start": 10.053,
+      "start": 10.453,
       "duration": 0.017445,
       "ease": "linear"
     },
@@ -4444,7 +4495,7 @@
       "tracker": "k1_p_E",
       "from": 18.011798,
       "to": 18.064158,
-      "start": 10.07,
+      "start": 10.47,
       "duration": 0.016943,
       "ease": "linear"
     },
@@ -4454,7 +4505,7 @@
       "tracker": "k1_p_E",
       "from": 18.064158,
       "to": 18.116518,
-      "start": 10.087,
+      "start": 10.487,
       "duration": 0.016465,
       "ease": "linear"
     },
@@ -4464,7 +4515,7 @@
       "tracker": "k1_p_E",
       "from": 18.116518,
       "to": 18.168878,
-      "start": 10.103,
+      "start": 10.503,
       "duration": 0.016012,
       "ease": "linear"
     },
@@ -4474,7 +4525,7 @@
       "tracker": "k1_p_E",
       "from": 18.168878,
       "to": 18.221237,
-      "start": 10.119,
+      "start": 10.519,
       "duration": 0.015587,
       "ease": "linear"
     },
@@ -4484,7 +4535,7 @@
       "tracker": "k1_p_E",
       "from": 18.221237,
       "to": 18.273597,
-      "start": 10.135,
+      "start": 10.535,
       "duration": 0.01519,
       "ease": "linear"
     },
@@ -4494,7 +4545,7 @@
       "tracker": "k1_p_E",
       "from": 18.273597,
       "to": 18.325957,
-      "start": 10.15,
+      "start": 10.55,
       "duration": 0.014821,
       "ease": "linear"
     },
@@ -4504,7 +4555,7 @@
       "tracker": "k1_p_E",
       "from": 18.325957,
       "to": 18.378317,
-      "start": 10.165,
+      "start": 10.565,
       "duration": 0.014483,
       "ease": "linear"
     },
@@ -4514,7 +4565,7 @@
       "tracker": "k1_p_E",
       "from": 18.378317,
       "to": 18.430677,
-      "start": 10.18,
+      "start": 10.58,
       "duration": 0.014176,
       "ease": "linear"
     },
@@ -4524,7 +4575,7 @@
       "tracker": "k1_p_E",
       "from": 18.430677,
       "to": 18.483037,
-      "start": 10.194,
+      "start": 10.594,
       "duration": 0.013901,
       "ease": "linear"
     },
@@ -4534,7 +4585,7 @@
       "tracker": "k1_p_E",
       "from": 18.483037,
       "to": 18.535397,
-      "start": 10.208,
+      "start": 10.608,
       "duration": 0.013659,
       "ease": "linear"
     },
@@ -4544,7 +4595,7 @@
       "tracker": "k1_p_E",
       "from": 18.535397,
       "to": 18.587757,
-      "start": 10.221,
+      "start": 10.621,
       "duration": 0.01345,
       "ease": "linear"
     },
@@ -4554,7 +4605,7 @@
       "tracker": "k1_p_E",
       "from": 18.587757,
       "to": 18.640116,
-      "start": 10.235,
+      "start": 10.635,
       "duration": 0.013275,
       "ease": "linear"
     },
@@ -4564,7 +4615,7 @@
       "tracker": "k1_p_E",
       "from": 18.640116,
       "to": 18.692476,
-      "start": 10.248,
+      "start": 10.648,
       "duration": 0.013135,
       "ease": "linear"
     },
@@ -4574,7 +4625,7 @@
       "tracker": "k1_p_E",
       "from": 18.692476,
       "to": 18.744836,
-      "start": 10.261,
+      "start": 10.661,
       "duration": 0.013029,
       "ease": "linear"
     },
@@ -4584,7 +4635,7 @@
       "tracker": "k1_p_E",
       "from": 18.744836,
       "to": 18.797196,
-      "start": 10.274,
+      "start": 10.674,
       "duration": 0.012958,
       "ease": "linear"
     },
@@ -4594,7 +4645,7 @@
       "tracker": "k1_p_E",
       "from": 18.797196,
       "to": 18.849556,
-      "start": 10.287,
+      "start": 10.687,
       "duration": 0.012922,
       "ease": "linear"
     },
@@ -4604,7 +4655,7 @@
       "tracker": "k1_p_E",
       "from": 18.849556,
       "to": 18.901916,
-      "start": 10.3,
+      "start": 10.7,
       "duration": 0.012922,
       "ease": "linear"
     },
@@ -4614,7 +4665,7 @@
       "tracker": "k1_p_E",
       "from": 18.901916,
       "to": 18.954276,
-      "start": 10.313,
+      "start": 10.713,
       "duration": 0.012958,
       "ease": "linear"
     },
@@ -4624,7 +4675,7 @@
       "tracker": "k1_p_E",
       "from": 18.954276,
       "to": 19.006636,
-      "start": 10.326,
+      "start": 10.726,
       "duration": 0.013029,
       "ease": "linear"
     },
@@ -4634,7 +4685,7 @@
       "tracker": "k1_p_E",
       "from": 19.006636,
       "to": 19.058995,
-      "start": 10.339,
+      "start": 10.739,
       "duration": 0.013135,
       "ease": "linear"
     },
@@ -4644,7 +4695,7 @@
       "tracker": "k1_p_E",
       "from": 19.058995,
       "to": 19.111355,
-      "start": 10.352,
+      "start": 10.752,
       "duration": 0.013275,
       "ease": "linear"
     },
@@ -4654,7 +4705,7 @@
       "tracker": "k1_p_E",
       "from": 19.111355,
       "to": 19.163715,
-      "start": 10.365,
+      "start": 10.765,
       "duration": 0.01345,
       "ease": "linear"
     },
@@ -4664,7 +4715,7 @@
       "tracker": "k1_p_E",
       "from": 19.163715,
       "to": 19.216075,
-      "start": 10.379,
+      "start": 10.779,
       "duration": 0.013659,
       "ease": "linear"
     },
@@ -4674,7 +4725,7 @@
       "tracker": "k1_p_E",
       "from": 19.216075,
       "to": 19.268435,
-      "start": 10.392,
+      "start": 10.792,
       "duration": 0.013901,
       "ease": "linear"
     },
@@ -4684,7 +4735,7 @@
       "tracker": "k1_p_E",
       "from": 19.268435,
       "to": 19.320795,
-      "start": 10.406,
+      "start": 10.806,
       "duration": 0.014176,
       "ease": "linear"
     },
@@ -4694,7 +4745,7 @@
       "tracker": "k1_p_E",
       "from": 19.320795,
       "to": 19.373155,
-      "start": 10.42,
+      "start": 10.82,
       "duration": 0.014483,
       "ease": "linear"
     },
@@ -4704,7 +4755,7 @@
       "tracker": "k1_p_E",
       "from": 19.373155,
       "to": 19.425515,
-      "start": 10.435,
+      "start": 10.835,
       "duration": 0.014821,
       "ease": "linear"
     },
@@ -4714,7 +4765,7 @@
       "tracker": "k1_p_E",
       "from": 19.425515,
       "to": 19.477874,
-      "start": 10.45,
+      "start": 10.85,
       "duration": 0.01519,
       "ease": "linear"
     },
@@ -4724,7 +4775,7 @@
       "tracker": "k1_p_E",
       "from": 19.477874,
       "to": 19.530234,
-      "start": 10.465,
+      "start": 10.865,
       "duration": 0.015587,
       "ease": "linear"
     },
@@ -4734,7 +4785,7 @@
       "tracker": "k1_p_E",
       "from": 19.530234,
       "to": 19.582594,
-      "start": 10.481,
+      "start": 10.881,
       "duration": 0.016012,
       "ease": "linear"
     },
@@ -4744,7 +4795,7 @@
       "tracker": "k1_p_E",
       "from": 19.582594,
       "to": 19.634954,
-      "start": 10.497,
+      "start": 10.897,
       "duration": 0.016465,
       "ease": "linear"
     },
@@ -4754,7 +4805,7 @@
       "tracker": "k1_p_E",
       "from": 19.634954,
       "to": 19.687314,
-      "start": 10.513,
+      "start": 10.913,
       "duration": 0.016943,
       "ease": "linear"
     },
@@ -4764,7 +4815,7 @@
       "tracker": "k1_p_E",
       "from": 19.687314,
       "to": 19.739674,
-      "start": 10.53,
+      "start": 10.93,
       "duration": 0.017445,
       "ease": "linear"
     },
@@ -4774,7 +4825,7 @@
       "tracker": "k1_p_E",
       "from": 19.739674,
       "to": 19.792034,
-      "start": 10.547,
+      "start": 10.947,
       "duration": 0.017971,
       "ease": "linear"
     },
@@ -4784,7 +4835,7 @@
       "tracker": "k1_p_E",
       "from": 19.792034,
       "to": 19.844394,
-      "start": 10.565,
+      "start": 10.965,
       "duration": 0.018518,
       "ease": "linear"
     },
@@ -4794,7 +4845,7 @@
       "tracker": "k1_p_E",
       "from": 19.844394,
       "to": 19.896753,
-      "start": 10.584,
+      "start": 10.984,
       "duration": 0.019085,
       "ease": "linear"
     },
@@ -4804,7 +4855,7 @@
       "tracker": "k1_p_E",
       "from": 19.896753,
       "to": 19.949113,
-      "start": 10.603,
+      "start": 11.003,
       "duration": 0.019671,
       "ease": "linear"
     },
@@ -4814,7 +4865,7 @@
       "tracker": "k1_p_E",
       "from": 19.949113,
       "to": 20.001473,
-      "start": 10.622,
+      "start": 11.022,
       "duration": 0.020273,
       "ease": "linear"
     },
@@ -4824,7 +4875,7 @@
       "tracker": "k1_p_E",
       "from": 20.001473,
       "to": 20.053833,
-      "start": 10.643,
+      "start": 11.043,
       "duration": 0.020891,
       "ease": "linear"
     },
@@ -4834,7 +4885,7 @@
       "tracker": "k1_p_E",
       "from": 20.053833,
       "to": 20.106193,
-      "start": 10.663,
+      "start": 11.063,
       "duration": 0.021522,
       "ease": "linear"
     },
@@ -4844,7 +4895,7 @@
       "tracker": "k1_p_E",
       "from": 20.106193,
       "to": 20.158553,
-      "start": 10.685,
+      "start": 11.085,
       "duration": 0.022165,
       "ease": "linear"
     },
@@ -4854,7 +4905,7 @@
       "tracker": "k1_p_E",
       "from": 20.158553,
       "to": 20.210913,
-      "start": 10.708,
+      "start": 11.108,
       "duration": 0.022818,
       "ease": "linear"
     },
@@ -4864,7 +4915,7 @@
       "tracker": "k1_p_E",
       "from": 20.210913,
       "to": 20.263273,
-      "start": 10.73,
+      "start": 11.13,
       "duration": 0.023479,
       "ease": "linear"
     },
@@ -4874,7 +4925,7 @@
       "tracker": "k1_p_E",
       "from": 20.263273,
       "to": 20.315632,
-      "start": 10.754,
+      "start": 11.154,
       "duration": 0.024147,
       "ease": "linear"
     },
@@ -4884,7 +4935,7 @@
       "tracker": "k1_p_E",
       "from": 20.315632,
       "to": 20.367992,
-      "start": 10.778,
+      "start": 11.178,
       "duration": 0.02482,
       "ease": "linear"
     },
@@ -4894,7 +4945,7 @@
       "tracker": "k1_p_E",
       "from": 20.367992,
       "to": 20.420352,
-      "start": 10.803,
+      "start": 11.203,
       "duration": 0.025495,
       "ease": "linear"
     },
@@ -4904,7 +4955,7 @@
       "tracker": "k1_p_E",
       "from": 20.420352,
       "to": 20.472712,
-      "start": 10.829,
+      "start": 11.229,
       "duration": 0.026172,
       "ease": "linear"
     },
@@ -4914,7 +4965,7 @@
       "tracker": "k1_p_E",
       "from": 20.472712,
       "to": 20.525072,
-      "start": 10.854,
+      "start": 11.254,
       "duration": 0.026847,
       "ease": "linear"
     },
@@ -4924,7 +4975,7 @@
       "tracker": "k1_p_E",
       "from": 20.525072,
       "to": 20.577432,
-      "start": 10.881,
+      "start": 11.281,
       "duration": 0.027519,
       "ease": "linear"
     },
@@ -4934,7 +4985,7 @@
       "tracker": "k1_p_E",
       "from": 20.577432,
       "to": 20.629792,
-      "start": 10.909,
+      "start": 11.309,
       "duration": 0.028187,
       "ease": "linear"
     },
@@ -4944,7 +4995,7 @@
       "tracker": "k1_p_E",
       "from": 20.629792,
       "to": 20.682152,
-      "start": 10.937,
+      "start": 11.337,
       "duration": 0.028849,
       "ease": "linear"
     },
@@ -4954,7 +5005,7 @@
       "tracker": "k1_p_E",
       "from": 20.682152,
       "to": 20.734512,
-      "start": 10.966,
+      "start": 11.366,
       "duration": 0.029501,
       "ease": "linear"
     },
@@ -4964,7 +5015,7 @@
       "tracker": "k1_p_E",
       "from": 20.734512,
       "to": 20.786871,
-      "start": 10.995,
+      "start": 11.395,
       "duration": 0.030144,
       "ease": "linear"
     },
@@ -4974,7 +5025,7 @@
       "tracker": "k1_p_E",
       "from": 20.786871,
       "to": 20.839231,
-      "start": 11.025,
+      "start": 11.425,
       "duration": 0.030776,
       "ease": "linear"
     },
@@ -4984,7 +5035,7 @@
       "tracker": "k1_p_E",
       "from": 20.839231,
       "to": 20.891591,
-      "start": 11.056,
+      "start": 11.456,
       "duration": 0.031394,
       "ease": "linear"
     },
@@ -4994,7 +5045,7 @@
       "tracker": "k1_p_E",
       "from": 20.891591,
       "to": 20.943951,
-      "start": 11.087,
+      "start": 11.487,
       "duration": 0.031996,
       "ease": "linear"
     },
@@ -5004,7 +5055,7 @@
       "tracker": "k1_p_E",
       "from": 20.943951,
       "to": 20.996311,
-      "start": 11.12,
+      "start": 11.52,
       "duration": 0.032582,
       "ease": "linear"
     },
@@ -5014,7 +5065,7 @@
       "tracker": "k1_p_E",
       "from": 20.996311,
       "to": 21.048671,
-      "start": 11.153,
+      "start": 11.553,
       "duration": 0.033148,
       "ease": "linear"
     },
@@ -5024,7 +5075,7 @@
       "tracker": "k1_p_E",
       "from": 21.048671,
       "to": 21.101031,
-      "start": 11.185,
+      "start": 11.585,
       "duration": 0.033695,
       "ease": "linear"
     },
@@ -5034,7 +5085,7 @@
       "tracker": "k1_p_E",
       "from": 21.101031,
       "to": 21.153391,
-      "start": 11.219,
+      "start": 11.619,
       "duration": 0.034221,
       "ease": "linear"
     },
@@ -5044,7 +5095,7 @@
       "tracker": "k1_p_E",
       "from": 21.153391,
       "to": 21.20575,
-      "start": 11.253,
+      "start": 11.653,
       "duration": 0.034724,
       "ease": "linear"
     },
@@ -5054,7 +5105,7 @@
       "tracker": "k1_p_E",
       "from": 21.20575,
       "to": 21.25811,
-      "start": 11.288,
+      "start": 11.688,
       "duration": 0.035202,
       "ease": "linear"
     },
@@ -5064,7 +5115,7 @@
       "tracker": "k1_p_E",
       "from": 21.25811,
       "to": 21.31047,
-      "start": 11.323,
+      "start": 11.723,
       "duration": 0.035654,
       "ease": "linear"
     },
@@ -5074,7 +5125,7 @@
       "tracker": "k1_p_E",
       "from": 21.31047,
       "to": 21.36283,
-      "start": 11.359,
+      "start": 11.759,
       "duration": 0.036079,
       "ease": "linear"
     },
@@ -5084,7 +5135,7 @@
       "tracker": "k1_p_E",
       "from": 21.36283,
       "to": 21.41519,
-      "start": 11.395,
+      "start": 11.795,
       "duration": 0.036477,
       "ease": "linear"
     },
@@ -5094,7 +5145,7 @@
       "tracker": "k1_p_E",
       "from": 21.41519,
       "to": 21.46755,
-      "start": 11.432,
+      "start": 11.832,
       "duration": 0.036845,
       "ease": "linear"
     },
@@ -5104,7 +5155,7 @@
       "tracker": "k1_p_E",
       "from": 21.46755,
       "to": 21.51991,
-      "start": 11.469,
+      "start": 11.869,
       "duration": 0.037184,
       "ease": "linear"
     },
@@ -5114,7 +5165,7 @@
       "tracker": "k1_p_E",
       "from": 21.51991,
       "to": 21.57227,
-      "start": 11.505,
+      "start": 11.905,
       "duration": 0.037491,
       "ease": "linear"
     },
@@ -5124,7 +5175,7 @@
       "tracker": "k1_p_E",
       "from": 21.57227,
       "to": 21.624629,
-      "start": 11.543,
+      "start": 11.943,
       "duration": 0.037766,
       "ease": "linear"
     },
@@ -5134,7 +5185,7 @@
       "tracker": "k1_p_E",
       "from": 21.624629,
       "to": 21.676989,
-      "start": 11.581,
+      "start": 11.981,
       "duration": 0.038008,
       "ease": "linear"
     },
@@ -5144,7 +5195,7 @@
       "tracker": "k1_p_E",
       "from": 21.676989,
       "to": 21.729349,
-      "start": 11.619,
+      "start": 12.019,
       "duration": 0.038217,
       "ease": "linear"
     },
@@ -5154,7 +5205,7 @@
       "tracker": "k1_p_E",
       "from": 21.729349,
       "to": 21.781709,
-      "start": 11.657,
+      "start": 12.057,
       "duration": 0.038392,
       "ease": "linear"
     },
@@ -5164,7 +5215,7 @@
       "tracker": "k1_p_E",
       "from": 21.781709,
       "to": 21.834069,
-      "start": 11.695,
+      "start": 12.095,
       "duration": 0.038532,
       "ease": "linear"
     },
@@ -5174,7 +5225,7 @@
       "tracker": "k1_p_E",
       "from": 21.834069,
       "to": 21.886429,
-      "start": 11.734,
+      "start": 12.134,
       "duration": 0.038638,
       "ease": "linear"
     },
@@ -5184,7 +5235,7 @@
       "tracker": "k1_p_E",
       "from": 21.886429,
       "to": 21.938789,
-      "start": 11.773,
+      "start": 12.173,
       "duration": 0.038709,
       "ease": "linear"
     },
@@ -5194,7 +5245,7 @@
       "tracker": "k1_p_E",
       "from": 21.938789,
       "to": 21.991149,
-      "start": 11.811,
+      "start": 12.211,
       "duration": 0.038744,
       "ease": "linear"
     },
@@ -5204,7 +5255,7 @@
       "tracker": "k1_p_E",
       "from": 21.991149,
       "to": 22.043508,
-      "start": 11.85,
+      "start": 12.25,
       "duration": 0.038744,
       "ease": "linear"
     },
@@ -5214,7 +5265,7 @@
       "tracker": "k1_p_E",
       "from": 22.043508,
       "to": 22.095868,
-      "start": 11.889,
+      "start": 12.289,
       "duration": 0.038709,
       "ease": "linear"
     },
@@ -5224,7 +5275,7 @@
       "tracker": "k1_p_E",
       "from": 22.095868,
       "to": 22.148228,
-      "start": 11.928,
+      "start": 12.328,
       "duration": 0.038638,
       "ease": "linear"
     },
@@ -5234,7 +5285,7 @@
       "tracker": "k1_p_E",
       "from": 22.148228,
       "to": 22.200588,
-      "start": 11.966,
+      "start": 12.366,
       "duration": 0.038532,
       "ease": "linear"
     },
@@ -5244,7 +5295,7 @@
       "tracker": "k1_p_E",
       "from": 22.200588,
       "to": 22.252948,
-      "start": 12.005,
+      "start": 12.405,
       "duration": 0.038392,
       "ease": "linear"
     },
@@ -5254,7 +5305,7 @@
       "tracker": "k1_p_E",
       "from": 22.252948,
       "to": 22.305308,
-      "start": 12.043,
+      "start": 12.443,
       "duration": 0.038217,
       "ease": "linear"
     },
@@ -5264,7 +5315,7 @@
       "tracker": "k1_p_E",
       "from": 22.305308,
       "to": 22.357668,
-      "start": 12.081,
+      "start": 12.481,
       "duration": 0.038008,
       "ease": "linear"
     },
@@ -5274,7 +5325,7 @@
       "tracker": "k1_p_E",
       "from": 22.357668,
       "to": 22.410028,
-      "start": 12.119,
+      "start": 12.519,
       "duration": 0.037766,
       "ease": "linear"
     },
@@ -5284,7 +5335,7 @@
       "tracker": "k1_p_E",
       "from": 22.410028,
       "to": 22.462387,
-      "start": 12.157,
+      "start": 12.557,
       "duration": 0.037491,
       "ease": "linear"
     },
@@ -5294,7 +5345,7 @@
       "tracker": "k1_p_E",
       "from": 22.462387,
       "to": 22.514747,
-      "start": 12.195,
+      "start": 12.595,
       "duration": 0.037184,
       "ease": "linear"
     },
@@ -5304,7 +5355,7 @@
       "tracker": "k1_p_E",
       "from": 22.514747,
       "to": 22.567107,
-      "start": 12.231,
+      "start": 12.631,
       "duration": 0.036845,
       "ease": "linear"
     },
@@ -5314,7 +5365,7 @@
       "tracker": "k1_p_E",
       "from": 22.567107,
       "to": 22.619467,
-      "start": 12.269,
+      "start": 12.669,
       "duration": 0.036477,
       "ease": "linear"
     },
@@ -5324,7 +5375,7 @@
       "tracker": "k1_p_E",
       "from": 22.619467,
       "to": 22.671827,
-      "start": 12.305,
+      "start": 12.705,
       "duration": 0.036079,
       "ease": "linear"
     },
@@ -5334,7 +5385,7 @@
       "tracker": "k1_p_E",
       "from": 22.671827,
       "to": 22.724187,
-      "start": 12.341,
+      "start": 12.741,
       "duration": 0.035654,
       "ease": "linear"
     },
@@ -5344,7 +5395,7 @@
       "tracker": "k1_p_E",
       "from": 22.724187,
       "to": 22.776547,
-      "start": 12.377,
+      "start": 12.777,
       "duration": 0.035202,
       "ease": "linear"
     },
@@ -5354,7 +5405,7 @@
       "tracker": "k1_p_E",
       "from": 22.776547,
       "to": 22.828907,
-      "start": 12.412,
+      "start": 12.812,
       "duration": 0.034724,
       "ease": "linear"
     },
@@ -5364,7 +5415,7 @@
       "tracker": "k1_p_E",
       "from": 22.828907,
       "to": 22.881266,
-      "start": 12.447,
+      "start": 12.847,
       "duration": 0.034221,
       "ease": "linear"
     },
@@ -5374,7 +5425,7 @@
       "tracker": "k1_p_E",
       "from": 22.881266,
       "to": 22.933626,
-      "start": 12.481,
+      "start": 12.881,
       "duration": 0.033695,
       "ease": "linear"
     },
@@ -5384,7 +5435,7 @@
       "tracker": "k1_p_E",
       "from": 22.933626,
       "to": 22.985986,
-      "start": 12.515,
+      "start": 12.915,
       "duration": 0.033148,
       "ease": "linear"
     },
@@ -5394,7 +5445,7 @@
       "tracker": "k1_p_E",
       "from": 22.985986,
       "to": 23.038346,
-      "start": 12.548,
+      "start": 12.948,
       "duration": 0.032582,
       "ease": "linear"
     },
@@ -5404,7 +5455,7 @@
       "tracker": "k1_p_E",
       "from": 23.038346,
       "to": 23.090706,
-      "start": 12.58,
+      "start": 12.98,
       "duration": 0.031996,
       "ease": "linear"
     },
@@ -5414,7 +5465,7 @@
       "tracker": "k1_p_E",
       "from": 23.090706,
       "to": 23.143066,
-      "start": 12.613,
+      "start": 13.013,
       "duration": 0.031394,
       "ease": "linear"
     },
@@ -5424,7 +5475,7 @@
       "tracker": "k1_p_E",
       "from": 23.143066,
       "to": 23.195426,
-      "start": 12.644,
+      "start": 13.044,
       "duration": 0.030776,
       "ease": "linear"
     },
@@ -5434,7 +5485,7 @@
       "tracker": "k1_p_E",
       "from": 23.195426,
       "to": 23.247786,
-      "start": 12.675,
+      "start": 13.075,
       "duration": 0.030144,
       "ease": "linear"
     },
@@ -5444,7 +5495,7 @@
       "tracker": "k1_p_E",
       "from": 23.247786,
       "to": 23.300146,
-      "start": 12.705,
+      "start": 13.105,
       "duration": 0.029501,
       "ease": "linear"
     },
@@ -5454,7 +5505,7 @@
       "tracker": "k1_p_E",
       "from": 23.300146,
       "to": 23.352505,
-      "start": 12.734,
+      "start": 13.134,
       "duration": 0.028849,
       "ease": "linear"
     },
@@ -5464,7 +5515,7 @@
       "tracker": "k1_p_E",
       "from": 23.352505,
       "to": 23.404865,
-      "start": 12.763,
+      "start": 13.163,
       "duration": 0.028187,
       "ease": "linear"
     },
@@ -5474,7 +5525,7 @@
       "tracker": "k1_p_E",
       "from": 23.404865,
       "to": 23.457225,
-      "start": 12.791,
+      "start": 13.191,
       "duration": 0.027519,
       "ease": "linear"
     },
@@ -5484,7 +5535,7 @@
       "tracker": "k1_p_E",
       "from": 23.457225,
       "to": 23.509585,
-      "start": 12.819,
+      "start": 13.219,
       "duration": 0.026847,
       "ease": "linear"
     },
@@ -5494,7 +5545,7 @@
       "tracker": "k1_p_E",
       "from": 23.509585,
       "to": 23.561945,
-      "start": 12.846,
+      "start": 13.246,
       "duration": 0.026172,
       "ease": "linear"
     },
@@ -5504,7 +5555,7 @@
       "tracker": "k1_p_E",
       "from": 23.561945,
       "to": 23.614305,
-      "start": 12.871,
+      "start": 13.271,
       "duration": 0.025495,
       "ease": "linear"
     },
@@ -5514,7 +5565,7 @@
       "tracker": "k1_p_E",
       "from": 23.614305,
       "to": 23.666665,
-      "start": 12.897,
+      "start": 13.297,
       "duration": 0.02482,
       "ease": "linear"
     },
@@ -5524,7 +5575,7 @@
       "tracker": "k1_p_E",
       "from": 23.666665,
       "to": 23.719025,
-      "start": 12.922,
+      "start": 13.322,
       "duration": 0.024147,
       "ease": "linear"
     },
@@ -5534,7 +5585,7 @@
       "tracker": "k1_p_E",
       "from": 23.719025,
       "to": 23.771384,
-      "start": 12.946,
+      "start": 13.346,
       "duration": 0.023479,
       "ease": "linear"
     },
@@ -5544,7 +5595,7 @@
       "tracker": "k1_p_E",
       "from": 23.771384,
       "to": 23.823744,
-      "start": 12.97,
+      "start": 13.37,
       "duration": 0.022818,
       "ease": "linear"
     },
@@ -5554,7 +5605,7 @@
       "tracker": "k1_p_E",
       "from": 23.823744,
       "to": 23.876104,
-      "start": 12.992,
+      "start": 13.392,
       "duration": 0.022165,
       "ease": "linear"
     },
@@ -5564,7 +5615,7 @@
       "tracker": "k1_p_E",
       "from": 23.876104,
       "to": 23.928464,
-      "start": 13.015,
+      "start": 13.415,
       "duration": 0.021522,
       "ease": "linear"
     },
@@ -5574,7 +5625,7 @@
       "tracker": "k1_p_E",
       "from": 23.928464,
       "to": 23.980824,
-      "start": 13.037,
+      "start": 13.437,
       "duration": 0.020891,
       "ease": "linear"
     },
@@ -5584,7 +5635,7 @@
       "tracker": "k1_p_E",
       "from": 23.980824,
       "to": 24.033184,
-      "start": 13.057,
+      "start": 13.457,
       "duration": 0.020273,
       "ease": "linear"
     },
@@ -5594,7 +5645,7 @@
       "tracker": "k1_p_E",
       "from": 24.033184,
       "to": 24.085544,
-      "start": 13.078,
+      "start": 13.478,
       "duration": 0.019671,
       "ease": "linear"
     },
@@ -5604,7 +5655,7 @@
       "tracker": "k1_p_E",
       "from": 24.085544,
       "to": 24.137904,
-      "start": 13.097,
+      "start": 13.497,
       "duration": 0.019085,
       "ease": "linear"
     },
@@ -5614,7 +5665,7 @@
       "tracker": "k1_p_E",
       "from": 24.137904,
       "to": 24.190263,
-      "start": 13.116,
+      "start": 13.516,
       "duration": 0.018518,
       "ease": "linear"
     },
@@ -5624,7 +5675,7 @@
       "tracker": "k1_p_E",
       "from": 24.190263,
       "to": 24.242623,
-      "start": 13.135,
+      "start": 13.535,
       "duration": 0.017971,
       "ease": "linear"
     },
@@ -5634,7 +5685,7 @@
       "tracker": "k1_p_E",
       "from": 24.242623,
       "to": 24.294983,
-      "start": 13.153,
+      "start": 13.553,
       "duration": 0.017445,
       "ease": "linear"
     },
@@ -5644,7 +5695,7 @@
       "tracker": "k1_p_E",
       "from": 24.294983,
       "to": 24.347343,
-      "start": 13.17,
+      "start": 13.57,
       "duration": 0.016943,
       "ease": "linear"
     },
@@ -5654,7 +5705,7 @@
       "tracker": "k1_p_E",
       "from": 24.347343,
       "to": 24.399703,
-      "start": 13.187,
+      "start": 13.587,
       "duration": 0.016465,
       "ease": "linear"
     },
@@ -5664,7 +5715,7 @@
       "tracker": "k1_p_E",
       "from": 24.399703,
       "to": 24.452063,
-      "start": 13.203,
+      "start": 13.603,
       "duration": 0.016012,
       "ease": "linear"
     },
@@ -5674,7 +5725,7 @@
       "tracker": "k1_p_E",
       "from": 24.452063,
       "to": 24.504423,
-      "start": 13.219,
+      "start": 13.619,
       "duration": 0.015587,
       "ease": "linear"
     },
@@ -5684,7 +5735,7 @@
       "tracker": "k1_p_E",
       "from": 24.504423,
       "to": 24.556783,
-      "start": 13.235,
+      "start": 13.635,
       "duration": 0.01519,
       "ease": "linear"
     },
@@ -5694,7 +5745,7 @@
       "tracker": "k1_p_E",
       "from": 24.556783,
       "to": 24.609142,
-      "start": 13.25,
+      "start": 13.65,
       "duration": 0.014821,
       "ease": "linear"
     },
@@ -5704,7 +5755,7 @@
       "tracker": "k1_p_E",
       "from": 24.609142,
       "to": 24.661502,
-      "start": 13.265,
+      "start": 13.665,
       "duration": 0.014483,
       "ease": "linear"
     },
@@ -5714,7 +5765,7 @@
       "tracker": "k1_p_E",
       "from": 24.661502,
       "to": 24.713862,
-      "start": 13.28,
+      "start": 13.68,
       "duration": 0.014176,
       "ease": "linear"
     },
@@ -5724,7 +5775,7 @@
       "tracker": "k1_p_E",
       "from": 24.713862,
       "to": 24.766222,
-      "start": 13.294,
+      "start": 13.694,
       "duration": 0.013901,
       "ease": "linear"
     },
@@ -5734,7 +5785,7 @@
       "tracker": "k1_p_E",
       "from": 24.766222,
       "to": 24.818582,
-      "start": 13.308,
+      "start": 13.708,
       "duration": 0.013659,
       "ease": "linear"
     },
@@ -5744,7 +5795,7 @@
       "tracker": "k1_p_E",
       "from": 24.818582,
       "to": 24.870942,
-      "start": 13.321,
+      "start": 13.721,
       "duration": 0.01345,
       "ease": "linear"
     },
@@ -5754,7 +5805,7 @@
       "tracker": "k1_p_E",
       "from": 24.870942,
       "to": 24.923302,
-      "start": 13.335,
+      "start": 13.735,
       "duration": 0.013275,
       "ease": "linear"
     },
@@ -5764,7 +5815,7 @@
       "tracker": "k1_p_E",
       "from": 24.923302,
       "to": 24.975662,
-      "start": 13.348,
+      "start": 13.748,
       "duration": 0.013135,
       "ease": "linear"
     },
@@ -5774,7 +5825,7 @@
       "tracker": "k1_p_E",
       "from": 24.975662,
       "to": 25.028021,
-      "start": 13.361,
+      "start": 13.761,
       "duration": 0.013029,
       "ease": "linear"
     },
@@ -5784,7 +5835,7 @@
       "tracker": "k1_p_E",
       "from": 25.028021,
       "to": 25.080381,
-      "start": 13.374,
+      "start": 13.774,
       "duration": 0.012958,
       "ease": "linear"
     },
@@ -5794,7 +5845,7 @@
       "tracker": "k1_p_E",
       "from": 25.080381,
       "to": 25.132741,
-      "start": 13.387,
+      "start": 13.787,
       "duration": 0.012922,
       "ease": "linear"
     },
@@ -5834,7 +5885,7 @@
       "id": "fade_out_k1_title",
       "action": "fade_out",
       "target": "k1_title",
-      "start": 13.5,
+      "start": 13.9,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -5842,7 +5893,7 @@
       "id": "fade_out_k1_world",
       "action": "fade_out",
       "target": "k1_world",
-      "start": 13.5,
+      "start": 13.9,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -5850,7 +5901,7 @@
       "id": "fade_out_k1_p_sun",
       "action": "fade_out",
       "target": "k1_p_sun",
-      "start": 13.5,
+      "start": 13.9,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -5858,7 +5909,7 @@
       "id": "fade_out_k1_p_sun_lbl",
       "action": "fade_out",
       "target": "k1_p_sun_lbl",
-      "start": 13.5,
+      "start": 13.9,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -5866,7 +5917,7 @@
       "id": "fade_out_k1_p_path",
       "action": "fade_out",
       "target": "k1_p_path",
-      "start": 13.5,
+      "start": 13.9,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -5874,7 +5925,7 @@
       "id": "fade_out_k1_p_trail",
       "action": "fade_out",
       "target": "k1_p_trail",
-      "start": 13.5,
+      "start": 13.9,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -5882,7 +5933,7 @@
       "id": "fade_out_k1_p",
       "action": "fade_out",
       "target": "k1_p",
-      "start": 13.5,
+      "start": 13.9,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -5890,7 +5941,7 @@
       "id": "fade_out_k1_p_v",
       "action": "fade_out",
       "target": "k1_p_v",
-      "start": 13.5,
+      "start": 13.9,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -5898,7 +5949,7 @@
       "id": "fade_out_k1_p_peri",
       "action": "fade_out",
       "target": "k1_p_peri",
-      "start": 13.5,
+      "start": 13.9,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -5906,7 +5957,7 @@
       "id": "fade_out_k1_p_aph",
       "action": "fade_out",
       "target": "k1_p_aph",
-      "start": 13.5,
+      "start": 13.9,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -5914,7 +5965,7 @@
       "id": "fade_out_k1_p_w1",
       "action": "fade_out",
       "target": "k1_p_w1",
-      "start": 13.5,
+      "start": 13.9,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -5922,7 +5973,7 @@
       "id": "fade_out_k1_p_w2",
       "action": "fade_out",
       "target": "k1_p_w2",
-      "start": 13.5,
+      "start": 13.9,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -5930,7 +5981,7 @@
       "id": "fade_out_k1_p_w3",
       "action": "fade_out",
       "target": "k1_p_w3",
-      "start": 13.5,
+      "start": 13.9,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -5938,7 +5989,7 @@
       "id": "fade_out_k1_p_info",
       "action": "fade_out",
       "target": "k1_p_info",
-      "start": 13.5,
+      "start": 13.9,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -5962,7 +6013,7 @@
       "id": "fadein_c2",
       "action": "fade_in",
       "target": "c2",
-      "start": 5.3,
+      "start": 5.7,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -5978,7 +6029,7 @@
       "id": "fadein_t2",
       "action": "fade_in",
       "target": "t2",
-      "start": 14.0,
+      "start": 14.4,
       "duration": 0.01,
       "ease": "smooth"
     },
@@ -5986,7 +6037,7 @@
       "id": "create_w2",
       "action": "create",
       "target": "w2",
-      "start": 13.7,
+      "start": 14.1,
       "duration": 0.8,
       "ease": "smooth"
     },
@@ -5994,7 +6045,7 @@
       "id": "fade_in_o2_sun",
       "action": "fade_in",
       "target": "o2_sun",
-      "start": 13.7,
+      "start": 14.1,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -6002,7 +6053,7 @@
       "id": "create_o2_sun_lbl",
       "action": "create",
       "target": "o2_sun_lbl",
-      "start": 13.7,
+      "start": 14.1,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -6010,7 +6061,7 @@
       "id": "create_o2_path",
       "action": "create",
       "target": "o2_path",
-      "start": 13.9,
+      "start": 14.3,
       "duration": 0.8,
       "ease": "smooth"
     },
@@ -6018,7 +6069,7 @@
       "id": "fade_in_o2_trail",
       "action": "fade_in",
       "target": "o2_trail",
-      "start": 14.3,
+      "start": 14.7,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -6026,7 +6077,7 @@
       "id": "fade_in_o2",
       "action": "fade_in",
       "target": "o2",
-      "start": 14.0,
+      "start": 14.4,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -6036,7 +6087,7 @@
       "tracker": "o2_E",
       "from": 0.0,
       "to": 0.05236,
-      "start": 14.5,
+      "start": 14.9,
       "duration": 0.028297,
       "ease": "linear"
     },
@@ -6046,7 +6097,7 @@
       "tracker": "o2_E",
       "from": 0.05236,
       "to": 0.10472,
-      "start": 14.528,
+      "start": 14.928,
       "duration": 0.028375,
       "ease": "linear"
     },
@@ -6056,7 +6107,7 @@
       "tracker": "o2_E",
       "from": 0.10472,
       "to": 0.15708,
-      "start": 14.557,
+      "start": 14.957,
       "duration": 0.028529,
       "ease": "linear"
     },
@@ -6066,7 +6117,7 @@
       "tracker": "o2_E",
       "from": 0.15708,
       "to": 0.20944,
-      "start": 14.585,
+      "start": 14.985,
       "duration": 0.028761,
       "ease": "linear"
     },
@@ -6076,7 +6127,7 @@
       "tracker": "o2_E",
       "from": 0.20944,
       "to": 0.261799,
-      "start": 14.614,
+      "start": 15.014,
       "duration": 0.029069,
       "ease": "linear"
     },
@@ -6086,7 +6137,7 @@
       "tracker": "o2_E",
       "from": 0.261799,
       "to": 0.314159,
-      "start": 14.643,
+      "start": 15.043,
       "duration": 0.029452,
       "ease": "linear"
     },
@@ -6096,7 +6147,7 @@
       "tracker": "o2_E",
       "from": 0.314159,
       "to": 0.366519,
-      "start": 14.672,
+      "start": 15.072,
       "duration": 0.02991,
       "ease": "linear"
     },
@@ -6106,7 +6157,7 @@
       "tracker": "o2_E",
       "from": 0.366519,
       "to": 0.418879,
-      "start": 14.702,
+      "start": 15.102,
       "duration": 0.03044,
       "ease": "linear"
     },
@@ -6116,7 +6167,7 @@
       "tracker": "o2_E",
       "from": 0.418879,
       "to": 0.471239,
-      "start": 14.733,
+      "start": 15.133,
       "duration": 0.031043,
       "ease": "linear"
     },
@@ -6126,7 +6177,7 @@
       "tracker": "o2_E",
       "from": 0.471239,
       "to": 0.523599,
-      "start": 14.764,
+      "start": 15.164,
       "duration": 0.031715,
       "ease": "linear"
     },
@@ -6136,7 +6187,7 @@
       "tracker": "o2_E",
       "from": 0.523599,
       "to": 0.575959,
-      "start": 14.796,
+      "start": 15.196,
       "duration": 0.032455,
       "ease": "linear"
     },
@@ -6146,7 +6197,7 @@
       "tracker": "o2_E",
       "from": 0.575959,
       "to": 0.628319,
-      "start": 14.828,
+      "start": 15.228,
       "duration": 0.033261,
       "ease": "linear"
     },
@@ -6156,7 +6207,7 @@
       "tracker": "o2_E",
       "from": 0.628319,
       "to": 0.680678,
-      "start": 14.861,
+      "start": 15.261,
       "duration": 0.034132,
       "ease": "linear"
     },
@@ -6166,7 +6217,7 @@
       "tracker": "o2_E",
       "from": 0.680678,
       "to": 0.733038,
-      "start": 14.895,
+      "start": 15.295,
       "duration": 0.035063,
       "ease": "linear"
     },
@@ -6176,7 +6227,7 @@
       "tracker": "o2_E",
       "from": 0.733038,
       "to": 0.785398,
-      "start": 14.931,
+      "start": 15.331,
       "duration": 0.036054,
       "ease": "linear"
     },
@@ -6186,7 +6237,7 @@
       "tracker": "o2_E",
       "from": 0.785398,
       "to": 0.837758,
-      "start": 14.967,
+      "start": 15.367,
       "duration": 0.037101,
       "ease": "linear"
     },
@@ -6196,7 +6247,7 @@
       "tracker": "o2_E",
       "from": 0.837758,
       "to": 0.890118,
-      "start": 15.004,
+      "start": 15.404,
       "duration": 0.038201,
       "ease": "linear"
     },
@@ -6206,7 +6257,7 @@
       "tracker": "o2_E",
       "from": 0.890118,
       "to": 0.942478,
-      "start": 15.042,
+      "start": 15.442,
       "duration": 0.039352,
       "ease": "linear"
     },
@@ -6216,7 +6267,7 @@
       "tracker": "o2_E",
       "from": 0.942478,
       "to": 0.994838,
-      "start": 15.081,
+      "start": 15.481,
       "duration": 0.04055,
       "ease": "linear"
     },
@@ -6226,7 +6277,7 @@
       "tracker": "o2_E",
       "from": 0.994838,
       "to": 1.047198,
-      "start": 15.122,
+      "start": 15.522,
       "duration": 0.041792,
       "ease": "linear"
     },
@@ -6236,7 +6287,7 @@
       "tracker": "o2_E",
       "from": 1.047198,
       "to": 1.099557,
-      "start": 15.164,
+      "start": 15.564,
       "duration": 0.043074,
       "ease": "linear"
     },
@@ -6246,7 +6297,7 @@
       "tracker": "o2_E",
       "from": 1.099557,
       "to": 1.151917,
-      "start": 15.207,
+      "start": 15.607,
       "duration": 0.044393,
       "ease": "linear"
     },
@@ -6256,7 +6307,7 @@
       "tracker": "o2_E",
       "from": 1.151917,
       "to": 1.204277,
-      "start": 15.251,
+      "start": 15.651,
       "duration": 0.045746,
       "ease": "linear"
     },
@@ -6266,7 +6317,7 @@
       "tracker": "o2_E",
       "from": 1.204277,
       "to": 1.256637,
-      "start": 15.297,
+      "start": 15.697,
       "duration": 0.047128,
       "ease": "linear"
     },
@@ -6276,7 +6327,7 @@
       "tracker": "o2_E",
       "from": 1.256637,
       "to": 1.308997,
-      "start": 15.344,
+      "start": 15.744,
       "duration": 0.048536,
       "ease": "linear"
     },
@@ -6286,7 +6337,7 @@
       "tracker": "o2_E",
       "from": 1.308997,
       "to": 1.361357,
-      "start": 15.392,
+      "start": 15.792,
       "duration": 0.049966,
       "ease": "linear"
     },
@@ -6296,7 +6347,7 @@
       "tracker": "o2_E",
       "from": 1.361357,
       "to": 1.413717,
-      "start": 15.442,
+      "start": 15.842,
       "duration": 0.051415,
       "ease": "linear"
     },
@@ -6306,7 +6357,7 @@
       "tracker": "o2_E",
       "from": 1.413717,
       "to": 1.466077,
-      "start": 15.494,
+      "start": 15.894,
       "duration": 0.052877,
       "ease": "linear"
     },
@@ -6316,7 +6367,7 @@
       "tracker": "o2_E",
       "from": 1.466077,
       "to": 1.518436,
-      "start": 15.547,
+      "start": 15.947,
       "duration": 0.05435,
       "ease": "linear"
     },
@@ -6326,7 +6377,7 @@
       "tracker": "o2_E",
       "from": 1.518436,
       "to": 1.570796,
-      "start": 15.601,
+      "start": 16.001,
       "duration": 0.055828,
       "ease": "linear"
     },
@@ -6336,7 +6387,7 @@
       "tracker": "o2_E",
       "from": 1.570796,
       "to": 1.623156,
-      "start": 15.657,
+      "start": 16.057,
       "duration": 0.057309,
       "ease": "linear"
     },
@@ -6346,7 +6397,7 @@
       "tracker": "o2_E",
       "from": 1.623156,
       "to": 1.675516,
-      "start": 15.714,
+      "start": 16.114,
       "duration": 0.058787,
       "ease": "linear"
     },
@@ -6356,7 +6407,7 @@
       "tracker": "o2_E",
       "from": 1.675516,
       "to": 1.727876,
-      "start": 15.773,
+      "start": 16.173,
       "duration": 0.06026,
       "ease": "linear"
     },
@@ -6366,7 +6417,7 @@
       "tracker": "o2_E",
       "from": 1.727876,
       "to": 1.780236,
-      "start": 15.833,
+      "start": 16.233,
       "duration": 0.061722,
       "ease": "linear"
     },
@@ -6376,7 +6427,7 @@
       "tracker": "o2_E",
       "from": 1.780236,
       "to": 1.832596,
-      "start": 15.895,
+      "start": 16.295,
       "duration": 0.063171,
       "ease": "linear"
     },
@@ -6386,7 +6437,7 @@
       "tracker": "o2_E",
       "from": 1.832596,
       "to": 1.884956,
-      "start": 15.958,
+      "start": 16.358,
       "duration": 0.064601,
       "ease": "linear"
     },
@@ -6396,7 +6447,7 @@
       "tracker": "o2_E",
       "from": 1.884956,
       "to": 1.937315,
-      "start": 16.023,
+      "start": 16.423,
       "duration": 0.066009,
       "ease": "linear"
     },
@@ -6406,7 +6457,7 @@
       "tracker": "o2_E",
       "from": 1.937315,
       "to": 1.989675,
-      "start": 16.089,
+      "start": 16.489,
       "duration": 0.067391,
       "ease": "linear"
     },
@@ -6416,7 +6467,7 @@
       "tracker": "o2_E",
       "from": 1.989675,
       "to": 2.042035,
-      "start": 16.156,
+      "start": 16.556,
       "duration": 0.068744,
       "ease": "linear"
     },
@@ -6426,7 +6477,7 @@
       "tracker": "o2_E",
       "from": 2.042035,
       "to": 2.094395,
-      "start": 16.225,
+      "start": 16.625,
       "duration": 0.070063,
       "ease": "linear"
     },
@@ -6436,7 +6487,7 @@
       "tracker": "o2_E",
       "from": 2.094395,
       "to": 2.146755,
-      "start": 16.295,
+      "start": 16.695,
       "duration": 0.071345,
       "ease": "linear"
     },
@@ -6446,7 +6497,7 @@
       "tracker": "o2_E",
       "from": 2.146755,
       "to": 2.199115,
-      "start": 16.366,
+      "start": 16.766,
       "duration": 0.072587,
       "ease": "linear"
     },
@@ -6456,7 +6507,7 @@
       "tracker": "o2_E",
       "from": 2.199115,
       "to": 2.251475,
-      "start": 16.439,
+      "start": 16.839,
       "duration": 0.073785,
       "ease": "linear"
     },
@@ -6466,7 +6517,7 @@
       "tracker": "o2_E",
       "from": 2.251475,
       "to": 2.303835,
-      "start": 16.513,
+      "start": 16.913,
       "duration": 0.074936,
       "ease": "linear"
     },
@@ -6476,7 +6527,7 @@
       "tracker": "o2_E",
       "from": 2.303835,
       "to": 2.356194,
-      "start": 16.588,
+      "start": 16.988,
       "duration": 0.076036,
       "ease": "linear"
     },
@@ -6486,7 +6537,7 @@
       "tracker": "o2_E",
       "from": 2.356194,
       "to": 2.408554,
-      "start": 16.664,
+      "start": 17.064,
       "duration": 0.077083,
       "ease": "linear"
     },
@@ -6496,7 +6547,7 @@
       "tracker": "o2_E",
       "from": 2.408554,
       "to": 2.460914,
-      "start": 16.741,
+      "start": 17.141,
       "duration": 0.078074,
       "ease": "linear"
     },
@@ -6506,7 +6557,7 @@
       "tracker": "o2_E",
       "from": 2.460914,
       "to": 2.513274,
-      "start": 16.819,
+      "start": 17.219,
       "duration": 0.079005,
       "ease": "linear"
     },
@@ -6516,7 +6567,7 @@
       "tracker": "o2_E",
       "from": 2.513274,
       "to": 2.565634,
-      "start": 16.898,
+      "start": 17.298,
       "duration": 0.079876,
       "ease": "linear"
     },
@@ -6526,7 +6577,7 @@
       "tracker": "o2_E",
       "from": 2.565634,
       "to": 2.617994,
-      "start": 16.978,
+      "start": 17.378,
       "duration": 0.080682,
       "ease": "linear"
     },
@@ -6536,7 +6587,7 @@
       "tracker": "o2_E",
       "from": 2.617994,
       "to": 2.670354,
-      "start": 17.058,
+      "start": 17.458,
       "duration": 0.081422,
       "ease": "linear"
     },
@@ -6546,7 +6597,7 @@
       "tracker": "o2_E",
       "from": 2.670354,
       "to": 2.722714,
-      "start": 17.14,
+      "start": 17.54,
       "duration": 0.082095,
       "ease": "linear"
     },
@@ -6556,7 +6607,7 @@
       "tracker": "o2_E",
       "from": 2.722714,
       "to": 2.775074,
-      "start": 17.222,
+      "start": 17.622,
       "duration": 0.082697,
       "ease": "linear"
     },
@@ -6566,7 +6617,7 @@
       "tracker": "o2_E",
       "from": 2.775074,
       "to": 2.827433,
-      "start": 17.305,
+      "start": 17.705,
       "duration": 0.083227,
       "ease": "linear"
     },
@@ -6576,7 +6627,7 @@
       "tracker": "o2_E",
       "from": 2.827433,
       "to": 2.879793,
-      "start": 17.388,
+      "start": 17.788,
       "duration": 0.083685,
       "ease": "linear"
     },
@@ -6586,7 +6637,7 @@
       "tracker": "o2_E",
       "from": 2.879793,
       "to": 2.932153,
-      "start": 17.471,
+      "start": 17.871,
       "duration": 0.084068,
       "ease": "linear"
     },
@@ -6596,7 +6647,7 @@
       "tracker": "o2_E",
       "from": 2.932153,
       "to": 2.984513,
-      "start": 17.556,
+      "start": 17.956,
       "duration": 0.084376,
       "ease": "linear"
     },
@@ -6606,7 +6657,7 @@
       "tracker": "o2_E",
       "from": 2.984513,
       "to": 3.036873,
-      "start": 17.64,
+      "start": 18.04,
       "duration": 0.084608,
       "ease": "linear"
     },
@@ -6616,7 +6667,7 @@
       "tracker": "o2_E",
       "from": 3.036873,
       "to": 3.089233,
-      "start": 17.725,
+      "start": 18.125,
       "duration": 0.084762,
       "ease": "linear"
     },
@@ -6626,7 +6677,7 @@
       "tracker": "o2_E",
       "from": 3.089233,
       "to": 3.141593,
-      "start": 17.809,
+      "start": 18.209,
       "duration": 0.08484,
       "ease": "linear"
     },
@@ -6636,7 +6687,7 @@
       "tracker": "o2_E",
       "from": 3.141593,
       "to": 3.193953,
-      "start": 17.894,
+      "start": 18.294,
       "duration": 0.08484,
       "ease": "linear"
     },
@@ -6646,7 +6697,7 @@
       "tracker": "o2_E",
       "from": 3.193953,
       "to": 3.246312,
-      "start": 17.979,
+      "start": 18.379,
       "duration": 0.084762,
       "ease": "linear"
     },
@@ -6656,7 +6707,7 @@
       "tracker": "o2_E",
       "from": 3.246312,
       "to": 3.298672,
-      "start": 18.064,
+      "start": 18.464,
       "duration": 0.084608,
       "ease": "linear"
     },
@@ -6666,7 +6717,7 @@
       "tracker": "o2_E",
       "from": 3.298672,
       "to": 3.351032,
-      "start": 18.148,
+      "start": 18.548,
       "duration": 0.084376,
       "ease": "linear"
     },
@@ -6676,7 +6727,7 @@
       "tracker": "o2_E",
       "from": 3.351032,
       "to": 3.403392,
-      "start": 18.233,
+      "start": 18.633,
       "duration": 0.084068,
       "ease": "linear"
     },
@@ -6686,7 +6737,7 @@
       "tracker": "o2_E",
       "from": 3.403392,
       "to": 3.455752,
-      "start": 18.317,
+      "start": 18.717,
       "duration": 0.083685,
       "ease": "linear"
     },
@@ -6696,7 +6747,7 @@
       "tracker": "o2_E",
       "from": 3.455752,
       "to": 3.508112,
-      "start": 18.4,
+      "start": 18.8,
       "duration": 0.083227,
       "ease": "linear"
     },
@@ -6706,7 +6757,7 @@
       "tracker": "o2_E",
       "from": 3.508112,
       "to": 3.560472,
-      "start": 18.484,
+      "start": 18.884,
       "duration": 0.082697,
       "ease": "linear"
     },
@@ -6716,7 +6767,7 @@
       "tracker": "o2_E",
       "from": 3.560472,
       "to": 3.612832,
-      "start": 18.566,
+      "start": 18.966,
       "duration": 0.082095,
       "ease": "linear"
     },
@@ -6726,7 +6777,7 @@
       "tracker": "o2_E",
       "from": 3.612832,
       "to": 3.665191,
-      "start": 18.648,
+      "start": 19.048,
       "duration": 0.081422,
       "ease": "linear"
     },
@@ -6736,7 +6787,7 @@
       "tracker": "o2_E",
       "from": 3.665191,
       "to": 3.717551,
-      "start": 18.73,
+      "start": 19.13,
       "duration": 0.080682,
       "ease": "linear"
     },
@@ -6746,7 +6797,7 @@
       "tracker": "o2_E",
       "from": 3.717551,
       "to": 3.769911,
-      "start": 18.811,
+      "start": 19.211,
       "duration": 0.079876,
       "ease": "linear"
     },
@@ -6756,7 +6807,7 @@
       "tracker": "o2_E",
       "from": 3.769911,
       "to": 3.822271,
-      "start": 18.89,
+      "start": 19.29,
       "duration": 0.079005,
       "ease": "linear"
     },
@@ -6766,7 +6817,7 @@
       "tracker": "o2_E",
       "from": 3.822271,
       "to": 3.874631,
-      "start": 18.969,
+      "start": 19.369,
       "duration": 0.078074,
       "ease": "linear"
     },
@@ -6776,7 +6827,7 @@
       "tracker": "o2_E",
       "from": 3.874631,
       "to": 3.926991,
-      "start": 19.048,
+      "start": 19.448,
       "duration": 0.077083,
       "ease": "linear"
     },
@@ -6786,7 +6837,7 @@
       "tracker": "o2_E",
       "from": 3.926991,
       "to": 3.979351,
-      "start": 19.125,
+      "start": 19.525,
       "duration": 0.076036,
       "ease": "linear"
     },
@@ -6796,7 +6847,7 @@
       "tracker": "o2_E",
       "from": 3.979351,
       "to": 4.031711,
-      "start": 19.201,
+      "start": 19.601,
       "duration": 0.074936,
       "ease": "linear"
     },
@@ -6806,7 +6857,7 @@
       "tracker": "o2_E",
       "from": 4.031711,
       "to": 4.08407,
-      "start": 19.276,
+      "start": 19.676,
       "duration": 0.073785,
       "ease": "linear"
     },
@@ -6816,7 +6867,7 @@
       "tracker": "o2_E",
       "from": 4.08407,
       "to": 4.13643,
-      "start": 19.349,
+      "start": 19.749,
       "duration": 0.072587,
       "ease": "linear"
     },
@@ -6826,7 +6877,7 @@
       "tracker": "o2_E",
       "from": 4.13643,
       "to": 4.18879,
-      "start": 19.422,
+      "start": 19.822,
       "duration": 0.071345,
       "ease": "linear"
     },
@@ -6836,7 +6887,7 @@
       "tracker": "o2_E",
       "from": 4.18879,
       "to": 4.24115,
-      "start": 19.493,
+      "start": 19.893,
       "duration": 0.070063,
       "ease": "linear"
     },
@@ -6846,7 +6897,7 @@
       "tracker": "o2_E",
       "from": 4.24115,
       "to": 4.29351,
-      "start": 19.563,
+      "start": 19.963,
       "duration": 0.068744,
       "ease": "linear"
     },
@@ -6856,7 +6907,7 @@
       "tracker": "o2_E",
       "from": 4.29351,
       "to": 4.34587,
-      "start": 19.632,
+      "start": 20.032,
       "duration": 0.067391,
       "ease": "linear"
     },
@@ -6866,7 +6917,7 @@
       "tracker": "o2_E",
       "from": 4.34587,
       "to": 4.39823,
-      "start": 19.699,
+      "start": 20.099,
       "duration": 0.066009,
       "ease": "linear"
     },
@@ -6876,7 +6927,7 @@
       "tracker": "o2_E",
       "from": 4.39823,
       "to": 4.45059,
-      "start": 19.766,
+      "start": 20.166,
       "duration": 0.064601,
       "ease": "linear"
     },
@@ -6886,7 +6937,7 @@
       "tracker": "o2_E",
       "from": 4.45059,
       "to": 4.502949,
-      "start": 19.83,
+      "start": 20.23,
       "duration": 0.063171,
       "ease": "linear"
     },
@@ -6896,7 +6947,7 @@
       "tracker": "o2_E",
       "from": 4.502949,
       "to": 4.555309,
-      "start": 19.893,
+      "start": 20.293,
       "duration": 0.061722,
       "ease": "linear"
     },
@@ -6906,7 +6957,7 @@
       "tracker": "o2_E",
       "from": 4.555309,
       "to": 4.607669,
-      "start": 19.955,
+      "start": 20.355,
       "duration": 0.06026,
       "ease": "linear"
     },
@@ -6916,7 +6967,7 @@
       "tracker": "o2_E",
       "from": 4.607669,
       "to": 4.660029,
-      "start": 20.015,
+      "start": 20.415,
       "duration": 0.058787,
       "ease": "linear"
     },
@@ -6926,7 +6977,7 @@
       "tracker": "o2_E",
       "from": 4.660029,
       "to": 4.712389,
-      "start": 20.074,
+      "start": 20.474,
       "duration": 0.057309,
       "ease": "linear"
     },
@@ -6936,7 +6987,7 @@
       "tracker": "o2_E",
       "from": 4.712389,
       "to": 4.764749,
-      "start": 20.131,
+      "start": 20.531,
       "duration": 0.055828,
       "ease": "linear"
     },
@@ -6946,7 +6997,7 @@
       "tracker": "o2_E",
       "from": 4.764749,
       "to": 4.817109,
-      "start": 20.187,
+      "start": 20.587,
       "duration": 0.05435,
       "ease": "linear"
     },
@@ -6956,7 +7007,7 @@
       "tracker": "o2_E",
       "from": 4.817109,
       "to": 4.869469,
-      "start": 20.242,
+      "start": 20.642,
       "duration": 0.052877,
       "ease": "linear"
     },
@@ -6966,7 +7017,7 @@
       "tracker": "o2_E",
       "from": 4.869469,
       "to": 4.921828,
-      "start": 20.294,
+      "start": 20.694,
       "duration": 0.051415,
       "ease": "linear"
     },
@@ -6976,7 +7027,7 @@
       "tracker": "o2_E",
       "from": 4.921828,
       "to": 4.974188,
-      "start": 20.346,
+      "start": 20.746,
       "duration": 0.049966,
       "ease": "linear"
     },
@@ -6986,7 +7037,7 @@
       "tracker": "o2_E",
       "from": 4.974188,
       "to": 5.026548,
-      "start": 20.396,
+      "start": 20.796,
       "duration": 0.048536,
       "ease": "linear"
     },
@@ -6996,7 +7047,7 @@
       "tracker": "o2_E",
       "from": 5.026548,
       "to": 5.078908,
-      "start": 20.444,
+      "start": 20.844,
       "duration": 0.047128,
       "ease": "linear"
     },
@@ -7006,7 +7057,7 @@
       "tracker": "o2_E",
       "from": 5.078908,
       "to": 5.131268,
-      "start": 20.491,
+      "start": 20.891,
       "duration": 0.045746,
       "ease": "linear"
     },
@@ -7016,7 +7067,7 @@
       "tracker": "o2_E",
       "from": 5.131268,
       "to": 5.183628,
-      "start": 20.537,
+      "start": 20.937,
       "duration": 0.044393,
       "ease": "linear"
     },
@@ -7026,7 +7077,7 @@
       "tracker": "o2_E",
       "from": 5.183628,
       "to": 5.235988,
-      "start": 20.582,
+      "start": 20.982,
       "duration": 0.043074,
       "ease": "linear"
     },
@@ -7036,7 +7087,7 @@
       "tracker": "o2_E",
       "from": 5.235988,
       "to": 5.288348,
-      "start": 20.625,
+      "start": 21.025,
       "duration": 0.041792,
       "ease": "linear"
     },
@@ -7046,7 +7097,7 @@
       "tracker": "o2_E",
       "from": 5.288348,
       "to": 5.340708,
-      "start": 20.666,
+      "start": 21.066,
       "duration": 0.04055,
       "ease": "linear"
     },
@@ -7056,7 +7107,7 @@
       "tracker": "o2_E",
       "from": 5.340708,
       "to": 5.393067,
-      "start": 20.707,
+      "start": 21.107,
       "duration": 0.039352,
       "ease": "linear"
     },
@@ -7066,7 +7117,7 @@
       "tracker": "o2_E",
       "from": 5.393067,
       "to": 5.445427,
-      "start": 20.746,
+      "start": 21.146,
       "duration": 0.038201,
       "ease": "linear"
     },
@@ -7076,7 +7127,7 @@
       "tracker": "o2_E",
       "from": 5.445427,
       "to": 5.497787,
-      "start": 20.785,
+      "start": 21.185,
       "duration": 0.037101,
       "ease": "linear"
     },
@@ -7086,7 +7137,7 @@
       "tracker": "o2_E",
       "from": 5.497787,
       "to": 5.550147,
-      "start": 20.822,
+      "start": 21.222,
       "duration": 0.036054,
       "ease": "linear"
     },
@@ -7096,7 +7147,7 @@
       "tracker": "o2_E",
       "from": 5.550147,
       "to": 5.602507,
-      "start": 20.858,
+      "start": 21.258,
       "duration": 0.035063,
       "ease": "linear"
     },
@@ -7106,7 +7157,7 @@
       "tracker": "o2_E",
       "from": 5.602507,
       "to": 5.654867,
-      "start": 20.893,
+      "start": 21.293,
       "duration": 0.034132,
       "ease": "linear"
     },
@@ -7116,7 +7167,7 @@
       "tracker": "o2_E",
       "from": 5.654867,
       "to": 5.707227,
-      "start": 20.927,
+      "start": 21.327,
       "duration": 0.033261,
       "ease": "linear"
     },
@@ -7126,7 +7177,7 @@
       "tracker": "o2_E",
       "from": 5.707227,
       "to": 5.759587,
-      "start": 20.96,
+      "start": 21.36,
       "duration": 0.032455,
       "ease": "linear"
     },
@@ -7136,7 +7187,7 @@
       "tracker": "o2_E",
       "from": 5.759587,
       "to": 5.811946,
-      "start": 20.993,
+      "start": 21.393,
       "duration": 0.031715,
       "ease": "linear"
     },
@@ -7146,7 +7197,7 @@
       "tracker": "o2_E",
       "from": 5.811946,
       "to": 5.864306,
-      "start": 21.024,
+      "start": 21.424,
       "duration": 0.031043,
       "ease": "linear"
     },
@@ -7156,7 +7207,7 @@
       "tracker": "o2_E",
       "from": 5.864306,
       "to": 5.916666,
-      "start": 21.055,
+      "start": 21.455,
       "duration": 0.03044,
       "ease": "linear"
     },
@@ -7166,7 +7217,7 @@
       "tracker": "o2_E",
       "from": 5.916666,
       "to": 5.969026,
-      "start": 21.086,
+      "start": 21.486,
       "duration": 0.02991,
       "ease": "linear"
     },
@@ -7176,7 +7227,7 @@
       "tracker": "o2_E",
       "from": 5.969026,
       "to": 6.021386,
-      "start": 21.116,
+      "start": 21.516,
       "duration": 0.029452,
       "ease": "linear"
     },
@@ -7186,7 +7237,7 @@
       "tracker": "o2_E",
       "from": 6.021386,
       "to": 6.073746,
-      "start": 21.145,
+      "start": 21.545,
       "duration": 0.029069,
       "ease": "linear"
     },
@@ -7196,7 +7247,7 @@
       "tracker": "o2_E",
       "from": 6.073746,
       "to": 6.126106,
-      "start": 21.174,
+      "start": 21.574,
       "duration": 0.028761,
       "ease": "linear"
     },
@@ -7206,7 +7257,7 @@
       "tracker": "o2_E",
       "from": 6.126106,
       "to": 6.178466,
-      "start": 21.203,
+      "start": 21.603,
       "duration": 0.028529,
       "ease": "linear"
     },
@@ -7216,7 +7267,7 @@
       "tracker": "o2_E",
       "from": 6.178466,
       "to": 6.230825,
-      "start": 21.232,
+      "start": 21.632,
       "duration": 0.028375,
       "ease": "linear"
     },
@@ -7226,7 +7277,7 @@
       "tracker": "o2_E",
       "from": 6.230825,
       "to": 6.283185,
-      "start": 21.26,
+      "start": 21.66,
       "duration": 0.028297,
       "ease": "linear"
     },
@@ -7236,7 +7287,7 @@
       "tracker": "o2_E",
       "from": 6.283185,
       "to": 6.335545,
-      "start": 21.288,
+      "start": 21.688,
       "duration": 0.028297,
       "ease": "linear"
     },
@@ -7246,7 +7297,7 @@
       "tracker": "o2_E",
       "from": 6.335545,
       "to": 6.387905,
-      "start": 21.317,
+      "start": 21.717,
       "duration": 0.028375,
       "ease": "linear"
     },
@@ -7256,7 +7307,7 @@
       "tracker": "o2_E",
       "from": 6.387905,
       "to": 6.440265,
-      "start": 21.345,
+      "start": 21.745,
       "duration": 0.028529,
       "ease": "linear"
     },
@@ -7266,7 +7317,7 @@
       "tracker": "o2_E",
       "from": 6.440265,
       "to": 6.492625,
-      "start": 21.373,
+      "start": 21.773,
       "duration": 0.028761,
       "ease": "linear"
     },
@@ -7276,7 +7327,7 @@
       "tracker": "o2_E",
       "from": 6.492625,
       "to": 6.544985,
-      "start": 21.402,
+      "start": 21.802,
       "duration": 0.029069,
       "ease": "linear"
     },
@@ -7286,7 +7337,7 @@
       "tracker": "o2_E",
       "from": 6.544985,
       "to": 6.597345,
-      "start": 21.431,
+      "start": 21.831,
       "duration": 0.029452,
       "ease": "linear"
     },
@@ -7296,7 +7347,7 @@
       "tracker": "o2_E",
       "from": 6.597345,
       "to": 6.649704,
-      "start": 21.461,
+      "start": 21.861,
       "duration": 0.02991,
       "ease": "linear"
     },
@@ -7306,7 +7357,7 @@
       "tracker": "o2_E",
       "from": 6.649704,
       "to": 6.702064,
-      "start": 21.491,
+      "start": 21.891,
       "duration": 0.03044,
       "ease": "linear"
     },
@@ -7316,7 +7367,7 @@
       "tracker": "o2_E",
       "from": 6.702064,
       "to": 6.754424,
-      "start": 21.521,
+      "start": 21.921,
       "duration": 0.031043,
       "ease": "linear"
     },
@@ -7326,7 +7377,7 @@
       "tracker": "o2_E",
       "from": 6.754424,
       "to": 6.806784,
-      "start": 21.552,
+      "start": 21.952,
       "duration": 0.031715,
       "ease": "linear"
     },
@@ -7336,7 +7387,7 @@
       "tracker": "o2_E",
       "from": 6.806784,
       "to": 6.859144,
-      "start": 21.584,
+      "start": 21.984,
       "duration": 0.032455,
       "ease": "linear"
     },
@@ -7346,7 +7397,7 @@
       "tracker": "o2_E",
       "from": 6.859144,
       "to": 6.911504,
-      "start": 21.616,
+      "start": 22.016,
       "duration": 0.033261,
       "ease": "linear"
     },
@@ -7356,7 +7407,7 @@
       "tracker": "o2_E",
       "from": 6.911504,
       "to": 6.963864,
-      "start": 21.65,
+      "start": 22.05,
       "duration": 0.034132,
       "ease": "linear"
     },
@@ -7366,7 +7417,7 @@
       "tracker": "o2_E",
       "from": 6.963864,
       "to": 7.016224,
-      "start": 21.684,
+      "start": 22.084,
       "duration": 0.035063,
       "ease": "linear"
     },
@@ -7376,7 +7427,7 @@
       "tracker": "o2_E",
       "from": 7.016224,
       "to": 7.068583,
-      "start": 21.719,
+      "start": 22.119,
       "duration": 0.036054,
       "ease": "linear"
     },
@@ -7386,7 +7437,7 @@
       "tracker": "o2_E",
       "from": 7.068583,
       "to": 7.120943,
-      "start": 21.755,
+      "start": 22.155,
       "duration": 0.037101,
       "ease": "linear"
     },
@@ -7396,7 +7447,7 @@
       "tracker": "o2_E",
       "from": 7.120943,
       "to": 7.173303,
-      "start": 21.792,
+      "start": 22.192,
       "duration": 0.038201,
       "ease": "linear"
     },
@@ -7406,7 +7457,7 @@
       "tracker": "o2_E",
       "from": 7.173303,
       "to": 7.225663,
-      "start": 21.83,
+      "start": 22.23,
       "duration": 0.039352,
       "ease": "linear"
     },
@@ -7416,7 +7467,7 @@
       "tracker": "o2_E",
       "from": 7.225663,
       "to": 7.278023,
-      "start": 21.869,
+      "start": 22.269,
       "duration": 0.04055,
       "ease": "linear"
     },
@@ -7426,7 +7477,7 @@
       "tracker": "o2_E",
       "from": 7.278023,
       "to": 7.330383,
-      "start": 21.91,
+      "start": 22.31,
       "duration": 0.041792,
       "ease": "linear"
     },
@@ -7436,7 +7487,7 @@
       "tracker": "o2_E",
       "from": 7.330383,
       "to": 7.382743,
-      "start": 21.952,
+      "start": 22.352,
       "duration": 0.043074,
       "ease": "linear"
     },
@@ -7446,7 +7497,7 @@
       "tracker": "o2_E",
       "from": 7.382743,
       "to": 7.435103,
-      "start": 21.995,
+      "start": 22.395,
       "duration": 0.044393,
       "ease": "linear"
     },
@@ -7456,7 +7507,7 @@
       "tracker": "o2_E",
       "from": 7.435103,
       "to": 7.487462,
-      "start": 22.039,
+      "start": 22.439,
       "duration": 0.045746,
       "ease": "linear"
     },
@@ -7466,7 +7517,7 @@
       "tracker": "o2_E",
       "from": 7.487462,
       "to": 7.539822,
-      "start": 22.085,
+      "start": 22.485,
       "duration": 0.047128,
       "ease": "linear"
     },
@@ -7476,7 +7527,7 @@
       "tracker": "o2_E",
       "from": 7.539822,
       "to": 7.592182,
-      "start": 22.132,
+      "start": 22.532,
       "duration": 0.048536,
       "ease": "linear"
     },
@@ -7486,7 +7537,7 @@
       "tracker": "o2_E",
       "from": 7.592182,
       "to": 7.644542,
-      "start": 22.181,
+      "start": 22.581,
       "duration": 0.049966,
       "ease": "linear"
     },
@@ -7496,7 +7547,7 @@
       "tracker": "o2_E",
       "from": 7.644542,
       "to": 7.696902,
-      "start": 22.231,
+      "start": 22.631,
       "duration": 0.051415,
       "ease": "linear"
     },
@@ -7506,7 +7557,7 @@
       "tracker": "o2_E",
       "from": 7.696902,
       "to": 7.749262,
-      "start": 22.282,
+      "start": 22.682,
       "duration": 0.052877,
       "ease": "linear"
     },
@@ -7516,7 +7567,7 @@
       "tracker": "o2_E",
       "from": 7.749262,
       "to": 7.801622,
-      "start": 22.335,
+      "start": 22.735,
       "duration": 0.05435,
       "ease": "linear"
     },
@@ -7526,7 +7577,7 @@
       "tracker": "o2_E",
       "from": 7.801622,
       "to": 7.853982,
-      "start": 22.389,
+      "start": 22.789,
       "duration": 0.055828,
       "ease": "linear"
     },
@@ -7536,7 +7587,7 @@
       "tracker": "o2_E",
       "from": 7.853982,
       "to": 7.906342,
-      "start": 22.445,
+      "start": 22.845,
       "duration": 0.057309,
       "ease": "linear"
     },
@@ -7546,7 +7597,7 @@
       "tracker": "o2_E",
       "from": 7.906342,
       "to": 7.958701,
-      "start": 22.502,
+      "start": 22.902,
       "duration": 0.058787,
       "ease": "linear"
     },
@@ -7556,7 +7607,7 @@
       "tracker": "o2_E",
       "from": 7.958701,
       "to": 8.011061,
-      "start": 22.561,
+      "start": 22.961,
       "duration": 0.06026,
       "ease": "linear"
     },
@@ -7566,7 +7617,7 @@
       "tracker": "o2_E",
       "from": 8.011061,
       "to": 8.063421,
-      "start": 22.621,
+      "start": 23.021,
       "duration": 0.061722,
       "ease": "linear"
     },
@@ -7576,7 +7627,7 @@
       "tracker": "o2_E",
       "from": 8.063421,
       "to": 8.115781,
-      "start": 22.683,
+      "start": 23.083,
       "duration": 0.063171,
       "ease": "linear"
     },
@@ -7586,7 +7637,7 @@
       "tracker": "o2_E",
       "from": 8.115781,
       "to": 8.168141,
-      "start": 22.746,
+      "start": 23.146,
       "duration": 0.064601,
       "ease": "linear"
     },
@@ -7596,7 +7647,7 @@
       "tracker": "o2_E",
       "from": 8.168141,
       "to": 8.220501,
-      "start": 22.811,
+      "start": 23.211,
       "duration": 0.066009,
       "ease": "linear"
     },
@@ -7606,7 +7657,7 @@
       "tracker": "o2_E",
       "from": 8.220501,
       "to": 8.272861,
-      "start": 22.877,
+      "start": 23.277,
       "duration": 0.067391,
       "ease": "linear"
     },
@@ -7616,7 +7667,7 @@
       "tracker": "o2_E",
       "from": 8.272861,
       "to": 8.325221,
-      "start": 22.944,
+      "start": 23.344,
       "duration": 0.068744,
       "ease": "linear"
     },
@@ -7626,7 +7677,7 @@
       "tracker": "o2_E",
       "from": 8.325221,
       "to": 8.37758,
-      "start": 23.013,
+      "start": 23.413,
       "duration": 0.070063,
       "ease": "linear"
     },
@@ -7636,7 +7687,7 @@
       "tracker": "o2_E",
       "from": 8.37758,
       "to": 8.42994,
-      "start": 23.083,
+      "start": 23.483,
       "duration": 0.071345,
       "ease": "linear"
     },
@@ -7646,7 +7697,7 @@
       "tracker": "o2_E",
       "from": 8.42994,
       "to": 8.4823,
-      "start": 23.154,
+      "start": 23.554,
       "duration": 0.072587,
       "ease": "linear"
     },
@@ -7656,7 +7707,7 @@
       "tracker": "o2_E",
       "from": 8.4823,
       "to": 8.53466,
-      "start": 23.227,
+      "start": 23.627,
       "duration": 0.073785,
       "ease": "linear"
     },
@@ -7666,7 +7717,7 @@
       "tracker": "o2_E",
       "from": 8.53466,
       "to": 8.58702,
-      "start": 23.301,
+      "start": 23.701,
       "duration": 0.074936,
       "ease": "linear"
     },
@@ -7676,7 +7727,7 @@
       "tracker": "o2_E",
       "from": 8.58702,
       "to": 8.63938,
-      "start": 23.376,
+      "start": 23.776,
       "duration": 0.076036,
       "ease": "linear"
     },
@@ -7686,7 +7737,7 @@
       "tracker": "o2_E",
       "from": 8.63938,
       "to": 8.69174,
-      "start": 23.452,
+      "start": 23.852,
       "duration": 0.077083,
       "ease": "linear"
     },
@@ -7696,7 +7747,7 @@
       "tracker": "o2_E",
       "from": 8.69174,
       "to": 8.7441,
-      "start": 23.529,
+      "start": 23.929,
       "duration": 0.078074,
       "ease": "linear"
     },
@@ -7706,7 +7757,7 @@
       "tracker": "o2_E",
       "from": 8.7441,
       "to": 8.796459,
-      "start": 23.607,
+      "start": 24.007,
       "duration": 0.079005,
       "ease": "linear"
     },
@@ -7716,7 +7767,7 @@
       "tracker": "o2_E",
       "from": 8.796459,
       "to": 8.848819,
-      "start": 23.686,
+      "start": 24.086,
       "duration": 0.079876,
       "ease": "linear"
     },
@@ -7726,7 +7777,7 @@
       "tracker": "o2_E",
       "from": 8.848819,
       "to": 8.901179,
-      "start": 23.766,
+      "start": 24.166,
       "duration": 0.080682,
       "ease": "linear"
     },
@@ -7736,7 +7787,7 @@
       "tracker": "o2_E",
       "from": 8.901179,
       "to": 8.953539,
-      "start": 23.847,
+      "start": 24.247,
       "duration": 0.081422,
       "ease": "linear"
     },
@@ -7746,7 +7797,7 @@
       "tracker": "o2_E",
       "from": 8.953539,
       "to": 9.005899,
-      "start": 23.928,
+      "start": 24.328,
       "duration": 0.082095,
       "ease": "linear"
     },
@@ -7756,7 +7807,7 @@
       "tracker": "o2_E",
       "from": 9.005899,
       "to": 9.058259,
-      "start": 24.01,
+      "start": 24.41,
       "duration": 0.082697,
       "ease": "linear"
     },
@@ -7766,7 +7817,7 @@
       "tracker": "o2_E",
       "from": 9.058259,
       "to": 9.110619,
-      "start": 24.093,
+      "start": 24.493,
       "duration": 0.083227,
       "ease": "linear"
     },
@@ -7776,7 +7827,7 @@
       "tracker": "o2_E",
       "from": 9.110619,
       "to": 9.162979,
-      "start": 24.176,
+      "start": 24.576,
       "duration": 0.083685,
       "ease": "linear"
     },
@@ -7786,7 +7837,7 @@
       "tracker": "o2_E",
       "from": 9.162979,
       "to": 9.215338,
-      "start": 24.26,
+      "start": 24.66,
       "duration": 0.084068,
       "ease": "linear"
     },
@@ -7796,7 +7847,7 @@
       "tracker": "o2_E",
       "from": 9.215338,
       "to": 9.267698,
-      "start": 24.344,
+      "start": 24.744,
       "duration": 0.084376,
       "ease": "linear"
     },
@@ -7806,7 +7857,7 @@
       "tracker": "o2_E",
       "from": 9.267698,
       "to": 9.320058,
-      "start": 24.428,
+      "start": 24.828,
       "duration": 0.084608,
       "ease": "linear"
     },
@@ -7816,7 +7867,7 @@
       "tracker": "o2_E",
       "from": 9.320058,
       "to": 9.372418,
-      "start": 24.513,
+      "start": 24.913,
       "duration": 0.084762,
       "ease": "linear"
     },
@@ -7826,7 +7877,7 @@
       "tracker": "o2_E",
       "from": 9.372418,
       "to": 9.424778,
-      "start": 24.597,
+      "start": 24.997,
       "duration": 0.08484,
       "ease": "linear"
     },
@@ -7836,7 +7887,7 @@
       "tracker": "o2_E",
       "from": 9.424778,
       "to": 9.477138,
-      "start": 24.682,
+      "start": 25.082,
       "duration": 0.08484,
       "ease": "linear"
     },
@@ -7846,7 +7897,7 @@
       "tracker": "o2_E",
       "from": 9.477138,
       "to": 9.529498,
-      "start": 24.767,
+      "start": 25.167,
       "duration": 0.084762,
       "ease": "linear"
     },
@@ -7856,7 +7907,7 @@
       "tracker": "o2_E",
       "from": 9.529498,
       "to": 9.581858,
-      "start": 24.852,
+      "start": 25.252,
       "duration": 0.084608,
       "ease": "linear"
     },
@@ -7866,7 +7917,7 @@
       "tracker": "o2_E",
       "from": 9.581858,
       "to": 9.634217,
-      "start": 24.937,
+      "start": 25.337,
       "duration": 0.084376,
       "ease": "linear"
     },
@@ -7876,7 +7927,7 @@
       "tracker": "o2_E",
       "from": 9.634217,
       "to": 9.686577,
-      "start": 25.021,
+      "start": 25.421,
       "duration": 0.084068,
       "ease": "linear"
     },
@@ -7886,7 +7937,7 @@
       "tracker": "o2_E",
       "from": 9.686577,
       "to": 9.738937,
-      "start": 25.105,
+      "start": 25.505,
       "duration": 0.083685,
       "ease": "linear"
     },
@@ -7896,7 +7947,7 @@
       "tracker": "o2_E",
       "from": 9.738937,
       "to": 9.791297,
-      "start": 25.189,
+      "start": 25.589,
       "duration": 0.083227,
       "ease": "linear"
     },
@@ -7906,7 +7957,7 @@
       "tracker": "o2_E",
       "from": 9.791297,
       "to": 9.843657,
-      "start": 25.272,
+      "start": 25.672,
       "duration": 0.082697,
       "ease": "linear"
     },
@@ -7916,7 +7967,7 @@
       "tracker": "o2_E",
       "from": 9.843657,
       "to": 9.896017,
-      "start": 25.355,
+      "start": 25.755,
       "duration": 0.082095,
       "ease": "linear"
     },
@@ -7926,7 +7977,7 @@
       "tracker": "o2_E",
       "from": 9.896017,
       "to": 9.948377,
-      "start": 25.437,
+      "start": 25.837,
       "duration": 0.081422,
       "ease": "linear"
     },
@@ -7936,7 +7987,7 @@
       "tracker": "o2_E",
       "from": 9.948377,
       "to": 10.000737,
-      "start": 25.518,
+      "start": 25.918,
       "duration": 0.080682,
       "ease": "linear"
     },
@@ -7946,7 +7997,7 @@
       "tracker": "o2_E",
       "from": 10.000737,
       "to": 10.053096,
-      "start": 25.599,
+      "start": 25.999,
       "duration": 0.079876,
       "ease": "linear"
     },
@@ -7956,7 +8007,7 @@
       "tracker": "o2_E",
       "from": 10.053096,
       "to": 10.105456,
-      "start": 25.679,
+      "start": 26.079,
       "duration": 0.079005,
       "ease": "linear"
     },
@@ -7966,7 +8017,7 @@
       "tracker": "o2_E",
       "from": 10.105456,
       "to": 10.157816,
-      "start": 25.758,
+      "start": 26.158,
       "duration": 0.078074,
       "ease": "linear"
     },
@@ -7976,7 +8027,7 @@
       "tracker": "o2_E",
       "from": 10.157816,
       "to": 10.210176,
-      "start": 25.836,
+      "start": 26.236,
       "duration": 0.077083,
       "ease": "linear"
     },
@@ -7986,7 +8037,7 @@
       "tracker": "o2_E",
       "from": 10.210176,
       "to": 10.262536,
-      "start": 25.913,
+      "start": 26.313,
       "duration": 0.076036,
       "ease": "linear"
     },
@@ -7996,7 +8047,7 @@
       "tracker": "o2_E",
       "from": 10.262536,
       "to": 10.314896,
-      "start": 25.989,
+      "start": 26.389,
       "duration": 0.074936,
       "ease": "linear"
     },
@@ -8006,7 +8057,7 @@
       "tracker": "o2_E",
       "from": 10.314896,
       "to": 10.367256,
-      "start": 26.064,
+      "start": 26.464,
       "duration": 0.073785,
       "ease": "linear"
     },
@@ -8016,7 +8067,7 @@
       "tracker": "o2_E",
       "from": 10.367256,
       "to": 10.419616,
-      "start": 26.138,
+      "start": 26.538,
       "duration": 0.072587,
       "ease": "linear"
     },
@@ -8026,7 +8077,7 @@
       "tracker": "o2_E",
       "from": 10.419616,
       "to": 10.471976,
-      "start": 26.21,
+      "start": 26.61,
       "duration": 0.071345,
       "ease": "linear"
     },
@@ -8036,7 +8087,7 @@
       "tracker": "o2_E",
       "from": 10.471976,
       "to": 10.524335,
-      "start": 26.282,
+      "start": 26.682,
       "duration": 0.070063,
       "ease": "linear"
     },
@@ -8046,7 +8097,7 @@
       "tracker": "o2_E",
       "from": 10.524335,
       "to": 10.576695,
-      "start": 26.352,
+      "start": 26.752,
       "duration": 0.068744,
       "ease": "linear"
     },
@@ -8056,7 +8107,7 @@
       "tracker": "o2_E",
       "from": 10.576695,
       "to": 10.629055,
-      "start": 26.42,
+      "start": 26.82,
       "duration": 0.067391,
       "ease": "linear"
     },
@@ -8066,7 +8117,7 @@
       "tracker": "o2_E",
       "from": 10.629055,
       "to": 10.681415,
-      "start": 26.488,
+      "start": 26.888,
       "duration": 0.066009,
       "ease": "linear"
     },
@@ -8076,7 +8127,7 @@
       "tracker": "o2_E",
       "from": 10.681415,
       "to": 10.733775,
-      "start": 26.554,
+      "start": 26.954,
       "duration": 0.064601,
       "ease": "linear"
     },
@@ -8086,7 +8137,7 @@
       "tracker": "o2_E",
       "from": 10.733775,
       "to": 10.786135,
-      "start": 26.618,
+      "start": 27.018,
       "duration": 0.063171,
       "ease": "linear"
     },
@@ -8096,7 +8147,7 @@
       "tracker": "o2_E",
       "from": 10.786135,
       "to": 10.838495,
-      "start": 26.682,
+      "start": 27.082,
       "duration": 0.061722,
       "ease": "linear"
     },
@@ -8106,7 +8157,7 @@
       "tracker": "o2_E",
       "from": 10.838495,
       "to": 10.890855,
-      "start": 26.743,
+      "start": 27.143,
       "duration": 0.06026,
       "ease": "linear"
     },
@@ -8116,7 +8167,7 @@
       "tracker": "o2_E",
       "from": 10.890855,
       "to": 10.943214,
-      "start": 26.803,
+      "start": 27.203,
       "duration": 0.058787,
       "ease": "linear"
     },
@@ -8126,7 +8177,7 @@
       "tracker": "o2_E",
       "from": 10.943214,
       "to": 10.995574,
-      "start": 26.862,
+      "start": 27.262,
       "duration": 0.057309,
       "ease": "linear"
     },
@@ -8136,7 +8187,7 @@
       "tracker": "o2_E",
       "from": 10.995574,
       "to": 11.047934,
-      "start": 26.92,
+      "start": 27.32,
       "duration": 0.055828,
       "ease": "linear"
     },
@@ -8146,7 +8197,7 @@
       "tracker": "o2_E",
       "from": 11.047934,
       "to": 11.100294,
-      "start": 26.975,
+      "start": 27.375,
       "duration": 0.05435,
       "ease": "linear"
     },
@@ -8156,7 +8207,7 @@
       "tracker": "o2_E",
       "from": 11.100294,
       "to": 11.152654,
-      "start": 27.03,
+      "start": 27.43,
       "duration": 0.052877,
       "ease": "linear"
     },
@@ -8166,7 +8217,7 @@
       "tracker": "o2_E",
       "from": 11.152654,
       "to": 11.205014,
-      "start": 27.083,
+      "start": 27.483,
       "duration": 0.051415,
       "ease": "linear"
     },
@@ -8176,7 +8227,7 @@
       "tracker": "o2_E",
       "from": 11.205014,
       "to": 11.257374,
-      "start": 27.134,
+      "start": 27.534,
       "duration": 0.049966,
       "ease": "linear"
     },
@@ -8186,7 +8237,7 @@
       "tracker": "o2_E",
       "from": 11.257374,
       "to": 11.309734,
-      "start": 27.184,
+      "start": 27.584,
       "duration": 0.048536,
       "ease": "linear"
     },
@@ -8196,7 +8247,7 @@
       "tracker": "o2_E",
       "from": 11.309734,
       "to": 11.362093,
-      "start": 27.233,
+      "start": 27.633,
       "duration": 0.047128,
       "ease": "linear"
     },
@@ -8206,7 +8257,7 @@
       "tracker": "o2_E",
       "from": 11.362093,
       "to": 11.414453,
-      "start": 27.28,
+      "start": 27.68,
       "duration": 0.045746,
       "ease": "linear"
     },
@@ -8216,7 +8267,7 @@
       "tracker": "o2_E",
       "from": 11.414453,
       "to": 11.466813,
-      "start": 27.325,
+      "start": 27.725,
       "duration": 0.044393,
       "ease": "linear"
     },
@@ -8226,7 +8277,7 @@
       "tracker": "o2_E",
       "from": 11.466813,
       "to": 11.519173,
-      "start": 27.37,
+      "start": 27.77,
       "duration": 0.043074,
       "ease": "linear"
     },
@@ -8236,7 +8287,7 @@
       "tracker": "o2_E",
       "from": 11.519173,
       "to": 11.571533,
-      "start": 27.413,
+      "start": 27.813,
       "duration": 0.041792,
       "ease": "linear"
     },
@@ -8246,7 +8297,7 @@
       "tracker": "o2_E",
       "from": 11.571533,
       "to": 11.623893,
-      "start": 27.455,
+      "start": 27.855,
       "duration": 0.04055,
       "ease": "linear"
     },
@@ -8256,7 +8307,7 @@
       "tracker": "o2_E",
       "from": 11.623893,
       "to": 11.676253,
-      "start": 27.495,
+      "start": 27.895,
       "duration": 0.039352,
       "ease": "linear"
     },
@@ -8266,7 +8317,7 @@
       "tracker": "o2_E",
       "from": 11.676253,
       "to": 11.728613,
-      "start": 27.535,
+      "start": 27.935,
       "duration": 0.038201,
       "ease": "linear"
     },
@@ -8276,7 +8327,7 @@
       "tracker": "o2_E",
       "from": 11.728613,
       "to": 11.780972,
-      "start": 27.573,
+      "start": 27.973,
       "duration": 0.037101,
       "ease": "linear"
     },
@@ -8286,7 +8337,7 @@
       "tracker": "o2_E",
       "from": 11.780972,
       "to": 11.833332,
-      "start": 27.61,
+      "start": 28.01,
       "duration": 0.036054,
       "ease": "linear"
     },
@@ -8296,7 +8347,7 @@
       "tracker": "o2_E",
       "from": 11.833332,
       "to": 11.885692,
-      "start": 27.646,
+      "start": 28.046,
       "duration": 0.035063,
       "ease": "linear"
     },
@@ -8306,7 +8357,7 @@
       "tracker": "o2_E",
       "from": 11.885692,
       "to": 11.938052,
-      "start": 27.681,
+      "start": 28.081,
       "duration": 0.034132,
       "ease": "linear"
     },
@@ -8316,7 +8367,7 @@
       "tracker": "o2_E",
       "from": 11.938052,
       "to": 11.990412,
-      "start": 27.715,
+      "start": 28.115,
       "duration": 0.033261,
       "ease": "linear"
     },
@@ -8326,7 +8377,7 @@
       "tracker": "o2_E",
       "from": 11.990412,
       "to": 12.042772,
-      "start": 27.748,
+      "start": 28.148,
       "duration": 0.032455,
       "ease": "linear"
     },
@@ -8336,7 +8387,7 @@
       "tracker": "o2_E",
       "from": 12.042772,
       "to": 12.095132,
-      "start": 27.781,
+      "start": 28.181,
       "duration": 0.031715,
       "ease": "linear"
     },
@@ -8346,7 +8397,7 @@
       "tracker": "o2_E",
       "from": 12.095132,
       "to": 12.147492,
-      "start": 27.813,
+      "start": 28.213,
       "duration": 0.031043,
       "ease": "linear"
     },
@@ -8356,7 +8407,7 @@
       "tracker": "o2_E",
       "from": 12.147492,
       "to": 12.199851,
-      "start": 27.844,
+      "start": 28.244,
       "duration": 0.03044,
       "ease": "linear"
     },
@@ -8366,7 +8417,7 @@
       "tracker": "o2_E",
       "from": 12.199851,
       "to": 12.252211,
-      "start": 27.874,
+      "start": 28.274,
       "duration": 0.02991,
       "ease": "linear"
     },
@@ -8376,7 +8427,7 @@
       "tracker": "o2_E",
       "from": 12.252211,
       "to": 12.304571,
-      "start": 27.904,
+      "start": 28.304,
       "duration": 0.029452,
       "ease": "linear"
     },
@@ -8386,7 +8437,7 @@
       "tracker": "o2_E",
       "from": 12.304571,
       "to": 12.356931,
-      "start": 27.933,
+      "start": 28.333,
       "duration": 0.029069,
       "ease": "linear"
     },
@@ -8396,7 +8447,7 @@
       "tracker": "o2_E",
       "from": 12.356931,
       "to": 12.409291,
-      "start": 27.962,
+      "start": 28.362,
       "duration": 0.028761,
       "ease": "linear"
     },
@@ -8406,7 +8457,7 @@
       "tracker": "o2_E",
       "from": 12.409291,
       "to": 12.461651,
-      "start": 27.991,
+      "start": 28.391,
       "duration": 0.028529,
       "ease": "linear"
     },
@@ -8416,7 +8467,7 @@
       "tracker": "o2_E",
       "from": 12.461651,
       "to": 12.514011,
-      "start": 28.02,
+      "start": 28.42,
       "duration": 0.028375,
       "ease": "linear"
     },
@@ -8426,7 +8477,7 @@
       "tracker": "o2_E",
       "from": 12.514011,
       "to": 12.566371,
-      "start": 28.048,
+      "start": 28.448,
       "duration": 0.028297,
       "ease": "linear"
     },
@@ -8434,7 +8485,7 @@
       "id": "create_o2_info",
       "action": "create",
       "target": "o2_info",
-      "start": 14.3,
+      "start": 14.7,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -8442,7 +8493,7 @@
       "id": "fade_in_o3_sun",
       "action": "fade_in",
       "target": "o3_sun",
-      "start": 13.7,
+      "start": 14.1,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -8450,7 +8501,7 @@
       "id": "create_o3_sun_lbl",
       "action": "create",
       "target": "o3_sun_lbl",
-      "start": 13.7,
+      "start": 14.1,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -8458,7 +8509,7 @@
       "id": "create_o3_path",
       "action": "create",
       "target": "o3_path",
-      "start": 13.9,
+      "start": 14.3,
       "duration": 0.8,
       "ease": "smooth"
     },
@@ -8466,7 +8517,7 @@
       "id": "fade_in_o3_trail",
       "action": "fade_in",
       "target": "o3_trail",
-      "start": 14.3,
+      "start": 14.7,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -8474,7 +8525,7 @@
       "id": "fade_in_o3",
       "action": "fade_in",
       "target": "o3",
-      "start": 14.0,
+      "start": 14.4,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -8484,7 +8535,7 @@
       "tracker": "o3_E",
       "from": 0.0,
       "to": 0.05236,
-      "start": 14.5,
+      "start": 14.9,
       "duration": 0.051985,
       "ease": "linear"
     },
@@ -8494,7 +8545,7 @@
       "tracker": "o3_E",
       "from": 0.05236,
       "to": 0.10472,
-      "start": 14.552,
+      "start": 14.952,
       "duration": 0.052128,
       "ease": "linear"
     },
@@ -8504,7 +8555,7 @@
       "tracker": "o3_E",
       "from": 0.10472,
       "to": 0.15708,
-      "start": 14.604,
+      "start": 15.004,
       "duration": 0.052412,
       "ease": "linear"
     },
@@ -8514,7 +8565,7 @@
       "tracker": "o3_E",
       "from": 0.15708,
       "to": 0.20944,
-      "start": 14.657,
+      "start": 15.057,
       "duration": 0.052837,
       "ease": "linear"
     },
@@ -8524,7 +8575,7 @@
       "tracker": "o3_E",
       "from": 0.20944,
       "to": 0.261799,
-      "start": 14.709,
+      "start": 15.109,
       "duration": 0.053403,
       "ease": "linear"
     },
@@ -8534,7 +8585,7 @@
       "tracker": "o3_E",
       "from": 0.261799,
       "to": 0.314159,
-      "start": 14.763,
+      "start": 15.163,
       "duration": 0.054107,
       "ease": "linear"
     },
@@ -8544,7 +8595,7 @@
       "tracker": "o3_E",
       "from": 0.314159,
       "to": 0.366519,
-      "start": 14.817,
+      "start": 15.217,
       "duration": 0.054947,
       "ease": "linear"
     },
@@ -8554,7 +8605,7 @@
       "tracker": "o3_E",
       "from": 0.366519,
       "to": 0.418879,
-      "start": 14.872,
+      "start": 15.272,
       "duration": 0.055922,
       "ease": "linear"
     },
@@ -8564,7 +8615,7 @@
       "tracker": "o3_E",
       "from": 0.418879,
       "to": 0.471239,
-      "start": 14.928,
+      "start": 15.328,
       "duration": 0.057029,
       "ease": "linear"
     },
@@ -8574,7 +8625,7 @@
       "tracker": "o3_E",
       "from": 0.471239,
       "to": 0.523599,
-      "start": 14.985,
+      "start": 15.385,
       "duration": 0.058264,
       "ease": "linear"
     },
@@ -8584,7 +8635,7 @@
       "tracker": "o3_E",
       "from": 0.523599,
       "to": 0.575959,
-      "start": 15.043,
+      "start": 15.443,
       "duration": 0.059623,
       "ease": "linear"
     },
@@ -8594,7 +8645,7 @@
       "tracker": "o3_E",
       "from": 0.575959,
       "to": 0.628319,
-      "start": 15.103,
+      "start": 15.503,
       "duration": 0.061105,
       "ease": "linear"
     },
@@ -8604,7 +8655,7 @@
       "tracker": "o3_E",
       "from": 0.628319,
       "to": 0.680678,
-      "start": 15.164,
+      "start": 15.564,
       "duration": 0.062704,
       "ease": "linear"
     },
@@ -8614,7 +8665,7 @@
       "tracker": "o3_E",
       "from": 0.680678,
       "to": 0.733038,
-      "start": 15.226,
+      "start": 15.626,
       "duration": 0.064416,
       "ease": "linear"
     },
@@ -8624,7 +8675,7 @@
       "tracker": "o3_E",
       "from": 0.733038,
       "to": 0.785398,
-      "start": 15.291,
+      "start": 15.691,
       "duration": 0.066236,
       "ease": "linear"
     },
@@ -8634,7 +8685,7 @@
       "tracker": "o3_E",
       "from": 0.785398,
       "to": 0.837758,
-      "start": 15.357,
+      "start": 15.757,
       "duration": 0.068159,
       "ease": "linear"
     },
@@ -8644,7 +8695,7 @@
       "tracker": "o3_E",
       "from": 0.837758,
       "to": 0.890118,
-      "start": 15.425,
+      "start": 15.825,
       "duration": 0.070181,
       "ease": "linear"
     },
@@ -8654,7 +8705,7 @@
       "tracker": "o3_E",
       "from": 0.890118,
       "to": 0.942478,
-      "start": 15.495,
+      "start": 15.895,
       "duration": 0.072295,
       "ease": "linear"
     },
@@ -8664,7 +8715,7 @@
       "tracker": "o3_E",
       "from": 0.942478,
       "to": 0.994838,
-      "start": 15.568,
+      "start": 15.968,
       "duration": 0.074495,
       "ease": "linear"
     },
@@ -8674,7 +8725,7 @@
       "tracker": "o3_E",
       "from": 0.994838,
       "to": 1.047198,
-      "start": 15.642,
+      "start": 16.042,
       "duration": 0.076776,
       "ease": "linear"
     },
@@ -8684,7 +8735,7 @@
       "tracker": "o3_E",
       "from": 1.047198,
       "to": 1.099557,
-      "start": 15.719,
+      "start": 16.119,
       "duration": 0.079132,
       "ease": "linear"
     },
@@ -8694,7 +8745,7 @@
       "tracker": "o3_E",
       "from": 1.099557,
       "to": 1.151917,
-      "start": 15.798,
+      "start": 16.198,
       "duration": 0.081556,
       "ease": "linear"
     },
@@ -8704,7 +8755,7 @@
       "tracker": "o3_E",
       "from": 1.151917,
       "to": 1.204277,
-      "start": 15.88,
+      "start": 16.28,
       "duration": 0.084041,
       "ease": "linear"
     },
@@ -8714,7 +8765,7 @@
       "tracker": "o3_E",
       "from": 1.204277,
       "to": 1.256637,
-      "start": 15.964,
+      "start": 16.364,
       "duration": 0.08658,
       "ease": "linear"
     },
@@ -8724,7 +8775,7 @@
       "tracker": "o3_E",
       "from": 1.256637,
       "to": 1.308997,
-      "start": 16.05,
+      "start": 16.45,
       "duration": 0.089167,
       "ease": "linear"
     },
@@ -8734,7 +8785,7 @@
       "tracker": "o3_E",
       "from": 1.308997,
       "to": 1.361357,
-      "start": 16.139,
+      "start": 16.539,
       "duration": 0.091794,
       "ease": "linear"
     },
@@ -8744,7 +8795,7 @@
       "tracker": "o3_E",
       "from": 1.361357,
       "to": 1.413717,
-      "start": 16.231,
+      "start": 16.631,
       "duration": 0.094455,
       "ease": "linear"
     },
@@ -8754,7 +8805,7 @@
       "tracker": "o3_E",
       "from": 1.413717,
       "to": 1.466077,
-      "start": 16.326,
+      "start": 16.726,
       "duration": 0.097141,
       "ease": "linear"
     },
@@ -8764,7 +8815,7 @@
       "tracker": "o3_E",
       "from": 1.466077,
       "to": 1.518436,
-      "start": 16.423,
+      "start": 16.823,
       "duration": 0.099847,
       "ease": "linear"
     },
@@ -8774,7 +8825,7 @@
       "tracker": "o3_E",
       "from": 1.518436,
       "to": 1.570796,
-      "start": 16.523,
+      "start": 16.923,
       "duration": 0.102563,
       "ease": "linear"
     },
@@ -8784,7 +8835,7 @@
       "tracker": "o3_E",
       "from": 1.570796,
       "to": 1.623156,
-      "start": 16.625,
+      "start": 17.025,
       "duration": 0.105283,
       "ease": "linear"
     },
@@ -8794,7 +8845,7 @@
       "tracker": "o3_E",
       "from": 1.623156,
       "to": 1.675516,
-      "start": 16.731,
+      "start": 17.131,
       "duration": 0.107999,
       "ease": "linear"
     },
@@ -8804,7 +8855,7 @@
       "tracker": "o3_E",
       "from": 1.675516,
       "to": 1.727876,
-      "start": 16.839,
+      "start": 17.239,
       "duration": 0.110705,
       "ease": "linear"
     },
@@ -8814,7 +8865,7 @@
       "tracker": "o3_E",
       "from": 1.727876,
       "to": 1.780236,
-      "start": 16.949,
+      "start": 17.349,
       "duration": 0.113391,
       "ease": "linear"
     },
@@ -8824,7 +8875,7 @@
       "tracker": "o3_E",
       "from": 1.780236,
       "to": 1.832596,
-      "start": 17.063,
+      "start": 17.463,
       "duration": 0.116052,
       "ease": "linear"
     },
@@ -8834,7 +8885,7 @@
       "tracker": "o3_E",
       "from": 1.832596,
       "to": 1.884956,
-      "start": 17.179,
+      "start": 17.579,
       "duration": 0.118679,
       "ease": "linear"
     },
@@ -8844,7 +8895,7 @@
       "tracker": "o3_E",
       "from": 1.884956,
       "to": 1.937315,
-      "start": 17.297,
+      "start": 17.697,
       "duration": 0.121266,
       "ease": "linear"
     },
@@ -8854,7 +8905,7 @@
       "tracker": "o3_E",
       "from": 1.937315,
       "to": 1.989675,
-      "start": 17.419,
+      "start": 17.819,
       "duration": 0.123806,
       "ease": "linear"
     },
@@ -8864,7 +8915,7 @@
       "tracker": "o3_E",
       "from": 1.989675,
       "to": 2.042035,
-      "start": 17.542,
+      "start": 17.942,
       "duration": 0.126291,
       "ease": "linear"
     },
@@ -8874,7 +8925,7 @@
       "tracker": "o3_E",
       "from": 2.042035,
       "to": 2.094395,
-      "start": 17.669,
+      "start": 18.069,
       "duration": 0.128714,
       "ease": "linear"
     },
@@ -8884,7 +8935,7 @@
       "tracker": "o3_E",
       "from": 2.094395,
       "to": 2.146755,
-      "start": 17.797,
+      "start": 18.197,
       "duration": 0.13107,
       "ease": "linear"
     },
@@ -8894,7 +8945,7 @@
       "tracker": "o3_E",
       "from": 2.146755,
       "to": 2.199115,
-      "start": 17.929,
+      "start": 18.329,
       "duration": 0.133351,
       "ease": "linear"
     },
@@ -8904,7 +8955,7 @@
       "tracker": "o3_E",
       "from": 2.199115,
       "to": 2.251475,
-      "start": 18.062,
+      "start": 18.462,
       "duration": 0.135552,
       "ease": "linear"
     },
@@ -8914,7 +8965,7 @@
       "tracker": "o3_E",
       "from": 2.251475,
       "to": 2.303835,
-      "start": 18.197,
+      "start": 18.597,
       "duration": 0.137666,
       "ease": "linear"
     },
@@ -8924,7 +8975,7 @@
       "tracker": "o3_E",
       "from": 2.303835,
       "to": 2.356194,
-      "start": 18.335,
+      "start": 18.735,
       "duration": 0.139687,
       "ease": "linear"
     },
@@ -8934,7 +8985,7 @@
       "tracker": "o3_E",
       "from": 2.356194,
       "to": 2.408554,
-      "start": 18.475,
+      "start": 18.875,
       "duration": 0.14161,
       "ease": "linear"
     },
@@ -8944,7 +8995,7 @@
       "tracker": "o3_E",
       "from": 2.408554,
       "to": 2.460914,
-      "start": 18.616,
+      "start": 19.016,
       "duration": 0.14343,
       "ease": "linear"
     },
@@ -8954,7 +9005,7 @@
       "tracker": "o3_E",
       "from": 2.460914,
       "to": 2.513274,
-      "start": 18.76,
+      "start": 19.16,
       "duration": 0.145142,
       "ease": "linear"
     },
@@ -8964,7 +9015,7 @@
       "tracker": "o3_E",
       "from": 2.513274,
       "to": 2.565634,
-      "start": 18.905,
+      "start": 19.305,
       "duration": 0.146741,
       "ease": "linear"
     },
@@ -8974,7 +9025,7 @@
       "tracker": "o3_E",
       "from": 2.565634,
       "to": 2.617994,
-      "start": 19.052,
+      "start": 19.452,
       "duration": 0.148222,
       "ease": "linear"
     },
@@ -8984,7 +9035,7 @@
       "tracker": "o3_E",
       "from": 2.617994,
       "to": 2.670354,
-      "start": 19.2,
+      "start": 19.6,
       "duration": 0.149583,
       "ease": "linear"
     },
@@ -8994,7 +9045,7 @@
       "tracker": "o3_E",
       "from": 2.670354,
       "to": 2.722714,
-      "start": 19.35,
+      "start": 19.75,
       "duration": 0.150817,
       "ease": "linear"
     },
@@ -9004,7 +9055,7 @@
       "tracker": "o3_E",
       "from": 2.722714,
       "to": 2.775074,
-      "start": 19.5,
+      "start": 19.9,
       "duration": 0.151924,
       "ease": "linear"
     },
@@ -9014,7 +9065,7 @@
       "tracker": "o3_E",
       "from": 2.775074,
       "to": 2.827433,
-      "start": 19.652,
+      "start": 20.052,
       "duration": 0.152899,
       "ease": "linear"
     },
@@ -9024,7 +9075,7 @@
       "tracker": "o3_E",
       "from": 2.827433,
       "to": 2.879793,
-      "start": 19.805,
+      "start": 20.205,
       "duration": 0.153739,
       "ease": "linear"
     },
@@ -9034,7 +9085,7 @@
       "tracker": "o3_E",
       "from": 2.879793,
       "to": 2.932153,
-      "start": 19.959,
+      "start": 20.359,
       "duration": 0.154443,
       "ease": "linear"
     },
@@ -9044,7 +9095,7 @@
       "tracker": "o3_E",
       "from": 2.932153,
       "to": 2.984513,
-      "start": 20.113,
+      "start": 20.513,
       "duration": 0.155009,
       "ease": "linear"
     },
@@ -9054,7 +9105,7 @@
       "tracker": "o3_E",
       "from": 2.984513,
       "to": 3.036873,
-      "start": 20.268,
+      "start": 20.668,
       "duration": 0.155434,
       "ease": "linear"
     },
@@ -9064,7 +9115,7 @@
       "tracker": "o3_E",
       "from": 3.036873,
       "to": 3.089233,
-      "start": 20.424,
+      "start": 20.824,
       "duration": 0.155718,
       "ease": "linear"
     },
@@ -9074,7 +9125,7 @@
       "tracker": "o3_E",
       "from": 3.089233,
       "to": 3.141593,
-      "start": 20.58,
+      "start": 20.98,
       "duration": 0.155861,
       "ease": "linear"
     },
@@ -9084,7 +9135,7 @@
       "tracker": "o3_E",
       "from": 3.141593,
       "to": 3.193953,
-      "start": 20.735,
+      "start": 21.135,
       "duration": 0.155861,
       "ease": "linear"
     },
@@ -9094,7 +9145,7 @@
       "tracker": "o3_E",
       "from": 3.193953,
       "to": 3.246312,
-      "start": 20.891,
+      "start": 21.291,
       "duration": 0.155718,
       "ease": "linear"
     },
@@ -9104,7 +9155,7 @@
       "tracker": "o3_E",
       "from": 3.246312,
       "to": 3.298672,
-      "start": 21.047,
+      "start": 21.447,
       "duration": 0.155434,
       "ease": "linear"
     },
@@ -9114,7 +9165,7 @@
       "tracker": "o3_E",
       "from": 3.298672,
       "to": 3.351032,
-      "start": 21.202,
+      "start": 21.602,
       "duration": 0.155009,
       "ease": "linear"
     },
@@ -9124,7 +9175,7 @@
       "tracker": "o3_E",
       "from": 3.351032,
       "to": 3.403392,
-      "start": 21.357,
+      "start": 21.757,
       "duration": 0.154443,
       "ease": "linear"
     },
@@ -9134,7 +9185,7 @@
       "tracker": "o3_E",
       "from": 3.403392,
       "to": 3.455752,
-      "start": 21.512,
+      "start": 21.912,
       "duration": 0.153739,
       "ease": "linear"
     },
@@ -9144,7 +9195,7 @@
       "tracker": "o3_E",
       "from": 3.455752,
       "to": 3.508112,
-      "start": 21.666,
+      "start": 22.066,
       "duration": 0.152899,
       "ease": "linear"
     },
@@ -9154,7 +9205,7 @@
       "tracker": "o3_E",
       "from": 3.508112,
       "to": 3.560472,
-      "start": 21.818,
+      "start": 22.218,
       "duration": 0.151924,
       "ease": "linear"
     },
@@ -9164,7 +9215,7 @@
       "tracker": "o3_E",
       "from": 3.560472,
       "to": 3.612832,
-      "start": 21.97,
+      "start": 22.37,
       "duration": 0.150817,
       "ease": "linear"
     },
@@ -9174,7 +9225,7 @@
       "tracker": "o3_E",
       "from": 3.612832,
       "to": 3.665191,
-      "start": 22.121,
+      "start": 22.521,
       "duration": 0.149583,
       "ease": "linear"
     },
@@ -9184,7 +9235,7 @@
       "tracker": "o3_E",
       "from": 3.665191,
       "to": 3.717551,
-      "start": 22.271,
+      "start": 22.671,
       "duration": 0.148222,
       "ease": "linear"
     },
@@ -9194,7 +9245,7 @@
       "tracker": "o3_E",
       "from": 3.717551,
       "to": 3.769911,
-      "start": 22.419,
+      "start": 22.819,
       "duration": 0.146741,
       "ease": "linear"
     },
@@ -9204,7 +9255,7 @@
       "tracker": "o3_E",
       "from": 3.769911,
       "to": 3.822271,
-      "start": 22.566,
+      "start": 22.966,
       "duration": 0.145142,
       "ease": "linear"
     },
@@ -9214,7 +9265,7 @@
       "tracker": "o3_E",
       "from": 3.822271,
       "to": 3.874631,
-      "start": 22.711,
+      "start": 23.111,
       "duration": 0.14343,
       "ease": "linear"
     },
@@ -9224,7 +9275,7 @@
       "tracker": "o3_E",
       "from": 3.874631,
       "to": 3.926991,
-      "start": 22.854,
+      "start": 23.254,
       "duration": 0.14161,
       "ease": "linear"
     },
@@ -9234,7 +9285,7 @@
       "tracker": "o3_E",
       "from": 3.926991,
       "to": 3.979351,
-      "start": 22.996,
+      "start": 23.396,
       "duration": 0.139687,
       "ease": "linear"
     },
@@ -9244,7 +9295,7 @@
       "tracker": "o3_E",
       "from": 3.979351,
       "to": 4.031711,
-      "start": 23.136,
+      "start": 23.536,
       "duration": 0.137666,
       "ease": "linear"
     },
@@ -9254,7 +9305,7 @@
       "tracker": "o3_E",
       "from": 4.031711,
       "to": 4.08407,
-      "start": 23.273,
+      "start": 23.673,
       "duration": 0.135552,
       "ease": "linear"
     },
@@ -9264,7 +9315,7 @@
       "tracker": "o3_E",
       "from": 4.08407,
       "to": 4.13643,
-      "start": 23.409,
+      "start": 23.809,
       "duration": 0.133351,
       "ease": "linear"
     },
@@ -9274,7 +9325,7 @@
       "tracker": "o3_E",
       "from": 4.13643,
       "to": 4.18879,
-      "start": 23.542,
+      "start": 23.942,
       "duration": 0.13107,
       "ease": "linear"
     },
@@ -9284,7 +9335,7 @@
       "tracker": "o3_E",
       "from": 4.18879,
       "to": 4.24115,
-      "start": 23.673,
+      "start": 24.073,
       "duration": 0.128714,
       "ease": "linear"
     },
@@ -9294,7 +9345,7 @@
       "tracker": "o3_E",
       "from": 4.24115,
       "to": 4.29351,
-      "start": 23.802,
+      "start": 24.202,
       "duration": 0.126291,
       "ease": "linear"
     },
@@ -9304,7 +9355,7 @@
       "tracker": "o3_E",
       "from": 4.29351,
       "to": 4.34587,
-      "start": 23.928,
+      "start": 24.328,
       "duration": 0.123806,
       "ease": "linear"
     },
@@ -9314,7 +9365,7 @@
       "tracker": "o3_E",
       "from": 4.34587,
       "to": 4.39823,
-      "start": 24.052,
+      "start": 24.452,
       "duration": 0.121266,
       "ease": "linear"
     },
@@ -9324,7 +9375,7 @@
       "tracker": "o3_E",
       "from": 4.39823,
       "to": 4.45059,
-      "start": 24.173,
+      "start": 24.573,
       "duration": 0.118679,
       "ease": "linear"
     },
@@ -9334,7 +9385,7 @@
       "tracker": "o3_E",
       "from": 4.45059,
       "to": 4.502949,
-      "start": 24.292,
+      "start": 24.692,
       "duration": 0.116052,
       "ease": "linear"
     },
@@ -9344,7 +9395,7 @@
       "tracker": "o3_E",
       "from": 4.502949,
       "to": 4.555309,
-      "start": 24.408,
+      "start": 24.808,
       "duration": 0.113391,
       "ease": "linear"
     },
@@ -9354,7 +9405,7 @@
       "tracker": "o3_E",
       "from": 4.555309,
       "to": 4.607669,
-      "start": 24.521,
+      "start": 24.921,
       "duration": 0.110705,
       "ease": "linear"
     },
@@ -9364,7 +9415,7 @@
       "tracker": "o3_E",
       "from": 4.607669,
       "to": 4.660029,
-      "start": 24.632,
+      "start": 25.032,
       "duration": 0.107999,
       "ease": "linear"
     },
@@ -9374,7 +9425,7 @@
       "tracker": "o3_E",
       "from": 4.660029,
       "to": 4.712389,
-      "start": 24.74,
+      "start": 25.14,
       "duration": 0.105283,
       "ease": "linear"
     },
@@ -9384,7 +9435,7 @@
       "tracker": "o3_E",
       "from": 4.712389,
       "to": 4.764749,
-      "start": 24.845,
+      "start": 25.245,
       "duration": 0.102563,
       "ease": "linear"
     },
@@ -9394,7 +9445,7 @@
       "tracker": "o3_E",
       "from": 4.764749,
       "to": 4.817109,
-      "start": 24.948,
+      "start": 25.348,
       "duration": 0.099847,
       "ease": "linear"
     },
@@ -9404,7 +9455,7 @@
       "tracker": "o3_E",
       "from": 4.817109,
       "to": 4.869469,
-      "start": 25.048,
+      "start": 25.448,
       "duration": 0.097141,
       "ease": "linear"
     },
@@ -9414,7 +9465,7 @@
       "tracker": "o3_E",
       "from": 4.869469,
       "to": 4.921828,
-      "start": 25.145,
+      "start": 25.545,
       "duration": 0.094455,
       "ease": "linear"
     },
@@ -9424,7 +9475,7 @@
       "tracker": "o3_E",
       "from": 4.921828,
       "to": 4.974188,
-      "start": 25.239,
+      "start": 25.639,
       "duration": 0.091794,
       "ease": "linear"
     },
@@ -9434,7 +9485,7 @@
       "tracker": "o3_E",
       "from": 4.974188,
       "to": 5.026548,
-      "start": 25.331,
+      "start": 25.731,
       "duration": 0.089167,
       "ease": "linear"
     },
@@ -9444,7 +9495,7 @@
       "tracker": "o3_E",
       "from": 5.026548,
       "to": 5.078908,
-      "start": 25.42,
+      "start": 25.82,
       "duration": 0.08658,
       "ease": "linear"
     },
@@ -9454,7 +9505,7 @@
       "tracker": "o3_E",
       "from": 5.078908,
       "to": 5.131268,
-      "start": 25.507,
+      "start": 25.907,
       "duration": 0.084041,
       "ease": "linear"
     },
@@ -9464,7 +9515,7 @@
       "tracker": "o3_E",
       "from": 5.131268,
       "to": 5.183628,
-      "start": 25.591,
+      "start": 25.991,
       "duration": 0.081556,
       "ease": "linear"
     },
@@ -9474,7 +9525,7 @@
       "tracker": "o3_E",
       "from": 5.183628,
       "to": 5.235988,
-      "start": 25.673,
+      "start": 26.073,
       "duration": 0.079132,
       "ease": "linear"
     },
@@ -9484,7 +9535,7 @@
       "tracker": "o3_E",
       "from": 5.235988,
       "to": 5.288348,
-      "start": 25.752,
+      "start": 26.152,
       "duration": 0.076776,
       "ease": "linear"
     },
@@ -9494,7 +9545,7 @@
       "tracker": "o3_E",
       "from": 5.288348,
       "to": 5.340708,
-      "start": 25.829,
+      "start": 26.229,
       "duration": 0.074495,
       "ease": "linear"
     },
@@ -9504,7 +9555,7 @@
       "tracker": "o3_E",
       "from": 5.340708,
       "to": 5.393067,
-      "start": 25.903,
+      "start": 26.303,
       "duration": 0.072295,
       "ease": "linear"
     },
@@ -9514,7 +9565,7 @@
       "tracker": "o3_E",
       "from": 5.393067,
       "to": 5.445427,
-      "start": 25.975,
+      "start": 26.375,
       "duration": 0.070181,
       "ease": "linear"
     },
@@ -9524,7 +9575,7 @@
       "tracker": "o3_E",
       "from": 5.445427,
       "to": 5.497787,
-      "start": 26.045,
+      "start": 26.445,
       "duration": 0.068159,
       "ease": "linear"
     },
@@ -9534,7 +9585,7 @@
       "tracker": "o3_E",
       "from": 5.497787,
       "to": 5.550147,
-      "start": 26.114,
+      "start": 26.514,
       "duration": 0.066236,
       "ease": "linear"
     },
@@ -9544,7 +9595,7 @@
       "tracker": "o3_E",
       "from": 5.550147,
       "to": 5.602507,
-      "start": 26.18,
+      "start": 26.58,
       "duration": 0.064416,
       "ease": "linear"
     },
@@ -9554,7 +9605,7 @@
       "tracker": "o3_E",
       "from": 5.602507,
       "to": 5.654867,
-      "start": 26.244,
+      "start": 26.644,
       "duration": 0.062704,
       "ease": "linear"
     },
@@ -9564,7 +9615,7 @@
       "tracker": "o3_E",
       "from": 5.654867,
       "to": 5.707227,
-      "start": 26.307,
+      "start": 26.707,
       "duration": 0.061105,
       "ease": "linear"
     },
@@ -9574,7 +9625,7 @@
       "tracker": "o3_E",
       "from": 5.707227,
       "to": 5.759587,
-      "start": 26.368,
+      "start": 26.768,
       "duration": 0.059623,
       "ease": "linear"
     },
@@ -9584,7 +9635,7 @@
       "tracker": "o3_E",
       "from": 5.759587,
       "to": 5.811946,
-      "start": 26.428,
+      "start": 26.828,
       "duration": 0.058264,
       "ease": "linear"
     },
@@ -9594,7 +9645,7 @@
       "tracker": "o3_E",
       "from": 5.811946,
       "to": 5.864306,
-      "start": 26.486,
+      "start": 26.886,
       "duration": 0.057029,
       "ease": "linear"
     },
@@ -9604,7 +9655,7 @@
       "tracker": "o3_E",
       "from": 5.864306,
       "to": 5.916666,
-      "start": 26.543,
+      "start": 26.943,
       "duration": 0.055922,
       "ease": "linear"
     },
@@ -9614,7 +9665,7 @@
       "tracker": "o3_E",
       "from": 5.916666,
       "to": 5.969026,
-      "start": 26.599,
+      "start": 26.999,
       "duration": 0.054947,
       "ease": "linear"
     },
@@ -9624,7 +9675,7 @@
       "tracker": "o3_E",
       "from": 5.969026,
       "to": 6.021386,
-      "start": 26.654,
+      "start": 27.054,
       "duration": 0.054107,
       "ease": "linear"
     },
@@ -9634,7 +9685,7 @@
       "tracker": "o3_E",
       "from": 6.021386,
       "to": 6.073746,
-      "start": 26.708,
+      "start": 27.108,
       "duration": 0.053403,
       "ease": "linear"
     },
@@ -9644,7 +9695,7 @@
       "tracker": "o3_E",
       "from": 6.073746,
       "to": 6.126106,
-      "start": 26.761,
+      "start": 27.161,
       "duration": 0.052837,
       "ease": "linear"
     },
@@ -9654,7 +9705,7 @@
       "tracker": "o3_E",
       "from": 6.126106,
       "to": 6.178466,
-      "start": 26.814,
+      "start": 27.214,
       "duration": 0.052412,
       "ease": "linear"
     },
@@ -9664,7 +9715,7 @@
       "tracker": "o3_E",
       "from": 6.178466,
       "to": 6.230825,
-      "start": 26.867,
+      "start": 27.267,
       "duration": 0.052128,
       "ease": "linear"
     },
@@ -9674,7 +9725,7 @@
       "tracker": "o3_E",
       "from": 6.230825,
       "to": 6.283185,
-      "start": 26.919,
+      "start": 27.319,
       "duration": 0.051985,
       "ease": "linear"
     },
@@ -9682,7 +9733,7 @@
       "id": "create_o3_info",
       "action": "create",
       "target": "o3_info",
-      "start": 14.3,
+      "start": 14.7,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -9690,7 +9741,7 @@
       "id": "fadein_lg2",
       "action": "fade_in",
       "target": "lg2",
-      "start": 14.3,
+      "start": 14.7,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -9698,15 +9749,33 @@
       "id": "fadein_lg3",
       "action": "fade_in",
       "target": "lg3",
-      "start": 14.3,
+      "start": 14.7,
       "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_tp",
+      "action": "tween",
+      "tracker": "tp",
+      "from": 0.0,
+      "to": 15.5,
+      "start": 14.1,
+      "duration": 15.5,
+      "ease": "linear"
+    },
+    {
+      "id": "fadein_ro2",
+      "action": "fade_in",
+      "target": "ro2",
+      "start": 14.9,
+      "duration": 0.3,
       "ease": "smooth"
     },
     {
       "id": "fadein_ax",
       "action": "fade_in",
       "target": "ax",
-      "start": 14.3,
+      "start": 14.7,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -9714,7 +9783,7 @@
       "id": "fadein_axx",
       "action": "fade_in",
       "target": "axx",
-      "start": 14.3,
+      "start": 14.7,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -9722,7 +9791,7 @@
       "id": "fadein_axy",
       "action": "fade_in",
       "target": "axy",
-      "start": 14.3,
+      "start": 14.7,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -9730,7 +9799,7 @@
       "id": "fadein_gl",
       "action": "fade_in",
       "target": "gl",
-      "start": 14.3,
+      "start": 14.7,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -9738,7 +9807,7 @@
       "id": "fadein_d2",
       "action": "fade_in",
       "target": "d2",
-      "start": 20.0,
+      "start": 20.4,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -9746,7 +9815,7 @@
       "id": "fadein_d2l",
       "action": "fade_in",
       "target": "d2l",
-      "start": 20.0,
+      "start": 20.4,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -9754,7 +9823,7 @@
       "id": "fadein_d3",
       "action": "fade_in",
       "target": "d3",
-      "start": 25.0,
+      "start": 25.4,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -9762,7 +9831,7 @@
       "id": "fadein_d3l",
       "action": "fade_in",
       "target": "d3l",
-      "start": 25.0,
+      "start": 25.4,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -9770,7 +9839,7 @@
       "id": "fadein_c3",
       "action": "fade_in",
       "target": "c3",
-      "start": 14.8,
+      "start": 15.2,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -9786,7 +9855,7 @@
       "id": "fadein_c4",
       "action": "fade_in",
       "target": "c4",
-      "start": 21.3,
+      "start": 21.7,
       "duration": 0.4,
       "ease": "smooth"
     },

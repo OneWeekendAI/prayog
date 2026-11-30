@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Wave speed",
-  "duration": 28.2,
+  "duration": 27.8,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -35,19 +35,20 @@
         2.0
       ],
       "y_range": [
-        -1.6,
-        1.6,
+        -1.2,
+        1.75,
         0.5
       ],
       "rect": [
-        80.0,
+        50.0,
         90.0,
-        1120.0,
-        400.0
+        1180.0,
+        450.0
       ],
       "show": true,
       "clip": true,
-      "tick_format": "decimal"
+      "tick_format": "decimal",
+      "show_y_axis": false
     },
     {
       "id": "world_ground",
@@ -72,29 +73,12 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "right",
       "on": "world",
       "at": [
         "12",
-        "-2.112"
-      ],
-      "color": "#c9ced6"
-    },
-    {
-      "id": "world_ylab",
-      "type": "text",
-      "text": "y (m)",
-      "pos": [
-        0,
-        0
-      ],
-      "size": 20.0,
-      "align": "left",
-      "on": "world",
-      "at": [
-        "0.18",
-        "1.728"
+        "-1.619556"
       ],
       "color": "#c9ced6"
     },
@@ -141,123 +125,95 @@
       "color": "#ff8a65"
     },
     {
-      "id": "wv_info",
-      "type": "text",
-      "text": "λ = 4 m,  f = 0.5 Hz,  v = fλ = 2 m/s",
-      "pos": [
-        0,
-        0
-      ],
-      "size": 22.0,
-      "align": "right",
+      "id": "lam_br",
+      "type": "polyline",
       "on": "world",
-      "at": [
-        "11.76",
-        "1.28"
+      "points": [
+        [
+          "((1.2)+mod(1+(2)*wv_t-(1.2),4))",
+          "1.38"
+        ],
+        [
+          "((1.2)+mod(1+(2)*wv_t-(1.2),4))+4",
+          "1.38"
+        ]
       ],
-      "color": "#e8eaed"
-    },
-    {
-      "id": "amp_arrow",
-      "type": "segment",
-      "on": "world",
-      "from": [
-        "0",
-        "0"
-      ],
-      "to": [
-        "0",
-        "0.8"
-      ],
+      "closed": false,
+      "arrow": "both",
       "color": "#81c784",
-      "width": 5.0,
-      "arrow": "end"
+      "width": 3.0
     },
     {
-      "id": "amp_label",
+      "id": "lam_lbl",
       "type": "text",
-      "text": "A = 0.8 m",
-      "pos": [
-        0,
-        0
-      ],
-      "size": 22.0,
-      "align": "center",
+      "text": "λ = 4 m",
       "on": "world",
       "at": [
-        "sign(0)*(max(abs(0),0)+0.65829)",
-        "sign(0.8)*max(abs(0.8),0)+(15*sign(0.8)-7)*0.008"
+        "((1.2)+mod(1+(2)*wv_t-(1.2),4))+2",
+        "1.58"
       ],
+      "size": 26.0,
+      "align": "center",
       "color": "#81c784"
     },
     {
-      "id": "amp",
-      "label": "vector A = 0.8 m",
-      "type": "group",
-      "children": [
-        "amp_arrow",
-        "amp_label"
-      ],
-      "transform": {
-        "translate": [
-          "970.666667",
+      "id": "amp_br",
+      "type": "polyline",
+      "on": "world",
+      "points": [
+        [
+          "((1.2)+mod(1+(2)*wv_t-(1.2),4))",
           "0"
         ],
-        "origin": [
-          "0",
-          "0"
+        [
+          "((1.2)+mod(1+(2)*wv_t-(1.2),4))",
+          "0.8"
         ]
-      }
+      ],
+      "closed": false,
+      "arrow": "end",
+      "color": "#81c784",
+      "width": 3.0
     },
     {
-      "id": "lm_arrow",
-      "type": "segment",
-      "on": "world",
-      "from": [
-        "0",
-        "0"
-      ],
-      "to": [
-        "4",
-        "0"
-      ],
-      "color": "#ff8a65",
-      "width": 5.0,
-      "arrow": "end"
-    },
-    {
-      "id": "lm_label",
+      "id": "amp_lbl",
       "type": "text",
-      "text": "λ = 4 m",
-      "pos": [
-        0,
-        0
-      ],
-      "size": 22.0,
-      "align": "center",
+      "text": "A = 0.8 m",
       "on": "world",
       "at": [
-        "sign(4)*(max(abs(4),0)+0.534966)",
-        "sign(0)*max(abs(0),0)+(15*sign(0)-7)*0.008"
+        "((1.2)+mod(1+(2)*wv_t-(1.2),4))",
+        "1.0"
       ],
-      "color": "#ff8a65"
+      "size": 26.0,
+      "align": "center",
+      "color": "#81c784"
     },
     {
-      "id": "lm",
-      "label": "vector λ = 4 m",
-      "type": "group",
-      "children": [
-        "lm_arrow",
-        "lm_label"
+      "id": "ro",
+      "type": "text",
+      "text": "t = {wv_t*1:.1f} s    periods elapsed = {wv_t/2:.2f}\nparticle (x = 5 m): y = {(0.8)*sin(1.570796*(5)-(3.141593)*wv_t):.2f} m",
+      "pos": [
+        60.0,
+        590.0
       ],
+      "size": 30.0,
+      "align": "left"
+    },
+    {
+      "id": "ro2",
+      "type": "text",
+      "text": "λ = 4 m,  f = 0.5 Hz,  v = f λ = 2 m/s",
+      "pos": [
+        1220.0,
+        590.0
+      ],
+      "size": 30.0,
+      "align": "right",
+      "color": "#ffd166",
       "transform": {
         "translate": [
-          "93.333333",
-          "168.75"
-        ],
-        "origin": [
           "0",
-          "0"
+          "-17.199939"
         ]
       }
     },
@@ -328,7 +284,7 @@
       "action": "create",
       "target": "world",
       "start": 0.0,
-      "duration": 0.8,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -336,7 +292,7 @@
       "action": "create",
       "target": "world_ground",
       "start": 0.0,
-      "duration": 0.8,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -348,19 +304,11 @@
       "ease": "smooth"
     },
     {
-      "id": "create_world_ylab",
-      "action": "create",
-      "target": "world_ylab",
-      "start": 0.4,
-      "duration": 0.6,
-      "ease": "smooth"
-    },
-    {
       "id": "create_wv_w1",
       "action": "create",
       "target": "wv_w1",
       "start": 0.0,
-      "duration": 0.8,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -380,14 +328,6 @@
       "ease": "smooth"
     },
     {
-      "id": "create_wv_info",
-      "action": "create",
-      "target": "wv_info",
-      "start": 0.6,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
       "id": "tween_wv_t",
       "action": "tween",
       "tracker": "wv_t",
@@ -398,26 +338,58 @@
       "ease": "linear"
     },
     {
-      "id": "fade_in_amp",
+      "id": "fadein_lam_br",
       "action": "fade_in",
-      "target": "amp",
+      "target": "lam_br",
       "start": 0.0,
-      "duration": 0.5,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_lm",
+      "id": "fadein_lam_lbl",
       "action": "fade_in",
-      "target": "lm",
+      "target": "lam_lbl",
       "start": 0.0,
-      "duration": 0.5,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_amp_br",
+      "action": "fade_in",
+      "target": "amp_br",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_amp_lbl",
+      "action": "fade_in",
+      "target": "amp_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_ro",
+      "action": "fade_in",
+      "target": "ro",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_ro2",
+      "action": "fade_in",
+      "target": "ro2",
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "fadein_c1",
       "action": "fade_in",
       "target": "c1",
-      "start": 0.3,
+      "start": 0.0,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -425,7 +397,7 @@
       "id": "fadeout_c1",
       "action": "fade_out",
       "target": "c1",
-      "start": 7.0,
+      "start": 6.6,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -441,7 +413,7 @@
       "id": "fadeout_c2",
       "action": "fade_out",
       "target": "c2",
-      "start": 14.0,
+      "start": 13.6,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -457,7 +429,7 @@
       "id": "fadeout_c3",
       "action": "fade_out",
       "target": "c3",
-      "start": 21.0,
+      "start": 20.6,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -473,7 +445,7 @@
       "id": "fadeout_c4",
       "action": "fade_out",
       "target": "c4",
-      "start": 26.8,
+      "start": 26.4,
       "duration": 0.4,
       "ease": "smooth"
     }

@@ -13,6 +13,30 @@ use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
+/// Label collision rule: boxes are `[x0, x1, y0, y1]` in the frame's px (y up). While the new label (width from the text,
+/// height ~1.2 x size, baseline at `y`) overlaps a placed one it moves 4 px past it, away from the centre (down if y < 0), then it is recorded.
+/// Returns the final y.
+pub fn nudge_label(boxes: &mut Vec<[f64; 4]>, x: f64, mut y: f64, text: &str, size: f64, align: &str) -> f64 {
+    let size = (size * LABEL_SCALE).round();
+    let w = prayog_core::text::text_width(text, size as f32) as f64;
+    let (x0, x1) = match align {
+        "left" => (x, x + w),
+        "right" => (x - w, x),
+        _ => (x - w / 2.0, x + w / 2.0),
+    };
+    let h = 1.2 * size;
+    let dir = if y >= 0.0 { 1.0 } else { -1.0 };
+    for _ in 0..8 {
+        let hit = boxes.iter().find(|b| x0 < b[1] && x1 > b[0] && y < b[3] && y + h > b[2]).copied();
+        match hit {
+            Some(b) => y = if dir > 0.0 { b[3] + 4.0 } else { b[2] - 4.0 - h },
+            None => break,
+        }
+    }
+    boxes.push([x0, x1, y, y + h]);
+    y
+}
+
 pub fn defs() -> Vec<ToolDef> {
     vec![
         tool!("phys_free_body", "physics", 2, "A free-body diagram: a block on a flat or inclined plane with labelled weight, normal, friction and applied forces, plus the net-force arrow. Returns every force and the acceleration.", FreeBodyArgs, r#"{"mass":2,"angle":30,"mu":0.2,"id":"fbd"}"#, phys_free_body),
@@ -81,6 +105,14 @@ pub fn build_energy_bars(d: &mut Doc, e: &EnergySpec) -> Result<Vec<String>> {
         reveal(d, &lid, e.start + 0.3, 0.4, false);
         created.extend([bid, lid]);
     }
+    if e.e_min < 0.0 {
+        // bars can go below zero: draw the zero line across the plot so they visibly start from it
+        let zl = format!("{id}_zero");
+        fresh_check(d, &zl)?;
+        put(d, seg_obj(&zl, id, ["0".into(), "0".into()], [n(nb as f64), "0".into()], C_MUTED, 2.5, false));
+        reveal(d, &zl, e.start + 0.3, 0.4, false);
+        created.push(zl);
+    }
     let yl = format!("{id}_ylab");
     fresh_check(d, &yl)?;
     put(d, text_obj(&yl, id, "E (J)", ["0.1".into(), n(e.e_max + 0.08 * span)], 20.0, C_MUTED, "left"));
@@ -126,6 +158,8 @@ pub struct EnergyBarsArgs {
     pub e_max: Option<f64>,
     /// Lowest energy on the axis in joules, 0 or negative (default 0: bars are clamped at zero). Give a negative value to show negative potential energy such as -GMm/r.
     pub e_min: Option<f64>,
+    /// Let the bars go negative (default: true when `e_min` is below 0, else false). Draws the zero line across the plot; with no `e_min` the axis runs from -e_max to e_max, and `e_max` defaults to 1.15 x the largest of |KE|, |PE| and |total| at the start (so a bound orbit's negative PE and total fit).
+    pub allow_negative: Option<bool>,
     /// `[x, y, w, h]` of the axes (default: right side of the viewport).
     pub rect: Option<[f64; 4]>,
     /// Reveal time (default: end of the timeline).
@@ -159,13 +193,15 @@ fn phys_energy_bars(s: &mut Session, a: EnergyBarsArgs) -> Result<Outcome> {
         }
         let x0: f64 = extra.iter().map(|(_, ex, _)| eval0(d, ex).unwrap_or(0.0)).sum();
         let (k0, p0) = (eval0(d, &ke), eval0(d, &pe));
+        let signed = a.allow_negative.unwrap_or(a.e_min.is_some_and(|m| m < 0.0));
         let e_max = match (a.e_max, k0, p0) {
             (Some(e), _, _) => e,
+            (None, Some(k), Some(p)) if signed && (k + p + x0).abs().max(k.abs()).max(p.abs()) > 0.0 => 1.15 * (k + p + x0).abs().max(k.abs()).max(p.abs()),
             (None, Some(k), Some(p)) if k + p + x0 > 0.0 => 1.15 * (k + p + x0),
             _ => return Err(ToolError("e_max (full-scale energy in joules) is needed: the energy at the starting values could not be computed".into())),
         };
         let start = default_start(d, a.start);
-        let created = build_energy_bars(d, &EnergySpec { id: id.clone(), ke: ke.clone(), pe: pe.clone(), e_max, e_min: a.e_min.unwrap_or(0.0), rect: a.rect, start, extra, total: a.total.unwrap_or(true) })?;
+        let created = build_energy_bars(d, &EnergySpec { id: id.clone(), ke: ke.clone(), pe: pe.clone(), e_max, e_min: if signed { a.e_min.unwrap_or(-e_max) } else { a.e_min.unwrap_or(0.0) }, rect: a.rect, start, extra, total: a.total.unwrap_or(true) })?;
         data = json!({"ke_expr": ke, "pe_expr": pe, "e_max": r6(e_max), "ke0": k0.map(r6), "pe0": p0.map(r6), "total0": k0.zip(p0).map(|(k, p)| r6(k + p + x0))});
         Ok(created)
     })?;
@@ -191,6 +227,8 @@ pub struct FreeBodyArgs {
     pub g: Option<f64>,
     /// Centre of the block in scene units `[x, y]` (y down; default the middle of the canvas).
     pub at: Option<[f64; 2]>,
+    /// Side of the block in scene pixels (default 64). Arrows, labels and the sliding scale (1 block side = 1 m) grow with it, so `size: 150` fills the frame.
+    pub size: Option<f64>,
     /// Arrow pixels per newton (default: the weight arrow is 90 px long outside the block).
     pub scale: Option<f64>,
     /// Also draw the dashed components of the weight along and across the plane (default false).
@@ -199,6 +237,12 @@ pub struct FreeBodyArgs {
     pub start: Option<f64>,
     /// Seconds of sliding to animate once the forces are drawn (only if the block does slide). The block and its arrows move down (or up) the slope with s = a t^2 / 2, so friction visibly shortens the run; the tracker `<id>_t` counts physical seconds. Default: no sliding.
     pub slide: Option<f64>,
+    /// Seconds the whole diagram lasts on screen, from `start` to the end (default: as long as the forces and any slide take). With a slide, the slide is played in the time left after the forces are drawn; without one the finished diagram is held until then.
+    pub duration: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the diagram ends (default false).
+    pub fade_out: Option<bool>,
+    /// Show the whole diagram (ground, block, every force) at `start` in one 0.05 s fade instead of building it up piece by piece (default false). Use it to start a lesson on a full picture, or to cross-fade into the next diagram without an empty frame.
+    pub instant: Option<bool>,
 }
 
 fn fmt_n(v: f64) -> String {
@@ -221,8 +265,16 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
     if !fa.is_finite() {
         return Err(ToolError("applied must be a finite number of newtons".into()));
     }
+    let sz = a.size.unwrap_or(64.0);
+    if !(16.0..=300.0).contains(&sz) {
+        return Err(ToolError("size is the block side in pixels, 16 to 300".into()));
+    }
+    let f = sz / 64.0;
     if let Some(t) = a.slide {
         check_pos(t, "slide")?;
+    }
+    if let Some(dd) = a.duration {
+        check_pos(dd, "duration")?;
     }
     let mut data = json!({});
     let mut created = vec![];
@@ -247,18 +299,17 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         let half_h = ext * al.sin();
         // default: the weight arrow is 90 px, but the longest force arrow never exceeds 300 px
         let fmax = weight.max(normal).max(fa.abs()).max(f_u.abs()).max(net_u.abs());
-        let k = a.scale.unwrap_or_else(|| (90.0 / weight).min(300.0 / fmax));
+        let k = a.scale.unwrap_or_else(|| (90.0 * f / weight).min(300.0 * f.sqrt() / fmax));
         let (u, nn) = ([al.cos(), al.sin()], [-al.sin(), al.cos()]);
         let at = a.at.unwrap_or([640.0, (300.0 + 0.5 * (208.0 - half_h)).round()]);
-        let (aw, ah) = (460.0, 300.0);
+        let (aw, ah) = (460.0 * f.max(1.0), 300.0 * f.max(1.0));
         // sliding: every moving part is shifted along the plane by c * t^2 (px, signed along +u)
         let trk = format!("{id}_t");
-        let sz = 64.0;
         let slide_t = a.slide.filter(|_| sliding);
         // world scale while sliding: the 64 px block is 1 m wide, so the slope (up to 760 px) is up to about 11.9 m long. The block starts
         // 100 px up-run (so it has room) and the slide stops at the slope's foot (or top): the physical time is capped
         // by the room left, and the video is slowed down to `slide` seconds (max 4 s) if it is.
-        let pxm = 64.0;
+        let pxm = sz;
         let sgn = if accel < 0.0 { -1.0 } else { 1.0 };
         let off = -sgn * ext * 0.4167;
         let room_m = ext * 1.1667 / pxm;
@@ -277,6 +328,9 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         put(d, json!({"id": ax, "label": "free-body frame (1 unit = 1 px)", "type": "axes", "x_range": [-aw, aw, 100], "y_range": [-ah, ah, 100],
             "rect": [at[0] - aw, at[1] - ah, 2.0 * aw, 2.0 * ah], "show": false}));
         let start = default_start(d, a.start);
+        let inst = a.instant.unwrap_or(false);
+        let rv = |x: f64| if inst { 0.05 } else { x };
+        let gap = if inst { 0.0 } else { 0.6 };
         // arrows start on the block's edge (not its centre), so they never run across the block's own label
         let edge = |dir: [f64; 2]| -> [f64; 2] {
             let m = dir[0].hypot(dir[1]).max(1e-9);
@@ -291,13 +345,13 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         let pts: Vec<[f64; 2]> = if ang < 0.5 { vec![p1, p2, [p2[0], p2[1] - 26.0], [p1[0], p1[1] - 26.0]] } else { vec![p1, p2, [p2[0], p1[1]]] };
         put(d, json!({"id": plane, "label": if ang < 0.5 { "ground" } else { "incline" }, "type": "polygon", "on": ax, "closed": true, "color": C_GROUND, "width": 4,
             "fill": C_GROUND, "fill_opacity": 0.25, "points": pts.iter().map(|p| json!([n(p[0]), n(p[1])])).collect::<Vec<_>>()}));
-        reveal(d, &plane, start, 0.6, false);
+        reveal(d, &plane, start, rv(0.6), false);
         created.push(plane);
         if ang >= 0.5 {
             let al_id = format!("{id}_angle");
             fresh_check(d, &al_id)?;
             put(d, text_obj(&al_id, &ax, &format!("{} deg", fmt_n(ang)), [n(p1[0] + 66.0), n(p1[1] + 12.0)], 22.0, C_MUTED, "left"));
-            reveal(d, &al_id, start + 0.2, 0.4, false);
+            reveal(d, &al_id, if inst { start } else { start + 0.2 }, rv(0.4), false);
             created.push(al_id);
         }
         // block, rotated to sit on the plane
@@ -309,9 +363,10 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             "points": corners.iter().map(|p| json!(mv(*p))).collect::<Vec<_>>()}));
         let ml = format!("{id}_mass");
         fresh_check(d, &ml)?;
-        put(d, text_obj(&ml, &ax, &format!("{} kg", fmt_n(m)), mv([0.0, -7.0]), 20.0, C_TEXT, "center"));
-        reveal(d, &blk, start + 0.3, 0.5, true);
-        reveal(d, &ml, start + 0.3, 0.5, false);
+        put(d, text_obj(&ml, &ax, &format!("{} kg", fmt_n(m)), mv([0.0, -7.0 * f]), 20.0 * f.sqrt(), C_TEXT, "center"));
+        let bs = if inst { start } else { start + 0.3 };
+        reveal(d, &blk, bs, rv(0.5), true);
+        reveal(d, &ml, bs, rv(0.5), false);
         created.extend([blk, ml]);
         // forces: (suffix, label, vector in newtons (x, y up), colour)
         let mut forces: Vec<(&str, String, [f64; 2], &str)> = vec![
@@ -325,7 +380,8 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             forces.push(("f", format!("f = {} N", fmt_n(f_u.abs())), [u[0] * f_u, u[1] * f_u], "#ffb74d"));
         }
         let net = [u[0] * net_u, u[1] * net_u];
-        let mut t = start + 0.9;
+        let mut boxes: Vec<[f64; 4]> = vec![];
+        let mut t = if inst { start } else { start + 0.9 };
         for (suffix, label, v, col) in &forces {
             let (aid, lid) = (format!("{id}_{suffix}"), format!("{id}_{suffix}_lbl"));
             fresh_check(d, &aid)?;
@@ -336,15 +392,17 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             put(d, seg_obj(&aid, &ax, mv(e0), mv(tip), col, 5.0, true));
             let mag = (tip[0] * tip[0] + tip[1] * tip[1]).sqrt().max(1e-9);
             // short arrows: the label still starts outside the block (its corners reach 45 px from the centre)
-            let reach = mag.max(48.0);
-            let (lx, ly) = (tip[0] / mag * (reach + 14.0), tip[1] / mag * (reach + 22.0));
+            let reach = mag.max(0.75 * sz);
+            let (lx, ly) = (tip[0] / mag * (reach + 14.0 * f), tip[1] / mag * (reach + 22.0 * f));
             // a (nearly) vertical downward arrow gets its label to the right: centred, it would run into the angle label
-            let (lx, align) = if lx < -20.0 { (lx, "right") } else if lx > 20.0 { (lx, "left") } else if ly < 0.0 { (lx + 12.0, "left") } else { (lx, "center") };
-            put(d, text_obj(&lid, &ax, label, mv([lx, ly]), 22.0, col, align));
-            reveal(d, &aid, t, 0.5, false);
-            reveal(d, &lid, t + 0.2, 0.4, false);
+            let (lx, align) = if lx < -20.0 { (lx, "right") } else if lx > 20.0 { (lx, "left") } else if ly < 0.0 { (lx + 12.0 * f, "left") } else { (lx, "center") };
+            let fs = 22.0 * f.sqrt();
+            let ly = nudge_label(&mut boxes, lx, ly, label, fs, align);
+            put(d, text_obj(&lid, &ax, label, mv([lx, ly]), fs, col, align));
+            reveal(d, &aid, t, rv(0.5), false);
+            reveal(d, &lid, if inst { t } else { t + 0.2 }, rv(0.4), false);
             created.extend([aid, lid]);
-            t += 0.6;
+            t += gap;
         }
         if a.components.unwrap_or(false) && ang >= 0.5 {
             for (suffix, label, v) in [("wpar", format!("mg sin = {} N", fmt_n(weight * al.sin())), [-u[0] * weight * al.sin(), -u[1] * weight * al.sin()]), ("wperp", format!("mg cos = {} N", fmt_n(weight * al.cos())), [-nn[0] * weight * al.cos(), -nn[1] * weight * al.cos()])] {
@@ -357,11 +415,13 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
                 let mut o = seg_obj(&cid, &ax, mv(e0), mv(tip), C_FORCE, 3.0, true);
                 o["dash"] = json!([8, 6]);
                 put(d, o);
-                put(d, text_obj(&lid, &ax, &label, mv([tip[0], tip[1] - 22.0]), 20.0, C_FORCE, if tip[0] < 0.0 { "right" } else { "left" }));
-                reveal(d, &cid, t, 0.5, false);
-                reveal(d, &lid, t + 0.2, 0.4, false);
+                let al = if tip[0] < 0.0 { "right" } else { "left" };
+                let ly = nudge_label(&mut boxes, tip[0], tip[1] - 22.0, &label, 20.0, al);
+                put(d, text_obj(&lid, &ax, &label, mv([tip[0], ly]), 20.0, C_FORCE, al));
+                reveal(d, &cid, t, rv(0.5), false);
+                reveal(d, &lid, if inst { t } else { t + 0.2 }, rv(0.4), false);
                 created.extend([cid, lid]);
-                t += 0.6;
+                t += gap;
             }
         }
         // net force
@@ -377,25 +437,42 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             put(d, o);
             // beside the arrow's tip, on the side away from the plane, and at least outside the block
             let mag = (tip[0] * tip[0] + tip[1] * tip[1]).sqrt().max(1e-9);
-            let reach = mag.max(48.0);
-            let (lx, ly) = (tip[0] / mag * reach + nn[0] * 44.0, tip[1] / mag * reach + nn[1] * 44.0);
+            let reach = mag.max(0.75 * sz);
+            let (lx, ly) = (tip[0] / mag * reach + nn[0] * 44.0 * f, tip[1] / mag * reach + nn[1] * 44.0 * f);
             let align = if lx < -20.0 { "right" } else if lx > 20.0 { "left" } else { "center" };
-            put(d, text_obj(&nl, &ax, &format!("F_net = {} N", fmt_n(net_u.abs())), mv([lx, ly]), 22.0, C_NET, align));
+            let txt = format!("F_net = {} N", fmt_n(net_u.abs()));
+            let fs = 22.0 * f.sqrt();
+            let ly = nudge_label(&mut boxes, lx, ly, &txt, fs, align);
+            put(d, text_obj(&nl, &ax, &txt, mv([lx, ly]), fs, C_NET, align));
         } else {
             put(d, text_obj(&nl, &ax, "F_net = 0 (in equilibrium)", [n(0.0), n(at[1] - 135.0)], 24.0, C_NET, "center"));
         }
         if sliding {
-            reveal(d, &nid, t + 0.2, 0.6, false);
+            reveal(d, &nid, if inst { t } else { t + 0.2 }, rv(0.6), false);
             created.push(nid);
         }
-        reveal(d, &nl, t + 0.4, 0.5, false);
+        reveal(d, &nl, if inst { t } else { t + 0.4 }, rv(0.5), false);
         created.push(nl);
-        let mut end = t + 1.2;
+        let mut end = if inst { t + 0.6 } else { t + 1.2 };
+        if let Some(dd) = a.duration {
+            if slide_t.is_none() || phys_t.is_none() {
+                if start + dd < end - 1e-9 {
+                    return Err(ToolError(format!("`duration` is too short: the forces take {} s (give {} or more)", r3(end - start), r3(end - start))));
+                }
+                end = start + dd;
+            }
+        }
         let mut slide_info = json!({});
         if let (Some(req), Some(tt)) = (slide_t, phys_t) {
             let t_slide = t + 1.0;
             // slow motion only when the slope is too short for `req` real seconds
-            let video = if tt < req { req.min(4.0).max(tt) } else { tt };
+            let mut video = if tt < req { req.min(4.0).max(tt) } else { tt };
+            if let Some(dd) = a.duration {
+                video = dd - (t_slide - start) - 0.4;
+                if video < 0.1 {
+                    return Err(ToolError(format!("`duration` is too short: the forces take {} s and the slide needs at least 0.1 s more (give {} or more)", r3(t_slide - start + 0.4), r3(t_slide - start + 0.5))));
+                }
+            }
             tween(d, &trk, 0.0, tt, t_slide, video)?;
             // the angle label has done its job and the sliding block would run into it
             if ang >= 0.5 {
@@ -413,6 +490,11 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             for (k2, v2) in m {
                 data[k2] = v2.clone();
             }
+        }
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, "", end);
+            data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
         }
         Ok(())
     })?;

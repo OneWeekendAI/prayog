@@ -106,14 +106,18 @@ pub struct CollisionArgs {
     pub time_scale: Option<f64>,
     /// Seconds the motion (approach plus after) lasts on screen; sets the playback speed, so it replaces `time_scale` (give one of the two).
     pub duration: Option<f64>,
-    /// Draw momentum and KE bars (default true) at `bars_rect` (default the right side of the viewport).
+    /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
+    pub fade_out: Option<bool>,
+    /// Draw momentum and KE bars (default true) at `bars_rect` (default: their own column right of the world, 110 px clear of its end label).
     pub bars: Option<bool>,
-    /// `[x, y, w, h]` of the area for the two bar panels (default `[vw - 300, 100, 260, 500]`).
+    /// `[x, y, w, h]` of the area for the two bar panels (default: a column starting 70 px right of the world, 100 px down, 500 px tall).
     pub bars_rect: Option<[f64; 4]>,
     /// Cart size in metres, for the heaviest cart (default 1.0).
     pub size: Option<f64>,
     /// Draw the velocity arrows (default true).
     pub arrows: Option<bool>,
+    /// Live readout of the cart velocities at the world's top-right corner: `true` (`vA = .. m/s  vB = .. m/s`) or a template using `{va}` and `{vb}`, e.g. `"v = {va:.1f} m/s"`.
+    pub readout: Option<ReadoutArg>,
     /// Reveal time (default: end of the timeline); the motion starts 0.9 s later.
     pub start: Option<f64>,
 }
@@ -188,16 +192,16 @@ fn phys_collision(s: &mut Session, a: CollisionArgs) -> Result<Outcome> {
         let start = default_start(d, a.start);
         let (ia, ib) = (format!("{id}_a"), format!("{id}_b"));
         for (bid, x, sz, m, col, nm) in [(&ia, &xa, s1, m1, None, "A"), (&ib, &xb, s2, m2, Some("#b39ddb".to_string()), "B")] {
-            super::physics::make_body(d, &super::physics::BodyArgs { id: bid.clone(), kind: Some("cart".into()), world: Some(wid.clone()), x: Some(Coord::Expr(x.clone())), y: None, size: Some(sz), label: Some(format!("{nm}: {} kg", fmt(m, 2))), color: col, start: Some(start), reveal: Some(true) })?;
+            super::physics::make_body(d, &super::physics::BodyArgs { id: bid.clone(), kind: Some("cart".into()), world: Some(wid.clone()), x: Some(Coord::Expr(x.clone())), y: None, size: Some(sz), label: Some(format!("{nm}: {} kg", fmt(m, 2))), color: col, start: Some(start), reveal: Some(true), style: None })?;
             created.push(bid.clone());
         }
         // B's label rides higher than A's so the two never meet when the carts touch
-        let lift = n(body_height("cart", s2) / 2.0 + 44.0 / w.sy);
+        let lift = n(body_height_in("cart", s2, &w) / 2.0 + 44.0 / w.sy);
         let lbl = format!("{ib}_label");
         d.objects_mut().iter_mut().filter(|o| o["id"] == lbl.as_str()).for_each(|o| o["at"][1] = json!(lift));
         let t0 = start + 0.9;
         let dur = (tc + tpost) * slow;
-        let (ha, hb) = (body_height("cart", s1), body_height("cart", s2));
+        let (ha, hb) = (body_height_in("cart", s1, &w), body_height_in("cart", s2, &w));
         if a.arrows.unwrap_or(true) {
             let vmax = v1.abs().max(v2.abs()).max(u1.abs()).max(u2.abs()).max(1e-9);
             let k = 0.18 * (w.x[1] - w.x[0]).min(8.0 * base) / vmax;
@@ -214,7 +218,8 @@ fn phys_collision(s: &mut Session, a: CollisionArgs) -> Result<Outcome> {
         }
         if a.bars.unwrap_or(true) {
             let vw = d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0);
-            let br = a.bars_rect.unwrap_or([vw - 300.0, 100.0, 260.0, 500.0]);
+            let col_x = w.rect[0] + w.rect[2] + 110.0;
+            let br = a.bars_rect.unwrap_or(if vw - 20.0 - col_x >= 200.0 { [col_x, 100.0, vw - 20.0 - col_x, 500.0] } else { [vw - 300.0, 100.0, 260.0, 500.0] });
             let ph = (br[3] - 80.0) / 2.0;
             let pmax = [m1 * v1, m2 * v2, m1 * u1, m2 * u2, p0].iter().fold(0.0f64, |m, p| m.max(p.abs())) * 1.25;
             let (pmin, pmaxx) = if [m1 * v1, m2 * v2, m1 * u1, m2 * u2].iter().any(|p| *p < -1e-9) { (-pmax, pmax) } else { (0.0, pmax) };
@@ -226,12 +231,18 @@ fn phys_collision(s: &mut Session, a: CollisionArgs) -> Result<Outcome> {
             let ktot = format!("({ka})+({kb})");
             created.extend(signed_bars(d, &format!("{id}_ke"), "Energy", "KE (J)", &[("A", ka, C_VEL), ("B", kb, "#b39ddb"), ("total", ktot, C_ACC)], 0.0, kmax, [br[0], br[1] + ph + 80.0, br[2], ph - 10.0], start)?);
         }
+        add_readout(d, &id, &wid, &w, &a.readout, &[("va", va.clone()), ("vb", vb.clone())], "vA = {va:.1f} m/s    vB = {vb:.1f} m/s", start + 0.5, &mut created)?;
         tween(d, &tr, 0.0, tc + tpost, t0, dur)?;
         let tcoll = t0 + tc * slow;
         data = json!({"id": id, "kind": kind, "e": e, "time": tr, "v1": v1, "v2": v2, "v1_after": r6(u1), "v2_after": r6(u2), "p_before": r6(p0), "p_after": r6(p1),
             "ke_before": r6(k0), "ke_after": r6(k1), "ke_lost": r6(k0 - k1), "e_measured": r6((u2 - u1) / (v1 - v2)), "collision_time": r3(tcoll),
             "x1_expr": xa, "x2_expr": xb, "v1_expr": va, "v2_expr": vb, "size1": r4(s1), "size2": r4(s2),
             "start": start, "motion_starts": r3(t0), "motion_end": r3(t0 + dur), "end": r3(t0 + dur), "time_scale": slow});
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, &wid, t0 + dur);
+            data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
+        }
         Ok(())
     })?;
     Ok(Outcome::new(format!("{kind} collision `{id}`: v_A' = {} m/s, v_B' = {} m/s, p = {} kg m/s", data["v1_after"], data["v2_after"], data["p_after"])).created(created).data(data))
@@ -258,6 +269,8 @@ pub struct CircularArgs {
     pub revolutions: Option<f64>,
     /// Playback seconds per physical second (default: one revolution lasts 3.5 s).
     pub time_scale: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
+    pub fade_out: Option<bool>,
     /// Anticlockwise (default true) or clockwise.
     pub anticlockwise: Option<bool>,
     /// Draw the centripetal force too, F = m a (default false).
@@ -320,7 +333,7 @@ fn phys_circular(s: &mut Session, a: CircularArgs) -> Result<Outcome> {
         reveal(d, &pa, start, 0.6, false);
         reveal(d, &ce, start, 0.4, true);
         created.extend([pa, ce]);
-        super::physics::make_body(d, &super::physics::BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(0.2 * r), label: None, color: None, start: Some(start + 0.2), reveal: Some(true) })?;
+        super::physics::make_body(d, &super::physics::BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(0.2 * r), label: None, color: None, start: Some(start + 0.2), reveal: Some(true), style: None })?;
         created.push(id.clone());
         let dur = revs * a.period * slow;
         // phi(t) = sgn * w t; the velocity is tangent, the acceleration points to the centre
@@ -344,6 +357,11 @@ fn phys_circular(s: &mut Session, a: CircularArgs) -> Result<Outcome> {
         data = json!({"id": id, "phi": ph, "radius": r, "period": a.period, "mass": m, "speed": r6(v), "omega": r6(w), "centripetal_acceleration": r6(ac), "centripetal_force": r6(m * ac),
             "x_expr": xe, "y_expr": ye, "vx_expr": format!("-({})*sin({ph})", n(sgn * v)), "vy_expr": format!("({})*cos({ph})", n(sgn * v)), "ax_expr": ax, "ay_expr": ay,
             "time_scale": r6(slow), "start": start, "motion_starts": r3(t0), "motion_end": r3(t0 + dur), "end": r3(t0 + dur)});
+        if a.fade_out.unwrap_or(false) {
+            let f = fade_created(d, &created, &wid, t0 + dur);
+            data["fade_out_at"] = json!(f);
+            data["chain_start"] = json!(r3(f + 0.15));
+        }
         Ok(())
     })?;
     Ok(Outcome::new(format!("circular motion `{id}`: v = {} m/s, a = v^2/r = {} m/s^2", data["speed"], data["centripetal_acceleration"])).created(created).data(data))

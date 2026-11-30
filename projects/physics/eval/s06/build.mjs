@@ -1,23 +1,29 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { lesson } from "../../lib.mjs";
-const m = 5, ang = 30, mu = 0.2, g = 9.81, ang2 = 45;
+const m = 5, ang = 30, mu = 0.2, g = 9.81;
 await lesson("eval/s06", async ({ call, check, caption, log, prompt, here }) => {
   const text = await prompt("make_physics_lesson", { topic: "The inclined plane", length: "30", audience: "high school" });
   writeFileSync(join(here, "prompt.txt"), text);
   await call("scene_new", { title: "The inclined plane", aspect: "16:9", audience: "secondary" });
-  const r = await call("recipe_inclined_plane", { id: "r1", mass: m, angle: ang, mu, g, title: "The inclined plane", duration: 22, fade_out: true });
+  await call("text_title", { id: "title", text: "The inclined plane" });
+  await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
+  const r = await call("phys_free_body", { id: "fbd", mass: m, angle: ang, mu, g, components: true, slide: 5, size: 88, at: [630, 315], instant: true, start: 0, duration: 24, fade_out: false });
   const d = r.data;
+  log("data", JSON.stringify({ ss: d.slide_start, se: d.slide_end, end: d.end, tr: d.slide_tracker, dist: d.distance, t: d.slide_time, v: d.final_speed, px: d.px_per_m }));
+  const f = (n, k = 1) => d[n].toFixed(k);
+  const acc = Math.abs(d.acceleration), ss = d.slide_start, se = d.slide_end;
+  await caption("c1", `A ${m} kg block on a ${ang}° slope, μ = ${mu}.`, 0.3, 3.6);
+  await caption("c2", `Weight splits: mg sin θ = ${f("weight_along_slope")} N down the slope, mg cos θ = ${f("weight_into_slope")} N into it.`, 3.8, 9.1);
+  await caption("c3", `Friction f = μN = ${f("friction")} N, so F_net = ${f("net_force", 0)} N and a = g(sin θ − μ cos θ) = ${acc.toFixed(2)} m/s².`, 9.3, 16);
+  await caption("c4", `After ${f("slide_time")} s it has slid ${f("distance")} m at the end of the slope and reached ${f("final_speed")} m/s.`, se - 5.5, se + 0.3);
+  const tr = d.slide_tracker;
+  await call("text_value", { id: "rd", template: `t = {${tr}:.1f} s\nv = {${acc}*${tr}:.1f} m/s\ns = {${acc / 2}*${tr}^2:.1f} m`, at: [1040, 330], size: 46, align: "left", reveal: false });
+  await call("anim_fade_in", { target: "rd", start: 0, duration: 0 });
   const rad = (a) => `${a}*pi/180`;
   await check("W = m g", "m*g", { m, g }, d.weight);
   await check("N = m g cos t", `m*g*cos(${rad(ang)})`, { m, g }, d.normal);
   await check("f = mu N", `mu*m*g*cos(${rad(ang)})`, { m, g, mu }, d.friction);
   await check("mg sin t", `m*g*sin(${rad(ang)})`, { m, g }, d.weight_along_slope);
   await check("a = g(sin t - mu cos t)", `g*(sin(${rad(ang)})-mu*cos(${rad(ang)}))`, { g, mu }, Math.abs(d.acceleration));
-  // part 2: steeper slope, same block, on a clean screen (the first recipe faded itself out)
-  const r2 = await call("recipe_inclined_plane", { id: "r2", mass: m, angle: ang2, mu, g, title: "A steeper slope", start: r.data.end });
-  const e = r2.data;
-  log(JSON.stringify(e).slice(0, 800));
-  await check("a at 45 deg", `g*(sin(${rad(ang2)})-mu*cos(${rad(ang2)}))`, { g, mu }, Math.abs(e.acceleration));
-  log("end2 " + e.end);
 });
