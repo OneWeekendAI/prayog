@@ -3,6 +3,7 @@
 
 pub mod circuit;
 pub mod fluid;
+pub mod lever;
 pub mod particles;
 pub mod rays;
 pub mod solver;

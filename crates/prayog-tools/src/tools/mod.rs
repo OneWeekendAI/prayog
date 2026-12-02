@@ -48,5 +48,6 @@ pub mod physics_orbit;
 pub mod physics_circuit;
 pub mod physics_fluid;
 pub mod physics_particles;
+pub mod physics_lever;
 pub mod physics_rays;
 pub mod physics_solve;
