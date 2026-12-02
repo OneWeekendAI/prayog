@@ -46,6 +46,7 @@ pub mod physics_waves;
 pub mod physics_dynamics;
 pub mod physics_orbit;
 pub mod physics_bfield;
+pub mod physics_induction;
 pub mod physics_circuit;
 pub mod physics_field;
 pub mod physics_fluid;
