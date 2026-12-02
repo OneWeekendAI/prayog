@@ -52,6 +52,7 @@ pub mod physics_circuit;
 pub mod physics_field;
 pub mod physics_wavefield;
 pub mod physics_quantum;
+pub mod physics_spacetime;
 pub mod physics_fluid;
 pub mod physics_particles;
 pub mod physics_lever;

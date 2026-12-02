@@ -49,6 +49,7 @@ pub fn defs() -> Vec<ToolDef> {
     v.extend(super::physics_field::defs());
     v.extend(super::physics_wavefield::defs());
     v.extend(super::physics_quantum::defs());
+    v.extend(super::physics_spacetime::defs());
     v.extend(super::physics_bfield::defs());
     v.extend(super::physics_induction::defs());
     v.extend(super::physics_gas::defs());

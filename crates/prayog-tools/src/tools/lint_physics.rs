@@ -13,7 +13,7 @@ use prayog_core::Compiled;
 use serde_json::Value;
 
 /// Units that may follow a number (the run of letters right after it, spaces allowed in between).
-const UNITS: &[&str] = &["m", "cm", "mm", "km", "s", "ms", "min", "h", "kg", "g", "N", "kN", "J", "kJ", "W", "kW", "Hz", "rad", "deg", "°", "K", "Pa", "kPa", "V", "A", "C", "Ohm", "%", "x", "nC", "uC", "µC", "μC", "T", "F", "H", "turns", "kohm", "eV", "nm", "fs"];
+const UNITS: &[&str] = &["m", "cm", "mm", "km", "s", "ms", "min", "h", "kg", "g", "N", "kN", "J", "kJ", "W", "kW", "Hz", "rad", "deg", "°", "K", "Pa", "kPa", "V", "A", "C", "Ohm", "%", "x", "nC", "uC", "µC", "μC", "T", "F", "H", "turns", "kohm", "eV", "nm", "fs", "c", "ls", "ly"];
 
 fn is_phys_world(o: &Value) -> bool {
     kind_of(o) == "axes" && o.get("label").and_then(Value::as_str) == Some("Physics world")
@@ -89,7 +89,7 @@ pub fn unitless_numbers(text: &str) -> Vec<String> {
                 b -= 1;
             }
             let tok: String = cs[b..end].iter().collect();
-            dimensionless = tok.starts_with(['μ', 'η', 'ε']) || matches!(tok.as_str(), "e" | "n" | "k") || tok.starts_with("e_");
+            dimensionless = tok.starts_with(['μ', 'η', 'ε', 'γ', 'β']) || matches!(tok.as_str(), "gamma" | "beta") || matches!(tok.as_str(), "e" | "n" | "k") || tok.starts_with("e_");
         }
         if glued || dimensionless || num.parse::<f64>().is_ok_and(|v| v == 0.0) {
             continue;

@@ -452,7 +452,8 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     assert!(names.contains(&"phys_gas"));
     assert!(names.contains(&"phys_wavefield"));
     assert!(names.contains(&"phys_quantum"));
-    assert_eq!(names.len(), 30);
+    assert!(names.contains(&"phys_spacetime"));
+    assert_eq!(names.len(), 31);
 }
 
 // ---------------------------------------------------------------- 3f recipes
