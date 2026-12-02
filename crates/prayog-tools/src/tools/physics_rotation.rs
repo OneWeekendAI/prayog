@@ -62,7 +62,7 @@ pub struct RotationArgs {
     pub topview: Option<bool>,
     /// Gravity in m/s^2 (default: the scene's `g`, else 9.81).
     pub g: Option<f64>,
-    /// Size of the drawing as a fraction of the space available, 0.3 to 1 (default 0.9).
+    /// Size of the drawing, 0.3 to 2.5 (default 0.9). 0.9 is a comfortable picture; larger values grow the rod / incline / road towards the full world rect (never beyond it).
     pub size: Option<f64>,
     /// Seconds the motion lasts on screen (default 6).
     pub duration: Option<f64>,
@@ -160,8 +160,8 @@ fn phys_rotation(s: &mut Session, a: RotationArgs) -> Result<Outcome> {
     let dur = a.duration.unwrap_or(6.0);
     check_pos(dur, "duration")?;
     let sz = a.size.unwrap_or(0.9);
-    if !sz.is_finite() || !(0.3..=1.0).contains(&sz) {
-        return Err(ToolError("size is the drawing's share of the space, 0.3 to 1".into()));
+    if !sz.is_finite() || !(0.3..=2.5).contains(&sz) {
+        return Err(ToolError("size scales the drawing, 0.3 to 2.5 (0.9 is the default; large values fill the world)".into()));
     }
     let g = match a.g {
         Some(g) => {
@@ -323,8 +323,13 @@ struct Plan {
 
 fn torque_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f64) -> Result<Value> {
     let ay = sp.ay;
-    let ld = sz * (0.6 * (sp.x1 - sp.x0)).min(0.55 * sp.hiso());
-    let (ox, oy) = (sp.x0 + 0.2 * (sp.x1 - sp.x0), sp.yb + 0.3 * sp.hd);
+    let (ox, oy) = (sp.x0 + 0.2 * (sp.x1 - sp.x0), sp.yb + 0.12 * sp.hd);
+    // the rod must stay inside the world (below the readouts) at the largest angle it reaches
+    let phi_end = (0.5 * p.alpha * p.t_phys * p.t_phys).clamp(0.0, PI / 2.0);
+    let room = (sp.yb + 1.02 * sp.hd - oy) / ay;
+    let ld = (sz * (0.6 * (sp.x1 - sp.x0)).min(0.55 * sp.hiso()))
+        .min(0.62 * (sp.x1 - sp.x0))
+        .min(room / phi_end.sin().max(0.35));
     let k = ld / p.len; // world units per metre
     let phi = format!("({})*{tr}*{tr}", n(0.5 * p.alpha));
     let at = |dist: f64, extra: &str| -> [String; 2] {
@@ -375,8 +380,12 @@ fn rolling_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f6
     let wdt = sp.x1 - sp.x0;
     let d0 = 1.1 * r;
     // scale: world units per metre
-    let mut k = if p.flat { 0.9 * wdt / (p.dist + 2.2 * r) } else { (0.9 * wdt / (p.len * tx)).min(0.5 * sp.hiso() / (p.len * th.sin() + 2.0 * r)) };
+    let mut k = if p.flat { 0.9 * wdt / (p.dist + 2.2 * r) } else { (0.9 * wdt / (p.len * tx)).min(0.75 * sp.hiso() / (p.len * th.sin() + 2.0 * r)) };
     k = k.min(0.22 * sp.hiso() / r) * sz / 0.9;
+    if !p.flat {
+        // never beyond the world: the incline keeps inside the width and below the readouts
+        k = k.min(0.93 * wdt / (p.len * tx)).min(0.74 * sp.yh / ay / (p.len * th.sin() + 2.0 * r));
+    }
     let (s0x, s0y) = if p.flat {
         (sp.x0 + 0.04 * wdt, sp.yb + 0.1 * sp.hd)
     } else {
@@ -482,7 +491,7 @@ fn banked_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f64
     let top = a.topview.unwrap_or(true);
     let th = p.th.to_radians();
     let (xl0, xl1) = (sp.x0, if top { sp.x0 + 0.52 * (sp.x1 - sp.x0) } else { sp.x1 });
-    let wc = (0.85 * (xl1 - xl0)).min(0.5 * sp.hiso() / th.tan()) * sz / 0.9;
+    let wc = ((0.85 * (xl1 - xl0)).min(0.75 * sp.hiso() / th.tan()) * sz / 0.9).min(0.9 * (xl1 - xl0)).min(0.74 * sp.yh / ay / th.tan());
     let (ax, aya) = (xl0 + 0.08 * (xl1 - xl0), sp.yb + 0.04 * sp.hd);
     let (bx, by) = (ax + wc, aya + ay * wc * th.tan());
     c.poly(d, "road", "banked road cross-section", vec![p2(ax, aya), p2(bx, by), p2(bx, aya)], C_GROUND, Some(0.35), 4.0)?;

@@ -134,8 +134,8 @@ pub struct InductionArgs {
     pub graphs: Option<bool>,
     /// Draw the live readouts (default true).
     pub readouts: Option<bool>,
-    /// Size `[width, height]` in world units of the picture (default: fills the left part of the world).
-    pub size: Option<[f64; 2]>,
+    /// Size of the picture (loop, field region or magnet): a scale 0.3 to 2.5 of the default (1 = the default, larger grows the picture up to the edge of the graph column), or `[width, height]` in world units.
+    pub size: Option<SizeArg>,
     /// Seconds the motion lasts (default 6).
     pub duration: Option<f64>,
     /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept.
@@ -208,16 +208,13 @@ struct Lay {
 }
 
 impl Lay {
-    fn new(w: &World, graphs: bool, size: Option<[f64; 2]>) -> Result<Lay> {
+    fn new(w: &World, graphs: bool, size: Option<SizeArg>) -> Result<Lay> {
         let (xw, yh) = (w.x[1] - w.x[0], w.y[1] - w.y[0]);
-        let right = if graphs { 0.57 } else { 0.97 };
-        let mut area = [w.x[0] + 0.03 * xw, w.y[0] + 0.2 * yh, w.x[0] + right * xw, w.y[1] - 0.3 * yh];
-        if let Some(sz) = size {
-            check_pos(sz[0], "size width")?;
-            check_pos(sz[1], "size height")?;
-            let (cx, cy) = ((area[0] + area[2]) / 2.0, (area[1] + area[3]) / 2.0);
-            area = [cx - sz[0] / 2.0, cy - sz[1] / 2.0, cx + sz[0] / 2.0, cy + sz[1] / 2.0];
-        }
+        let right = if graphs { 0.6 } else { 0.97 };
+        let base = [w.x[0] + 0.03 * xw, w.y[0] + 0.16 * yh, w.x[0] + right * xw, w.y[1] - 0.26 * yh];
+        // free space: the picture may grow until it meets the graph column and the readouts / caption
+        let free = [w.x[0] + 0.02 * xw, w.y[0] + 0.12 * yh, w.x[0] + (if graphs { 0.62 } else { 0.98 }) * xw, w.y[1] - 0.22 * yh];
+        let area = size_area(base, free, size)?;
         Ok(Lay { w: w.clone(), xw, area, graphs })
     }
     fn px(&self) -> f64 {

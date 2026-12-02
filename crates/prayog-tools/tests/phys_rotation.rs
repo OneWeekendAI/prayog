@@ -180,7 +180,7 @@ fn lint_clean_and_bad_input_errors() {
         json!({"mode": "rolling", "length": 1}),
         json!({"mode": "banked", "angle": 80}),
         json!({"duration": 0}),
-        json!({"size": 2}),
+        json!({"size": 3}),
     ] {
         assert!(call(&mut s, "phys_rotation", bad.clone()).is_err(), "{bad}");
     }

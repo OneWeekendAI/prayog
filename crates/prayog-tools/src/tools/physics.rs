@@ -57,6 +57,38 @@ pub fn defs() -> Vec<ToolDef> {
 
 // ---------------------------------------------------------------- shared helpers
 
+/// `size` of a picture area: a number (scale of the default area, 0.3 to 2.5, clamped to the free part of the world) or
+/// `[width, height]` in world units.
+#[derive(Debug, Clone, Copy, serde::Deserialize, schemars::JsonSchema)]
+#[serde(untagged)]
+pub enum SizeArg {
+    Scale(f64),
+    Dims([f64; 2]),
+}
+
+/// The picture area `base` of a tool resized by `size`, centred on the same point. A scale is clamped to `free` so the
+/// picture never runs into the graphs or readouts; `[w, h]` is taken as given.
+pub fn size_area(base: [f64; 4], free: [f64; 4], size: Option<SizeArg>) -> Result<[f64; 4]> {
+    let (cx, cy) = ((base[0] + base[2]) / 2.0, (base[1] + base[3]) / 2.0);
+    match size {
+        None => Ok(base),
+        Some(SizeArg::Dims(sz)) => {
+            check_pos(sz[0], "size width")?;
+            check_pos(sz[1], "size height")?;
+            Ok([cx - sz[0] / 2.0, cy - sz[1] / 2.0, cx + sz[0] / 2.0, cy + sz[1] / 2.0])
+        }
+        Some(SizeArg::Scale(z)) => {
+            if !z.is_finite() || !(0.3..=2.5).contains(&z) {
+                return Err(ToolError("size is a scale of the picture, 0.3 to 2.5 (or [width, height] in world units)".into()));
+            }
+            let (hw, hh) = ((base[2] - base[0]) / 2.0 * z, (base[3] - base[1]) / 2.0 * z);
+            let (x0, x1) = ((cx - hw).max(free[0].min(base[0])), (cx + hw).min(free[2].max(base[2])));
+            let (y0, y1) = ((cy - hh).max(free[1].min(base[1])), (cy + hh).min(free[3].max(base[3])));
+            Ok([x0, y0, x1, y1])
+        }
+    }
+}
+
 /// A world's frame: ranges, rect and pixels per metre.
 #[derive(Debug, Clone)]
 pub struct World {

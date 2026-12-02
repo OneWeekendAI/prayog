@@ -233,8 +233,8 @@ pub struct GasArgs {
     pub readouts: Option<bool>,
     /// Seed of the particle motion (default 7).
     pub seed: Option<u64>,
-    /// Size `[width, height]` in world units of the cylinder at its largest volume (default: fills the left part of the world).
-    pub size: Option<[f64; 2]>,
+    /// Size of the cylinder at its largest volume: a scale 0.3 to 2.5 of the default (1 = the default, larger grows it up to the edge of the PV diagram), or `[width, height]` in world units.
+    pub size: Option<SizeArg>,
     /// Seconds the motion lasts (default 8).
     pub duration: Option<f64>,
     /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept.
@@ -385,14 +385,10 @@ fn phys_gas(s: &mut Session, a: GasArgs) -> Result<Outcome> {
         let (px, py) = (1.0 / w.sx, 1.0 / w.sy);
         let show_pv = a.pv.unwrap_or(true);
         // ---- cylinder geometry (world units): fixed wall on the left, the piston at x = bx0 + wmax * V / vtop
-        let right = if show_pv { 0.56 } else { 0.96 };
-        let mut area = [w.x[0] + 0.04 * xw, w.y[0] + 0.22 * yh, w.x[0] + right * xw, w.y[1] - 0.32 * yh];
-        if let Some(sz) = a.size {
-            check_pos(sz[0], "size width")?;
-            check_pos(sz[1], "size height")?;
-            let (cxm, cym) = ((area[0] + area[2]) / 2.0, (area[1] + area[3]) / 2.0);
-            area = [cxm - sz[0] / 2.0, cym - sz[1] / 2.0, cxm + sz[0] / 2.0, cym + sz[1] / 2.0];
-        }
+        let right = if show_pv { 0.57 } else { 0.96 };
+        let base = [w.x[0] + 0.04 * xw, w.y[0] + 0.16 * yh, w.x[0] + right * xw, w.y[1] - 0.31 * yh];
+        let free = [w.x[0] + 0.02 * xw, w.y[0] + 0.12 * yh, w.x[0] + (if show_pv { 0.59 } else { 0.98 }) * xw, w.y[1] - 0.31 * yh];
+        let area = size_area(base, free, a.size)?;
         let rod = 0.1 * (area[2] - area[0]);
         let (bx0, by0, by1) = (area[0], area[1], area[3]);
         let wmax = area[2] - area[0] - rod;
@@ -483,7 +479,7 @@ fn phys_gas(s: &mut Session, a: GasArgs) -> Result<Outcome> {
         if show_pv {
             let (vax, pax) = (nice_ceil(vmax * 1.12), nice_ceil(pmax * pf * 1.15));
             let r = w.rect;
-            let rect = [r[0] + 0.62 * r[2], r[1] + 0.18 * r[3], 0.34 * r[2], 0.55 * r[3]];
+            let rect = [r[0] + 0.62 * r[2], r[1] + 0.14 * r[3], 0.36 * r[2], 0.62 * r[3]];
             let gid = format!("{id}_pv_axes");
             cx.add(d, json!({"id": gid, "label": "PV diagram", "type": "axes", "x_range": [0, r6(vax), nice_step(vax / 4.0)], "y_range": [0, r6(pax), nice_step(pax / 4.0)], "rect": rect, "show": true, "tick_format": "decimal", "tick_label_size": 18}), false)?;
             for (nmk, text, at, al) in [("xlab", "V (L)".to_string(), [n(vax), n(-0.16 * pax)], "right"), ("ylab", format!("P ({p_unit})"), [n(0.02 * vax), n(1.1 * pax)], "left")] {
