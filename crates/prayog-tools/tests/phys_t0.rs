@@ -79,6 +79,9 @@ fn cases() -> Vec<Case> {
         ("phys_sky", "dn", sq.clone(), vec![], json!({"id": "dn", "mode": "day_night", "start": 0})),
         ("phys_sky", "sea", sq.clone(), vec![], json!({"id": "sea", "mode": "seasons", "start": 0})),
         ("phys_sky", "ph", sq.clone(), vec![], json!({"id": "ph", "mode": "phases", "eclipse": true, "start": 0})),
+        ("phys_lens", "lens", json!({"x_min": -45, "x_max": 45, "y_min": -20, "y_max": 20, "start": 0}), vec![], json!({"id": "lens", "f": 10, "u": -30, "start": 0})),
+        ("phys_lens", "mlens", json!({"x_min": -45, "x_max": 45, "y_min": -20, "y_max": 20, "start": 0}), vec![], json!({"id": "mlens", "kind": "mirror", "f": 10, "sweep": [-40, -30], "start": 0})),
+        ("phys_doppler", "dop", json!({"x_min": 0, "x_max": 20, "y_min": -5, "y_max": 5, "start": 0}), vec![], json!({"id": "dop", "f0": 100, "c": 340, "vs": 34, "start": 0})),
         (
             "phys_wave",
             "wave",
@@ -93,7 +96,7 @@ fn cases() -> Vec<Case> {
 fn every_phys_tool_is_visible_at_t0() {
     let mut failures = vec![];
     let cs = cases();
-    assert_eq!(cs.len(), 38, "all 17 phys tools plus phys_lever lever and pulley, plus two phys_solve presets and two extra phys_rays modes plus the series/parallel phys_circuit layouts plus three phys_sky modes plus phys_field plus phys_bfield plus four phys_induction scenes plus two phys_gas scenes");
+    assert_eq!(cs.len(), 41, "all 17 phys tools plus phys_lever lever and pulley, plus two phys_solve presets and two extra phys_rays modes plus the series/parallel phys_circuit layouts plus three phys_sky modes plus phys_field plus phys_bfield plus four phys_induction scenes plus two phys_gas scenes plus phys_lens (lens and mirror) and phys_doppler");
     for (tool, prefix, wargs, setup, args) in cs {
         let mut s = all_on();
         call(&mut s, "text_title", json!({"id": "title", "text": "T"})).unwrap();

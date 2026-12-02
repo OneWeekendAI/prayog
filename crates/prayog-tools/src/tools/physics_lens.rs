@@ -1,0 +1,333 @@
+//! Physics toolset: `phys_lens`. A thin lens (converging or diverging) or a spherical mirror (concave or convex) in a
+//! world measured in centimetres, with the three principal rays traced to the image, the object and image arrows, the
+//! focal points F and 2F and live readouts u, v, f, m. The maths lives in `crate::physics::lens`.
+//!
+//! Every drawn point is an expression of the tracker `<id>_u` (the object distance), so the `sweep` option only has to
+//! tween that one tracker: the object, the rays and the image all follow. The numbers in the returned data are the same
+//! expressions evaluated at the starting `u`, so what the tool reports is exactly what it draws.
+use super::build::n;
+use super::physics::*;
+use super::physics_rays::{dashed, f1, need_inside, p2};
+use crate::outcome::{Outcome, Result, ToolError};
+use crate::physics::lens::{is_real, lens_image, mirror_image};
+use crate::registry::ToolDef;
+use crate::session::{Doc, Session};
+use crate::tool;
+use prayog_core::expr::Expr;
+use schemars::JsonSchema;
+use serde::Deserialize;
+use serde_json::{json, Value};
+
+pub fn defs() -> Vec<ToolDef> {
+    vec![tool!("phys_lens", "physics", 2, "Geometric optics in a world measured in cm: a thin lens (`kind` lens) or a spherical mirror (`kind` mirror), the object arrow, the image arrow and the three principal rays (parallel, through the focus, through the centre / vertex), focal points F and 2F, and live readouts u, v, f, m. Cartesian sign convention, light travels left to right, the element sits at `at` (default world centre): the object is left of it so u < 0. Lens: 1/v - 1/u = 1/f, m = v/u, f > 0 converging, f < 0 diverging, v > 0 real. Mirror: 1/v + 1/u = 1/f_c with f_c = -f, m = -v/u; here f > 0 is concave, f < 0 convex (positive = converging for both), v < 0 (in front) is real, v > 0 (behind) virtual. Rays that only seem to come from a virtual image are dashed. `sweep` [u1, u2] slides the object so the image moves (it may not cross the focal point). The world axes are labelled in cm by this tool. Returns u, v, f, m, real, inverted, the image point and every ray's end points.", LensArgs, r#"{"id":"lens","kind":"lens","f":10,"u":-30}"#, phys_lens)]
+}
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct LensArgs {
+    /// Id prefix (default `lens`); parts are `<id>_axis`, `<id>_elem`, `<id>_object`, `<id>_image`, `<id>_ray1`..`<id>_ray3` ...
+    pub id: Option<String>,
+    /// World id (default `world`). Its numbers are read as centimetres.
+    pub world: Option<String>,
+    /// `lens` (default) or `mirror`.
+    pub kind: Option<String>,
+    /// Focal length in cm, signed: positive converging (convex lens, concave mirror), negative diverging (concave lens, convex mirror). Default 10.
+    pub f: Option<f64>,
+    /// Object distance in cm, negative: the object is left of the lens / mirror (default -30). Not with `sweep`.
+    pub u: Option<f64>,
+    /// Object height in cm (default about 12% of the world height).
+    pub object_height: Option<f64>,
+    /// `[u1, u2]` in cm, both negative: the object slides from u1 to u2 and the image moves with it. The two must lie on the same side of the focal point.
+    pub sweep: Option<[f64; 2]>,
+    /// The lens / mirror position `[x, y]` in cm (default: the world's centre).
+    pub at: Option<[f64; 2]>,
+    /// Height of the drawn lens / mirror as a fraction of the world height, 0.2 to 0.95 (default 0.8). It always grows enough to meet every ray.
+    pub size: Option<f64>,
+    /// Seconds the tracing (and the sweep) lasts (default 4).
+    pub duration: Option<f64>,
+    /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
+    pub fade_out: Option<bool>,
+    /// Reveal time (default: end of the timeline); the rays start 0.8 s later.
+    pub start: Option<f64>,
+}
+
+type Pe = [String; 2];
+
+struct Leg {
+    a: Pe,
+    b: Pe,
+    dashed: bool,
+}
+
+fn q(x: f64) -> String {
+    format!("({})", n(x))
+}
+
+fn ev(e: &str, tracker: &str, u: f64) -> Result<f64> {
+    Expr::parse(e).and_then(|x| x.eval(&[(tracker, u)])).map_err(|m| ToolError(format!("internal expression `{e}`: {m}")))
+}
+
+fn add(d: &mut Doc, created: &mut Vec<String>, v: Value, start: f64, dur: f64, fade: bool) -> Result<()> {
+    let id = v["id"].as_str().unwrap_or_default().to_string();
+    fresh_check(d, &id)?;
+    put(d, v);
+    reveal(d, &id, start, dur, fade);
+    created.push(id);
+    Ok(())
+}
+
+fn phys_lens(s: &mut Session, a: LensArgs) -> Result<Outcome> {
+    let id = a.id.clone().unwrap_or_else(|| "lens".into());
+    let wid = a.world.clone().unwrap_or_else(|| "world".into());
+    let kind = a.kind.clone().unwrap_or_else(|| "lens".into());
+    if !["lens", "mirror"].contains(&kind.as_str()) {
+        return Err(ToolError(format!("unknown kind `{kind}` (lens or mirror)")));
+    }
+    let mirror = kind == "mirror";
+    let f = a.f.unwrap_or(10.0);
+    if !f.is_finite() || f.abs() < 1e-9 {
+        return Err(ToolError("f must be a non-zero number of cm (positive converging, negative diverging)".into()));
+    }
+    let (u1, u2) = match (a.u, a.sweep) {
+        (Some(_), Some(_)) => return Err(ToolError("give `u` or `sweep`, not both".into())),
+        (None, Some(sw)) => (sw[0], sw[1]),
+        (Some(u), None) => (u, u),
+        (None, None) => (-30.0, -30.0),
+    };
+    for u in [u1, u2] {
+        if !u.is_finite() || u >= 0.0 {
+            return Err(ToolError("object distance u must be negative (cm): the object is left of the lens / mirror".into()));
+        }
+        if (u + f).abs() < 1e-9 {
+            return Err(ToolError(format!("u = {} cm is at the focal point: the image is at infinity", n(u))));
+        }
+    }
+    if a.sweep.is_some() {
+        if (u1 - u2).abs() < 1e-9 {
+            return Err(ToolError("sweep needs two different distances".into()));
+        }
+        if (u1 + f) * (u2 + f) <= 0.0 {
+            return Err(ToolError(format!("the sweep from {} to {} cm crosses the focal point (u = {} cm): the image would jump to infinity and change from real to virtual; sweep on one side of it", n(u1), n(u2), n(-f))));
+        }
+    }
+    let size = a.size.unwrap_or(0.8);
+    if !size.is_finite() || !(0.2..=0.95).contains(&size) {
+        return Err(ToolError("size is the element height as a fraction of the world height, 0.2 to 0.95".into()));
+    }
+    let dur = a.duration.unwrap_or(4.0);
+    check_pos(dur, "duration")?;
+    if let Some(h) = a.object_height {
+        check_pos(h, "object_height")?;
+    }
+    let image_of = |u: f64| if mirror { mirror_image(u, f) } else { lens_image(u, f) };
+    let mut data = json!({});
+    let mut created: Vec<String> = vec![];
+    let mut warns: Vec<String> = vec![];
+    s.edit(|d| {
+        let w = get_world(d, &wid)?;
+        let (xw, yh) = (w.x[1] - w.x[0], w.y[1] - w.y[0]);
+        let at = a.at.unwrap_or([(w.x[0] + w.x[1]) / 2.0, (w.y[0] + w.y[1]) / 2.0]);
+        let (cx, cy) = (at[0], at[1]);
+        let h = a.object_height.unwrap_or(((0.12 * yh * 10.0).round() / 10.0).max(0.1));
+        let start = default_start(d, a.start);
+        let t0 = start + 0.8;
+        let appear = (dur / 2.0).min(1.5);
+        let t_end = t0 + dur;
+        let ut = format!("{id}_u");
+        for i in ["axis", "elem", "object", "image", "ray1", "ray2", "ray3", "readout_u"] {
+            fresh_check(d, &format!("{id}_{i}"))?;
+        }
+        ensure_tracker(d, &ut, u1)?;
+        // ---- expressions of the object distance
+        let fu = format!("({}+{ut})", q(f));
+        let v_e = if mirror { format!("(0-{ut}*{}/{fu})", q(f)) } else { format!("({ut}*{}/{fu})", q(f)) };
+        let m_e = format!("({}/{fu})", q(f));
+        // where the outgoing rays stop: near the world's far edge, on a 0.01 cm grid so the expressions stay exact
+        let xe = if mirror { ((w.x[0] + 0.02 * xw) * 100.0).ceil() / 100.0 } else { ((w.x[1] - 0.02 * xw) * 100.0).floor() / 100.0 };
+        let (px, py) = (format!("{}+{ut}", q(cx)), q(cy + h));
+        let (ix, iy) = (format!("{}+{v_e}", q(cx)), format!("{}+{m_e}*{}", q(cy), q(h)));
+        let y3 = format!("{}+{}*{}/{fu}", q(cy), q(h), q(f));
+        let tip = |x: &str, y: &str| -> Pe { [x.to_string(), y.to_string()] };
+        let (p_pt, i_pt) = (tip(&px, &py), tip(&ix, &iy));
+        let at_x = |y: String| -> Pe { [q(cx), y] };
+        let (real, inverted) = {
+            let (v, m) = image_of(u1);
+            (is_real(mirror, v), m < 0.0)
+        };
+        let far = |y: String| -> Pe { [n(xe), y] };
+        // ---- the three principal rays: (name, colour, legs); the second leg leaves the lens / mirror
+        let virt = !real;
+        let (m1, m3) = (at_x(py.clone()), at_x(y3.clone()));
+        let o_pt = at_x(q(cy));
+        let e1y = format!("{}+{}+{}*{}/{}", q(cy), q(h), q(h), q(xe - cx), q(if mirror { f } else { -f }));
+        let e2y = if mirror { format!("{}-{}*{}/{ut}", q(cy), q(h), q(xe - cx)) } else { format!("{}+{}/{ut}*{}", q(cy), q(h), q(xe - cx)) };
+        let mut rays: Vec<(&str, &str, Vec<Leg>)> = vec![
+            ("parallel", C_BODY, vec![Leg { a: p_pt.clone(), b: m1.clone(), dashed: false }, Leg { a: m1.clone(), b: far(e1y), dashed: false }]),
+            ("focal", C_ACC, vec![Leg { a: p_pt.clone(), b: m3.clone(), dashed: false }, Leg { a: m3.clone(), b: far(y3.clone()), dashed: false }]),
+            ("centre", C_VEL, vec![Leg { a: p_pt.clone(), b: o_pt.clone(), dashed: false }, Leg { a: o_pt.clone(), b: far(e2y), dashed: false }]),
+        ];
+        if virt {
+            let starts = [m1.clone(), m3.clone(), o_pt.clone()];
+            for (r, st) in rays.iter_mut().zip(starts) {
+                r.2.push(Leg { a: st, b: i_pt.clone(), dashed: true });
+            }
+        }
+        // ---- everything must fit in the world for every u of the picture
+        let samples: Vec<f64> = if a.sweep.is_some() { (0..=40).map(|k| u1 + (u2 - u1) * k as f64 / 40.0).collect() } else { vec![u1] };
+        let mut hm = h;
+        let mut pts: Vec<[f64; 2]> = vec![];
+        for &u in &samples {
+            let m = image_of(u).1;
+            hm = hm.max((m * h).abs());
+            for r in &rays {
+                for l in &r.2 {
+                    for e in [&l.a, &l.b] {
+                        pts.push([ev(&e[0], &ut, u)?, ev(&e[1], &ut, u)?]);
+                    }
+                }
+            }
+            pts.push([ev(&ix, &ut, u)?, ev(&iy, &ut, u)?]);
+        }
+        need_inside(&w, &pts, "the lens figure")?;
+        let hh = (size * yh / 2.0).max(1.15 * hm);
+        need_inside(&w, &[[cx, cy + hh], [cx, cy - hh]], "the lens / mirror")?;
+        // ---- scenery: principal axis, the lens / mirror, F and 2F
+        let mut cr = vec![];
+        add(d, &mut cr, dashed(seg_obj(&format!("{id}_axis"), &wid, p2(w.x[0], cy), p2(w.x[1], cy), C_MUTED, 2.0, false)), start, 0.8, false)?;
+        let elem = format!("{id}_elem");
+        add(d, &mut cr, seg_obj(&elem, &wid, p2(cx, cy - hh), p2(cx, cy + hh), if mirror { C_TEXT } else { C_VEL }, if mirror { 6.0 } else { 5.0 }, false), start, 0.8, false)?;
+        if mirror {
+            for k in 0..7 {
+                let y = cy - hh + 2.0 * hh * (k as f64 + 0.5) / 7.0;
+                add(d, &mut cr, seg_obj(&format!("{id}_hatch{k}"), &wid, p2(cx, y), p2(cx + 16.0 / w.sx, y - 16.0 / w.sy), C_MUTED, 2.0, false), start, 0.8, false)?;
+            }
+        } else {
+            // converging: arrow heads point outwards; diverging: inwards
+            let a_len = 0.12 * hh;
+            for (k, sgn) in [1.0, -1.0].into_iter().enumerate() {
+                let (from, to) = if f > 0.0 { (cy + sgn * (hh - a_len), cy + sgn * hh) } else { (cy + sgn * (hh + a_len), cy + sgn * hh) };
+                add(d, &mut cr, seg_obj(&format!("{id}_head{k}"), &wid, p2(cx, from), p2(cx, to), C_VEL, 5.0, true), start, 0.8, false)?;
+            }
+        }
+        let name = match (mirror, f > 0.0) {
+            (false, true) => "converging lens",
+            (false, false) => "diverging lens",
+            (true, true) => "concave mirror",
+            (true, false) => "convex mirror",
+        };
+        add(d, &mut cr, text_obj(&format!("{id}_name"), &wid, &format!("{name}, f = {} cm", n(f)), p2(cx, cy + hh + 26.0 / w.sy), 22.0, C_TEXT, "center"), start, 0.8, false)?;
+        // focal points: a lens has F on both sides, a mirror one F (and its centre of curvature 2F) on one side
+        let side: Vec<f64> = if mirror { vec![-f] } else { vec![f, -f] };
+        for (k, fx) in side.iter().enumerate() {
+            for (j, mult) in [1.0, 2.0].into_iter().enumerate() {
+                let x = cx + fx * mult;
+                if !(w.x[0]..=w.x[1]).contains(&x) {
+                    continue;
+                }
+                let pid = format!("{id}_f{k}_{j}");
+                add(d, &mut cr, json!({"id": pid, "label": if j == 0 { "focal point" } else { "twice the focal length" }, "type": "point", "on": wid, "x": n(x), "y": n(cy), "radius": 6, "color": C_MUTED}), start, 0.8, true)?;
+                // `{2}F` is a template that renders as `2F`: a bare "2F" would trip the missing-units lint
+                let txt = if j == 0 { "F".to_string() } else { "{2}F".to_string() };
+                add(d, &mut cr, text_obj(&format!("{id}_f{k}_{j}_lbl"), &wid, &txt, p2(x, cy - 26.0 / w.sy), 22.0, C_MUTED, "center"), start, 0.8, false)?;
+            }
+        }
+        // ---- the object arrow and its label
+        add(d, &mut cr, seg_obj(&format!("{id}_object"), &wid, [px.clone(), q(cy)], [px.clone(), py.clone()], C_FORCE, 6.0, true), start, 0.8, false)?;
+        add(d, &mut cr, text_obj(&format!("{id}_object_lbl"), &wid, "object", [px.clone(), format!("{}+{}", q(cy + h), n(26.0 / w.sy))], 22.0, C_FORCE, "center"), start, 0.8, false)?;
+        // ---- rays, one after the other
+        for (k, (nm, col, legs)) in rays.iter().enumerate() {
+            let tk = t0 + appear * k as f64 / 3.0;
+            for (j, l) in legs.iter().enumerate() {
+                let mut o = seg_obj(&format!("{id}_ray{}{}", k + 1, ["", "b", "v"][j]), &wid, l.a.clone(), l.b.clone(), col, if l.dashed { 2.0 } else { 3.0 }, false);
+                o["label"] = json!(format!("{nm} ray"));
+                if l.dashed {
+                    o = dashed(o);
+                }
+                add(d, &mut cr, o, tk + 0.3 * j as f64, 0.4, true)?;
+            }
+        }
+        // ---- the image
+        let ti = t0 + appear;
+        let sgn = if m_sign(image_of(u1).1) { -1.0 } else { 1.0 };
+        let mut img = seg_obj(&format!("{id}_image"), &wid, [ix.clone(), q(cy)], i_pt.clone(), C_NET, 6.0, true);
+        if virt {
+            img = dashed(img);
+        }
+        add(d, &mut cr, img, ti, 0.5, true)?;
+        let ilabel = format!("{} image", if real { "real" } else { "virtual" });
+        add(d, &mut cr, text_obj(&format!("{id}_image_lbl"), &wid, &ilabel, [ix.clone(), format!("{}+{}*{}+{}", q(cy), m_e, q(h), q(sgn * 26.0 / w.sy))], 22.0, C_NET, "center"), ti, 0.5, true)?;
+        // ---- readouts (live: they read the tracker)
+        let (rx, mut ry) = (w.x[0] + 12.0 / w.sx, w.y[1] - 22.0 / w.sy);
+        let lines: Vec<(&str, String, &str)> = vec![
+            ("readout_u", format!("u = {{{ut}:.1f}} cm"), C_FORCE),
+            ("readout_v", format!("v = {{{v_e}:.1f}} cm"), C_NET),
+            ("readout_f", format!("f = {} cm", n(f)), C_VEL),
+            ("readout_m", format!("m = {{{m_e}:.2f}}, {}, {}", if real { "real" } else { "virtual" }, if inverted { "inverted" } else { "upright" }), C_TEXT),
+        ];
+        for (nm, text, col) in lines {
+            crate::tools::text::check_template(d, &text).map_err(|e| ToolError(format!("internal readout template: {}", e.0)))?;
+            add(d, &mut cr, text_obj(&format!("{id}_{nm}"), &wid, &text, p2(rx, ry), 22.0, col, "left"), start, 0.8, false)?;
+            ry -= 28.0 / w.sy;
+        }
+        // ---- the sweep
+        if a.sweep.is_some() {
+            tween(d, &ut, u1, u2, t0 + appear, (dur - appear).max(0.1))?;
+        }
+        // ---- cm on the world's own axis labels and scale bar
+        let mut retitled = vec![];
+        for (oid, from) in [(format!("{wid}_xlab"), "(m)"), (format!("{wid}_ylab"), "(m)"), (format!("{wid}_scale_lbl"), " m")] {
+            if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == oid.as_str()) {
+                if let Some(t) = o["text"].as_str().filter(|t| t.ends_with(from)).map(|t| format!("{}{}", &t[..t.len() - from.len()], if from == " m" { " cm" } else { "(cm)" })) {
+                    o["text"] = json!(t);
+                    retitled.push(oid);
+                }
+            }
+        }
+        if retitled.is_empty() && !d.objects_mut().iter().any(|o| o["id"] == format!("{wid}_xlab").as_str()) {
+            // the world has no axis labels of its own: give the cm units here
+            add(d, &mut cr, text_obj(&format!("{id}_xlab"), &wid, "x (cm)", p2(w.x[1], w.y[0] + 24.0 / w.sy), 20.0, C_MUTED, "right"), start, 0.8, false)?;
+            add(d, &mut cr, text_obj(&format!("{id}_ylab"), &wid, "y (cm)", p2(w.x[0] + 0.015 * xw, w.y[1] - 0.04 * yh), 20.0, C_MUTED, "left"), start, 0.8, false)?;
+        } else if !retitled.is_empty() {
+            warns.push(format!("the world's axis labels now read cm: {}", retitled.join(", ")));
+        }
+        // ---- data: the same expressions at the starting u
+        let num = |p: &Pe| -> Result<[f64; 2]> { Ok([r6(ev(&p[0], &ut, u1)?), r6(ev(&p[1], &ut, u1)?)]) };
+        let mut rd = vec![];
+        for (nm, _, legs) in &rays {
+            let mut ls = vec![];
+            for l in legs {
+                ls.push(json!({"from": num(&l.a)?, "to": num(&l.b)?, "dashed": l.dashed}));
+            }
+            rd.push(json!({"name": nm, "legs": ls, "incoming": ls[0], "outgoing": ls[1]}));
+        }
+        let (v1, m1v) = image_of(u1);
+        data = json!({"kind": kind, "f": f, "u": u1, "v": r6(v1), "m": r6(m1v), "real": real, "virtual": !real, "inverted": inverted, "upright": !inverted,
+            "object_height": h, "image_height": r6(m1v * h), "centre": [cx, cy], "object": num(&p_pt)?, "image": num(&i_pt)?, "rays": rd, "u_tracker": ut,
+            "sweep": a.sweep, "units": "cm", "start": start, "motion_starts": r3(t0), "motion_end": r3(t_end), "end": r3(t_end)});
+        if let Some(sw) = a.sweep {
+            data["v_end"] = json!(r6(image_of(sw[1]).0));
+            data["m_end"] = json!(r6(image_of(sw[1]).1));
+        }
+        created = cr;
+        if a.fade_out.unwrap_or(false) {
+            let fo = fade_created(d, &created, &wid, t_end);
+            data["fade_out_at"] = json!(fo);
+            data["chain_start"] = json!(r3(fo + 0.15));
+        }
+        Ok(())
+    })?;
+    let summary = format!(
+        "{kind} `{id}`: f = {} cm, u = {} cm gives v = {} cm, m = {} ({}, {})",
+        n(f),
+        n(u1),
+        f1(data["v"].as_f64().unwrap_or(0.0)),
+        n(r4(data["m"].as_f64().unwrap_or(0.0))),
+        if data["real"] == true { "real" } else { "virtual" },
+        if data["inverted"] == true { "inverted" } else { "upright" }
+    );
+    Ok(Outcome::new(summary).created(created).warnings(warns).data(data))
+}
+
+fn m_sign(m: f64) -> bool {
+    m < 0.0
+}

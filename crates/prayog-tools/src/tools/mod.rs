@@ -55,4 +55,6 @@ pub mod physics_particles;
 pub mod physics_lever;
 pub mod physics_sky;
 pub mod physics_rays;
+pub mod physics_lens;
+pub mod physics_doppler;
 pub mod physics_solve;

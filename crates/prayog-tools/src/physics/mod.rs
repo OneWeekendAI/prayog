@@ -3,7 +3,9 @@
 
 pub mod circuit;
 pub mod field;
+pub mod doppler;
 pub mod fluid;
+pub mod lens;
 pub mod lever;
 pub mod magnetic;
 pub mod particles;

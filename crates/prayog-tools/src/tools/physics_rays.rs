@@ -66,16 +66,16 @@ pub struct RaysArgs {
     pub start: Option<f64>,
 }
 
-fn p2(x: f64, y: f64) -> [String; 2] {
+pub(crate) fn p2(x: f64, y: f64) -> [String; 2] {
     [n(x), n(y)]
 }
 
 /// Number for a label: one decimal, no trailing zero.
-fn f1(v: f64) -> String {
+pub(crate) fn f1(v: f64) -> String {
     format!("{}", (v * 10.0).round() / 10.0)
 }
 
-fn dashed(mut o: Value) -> Value {
+pub(crate) fn dashed(mut o: Value) -> Value {
     o["dash"] = json!([8, 6]);
     o
 }
@@ -91,12 +91,12 @@ fn arc_obj(id: &str, wid: &str, c: [f64; 2], r: f64, a0: f64, a1: f64, color: &s
         "s_range": [n(a0).parse::<f64>().unwrap_or(a0), n(a1).parse::<f64>().unwrap_or(a1)], "color": color, "width": 3})
 }
 
-fn inside(w: &World, p: [f64; 2]) -> bool {
+pub(crate) fn inside(w: &World, p: [f64; 2]) -> bool {
     let e = 1e-9;
     p[0] >= w.x[0] - e && p[0] <= w.x[1] + e && p[1] >= w.y[0] - e && p[1] <= w.y[1] + e
 }
 
-fn need_inside(w: &World, pts: &[[f64; 2]], what: &str) -> Result<()> {
+pub(crate) fn need_inside(w: &World, pts: &[[f64; 2]], what: &str) -> Result<()> {
     for p in pts {
         if !inside(w, *p) {
             return Err(ToolError(format!("{what} does not fit in the world: point ({}, {}) m is outside x {}..{} m, y {}..{} m (enlarge the world, move `at`, or shorten `size`)", n(p[0]), n(p[1]), n(w.x[0]), n(w.x[1]), n(w.y[0]), n(w.y[1]))));
