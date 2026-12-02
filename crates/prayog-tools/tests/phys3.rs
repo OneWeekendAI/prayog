@@ -439,7 +439,9 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     assert!(names.contains(&"phys_lever"));
     // plus phys_sky (N8)
     assert!(names.contains(&"phys_sky"));
-    assert_eq!(names.len(), 21);
+    // plus phys_field (N6)
+    assert!(names.contains(&"phys_field"));
+    assert_eq!(names.len(), 22);
 }
 
 // ---------------------------------------------------------------- 3f recipes

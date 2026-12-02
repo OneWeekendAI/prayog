@@ -2,6 +2,7 @@
 //! a simulated trace into keyframes within a point budget. Pure functions, no scene access.
 
 pub mod circuit;
+pub mod field;
 pub mod fluid;
 pub mod lever;
 pub mod particles;
