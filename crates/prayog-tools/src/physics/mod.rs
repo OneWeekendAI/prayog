@@ -6,6 +6,7 @@ pub mod fluid;
 pub mod lever;
 pub mod particles;
 pub mod rays;
+pub mod sky;
 pub mod solver;
 
 /// One classical Runge-Kutta 4 step of `y' = f(t, y)`.

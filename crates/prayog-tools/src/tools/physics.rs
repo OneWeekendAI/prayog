@@ -43,6 +43,7 @@ pub fn defs() -> Vec<ToolDef> {
     v.extend(super::physics_lever::defs());
     v.extend(super::physics_particles::defs());
     v.extend(super::physics_fluid::defs());
+    v.extend(super::physics_sky::defs());
     v.extend(super::physics_recipes::defs());
     v
 }
