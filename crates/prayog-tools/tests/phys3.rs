@@ -445,7 +445,9 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     assert!(names.contains(&"phys_bfield"));
     // plus phys_induction (3c)
     assert!(names.contains(&"phys_induction"));
-    assert_eq!(names.len(), 24);
+    // plus phys_gas (3d)
+    assert!(names.contains(&"phys_gas"));
+    assert_eq!(names.len(), 25);
 }
 
 // ---------------------------------------------------------------- 3f recipes
