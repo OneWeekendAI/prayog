@@ -271,3 +271,28 @@ fn bad_input_is_an_error() {
     let _ = fail(&mut narrow, json!({"preset": "drag_projectile", "speed": 30, "start": 0, "id": "zz"}));
     assert_eq!(before, narrow.scene().clone());
 }
+
+#[test]
+fn drag_projectile_honours_sim_time() {
+    let args = |extra: Value| {
+        let mut a = json!({"preset": "drag_projectile", "speed": 15, "angle": 40, "m": 1, "c": 0.05, "start": 0});
+        for (k, v) in extra.as_object().unwrap() {
+            a[k] = v.clone();
+        }
+        a
+    };
+    let mut s = session(json!({"x_max": 30, "y_max": 8, "start": 0}));
+    let full = run(&mut s, args(json!({"id": "f"})));
+    let flight = f(&full, "flight_time");
+    let cut = run(&mut s, args(json!({"id": "c", "sim_time": 0.5})));
+    valid(&s);
+    // the run ends at sim_time, the ball stops short of the landing point, the full-flight numbers are unchanged
+    assert!((f(&cut, "sim_time") - 0.5).abs() < 1e-6, "{}", cut.data);
+    assert!(f(&cut, "sim_time") < flight);
+    assert!(end_value(&s, "c_ball_x") < end_value(&s, "f_ball_x") - 1.0);
+    assert!((f(&cut, "range") - f(&full, "range")).abs() < 1e-9);
+    // a sim_time past the landing leaves the default behaviour
+    let long = run(&mut s, args(json!({"id": "l", "sim_time": 50})));
+    assert!((f(&long, "sim_time") - flight).abs() < 1e-9);
+    assert!(fail(&mut s, args(json!({"id": "z", "sim_time": -1}))).contains("sim_time"));
+}

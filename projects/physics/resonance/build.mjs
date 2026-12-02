@@ -6,7 +6,7 @@ const w0 = Math.sqrt(k / m);
 await lesson("resonance", async ({ call, check, caption, log }) => {
   await call("scene_new", { title: "Driven damped oscillator and resonance", aspect: "16:9", audience: "university" });
   await call("text_title", { id: "title", text: "Driven oscillator and resonance" });
-  await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
+  await call("anim_fade_in", { target: "title", start: 0, duration: 0 }); // duration 0 at t = 0: on screen from the first frame
   await call("phys_world", { id: "world", x_max: 10, y_max: 2.5, rect: [60, 85, 760, 230], scale_bar: false, start: 0.3 });
 
   // run A: from rest, transient then steady swing at drive frequency w = 1.4
@@ -63,6 +63,7 @@ await lesson("resonance", async ({ call, check, caption, log }) => {
   await call("text_add", { id: "ray", text: "amplitude / static (x)", space: "ra", at: [0.1, 42], size: 20, align: "left" });
   for (const i of ["rax", "ray"]) await call("anim_fade_in", { target: i, start: 1.2, duration: 0.6 });
   await call("graph_function", { id: "amp", on: "ra", expr: "4/sqrt((4-x^2)^2+(cc*x)^2)", style: { color: "accent" }, reveal: false });
+  await call("anim_fade_in", { target: "amp", start: 1.8, duration: 0.8 });
   await call("graph_trace", { graph: "amp", x_to: "ws", id: "ampt" });
   await call("graph_point_on", { graph: "amp", x: "ws", id: "ampd", style: { color: "warn" } });
   await call("graph_vline", { on: "ra", x: w0, id: "w0line", style: { color: "muted" } });

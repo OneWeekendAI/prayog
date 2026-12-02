@@ -75,7 +75,7 @@ pub struct SolveArgs {
     pub fade_out: Option<bool>,
     /// Drawn body size in metres (ball diameter or block width; per-preset default).
     pub size: Option<f64>,
-    /// Physical seconds to simulate (required for a custom system; per-preset default otherwise; ignored by drag_projectile, which runs to landing).
+    /// Physical seconds to simulate (required for a custom system; per-preset default otherwise; drag_projectile runs to landing by default and is cut at sim_time if that comes first).
     pub sim_time: Option<f64>,
     /// RK4 step in physical seconds (default max(0.001, sim_time / 20000)).
     pub step: Option<f64>,
@@ -411,7 +411,24 @@ fn solve(a: &SolveArgs) -> Result<Solved> {
             let p = ProjectileParams { v0: pos(a.speed, d.v0, "speed")?, angle_deg: angle, g: pos(a.g, d.g, "g")?, m: pos(a.m, d.m, "m")?, c: nonneg(a.c, d.c, "c")?, model };
             let step = a.step.unwrap_or(0.001);
             check_pos(step, "step")?;
-            let r = drag_projectile(&p, step);
+            let mut r = drag_projectile(&p, step);
+            let mut total = r.flight_time;
+            if let Some(st) = a.sim_time {
+                check_pos(st, "sim_time")?;
+                if st < r.flight_time {
+                    // cut the flight at sim_time (interpolating the last sample); the landing numbers stay those of the full flight
+                    let k = r.rows.iter().position(|row| row.0 >= st).unwrap_or(r.rows.len() - 1);
+                    if k > 0 {
+                        let (t0, s0) = r.rows[k - 1].clone();
+                        let (t1, s1) = r.rows[k].clone();
+                        let u = if t1 > t0 { (st - t0) / (t1 - t0) } else { 1.0 };
+                        let cut: Vec<f64> = s0.iter().zip(&s1).map(|(x, y)| x + (y - x) * u).collect();
+                        r.rows.truncate(k);
+                        r.rows.push((st, cut));
+                        total = st;
+                    }
+                }
+            }
             let (vr, vh, vt) = p.vacuum();
             let tr = track("ball", &r.rows, &|s| [s[0], s[1], s[2], s[3]]);
             let path: Vec<(f64, f64)> = r.rows.iter().map(|row| (row.1[0], row.1[1])).collect();
@@ -423,7 +440,7 @@ fn solve(a: &SolveArgs) -> Result<Solved> {
             } else {
                 None
             };
-            Ok(Solved { kind: Kind::Projectile { range: r.range, peak: r.peak_height, path }, tracks: vec![tr], total: r.flight_time, drift, data })
+            Ok(Solved { kind: Kind::Projectile { range: r.range, peak: r.peak_height, path }, tracks: vec![tr], total, drift, data })
         }
         Some(o) => Err(ToolError(format!("unknown preset `{o}` ({}); omit it and give `bodies` for a custom system", PRESETS.join(", ")))),
         None => {
