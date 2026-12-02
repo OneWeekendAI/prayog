@@ -62,6 +62,8 @@ fn cases() -> Vec<Case> {
         ("phys_rays", "shd", sq.clone(), vec![], json!({"id": "shd", "mode": "shadow", "start": 0})),
         ("phys_circuit", "circ", sq.clone(), vec![], json!({"id": "circ", "layout": "single", "v": 9, "resistors": [6], "start": 0})),
         ("phys_circuit", "par", sq.clone(), vec![], json!({"id": "par", "layout": "parallel", "v": 9, "resistors": [6, 3], "bulb": true, "start": 0})),
+        ("phys_particles", "gas", sq.clone(), vec![], json!({"id": "gas", "state": "gas", "start": 0})),
+        ("phys_particles", "mlt", sq.clone(), vec![], json!({"id": "mlt", "temps": [0, 25, 120], "start": 0})),
         (
             "phys_wave",
             "wave",
@@ -76,7 +78,7 @@ fn cases() -> Vec<Case> {
 fn every_phys_tool_is_visible_at_t0() {
     let mut failures = vec![];
     let cs = cases();
-    assert_eq!(cs.len(), 21, "all 16 phys tools plus two phys_solve presets and two extra phys_rays modes plus the series/parallel phys_circuit layouts");
+    assert_eq!(cs.len(), 23, "all 16 phys tools plus two phys_solve presets and two extra phys_rays modes plus the series/parallel phys_circuit layouts");
     for (tool, prefix, wargs, setup, args) in cs {
         let mut s = all_on();
         call(&mut s, "text_title", json!({"id": "title", "text": "T"})).unwrap();
