@@ -11,8 +11,15 @@ await lesson("eval/l11", async ({ call, check, caption, log }) => {
   const V = [20, 10, 26];
   const o = [];
   for (let i = 0; i < 3; i++) {
-    const r = await call("phys_rotation", { id: "b" + i, mode: "banked", speed: V[i], radius: 100, g: 9.81, mass: 1000, size: 1.5, duration: D, fade_out: true, start: T[i] });
+    const r = await call("phys_rotation", { id: "b" + i, mode: "banked", speed: V[i], radius: 100, g: 9.81, mass: 1000, size: 1.0, duration: D, fade_out: true, start: T[i] });
     o.push(r.data);
+    // the tool's "towards the centre, r = ..." label runs under the car: shorten it so it stays clear
+    await call("object_set", { id: `b${i}_to_centre_lbl`, fields: { text: "to centre", size: 22 } });
+    // and move F_net label left so it ends before the tilted car's corner
+    const lbl = (await call("object_inspect", { id: `b${i}_net_lbl` })).data.object;
+    const car = (await call("object_inspect", { id: `b${i}_car` })).data.object;
+    const carLeft = Math.min(...car.points.map((p) => Number(p[0])));
+    await call("object_set", { id: `b${i}_net_lbl`, fields: { at: [String(+(carLeft - 0.1).toFixed(4)), lbl.at[1]] } });
     log(JSON.stringify(r.data).slice(0, 300));
   }
   await check("bank angle at 20 m/s", "atan(v^2/(r*g))*180/pi", { v: 20, r: 100, g: 9.81 }, o[0].theta_deg, 5e-3);
