@@ -49,9 +49,12 @@ pub struct DopplerArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
+    /// Most wavefronts to draw, 1 to 400 (default 120). Each is a curve every frame and the linter walks them all, so keep it modest; raise it only for a very low-speed picture.
+    pub max_wavefronts: Option<usize>,
 }
 
-const MAX_FRONTS: usize = 200;
+const DEFAULT_FRONTS: usize = 120;
+const MAX_FRONTS_LIMIT: usize = 400;
 
 fn q(x: f64) -> String {
     format!("({})", n(x))
@@ -83,13 +86,17 @@ fn phys_doppler(s: &mut Session, a: DopplerArgs) -> Result<Outcome> {
     }
     let dur = a.duration.unwrap_or(8.0);
     check_pos(dur, "duration")?;
+    let max_fronts = a.max_wavefronts.unwrap_or(DEFAULT_FRONTS);
+    if !(1..=MAX_FRONTS_LIMIT).contains(&max_fronts) {
+        return Err(ToolError(format!("max_wavefronts must be 1 to {MAX_FRONTS_LIMIT}")));
+    }
     let (f_front, f_back) = (doppler_freq(f0, c, vs, 0.0), doppler_freq(f0, c, -vs, 0.0));
     let supersonic = vs >= c;
     let mut data = json!({});
     let mut created: Vec<String> = vec![];
     s.edit(|d| {
         let w = get_world(d, &wid)?;
-        let (xw, yh) = (w.x[1] - w.x[0], w.y[1] - w.y[0]);
+        let xw = w.x[1] - w.x[0];
         let ys = a.y.unwrap_or((w.y[0] + w.y[1]) / 2.0);
         if !(w.y[0]..=w.y[1]).contains(&ys) {
             return Err(ToolError(format!("y = {} m is outside the world (y {}..{} m)", n(ys), n(w.y[0]), n(w.y[1]))));
@@ -101,8 +108,8 @@ fn phys_doppler(s: &mut Session, a: DopplerArgs) -> Result<Outcome> {
         let slow = t_phys / dur;
         let t_emit = 1.0 / f0;
         let nf = (f0 * t_phys + 1e-9).floor() as usize + 1;
-        if nf > MAX_FRONTS {
-            return Err(ToolError(format!("{nf} wavefronts would be drawn (the most is {MAX_FRONTS}): lower f0, speed the source up or shorten `size`/the world so fewer periods fit")));
+        if nf > max_fronts {
+            return Err(ToolError(format!("{nf} wavefronts would be drawn (the most is {max_fronts}; `max_wavefronts` raises it up to {MAX_FRONTS_LIMIT}): lower f0, speed the source up or shorten `size`/the world so fewer periods fit")));
         }
         let start = default_start(d, a.start);
         let t0 = start + 0.8;
@@ -117,16 +124,20 @@ fn phys_doppler(s: &mut Session, a: DopplerArgs) -> Result<Outcome> {
         }
         let mut cr: Vec<String> = vec![];
         // ---- the source, the observers and their labels (all there at t = 0)
+        // The wavefronts fill the whole (clipped) world box, so every piece of tool text sits in a strip just outside it:
+        // source label above, observer labels / readouts / notes below (offsets in pixels, converted to metres).
+        let (y_top, y_bot) = (w.y[1], w.y[0]);
+        let (lx, rx) = (w.x[0] + 0.015 * xw, w.x[1] - 0.015 * xw);
         let sx = format!("{}+{}*{tr}", q(xs0), q(vs));
         add(d, &mut cr, json!({"id": format!("{id}_source"), "label": "moving source", "type": "point", "on": wid, "x": sx, "y": n(ys), "radius": 11, "color": C_BODY}), start, 0.8, true)?;
-        add(d, &mut cr, text_obj(&format!("{id}_source_lbl"), &wid, "source", [sx.clone(), n(ys + 34.0 / w.sy)], 22.0, C_BODY, "center"), start, 0.8, false)?;
+        add(d, &mut cr, text_obj(&format!("{id}_source_lbl"), &wid, "source", [sx.clone(), n(y_top + 24.0 / w.sy)], 22.0, C_BODY, "center"), start, 0.8, false)?;
         for (nm, x, label, align, ax) in [("obs_back", x_back, "observer behind", "left", w.x[0] + 0.015 * xw), ("obs_front", x_front, "observer ahead", "right", w.x[1] - 0.015 * xw)] {
             add(d, &mut cr, json!({"id": format!("{id}_{nm}"), "label": "stationary observer", "type": "point", "on": wid, "x": n(x), "y": n(ys), "radius": 9, "color": C_ACC}), start, 0.8, true)?;
-            add(d, &mut cr, text_obj(&format!("{id}_{nm}_lbl"), &wid, label, p2(ax, ys + 34.0 / w.sy), 22.0, C_ACC, align), start, 0.8, false)?;
+            add(d, &mut cr, text_obj(&format!("{id}_{nm}_lbl"), &wid, label, p2(ax, y_bot - 52.0 / w.sy), 22.0, C_ACC, align), start, 0.8, false)?;
         }
-        add(d, &mut cr, text_obj(&format!("{id}_info"), &wid, &format!("f0 = {} Hz, c = {} m/s, vs = {} m/s", n(f0), n(c), n(vs)), p2(w.x[0] + 0.015 * xw, w.y[1] - 0.06 * yh), 22.0, C_TEXT, "left"), start, 0.8, false)?;
+        add(d, &mut cr, text_obj(&format!("{id}_info"), &wid, &format!("f0 = {} Hz, c = {} m/s, vs = {} m/s", n(f0), n(c), n(vs)), p2(lx, y_bot - 112.0 / w.sy), 22.0, C_TEXT, "left"), start, 0.8, false)?;
         let slow_txt = format!("slow motion: 1 s shown = {{{}:.3f}} s real", n(slow));
-        add(d, &mut cr, text_obj(&format!("{id}_slow"), &wid, &slow_txt, p2(w.x[0] + 0.015 * xw, w.y[1] - 0.06 * yh - 30.0 / w.sy), 20.0, C_MUTED, "left"), start, 0.8, false)?;
+        add(d, &mut cr, text_obj(&format!("{id}_slow"), &wid, &slow_txt, p2(rx, y_bot - 112.0 / w.sy), 20.0, C_MUTED, "right"), start, 0.8, false)?;
         // ---- the observers' readouts: they come up when the first wavefront reaches each observer
         let arrive = |dist: f64| t0 + (dist / c / slow).min(0.8 * dur);
         let trk = |k: &str| format!("{id}_{k}");
@@ -136,7 +147,7 @@ fn phys_doppler(s: &mut Session, a: DopplerArgs) -> Result<Outcome> {
         for (nm, txt, x, align, ax, t) in [("read_back", back_txt, x_back, "left", w.x[0] + 0.015 * xw, arrive(xs0 - x_back)), ("read_front", front_txt, x_front, "right", w.x[1] - 0.015 * xw, arrive(x_front - xs0))] {
             let _ = x;
             crate::tools::text::check_template(d, &txt).map_err(|e| ToolError(format!("internal readout template: {}", e.0)))?;
-            add(d, &mut cr, text_obj(&format!("{id}_{nm}"), &wid, &txt, p2(ax, ys - 38.0 / w.sy), 24.0, C_ACC, align), t, 0.5, false)?;
+            add(d, &mut cr, text_obj(&format!("{id}_{nm}"), &wid, &txt, p2(ax, y_bot - 82.0 / w.sy), 24.0, C_ACC, align), t, 0.5, false)?;
         }
         // ---- wavefronts: wavefront k leaves the source's position at physical time k / f0
         let mut fronts = vec![];
@@ -166,7 +177,7 @@ fn phys_doppler(s: &mut Session, a: DopplerArgs) -> Result<Outcome> {
                 }
             }
             let cap = format!("Mach {{{}:.2f}}: the source outruns its waves", n(mach));
-            add(d, &mut cr, text_obj(&format!("{id}_mach"), &wid, &cap, p2(w.x[0] + 0.62 * xw, w.y[1] - 0.06 * yh), 24.0, C_FORCE, "center"), t0, 0.5, false)?;
+            add(d, &mut cr, text_obj(&format!("{id}_mach"), &wid, &cap, p2(w.x[0] + 0.5 * xw, y_top + 54.0 / w.sy), 24.0, C_FORCE, "center"), t0, 0.5, false)?;
         }
         // ---- the motion: the physical clock runs over the scene's duration
         tween(d, &tr, 0.0, t_phys, t0, dur)?;

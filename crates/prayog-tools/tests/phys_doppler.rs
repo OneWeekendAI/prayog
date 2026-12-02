@@ -144,3 +144,16 @@ fn bad_input_errors() {
     let xs: Vec<f64> = o.data["wavefronts"].as_array().unwrap().iter().map(|w| w["centre"][0].as_f64().unwrap()).collect();
     assert!(xs.windows(2).all(|p| (p[1] - p[0]).abs() < 1e-9));
 }
+
+#[test]
+fn labels_and_readouts_stay_clear_of_the_wavefronts() {
+    // subsonic (f0 = 440 Hz, the default picture) and supersonic (vs = 1.5 c): no tool text may sit on a wavefront
+    for args in [json!({"f0": 440, "c": 340, "vs": 34, "start": 0}), json!({"f0": 100, "c": 340, "vs": 510, "start": 0})] {
+        let mut s = session();
+        run(&mut s, args.clone());
+        let l = call(&mut s, "lint_scene", json!({})).unwrap();
+        let iss = l.data.get("issues").and_then(Value::as_array).cloned().unwrap_or_default();
+        let bad: Vec<&Value> = iss.iter().filter(|i| i["code"] == "text_over_curve").collect();
+        assert!(bad.is_empty(), "{args}: {bad:#?}");
+    }
+}
