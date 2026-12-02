@@ -82,6 +82,9 @@ fn cases() -> Vec<Case> {
         ("phys_lens", "lens", json!({"x_min": -45, "x_max": 45, "y_min": -20, "y_max": 20, "start": 0}), vec![], json!({"id": "lens", "f": 10, "u": -30, "start": 0})),
         ("phys_lens", "mlens", json!({"x_min": -45, "x_max": 45, "y_min": -20, "y_max": 20, "start": 0}), vec![], json!({"id": "mlens", "kind": "mirror", "f": 10, "sweep": [-40, -30], "start": 0})),
         ("phys_doppler", "dop", json!({"x_min": 0, "x_max": 20, "y_min": -5, "y_max": 5, "start": 0}), vec![], json!({"id": "dop", "f0": 100, "c": 340, "vs": 34, "start": 0})),
+        ("phys_rotation", "tq", json!({"x_min": 0, "x_max": 16, "y_min": 0, "y_max": 9, "start": 0}), vec![], json!({"id": "tq", "mode": "torque", "start": 0})),
+        ("phys_rotation", "rl", json!({"x_min": 0, "x_max": 16, "y_min": 0, "y_max": 9, "start": 0}), vec![], json!({"id": "rl", "mode": "rolling", "start": 0})),
+        ("phys_rotation", "bk", json!({"x_min": 0, "x_max": 16, "y_min": 0, "y_max": 9, "start": 0}), vec![], json!({"id": "bk", "mode": "banked", "start": 0})),
         (
             "phys_wave",
             "wave",
@@ -96,7 +99,7 @@ fn cases() -> Vec<Case> {
 fn every_phys_tool_is_visible_at_t0() {
     let mut failures = vec![];
     let cs = cases();
-    assert_eq!(cs.len(), 41, "all 17 phys tools plus phys_lever lever and pulley, plus two phys_solve presets and two extra phys_rays modes plus the series/parallel phys_circuit layouts plus three phys_sky modes plus phys_field plus phys_bfield plus four phys_induction scenes plus two phys_gas scenes plus phys_lens (lens and mirror) and phys_doppler");
+    assert_eq!(cs.len(), 44, "all 17 phys tools plus phys_lever lever and pulley, plus two phys_solve presets and two extra phys_rays modes plus the series/parallel phys_circuit layouts plus three phys_sky modes plus phys_field plus phys_bfield plus four phys_induction scenes plus two phys_gas scenes plus phys_lens (lens and mirror) and phys_doppler plus three phys_rotation modes");
     for (tool, prefix, wargs, setup, args) in cs {
         let mut s = all_on();
         call(&mut s, "text_title", json!({"id": "title", "text": "T"})).unwrap();

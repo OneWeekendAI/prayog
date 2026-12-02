@@ -41,6 +41,7 @@ pub fn defs() -> Vec<ToolDef> {
     v.extend(super::physics_rays::defs());
     v.extend(super::physics_lens::defs());
     v.extend(super::physics_doppler::defs());
+    v.extend(super::physics_rotation::defs());
     v.extend(super::physics_circuit::defs());
     v.extend(super::physics_lever::defs());
     v.extend(super::physics_particles::defs());

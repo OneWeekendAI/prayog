@@ -10,6 +10,7 @@ pub mod lever;
 pub mod magnetic;
 pub mod particles;
 pub mod rays;
+pub mod rotation;
 pub mod sky;
 pub mod solver;
 

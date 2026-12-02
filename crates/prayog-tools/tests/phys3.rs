@@ -441,7 +441,8 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     assert!(names.contains(&"phys_sky"));
     // plus phys_field (N6)
     assert!(names.contains(&"phys_field"));
-    // plus phys_lens and phys_doppler (3e)
+    // plus phys_lens and phys_doppler (3e), phys_rotation (3f)
+    assert!(names.contains(&"phys_rotation"));
     assert!(names.contains(&"phys_lens") && names.contains(&"phys_doppler"));
     // plus phys_bfield (N7)
     assert!(names.contains(&"phys_bfield"));
@@ -449,7 +450,7 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     assert!(names.contains(&"phys_induction"));
     // plus phys_gas (3d)
     assert!(names.contains(&"phys_gas"));
-    assert_eq!(names.len(), 27);
+    assert_eq!(names.len(), 28);
 }
 
 // ---------------------------------------------------------------- 3f recipes
