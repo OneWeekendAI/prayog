@@ -41,6 +41,7 @@ pub fn defs() -> Vec<ToolDef> {
     v.extend(super::physics_rays::defs());
     v.extend(super::physics_circuit::defs());
     v.extend(super::physics_particles::defs());
+    v.extend(super::physics_fluid::defs());
     v.extend(super::physics_recipes::defs());
     v
 }

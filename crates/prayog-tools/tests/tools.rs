@@ -46,7 +46,7 @@ fn every_registry_tool_has_a_schema_and_a_valid_example() {
         assert!(!t.description.is_empty());
         n += 1;
     }
-    assert_eq!(n, 205, "tool count (phys_particles (N3) + phys_circuit (N4) + phys_rays (N2) + phys_solve + phys_free_fall + icon_add + icon_search from V2a + anim_style + 3 diagram + 3 field graphs + 1 phys_kinematics + 4 recipes + 4 phys_wave, phys_collision, phys_circular, phys_orbit + 8 physics recipes + 8 physics tools from physics phase 1 + text_math + 33 from P2 + 43 from P3 + 44 from P4 (incl. anim_opacity) + 14 geometry + 12 recipes from P5 + 3 lesson + 4 output from P6 + 2 preview from M3 + 2 linear + 4 primitives from Q2d + check_geometry from Q3f + anim_morph_math from Q4a + narrate and narration_set (voice-over))");
+    assert_eq!(n, 206, "tool count (phys_fluid (N10) + phys_particles (N3) + phys_circuit (N4) + phys_rays (N2) + phys_solve + phys_free_fall + icon_add + icon_search from V2a + anim_style + 3 diagram + 3 field graphs + 1 phys_kinematics + 4 recipes + 4 phys_wave, phys_collision, phys_circular, phys_orbit + 8 physics recipes + 8 physics tools from physics phase 1 + text_math + 33 from P2 + 43 from P3 + 44 from P4 (incl. anim_opacity) + 14 geometry + 12 recipes from P5 + 3 lesson + 4 output from P6 + 2 preview from M3 + 2 linear + 4 primitives from Q2d + check_geometry from Q3f + anim_morph_math from Q4a + narrate and narration_set (voice-over))");
 }
 
 #[test]

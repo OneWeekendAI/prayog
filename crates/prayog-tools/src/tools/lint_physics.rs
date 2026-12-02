@@ -10,7 +10,7 @@ use prayog_core::Compiled;
 use serde_json::Value;
 
 /// Units that may follow a number (the run of letters right after it, spaces allowed in between).
-const UNITS: &[&str] = &["m", "cm", "mm", "km", "s", "ms", "min", "h", "kg", "g", "N", "kN", "J", "kJ", "W", "kW", "Hz", "rad", "deg", "°", "K", "Pa", "V", "A", "C", "Ohm", "%", "x"];
+const UNITS: &[&str] = &["m", "cm", "mm", "km", "s", "ms", "min", "h", "kg", "g", "N", "kN", "J", "kJ", "W", "kW", "Hz", "rad", "deg", "°", "K", "Pa", "kPa", "V", "A", "C", "Ohm", "%", "x"];
 
 fn is_phys_world(o: &Value) -> bool {
     kind_of(o) == "axes" && o.get("label").and_then(Value::as_str) == Some("Physics world")
