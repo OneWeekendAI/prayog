@@ -1,0 +1,1104 @@
+{
+ "checks": [
+  {
+   "what": "V at 0.1 m",
+   "expr": "k*q/r",
+   "vars": {
+    "k": 8990000000,
+    "q": 1e-9,
+    "r": 0.1
+   },
+   "cas": 89.89999999999999,
+   "tool": 89.89999999999999,
+   "ok": true
+  },
+  {
+   "what": "V at 0.2 m",
+   "expr": "k*q/r",
+   "vars": {
+    "k": 8990000000,
+    "q": 1e-9,
+    "r": 0.2
+   },
+   "cas": 44.949999999999996,
+   "tool": 44.949999999999996,
+   "ok": true
+  },
+  {
+   "what": "V at 0.3 m",
+   "expr": "k*q/r",
+   "vars": {
+    "k": 8990000000,
+    "q": 1e-9,
+    "r": 0.3
+   },
+   "cas": 29.96666666666667,
+   "tool": 29.96666666666667,
+   "ok": true
+  },
+  {
+   "what": "V at 0.1 m is 89.9 V",
+   "expr": "k*q/r",
+   "vars": {
+    "k": 8990000000,
+    "q": 1e-9,
+    "r": 0.1
+   },
+   "cas": 89.89999999999999,
+   "tool": 89.9,
+   "ok": true
+  },
+  {
+   "what": "doubling r halves V",
+   "expr": "(k*q/(2*r))/(k*q/r)",
+   "vars": {
+    "k": 8990000000,
+    "q": 1e-9,
+    "r": 0.1
+   },
+   "cas": 0.5,
+   "tool": 0.5,
+   "ok": true
+  },
+  {
+   "what": "V at 0.3 m, negative charge",
+   "expr": "k*q/r",
+   "vars": {
+    "k": 8990000000,
+    "q": -1e-9,
+    "r": 0.3
+   },
+   "cas": -29.96666666666667,
+   "tool": -29.96666666666667,
+   "ok": true
+  },
+  {
+   "what": "dipole midpoint V = 0",
+   "expr": "k*q/r + k*(-q)/r",
+   "vars": {
+    "k": 8990000000,
+    "q": 1e-9,
+    "r": 0.12
+   },
+   "cas": 0,
+   "tool": 0,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Electric potential",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Electric potential\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Electric potential: V = k q / r",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Electric potential: V = k q / \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": -9,
+    "x_max": 9,
+    "y_min": -5.0625,
+    "y_max": 5.0625,
+    "y_axis": false,
+    "scale_bar": false,
+    "axis_labels": false,
+    "ground": false,
+    "rect": [
+     30,
+     85,
+     980,
+     551
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\"],\"changed\":[],\"summary\":\"world `world`: x -9..9 m, y -5.0625..5.0625 m, g = 9.81 m/s^2, 54.4 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[-9,9],\"y_range\":[-5.0625,5.0625],\"rect\":[30,85,980,551],\"px_per_m\":[54.4444,54.4198],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "world",
+    "fields": {
+     "label": "Field world",
+     "show_x_axis": false
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"world\"],\"summary\":\"set label, show_x_axis on `world`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "phys_field",
+   "args": {
+    "id": "p0",
+    "charges": [
+     {
+      "x": 0,
+      "y": 0,
+      "q": 1
+     }
+    ],
+    "scale": 0.04,
+    "arrows": false,
+    "lines": true,
+    "lines_per_charge": 12,
+    "potential": true,
+    "potential_grid": 24,
+    "contours": 1,
+    "probe": [
+     2.5,
+     0
+    ],
+    "duration": 10,
+    "fade_out": true,
+    "start": 0.2
+   },
+   "r": "{\"created\":[\"p0_v0\",\"p0_v1\",\"p0_v2\",\"p0_v3\",\"p0_v4\",\"p0_v5\",\"p0_v6\",\"p0_v7\",\"p0_v8\",\"p0_v9\",\"p0_v10\",\"p0_v11\",\"p0_v12\",\"p0_v13\",\"p0_v14\",\"p0_v15\",\"p0_v16\",\"p0_v17\",\"p0_v18\",\"p0_v19\",\"p0_v20\",\"p0_v21\",\"p0_v22\",\"p0_v23\",\"p0_v24\",\"p0_v25\",\"p0_v26\",\"p0_v27\",\"p0_v28\",\"p0_v29\",\"p0_v30\",\"p0_v31\",\"p0_v32\",\"p0_v33\",\"p0_v34\",\"p0_v35\",\"p0_v36\",\"p0_v37\",\"p0_v38\",\"p0_v39\",\"p0_v40\",\"p0_v41\",\"p0_v42\",\"p0_v43\",\"p0_v44\",\"p0_v45\",\"p0_v46\",\"p0_v47\",\"p0_v48\",\"p0_v49\",\"p0_v50\",\"p0_v51\",\"p0_v52\",\"p0_v53\",\"p0_v54\",\"p0_v55\",\"p0_v56\",\"p0_v57\",\"p0_v58\",\"p0_v59\",\"p0_v60\",\"p0_v61\",\"p0_v62\",\"p0_v63\",\"p0_v64\",\"p0_v65\",\"p0_"
+  },
+  "{\"id\":\"p0\",\"field\":\"E\",\"scale_m_per_unit\":0.04,\"n_charges\":1,\"n_arrows\":0,\"n_cells\":336,\"n_rings\":1,\"lines_per_source\":[12],\"n_objects\":368,\"probe\":{\"x\":2.5,\"y\":0,\"e_n_per_c\":898.9999999999999,\"e_vec\":[898.9999999999999,0],\"direction_deg\":0,\"v_volts\":89.89999999999999},\"region\":[-8.459999999999999,-4.75875,8.459999999999999,4.75875],\"start\":0.2,\"end\":10.2,\"fade_out_at\":9.75,\"chain_start\":9.9}",
+  {
+   "tool": "phys_field",
+   "args": {
+    "id": "p1",
+    "charges": [
+     {
+      "x": 0,
+      "y": 0,
+      "q": 1
+     }
+    ],
+    "scale": 0.04,
+    "arrows": false,
+    "lines": true,
+    "lines_per_charge": 12,
+    "potential": true,
+    "potential_grid": 24,
+    "contours": 1,
+    "probe": [
+     5,
+     0
+    ],
+    "duration": 10,
+    "fade_out": true,
+    "start": 10.4
+   },
+   "r": "{\"created\":[\"p1_v0\",\"p1_v1\",\"p1_v2\",\"p1_v3\",\"p1_v4\",\"p1_v5\",\"p1_v6\",\"p1_v7\",\"p1_v8\",\"p1_v9\",\"p1_v10\",\"p1_v11\",\"p1_v12\",\"p1_v13\",\"p1_v14\",\"p1_v15\",\"p1_v16\",\"p1_v17\",\"p1_v18\",\"p1_v19\",\"p1_v20\",\"p1_v21\",\"p1_v22\",\"p1_v23\",\"p1_v24\",\"p1_v25\",\"p1_v26\",\"p1_v27\",\"p1_v28\",\"p1_v29\",\"p1_v30\",\"p1_v31\",\"p1_v32\",\"p1_v33\",\"p1_v34\",\"p1_v35\",\"p1_v36\",\"p1_v37\",\"p1_v38\",\"p1_v39\",\"p1_v40\",\"p1_v41\",\"p1_v42\",\"p1_v43\",\"p1_v44\",\"p1_v45\",\"p1_v46\",\"p1_v47\",\"p1_v48\",\"p1_v49\",\"p1_v50\",\"p1_v51\",\"p1_v52\",\"p1_v53\",\"p1_v54\",\"p1_v55\",\"p1_v56\",\"p1_v57\",\"p1_v58\",\"p1_v59\",\"p1_v60\",\"p1_v61\",\"p1_v62\",\"p1_v63\",\"p1_v64\",\"p1_v65\",\"p1_"
+  },
+  "{\"id\":\"p1\",\"field\":\"E\",\"scale_m_per_unit\":0.04,\"n_charges\":1,\"n_arrows\":0,\"n_cells\":336,\"n_rings\":1,\"lines_per_source\":[12],\"n_objects\":368,\"probe\":{\"x\":5,\"y\":0,\"e_n_per_c\":224.74999999999997,\"e_vec\":[224.74999999999997,0],\"direction_deg\":0,\"v_volts\":44.949999999999996},\"region\":[-8.459999999999999,-4.75875,8.459999999999999,4.75875],\"start\":10.4,\"end\":20.4,\"fade_out_at\":19.95,\"chain_start\":20.1}",
+  {
+   "tool": "phys_field",
+   "args": {
+    "id": "p2",
+    "charges": [
+     {
+      "x": 0,
+      "y": 0,
+      "q": -1
+     }
+    ],
+    "scale": 0.04,
+    "arrows": false,
+    "lines": true,
+    "lines_per_charge": 12,
+    "potential": true,
+    "potential_grid": 24,
+    "contours": 1,
+    "probe": [
+     7.5,
+     0
+    ],
+    "duration": 10,
+    "fade_out": true,
+    "start": 20.6
+   },
+   "r": "{\"created\":[\"p2_v0\",\"p2_v1\",\"p2_v2\",\"p2_v3\",\"p2_v4\",\"p2_v5\",\"p2_v6\",\"p2_v7\",\"p2_v8\",\"p2_v9\",\"p2_v10\",\"p2_v11\",\"p2_v12\",\"p2_v13\",\"p2_v14\",\"p2_v15\",\"p2_v16\",\"p2_v17\",\"p2_v18\",\"p2_v19\",\"p2_v20\",\"p2_v21\",\"p2_v22\",\"p2_v23\",\"p2_v24\",\"p2_v25\",\"p2_v26\",\"p2_v27\",\"p2_v28\",\"p2_v29\",\"p2_v30\",\"p2_v31\",\"p2_v32\",\"p2_v33\",\"p2_v34\",\"p2_v35\",\"p2_v36\",\"p2_v37\",\"p2_v38\",\"p2_v39\",\"p2_v40\",\"p2_v41\",\"p2_v42\",\"p2_v43\",\"p2_v44\",\"p2_v45\",\"p2_v46\",\"p2_v47\",\"p2_v48\",\"p2_v49\",\"p2_v50\",\"p2_v51\",\"p2_v52\",\"p2_v53\",\"p2_v54\",\"p2_v55\",\"p2_v56\",\"p2_v57\",\"p2_v58\",\"p2_v59\",\"p2_v60\",\"p2_v61\",\"p2_v62\",\"p2_v63\",\"p2_v64\",\"p2_v65\",\"p2_"
+  },
+  "{\"id\":\"p2\",\"field\":\"E\",\"scale_m_per_unit\":0.04,\"n_charges\":1,\"n_arrows\":0,\"n_cells\":336,\"n_rings\":1,\"lines_per_source\":[12],\"n_objects\":368,\"probe\":{\"x\":7.5,\"y\":0,\"e_n_per_c\":99.8888888888889,\"e_vec\":[-99.8888888888889,0],\"direction_deg\":180,\"v_volts\":-29.96666666666667},\"region\":[-8.459999999999999,-4.75875,8.459999999999999,4.75875],\"start\":20.6,\"end\":30.6,\"fade_out_at\":30.15,\"chain_start\":30.3}",
+  {
+   "tool": "phys_field",
+   "args": {
+    "id": "pd",
+    "charges": [
+     {
+      "x": -3,
+      "y": 0,
+      "q": 1
+     },
+     {
+      "x": 3,
+      "y": 0,
+      "q": -1
+     }
+    ],
+    "scale": 0.04,
+    "arrows": false,
+    "lines": true,
+    "lines_per_charge": 12,
+    "potential": true,
+    "potential_grid": 24,
+    "contours": 1,
+    "probe": [
+     0,
+     0
+    ],
+    "duration": 10,
+    "fade_out": false,
+    "start": 30.8
+   },
+   "r": "{\"created\":[\"pd_v0\",\"pd_v1\",\"pd_v2\",\"pd_v3\",\"pd_v4\",\"pd_v5\",\"pd_v6\",\"pd_v7\",\"pd_v8\",\"pd_v9\",\"pd_v10\",\"pd_v11\",\"pd_v12\",\"pd_v13\",\"pd_v14\",\"pd_v15\",\"pd_v16\",\"pd_v17\",\"pd_v18\",\"pd_v19\",\"pd_v20\",\"pd_v21\",\"pd_v22\",\"pd_v23\",\"pd_v24\",\"pd_v25\",\"pd_v26\",\"pd_v27\",\"pd_v28\",\"pd_v29\",\"pd_v30\",\"pd_v31\",\"pd_v32\",\"pd_v33\",\"pd_v34\",\"pd_v35\",\"pd_v36\",\"pd_v37\",\"pd_v38\",\"pd_v39\",\"pd_v40\",\"pd_v41\",\"pd_v42\",\"pd_v43\",\"pd_v44\",\"pd_v45\",\"pd_v46\",\"pd_v47\",\"pd_v48\",\"pd_v49\",\"pd_v50\",\"pd_v51\",\"pd_v52\",\"pd_v53\",\"pd_v54\",\"pd_v55\",\"pd_v56\",\"pd_v57\",\"pd_v58\",\"pd_v59\",\"pd_v60\",\"pd_v61\",\"pd_v62\",\"pd_v63\",\"pd_v64\",\"pd_v65\",\"pd_"
+  },
+  "{\"id\":\"pd\",\"field\":\"E\",\"scale_m_per_unit\":0.04,\"n_charges\":2,\"n_arrows\":0,\"n_cells\":336,\"n_rings\":2,\"lines_per_source\":[12,12],\"n_objects\":397,\"probe\":{\"x\":0,\"y\":0,\"e_n_per_c\":1248.611111111111,\"e_vec\":[1248.611111111111,0],\"direction_deg\":0,\"v_volts\":0},\"region\":[-8.459999999999999,-4.75875,8.459999999999999,4.75875],\"start\":30.8,\"end\":40.8}",
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "intro",
+    "text": "One charge\n+1e-9 C",
+    "at": [
+     1020,
+     190
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#e8ecf4"
+    }
+   },
+   "r": "{\"created\":[\"intro\"],\"changed\":[],\"summary\":\"text `intro`: \\\"One charge\\n+1e-9 C\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "intro",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_intro\"],\"changed\":[\"intro\"],\"summary\":\"fade in `intro` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_intro\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "intro",
+    "start": 1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_intro\"],\"changed\":[\"intro\"],\"summary\":\"fade out `intro` at 1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_intro\",\"start\":1,\"end\":1.4}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "r0",
+    "text": "r = 0.1 m",
+    "at": [
+     1020,
+     190
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#4ecdc4"
+    }
+   },
+   "r": "{\"created\":[\"r0\"],\"changed\":[],\"summary\":\"text `r0`: \\\"r = 0.1 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "r0",
+    "start": 1.4,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_r0\"],\"changed\":[\"r0\"],\"summary\":\"fade in `r0` at 1.4s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_r0\",\"start\":1.4,\"end\":1.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "r0",
+    "start": 9.799999999999999,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_r0\"],\"changed\":[\"r0\"],\"summary\":\"fade out `r0` at 9.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_r0\",\"start\":9.8,\"end\":10.3}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "v0",
+    "text": "V = k q / r\n  = 89.9 V",
+    "at": [
+     1020,
+     260
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#ff6b6b"
+    }
+   },
+   "r": "{\"created\":[\"v0\"],\"changed\":[],\"summary\":\"text `v0`: \\\"V = k q / r\\n  = 89.9 V\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "v0",
+    "start": 3.7,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_v0\"],\"changed\":[\"v0\"],\"summary\":\"fade in `v0` at 3.7s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_v0\",\"start\":3.7,\"end\":4.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "v0",
+    "start": 9.799999999999999,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_v0\"],\"changed\":[\"v0\"],\"summary\":\"fade out `v0` at 9.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_v0\",\"start\":9.8,\"end\":10.3}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "r1",
+    "text": "r = 0.2 m",
+    "at": [
+     1020,
+     190
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#4ecdc4"
+    }
+   },
+   "r": "{\"created\":[\"r1\"],\"changed\":[],\"summary\":\"text `r1`: \\\"r = 0.2 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "r1",
+    "start": 11.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_r1\"],\"changed\":[\"r1\"],\"summary\":\"fade in `r1` at 11.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_r1\",\"start\":11.6,\"end\":12.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "r1",
+    "start": 20,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_r1\"],\"changed\":[\"r1\"],\"summary\":\"fade out `r1` at 20s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_r1\",\"start\":20,\"end\":20.5}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "v1",
+    "text": "V = k q / r\n  = 44.9 V",
+    "at": [
+     1020,
+     260
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"v1\"],\"changed\":[],\"summary\":\"text `v1`: \\\"V = k q / r\\n  = 44.9 V\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "v1",
+    "start": 13.9,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_v1\"],\"changed\":[\"v1\"],\"summary\":\"fade in `v1` at 13.9s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_v1\",\"start\":13.9,\"end\":14.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "v1",
+    "start": 20,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_v1\"],\"changed\":[\"v1\"],\"summary\":\"fade out `v1` at 20s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_v1\",\"start\":20,\"end\":20.5}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "r2",
+    "text": "r = 0.3 m",
+    "at": [
+     1020,
+     190
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#4ecdc4"
+    }
+   },
+   "r": "{\"created\":[\"r2\"],\"changed\":[],\"summary\":\"text `r2`: \\\"r = 0.3 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "r2",
+    "start": 21.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_r2\"],\"changed\":[\"r2\"],\"summary\":\"fade in `r2` at 21.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_r2\",\"start\":21.8,\"end\":22.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "r2",
+    "start": 30.200000000000003,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_r2\"],\"changed\":[\"r2\"],\"summary\":\"fade out `r2` at 30.2s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_r2\",\"start\":30.2,\"end\":30.7}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "v2",
+    "text": "V = k q / r\n  = -30.0 V",
+    "at": [
+     1020,
+     260
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#6aa8ff"
+    }
+   },
+   "r": "{\"created\":[\"v2\"],\"changed\":[],\"summary\":\"text `v2`: \\\"V = k q / r\\n  = -30.0 V\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "v2",
+    "start": 24.1,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_v2\"],\"changed\":[\"v2\"],\"summary\":\"fade in `v2` at 24.1s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_v2\",\"start\":24.1,\"end\":24.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "v2",
+    "start": 30.200000000000003,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_v2\"],\"changed\":[\"v2\"],\"summary\":\"fade out `v2` at 30.2s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_v2\",\"start\":30.2,\"end\":30.7}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "w1",
+    "text": "Red: high V\nblue: low V",
+    "at": [
+     1020,
+     420
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#c3a6ff"
+    }
+   },
+   "r": "{\"created\":[\"w1\"],\"changed\":[],\"summary\":\"text `w1`: \\\"Red: high V\\nblue: low V\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "w1",
+    "start": 3,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_w1\"],\"changed\":[\"w1\"],\"summary\":\"fade in `w1` at 3s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_w1\",\"start\":3,\"end\":3.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "w1",
+    "start": 9.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_w1\"],\"changed\":[\"w1\"],\"summary\":\"fade out `w1` at 9.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_w1\",\"start\":9.6,\"end\":10.1}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "w2",
+    "text": "Twice as far:\nhalf the V",
+    "at": [
+     1020,
+     420
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"w2\"],\"changed\":[],\"summary\":\"text `w2`: \\\"Twice as far:\\nhalf the V\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "w2",
+    "start": 13.5,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_w2\"],\"changed\":[\"w2\"],\"summary\":\"fade in `w2` at 13.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_w2\",\"start\":13.5,\"end\":14}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "w2",
+    "start": 19.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_w2\"],\"changed\":[\"w2\"],\"summary\":\"fade out `w2` at 19.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_w2\",\"start\":19.6,\"end\":20.1}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "w2b",
+    "text": "E = 224.8 N/C\nat this point",
+    "at": [
+     1020,
+     500
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#8ab4ff"
+    }
+   },
+   "r": "{\"created\":[\"w2b\"],\"changed\":[],\"summary\":\"text `w2b`: \\\"E = 224.8 N/C\\nat this point\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "w2b",
+    "start": 15.5,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_w2b\"],\"changed\":[\"w2b\"],\"summary\":\"fade in `w2b` at 15.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_w2b\",\"start\":15.5,\"end\":16}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "w2b",
+    "start": 19.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_w2b\"],\"changed\":[\"w2b\"],\"summary\":\"fade out `w2b` at 19.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_w2b\",\"start\":19.6,\"end\":20.1}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "w3",
+    "text": "Negative charge:\nV < 0, blue map",
+    "at": [
+     1020,
+     420
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#6aa8ff"
+    }
+   },
+   "r": "{\"created\":[\"w3\"],\"changed\":[],\"summary\":\"text `w3`: \\\"Negative charge:\\nV < 0, blue m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "w3",
+    "start": 23.5,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_w3\"],\"changed\":[\"w3\"],\"summary\":\"fade in `w3` at 23.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_w3\",\"start\":23.5,\"end\":24}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "w3",
+    "start": 29.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_w3\"],\"changed\":[\"w3\"],\"summary\":\"fade out `w3` at 29.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_w3\",\"start\":29.6,\"end\":30.1}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "w3b",
+    "text": "Rings: equal V",
+    "at": [
+     1020,
+     500
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"w3b\"],\"changed\":[],\"summary\":\"text `w3b`: \\\"Rings: equal V\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "w3b",
+    "start": 26,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_w3b\"],\"changed\":[\"w3b\"],\"summary\":\"fade in `w3b` at 26s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_w3b\",\"start\":26,\"end\":26.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "w3b",
+    "start": 29.6,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_w3b\"],\"changed\":[\"w3b\"],\"summary\":\"fade out `w3b` at 29.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_w3b\",\"start\":29.6,\"end\":30.1}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "d0",
+    "text": "Dipole:\n+1 nC and -1 nC",
+    "at": [
+     1020,
+     190
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#4ecdc4"
+    }
+   },
+   "r": "{\"created\":[\"d0\"],\"changed\":[],\"summary\":\"text `d0`: \\\"Dipole:\\n+1 nC and -1 nC\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "d0",
+    "start": 32,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_d0\"],\"changed\":[\"d0\"],\"summary\":\"fade in `d0` at 32s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_d0\",\"start\":32,\"end\":32.5}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "d1",
+    "text": "At the midpoint\nV = 0 V",
+    "at": [
+     1020,
+     280
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#c3a6ff"
+    }
+   },
+   "r": "{\"created\":[\"d1\"],\"changed\":[],\"summary\":\"text `d1`: \\\"At the midpoint\\nV = 0 V\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "d1",
+    "start": 34.3,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_d1\"],\"changed\":[\"d1\"],\"summary\":\"fade in `d1` at 34.3s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_d1\",\"start\":34.3,\"end\":34.8}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "d2",
+    "text": "+k q/r and\n-k q/r cancel",
+    "at": [
+     1020,
+     380
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"d2\"],\"changed\":[],\"summary\":\"text `d2`: \\\"+k q/r and\\n-k q/r cancel\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "d2",
+    "start": 36.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_d2\"],\"changed\":[\"d2\"],\"summary\":\"fade in `d2` at 36.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_d2\",\"start\":36.8,\"end\":37.3}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "d3",
+    "text": "Lines run from\n+ to -",
+    "at": [
+     1020,
+     480
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#8ab4ff"
+    }
+   },
+   "r": "{\"created\":[\"d3\"],\"changed\":[],\"summary\":\"text `d3`: \\\"Lines run from\\n+ to -\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "d3",
+    "start": 38.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_d3\"],\"changed\":[\"d3\"],\"summary\":\"fade in `d3` at 38.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_d3\",\"start\":38.8,\"end\":39.3}}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "k*q/r",
+    "vars": {
+     "k": 8990000000,
+     "q": 1e-9,
+     "r": 0.1
+    }
+   },
+   "r": "89.89999999999999"
+  },
+  "check ok: V at 0.1 m = 89.89999999999999",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "k*q/r",
+    "vars": {
+     "k": 8990000000,
+     "q": 1e-9,
+     "r": 0.2
+    }
+   },
+   "r": "44.949999999999996"
+  },
+  "check ok: V at 0.2 m = 44.949999999999996",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "k*q/r",
+    "vars": {
+     "k": 8990000000,
+     "q": 1e-9,
+     "r": 0.3
+    }
+   },
+   "r": "29.96666666666667"
+  },
+  "check ok: V at 0.3 m = 29.96666666666667",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "k*q/r",
+    "vars": {
+     "k": 8990000000,
+     "q": 1e-9,
+     "r": 0.1
+    }
+   },
+   "r": "89.89999999999999"
+  },
+  "check ok: V at 0.1 m is 89.9 V = 89.89999999999999",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(k*q/(2*r))/(k*q/r)",
+    "vars": {
+     "k": 8990000000,
+     "q": 1e-9,
+     "r": 0.1
+    }
+   },
+   "r": "0.5"
+  },
+  "check ok: doubling r halves V = 0.5",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "k*q/r",
+    "vars": {
+     "k": 8990000000,
+     "q": -1e-9,
+     "r": 0.3
+    }
+   },
+   "r": "-29.96666666666667"
+  },
+  "check ok: V at 0.3 m, negative charge = -29.96666666666667",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "k*q/r + k*(-q)/r",
+    "vars": {
+     "k": 8990000000,
+     "q": 1e-9,
+     "r": 0.12
+    }
+   },
+   "r": "0"
+  },
+  "check ok: dipole midpoint V = 0 = 0",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Potential V = k q / r is energy per charge. Red is high V near +1 nC."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Potential V = k q / r is energ\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.9,\"end\":1.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 5.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 5.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":5.1,\"end\":5.5}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "At r = 0.1 m: V = 8.99e9 x 1e-9 / 0.1 = 89.9 V. Rings join equal V."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"At r = 0.1 m: V = 8.99e9 x 1e-\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 5.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 5.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":5.5,\"end\":5.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 9.799999999999999,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 9.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":9.8,\"end\":10.2}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "At r = 0.2 m, twice as far: V = 44.9 V, half as much."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"At r = 0.2 m, twice as far: V \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 11,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 11s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":11,\"end\":11.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 19.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 19.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":19.8,\"end\":20.2}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Now -1 nC at r = 0.3 m: V = -30.0 V. Negative charge, blue map."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Now -1 nC at r = 0.3 m: V = -3\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 21,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 21s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":21,\"end\":21.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 30,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 30s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":30,\"end\":30.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c5",
+    "text": "A +1 nC and a -1 nC together: the potentials cancel at the midpoint, V = 0 V."
+   },
+   "r": "{\"created\":[\"c5\"],\"changed\":[],\"summary\":\"caption `c5`: \\\"A +1 nC and a -1 nC together: \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c5",
+    "start": 31.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade in `c5` at 31.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c5\",\"start\":31.6,\"end\":32}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c5",
+    "start": 40.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 40.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":40.2,\"end\":40.6}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"9 issue(s): 0 error(s), 9 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":9,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_too_small_for_audience\",\"ids\":[\"p0_eqt0_1\"],\"message\":\"text `p0_eqt0_1` has size 19, below the minimum of 20 for a secondary audience\"},{\"severity\":\"warning\",\"code\":\"text_too_small_for_audience\",\"ids\":[\"p1_eqt0_1\"],\"message\":\"text `p1_eqt0_1` has size 19, below the minimum of 20 for a secondary audience\"},{\"severity\":\"warning\",\"code\":\"text_too_small_for_audience\",\"ids\":[\"p2_eqt0_1\"],\"message\":\"text `p2_eqt0_1` has s"
+  },
+  "lint before autofix: 9 issue(s): [?] text `p0_eqt0_1` has size 19, below the minimum of 20 for a secondary audience | [?] text `p1_eqt0_1` has size 19, below the minimum of 20 for a secondary audience | [?] text `p2_eqt0_1` has size 19, below the minimum of 20 for a secondary audience | [?] text `pd_eqt0_1` has size 19, below the minimum of 20 for a secondary audience | [?] text `pd_eqt1_1` has size 19, below the minimum of 20 for a secondary audience | [?] caption `c1` is shown for 4.2s but needs 4.6s to read or hear (69 chars) | [?] caption `c2` is shown for 4.3s but needs 4.5s to read or hear (67 chars) | [?] dead time from 17.3s to 19.6s (2.3s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 26.9s to 29.6s (2.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 8 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_too_small_for_audience\",\"ids\":[\"p0_eqt0_1\"],\"what\":\"`p0_eqt0_1` size raised to 20\"},{\"code\":\"text_too_small_for_audience\",\"ids\":[\"p1_eqt0_1\"],\"what\":\"`p1_eqt0_1` size raised to 20\"},{\"code\":\"text_too_small_for_audience\",\"ids\":[\"p2_eqt0_1\"],\"what\":\"`p2_eqt0_1` size raised to 20\"},{\"code\":\"text_too_small_for_audience\",\"ids\":[\"pd_eqt0_1\"],\"what\":\"`pd_eqt0_1` size raised to 20\"},{\"code\":\"text_too_small_for_audience\",\"ids\":[\"pd_eqt1_1\"],\"what\":\"`pd_eqt1_1` size raised to "
+  },
+  "autofix: fixed 8 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Electric potential\\\", 39s, 1524 objects, 2645 actions, 1 vars\",\"warnings\":[],\"data\":{\"title\":\"Electric potential\",\"duration\":39,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Electric potential: V = k q…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Field world\"},{\"id\":\"p0_v0\",\"kind\":\"polygon\",\"name\":\"potential cell\"},{\"id\":\"p0_v1\",\"kind\":\"polygon\",\"name\":\"potential cell\"},{\"id\":\"p0_v2\",\"kind\":\"polygon\",\"name\":\"potential cell\"},{\"id\":\"p0_v3\",\"kind\":\"polygon\",\"name\":\"potential cell\"},{\"id\":\"p0_v4\",\"kind\":\"polygon\",\""
+  },
+  "duration: 39s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/l02/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/l02/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/l02/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/l02/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/l02.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1170,\"encoded_frames\":1170,\"duration\":39,\"scene_duration\":39,\"size_bytes\":5417944,\"elapsed_s\":8.46}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1170,\"encoded_frames\":1170,\"duration\":39,\"scene_duration\":39,\"size_bytes\":5417944,\"elapsed_s\":8.46}",
+  "done"
+ ]
+}

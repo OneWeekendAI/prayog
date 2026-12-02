@@ -1,0 +1,2438 @@
+{
+  "version": "0.1",
+  "title": "RC charging",
+  "duration": 35.6,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.81,
+    "rc_t": 0.0,
+    "lc_t": 0.0
+  },
+  "objects": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "RC charging, then an LC circuit",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        -8.0,
+        8.0,
+        2.0
+      ],
+      "y_range": [
+        -4.5,
+        4.5,
+        2.0
+      ],
+      "rect": [
+        204.0,
+        95.0,
+        871.0,
+        490.0
+      ],
+      "show": true,
+      "clip": true,
+      "tick_format": "decimal",
+      "show_y_axis": false,
+      "show_x_axis": false
+    },
+    {
+      "id": "world_ground",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-8",
+        "0"
+      ],
+      "to": [
+        "8",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 5.0
+    },
+    {
+      "id": "rc_wire0",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6.2888",
+        "1.35"
+      ],
+      "to": [
+        "-4.604",
+        "1.35"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "rc_wire1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-2.3576",
+        "1.35"
+      ],
+      "to": [
+        "-0.6728",
+        "1.35"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "rc_wire2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6.2888",
+        "-2.25"
+      ],
+      "to": [
+        "-4.0424",
+        "-2.25"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "rc_wire3",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-2.9192",
+        "-2.25"
+      ],
+      "to": [
+        "-0.6728",
+        "-2.25"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "rc_wire4",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6.2888",
+        "-2.25"
+      ],
+      "to": [
+        "-6.2888",
+        "-0.666"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "rc_wire5",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6.2888",
+        "-0.234"
+      ],
+      "to": [
+        "-6.2888",
+        "1.35"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "rc_wire6",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-0.6728",
+        "-2.25"
+      ],
+      "to": [
+        "-0.6728",
+        "-0.666"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "rc_wire7",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-0.6728",
+        "-0.234"
+      ],
+      "to": [
+        "-0.6728",
+        "1.35"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "rc_res",
+      "label": "resistor",
+      "type": "polyline",
+      "on": "world",
+      "closed": false,
+      "color": "#ff8a65",
+      "width": 4,
+      "points": [
+        [
+          "-4.604",
+          "1.35"
+        ],
+        [
+          "-4.4168",
+          "1.53"
+        ],
+        [
+          "-4.0424",
+          "1.17"
+        ],
+        [
+          "-3.668",
+          "1.53"
+        ],
+        [
+          "-3.2936",
+          "1.17"
+        ],
+        [
+          "-2.9192",
+          "1.53"
+        ],
+        [
+          "-2.5448",
+          "1.17"
+        ],
+        [
+          "-2.3576",
+          "1.35"
+        ]
+      ]
+    },
+    {
+      "id": "rc_switch",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-4.0424",
+        "-2.25"
+      ],
+      "to": [
+        "-2.9192",
+        "-2.142"
+      ],
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "rc_swpivot",
+      "type": "point",
+      "on": "world",
+      "x": "-4.0424",
+      "y": "-2.25",
+      "radius": 4,
+      "color": "#ffd166"
+    },
+    {
+      "id": "rc_batt_p",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6.603296",
+        "-0.234"
+      ],
+      "to": [
+        "-5.974304",
+        "-0.234"
+      ],
+      "color": "#ffd166",
+      "width": 6.0
+    },
+    {
+      "id": "rc_batt_n",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6.446048",
+        "-0.666"
+      ],
+      "to": [
+        "-6.131552",
+        "-0.666"
+      ],
+      "color": "#ffd166",
+      "width": 6.0
+    },
+    {
+      "id": "rc_batt_l",
+      "type": "text",
+      "text": "9 V",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "-6.73808",
+        "-0.45"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "rc_cap_p",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-0.9536",
+        "-0.234"
+      ],
+      "to": [
+        "-0.392",
+        "-0.234"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0
+    },
+    {
+      "id": "rc_cap_n",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-0.9536",
+        "-0.666"
+      ],
+      "to": [
+        "-0.392",
+        "-0.666"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0
+    },
+    {
+      "id": "rc_res_l",
+      "type": "text",
+      "text": "$R = 10\\,k\\Omega$",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.4808",
+        "1.926"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "rc_cap_l",
+      "type": "text",
+      "text": "$C = 100\\,\\mu F$",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "-1.2344",
+        "-0.45"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "rc_bar_frame",
+      "label": "V_C scale",
+      "type": "polyline",
+      "on": "world",
+      "closed": true,
+      "color": "#5b6573",
+      "width": 2,
+      "points": [
+        [
+          "0.4504",
+          "-2.25"
+        ],
+        [
+          "0.89968",
+          "-2.25"
+        ],
+        [
+          "0.89968",
+          "1.35"
+        ],
+        [
+          "0.4504",
+          "1.35"
+        ]
+      ]
+    },
+    {
+      "id": "rc_bar",
+      "label": "capacitor voltage level",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 1,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.6,
+      "points": [
+        [
+          "0.4504",
+          "-2.25"
+        ],
+        [
+          "0.89968",
+          "-2.25"
+        ],
+        [
+          "0.89968",
+          "(-2.25+3.6*(9*(1-exp(-(rc_t)/1)))/9)"
+        ],
+        [
+          "0.4504",
+          "(-2.25+3.6*(9*(1-exp(-(rc_t)/1)))/9)"
+        ]
+      ]
+    },
+    {
+      "id": "rc_bar_l",
+      "type": "text",
+      "text": "V_C",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "0.67504",
+        "1.602"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "rc_i_arrow",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-1.5152",
+        "1.71"
+      ],
+      "to": [
+        "(-1.5152+0.89856*max(exp(-(rc_t)/1), 0.04))",
+        "1.71"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "end"
+    },
+    {
+      "id": "rc_hdr",
+      "type": "text",
+      "text": "$V_0 = 9\\,V,\\ R = 10\\,k\\Omega,\\ C = 100\\,\\mu F$",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "4.059184"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "rc_tau",
+      "type": "text",
+      "text": "tau = R C = 1 s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "3.508163"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "rc_vc",
+      "type": "text",
+      "text": "V_C = {(9*(1-exp(-(rc_t)/1))):.2f} V",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "2.957143"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "rc_i",
+      "type": "text",
+      "text": "I = {(900*exp(-(rc_t)/1)):.2f} uA",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "2.406122"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "rc_g1_axes",
+      "label": "g1 graph",
+      "type": "axes",
+      "x_range": [
+        0,
+        5.0,
+        1.0
+      ],
+      "y_range": [
+        0.0,
+        10.08,
+        2.0
+      ],
+      "rect": [
+        761.44,
+        193.0,
+        278.72,
+        220.5
+      ],
+      "show": true,
+      "tick_format": "decimal",
+      "tick_label_size": 20.0
+    },
+    {
+      "id": "rc_g1_vc",
+      "label": "capacitor voltage",
+      "type": "graph",
+      "on": "rc_g1_axes",
+      "expr": "9*(1-exp(-(x)/1))",
+      "x_range": [
+        0,
+        "rc_t"
+      ],
+      "color": "#58c4dd",
+      "width": 3
+    },
+    {
+      "id": "rc_g1_vc_dot",
+      "type": "point",
+      "on": "rc_g1_axes",
+      "x": "rc_t",
+      "y": "9*(1-exp(-(rc_t)/1))",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "rc_g1_xlab",
+      "type": "text",
+      "text": "t (s)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "rc_g1_axes",
+      "at": [
+        "2.5",
+        "-3.2"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "rc_g1_ylab",
+      "type": "text",
+      "text": "V_C (V)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "rc_g1_axes",
+      "at": [
+        "0.05",
+        "11.088"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "rc_tau_v",
+      "type": "segment",
+      "on": "rc_g1_axes",
+      "from": [
+        "1",
+        "0"
+      ],
+      "to": [
+        "1",
+        "5.689085"
+      ],
+      "color": "#ffd166",
+      "width": 2.0,
+      "dash": [
+        6,
+        5
+      ]
+    },
+    {
+      "id": "rc_tau_h",
+      "type": "segment",
+      "on": "rc_g1_axes",
+      "from": [
+        "0",
+        "5.689085"
+      ],
+      "to": [
+        "1",
+        "5.689085"
+      ],
+      "color": "#ffd166",
+      "width": 2.0,
+      "dash": [
+        6,
+        5
+      ]
+    },
+    {
+      "id": "rc_v0_line",
+      "type": "segment",
+      "on": "rc_g1_axes",
+      "from": [
+        "0",
+        "9"
+      ],
+      "to": [
+        "5",
+        "9"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        6,
+        5
+      ]
+    },
+    {
+      "id": "rc_tau_pt",
+      "type": "point",
+      "on": "rc_g1_axes",
+      "x": "1",
+      "y": "5.689085",
+      "radius": 6,
+      "color": "#ffd166"
+    },
+    {
+      "id": "rc_tau_l",
+      "type": "text",
+      "text": "tau: 63.2 % of V0",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "rc_g1_axes",
+      "at": [
+        "1.05",
+        "4.437486"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "lc_wire0",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-7.088",
+        "-2.25"
+      ],
+      "to": [
+        "-7.088",
+        "-0.666"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "lc_wire1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-7.088",
+        "-0.234"
+      ],
+      "to": [
+        "-7.088",
+        "1.35"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "lc_wire2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-7.088",
+        "1.35"
+      ],
+      "to": [
+        "-3.038",
+        "1.35"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "lc_wire3",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-7.088",
+        "-2.25"
+      ],
+      "to": [
+        "-3.038",
+        "-2.25"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "lc_wire4",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-3.038",
+        "-2.25"
+      ],
+      "to": [
+        "-3.038",
+        "-1.17"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "lc_wire5",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-3.038",
+        "0.27"
+      ],
+      "to": [
+        "-3.038",
+        "1.35"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "lc_cap_p",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-7.2905",
+        "-0.234"
+      ],
+      "to": [
+        "-6.8855",
+        "-0.234"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0
+    },
+    {
+      "id": "lc_cap_n",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-7.2905",
+        "-0.666"
+      ],
+      "to": [
+        "-6.8855",
+        "-0.666"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0
+    },
+    {
+      "id": "lc_coil",
+      "label": "inductor",
+      "type": "polyline",
+      "on": "world",
+      "closed": false,
+      "color": "#ff8a65",
+      "width": 4,
+      "points": [
+        [
+          "-3.038",
+          "-1.17"
+        ],
+        [
+          "-2.93675",
+          "-1.146"
+        ],
+        [
+          "-2.86263",
+          "-1.122"
+        ],
+        [
+          "-2.8355",
+          "-1.098"
+        ],
+        [
+          "-2.86263",
+          "-1.074"
+        ],
+        [
+          "-2.93675",
+          "-1.05"
+        ],
+        [
+          "-3.038",
+          "-1.026"
+        ],
+        [
+          "-3.13925",
+          "-1.002"
+        ],
+        [
+          "-3.21337",
+          "-0.978"
+        ],
+        [
+          "-3.2405",
+          "-0.954"
+        ],
+        [
+          "-3.21337",
+          "-0.93"
+        ],
+        [
+          "-3.13925",
+          "-0.906"
+        ],
+        [
+          "-3.038",
+          "-0.882"
+        ],
+        [
+          "-2.93675",
+          "-0.858"
+        ],
+        [
+          "-2.86263",
+          "-0.834"
+        ],
+        [
+          "-2.8355",
+          "-0.81"
+        ],
+        [
+          "-2.86263",
+          "-0.786"
+        ],
+        [
+          "-2.93675",
+          "-0.762"
+        ],
+        [
+          "-3.038",
+          "-0.738"
+        ],
+        [
+          "-3.13925",
+          "-0.714"
+        ],
+        [
+          "-3.21337",
+          "-0.69"
+        ],
+        [
+          "-3.2405",
+          "-0.666"
+        ],
+        [
+          "-3.21337",
+          "-0.642"
+        ],
+        [
+          "-3.13925",
+          "-0.618"
+        ],
+        [
+          "-3.038",
+          "-0.594"
+        ],
+        [
+          "-2.93675",
+          "-0.57"
+        ],
+        [
+          "-2.86263",
+          "-0.546"
+        ],
+        [
+          "-2.8355",
+          "-0.522"
+        ],
+        [
+          "-2.86263",
+          "-0.498"
+        ],
+        [
+          "-2.93675",
+          "-0.474"
+        ],
+        [
+          "-3.038",
+          "-0.45"
+        ],
+        [
+          "-3.13925",
+          "-0.426"
+        ],
+        [
+          "-3.21337",
+          "-0.402"
+        ],
+        [
+          "-3.2405",
+          "-0.378"
+        ],
+        [
+          "-3.21337",
+          "-0.354"
+        ],
+        [
+          "-3.13925",
+          "-0.33"
+        ],
+        [
+          "-3.038",
+          "-0.306"
+        ],
+        [
+          "-2.93675",
+          "-0.282"
+        ],
+        [
+          "-2.86263",
+          "-0.258"
+        ],
+        [
+          "-2.8355",
+          "-0.234"
+        ],
+        [
+          "-2.86263",
+          "-0.21"
+        ],
+        [
+          "-2.93675",
+          "-0.186"
+        ],
+        [
+          "-3.038",
+          "-0.162"
+        ],
+        [
+          "-3.13925",
+          "-0.138"
+        ],
+        [
+          "-3.21337",
+          "-0.114"
+        ],
+        [
+          "-3.2405",
+          "-0.09"
+        ],
+        [
+          "-3.21337",
+          "-0.066"
+        ],
+        [
+          "-3.13925",
+          "-0.042"
+        ],
+        [
+          "-3.038",
+          "-0.018"
+        ],
+        [
+          "-2.93675",
+          "0.006"
+        ],
+        [
+          "-2.86263",
+          "0.03"
+        ],
+        [
+          "-2.8355",
+          "0.054"
+        ],
+        [
+          "-2.86263",
+          "0.078"
+        ],
+        [
+          "-2.93675",
+          "0.102"
+        ],
+        [
+          "-3.038",
+          "0.126"
+        ],
+        [
+          "-3.13925",
+          "0.15"
+        ],
+        [
+          "-3.21337",
+          "0.174"
+        ],
+        [
+          "-3.2405",
+          "0.198"
+        ],
+        [
+          "-3.21337",
+          "0.222"
+        ],
+        [
+          "-3.13925",
+          "0.246"
+        ],
+        [
+          "-3.038",
+          "0.27"
+        ]
+      ]
+    },
+    {
+      "id": "lc_cap_l",
+      "type": "text",
+      "text": "$C = 100\\,\\mu F$",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-6.683",
+        "-0.45"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "lc_coil_l",
+      "type": "text",
+      "text": "$L = 100\\,mH$",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.038",
+        "0.486"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "lc_ue_frame",
+      "label": "electric energy scale",
+      "type": "polyline",
+      "on": "world",
+      "closed": true,
+      "color": "#5b6573",
+      "width": 2,
+      "points": [
+        [
+          "-2.228",
+          "-2.25"
+        ],
+        [
+          "-1.5368",
+          "-2.25"
+        ],
+        [
+          "-1.5368",
+          "1.35"
+        ],
+        [
+          "-2.228",
+          "1.35"
+        ]
+      ]
+    },
+    {
+      "id": "lc_ue",
+      "label": "electric energy",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 1,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.65,
+      "points": [
+        [
+          "-2.228",
+          "-2.25"
+        ],
+        [
+          "-1.5368",
+          "-2.25"
+        ],
+        [
+          "-1.5368",
+          "(-2.25+3.6*cos(0.316227766*(lc_t))^2)"
+        ],
+        [
+          "-2.228",
+          "(-2.25+3.6*cos(0.316227766*(lc_t))^2)"
+        ]
+      ]
+    },
+    {
+      "id": "lc_ue_l",
+      "type": "text",
+      "text": "U_E",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-1.8824",
+        "1.602"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "lc_ub_frame",
+      "label": "magnetic energy scale",
+      "type": "polyline",
+      "on": "world",
+      "closed": true,
+      "color": "#5b6573",
+      "width": 2,
+      "points": [
+        [
+          "-1.2776",
+          "-2.25"
+        ],
+        [
+          "-0.5864",
+          "-2.25"
+        ],
+        [
+          "-0.5864",
+          "1.35"
+        ],
+        [
+          "-1.2776",
+          "1.35"
+        ]
+      ]
+    },
+    {
+      "id": "lc_ub",
+      "label": "magnetic energy",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ff8a65",
+      "width": 1,
+      "fill": "#ff8a65",
+      "fill_opacity": 0.65,
+      "points": [
+        [
+          "-1.2776",
+          "-2.25"
+        ],
+        [
+          "-0.5864",
+          "-2.25"
+        ],
+        [
+          "-0.5864",
+          "(-2.25+3.6*sin(0.316227766*(lc_t))^2)"
+        ],
+        [
+          "-1.2776",
+          "(-2.25+3.6*sin(0.316227766*(lc_t))^2)"
+        ]
+      ]
+    },
+    {
+      "id": "lc_ub_l",
+      "type": "text",
+      "text": "U_B",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-0.932",
+        "1.602"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "lc_hdr",
+      "type": "text",
+      "text": "$L = 100\\,mH,\\ C = 100\\,\\mu F,\\ V_0 = 9\\,V$",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "4.059184"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "lc_f",
+      "type": "text",
+      "text": "f = 50.3 Hz, T = 0.0199 s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "3.508163"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "lc_q",
+      "type": "text",
+      "text": "q = {(900*cos(0.316227766*(lc_t))):.2f} uC, i = {(284.604989415*-sin(0.316227766*(lc_t))):.2f} mA",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "2.957143"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "lc_g1_axes",
+      "label": "g1 graph",
+      "type": "axes",
+      "x_range": [
+        0,
+        39.738353,
+        10.0
+      ],
+      "y_range": [
+        -1.2,
+        1.2,
+        0.5
+      ],
+      "rect": [
+        761.44,
+        193.0,
+        278.72,
+        220.5
+      ],
+      "show": true,
+      "tick_format": "decimal",
+      "tick_label_size": 20.0
+    },
+    {
+      "id": "lc_g1_q",
+      "label": "charge q(t)",
+      "type": "graph",
+      "on": "lc_g1_axes",
+      "expr": "cos(0.316227766*(x))",
+      "x_range": [
+        0,
+        "lc_t"
+      ],
+      "color": "#58c4dd",
+      "width": 3
+    },
+    {
+      "id": "lc_g1_q_dot",
+      "type": "point",
+      "on": "lc_g1_axes",
+      "x": "lc_t",
+      "y": "cos(0.316227766*(lc_t))",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "lc_g1_i",
+      "label": "current i(t)",
+      "type": "graph",
+      "on": "lc_g1_axes",
+      "expr": "-sin(0.316227766*(x))",
+      "x_range": [
+        0,
+        "lc_t"
+      ],
+      "color": "#ff8a65",
+      "width": 3
+    },
+    {
+      "id": "lc_g1_i_dot",
+      "type": "point",
+      "on": "lc_g1_axes",
+      "x": "lc_t",
+      "y": "-sin(0.316227766*(lc_t))",
+      "radius": 6,
+      "color": "#ff8a65"
+    },
+    {
+      "id": "lc_g1_xlab",
+      "type": "text",
+      "text": "t (ms)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "right",
+      "on": "lc_g1_axes",
+      "at": [
+        "39.738353",
+        "-1.68"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "lc_g1_ylab",
+      "type": "text",
+      "text": "q / Q  (blue),  i / I0  (orange)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "lc_g1_axes",
+      "at": [
+        "0.397384",
+        "1.44"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "rc_i_arrow_lbl",
+      "type": "text",
+      "text": "I",
+      "on": "world",
+      "at": [
+        "((-1.5152)+((-1.5152+0.89856*max(exp(-(rc_t)/1), 0.04))))/2+0",
+        "((1.71)+(1.71))/2+0.35"
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "text": "Charge a 100 uF capacitor through 10 kohm from 9 V.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "text": "Time constant tau = R C = 10 kohm x 100 uF = 1 s.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "text": "After one tau: V = 9 V x 0.632 = 5.69 V. After 3 tau: 8.55 V.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c4",
+      "type": "text",
+      "text": "After 5 tau the capacitor is almost full: 8.94 V.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c5",
+      "type": "text",
+      "text": "Swap the resistor for a coil: L = 100 mH, C = 100 uF. Charge and current swing.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c6",
+      "type": "text",
+      "text": "Period T = 2 pi sqrt(L C) = 19.9 ms, so f = 50.3 Hz. Energy swaps between C and L.",
+      "pos": [
+        640.0,
+        645.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_title",
+      "action": "fade_in",
+      "target": "title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world",
+      "action": "create",
+      "target": "world",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ground",
+      "action": "create",
+      "target": "world_ground",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_wire0",
+      "action": "create",
+      "target": "rc_wire0",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_wire1",
+      "action": "create",
+      "target": "rc_wire1",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_wire2",
+      "action": "create",
+      "target": "rc_wire2",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_wire3",
+      "action": "create",
+      "target": "rc_wire3",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_wire4",
+      "action": "create",
+      "target": "rc_wire4",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_wire5",
+      "action": "create",
+      "target": "rc_wire5",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_wire6",
+      "action": "create",
+      "target": "rc_wire6",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_wire7",
+      "action": "create",
+      "target": "rc_wire7",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_res",
+      "action": "create",
+      "target": "rc_res",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_switch",
+      "action": "create",
+      "target": "rc_switch",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_swpivot",
+      "action": "fade_in",
+      "target": "rc_swpivot",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_batt_p",
+      "action": "create",
+      "target": "rc_batt_p",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_batt_n",
+      "action": "create",
+      "target": "rc_batt_n",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_batt_l",
+      "action": "fade_in",
+      "target": "rc_batt_l",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_cap_p",
+      "action": "create",
+      "target": "rc_cap_p",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_cap_n",
+      "action": "create",
+      "target": "rc_cap_n",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_res_l",
+      "action": "fade_in",
+      "target": "rc_res_l",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_cap_l",
+      "action": "fade_in",
+      "target": "rc_cap_l",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_bar_frame",
+      "action": "create",
+      "target": "rc_bar_frame",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_bar",
+      "action": "fade_in",
+      "target": "rc_bar",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_bar_l",
+      "action": "fade_in",
+      "target": "rc_bar_l",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_i_arrow",
+      "action": "fade_in",
+      "target": "rc_i_arrow",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_hdr",
+      "action": "fade_in",
+      "target": "rc_hdr",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_tau",
+      "action": "fade_in",
+      "target": "rc_tau",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_vc",
+      "action": "fade_in",
+      "target": "rc_vc",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_i",
+      "action": "fade_in",
+      "target": "rc_i",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_g1_axes",
+      "action": "create",
+      "target": "rc_g1_axes",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_g1_vc",
+      "action": "fade_in",
+      "target": "rc_g1_vc",
+      "start": 0.8,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_g1_vc_dot",
+      "action": "fade_in",
+      "target": "rc_g1_vc_dot",
+      "start": 0.8,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_g1_xlab",
+      "action": "create",
+      "target": "rc_g1_xlab",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_g1_ylab",
+      "action": "create",
+      "target": "rc_g1_ylab",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_tau_v",
+      "action": "create",
+      "target": "rc_tau_v",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_tau_h",
+      "action": "create",
+      "target": "rc_tau_h",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_rc_v0_line",
+      "action": "create",
+      "target": "rc_v0_line",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_tau_pt",
+      "action": "fade_in",
+      "target": "rc_tau_pt",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_rc_tau_l",
+      "action": "fade_in",
+      "target": "rc_tau_l",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_rc_t",
+      "action": "tween",
+      "tracker": "rc_t",
+      "from": 0.0,
+      "to": 5.0,
+      "start": 0.8,
+      "duration": 20.0,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_out_rc_wire0",
+      "action": "fade_out",
+      "target": "rc_wire0",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_wire1",
+      "action": "fade_out",
+      "target": "rc_wire1",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_wire2",
+      "action": "fade_out",
+      "target": "rc_wire2",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_wire3",
+      "action": "fade_out",
+      "target": "rc_wire3",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_wire4",
+      "action": "fade_out",
+      "target": "rc_wire4",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_wire5",
+      "action": "fade_out",
+      "target": "rc_wire5",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_wire6",
+      "action": "fade_out",
+      "target": "rc_wire6",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_wire7",
+      "action": "fade_out",
+      "target": "rc_wire7",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_res",
+      "action": "fade_out",
+      "target": "rc_res",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_switch",
+      "action": "fade_out",
+      "target": "rc_switch",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_swpivot",
+      "action": "fade_out",
+      "target": "rc_swpivot",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_batt_p",
+      "action": "fade_out",
+      "target": "rc_batt_p",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_batt_n",
+      "action": "fade_out",
+      "target": "rc_batt_n",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_batt_l",
+      "action": "fade_out",
+      "target": "rc_batt_l",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_cap_p",
+      "action": "fade_out",
+      "target": "rc_cap_p",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_cap_n",
+      "action": "fade_out",
+      "target": "rc_cap_n",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_res_l",
+      "action": "fade_out",
+      "target": "rc_res_l",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_cap_l",
+      "action": "fade_out",
+      "target": "rc_cap_l",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_bar_frame",
+      "action": "fade_out",
+      "target": "rc_bar_frame",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_bar",
+      "action": "fade_out",
+      "target": "rc_bar",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_bar_l",
+      "action": "fade_out",
+      "target": "rc_bar_l",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_i_arrow",
+      "action": "fade_out",
+      "target": "rc_i_arrow",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_hdr",
+      "action": "fade_out",
+      "target": "rc_hdr",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_tau",
+      "action": "fade_out",
+      "target": "rc_tau",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_vc",
+      "action": "fade_out",
+      "target": "rc_vc",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_i",
+      "action": "fade_out",
+      "target": "rc_i",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_g1_axes",
+      "action": "fade_out",
+      "target": "rc_g1_axes",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_g1_vc",
+      "action": "fade_out",
+      "target": "rc_g1_vc",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_g1_vc_dot",
+      "action": "fade_out",
+      "target": "rc_g1_vc_dot",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_g1_xlab",
+      "action": "fade_out",
+      "target": "rc_g1_xlab",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_g1_ylab",
+      "action": "fade_out",
+      "target": "rc_g1_ylab",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_tau_v",
+      "action": "fade_out",
+      "target": "rc_tau_v",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_tau_h",
+      "action": "fade_out",
+      "target": "rc_tau_h",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_v0_line",
+      "action": "fade_out",
+      "target": "rc_v0_line",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_tau_pt",
+      "action": "fade_out",
+      "target": "rc_tau_pt",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_rc_tau_l",
+      "action": "fade_out",
+      "target": "rc_tau_l",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_lc_wire0",
+      "action": "create",
+      "target": "lc_wire0",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_lc_wire1",
+      "action": "create",
+      "target": "lc_wire1",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_lc_wire2",
+      "action": "create",
+      "target": "lc_wire2",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_lc_wire3",
+      "action": "create",
+      "target": "lc_wire3",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_lc_wire4",
+      "action": "create",
+      "target": "lc_wire4",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_lc_wire5",
+      "action": "create",
+      "target": "lc_wire5",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_lc_cap_p",
+      "action": "create",
+      "target": "lc_cap_p",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_lc_cap_n",
+      "action": "create",
+      "target": "lc_cap_n",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_lc_coil",
+      "action": "create",
+      "target": "lc_coil",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_lc_cap_l",
+      "action": "fade_in",
+      "target": "lc_cap_l",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_lc_coil_l",
+      "action": "fade_in",
+      "target": "lc_coil_l",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_lc_ue_frame",
+      "action": "create",
+      "target": "lc_ue_frame",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_lc_ue",
+      "action": "fade_in",
+      "target": "lc_ue",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_lc_ue_l",
+      "action": "fade_in",
+      "target": "lc_ue_l",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_lc_ub_frame",
+      "action": "create",
+      "target": "lc_ub_frame",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_lc_ub",
+      "action": "fade_in",
+      "target": "lc_ub",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_lc_ub_l",
+      "action": "fade_in",
+      "target": "lc_ub_l",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_lc_hdr",
+      "action": "fade_in",
+      "target": "lc_hdr",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_lc_f",
+      "action": "fade_in",
+      "target": "lc_f",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_lc_q",
+      "action": "fade_in",
+      "target": "lc_q",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_lc_g1_axes",
+      "action": "create",
+      "target": "lc_g1_axes",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_lc_g1_q",
+      "action": "fade_in",
+      "target": "lc_g1_q",
+      "start": 22.7,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_lc_g1_q_dot",
+      "action": "fade_in",
+      "target": "lc_g1_q_dot",
+      "start": 22.7,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_lc_g1_i",
+      "action": "fade_in",
+      "target": "lc_g1_i",
+      "start": 22.7,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_lc_g1_i_dot",
+      "action": "fade_in",
+      "target": "lc_g1_i_dot",
+      "start": 22.7,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_lc_g1_xlab",
+      "action": "create",
+      "target": "lc_g1_xlab",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_lc_g1_ylab",
+      "action": "create",
+      "target": "lc_g1_ylab",
+      "start": 21.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_lc_t",
+      "action": "tween",
+      "tracker": "lc_t",
+      "from": 0.0,
+      "to": 39.738353,
+      "start": 22.7,
+      "duration": 11.0,
+      "ease": "linear"
+    },
+    {
+      "id": "fadein_rc_i_arrow_lbl",
+      "action": "fade_in",
+      "target": "rc_i_arrow_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_rc_i_arrow_lbl",
+      "action": "fade_out",
+      "target": "rc_i_arrow_lbl",
+      "start": 21.15,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c1",
+      "action": "fade_in",
+      "target": "c1",
+      "start": 0.9,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c1",
+      "action": "fade_out",
+      "target": "c1",
+      "start": 4.4,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c2",
+      "action": "fade_in",
+      "target": "c2",
+      "start": 4.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c2",
+      "action": "fade_out",
+      "target": "c2",
+      "start": 8.9,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c3",
+      "action": "fade_in",
+      "target": "c3",
+      "start": 9.3,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c3",
+      "action": "fade_out",
+      "target": "c3",
+      "start": 13.9,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c4",
+      "action": "fade_in",
+      "target": "c4",
+      "start": 14.3,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c4",
+      "action": "fade_out",
+      "target": "c4",
+      "start": 19.9,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c5",
+      "action": "fade_in",
+      "target": "c5",
+      "start": 22.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c5",
+      "action": "fade_out",
+      "target": "c5",
+      "start": 28.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c6",
+      "action": "fade_in",
+      "target": "c6",
+      "start": 28.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c6",
+      "action": "fade_out",
+      "target": "c6",
+      "start": 34.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "secondary"
+}

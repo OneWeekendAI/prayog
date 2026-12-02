@@ -1,0 +1,5339 @@
+{
+  "version": "0.1",
+  "title": "Electromagnetic induction",
+  "duration": 34.9,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.81,
+    "ia_t": 0.0,
+    "ib_t": 0.0,
+    "ic_t": 0.0,
+    "id_t": 0.0
+  },
+  "objects": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "Induction: emf = -N dPhi/dt",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        -8.0,
+        8.0,
+        2.0
+      ],
+      "y_range": [
+        -4.5,
+        4.5,
+        2.0
+      ],
+      "rect": [
+        204.0,
+        95.0,
+        871.0,
+        490.0
+      ],
+      "show": true,
+      "clip": true,
+      "tick_format": "decimal",
+      "show_y_axis": false,
+      "show_x_axis": false
+    },
+    {
+      "id": "world_ground",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-8",
+        "0"
+      ],
+      "to": [
+        "8",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 5.0
+    },
+    {
+      "id": "ia_region",
+      "label": "region with a magnetic field",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#5b6573",
+      "width": 2,
+      "dash": [
+        8,
+        6
+      ],
+      "fill": "#5b6573",
+      "fill_opacity": 0.12,
+      "points": [
+        [
+          "-7.005",
+          "-3.42"
+        ],
+        [
+          "-1.725",
+          "-3.42"
+        ],
+        [
+          "-1.725",
+          "2.52"
+        ],
+        [
+          "-7.005",
+          "2.52"
+        ]
+      ]
+    },
+    {
+      "id": "ia_s0",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-6.627857",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s1",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.873571",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s2",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.119286",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s3",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-4.365",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s4",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-3.610714",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s5",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.856429",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s6",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.102143",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s7",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-6.627857",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s8",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.873571",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s9",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.119286",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s10",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-4.365",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s11",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-3.610714",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s12",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.856429",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s13",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.102143",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s14",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-6.627857",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s15",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.873571",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s16",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.119286",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s17",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-4.365",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s18",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-3.610714",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s19",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.856429",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_s20",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.102143",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ia_loop",
+      "label": "conducting loop",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ffd166",
+      "width": 5,
+      "fill": "#ffd166",
+      "fill_opacity": 0.1,
+      "points": [
+        [
+          "((-0.405+(-0.0165)*ia_t)+0)",
+          "-2.1"
+        ],
+        [
+          "(((-0.405+(-0.0165)*ia_t)+1.65)-0)",
+          "-2.1"
+        ],
+        [
+          "(((-0.405+(-0.0165)*ia_t)+1.65)-0)",
+          "1.2"
+        ],
+        [
+          "((-0.405+(-0.0165)*ia_t)+0)",
+          "1.2"
+        ]
+      ]
+    },
+    {
+      "id": "ia_loop2",
+      "label": "more turns of the loop",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ffd166",
+      "width": 2,
+      "points": [
+        [
+          "((-0.405+(-0.0165)*ia_t)+0.198)",
+          "-1.902"
+        ],
+        [
+          "(((-0.405+(-0.0165)*ia_t)+1.65)-0.198)",
+          "-1.902"
+        ],
+        [
+          "(((-0.405+(-0.0165)*ia_t)+1.65)-0.198)",
+          "1.002"
+        ],
+        [
+          "((-0.405+(-0.0165)*ia_t)+0.198)",
+          "1.002"
+        ]
+      ]
+    },
+    {
+      "id": "ia_n",
+      "type": "text",
+      "text": "n = 50",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "((-0.405+(-0.0165)*ia_t)+0.825)",
+        "1.604082"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "ia_cap0",
+      "type": "text",
+      "text": "Loop outside the field: flux = 0, no current.",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.68",
+        "-3.214286"
+      ],
+      "color": "#c9ced6",
+      "max_width": 435.5
+    },
+    {
+      "id": "ia_cap1",
+      "type": "text",
+      "text": "Flux rising: the induced field opposes the change and points into the screen (clockwise).",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.68",
+        "-3.214286"
+      ],
+      "color": "#58c4dd",
+      "max_width": 435.5
+    },
+    {
+      "id": "ia_cw1_0",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "((-0.405+(-0.0165)*ia_t+0.825)+-0.495)",
+        "1.2"
+      ],
+      "to": [
+        "((-0.405+(-0.0165)*ia_t+0.825)+0.495)",
+        "1.2"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "end",
+      "label": "induced current, clockwise"
+    },
+    {
+      "id": "ia_cw1_1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "((-0.405+(-0.0165)*ia_t+0.825)+-0.825)",
+        "-1.44"
+      ],
+      "to": [
+        "((-0.405+(-0.0165)*ia_t+0.825)+-0.825)",
+        "0.54"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "none",
+      "label": "induced current, clockwise"
+    },
+    {
+      "id": "ia_cw1_2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "((-0.405+(-0.0165)*ia_t+0.825)+0.495)",
+        "-2.1"
+      ],
+      "to": [
+        "((-0.405+(-0.0165)*ia_t+0.825)+-0.495)",
+        "-2.1"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "none",
+      "label": "induced current, clockwise"
+    },
+    {
+      "id": "ia_cw1_3",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "((-0.405+(-0.0165)*ia_t+0.825)+0.825)",
+        "0.54"
+      ],
+      "to": [
+        "((-0.405+(-0.0165)*ia_t+0.825)+0.825)",
+        "-1.44"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "none",
+      "label": "induced current, clockwise"
+    },
+    {
+      "id": "ia_cap2",
+      "type": "text",
+      "text": "Loop inside the field: flux steady, emf = 0, no current.",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.68",
+        "-3.214286"
+      ],
+      "color": "#c9ced6",
+      "max_width": 435.5
+    },
+    {
+      "id": "ia_hdr",
+      "type": "text",
+      "text": "n = 50, v = 1 m/s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "4.059184"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ia_phi",
+      "type": "text",
+      "text": "Phi = {((100)*clamp(-(0.08+(-0.001)*(ia_t)), 0, 0.1)):.2f} mWb",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "3.508163"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "ia_emf",
+      "type": "text",
+      "text": "emf = -N dPhi/dt = {((-5)*(step(ia_t-(80.025))-step(ia_t-(180)))):.2f} V",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "2.957143"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "ia_g1_axes",
+      "label": "g1 graph",
+      "type": "axes",
+      "x_range": [
+        0,
+        300.0,
+        100.0
+      ],
+      "y_range": [
+        0.0,
+        11.0,
+        2.0
+      ],
+      "rect": [
+        761.44,
+        173.4,
+        278.72,
+        117.6
+      ],
+      "show": true,
+      "tick_format": "decimal",
+      "tick_label_size": 20.0
+    },
+    {
+      "id": "ia_g1_phi",
+      "label": "flux curve",
+      "type": "graph",
+      "on": "ia_g1_axes",
+      "expr": "(100)*clamp(-(0.08+(-0.001)*(x)), 0, 0.1)",
+      "x_range": [
+        0,
+        "ia_t"
+      ],
+      "color": "#ffd166",
+      "width": 3
+    },
+    {
+      "id": "ia_g1_phi_dot",
+      "type": "point",
+      "on": "ia_g1_axes",
+      "x": "ia_t",
+      "y": "(100)*clamp(-(0.08+(-0.001)*(ia_t)), 0, 0.1)",
+      "radius": 6,
+      "color": "#ffd166"
+    },
+    {
+      "id": "ia_g1_xlab",
+      "type": "text",
+      "text": "t (ms)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "ia_g1_axes",
+      "at": [
+        "150",
+        "-5.4"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ia_g1_ylab",
+      "type": "text",
+      "text": "Phi (mWb)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "ia_g1_axes",
+      "at": [
+        "3",
+        "12.1"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ia_g2_axes",
+      "label": "g2 graph",
+      "type": "axes",
+      "x_range": [
+        0,
+        300.0,
+        100.0
+      ],
+      "y_range": [
+        -5.5,
+        0.0,
+        1.0
+      ],
+      "rect": [
+        761.44,
+        369.40000000000003,
+        278.72,
+        117.6
+      ],
+      "show": true,
+      "tick_format": "decimal",
+      "tick_label_size": 20.0
+    },
+    {
+      "id": "ia_g2_emf",
+      "label": "emf curve",
+      "type": "graph",
+      "on": "ia_g2_axes",
+      "expr": "(-5)*(step(x-(80.025))-step(x-(180)))",
+      "x_range": [
+        0,
+        "ia_t"
+      ],
+      "color": "#58c4dd",
+      "width": 3
+    },
+    {
+      "id": "ia_g2_emf_dot",
+      "type": "point",
+      "on": "ia_g2_axes",
+      "x": "ia_t",
+      "y": "(-5)*(step(ia_t-(80.025))-step(ia_t-(180)))",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "ia_g2_xlab",
+      "type": "text",
+      "text": "t (ms)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "right",
+      "on": "ia_g2_axes",
+      "at": [
+        "300",
+        "-6.6"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ia_g2_ylab",
+      "type": "text",
+      "text": "emf (V)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "ia_g2_axes",
+      "at": [
+        "3",
+        "1.1"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ib_region",
+      "label": "region with a magnetic field",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#5b6573",
+      "width": 2,
+      "dash": [
+        8,
+        6
+      ],
+      "fill": "#5b6573",
+      "fill_opacity": 0.12,
+      "points": [
+        [
+          "-7.005",
+          "-3.42"
+        ],
+        [
+          "-1.725",
+          "-3.42"
+        ],
+        [
+          "-1.725",
+          "2.52"
+        ],
+        [
+          "-7.005",
+          "2.52"
+        ]
+      ]
+    },
+    {
+      "id": "ib_s0",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-6.627857",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s1",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.873571",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s2",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.119286",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s3",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-4.365",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s4",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-3.610714",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s5",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.856429",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s6",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.102143",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s7",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-6.627857",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s8",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.873571",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s9",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.119286",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s10",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-4.365",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s11",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-3.610714",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s12",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.856429",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s13",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.102143",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s14",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-6.627857",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s15",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.873571",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s16",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.119286",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s17",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-4.365",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s18",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-3.610714",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s19",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.856429",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_s20",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.102143",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ib_loop",
+      "label": "conducting loop",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ffd166",
+      "width": 5,
+      "fill": "#ffd166",
+      "fill_opacity": 0.1,
+      "points": [
+        [
+          "((-0.405+(-0.033)*ib_t)+0)",
+          "-2.1"
+        ],
+        [
+          "(((-0.405+(-0.033)*ib_t)+1.65)-0)",
+          "-2.1"
+        ],
+        [
+          "(((-0.405+(-0.033)*ib_t)+1.65)-0)",
+          "1.2"
+        ],
+        [
+          "((-0.405+(-0.033)*ib_t)+0)",
+          "1.2"
+        ]
+      ]
+    },
+    {
+      "id": "ib_loop2",
+      "label": "more turns of the loop",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ffd166",
+      "width": 2,
+      "points": [
+        [
+          "((-0.405+(-0.033)*ib_t)+0.198)",
+          "-1.902"
+        ],
+        [
+          "(((-0.405+(-0.033)*ib_t)+1.65)-0.198)",
+          "-1.902"
+        ],
+        [
+          "(((-0.405+(-0.033)*ib_t)+1.65)-0.198)",
+          "1.002"
+        ],
+        [
+          "((-0.405+(-0.033)*ib_t)+0.198)",
+          "1.002"
+        ]
+      ]
+    },
+    {
+      "id": "ib_n",
+      "type": "text",
+      "text": "n = 50",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "((-0.405+(-0.033)*ib_t)+0.825)",
+        "1.604082"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "ib_cap0",
+      "type": "text",
+      "text": "Loop outside the field: flux = 0, no current.",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.68",
+        "-3.214286"
+      ],
+      "color": "#c9ced6",
+      "max_width": 435.5
+    },
+    {
+      "id": "ib_cap1",
+      "type": "text",
+      "text": "Flux rising: the induced field opposes the change and points into the screen (clockwise).",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.68",
+        "-3.214286"
+      ],
+      "color": "#58c4dd",
+      "max_width": 435.5
+    },
+    {
+      "id": "ib_cw1_0",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "((-0.405+(-0.033)*ib_t+0.825)+-0.495)",
+        "1.2"
+      ],
+      "to": [
+        "((-0.405+(-0.033)*ib_t+0.825)+0.495)",
+        "1.2"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "end",
+      "label": "induced current, clockwise"
+    },
+    {
+      "id": "ib_cw1_1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "((-0.405+(-0.033)*ib_t+0.825)+-0.825)",
+        "-1.44"
+      ],
+      "to": [
+        "((-0.405+(-0.033)*ib_t+0.825)+-0.825)",
+        "0.54"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "none",
+      "label": "induced current, clockwise"
+    },
+    {
+      "id": "ib_cw1_2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "((-0.405+(-0.033)*ib_t+0.825)+0.495)",
+        "-2.1"
+      ],
+      "to": [
+        "((-0.405+(-0.033)*ib_t+0.825)+-0.495)",
+        "-2.1"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "none",
+      "label": "induced current, clockwise"
+    },
+    {
+      "id": "ib_cw1_3",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "((-0.405+(-0.033)*ib_t+0.825)+0.825)",
+        "0.54"
+      ],
+      "to": [
+        "((-0.405+(-0.033)*ib_t+0.825)+0.825)",
+        "-1.44"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "none",
+      "label": "induced current, clockwise"
+    },
+    {
+      "id": "ib_cap2",
+      "type": "text",
+      "text": "Loop inside the field: flux steady, emf = 0, no current.",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.68",
+        "-3.214286"
+      ],
+      "color": "#c9ced6",
+      "max_width": 435.5
+    },
+    {
+      "id": "ib_hdr",
+      "type": "text",
+      "text": "n = 50, v = 2 m/s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "4.059184"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ib_phi",
+      "type": "text",
+      "text": "Phi = {((100)*clamp(-(0.08+(-0.002)*(ib_t)), 0, 0.1)):.2f} mWb",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "3.508163"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "ib_emf",
+      "type": "text",
+      "text": "emf = -N dPhi/dt = {((-10)*(step(ib_t-(40.0125))-step(ib_t-(90)))):.2f} V",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "2.957143"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "ib_g1_axes",
+      "label": "g1 graph",
+      "type": "axes",
+      "x_range": [
+        0,
+        150.0,
+        50.0
+      ],
+      "y_range": [
+        0.0,
+        11.0,
+        2.0
+      ],
+      "rect": [
+        761.44,
+        173.4,
+        278.72,
+        117.6
+      ],
+      "show": true,
+      "tick_format": "decimal",
+      "tick_label_size": 20.0
+    },
+    {
+      "id": "ib_g1_phi",
+      "label": "flux curve",
+      "type": "graph",
+      "on": "ib_g1_axes",
+      "expr": "(100)*clamp(-(0.08+(-0.002)*(x)), 0, 0.1)",
+      "x_range": [
+        0,
+        "ib_t"
+      ],
+      "color": "#ffd166",
+      "width": 3
+    },
+    {
+      "id": "ib_g1_phi_dot",
+      "type": "point",
+      "on": "ib_g1_axes",
+      "x": "ib_t",
+      "y": "(100)*clamp(-(0.08+(-0.002)*(ib_t)), 0, 0.1)",
+      "radius": 6,
+      "color": "#ffd166"
+    },
+    {
+      "id": "ib_g1_xlab",
+      "type": "text",
+      "text": "t (ms)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "ib_g1_axes",
+      "at": [
+        "150",
+        "-5.4"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ib_g1_ylab",
+      "type": "text",
+      "text": "Phi (mWb)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "ib_g1_axes",
+      "at": [
+        "1.5",
+        "12.1"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ib_g2_axes",
+      "label": "g2 graph",
+      "type": "axes",
+      "x_range": [
+        0,
+        150.0,
+        50.0
+      ],
+      "y_range": [
+        -11.0,
+        0.0,
+        2.0
+      ],
+      "rect": [
+        761.44,
+        369.40000000000003,
+        278.72,
+        117.6
+      ],
+      "show": true,
+      "tick_format": "decimal",
+      "tick_label_size": 20.0
+    },
+    {
+      "id": "ib_g2_emf",
+      "label": "emf curve",
+      "type": "graph",
+      "on": "ib_g2_axes",
+      "expr": "(-10)*(step(x-(40.0125))-step(x-(90)))",
+      "x_range": [
+        0,
+        "ib_t"
+      ],
+      "color": "#58c4dd",
+      "width": 3
+    },
+    {
+      "id": "ib_g2_emf_dot",
+      "type": "point",
+      "on": "ib_g2_axes",
+      "x": "ib_t",
+      "y": "(-10)*(step(ib_t-(40.0125))-step(ib_t-(90)))",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "ib_g2_xlab",
+      "type": "text",
+      "text": "t (ms)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "right",
+      "on": "ib_g2_axes",
+      "at": [
+        "150",
+        "-13.2"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ib_g2_ylab",
+      "type": "text",
+      "text": "emf (V)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "ib_g2_axes",
+      "at": [
+        "3",
+        "1.1"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ic_region",
+      "label": "region with a magnetic field",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#5b6573",
+      "width": 2,
+      "dash": [
+        8,
+        6
+      ],
+      "fill": "#5b6573",
+      "fill_opacity": 0.12,
+      "points": [
+        [
+          "-7.005",
+          "-3.42"
+        ],
+        [
+          "-1.725",
+          "-3.42"
+        ],
+        [
+          "-1.725",
+          "2.52"
+        ],
+        [
+          "-7.005",
+          "2.52"
+        ]
+      ]
+    },
+    {
+      "id": "ic_s0",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-6.627857",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s1",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.873571",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s2",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.119286",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s3",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-4.365",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s4",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-3.610714",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s5",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.856429",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s6",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.102143",
+      "y": "-2.43",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s7",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-6.627857",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s8",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.873571",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s9",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.119286",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s10",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-4.365",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s11",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-3.610714",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s12",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.856429",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s13",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.102143",
+      "y": "-0.45",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s14",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-6.627857",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s15",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.873571",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s16",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-5.119286",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s17",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-4.365",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s18",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-3.610714",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s19",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.856429",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_s20",
+      "label": "B out of screen",
+      "type": "point",
+      "on": "world",
+      "x": "-2.102143",
+      "y": "1.53",
+      "radius": 3,
+      "color": "#8b95a5"
+    },
+    {
+      "id": "ic_loop",
+      "label": "conducting loop",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ffd166",
+      "width": 5,
+      "fill": "#ffd166",
+      "fill_opacity": 0.1,
+      "points": [
+        [
+          "((-5.355+(0.0165)*ic_t)+0)",
+          "-2.1"
+        ],
+        [
+          "(((-5.355+(0.0165)*ic_t)+1.65)-0)",
+          "-2.1"
+        ],
+        [
+          "(((-5.355+(0.0165)*ic_t)+1.65)-0)",
+          "1.2"
+        ],
+        [
+          "((-5.355+(0.0165)*ic_t)+0)",
+          "1.2"
+        ]
+      ]
+    },
+    {
+      "id": "ic_loop2",
+      "label": "more turns of the loop",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ffd166",
+      "width": 2,
+      "points": [
+        [
+          "((-5.355+(0.0165)*ic_t)+0.198)",
+          "-1.902"
+        ],
+        [
+          "(((-5.355+(0.0165)*ic_t)+1.65)-0.198)",
+          "-1.902"
+        ],
+        [
+          "(((-5.355+(0.0165)*ic_t)+1.65)-0.198)",
+          "1.002"
+        ],
+        [
+          "((-5.355+(0.0165)*ic_t)+0.198)",
+          "1.002"
+        ]
+      ]
+    },
+    {
+      "id": "ic_n",
+      "type": "text",
+      "text": "n = 50",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "((-5.355+(0.0165)*ic_t)+0.825)",
+        "1.604082"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "ic_cap0",
+      "type": "text",
+      "text": "Loop inside the field: flux steady, emf = 0, no current.",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.68",
+        "-3.214286"
+      ],
+      "color": "#c9ced6",
+      "max_width": 435.5
+    },
+    {
+      "id": "ic_cap1",
+      "type": "text",
+      "text": "Flux falling: the induced field opposes the change and points out of the screen (counter-clockwise).",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.68",
+        "-3.214286"
+      ],
+      "color": "#58c4dd",
+      "max_width": 435.5
+    },
+    {
+      "id": "ic_ccw1_0",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "((-5.355+(0.0165)*ic_t+0.825)+0.495)",
+        "1.2"
+      ],
+      "to": [
+        "((-5.355+(0.0165)*ic_t+0.825)+-0.495)",
+        "1.2"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "end",
+      "label": "induced current, counter-clockwise"
+    },
+    {
+      "id": "ic_ccw1_1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "((-5.355+(0.0165)*ic_t+0.825)+-0.825)",
+        "0.54"
+      ],
+      "to": [
+        "((-5.355+(0.0165)*ic_t+0.825)+-0.825)",
+        "-1.44"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "none",
+      "label": "induced current, counter-clockwise"
+    },
+    {
+      "id": "ic_ccw1_2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "((-5.355+(0.0165)*ic_t+0.825)+-0.495)",
+        "-2.1"
+      ],
+      "to": [
+        "((-5.355+(0.0165)*ic_t+0.825)+0.495)",
+        "-2.1"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "none",
+      "label": "induced current, counter-clockwise"
+    },
+    {
+      "id": "ic_ccw1_3",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "((-5.355+(0.0165)*ic_t+0.825)+0.825)",
+        "-1.44"
+      ],
+      "to": [
+        "((-5.355+(0.0165)*ic_t+0.825)+0.825)",
+        "0.54"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "none",
+      "label": "induced current, counter-clockwise"
+    },
+    {
+      "id": "ic_cap2",
+      "type": "text",
+      "text": "Loop outside the field: flux = 0, no current.",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.68",
+        "-3.214286"
+      ],
+      "color": "#c9ced6",
+      "max_width": 435.5
+    },
+    {
+      "id": "ic_hdr",
+      "type": "text",
+      "text": "n = 50, v = 1 m/s, pulled out",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "4.059184"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ic_phi",
+      "type": "text",
+      "text": "Phi = {((100)*clamp(-(-0.22+(0.001)*(ic_t)), 0, 0.1)):.2f} mWb",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "3.508163"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "ic_emf",
+      "type": "text",
+      "text": "emf = -N dPhi/dt = {((5)*(step(ic_t-(120))-step(ic_t-(219.975)))):.2f} V",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "2.957143"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "ic_g1_axes",
+      "label": "g1 graph",
+      "type": "axes",
+      "x_range": [
+        0,
+        300.0,
+        100.0
+      ],
+      "y_range": [
+        0.0,
+        11.0,
+        2.0
+      ],
+      "rect": [
+        761.44,
+        173.4,
+        278.72,
+        117.6
+      ],
+      "show": true,
+      "tick_format": "decimal",
+      "tick_label_size": 20.0
+    },
+    {
+      "id": "ic_g1_phi",
+      "label": "flux curve",
+      "type": "graph",
+      "on": "ic_g1_axes",
+      "expr": "(100)*clamp(-(-0.22+(0.001)*(x)), 0, 0.1)",
+      "x_range": [
+        0,
+        "ic_t"
+      ],
+      "color": "#ffd166",
+      "width": 3
+    },
+    {
+      "id": "ic_g1_phi_dot",
+      "type": "point",
+      "on": "ic_g1_axes",
+      "x": "ic_t",
+      "y": "(100)*clamp(-(-0.22+(0.001)*(ic_t)), 0, 0.1)",
+      "radius": 6,
+      "color": "#ffd166"
+    },
+    {
+      "id": "ic_g1_xlab",
+      "type": "text",
+      "text": "t (ms)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "ic_g1_axes",
+      "at": [
+        "150",
+        "-5.4"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ic_g1_ylab",
+      "type": "text",
+      "text": "Phi (mWb)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "ic_g1_axes",
+      "at": [
+        "3",
+        "12.1"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ic_g2_axes",
+      "label": "g2 graph",
+      "type": "axes",
+      "x_range": [
+        0,
+        300.0,
+        100.0
+      ],
+      "y_range": [
+        0.0,
+        5.5,
+        1.0
+      ],
+      "rect": [
+        761.44,
+        369.40000000000003,
+        278.72,
+        117.6
+      ],
+      "show": true,
+      "tick_format": "decimal",
+      "tick_label_size": 20.0
+    },
+    {
+      "id": "ic_g2_emf",
+      "label": "emf curve",
+      "type": "graph",
+      "on": "ic_g2_axes",
+      "expr": "(5)*(step(x-(120))-step(x-(219.975)))",
+      "x_range": [
+        0,
+        "ic_t"
+      ],
+      "color": "#58c4dd",
+      "width": 3
+    },
+    {
+      "id": "ic_g2_emf_dot",
+      "type": "point",
+      "on": "ic_g2_axes",
+      "x": "ic_t",
+      "y": "(5)*(step(ic_t-(120))-step(ic_t-(219.975)))",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "ic_g2_xlab",
+      "type": "text",
+      "text": "t (ms)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "right",
+      "on": "ic_g2_axes",
+      "at": [
+        "300",
+        "-3"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ic_g2_ylab",
+      "type": "text",
+      "text": "emf (V)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "ic_g2_axes",
+      "at": [
+        "3",
+        "1.1"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "id_loop",
+      "label": "loop, seen side-on",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ffd166",
+      "width": 5,
+      "fill": "#ffd166",
+      "fill_opacity": 0.12,
+      "points": [
+        [
+          "-2.754783",
+          "-0.45"
+        ],
+        [
+          "-2.757189",
+          "-0.246427"
+        ],
+        [
+          "-2.764314",
+          "-0.050678"
+        ],
+        [
+          "-2.775886",
+          "0.129725"
+        ],
+        [
+          "-2.791458",
+          "0.287851"
+        ],
+        [
+          "-2.810433",
+          "0.41762"
+        ],
+        [
+          "-2.832081",
+          "0.514048"
+        ],
+        [
+          "-2.855571",
+          "0.573428"
+        ],
+        [
+          "-2.88",
+          "0.593478"
+        ],
+        [
+          "-2.904429",
+          "0.573428"
+        ],
+        [
+          "-2.927919",
+          "0.514048"
+        ],
+        [
+          "-2.949567",
+          "0.41762"
+        ],
+        [
+          "-2.968542",
+          "0.287851"
+        ],
+        [
+          "-2.984114",
+          "0.129725"
+        ],
+        [
+          "-2.995686",
+          "-0.050678"
+        ],
+        [
+          "-3.002811",
+          "-0.246427"
+        ],
+        [
+          "-3.005217",
+          "-0.45"
+        ],
+        [
+          "-3.002811",
+          "-0.653573"
+        ],
+        [
+          "-2.995686",
+          "-0.849322"
+        ],
+        [
+          "-2.984114",
+          "-1.029725"
+        ],
+        [
+          "-2.968542",
+          "-1.187851"
+        ],
+        [
+          "-2.949567",
+          "-1.31762"
+        ],
+        [
+          "-2.927919",
+          "-1.414048"
+        ],
+        [
+          "-2.904429",
+          "-1.473428"
+        ],
+        [
+          "-2.88",
+          "-1.493478"
+        ],
+        [
+          "-2.855571",
+          "-1.473428"
+        ],
+        [
+          "-2.832081",
+          "-1.414048"
+        ],
+        [
+          "-2.810433",
+          "-1.31762"
+        ],
+        [
+          "-2.791458",
+          "-1.187851"
+        ],
+        [
+          "-2.775886",
+          "-1.029725"
+        ],
+        [
+          "-2.764314",
+          "-0.849322"
+        ],
+        [
+          "-2.757189",
+          "-0.653573"
+        ]
+      ]
+    },
+    {
+      "id": "id_n",
+      "type": "text",
+      "text": "n = 50",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-2.88",
+        "0.99756"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "id_mag_s",
+      "label": "S pole of the magnet",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 2,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.55,
+      "points": [
+        [
+          "((-6.219130435+(0.010434783)*id_t)-1.252173913)",
+          "-0.867391"
+        ],
+        [
+          "(-6.219130435+(0.010434783)*id_t)",
+          "-0.867391"
+        ],
+        [
+          "(-6.219130435+(0.010434783)*id_t)",
+          "-0.032609"
+        ],
+        [
+          "((-6.219130435+(0.010434783)*id_t)-1.252173913)",
+          "-0.032609"
+        ]
+      ]
+    },
+    {
+      "id": "id_mag_ls",
+      "type": "text",
+      "text": "S",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "((((-6.219130435+(0.010434783)*id_t)-1.252173913))+((-6.219130435+(0.010434783)*id_t)))/2",
+        "-0.45"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "id_mag_n",
+      "label": "N pole of the magnet",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ff6b6b",
+      "width": 2,
+      "fill": "#ff6b6b",
+      "fill_opacity": 0.55,
+      "points": [
+        [
+          "(-6.219130435+(0.010434783)*id_t)",
+          "-0.867391"
+        ],
+        [
+          "((-6.219130435+(0.010434783)*id_t)+1.252173913)",
+          "-0.867391"
+        ],
+        [
+          "((-6.219130435+(0.010434783)*id_t)+1.252173913)",
+          "-0.032609"
+        ],
+        [
+          "(-6.219130435+(0.010434783)*id_t)",
+          "-0.032609"
+        ]
+      ]
+    },
+    {
+      "id": "id_mag_ln",
+      "type": "text",
+      "text": "N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "(((-6.219130435+(0.010434783)*id_t))+(((-6.219130435+(0.010434783)*id_t)+1.252173913)))/2",
+        "-0.45"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "id_cap0",
+      "type": "text",
+      "text": "Magnet far away: no flux change, no current.",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.68",
+        "-3.214286"
+      ],
+      "color": "#c9ced6",
+      "max_width": 435.5
+    },
+    {
+      "id": "id_cap1",
+      "type": "text",
+      "text": "Flux growing: the induced field opposes the magnet (counter-clockwise seen from the magnet).",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.68",
+        "-3.214286"
+      ],
+      "color": "#58c4dd",
+      "max_width": 435.5
+    },
+    {
+      "id": "id_ccw1_0",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-2.88",
+        "-1.180435"
+      ],
+      "to": [
+        "-2.88",
+        "0.280435"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "end",
+      "label": "induced current, counter-clockwise"
+    },
+    {
+      "id": "id_cap2",
+      "type": "text",
+      "text": "Flux falling: the induced field points along the magnet's (clockwise seen from the magnet).",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.68",
+        "-3.214286"
+      ],
+      "color": "#58c4dd",
+      "max_width": 435.5
+    },
+    {
+      "id": "id_cw2_0",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-2.88",
+        "0.280435"
+      ],
+      "to": [
+        "-2.88",
+        "-1.180435"
+      ],
+      "color": "#58c4dd",
+      "width": 6.0,
+      "arrow": "end",
+      "label": "induced current, clockwise"
+    },
+    {
+      "id": "id_cap3",
+      "type": "text",
+      "text": "Magnet far away: no flux change, no current.",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-3.68",
+        "-3.214286"
+      ],
+      "color": "#c9ced6",
+      "max_width": 435.5
+    },
+    {
+      "id": "id_hdr",
+      "type": "text",
+      "text": "n = 50, magnet passes through",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "4.059184"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "id_phi",
+      "type": "text",
+      "text": "Phi = {((2)/(1+((-0.32+(0.001)*(id_t))/0.08)^2)^1.5):.2f} mWb",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "3.508163"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "id_emf",
+      "type": "text",
+      "text": "emf = -N dPhi/dt = {((46.875)*(-0.32+(0.001)*(id_t))/(1+((-0.32+(0.001)*(id_t))/0.08)^2)^2.5):.2f} V",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-7.779564",
+        "2.957143"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "id_g1_axes",
+      "label": "g1 graph",
+      "type": "axes",
+      "x_range": [
+        0,
+        640.0,
+        200.0
+      ],
+      "y_range": [
+        0.0,
+        2.2,
+        0.5
+      ],
+      "rect": [
+        761.44,
+        173.4,
+        278.72,
+        117.6
+      ],
+      "show": true,
+      "tick_format": "decimal",
+      "tick_label_size": 20.0
+    },
+    {
+      "id": "id_g1_phi",
+      "label": "flux curve",
+      "type": "graph",
+      "on": "id_g1_axes",
+      "expr": "(2)/(1+((-0.32+(0.001)*(x))/0.08)^2)^1.5",
+      "x_range": [
+        0,
+        "id_t"
+      ],
+      "color": "#ffd166",
+      "width": 3
+    },
+    {
+      "id": "id_g1_phi_dot",
+      "type": "point",
+      "on": "id_g1_axes",
+      "x": "id_t",
+      "y": "(2)/(1+((-0.32+(0.001)*(id_t))/0.08)^2)^1.5",
+      "radius": 6,
+      "color": "#ffd166"
+    },
+    {
+      "id": "id_g1_xlab",
+      "type": "text",
+      "text": "t (ms)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "id_g1_axes",
+      "at": [
+        "150",
+        "-5.4"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "id_g1_ylab",
+      "type": "text",
+      "text": "Phi (mWb)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "id_g1_axes",
+      "at": [
+        "6.4",
+        "2.42"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "id_g2_axes",
+      "label": "g2 graph",
+      "type": "axes",
+      "x_range": [
+        0,
+        640.0,
+        200.0
+      ],
+      "y_range": [
+        -1.287975,
+        1.287975,
+        0.5
+      ],
+      "rect": [
+        761.44,
+        369.40000000000003,
+        278.72,
+        117.6
+      ],
+      "show": true,
+      "tick_format": "decimal",
+      "tick_label_size": 20.0
+    },
+    {
+      "id": "id_g2_emf",
+      "label": "emf curve",
+      "type": "graph",
+      "on": "id_g2_axes",
+      "expr": "(46.875)*(-0.32+(0.001)*(x))/(1+((-0.32+(0.001)*(x))/0.08)^2)^2.5",
+      "x_range": [
+        0,
+        "id_t"
+      ],
+      "color": "#58c4dd",
+      "width": 3
+    },
+    {
+      "id": "id_g2_emf_dot",
+      "type": "point",
+      "on": "id_g2_axes",
+      "x": "id_t",
+      "y": "(46.875)*(-0.32+(0.001)*(id_t))/(1+((-0.32+(0.001)*(id_t))/0.08)^2)^2.5",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "id_g2_xlab",
+      "type": "text",
+      "text": "t (ms)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "right",
+      "on": "id_g2_axes",
+      "at": [
+        "640",
+        "-1.803165"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "id_g2_ylab",
+      "type": "text",
+      "text": "emf (V)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "id_g2_axes",
+      "at": [
+        "3",
+        "1.1"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ia_cw1_0_lbl",
+      "type": "text",
+      "text": "I",
+      "on": "world",
+      "at": [
+        "((((-0.405+(-0.0165)*ia_t+0.825)+-0.495))+(((-0.405+(-0.0165)*ia_t+0.825)+0.495)))/2",
+        "((1.2)+(1.2))/2-0.4"
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "ib_cw1_0_lbl",
+      "type": "text",
+      "text": "I",
+      "on": "world",
+      "at": [
+        "((((-0.405+(-0.033)*ib_t+0.825)+-0.495))+(((-0.405+(-0.033)*ib_t+0.825)+0.495)))/2",
+        "((1.2)+(1.2))/2-0.4"
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "ic_ccw1_0_lbl",
+      "type": "text",
+      "text": "I",
+      "on": "world",
+      "at": [
+        "((((-5.355+(0.0165)*ic_t+0.825)+0.495))+(((-5.355+(0.0165)*ic_t+0.825)+-0.495)))/2",
+        "((1.2)+(1.2))/2-0.4"
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "id_ccw1_0_lbl",
+      "type": "text",
+      "text": "I",
+      "on": "world",
+      "at": [
+        "((-2.88)+(-2.88))/2",
+        "((-1.180435)+(0.280435))/2-0.4"
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "id_cw2_0_lbl",
+      "type": "text",
+      "text": "I",
+      "on": "world",
+      "at": [
+        "((-2.88)+(-2.88))/2",
+        "((0.280435)+(-1.180435))/2-0.4"
+      ],
+      "size": 24.0,
+      "align": "center"
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "text": "A loop of 50 turns, area 0.02 m^2, enters a field B = 0.5 T.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "text": "Flux rises 0 to 0.01 Wb in 0.1 s: emf = 50 x 0.01 Wb / 0.1 s = 5 V.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "text": "Double the speed to 2 m/s: the flux changes twice as fast, so emf = 10 V.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c4",
+      "type": "text",
+      "text": "Pull the loop out: the flux falls, the emf flips sign (Lenz's law).",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c5",
+      "type": "text",
+      "text": "A magnet through the loop: emf swings positive then negative.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_title",
+      "action": "fade_in",
+      "target": "title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world",
+      "action": "create",
+      "target": "world",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ground",
+      "action": "create",
+      "target": "world_ground",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_region",
+      "action": "fade_in",
+      "target": "ia_region",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s0",
+      "action": "create",
+      "target": "ia_s0",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s1",
+      "action": "create",
+      "target": "ia_s1",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s2",
+      "action": "create",
+      "target": "ia_s2",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s3",
+      "action": "create",
+      "target": "ia_s3",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s4",
+      "action": "create",
+      "target": "ia_s4",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s5",
+      "action": "create",
+      "target": "ia_s5",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s6",
+      "action": "create",
+      "target": "ia_s6",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s7",
+      "action": "create",
+      "target": "ia_s7",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s8",
+      "action": "create",
+      "target": "ia_s8",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s9",
+      "action": "create",
+      "target": "ia_s9",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s10",
+      "action": "create",
+      "target": "ia_s10",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s11",
+      "action": "create",
+      "target": "ia_s11",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s12",
+      "action": "create",
+      "target": "ia_s12",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s13",
+      "action": "create",
+      "target": "ia_s13",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s14",
+      "action": "create",
+      "target": "ia_s14",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s15",
+      "action": "create",
+      "target": "ia_s15",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s16",
+      "action": "create",
+      "target": "ia_s16",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s17",
+      "action": "create",
+      "target": "ia_s17",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s18",
+      "action": "create",
+      "target": "ia_s18",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s19",
+      "action": "create",
+      "target": "ia_s19",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_s20",
+      "action": "create",
+      "target": "ia_s20",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_loop",
+      "action": "fade_in",
+      "target": "ia_loop",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_loop2",
+      "action": "fade_in",
+      "target": "ia_loop2",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_n",
+      "action": "fade_in",
+      "target": "ia_n",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_cap0",
+      "action": "fade_in",
+      "target": "ia_cap0",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_cap0",
+      "action": "fade_out",
+      "target": "ia_cap0",
+      "start": 2.667,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_cap1",
+      "action": "fade_in",
+      "target": "ia_cap1",
+      "start": 2.667,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_cap1",
+      "action": "fade_out",
+      "target": "ia_cap1",
+      "start": 6.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_cw1_0",
+      "action": "fade_in",
+      "target": "ia_cw1_0",
+      "start": 2.667,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_cw1_0",
+      "action": "fade_out",
+      "target": "ia_cw1_0",
+      "start": 6.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_cw1_1",
+      "action": "fade_in",
+      "target": "ia_cw1_1",
+      "start": 2.667,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_cw1_1",
+      "action": "fade_out",
+      "target": "ia_cw1_1",
+      "start": 6.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_cw1_2",
+      "action": "fade_in",
+      "target": "ia_cw1_2",
+      "start": 2.667,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_cw1_2",
+      "action": "fade_out",
+      "target": "ia_cw1_2",
+      "start": 6.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_cw1_3",
+      "action": "fade_in",
+      "target": "ia_cw1_3",
+      "start": 2.667,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_cw1_3",
+      "action": "fade_out",
+      "target": "ia_cw1_3",
+      "start": 6.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_cap2",
+      "action": "fade_in",
+      "target": "ia_cap2",
+      "start": 6.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_hdr",
+      "action": "fade_in",
+      "target": "ia_hdr",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_phi",
+      "action": "fade_in",
+      "target": "ia_phi",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_emf",
+      "action": "fade_in",
+      "target": "ia_emf",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_g1_axes",
+      "action": "create",
+      "target": "ia_g1_axes",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_g1_phi",
+      "action": "fade_in",
+      "target": "ia_g1_phi",
+      "start": 0.8,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_g1_phi_dot",
+      "action": "fade_in",
+      "target": "ia_g1_phi_dot",
+      "start": 0.8,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_g1_xlab",
+      "action": "create",
+      "target": "ia_g1_xlab",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_g1_ylab",
+      "action": "create",
+      "target": "ia_g1_ylab",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_g2_axes",
+      "action": "create",
+      "target": "ia_g2_axes",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_g2_emf",
+      "action": "fade_in",
+      "target": "ia_g2_emf",
+      "start": 0.8,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ia_g2_emf_dot",
+      "action": "fade_in",
+      "target": "ia_g2_emf_dot",
+      "start": 0.8,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_g2_xlab",
+      "action": "create",
+      "target": "ia_g2_xlab",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ia_g2_ylab",
+      "action": "create",
+      "target": "ia_g2_ylab",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_ia_t",
+      "action": "tween",
+      "tracker": "ia_t",
+      "from": 0.0,
+      "to": 300.0,
+      "start": 0.8,
+      "duration": 7.0,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_out_ia_region",
+      "action": "fade_out",
+      "target": "ia_region",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s0",
+      "action": "fade_out",
+      "target": "ia_s0",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s1",
+      "action": "fade_out",
+      "target": "ia_s1",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s2",
+      "action": "fade_out",
+      "target": "ia_s2",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s3",
+      "action": "fade_out",
+      "target": "ia_s3",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s4",
+      "action": "fade_out",
+      "target": "ia_s4",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s5",
+      "action": "fade_out",
+      "target": "ia_s5",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s6",
+      "action": "fade_out",
+      "target": "ia_s6",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s7",
+      "action": "fade_out",
+      "target": "ia_s7",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s8",
+      "action": "fade_out",
+      "target": "ia_s8",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s9",
+      "action": "fade_out",
+      "target": "ia_s9",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s10",
+      "action": "fade_out",
+      "target": "ia_s10",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s11",
+      "action": "fade_out",
+      "target": "ia_s11",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s12",
+      "action": "fade_out",
+      "target": "ia_s12",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s13",
+      "action": "fade_out",
+      "target": "ia_s13",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s14",
+      "action": "fade_out",
+      "target": "ia_s14",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s15",
+      "action": "fade_out",
+      "target": "ia_s15",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s16",
+      "action": "fade_out",
+      "target": "ia_s16",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s17",
+      "action": "fade_out",
+      "target": "ia_s17",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s18",
+      "action": "fade_out",
+      "target": "ia_s18",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s19",
+      "action": "fade_out",
+      "target": "ia_s19",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_s20",
+      "action": "fade_out",
+      "target": "ia_s20",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_loop",
+      "action": "fade_out",
+      "target": "ia_loop",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_loop2",
+      "action": "fade_out",
+      "target": "ia_loop2",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_n",
+      "action": "fade_out",
+      "target": "ia_n",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_cap2",
+      "action": "fade_out",
+      "target": "ia_cap2",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_hdr",
+      "action": "fade_out",
+      "target": "ia_hdr",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_phi",
+      "action": "fade_out",
+      "target": "ia_phi",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_emf",
+      "action": "fade_out",
+      "target": "ia_emf",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_g1_axes",
+      "action": "fade_out",
+      "target": "ia_g1_axes",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_g1_phi",
+      "action": "fade_out",
+      "target": "ia_g1_phi",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_g1_phi_dot",
+      "action": "fade_out",
+      "target": "ia_g1_phi_dot",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_g1_xlab",
+      "action": "fade_out",
+      "target": "ia_g1_xlab",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_g1_ylab",
+      "action": "fade_out",
+      "target": "ia_g1_ylab",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_g2_axes",
+      "action": "fade_out",
+      "target": "ia_g2_axes",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_g2_emf",
+      "action": "fade_out",
+      "target": "ia_g2_emf",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_g2_emf_dot",
+      "action": "fade_out",
+      "target": "ia_g2_emf_dot",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_g2_xlab",
+      "action": "fade_out",
+      "target": "ia_g2_xlab",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ia_g2_ylab",
+      "action": "fade_out",
+      "target": "ia_g2_ylab",
+      "start": 9.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_region",
+      "action": "fade_in",
+      "target": "ib_region",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s0",
+      "action": "create",
+      "target": "ib_s0",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s1",
+      "action": "create",
+      "target": "ib_s1",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s2",
+      "action": "create",
+      "target": "ib_s2",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s3",
+      "action": "create",
+      "target": "ib_s3",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s4",
+      "action": "create",
+      "target": "ib_s4",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s5",
+      "action": "create",
+      "target": "ib_s5",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s6",
+      "action": "create",
+      "target": "ib_s6",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s7",
+      "action": "create",
+      "target": "ib_s7",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s8",
+      "action": "create",
+      "target": "ib_s8",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s9",
+      "action": "create",
+      "target": "ib_s9",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s10",
+      "action": "create",
+      "target": "ib_s10",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s11",
+      "action": "create",
+      "target": "ib_s11",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s12",
+      "action": "create",
+      "target": "ib_s12",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s13",
+      "action": "create",
+      "target": "ib_s13",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s14",
+      "action": "create",
+      "target": "ib_s14",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s15",
+      "action": "create",
+      "target": "ib_s15",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s16",
+      "action": "create",
+      "target": "ib_s16",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s17",
+      "action": "create",
+      "target": "ib_s17",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s18",
+      "action": "create",
+      "target": "ib_s18",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s19",
+      "action": "create",
+      "target": "ib_s19",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_s20",
+      "action": "create",
+      "target": "ib_s20",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_loop",
+      "action": "fade_in",
+      "target": "ib_loop",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_loop2",
+      "action": "fade_in",
+      "target": "ib_loop2",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_n",
+      "action": "fade_in",
+      "target": "ib_n",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_cap0",
+      "action": "fade_in",
+      "target": "ib_cap0",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_cap0",
+      "action": "fade_out",
+      "target": "ib_cap0",
+      "start": 12.634,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_cap1",
+      "action": "fade_in",
+      "target": "ib_cap1",
+      "start": 12.634,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_cap1",
+      "action": "fade_out",
+      "target": "ib_cap1",
+      "start": 14.8,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_cw1_0",
+      "action": "fade_in",
+      "target": "ib_cw1_0",
+      "start": 12.634,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_cw1_0",
+      "action": "fade_out",
+      "target": "ib_cw1_0",
+      "start": 14.8,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_cw1_1",
+      "action": "fade_in",
+      "target": "ib_cw1_1",
+      "start": 12.634,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_cw1_1",
+      "action": "fade_out",
+      "target": "ib_cw1_1",
+      "start": 14.8,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_cw1_2",
+      "action": "fade_in",
+      "target": "ib_cw1_2",
+      "start": 12.634,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_cw1_2",
+      "action": "fade_out",
+      "target": "ib_cw1_2",
+      "start": 14.8,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_cw1_3",
+      "action": "fade_in",
+      "target": "ib_cw1_3",
+      "start": 12.634,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_cw1_3",
+      "action": "fade_out",
+      "target": "ib_cw1_3",
+      "start": 14.8,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_cap2",
+      "action": "fade_in",
+      "target": "ib_cap2",
+      "start": 14.8,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_hdr",
+      "action": "fade_in",
+      "target": "ib_hdr",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_phi",
+      "action": "fade_in",
+      "target": "ib_phi",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_emf",
+      "action": "fade_in",
+      "target": "ib_emf",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_g1_axes",
+      "action": "create",
+      "target": "ib_g1_axes",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_g1_phi",
+      "action": "fade_in",
+      "target": "ib_g1_phi",
+      "start": 10.9,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_g1_phi_dot",
+      "action": "fade_in",
+      "target": "ib_g1_phi_dot",
+      "start": 10.9,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_g1_xlab",
+      "action": "create",
+      "target": "ib_g1_xlab",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_g1_ylab",
+      "action": "create",
+      "target": "ib_g1_ylab",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_g2_axes",
+      "action": "create",
+      "target": "ib_g2_axes",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_g2_emf",
+      "action": "fade_in",
+      "target": "ib_g2_emf",
+      "start": 10.9,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ib_g2_emf_dot",
+      "action": "fade_in",
+      "target": "ib_g2_emf_dot",
+      "start": 10.9,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_g2_xlab",
+      "action": "create",
+      "target": "ib_g2_xlab",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ib_g2_ylab",
+      "action": "create",
+      "target": "ib_g2_ylab",
+      "start": 10.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_ib_t",
+      "action": "tween",
+      "tracker": "ib_t",
+      "from": 0.0,
+      "to": 150.0,
+      "start": 10.9,
+      "duration": 6.5,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_out_ib_region",
+      "action": "fade_out",
+      "target": "ib_region",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s0",
+      "action": "fade_out",
+      "target": "ib_s0",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s1",
+      "action": "fade_out",
+      "target": "ib_s1",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s2",
+      "action": "fade_out",
+      "target": "ib_s2",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s3",
+      "action": "fade_out",
+      "target": "ib_s3",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s4",
+      "action": "fade_out",
+      "target": "ib_s4",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s5",
+      "action": "fade_out",
+      "target": "ib_s5",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s6",
+      "action": "fade_out",
+      "target": "ib_s6",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s7",
+      "action": "fade_out",
+      "target": "ib_s7",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s8",
+      "action": "fade_out",
+      "target": "ib_s8",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s9",
+      "action": "fade_out",
+      "target": "ib_s9",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s10",
+      "action": "fade_out",
+      "target": "ib_s10",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s11",
+      "action": "fade_out",
+      "target": "ib_s11",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s12",
+      "action": "fade_out",
+      "target": "ib_s12",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s13",
+      "action": "fade_out",
+      "target": "ib_s13",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s14",
+      "action": "fade_out",
+      "target": "ib_s14",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s15",
+      "action": "fade_out",
+      "target": "ib_s15",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s16",
+      "action": "fade_out",
+      "target": "ib_s16",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s17",
+      "action": "fade_out",
+      "target": "ib_s17",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s18",
+      "action": "fade_out",
+      "target": "ib_s18",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s19",
+      "action": "fade_out",
+      "target": "ib_s19",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_s20",
+      "action": "fade_out",
+      "target": "ib_s20",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_loop",
+      "action": "fade_out",
+      "target": "ib_loop",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_loop2",
+      "action": "fade_out",
+      "target": "ib_loop2",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_n",
+      "action": "fade_out",
+      "target": "ib_n",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_cap2",
+      "action": "fade_out",
+      "target": "ib_cap2",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_hdr",
+      "action": "fade_out",
+      "target": "ib_hdr",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_phi",
+      "action": "fade_out",
+      "target": "ib_phi",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_emf",
+      "action": "fade_out",
+      "target": "ib_emf",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_g1_axes",
+      "action": "fade_out",
+      "target": "ib_g1_axes",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_g1_phi",
+      "action": "fade_out",
+      "target": "ib_g1_phi",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_g1_phi_dot",
+      "action": "fade_out",
+      "target": "ib_g1_phi_dot",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_g1_xlab",
+      "action": "fade_out",
+      "target": "ib_g1_xlab",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_g1_ylab",
+      "action": "fade_out",
+      "target": "ib_g1_ylab",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_g2_axes",
+      "action": "fade_out",
+      "target": "ib_g2_axes",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_g2_emf",
+      "action": "fade_out",
+      "target": "ib_g2_emf",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_g2_emf_dot",
+      "action": "fade_out",
+      "target": "ib_g2_emf_dot",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_g2_xlab",
+      "action": "fade_out",
+      "target": "ib_g2_xlab",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ib_g2_ylab",
+      "action": "fade_out",
+      "target": "ib_g2_ylab",
+      "start": 17.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_region",
+      "action": "fade_in",
+      "target": "ic_region",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s0",
+      "action": "create",
+      "target": "ic_s0",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s1",
+      "action": "create",
+      "target": "ic_s1",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s2",
+      "action": "create",
+      "target": "ic_s2",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s3",
+      "action": "create",
+      "target": "ic_s3",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s4",
+      "action": "create",
+      "target": "ic_s4",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s5",
+      "action": "create",
+      "target": "ic_s5",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s6",
+      "action": "create",
+      "target": "ic_s6",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s7",
+      "action": "create",
+      "target": "ic_s7",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s8",
+      "action": "create",
+      "target": "ic_s8",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s9",
+      "action": "create",
+      "target": "ic_s9",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s10",
+      "action": "create",
+      "target": "ic_s10",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s11",
+      "action": "create",
+      "target": "ic_s11",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s12",
+      "action": "create",
+      "target": "ic_s12",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s13",
+      "action": "create",
+      "target": "ic_s13",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s14",
+      "action": "create",
+      "target": "ic_s14",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s15",
+      "action": "create",
+      "target": "ic_s15",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s16",
+      "action": "create",
+      "target": "ic_s16",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s17",
+      "action": "create",
+      "target": "ic_s17",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s18",
+      "action": "create",
+      "target": "ic_s18",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s19",
+      "action": "create",
+      "target": "ic_s19",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_s20",
+      "action": "create",
+      "target": "ic_s20",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_loop",
+      "action": "fade_in",
+      "target": "ic_loop",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_loop2",
+      "action": "fade_in",
+      "target": "ic_loop2",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_n",
+      "action": "fade_in",
+      "target": "ic_n",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_cap0",
+      "action": "fade_in",
+      "target": "ic_cap0",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_cap0",
+      "action": "fade_out",
+      "target": "ic_cap0",
+      "start": 21.2,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_cap1",
+      "action": "fade_in",
+      "target": "ic_cap1",
+      "start": 21.2,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_cap1",
+      "action": "fade_out",
+      "target": "ic_cap1",
+      "start": 23.533,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_ccw1_0",
+      "action": "fade_in",
+      "target": "ic_ccw1_0",
+      "start": 21.2,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_ccw1_0",
+      "action": "fade_out",
+      "target": "ic_ccw1_0",
+      "start": 23.533,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_ccw1_1",
+      "action": "fade_in",
+      "target": "ic_ccw1_1",
+      "start": 21.2,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_ccw1_1",
+      "action": "fade_out",
+      "target": "ic_ccw1_1",
+      "start": 23.533,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_ccw1_2",
+      "action": "fade_in",
+      "target": "ic_ccw1_2",
+      "start": 21.2,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_ccw1_2",
+      "action": "fade_out",
+      "target": "ic_ccw1_2",
+      "start": 23.533,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_ccw1_3",
+      "action": "fade_in",
+      "target": "ic_ccw1_3",
+      "start": 21.2,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_ccw1_3",
+      "action": "fade_out",
+      "target": "ic_ccw1_3",
+      "start": 23.533,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_cap2",
+      "action": "fade_in",
+      "target": "ic_cap2",
+      "start": 23.533,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_hdr",
+      "action": "fade_in",
+      "target": "ic_hdr",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_phi",
+      "action": "fade_in",
+      "target": "ic_phi",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_emf",
+      "action": "fade_in",
+      "target": "ic_emf",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_g1_axes",
+      "action": "create",
+      "target": "ic_g1_axes",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_g1_phi",
+      "action": "fade_in",
+      "target": "ic_g1_phi",
+      "start": 18.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_g1_phi_dot",
+      "action": "fade_in",
+      "target": "ic_g1_phi_dot",
+      "start": 18.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_g1_xlab",
+      "action": "create",
+      "target": "ic_g1_xlab",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_g1_ylab",
+      "action": "create",
+      "target": "ic_g1_ylab",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_g2_axes",
+      "action": "create",
+      "target": "ic_g2_axes",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_g2_emf",
+      "action": "fade_in",
+      "target": "ic_g2_emf",
+      "start": 18.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ic_g2_emf_dot",
+      "action": "fade_in",
+      "target": "ic_g2_emf_dot",
+      "start": 18.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_g2_xlab",
+      "action": "create",
+      "target": "ic_g2_xlab",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_ic_g2_ylab",
+      "action": "create",
+      "target": "ic_g2_ylab",
+      "start": 17.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_ic_t",
+      "action": "tween",
+      "tracker": "ic_t",
+      "from": 0.0,
+      "to": 300.0,
+      "start": 18.4,
+      "duration": 7.0,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_out_ic_region",
+      "action": "fade_out",
+      "target": "ic_region",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s0",
+      "action": "fade_out",
+      "target": "ic_s0",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s1",
+      "action": "fade_out",
+      "target": "ic_s1",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s2",
+      "action": "fade_out",
+      "target": "ic_s2",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s3",
+      "action": "fade_out",
+      "target": "ic_s3",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s4",
+      "action": "fade_out",
+      "target": "ic_s4",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s5",
+      "action": "fade_out",
+      "target": "ic_s5",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s6",
+      "action": "fade_out",
+      "target": "ic_s6",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s7",
+      "action": "fade_out",
+      "target": "ic_s7",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s8",
+      "action": "fade_out",
+      "target": "ic_s8",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s9",
+      "action": "fade_out",
+      "target": "ic_s9",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s10",
+      "action": "fade_out",
+      "target": "ic_s10",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s11",
+      "action": "fade_out",
+      "target": "ic_s11",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s12",
+      "action": "fade_out",
+      "target": "ic_s12",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s13",
+      "action": "fade_out",
+      "target": "ic_s13",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s14",
+      "action": "fade_out",
+      "target": "ic_s14",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s15",
+      "action": "fade_out",
+      "target": "ic_s15",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s16",
+      "action": "fade_out",
+      "target": "ic_s16",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s17",
+      "action": "fade_out",
+      "target": "ic_s17",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s18",
+      "action": "fade_out",
+      "target": "ic_s18",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s19",
+      "action": "fade_out",
+      "target": "ic_s19",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_s20",
+      "action": "fade_out",
+      "target": "ic_s20",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_loop",
+      "action": "fade_out",
+      "target": "ic_loop",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_loop2",
+      "action": "fade_out",
+      "target": "ic_loop2",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_n",
+      "action": "fade_out",
+      "target": "ic_n",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_cap2",
+      "action": "fade_out",
+      "target": "ic_cap2",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_hdr",
+      "action": "fade_out",
+      "target": "ic_hdr",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_phi",
+      "action": "fade_out",
+      "target": "ic_phi",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_emf",
+      "action": "fade_out",
+      "target": "ic_emf",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_g1_axes",
+      "action": "fade_out",
+      "target": "ic_g1_axes",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_g1_phi",
+      "action": "fade_out",
+      "target": "ic_g1_phi",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_g1_phi_dot",
+      "action": "fade_out",
+      "target": "ic_g1_phi_dot",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_g1_xlab",
+      "action": "fade_out",
+      "target": "ic_g1_xlab",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_g1_ylab",
+      "action": "fade_out",
+      "target": "ic_g1_ylab",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_g2_axes",
+      "action": "fade_out",
+      "target": "ic_g2_axes",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_g2_emf",
+      "action": "fade_out",
+      "target": "ic_g2_emf",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_g2_emf_dot",
+      "action": "fade_out",
+      "target": "ic_g2_emf_dot",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_g2_xlab",
+      "action": "fade_out",
+      "target": "ic_g2_xlab",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_ic_g2_ylab",
+      "action": "fade_out",
+      "target": "ic_g2_ylab",
+      "start": 25.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_loop",
+      "action": "fade_in",
+      "target": "id_loop",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_n",
+      "action": "fade_in",
+      "target": "id_n",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_mag_s",
+      "action": "fade_in",
+      "target": "id_mag_s",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_mag_ls",
+      "action": "fade_in",
+      "target": "id_mag_ls",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_mag_n",
+      "action": "fade_in",
+      "target": "id_mag_n",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_mag_ln",
+      "action": "fade_in",
+      "target": "id_mag_ln",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_cap0",
+      "action": "fade_in",
+      "target": "id_cap0",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_id_cap0",
+      "action": "fade_out",
+      "target": "id_cap0",
+      "start": 26.874,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_cap1",
+      "action": "fade_in",
+      "target": "id_cap1",
+      "start": 26.874,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_id_cap1",
+      "action": "fade_out",
+      "target": "id_cap1",
+      "start": 29.9,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_ccw1_0",
+      "action": "fade_in",
+      "target": "id_ccw1_0",
+      "start": 26.874,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_id_ccw1_0",
+      "action": "fade_out",
+      "target": "id_ccw1_0",
+      "start": 29.9,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_cap2",
+      "action": "fade_in",
+      "target": "id_cap2",
+      "start": 29.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_id_cap2",
+      "action": "fade_out",
+      "target": "id_cap2",
+      "start": 32.926,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_cw2_0",
+      "action": "fade_in",
+      "target": "id_cw2_0",
+      "start": 29.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_id_cw2_0",
+      "action": "fade_out",
+      "target": "id_cw2_0",
+      "start": 32.926,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_cap3",
+      "action": "fade_in",
+      "target": "id_cap3",
+      "start": 32.926,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_hdr",
+      "action": "fade_in",
+      "target": "id_hdr",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_phi",
+      "action": "fade_in",
+      "target": "id_phi",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_emf",
+      "action": "fade_in",
+      "target": "id_emf",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_id_g1_axes",
+      "action": "create",
+      "target": "id_g1_axes",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_g1_phi",
+      "action": "fade_in",
+      "target": "id_g1_phi",
+      "start": 26.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_g1_phi_dot",
+      "action": "fade_in",
+      "target": "id_g1_phi_dot",
+      "start": 26.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_id_g1_xlab",
+      "action": "create",
+      "target": "id_g1_xlab",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_id_g1_ylab",
+      "action": "create",
+      "target": "id_g1_ylab",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_id_g2_axes",
+      "action": "create",
+      "target": "id_g2_axes",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_g2_emf",
+      "action": "fade_in",
+      "target": "id_g2_emf",
+      "start": 26.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_id_g2_emf_dot",
+      "action": "fade_in",
+      "target": "id_g2_emf_dot",
+      "start": 26.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_id_g2_xlab",
+      "action": "create",
+      "target": "id_g2_xlab",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_id_g2_ylab",
+      "action": "create",
+      "target": "id_g2_ylab",
+      "start": 25.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_id_t",
+      "action": "tween",
+      "tracker": "id_t",
+      "from": 0.0,
+      "to": 640.0,
+      "start": 26.4,
+      "duration": 7.0,
+      "ease": "linear"
+    },
+    {
+      "id": "fadein_ia_cw1_0_lbl",
+      "action": "fade_in",
+      "target": "ia_cw1_0_lbl",
+      "start": 2.667,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_ia_cw1_0_lbl",
+      "action": "fade_out",
+      "target": "ia_cw1_0_lbl",
+      "start": 6.4,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_ib_cw1_0_lbl",
+      "action": "fade_in",
+      "target": "ib_cw1_0_lbl",
+      "start": 12.634,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_ib_cw1_0_lbl",
+      "action": "fade_out",
+      "target": "ib_cw1_0_lbl",
+      "start": 14.8,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_ic_ccw1_0_lbl",
+      "action": "fade_in",
+      "target": "ic_ccw1_0_lbl",
+      "start": 21.2,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_ic_ccw1_0_lbl",
+      "action": "fade_out",
+      "target": "ic_ccw1_0_lbl",
+      "start": 23.533,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_id_ccw1_0_lbl",
+      "action": "fade_in",
+      "target": "id_ccw1_0_lbl",
+      "start": 26.874,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_id_ccw1_0_lbl",
+      "action": "fade_out",
+      "target": "id_ccw1_0_lbl",
+      "start": 29.9,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_id_cw2_0_lbl",
+      "action": "fade_in",
+      "target": "id_cw2_0_lbl",
+      "start": 29.9,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_id_cw2_0_lbl",
+      "action": "fade_out",
+      "target": "id_cw2_0_lbl",
+      "start": 32.926,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c1",
+      "action": "fade_in",
+      "target": "c1",
+      "start": 0.9,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c1",
+      "action": "fade_out",
+      "target": "c1",
+      "start": 5.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c2",
+      "action": "fade_in",
+      "target": "c2",
+      "start": 5.4,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c2",
+      "action": "fade_out",
+      "target": "c2",
+      "start": 10.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c3",
+      "action": "fade_in",
+      "target": "c3",
+      "start": 11.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c3",
+      "action": "fade_out",
+      "target": "c3",
+      "start": 17.5,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c4",
+      "action": "fade_in",
+      "target": "c4",
+      "start": 18.5,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c4",
+      "action": "fade_out",
+      "target": "c4",
+      "start": 25.5,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c5",
+      "action": "fade_in",
+      "target": "c5",
+      "start": 26.5,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c5",
+      "action": "fade_out",
+      "target": "c5",
+      "start": 33.5,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "secondary"
+}

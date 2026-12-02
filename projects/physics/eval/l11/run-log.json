@@ -1,0 +1,414 @@
+{
+ "checks": [
+  {
+   "what": "bank angle at 20 m/s",
+   "expr": "atan(v^2/(r*g))*180/pi",
+   "vars": {
+    "v": 20,
+    "r": 100,
+    "g": 9.81
+   },
+   "cas": 22.183040936565043,
+   "tool": 22.183040936565043,
+   "ok": true
+  },
+  {
+   "what": "net force m v^2/r",
+   "expr": "m*v^2/r",
+   "vars": {
+    "m": 1000,
+    "v": 20,
+    "r": 100
+   },
+   "cas": 4000,
+   "tool": 3999.999999999999,
+   "ok": true
+  },
+  {
+   "what": "bank angle at 10 m/s (half v)",
+   "expr": "atan(v^2/(r*g))*180/pi",
+   "vars": {
+    "v": 10,
+    "r": 100,
+    "g": 9.81
+   },
+   "cas": 5.820443639707242,
+   "tool": 5.820443639707242,
+   "ok": true
+  },
+  {
+   "what": "bank angle at 26 m/s",
+   "expr": "atan(v^2/(r*g))*180/pi",
+   "vars": {
+    "v": 26,
+    "r": 100,
+    "g": 9.81
+   },
+   "cas": 34.57044560266644,
+   "tool": 34.57044560266644,
+   "ok": true
+  },
+  {
+   "what": "ideal speed at 22.2 deg",
+   "expr": "sqrt(r*g*tan(th*pi/180))",
+   "vars": {
+    "r": 100,
+    "g": 9.81,
+    "th": 22.183040936565043
+   },
+   "cas": 20,
+   "tool": 20,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Banked curve",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Banked curve\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Banked curve: tan(theta) = v^2 / (r g)",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Banked curve: tan(theta) = v^2\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": 0,
+    "x_max": 16,
+    "y_min": 0,
+    "y_max": 8.4,
+    "y_axis": false,
+    "scale_bar": false,
+    "axis_labels": false,
+    "rect": [
+     30,
+     85,
+     1220,
+     575
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..8.4 m, g = 9.81 m/s^2, 76.2 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (76.2 px/m horizontally, 68.5 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,8.4],\"rect\":[30,85,1220,575],\"px_per_m\":[76.25,68.4524],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "world",
+    "fields": {
+     "show_x_axis": false
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"world\"],\"summary\":\"set show_x_axis on `world`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "phys_rotation",
+   "args": {
+    "id": "b0",
+    "mode": "banked",
+    "speed": 20,
+    "radius": 100,
+    "g": 9.81,
+    "mass": 1000,
+    "size": 1.5,
+    "duration": 10.5,
+    "fade_out": true,
+    "start": 0
+   },
+   "r": "{\"created\":[\"b0_road\",\"b0_car\",\"b0_cm\",\"b0_mg\",\"b0_normal\",\"b0_net\",\"b0_to_centre\",\"b0_mg_lbl\",\"b0_normal_lbl\",\"b0_net_lbl\",\"b0_to_centre_lbl\",\"b0_ideal\",\"b0_angle\",\"b0_car_info\",\"b0_track\",\"b0_axis\",\"b0_car_top\",\"b0_centripetal\",\"b0_centripetal_lbl\",\"b0_velocity\",\"b0_velocity_lbl\",\"b0_radius_line\",\"b0_top_lbl\"],\"changed\":[],\"summary\":\"rotation `b0`: banked curve r = 100 m at 22.183 deg, ideal speed 20 m/s\",\"warnings\":[],\"data\":{\"mode\":\"banked\",\"theta_deg\":22.183040936565043,\"tan_theta\":0.40774719673802234,\"radius\":100,\"v_ideal\":20,\"v\":20,\"matched\":true,\"mg\":9810,\"normal\":10594.154048341943,\"f"
+  },
+  "{\"mode\":\"banked\",\"theta_deg\":22.183040936565043,\"tan_theta\":0.40774719673802234,\"radius\":100,\"v_ideal\":20,\"v\":20,\"matched\":true,\"mg\":9810,\"normal\":10594.154048341943,\"f_net\":3999.999999999999,\"f_centripetal\":4000,\"lap_time\":31.41592653589793,\"top_view\":true,\"units\":\"m, m/s, N, deg\",\"slow\":2.991993,\"",
+  {
+   "tool": "phys_rotation",
+   "args": {
+    "id": "b1",
+    "mode": "banked",
+    "speed": 10,
+    "radius": 100,
+    "g": 9.81,
+    "mass": 1000,
+    "size": 1.5,
+    "duration": 10.5,
+    "fade_out": true,
+    "start": 11.3
+   },
+   "r": "{\"created\":[\"b1_road\",\"b1_car\",\"b1_cm\",\"b1_mg\",\"b1_normal\",\"b1_net\",\"b1_to_centre\",\"b1_mg_lbl\",\"b1_normal_lbl\",\"b1_net_lbl\",\"b1_to_centre_lbl\",\"b1_ideal\",\"b1_angle\",\"b1_car_info\",\"b1_track\",\"b1_axis\",\"b1_car_top\",\"b1_centripetal\",\"b1_centripetal_lbl\",\"b1_velocity\",\"b1_velocity_lbl\",\"b1_radius_line\",\"b1_top_lbl\"],\"changed\":[],\"summary\":\"rotation `b1`: banked curve r = 100 m at 5.82 deg, ideal speed 10 m/s\",\"warnings\":[],\"data\":{\"mode\":\"banked\",\"theta_deg\":5.820443639707242,\"tan_theta\":0.1019367991845056,\"radius\":100,\"v_ideal\":10,\"v\":10,\"matched\":true,\"mg\":9810,\"normal\":9860.836678497419,\"f_net\""
+  },
+  "{\"mode\":\"banked\",\"theta_deg\":5.820443639707242,\"tan_theta\":0.1019367991845056,\"radius\":100,\"v_ideal\":10,\"v\":10,\"matched\":true,\"mg\":9810,\"normal\":9860.836678497419,\"f_net\":999.9999999999999,\"f_centripetal\":1000,\"lap_time\":62.83185307179586,\"top_view\":true,\"units\":\"m, m/s, N, deg\",\"slow\":5.983986,\"phy",
+  {
+   "tool": "phys_rotation",
+   "args": {
+    "id": "b2",
+    "mode": "banked",
+    "speed": 26,
+    "radius": 100,
+    "g": 9.81,
+    "mass": 1000,
+    "size": 1.5,
+    "duration": 10.5,
+    "fade_out": true,
+    "start": 22.6
+   },
+   "r": "{\"created\":[\"b2_road\",\"b2_car\",\"b2_cm\",\"b2_mg\",\"b2_normal\",\"b2_net\",\"b2_to_centre\",\"b2_mg_lbl\",\"b2_normal_lbl\",\"b2_net_lbl\",\"b2_to_centre_lbl\",\"b2_ideal\",\"b2_angle\",\"b2_car_info\",\"b2_track\",\"b2_axis\",\"b2_car_top\",\"b2_centripetal\",\"b2_centripetal_lbl\",\"b2_velocity\",\"b2_velocity_lbl\",\"b2_radius_line\",\"b2_top_lbl\"],\"changed\":[],\"summary\":\"rotation `b2`: banked curve r = 100 m at 34.57 deg, ideal speed 26 m/s\",\"warnings\":[],\"data\":{\"mode\":\"banked\",\"theta_deg\":34.57044560266644,\"tan_theta\":0.6890927624872579,\"radius\":100,\"v_ideal\":26,\"v\":26,\"matched\":true,\"mg\":9810,\"normal\":11913.593076817757,\"f_ne"
+  },
+  "{\"mode\":\"banked\",\"theta_deg\":34.57044560266644,\"tan_theta\":0.6890927624872579,\"radius\":100,\"v_ideal\":26,\"v\":26,\"matched\":true,\"mg\":9810,\"normal\":11913.593076817757,\"f_net\":6760,\"f_centripetal\":6760,\"lap_time\":24.1660973353061,\"top_view\":true,\"units\":\"m, m/s, N, deg\",\"slow\":2.301533,\"physical_time\":2",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "atan(v^2/(r*g))*180/pi",
+    "vars": {
+     "v": 20,
+     "r": 100,
+     "g": 9.81
+    }
+   },
+   "r": "22.183040936565043"
+  },
+  "check ok: bank angle at 20 m/s = 22.183040936565043",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*v^2/r",
+    "vars": {
+     "m": 1000,
+     "v": 20,
+     "r": 100
+    }
+   },
+   "r": "4000"
+  },
+  "check ok: net force m v^2/r = 4000",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "atan(v^2/(r*g))*180/pi",
+    "vars": {
+     "v": 10,
+     "r": 100,
+     "g": 9.81
+    }
+   },
+   "r": "5.820443639707242"
+  },
+  "check ok: bank angle at 10 m/s (half v) = 5.820443639707242",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "atan(v^2/(r*g))*180/pi",
+    "vars": {
+     "v": 26,
+     "r": 100,
+     "g": 9.81
+    }
+   },
+   "r": "34.57044560266644"
+  },
+  "check ok: bank angle at 26 m/s = 34.57044560266644",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(r*g*tan(th*pi/180))",
+    "vars": {
+     "r": 100,
+     "g": 9.81,
+     "th": 22.183040936565043
+    }
+   },
+   "r": "20"
+  },
+  "check ok: ideal speed at 22.2 deg = 20",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "v = 20 m/s, r = 100 m: tan(theta) = 400/981, so theta = 22.2 deg."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"v = 20 m/s, r = 100 m: tan(the\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.9,\"end\":1.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 5.3999999999999995,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 5.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":5.4,\"end\":5.8}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "No friction needed: N sin(theta) supplies m v^2/r = 4000 N."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"No friction needed: N sin(thet\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 5.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 5.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":5.8,\"end\":6.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 10.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 10.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":10.6,\"end\":11}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Half the speed, v = 10 m/s: v^2 is 4 times smaller, theta = 5.8 deg."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Half the speed, v = 10 m/s: v^\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 12.200000000000001,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 12.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":12.2,\"end\":12.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 21.300000000000004,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 21.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":21.3,\"end\":21.7}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Faster, v = 26 m/s: tan(theta) = 676/981, so theta = 34.6 deg."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Faster, v = 26 m/s: tan(theta)\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 23.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 23.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":23.5,\"end\":23.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 32.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 32.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":32.6,\"end\":33}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 0 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Banked curve\\\", 34.9s, 76 objects, 152 actions, 4 vars\",\"warnings\":[],\"data\":{\"title\":\"Banked curve\",\"duration\":34.9,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"b0_t\":0,\"b1_t\":0,\"b2_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Banked curve: tan(theta) =…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"b0_road\",\"kind\":\"polygon\",\"name\":\"banked road cross-section\"},{\"id\":\"b0_car\",\"kind\":\"polygon\",\"name\":\"car\"},{\"id\":\"b0_cm\",\"kind\":\"point\",\"name\":\"centre of mass\"},{\"id\":\"b0"
+  },
+  "duration: 34.9s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/l11/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/l11/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/l11/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/l11/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/l11.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l11.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1047,\"encoded_frames\":1047,\"duration\":34.9,\"scene_duration\":34.9,\"size_bytes\":5361629,\"elapsed_s\":4.53}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l11.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1047,\"encoded_frames\":1047,\"duration\":34.9,\"scene_duration\":34.9,\"size_bytes\":5361629,\"elapsed_s\":4.53}",
+  "done"
+ ]
+}

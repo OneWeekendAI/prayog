@@ -1,0 +1,652 @@
+{
+ "checks": [
+  {
+   "what": "isothermal W = nRT ln(V2/V1)",
+   "expr": "n*8.314462618*T*ln(V2/V1)",
+   "vars": {
+    "n": 1,
+    "T": 300,
+    "V1": 12.3,
+    "V2": 24.6
+   },
+   "cas": 1728.9438964613287,
+   "tool": 1728.9438964613287,
+   "ok": true
+  },
+  {
+   "what": "isothermal W = 1729 J",
+   "expr": "8.314462618*300*ln(2)",
+   "vars": {},
+   "cas": 1728.9438964613287,
+   "tool": 1728.94,
+   "ok": true
+  },
+  {
+   "what": "cycle area = (P1 - P2)(V2 - V1)",
+   "expr": "(Pa-Pb)*(V2-V1)",
+   "vars": {
+    "Pa": 202.79177117073172,
+    "Pb": 101.39588558536586,
+    "V1": 12.3,
+    "V2": 24.6
+   },
+   "cas": 1247.1693927000001,
+   "tool": 1247.169392699992,
+   "ok": true
+  },
+  {
+   "what": "isobaric leg W = P (V2 - V1)",
+   "expr": "P*(V2-V1)",
+   "vars": {
+    "P": 202.79177117073172,
+    "V1": 12.3,
+    "V2": 24.6
+   },
+   "cas": 2494.3387854000002,
+   "tool": 2494.3387854000002,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "PV diagram and work",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"PV diagram and work\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "PV diagram: work = area",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"PV diagram: work = area\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": -8,
+    "x_max": 8,
+    "y_min": -4.5,
+    "y_max": 4.5,
+    "y_axis": false,
+    "scale_bar": false,
+    "axis_labels": false,
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\"],\"changed\":[],\"summary\":\"world `world`: x -8..8 m, y -4.5..4.5 m, g = 9.81 m/s^2, 54.4 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[-8,8],\"y_range\":[-4.5,4.5],\"rect\":[204,95,871,490],\"px_per_m\":[54.4375,54.4444],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_gas",
+   "args": {
+    "id": "g1",
+    "process": "isothermal",
+    "n": 1,
+    "t": 300,
+    "v1": 12.3,
+    "v2": 24.6,
+    "pressure_unit": "kPa",
+    "size": 2.5,
+    "duration": 9,
+    "fade_out": true,
+    "start": 0
+   },
+   "r": "{\"created\":[\"g1_top\",\"g1_bottom\",\"g1_wall\",\"g1_piston\",\"g1_rod\",\"g1_cyl_l\",\"g1_p0\",\"g1_p1\",\"g1_p2\",\"g1_p3\",\"g1_p4\",\"g1_p5\",\"g1_p6\",\"g1_p7\",\"g1_p8\",\"g1_p9\",\"g1_p10\",\"g1_p11\",\"g1_p12\",\"g1_p13\",\"g1_p14\",\"g1_p15\",\"g1_p16\",\"g1_p17\",\"g1_p18\",\"g1_p19\",\"g1_p20\",\"g1_p21\",\"g1_p22\",\"g1_p23\",\"g1_p24\",\"g1_p25\",\"g1_p26\",\"g1_p27\",\"g1_p28\",\"g1_p29\",\"g1_rP\",\"g1_rV\",\"g1_rT\",\"g1_rn\",\"g1_rW\",\"g1_pv_axes\",\"g1_pv_xlab\",\"g1_pv_ylab\",\"g1_pv_seg0\",\"g1_pv_dot\"],\"changed\":[],\"summary\":\"gas `g1`: isothermal, W = 1729 J\",\"warnings\":[],\"data\":{\"id\":\"g1\",\"process\":\"isothermal\",\"n_mol\":1,\"gamma\":1.6666666666666667,\"particles"
+  },
+  "{\"id\":\"g1\",\"process\":\"isothermal\",\"n_mol\":1,\"gamma\":1.6666666666666667,\"particles\":30,\"segments\":[{\"process\":\"isothermal\",\"v1_l\":12.3,\"v2_l\":24.6,\"t1_k\":300,\"t2_k\":300,\"p1_kpa\":202.79177117073172,\"p2_kpa\":101.39588558536586,\"work_j\":1728.9438964613287}],\"work_total_j\":1728.9438964613287,\"area_j\":null,\"p_unit\":\"kPa\",\"v_min_l\":12.3,\"v_max_l\":24.6,\"p_max_kpa\":202.79177117073172,\"t_max_k\":300,\"tracker\":\"g1_u\",\"volume_tracker\":\"g1_vl\",\"piston_units_per_litre\":0.32082551594746705,\"start\":0,\"motion_starts\":0.8,\"motion_end\":9.8,\"end\":10.3,\"fade_out_at\":9.85,\"chain_start\":10}",
+  {
+   "tool": "phys_gas",
+   "args": {
+    "id": "g2",
+    "process": "cycle",
+    "cycle": "rectangle",
+    "n": 1,
+    "t": 300,
+    "v1": 12.3,
+    "v2": 24.6,
+    "pressure_unit": "kPa",
+    "size": 2.5,
+    "duration": 20,
+    "fade_out": false,
+    "start": 10
+   },
+   "r": "{\"created\":[\"g2_top\",\"g2_bottom\",\"g2_wall\",\"g2_piston\",\"g2_rod\",\"g2_cyl_l\",\"g2_p0\",\"g2_p1\",\"g2_p2\",\"g2_p3\",\"g2_p4\",\"g2_p5\",\"g2_p6\",\"g2_p7\",\"g2_p8\",\"g2_p9\",\"g2_p10\",\"g2_p11\",\"g2_p12\",\"g2_p13\",\"g2_p14\",\"g2_p15\",\"g2_p16\",\"g2_p17\",\"g2_p18\",\"g2_p19\",\"g2_p20\",\"g2_p21\",\"g2_p22\",\"g2_p23\",\"g2_p24\",\"g2_p25\",\"g2_p26\",\"g2_p27\",\"g2_p28\",\"g2_p29\",\"g2_rP\",\"g2_rV\",\"g2_rT\",\"g2_rn\",\"g2_rW\",\"g2_pv_axes\",\"g2_pv_xlab\",\"g2_pv_ylab\",\"g2_area\",\"g2_area_l\",\"g2_pv_seg0\",\"g2_pt0\",\"g2_pv_seg1\",\"g2_pt1\",\"g2_pv_seg2\",\"g2_pt2\",\"g2_pv_seg3\",\"g2_pt3\",\"g2_pv_dot\"],\"changed\":[],\"summary\":\"gas `g2`: cycle, W = 1247 J\",\"warnings\""
+  },
+  "{\"id\":\"g2\",\"process\":\"cycle\",\"n_mol\":1,\"gamma\":1.6666666666666667,\"particles\":30,\"segments\":[{\"process\":\"isobaric\",\"v1_l\":12.3,\"v2_l\":24.6,\"t1_k\":300,\"t2_k\":600,\"p1_kpa\":202.79177117073172,\"p2_kpa\":202.79177117073172,\"work_j\":2494.3387854000002},{\"process\":\"isochoric\",\"v1_l\":24.6,\"v2_l\":24.6,\"t1_k\":600,\"t2_k\":300,\"p1_kpa\":202.79177117073172,\"p2_kpa\":101.39588558536586,\"work_j\":0},{\"process\":\"isobaric\",\"v1_l\":24.6,\"v2_l\":12.3,\"t1_k\":300,\"t2_k\":150,\"p1_kpa\":101.39588558536586,\"p2_kpa\":101.39588558536586,\"work_j\":-1247.1693927000001},{\"process\":\"isochoric\",\"v1_l\":12.3,\"v2_l\":12.3,\"t1_k\":150,\"t2_k\":300,\"p1_kpa\":101.39588558536586,\"p2_kpa\":202.79177117073172,\"work_j\":0}],\"work_total_j\":1247.1693927000001,\"area_j\":1247.169392699992,\"p_unit\":\"kPa\",\"v_min_l\":12.3,\"v_max_l\":24.6,\"p_max_kpa\":202.79177117073175,\"t_max_k\":600,\"tracker\":\"g2_u\",\"volume_tracker\":\"g2_vl\",\"piston_units_per_litre\":0.32082551594746705,\"start\":10,\"motion_starts\":10.8,\"motion_end\":30.8,\"end\":31.3}",
+  {
+   "tool": "object_delete",
+   "args": {
+    "ids": [
+     "g1_cyl_l"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[\"g1_cyl_l\"],\"summary\":\"deleted 1 object(s) (g1_cyl_l) and 2 action(s)\",\"warnings\":[],\"data\":{\"deleted\":[\"g1_cyl_l\"],\"actions_removed\":2}}"
+  },
+  {
+   "tool": "object_delete",
+   "args": {
+    "ids": [
+     "g2_cyl_l"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[\"g2_cyl_l\"],\"summary\":\"deleted 1 object(s) (g2_cyl_l) and 1 action(s)\",\"warnings\":[],\"data\":{\"deleted\":[\"g2_cyl_l\"],\"actions_removed\":1}}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "g1_pv_xlab",
+    "fields": {
+     "at": [
+      "30",
+      "-0.8"
+     ]
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"g1_pv_xlab\"],\"summary\":\"set at on `g1_pv_xlab`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "g2_pv_xlab",
+    "fields": {
+     "at": [
+      "30",
+      "-90"
+     ]
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"g2_pv_xlab\"],\"summary\":\"set at on `g2_pv_xlab`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "g2_pt0",
+    "fields": {
+     "text": "A",
+     "at": [
+      "11.3",
+      "215"
+     ],
+     "align": "right"
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"g2_pt0\"],\"summary\":\"set text, at, align on `g2_pt0`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "g2_pt1",
+    "fields": {
+     "text": "B",
+     "at": [
+      "25.8",
+      "215"
+     ],
+     "align": "left"
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"g2_pt1\"],\"summary\":\"set text, at, align on `g2_pt1`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "g2_pt2",
+    "fields": {
+     "text": "C",
+     "at": [
+      "25.8",
+      "88"
+     ],
+     "align": "left"
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"g2_pt2\"],\"summary\":\"set text, at, align on `g2_pt2`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "g2_pt3",
+    "fields": {
+     "text": "D",
+     "at": [
+      "11.3",
+      "88"
+     ],
+     "align": "right"
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"g2_pt3\"],\"summary\":\"set text, at, align on `g2_pt3`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "g2_area_l",
+    "fields": {
+     "text": "1247 J",
+     "size": 22
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"g2_area_l\"],\"summary\":\"set text, size on `g2_area_l`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "world",
+    "fields": {
+     "show_x_axis": false
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"world\"],\"summary\":\"set show_x_axis on `world`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "shape_polygon",
+   "args": {
+    "id": "g1_shade",
+    "points": [
+     [
+      12.3,
+      0
+     ],
+     [
+      12.3,
+      202.792
+     ],
+     [
+      12.813,
+      194.68
+     ],
+     [
+      13.325,
+      187.192
+     ],
+     [
+      13.838,
+      180.259
+     ],
+     [
+      14.35,
+      173.821
+     ],
+     [
+      14.863,
+      167.828
+     ],
+     [
+      15.375,
+      162.233
+     ],
+     [
+      15.888,
+      157
+     ],
+     [
+      16.4,
+      152.094
+     ],
+     [
+      16.913,
+      147.485
+     ],
+     [
+      17.425,
+      143.147
+     ],
+     [
+      17.938,
+      139.057
+     ],
+     [
+      18.45,
+      135.194
+     ],
+     [
+      18.963,
+      131.541
+     ],
+     [
+      19.475,
+      128.079
+     ],
+     [
+      19.988,
+      124.795
+     ],
+     [
+      20.5,
+      121.675
+     ],
+     [
+      21.013,
+      118.707
+     ],
+     [
+      21.525,
+      115.881
+     ],
+     [
+      22.038,
+      113.186
+     ],
+     [
+      22.55,
+      110.614
+     ],
+     [
+      23.063,
+      108.156
+     ],
+     [
+      23.575,
+      105.804
+     ],
+     [
+      24.088,
+      103.553
+     ],
+     [
+      24.6,
+      101.396
+     ],
+     [
+      24.6,
+      0
+     ]
+    ],
+    "space": "g1_pv_axes",
+    "style": {
+     "color": "accent",
+     "fill": "accent",
+     "fill_opacity": 0.3
+    }
+   },
+   "r": "{\"created\":[\"g1_shade\"],\"changed\":[],\"summary\":\"polygon `g1_shade` with 27 corners\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "g1_shade",
+    "start": 5.2,
+    "duration": 0.6
+   },
+   "r": "{\"created\":[\"fadein_g1_shade\"],\"changed\":[\"g1_shade\"],\"summary\":\"fade in `g1_shade` at 5.2s for 0.6s\",\"warnings\":[],\"data\":{\"action\":\"fadein_g1_shade\",\"start\":5.2,\"end\":5.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "g1_shade",
+    "start": 9.85,
+    "duration": 0.45
+   },
+   "r": "{\"created\":[\"fadeout_g1_shade\"],\"changed\":[\"g1_shade\"],\"summary\":\"fade out `g1_shade` at 9.85s for 0.45s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_g1_shade\",\"start\":9.85,\"end\":10.3}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "g1_shade_l",
+    "text": "area = W = 1729 J",
+    "at": [
+     "18.5",
+     "45"
+    ],
+    "space": "g1_pv_axes",
+    "size": 20
+   },
+   "r": "{\"created\":[\"g1_shade_l\"],\"changed\":[],\"summary\":\"text `g1_shade_l`: \\\"area = W = 1729 J\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "g1_shade_l",
+    "start": 5.4,
+    "duration": 0.6
+   },
+   "r": "{\"created\":[\"fadein_g1_shade_l\"],\"changed\":[\"g1_shade_l\"],\"summary\":\"fade in `g1_shade_l` at 5.4s for 0.6s\",\"warnings\":[],\"data\":{\"action\":\"fadein_g1_shade_l\",\"start\":5.4,\"end\":6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "g1_shade_l",
+    "start": 9.85,
+    "duration": 0.45
+   },
+   "r": "{\"created\":[\"fadeout_g1_shade_l\"],\"changed\":[\"g1_shade_l\"],\"summary\":\"fade out `g1_shade_l` at 9.85s for 0.45s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_g1_shade_l\",\"start\":9.85,\"end\":10.3}}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "n*8.314462618*T*ln(V2/V1)",
+    "vars": {
+     "n": 1,
+     "T": 300,
+     "V1": 12.3,
+     "V2": 24.6
+    }
+   },
+   "r": "1728.9438964613287"
+  },
+  "check ok: isothermal W = nRT ln(V2/V1) = 1728.9438964613287",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "8.314462618*300*ln(2)",
+    "vars": {}
+   },
+   "r": "1728.9438964613287"
+  },
+  "check ok: isothermal W = 1729 J = 1728.9438964613287",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(Pa-Pb)*(V2-V1)",
+    "vars": {
+     "Pa": 202.79177117073172,
+     "Pb": 101.39588558536586,
+     "V1": 12.3,
+     "V2": 24.6
+    }
+   },
+   "r": "1247.1693927000001"
+  },
+  "check ok: cycle area = (P1 - P2)(V2 - V1) = 1247.1693927000001",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "P*(V2-V1)",
+    "vars": {
+     "P": 202.79177117073172,
+     "V1": 12.3,
+     "V2": 24.6
+    }
+   },
+   "r": "2494.3387854000002"
+  },
+  "check ok: isobaric leg W = P (V2 - V1) = 2494.3387854000002",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "The gas expands at 300 K. Work = area under the curve."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"The gas expands at 300 K. Work\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.9,\"end\":1.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 3.8000000000000003,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 3.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":3.8,\"end\":4.2}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Isothermal: W = nRT ln(V2/V1) = 1 mol x 8.31 J/(mol K) x 300 K x ln 2 = 1729 J."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Isothermal: W = nRT ln(V2/V1) \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 4.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 4.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":4.2,\"end\":4.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 9.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 9.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":9.9,\"end\":10.3}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "A cycle: expand at 203 kPa, cool, compress at 101 kPa, heat."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"A cycle: expand at 203 kPa, co\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 10.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 10.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":10.9,\"end\":11.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 17.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 17.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":17.6,\"end\":18}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Net work = enclosed area = (203 kPa - 101 kPa) x 12.3 L = 1247 J."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Net work = enclosed area = (20\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 18,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 18s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":18,\"end\":18.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 30.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 30.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":30.1,\"end\":30.5}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_too_small_for_audience\",\"ids\":[\"g1_pv_axes\"],\"message\":\"tick labels of `g1_pv_axes` have size 18, below the minimum of 20 for a secondary audience\"},{\"severity\":\"warning\",\"code\":\"text_too_small_for_audience\",\"ids\":[\"g2_pv_axes\"],\"message\":\"tick labels of `g2_pv_axes` have size 18, below the minimum of 20 for a secondary audience\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` "
+  },
+  "lint before autofix: 3 issue(s): [?] tick labels of `g1_pv_axes` have size 18, below the minimum of 20 for a secondary audience | [?] tick labels of `g2_pv_axes` have size 18, below the minimum of 20 for a secondary audience | [?] caption `c1` is shown for 2.9s but needs 3.6s to read or hear (54 chars)",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_too_small_for_audience\",\"ids\":[\"g1_pv_axes\"],\"what\":\"`g1_pv_axes` tick_label_size raised to 20\"},{\"code\":\"text_too_small_for_audience\",\"ids\":[\"g2_pv_axes\"],\"what\":\"`g2_pv_axes` tick_label_size raised to 20\"},{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.8s longer (needs 3.6s to read)\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 3 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"PV diagram and work\\\", 32.6s, 108 objects, 526 actions, 9 vars\",\"warnings\":[],\"data\":{\"title\":\"PV diagram and work\",\"duration\":32.6,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"g1_vl\":12.3,\"g1_u\":0,\"g1_sx\":0,\"g1_sy\":0,\"g2_vl\":12.3,\"g2_u\":0,\"g2_sx\":0,\"g2_sy\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"PV diagram: work = area\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"g1_top\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"g1_bottom\",\"kind\":\"segment\",\"name\":\"Line segment"
+  },
+  "duration: 32.6s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/l08/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/l08/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/l08/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/l08/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/l08.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l08.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":978,\"encoded_frames\":978,\"duration\":32.6,\"scene_duration\":32.6,\"size_bytes\":7030459,\"elapsed_s\":5.67}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l08.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":978,\"encoded_frames\":978,\"duration\":32.6,\"scene_duration\":32.6,\"size_bytes\":7030459,\"elapsed_s\":5.67}",
+  "done"
+ ]
+}
