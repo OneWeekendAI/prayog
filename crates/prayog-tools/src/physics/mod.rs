@@ -9,6 +9,7 @@ pub mod lens;
 pub mod lever;
 pub mod magnetic;
 pub mod particles;
+pub mod quantum;
 pub mod rays;
 pub mod rotation;
 pub mod sky;

@@ -13,7 +13,7 @@ use prayog_core::Compiled;
 use serde_json::Value;
 
 /// Units that may follow a number (the run of letters right after it, spaces allowed in between).
-const UNITS: &[&str] = &["m", "cm", "mm", "km", "s", "ms", "min", "h", "kg", "g", "N", "kN", "J", "kJ", "W", "kW", "Hz", "rad", "deg", "°", "K", "Pa", "kPa", "V", "A", "C", "Ohm", "%", "x", "nC", "uC", "µC", "μC", "T", "F", "H", "turns", "kohm"];
+const UNITS: &[&str] = &["m", "cm", "mm", "km", "s", "ms", "min", "h", "kg", "g", "N", "kN", "J", "kJ", "W", "kW", "Hz", "rad", "deg", "°", "K", "Pa", "kPa", "V", "A", "C", "Ohm", "%", "x", "nC", "uC", "µC", "μC", "T", "F", "H", "turns", "kohm", "eV", "nm", "fs"];
 
 fn is_phys_world(o: &Value) -> bool {
     kind_of(o) == "axes" && o.get("label").and_then(Value::as_str) == Some("Physics world")
@@ -225,7 +225,7 @@ mod tests {
 
     #[test]
     fn em_units_accepted() {
-        for ok in ["q = 5 nC", "q = 2 uC", "q = 2 µC", "q = 2 μC", "B = 0.1 T", "C = 100 F", "L = 5 H", "N = 50 turns", "R = 4 kohm"] {
+        for ok in ["q = 5 nC", "q = 2 uC", "q = 2 µC", "q = 2 μC", "B = 0.1 T", "C = 100 F", "L = 5 H", "N = 50 turns", "R = 4 kohm", "E = 0.376 eV", "L = 1 nm", "t = 2 fs"] {
             assert!(unitless_numbers(ok).is_empty(), "{ok}: {:?}", unitless_numbers(ok));
         }
     }
