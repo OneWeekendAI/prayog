@@ -38,6 +38,14 @@ fn cases() -> Vec<Case> {
             vec![],
             json!({"id": "pend", "length": 1.5, "angle": 30, "periods": 1, "start": 0}),
         ),
+        ("phys_solve", "sol", big.clone(), vec![], json!({"id": "sol", "preset": "damped_spring", "start": 0})),
+        (
+            "phys_solve",
+            "dp",
+            json!({"x_min": -3, "x_max": 3, "y_min": -3, "y_max": 1, "start": 0}),
+            vec![],
+            json!({"id": "dp", "preset": "double_pendulum", "sim_time": 2, "start": 0}),
+        ),
         ("phys_free_body", "fbd", big.clone(), vec![], json!({"id": "fbd", "mass": 2, "angle": 30, "mu": 0.2, "start": 0})),
         (
             "phys_energy_bars",
@@ -63,7 +71,7 @@ fn cases() -> Vec<Case> {
 fn every_phys_tool_is_visible_at_t0() {
     let mut failures = vec![];
     let cs = cases();
-    assert_eq!(cs.len(), 14, "all 14 phys tools");
+    assert_eq!(cs.len(), 16, "all 14 phys tools plus two phys_solve presets");
     for (tool, prefix, wargs, setup, args) in cs {
         let mut s = all_on();
         call(&mut s, "text_title", json!({"id": "title", "text": "T"})).unwrap();

@@ -33,6 +33,7 @@ pub fn defs() -> Vec<ToolDef> {
         tool!("phys_vector", "physics", 2, "A labelled force/velocity/acceleration arrow attached to a body (or a point). Components vx, vy are expressions; arrow length = scale * magnitude (metres per unit). Optional dashed x/y components. Fades out when the body's motion ends (fade_at_rest:false to keep it).", VectorArgs, r#"{"id":"v1","body":"ball","vx":"2","vy":"3-9.81*t","kind":"velocity","label":"v","scale":0.3,"components":true}"#, phys_vector),
     ];
     v.extend(super::physics_motion::defs());
+    v.extend(super::physics_solve::defs());
     v.extend(super::physics_fbd::defs());
     v.extend(super::physics_waves::defs());
     v.extend(super::physics_dynamics::defs());

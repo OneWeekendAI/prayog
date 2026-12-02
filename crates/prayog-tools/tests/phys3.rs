@@ -425,7 +425,9 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     }
     // 12 after phase 3, plus phys_kinematics (phase 5d, G3) and phys_free_fall (phase 0e)
     assert!(names.contains(&"phys_kinematics"));
-    assert_eq!(names.len(), 14);
+    // plus phys_solve (N1, phase 1c)
+    assert!(names.contains(&"phys_solve"));
+    assert_eq!(names.len(), 15);
 }
 
 // ---------------------------------------------------------------- 3f recipes
