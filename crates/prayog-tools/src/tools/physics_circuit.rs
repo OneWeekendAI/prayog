@@ -391,6 +391,13 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
             }
         }
         let sum_b: f64 = sol.branch.iter().sum();
+        if parallel {
+            // machine-readable record for the `junction_current` lint (amps into and out of each junction)
+            for (nm, i_in, i_out) in [("a", sol.i_total, sum_b), ("b", sum_b, sol.i_total)] {
+                ensure_tracker(d, &format!("{id}_junction_{nm}_in"), i_in)?;
+                ensure_tracker(d, &format!("{id}_junction_{nm}_out"), i_out)?;
+            }
+        }
         let junctions = if parallel { json!([{"name": "A", "in": sol.i_total, "out": sum_b}, {"name": "B", "in": sum_b, "out": sol.i_total}]) } else { json!([]) };
         data = json!({"layout": layout, "v": v, "r_total": sol.r_total, "i_total": sol.i_total, "branch_currents": sol.branch, "resistors": rs,
             "powers": sol.power, "junctions": junctions, "switch": match sw { Sw::Closed => "closed", Sw::Open => "open", Sw::Later(_) => "closes_at" },

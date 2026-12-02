@@ -206,6 +206,12 @@ fn surface(d: &mut Doc, c: &mut Common, a: &RaysArgs, mode: &str, (n1, n2): (f64
     // physics
     let r = if mirror { Some(reflect_angle(angle)) } else { snell(n1, n2, angle) };
     let tir = !mirror && r.is_none();
+    // machine-readable record for the `ray_snell` lint (refraction only; none under total internal reflection)
+    if let (false, Some(rd)) = (mirror, r) {
+        for (k, v) in [("n1", n1), ("n2", n2), ("i", angle), ("r", rd)] {
+            ensure_tracker(d, &format!("{id}_snell_{k}"), v)?;
+        }
+    }
     let crit = if mirror { None } else { critical_angle(n1, n2) };
     let refr_end = r.map(|rd| [p[0] + len * rd.to_radians().sin(), p[1] - len * rd.to_radians().cos()]);
     let mut pts = vec![src, refl_end, [p[0], p[1] - len * 0.9]];

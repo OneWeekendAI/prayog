@@ -35,7 +35,7 @@ pub fn make_physics_lesson_text(topic: &str, length: u32, audience: &str) -> Str
 2. Plan the beats. About {beats} beat(s): set-up (what moves, what is given), the motion with the key force or vector, the result with its formula. Write one short caption per beat with its numbers and units. If a recipe fits the topic, use it: {recipes}. A recipe is one call that builds the title, world, motion and captions and returns its key numbers; a lesson is one recipe or several played one after another (pass start times so the next one begins after the previous). Call `scene_new` first (16:9, audience matching {audience}).\n\
 3. Build. Without a fitting recipe, compose the lesson from the tier-2 tools: `phys_world` first (SI axes, ground, scale bar), then `phys_body`, `phys_vector`, `phys_projectile`, `phys_kinematics`, `phys_shm`, `phys_pendulum`, `phys_solve` (general RK4 solver: damped and driven springs, double pendulum, coupled masses, drag projectile, or custom formula forces), `phys_free_body`, `phys_collision`, `phys_circular`, `phys_wave`, `phys_orbit`, `phys_rays` (refraction with Snell's law and total internal reflection, plane mirror with virtual image, shadow of a block), `phys_energy_bars`. Follow the style guide: every number has its unit, every arrow a label, velocity arrows cyan and forces orange, every body stays inside the world. Show the setup within the first second and size each caption to its reading time up front: `lesson_autofix` shifts later actions when it stretches a caption, which desyncs physics motion.\n\
 4. Check the formulas. Every tool returns its key numbers (range, period, acceleration, energy...). For each one call `cas` (evaluate, with the inputs as vars) on the textbook formula and compare it with the tool's number; fix the scene, not the check, when they differ. Quote only checked numbers in captions.\n\
-5. Lint. Call `lint_scene`, then `lesson_autofix`, then `lint_scene` again. Besides the usual rules the physics lint reports: missing_units (a physics value or axis without units), unlabelled_vector (an arrow without a label) and body_off_world (a body leaving the world frame). Resolve everything it reports before going on.\n\
+5. Lint. Call `lint_scene`, then `lesson_autofix`, then `lint_scene` again. Besides the usual rules the physics lint reports: missing_units (a physics value or axis without units), unlabelled_vector (an arrow without a label) and body_off_world (a body leaving the world frame), ray_snell (a refraction that breaks n1 sin i = n2 sin r) and junction_current (currents at a circuit junction that do not sum equal). Resolve everything it reports before going on.\n\
 6. Look at it. Call `render_contact_sheet` and actually look at the image: an empty start, a dead tail after the motion ends, labels over bodies or over each other, clipped text. Fix and look again.\n\
 7. Save and export. Call `scene_save` with a short name, then `export_vtt` for the captions and `export_video`, and report the file paths.\n\
 \n\
@@ -85,7 +85,7 @@ Show the set-up within the first second and the motion by about 1.5 s. Real phys
 {recipes}\n\n\
 Each recipe is one call that returns its key numbers (range, period, acceleration, momentum, energy ...). Check each against the textbook formula with `cas` before quoting it.\n\n\
 ## Physics lint\n\
-`lint_scene` also reports: missing_units (a physics label or axis without units), unlabelled_vector (an arrow without a label) and body_off_world (a body that leaves its world frame at some time). Fix the cause, do not hide the object.\n",
+`lint_scene` also reports: missing_units (a physics label or axis without units), unlabelled_vector (an arrow without a label) and body_off_world (a body that leaves its world frame at some time), ray_snell (refraction angles that break Snell's law) and junction_current (currents at a junction that differ). Fix the cause, do not hide the object.\n",
         recipes = recipes().iter().map(|r| format!("- `{r}`")).collect::<Vec<_>>().join("\n"),
     )
 }
@@ -114,7 +114,7 @@ mod tests {
         assert_eq!(recipes().len(), 12);
         assert!(text.contains(STYLE_URI));
         // the lint names the prompt promises exist as lint codes
-        for code in ["missing_units", "unlabelled_vector", "body_off_world"] {
+        for code in ["missing_units", "unlabelled_vector", "body_off_world", "ray_snell", "junction_current"] {
             assert!(text.contains(code));
         }
     }

@@ -3,6 +3,9 @@
 //! - `missing_units`: a visible physics axes without unit labels, or a number in a value label (not a caption or title) without a unit.
 //! - `unlabelled_vector`: an arrow drawn on a physics frame that has no label.
 //! - `body_off_world`: a body whose centre leaves its world's frame while it is visible.
+//! - `ray_snell`: a phys_rays refraction whose recorded n1, n2, i, r break n1 sin i = n2 sin r (0.2 deg).
+//! - `junction_current`: a phys_circuit junction whose recorded currents in and out differ by more than 1e-6 A.
+//!   Both read constant trackers the tools leave in the scene (`<id>_snell_{n1,n2,i,r}`, `<id>_junction_{a,b}_{in,out}`).
 use super::lint::Issue;
 use crate::geometry::placed_at;
 use crate::scene::{arr, find_object, kind_of, obj_id};
@@ -178,6 +181,29 @@ pub fn physics_issues(cp: &Compiled, scene: &Value, times: &[f64]) -> Vec<Issue>
             let side = if c[0] < r[0] - tol { "left" } else if c[0] > r[0] + r[2] + tol { "right" } else if c[1] < r[1] - tol { "top" } else if c[1] > r[1] + r[3] + tol { "bottom" } else { continue };
             issues.push(Issue { severity: "warning", code: "body_off_world", ids: vec![obj_id(b).into(), obj_id(world).into()], message: format!("body `{}` leaves its world `{}` through the {side} edge at t={t:.1}s: enlarge the world or shorten the motion", obj_id(b), obj_id(world)) });
             break;
+        }
+    }
+
+    // ---- ray_snell / junction_current: read the constants the tools record as trackers
+    if let Some(tr) = scene.get("trackers").and_then(Value::as_object) {
+        let get = |k: String| tr.get(&k).and_then(Value::as_f64);
+        for key in tr.keys() {
+            if let Some(id) = key.strip_suffix("_snell_n1") {
+                let (Some(n1), Some(n2), Some(i), Some(r)) = (get(key.clone()), get(format!("{id}_snell_n2")), get(format!("{id}_snell_i")), get(format!("{id}_snell_r"))) else { continue };
+                // the angle the recorded n1, i and n2 imply for r, against the recorded r
+                let want = (n1 * i.to_radians().sin() / n2).clamp(-1.0, 1.0).asin().to_degrees();
+                if (want - r).abs() > 0.2 {
+                    issues.push(Issue { severity: "warning", code: "ray_snell", ids: vec![id.into()], message: format!("rays `{id}`: n1 sin i = n2 sin r fails (n1 = {n1}, i = {i:.2} deg, n2 = {n2}, r = {r:.2} deg; Snell's law gives r = {want:.2} deg): fix the angle or the indices") });
+                }
+            }
+            if let Some(id) = key.strip_suffix("_junction_a_in") {
+                for j in ["a", "b"] {
+                    let (Some(i_in), Some(i_out)) = (get(format!("{id}_junction_{j}_in")), get(format!("{id}_junction_{j}_out"))) else { continue };
+                    if (i_in - i_out).abs() > 1e-6 {
+                        issues.push(Issue { severity: "warning", code: "junction_current", ids: vec![id.into()], message: format!("circuit `{id}`: junction {} has {i_in} A in but {i_out} A out: the currents at a junction must sum equal (Kirchhoff)", j.to_uppercase()) });
+                    }
+                }
+            }
         }
     }
     issues
