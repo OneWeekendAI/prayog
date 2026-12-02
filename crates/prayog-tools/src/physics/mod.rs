@@ -5,6 +5,7 @@ pub mod circuit;
 pub mod field;
 pub mod fluid;
 pub mod lever;
+pub mod magnetic;
 pub mod particles;
 pub mod rays;
 pub mod sky;

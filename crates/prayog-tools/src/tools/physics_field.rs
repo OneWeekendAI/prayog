@@ -94,7 +94,7 @@ pub struct FieldArgs {
 }
 
 /// 3 significant digits, `a x 10^k` outside 0.01 to 10000.
-fn sci(v: f64) -> String {
+pub fn sci(v: f64) -> String {
     if v == 0.0 || !v.is_finite() {
         return "0".into();
     }
