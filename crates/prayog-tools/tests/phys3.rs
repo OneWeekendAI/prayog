@@ -427,7 +427,9 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     assert!(names.contains(&"phys_kinematics"));
     // plus phys_solve (N1, phase 1c)
     assert!(names.contains(&"phys_solve"));
-    assert_eq!(names.len(), 15);
+    // plus phys_rays (N2)
+    assert!(names.contains(&"phys_rays"));
+    assert_eq!(names.len(), 16);
 }
 
 // ---------------------------------------------------------------- 3f recipes

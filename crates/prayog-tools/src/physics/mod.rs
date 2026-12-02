@@ -1,6 +1,7 @@
 //! Simulation helpers for the `physics` toolset: a fixed-step RK4 integrator and a sampler that turns
 //! a simulated trace into keyframes within a point budget. Pure functions, no scene access.
 
+pub mod rays;
 pub mod solver;
 
 /// One classical Runge-Kutta 4 step of `y' = f(t, y)`.

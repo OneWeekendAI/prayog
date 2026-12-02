@@ -56,7 +56,10 @@ fn cases() -> Vec<Case> {
         ),
         ("phys_collision", "coll", big.clone(), vec![], json!({"id": "coll", "m1": 2, "v1": 3, "m2": 1, "v2": 0, "kind": "elastic", "start": 0})),
         ("phys_circular", "circ", sq.clone(), vec![], json!({"id": "circ", "radius": 2, "period": 2, "mass": 1, "start": 0})),
-        ("phys_orbit", "orbit", sq, vec![], json!({"id": "orbit", "a": 3, "e": 0.5, "orbits": 1, "start": 0})),
+        ("phys_orbit", "orbit", sq.clone(), vec![], json!({"id": "orbit", "a": 3, "e": 0.5, "orbits": 1, "start": 0})),
+        ("phys_rays", "rays", sq.clone(), vec![], json!({"id": "rays", "mode": "refraction", "n1": 1, "n2": 1.5, "angle": 30, "start": 0})),
+        ("phys_rays", "mir", sq.clone(), vec![], json!({"id": "mir", "mode": "mirror", "angle": 30, "start": 0})),
+        ("phys_rays", "shd", sq.clone(), vec![], json!({"id": "shd", "mode": "shadow", "start": 0})),
         (
             "phys_wave",
             "wave",
@@ -71,7 +74,7 @@ fn cases() -> Vec<Case> {
 fn every_phys_tool_is_visible_at_t0() {
     let mut failures = vec![];
     let cs = cases();
-    assert_eq!(cs.len(), 16, "all 14 phys tools plus two phys_solve presets");
+    assert_eq!(cs.len(), 19, "all 15 phys tools plus two phys_solve presets and two extra phys_rays modes");
     for (tool, prefix, wargs, setup, args) in cs {
         let mut s = all_on();
         call(&mut s, "text_title", json!({"id": "title", "text": "T"})).unwrap();
