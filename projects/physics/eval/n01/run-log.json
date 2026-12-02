@@ -1,0 +1,576 @@
+{
+ "checks": [
+  {
+   "what": "d at 1 s",
+   "expr": "g*t^2/2",
+   "vars": {
+    "g": 9.8,
+    "t": 1
+   },
+   "cas": 4.9,
+   "tool": 4.9,
+   "ok": true
+  },
+  {
+   "what": "d at 2 s",
+   "expr": "g*t^2/2",
+   "vars": {
+    "g": 9.8,
+    "t": 2
+   },
+   "cas": 19.6,
+   "tool": 19.6,
+   "ok": true
+  },
+  {
+   "what": "d at 3 s",
+   "expr": "g*t^2/2",
+   "vars": {
+    "g": 9.8,
+    "t": 3
+   },
+   "cas": 44.1,
+   "tool": 44.1,
+   "ok": true
+  },
+  {
+   "what": "v at 3 s",
+   "expr": "g*t",
+   "vars": {
+    "g": 9.8,
+    "t": 3
+   },
+   "cas": 29.400000000000002,
+   "tool": 29.4,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Why do things fall?",
+    "aspect": "16:9",
+    "audience": "primary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Why do things fall?\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Why do things fall?",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Why do things fall?\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": 0,
+    "x_max": 30,
+    "y_max": 50,
+    "g": 9.8,
+    "y_axis": true,
+    "scale_bar": false,
+    "axis_labels": true,
+    "rect": [
+     160,
+     95,
+     480,
+     420
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..30 m, y 0..50 m, g = 9.8 m/s^2, 16.0 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (16.0 px/m horizontally, 8.4 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,30],\"y_range\":[0,50],\"rect\":[160,95,480,420],\"px_per_m\":[16,8.4],\"g\":9.8,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_projectile",
+   "args": {
+    "id": "ball",
+    "speed": 0.01,
+    "angle": -90,
+    "height": 45,
+    "x0": 10,
+    "g": 9.8,
+    "time_scale": 7,
+    "size": 3,
+    "markers": false,
+    "trail": true,
+    "start": 0
+   },
+   "r": "{\"created\":[\"ball\",\"ball_path\"],\"changed\":[],\"summary\":\"projectile `ball`: range 0.0 m, peak 45.0 m, flight 3.029437 s\",\"warnings\":[],\"data\":{\"id\":\"ball\",\"time\":\"ball_t\",\"range\":0,\"peak_height\":45,\"flight_time\":3.029437,\"time_to_peak\":0,\"vx\":0,\"vy0\":-0.01,\"impact_speed\":29.698486,\"g\":9.8,\"x0\":10,\"x_expr\":\"(10)+(0)*ball_t\",\"y_expr\":\"45+(-0.01)*ball_t-4.9*ball_t^2\",\"speed_expr\":\"sqrt((0)^2+((-0.01)-9.8*ball_t)^2)\",\"height_expr\":\"45+(-0.01)*ball_t-4.9*ball_t^2\",\"start\":0,\"flight_starts\":0.6,\"end\":21.806,\"time_scale\":7}}"
+  },
+  "{\"id\":\"ball\",\"time\":\"ball_t\",\"range\":0,\"peak_height\":45,\"flight_time\":3.029437,\"time_to_peak\":0,\"vx\":0,\"vy0\":-0.01,\"impact_speed\":29.698486,\"g\":9.8,\"x0\":10,\"x_expr\":\"(10)+(0)*ball_t\",\"y_expr\":\"45+(-0.01)*ball_t-4.9*ball_t^2\",\"speed_expr\":\"sqrt((0)^2+((-0.01)-9.8*ball_t)^2)\",\"height_expr\":\"45+(-0.01)",
+  {
+   "tool": "text_value",
+   "args": {
+    "id": "ro",
+    "template": "t = {ball_t:.1f} s\nv = {g*ball_t:.1f} m/s",
+    "at": [
+     1000,
+     250
+    ],
+    "size": 44,
+    "align": "center",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"ro\"],\"changed\":[],\"summary\":\"live text `ro`: \\\"t = {ball_t:.1f} s\\nv = {g*ball\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ro",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ro\"],\"changed\":[\"ro\"],\"summary\":\"fade in `ro` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ro\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "g*t^2/2",
+    "vars": {
+     "g": 9.8,
+     "t": 1
+    }
+   },
+   "r": "4.9"
+  },
+  "check ok: d at 1 s = 4.9",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "g*t^2/2",
+    "vars": {
+     "g": 9.8,
+     "t": 2
+    }
+   },
+   "r": "19.6"
+  },
+  "check ok: d at 2 s = 19.6",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "g*t^2/2",
+    "vars": {
+     "g": 9.8,
+     "t": 3
+    }
+   },
+   "r": "44.1"
+  },
+  "check ok: d at 3 s = 44.1",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "g*t",
+    "vars": {
+     "g": 9.8,
+     "t": 3
+    }
+   },
+   "r": "29.400000000000002"
+  },
+  "check ok: v at 3 s = 29.400000000000002",
+  {
+   "tool": "shape_segment",
+   "args": {
+    "id": "m1",
+    "from": [
+     1,
+     40.1
+    ],
+    "to": [
+     22,
+     40.1
+    ],
+    "space": "world",
+    "style": {
+     "color": "accent",
+     "width": 3,
+     "dash": "dashed"
+    },
+    "reveal": false
+   },
+   "r": "{\"created\":[\"m1\"],\"changed\":[],\"summary\":\"segment `m1`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "ml1",
+    "text": "1 s: fell 4.9 m",
+    "space": "world",
+    "at": [
+     22.5,
+     40.1
+    ],
+    "size": 32,
+    "align": "left"
+   },
+   "r": "{\"created\":[\"ml1\"],\"changed\":[],\"summary\":\"text `ml1`: \\\"1 s: fell 4.9 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "m1",
+    "start": 7.3999999999999995,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadein_m1\"],\"changed\":[\"m1\"],\"summary\":\"fade in `m1` at 7.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadein_m1\",\"start\":7.4,\"end\":7.7}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ml1",
+    "start": 7.3999999999999995,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadein_ml1\"],\"changed\":[\"ml1\"],\"summary\":\"fade in `ml1` at 7.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ml1\",\"start\":7.4,\"end\":7.7}}"
+  },
+  {
+   "tool": "shape_segment",
+   "args": {
+    "id": "m2",
+    "from": [
+     1,
+     25.4
+    ],
+    "to": [
+     22,
+     25.4
+    ],
+    "space": "world",
+    "style": {
+     "color": "accent",
+     "width": 3,
+     "dash": "dashed"
+    },
+    "reveal": false
+   },
+   "r": "{\"created\":[\"m2\"],\"changed\":[],\"summary\":\"segment `m2`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "ml2",
+    "text": "2 s: fell 19.6 m",
+    "space": "world",
+    "at": [
+     22.5,
+     25.4
+    ],
+    "size": 32,
+    "align": "left"
+   },
+   "r": "{\"created\":[\"ml2\"],\"changed\":[],\"summary\":\"text `ml2`: \\\"2 s: fell 19.6 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "m2",
+    "start": 14.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadein_m2\"],\"changed\":[\"m2\"],\"summary\":\"fade in `m2` at 14.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadein_m2\",\"start\":14.4,\"end\":14.7}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ml2",
+    "start": 14.4,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadein_ml2\"],\"changed\":[\"ml2\"],\"summary\":\"fade in `ml2` at 14.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ml2\",\"start\":14.4,\"end\":14.7}}"
+  },
+  {
+   "tool": "shape_segment",
+   "args": {
+    "id": "m3",
+    "from": [
+     1,
+     0.8999999999999986
+    ],
+    "to": [
+     22,
+     0.8999999999999986
+    ],
+    "space": "world",
+    "style": {
+     "color": "accent",
+     "width": 3,
+     "dash": "dashed"
+    },
+    "reveal": false
+   },
+   "r": "{\"created\":[\"m3\"],\"changed\":[],\"summary\":\"segment `m3`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "ml3",
+    "text": "3 s: fell 44.1 m",
+    "space": "world",
+    "at": [
+     22.5,
+     3.8999999999999986
+    ],
+    "size": 32,
+    "align": "left"
+   },
+   "r": "{\"created\":[\"ml3\"],\"changed\":[],\"summary\":\"text `ml3`: \\\"3 s: fell 44.1 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "m3",
+    "start": 21.400000000000002,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadein_m3\"],\"changed\":[\"m3\"],\"summary\":\"fade in `m3` at 21.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadein_m3\",\"start\":21.4,\"end\":21.7}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ml3",
+    "start": 21.400000000000002,
+    "duration": 0.3
+   },
+   "r": "{\"created\":[\"fadein_ml3\"],\"changed\":[\"ml3\"],\"summary\":\"fade in `ml3` at 21.4s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ml3\",\"start\":21.4,\"end\":21.7}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "gtxt",
+    "text": "Gravity: g = 9.8 m/s²",
+    "at": [
+     1000,
+     380
+    ],
+    "size": 36,
+    "align": "center",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"gtxt\"],\"changed\":[],\"summary\":\"text `gtxt`: \\\"Gravity: g = 9.8 m/s²\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "gtxt",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_gtxt\"],\"changed\":[\"gtxt\"],\"summary\":\"fade in `gtxt` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_gtxt\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A ball in the air falls down. Why?"
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A ball in the air falls down. \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.3,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.3,\"end\":0.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 3.8000000000000003,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 3.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":3.8,\"end\":4.2}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "The Earth pulls it down. We call that gravity."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"The Earth pulls it down. We ca\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 4.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 4.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":4.2,\"end\":4.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 5.199999999999999,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 5.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":5.2,\"end\":5.6}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "After 1 second it has fallen 4.9 metres."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"After 1 second it has fallen 4\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 5.8999999999999995,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 5.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":5.9,\"end\":6.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 11.999999999999998,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 12s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":12,\"end\":12.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "After 2 seconds: 19.6 metres. It keeps speeding up."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"After 2 seconds: 19.6 metres. \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 12.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 12.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":12.6,\"end\":13}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 19.000000000000004,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 19s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":19,\"end\":19.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c5",
+    "text": "After 3 seconds: 44.1 metres. Gravity: 9.8 m/s² per second."
+   },
+   "r": "{\"created\":[\"c5\"],\"changed\":[],\"summary\":\"caption `c5`: \\\"After 3 seconds: 44.1 metres. \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c5",
+    "start": 19.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade in `c5` at 19.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c5\",\"start\":19.6,\"end\":20}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c5",
+    "start": 23.906000000000002,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 23.906s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":23.906,\"end\":24.306}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_too_small_for_audience\",\"ids\":[\"world_xlab\"],\"message\":\"text `world_xlab` has size 24, below the minimum of 26 for a primary audience\"},{\"severity\":\"warning\",\"code\":\"text_too_small_for_audience\",\"ids\":[\"world_ylab\"],\"message\":\"text `world_ylab` has size 24, below the minimum of 26 for a primary audience\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 1.0s but need"
+  },
+  "lint before autofix: 3 issue(s): [?] text `world_xlab` has size 24, below the minimum of 26 for a primary audience | [?] text `world_ylab` has size 24, below the minimum of 26 for a primary audience | [?] caption `c2` is shown for 1.0s but needs 3.1s to read or hear (46 chars)",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_too_small_for_audience\",\"ids\":[\"world_xlab\"],\"what\":\"`world_xlab` size raised to 26\"},{\"code\":\"text_too_small_for_audience\",\"ids\":[\"world_ylab\"],\"what\":\"`world_ylab` size raised to 26\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 2.2s longer (needs 3.1s to read)\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 3 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Why do things fall?\\\", 27.5s, 21 objects, 26 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Why do things fall?\",\"duration\":27.5,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.8,\"ball_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Why do things fall?\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"ball_shape\",\"kind\":\"point\",\"name\":\"Point on Physics world\"},{\"id\":\"ball\",\"kind\":\"grou"
+  },
+  "duration: 27.5s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/n01/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/n01/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n01/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n01/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/n01.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":825,\"encoded_frames\":825,\"duration\":27.5,\"scene_duration\":27.5,\"size_bytes\":1816414,\"elapsed_s\":13.01}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":825,\"encoded_frames\":825,\"duration\":27.5,\"scene_duration\":27.5,\"size_bytes\":1816414,\"elapsed_s\":13.01}",
+  "done"
+ ]
+}

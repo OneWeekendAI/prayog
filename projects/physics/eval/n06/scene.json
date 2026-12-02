@@ -1,0 +1,2016 @@
+{
+  "version": "0.1",
+  "title": "Plane mirror reflection",
+  "duration": 26.4,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.81,
+    "m25_p1": 0.0,
+    "m25_p2": 0.0,
+    "m35_p1": 0.0,
+    "m35_p2": 0.0,
+    "m45_p1": 0.0,
+    "m45_p2": 0.0,
+    "m55_p1": 0.0,
+    "m55_p2": 0.0
+  },
+  "objects": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "Reflection in a plane mirror",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        -6.0,
+        6.0,
+        2.0
+      ],
+      "y_range": [
+        -3.3,
+        3.3,
+        1.0
+      ],
+      "rect": [
+        140.0,
+        110.0,
+        1000.0,
+        420.0
+      ],
+      "show": true,
+      "clip": true,
+      "tick_format": "decimal",
+      "show_y_axis": false
+    },
+    {
+      "id": "world_ground",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6",
+        "0"
+      ],
+      "to": [
+        "6",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 5.0
+    },
+    {
+      "id": "world_xlab",
+      "type": "text",
+      "text": "x (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "6",
+        "-4.305714"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "m25_medium",
+      "label": "mirror back",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 0,
+      "fill": "#a1887f",
+      "fill_opacity": 0.25,
+      "points": [
+        [
+          "-6",
+          "-3.3"
+        ],
+        [
+          "6",
+          "-3.3"
+        ],
+        [
+          "6",
+          "0"
+        ],
+        [
+          "-6",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "m25_boundary",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6",
+        "0"
+      ],
+      "to": [
+        "6",
+        "0"
+      ],
+      "color": "#e8eaed",
+      "width": 7.0
+    },
+    {
+      "id": "m25_normal",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "-1.98608"
+      ],
+      "to": [
+        "0",
+        "1.98608"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "m25_inc",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-0.932615",
+        "2"
+      ],
+      "to": [
+        "(-0.932615)+(0.932615)*m25_p1",
+        "(2)+(-2)*m25_p1"
+      ],
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "m25_refl",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0)+(0.932615)*m25_p2",
+        "(0)+(2)*m25_p2"
+      ],
+      "color": "#58c4dd",
+      "width": 4.0
+    },
+    {
+      "id": "m25_object",
+      "label": "object",
+      "type": "point",
+      "on": "world",
+      "x": "-0.932615",
+      "y": "2",
+      "radius": 9,
+      "color": "#ffd166"
+    },
+    {
+      "id": "m25_object_lbl",
+      "type": "text",
+      "text": "object",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-0.932615",
+        "2.408571"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "m25_image",
+      "label": "virtual image",
+      "type": "point",
+      "on": "world",
+      "x": "-0.932615",
+      "y": "-2",
+      "radius": 9,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "m25_image_lbl",
+      "type": "text",
+      "text": "virtual image",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-0.932615",
+        "-2.408571"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "m25_back1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "-0.932615",
+        "-2"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "m25_back2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0.233154",
+        "0"
+      ],
+      "to": [
+        "-0.932615",
+        "-2"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "m25_inc2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-0.932615",
+        "2"
+      ],
+      "to": [
+        "0.233154",
+        "0"
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "m25_refl2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0.233154",
+        "0"
+      ],
+      "to": [
+        "1.398923",
+        "2"
+      ],
+      "color": "#58c4dd",
+      "width": 3.0
+    },
+    {
+      "id": "rd0",
+      "type": "text",
+      "text": "angle in = 25 deg      angle out = 25 deg",
+      "pos": [
+        640.0,
+        96.0
+      ],
+      "size": 30.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "m35_medium",
+      "label": "mirror back",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 0,
+      "fill": "#a1887f",
+      "fill_opacity": 0.25,
+      "points": [
+        [
+          "-6",
+          "-3.3"
+        ],
+        [
+          "6",
+          "-3.3"
+        ],
+        [
+          "6",
+          "0"
+        ],
+        [
+          "-6",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "m35_boundary",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6",
+        "0"
+      ],
+      "to": [
+        "6",
+        "0"
+      ],
+      "color": "#e8eaed",
+      "width": 7.0
+    },
+    {
+      "id": "m35_normal",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "-2.197394"
+      ],
+      "to": [
+        "0",
+        "2.197394"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "m35_inc",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-1.400415",
+        "2"
+      ],
+      "to": [
+        "(-1.400415)+(1.400415)*m35_p1",
+        "(2)+(-2)*m35_p1"
+      ],
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "m35_refl",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0)+(1.400415)*m35_p2",
+        "(0)+(2)*m35_p2"
+      ],
+      "color": "#58c4dd",
+      "width": 4.0
+    },
+    {
+      "id": "m35_object",
+      "label": "object",
+      "type": "point",
+      "on": "world",
+      "x": "-1.400415",
+      "y": "2",
+      "radius": 9,
+      "color": "#ffd166"
+    },
+    {
+      "id": "m35_object_lbl",
+      "type": "text",
+      "text": "object",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-1.400415",
+        "2.408571"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "m35_image",
+      "label": "virtual image",
+      "type": "point",
+      "on": "world",
+      "x": "-1.400415",
+      "y": "-2",
+      "radius": 9,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "m35_image_lbl",
+      "type": "text",
+      "text": "virtual image",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-1.400415",
+        "-2.408571"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "m35_back1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "-1.400415",
+        "-2"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "m35_back2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0.350104",
+        "0"
+      ],
+      "to": [
+        "-1.400415",
+        "-2"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "m35_inc2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-1.400415",
+        "2"
+      ],
+      "to": [
+        "0.350104",
+        "0"
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "m35_refl2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0.350104",
+        "0"
+      ],
+      "to": [
+        "2.100623",
+        "2"
+      ],
+      "color": "#58c4dd",
+      "width": 3.0
+    },
+    {
+      "id": "rd1",
+      "type": "text",
+      "text": "angle in = 35 deg      angle out = 35 deg",
+      "pos": [
+        640.0,
+        96.0
+      ],
+      "size": 30.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "m45_medium",
+      "label": "mirror back",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 0,
+      "fill": "#a1887f",
+      "fill_opacity": 0.25,
+      "points": [
+        [
+          "-6",
+          "-3.3"
+        ],
+        [
+          "6",
+          "-3.3"
+        ],
+        [
+          "6",
+          "0"
+        ],
+        [
+          "-6",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "m45_boundary",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6",
+        "0"
+      ],
+      "to": [
+        "6",
+        "0"
+      ],
+      "color": "#e8eaed",
+      "width": 7.0
+    },
+    {
+      "id": "m45_normal",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "-2.545584"
+      ],
+      "to": [
+        "0",
+        "2.545584"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "m45_inc",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-2",
+        "2"
+      ],
+      "to": [
+        "(-2)+(2)*m45_p1",
+        "(2)+(-2)*m45_p1"
+      ],
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "m45_refl",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0)+(2)*m45_p2",
+        "(0)+(2)*m45_p2"
+      ],
+      "color": "#58c4dd",
+      "width": 4.0
+    },
+    {
+      "id": "m45_object",
+      "label": "object",
+      "type": "point",
+      "on": "world",
+      "x": "-2",
+      "y": "2",
+      "radius": 9,
+      "color": "#ffd166"
+    },
+    {
+      "id": "m45_object_lbl",
+      "type": "text",
+      "text": "object",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-2",
+        "2.408571"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "m45_image",
+      "label": "virtual image",
+      "type": "point",
+      "on": "world",
+      "x": "-2",
+      "y": "-2",
+      "radius": 9,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "m45_image_lbl",
+      "type": "text",
+      "text": "virtual image",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-2",
+        "-2.408571"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "m45_back1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "-2",
+        "-2"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "m45_back2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0.5",
+        "0"
+      ],
+      "to": [
+        "-2",
+        "-2"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "m45_inc2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-2",
+        "2"
+      ],
+      "to": [
+        "0.5",
+        "0"
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "m45_refl2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0.5",
+        "0"
+      ],
+      "to": [
+        "3",
+        "2"
+      ],
+      "color": "#58c4dd",
+      "width": 3.0
+    },
+    {
+      "id": "rd2",
+      "type": "text",
+      "text": "angle in = 45 deg      angle out = 45 deg",
+      "pos": [
+        640.0,
+        96.0
+      ],
+      "size": 30.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "m55_medium",
+      "label": "mirror back",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 0,
+      "fill": "#a1887f",
+      "fill_opacity": 0.25,
+      "points": [
+        [
+          "-6",
+          "-3.3"
+        ],
+        [
+          "6",
+          "-3.3"
+        ],
+        [
+          "6",
+          "0"
+        ],
+        [
+          "-6",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "m55_boundary",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6",
+        "0"
+      ],
+      "to": [
+        "6",
+        "0"
+      ],
+      "color": "#e8eaed",
+      "width": 7.0
+    },
+    {
+      "id": "m55_normal",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "-3.138204"
+      ],
+      "to": [
+        "0",
+        "3.138204"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "m55_inc",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-2.856296",
+        "2"
+      ],
+      "to": [
+        "(-2.856296)+(2.856296)*m55_p1",
+        "(2)+(-2)*m55_p1"
+      ],
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "m55_refl",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0)+(2.856296)*m55_p2",
+        "(0)+(2)*m55_p2"
+      ],
+      "color": "#58c4dd",
+      "width": 4.0
+    },
+    {
+      "id": "m55_object",
+      "label": "object",
+      "type": "point",
+      "on": "world",
+      "x": "-2.856296",
+      "y": "2",
+      "radius": 9,
+      "color": "#ffd166"
+    },
+    {
+      "id": "m55_object_lbl",
+      "type": "text",
+      "text": "object",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-2.856296",
+        "2.408571"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "m55_image",
+      "label": "virtual image",
+      "type": "point",
+      "on": "world",
+      "x": "-2.856296",
+      "y": "-2",
+      "radius": 9,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "m55_image_lbl",
+      "type": "text",
+      "text": "virtual image",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-2.856296",
+        "-2.408571"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "m55_back1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "-2.856296",
+        "-2"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "m55_back2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0.714074",
+        "0"
+      ],
+      "to": [
+        "-2.856296",
+        "-2"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "m55_inc2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-2.856296",
+        "2"
+      ],
+      "to": [
+        "0.714074",
+        "0"
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "m55_refl2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0.714074",
+        "0"
+      ],
+      "to": [
+        "4.284444",
+        "2"
+      ],
+      "color": "#58c4dd",
+      "width": 3.0
+    },
+    {
+      "id": "rd3",
+      "type": "text",
+      "text": "angle in = 55 deg      angle out = 55 deg",
+      "pos": [
+        640.0,
+        96.0
+      ],
+      "size": 30.0,
+      "align": "center",
+      "color": "#ffd166"
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "text": "A ray hits the mirror at 25 deg. It leaves at 25 deg: angle in = angle out.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "text": "At 35 deg in, it leaves at 35 deg. The object is 2 m from the mirror.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "text": "At 45 deg in, 45 deg out. Dashed lines trace back to the image.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c4",
+      "type": "text",
+      "text": "55 deg in, 55 deg out. Image is 2 m behind the mirror, like the object.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_title",
+      "action": "fade_in",
+      "target": "title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world",
+      "action": "create",
+      "target": "world",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ground",
+      "action": "create",
+      "target": "world_ground",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_xlab",
+      "action": "create",
+      "target": "world_xlab",
+      "start": 0.4,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m25_medium",
+      "action": "create",
+      "target": "m25_medium",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m25_boundary",
+      "action": "create",
+      "target": "m25_boundary",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m25_normal",
+      "action": "create",
+      "target": "m25_normal",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_m25_p1",
+      "action": "tween",
+      "tracker": "m25_p1",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 0.8,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "tween_m25_p2",
+      "action": "tween",
+      "tracker": "m25_p2",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 3.3,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_m25_inc",
+      "action": "fade_in",
+      "target": "m25_inc",
+      "start": 0.8,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m25_refl",
+      "action": "fade_in",
+      "target": "m25_refl",
+      "start": 3.3,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m25_object",
+      "action": "fade_in",
+      "target": "m25_object",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m25_object_lbl",
+      "action": "create",
+      "target": "m25_object_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m25_image",
+      "action": "fade_in",
+      "target": "m25_image",
+      "start": 3.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m25_image_lbl",
+      "action": "create",
+      "target": "m25_image_lbl",
+      "start": 3.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m25_inc2",
+      "action": "fade_in",
+      "target": "m25_inc2",
+      "start": 3.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m25_refl2",
+      "action": "fade_in",
+      "target": "m25_refl2",
+      "start": 3.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m25_back1",
+      "action": "fade_in",
+      "target": "m25_back1",
+      "start": 3.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m25_back2",
+      "action": "fade_in",
+      "target": "m25_back2",
+      "start": 3.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m25_medium",
+      "action": "fade_out",
+      "target": "m25_medium",
+      "start": 6.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m25_boundary",
+      "action": "fade_out",
+      "target": "m25_boundary",
+      "start": 6.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m25_normal",
+      "action": "fade_out",
+      "target": "m25_normal",
+      "start": 6.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m25_inc",
+      "action": "fade_out",
+      "target": "m25_inc",
+      "start": 6.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m25_refl",
+      "action": "fade_out",
+      "target": "m25_refl",
+      "start": 6.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m25_object",
+      "action": "fade_out",
+      "target": "m25_object",
+      "start": 6.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m25_image",
+      "action": "fade_out",
+      "target": "m25_image",
+      "start": 6.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m25_object_lbl",
+      "action": "fade_out",
+      "target": "m25_object_lbl",
+      "start": 6.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m25_image_lbl",
+      "action": "fade_out",
+      "target": "m25_image_lbl",
+      "start": 6.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m25_inc2",
+      "action": "fade_out",
+      "target": "m25_inc2",
+      "start": 6.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m25_refl2",
+      "action": "fade_out",
+      "target": "m25_refl2",
+      "start": 6.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m25_back1",
+      "action": "fade_out",
+      "target": "m25_back1",
+      "start": 6.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m25_back2",
+      "action": "fade_out",
+      "target": "m25_back2",
+      "start": 6.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_rd0",
+      "action": "fade_in",
+      "target": "rd0",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_rd0",
+      "action": "fade_out",
+      "target": "rd0",
+      "start": 5.35,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m35_medium",
+      "action": "create",
+      "target": "m35_medium",
+      "start": 6.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m35_boundary",
+      "action": "create",
+      "target": "m35_boundary",
+      "start": 6.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m35_normal",
+      "action": "create",
+      "target": "m35_normal",
+      "start": 6.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_m35_p1",
+      "action": "tween",
+      "tracker": "m35_p1",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 7.2,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "tween_m35_p2",
+      "action": "tween",
+      "tracker": "m35_p2",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 9.7,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_m35_inc",
+      "action": "fade_in",
+      "target": "m35_inc",
+      "start": 7.2,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m35_refl",
+      "action": "fade_in",
+      "target": "m35_refl",
+      "start": 9.7,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m35_object",
+      "action": "fade_in",
+      "target": "m35_object",
+      "start": 6.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m35_object_lbl",
+      "action": "create",
+      "target": "m35_object_lbl",
+      "start": 6.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m35_image",
+      "action": "fade_in",
+      "target": "m35_image",
+      "start": 9.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m35_image_lbl",
+      "action": "create",
+      "target": "m35_image_lbl",
+      "start": 9.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m35_inc2",
+      "action": "fade_in",
+      "target": "m35_inc2",
+      "start": 9.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m35_refl2",
+      "action": "fade_in",
+      "target": "m35_refl2",
+      "start": 9.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m35_back1",
+      "action": "fade_in",
+      "target": "m35_back1",
+      "start": 9.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m35_back2",
+      "action": "fade_in",
+      "target": "m35_back2",
+      "start": 9.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m35_medium",
+      "action": "fade_out",
+      "target": "m35_medium",
+      "start": 12.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m35_boundary",
+      "action": "fade_out",
+      "target": "m35_boundary",
+      "start": 12.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m35_normal",
+      "action": "fade_out",
+      "target": "m35_normal",
+      "start": 12.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m35_inc",
+      "action": "fade_out",
+      "target": "m35_inc",
+      "start": 12.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m35_refl",
+      "action": "fade_out",
+      "target": "m35_refl",
+      "start": 12.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m35_object",
+      "action": "fade_out",
+      "target": "m35_object",
+      "start": 12.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m35_image",
+      "action": "fade_out",
+      "target": "m35_image",
+      "start": 12.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m35_object_lbl",
+      "action": "fade_out",
+      "target": "m35_object_lbl",
+      "start": 12.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m35_image_lbl",
+      "action": "fade_out",
+      "target": "m35_image_lbl",
+      "start": 12.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m35_inc2",
+      "action": "fade_out",
+      "target": "m35_inc2",
+      "start": 12.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m35_refl2",
+      "action": "fade_out",
+      "target": "m35_refl2",
+      "start": 12.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m35_back1",
+      "action": "fade_out",
+      "target": "m35_back1",
+      "start": 12.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m35_back2",
+      "action": "fade_out",
+      "target": "m35_back2",
+      "start": 12.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_rd1",
+      "action": "fade_in",
+      "target": "rd1",
+      "start": 6.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_rd1",
+      "action": "fade_out",
+      "target": "rd1",
+      "start": 11.75,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m45_medium",
+      "action": "create",
+      "target": "m45_medium",
+      "start": 12.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m45_boundary",
+      "action": "create",
+      "target": "m45_boundary",
+      "start": 12.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m45_normal",
+      "action": "create",
+      "target": "m45_normal",
+      "start": 12.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_m45_p1",
+      "action": "tween",
+      "tracker": "m45_p1",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 13.2,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "tween_m45_p2",
+      "action": "tween",
+      "tracker": "m45_p2",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 15.7,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_m45_inc",
+      "action": "fade_in",
+      "target": "m45_inc",
+      "start": 13.2,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m45_refl",
+      "action": "fade_in",
+      "target": "m45_refl",
+      "start": 15.7,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m45_object",
+      "action": "fade_in",
+      "target": "m45_object",
+      "start": 12.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m45_object_lbl",
+      "action": "create",
+      "target": "m45_object_lbl",
+      "start": 12.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m45_image",
+      "action": "fade_in",
+      "target": "m45_image",
+      "start": 15.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m45_image_lbl",
+      "action": "create",
+      "target": "m45_image_lbl",
+      "start": 15.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m45_inc2",
+      "action": "fade_in",
+      "target": "m45_inc2",
+      "start": 15.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m45_refl2",
+      "action": "fade_in",
+      "target": "m45_refl2",
+      "start": 15.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m45_back1",
+      "action": "fade_in",
+      "target": "m45_back1",
+      "start": 15.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m45_back2",
+      "action": "fade_in",
+      "target": "m45_back2",
+      "start": 15.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m45_medium",
+      "action": "fade_out",
+      "target": "m45_medium",
+      "start": 18.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m45_boundary",
+      "action": "fade_out",
+      "target": "m45_boundary",
+      "start": 18.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m45_normal",
+      "action": "fade_out",
+      "target": "m45_normal",
+      "start": 18.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m45_inc",
+      "action": "fade_out",
+      "target": "m45_inc",
+      "start": 18.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m45_refl",
+      "action": "fade_out",
+      "target": "m45_refl",
+      "start": 18.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m45_object",
+      "action": "fade_out",
+      "target": "m45_object",
+      "start": 18.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m45_image",
+      "action": "fade_out",
+      "target": "m45_image",
+      "start": 18.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m45_object_lbl",
+      "action": "fade_out",
+      "target": "m45_object_lbl",
+      "start": 18.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m45_image_lbl",
+      "action": "fade_out",
+      "target": "m45_image_lbl",
+      "start": 18.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m45_inc2",
+      "action": "fade_out",
+      "target": "m45_inc2",
+      "start": 18.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m45_refl2",
+      "action": "fade_out",
+      "target": "m45_refl2",
+      "start": 18.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m45_back1",
+      "action": "fade_out",
+      "target": "m45_back1",
+      "start": 18.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m45_back2",
+      "action": "fade_out",
+      "target": "m45_back2",
+      "start": 18.25,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_rd2",
+      "action": "fade_in",
+      "target": "rd2",
+      "start": 12.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_rd2",
+      "action": "fade_out",
+      "target": "rd2",
+      "start": 17.75,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m55_medium",
+      "action": "create",
+      "target": "m55_medium",
+      "start": 18.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m55_boundary",
+      "action": "create",
+      "target": "m55_boundary",
+      "start": 18.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m55_normal",
+      "action": "create",
+      "target": "m55_normal",
+      "start": 18.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_m55_p1",
+      "action": "tween",
+      "tracker": "m55_p1",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 19.2,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "tween_m55_p2",
+      "action": "tween",
+      "tracker": "m55_p2",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 21.7,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_m55_inc",
+      "action": "fade_in",
+      "target": "m55_inc",
+      "start": 19.2,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m55_refl",
+      "action": "fade_in",
+      "target": "m55_refl",
+      "start": 21.7,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m55_object",
+      "action": "fade_in",
+      "target": "m55_object",
+      "start": 18.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m55_object_lbl",
+      "action": "create",
+      "target": "m55_object_lbl",
+      "start": 18.4,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m55_image",
+      "action": "fade_in",
+      "target": "m55_image",
+      "start": 21.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m55_image_lbl",
+      "action": "create",
+      "target": "m55_image_lbl",
+      "start": 21.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m55_inc2",
+      "action": "fade_in",
+      "target": "m55_inc2",
+      "start": 21.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m55_refl2",
+      "action": "fade_in",
+      "target": "m55_refl2",
+      "start": 21.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m55_back1",
+      "action": "fade_in",
+      "target": "m55_back1",
+      "start": 21.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m55_back2",
+      "action": "fade_in",
+      "target": "m55_back2",
+      "start": 21.7,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_rd3",
+      "action": "fade_in",
+      "target": "rd3",
+      "start": 18.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c1",
+      "action": "fade_in",
+      "target": "c1",
+      "start": 0.9,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c1",
+      "action": "fade_out",
+      "target": "c1",
+      "start": 6.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c2",
+      "action": "fade_in",
+      "target": "c2",
+      "start": 7.3,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c2",
+      "action": "fade_out",
+      "target": "c2",
+      "start": 12.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c3",
+      "action": "fade_in",
+      "target": "c3",
+      "start": 13.3,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c3",
+      "action": "fade_out",
+      "target": "c3",
+      "start": 18.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c4",
+      "action": "fade_in",
+      "target": "c4",
+      "start": 19.3,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c4",
+      "action": "fade_out",
+      "target": "c4",
+      "start": 25.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "secondary"
+}

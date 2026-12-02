@@ -1,0 +1,293 @@
+{
+ "checks": [
+  {
+   "what": "particle count",
+   "expr": "n",
+   "vars": {
+    "n": 60
+   },
+   "cas": 60,
+   "tool": 60,
+   "ok": true
+  },
+  {
+   "what": "speed ratio 25 C to 0 C",
+   "expr": "sqrt((25+273.15)/(0+273.15))",
+   "vars": {},
+   "cas": 1.0447606439858237,
+   "tool": 1.0447601851380908,
+   "ok": true
+  },
+  {
+   "what": "speed ratio 120 C to 25 C",
+   "expr": "sqrt((120+273.15)/(25+273.15))",
+   "vars": {},
+   "cas": 1.1483168383746059,
+   "tool": 1.1483172947023592,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "States of matter",
+    "aspect": "16:9",
+    "audience": "primary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"States of matter\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Solid, liquid, gas",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Solid, liquid, gas\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": 0,
+    "x_max": 16,
+    "y_min": 0,
+    "y_max": 9,
+    "axis_labels": true,
+    "y_axis": false,
+    "ground": false,
+    "scale_bar": false,
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_xlab\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..9 m, g = 9.81 m/s^2, 54.4 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,9],\"rect\":[204,95,871,490],\"px_per_m\":[54.4375,54.4444],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_particles",
+   "args": {
+    "id": "part",
+    "temps": [
+     0,
+     25,
+     120
+    ],
+    "n": 60,
+    "radius": 10,
+    "duration": 24,
+    "start": 0
+   },
+   "r": "{\"created\":[\"part_box\",\"part_p0\",\"part_p1\",\"part_p2\",\"part_p3\",\"part_p4\",\"part_p5\",\"part_p6\",\"part_p7\",\"part_p8\",\"part_p9\",\"part_p10\",\"part_p11\",\"part_p12\",\"part_p13\",\"part_p14\",\"part_p15\",\"part_p16\",\"part_p17\",\"part_p18\",\"part_p19\",\"part_p20\",\"part_p21\",\"part_p22\",\"part_p23\",\"part_p24\",\"part_p25\",\"part_p26\",\"part_p27\",\"part_p28\",\"part_p29\",\"part_p30\",\"part_p31\",\"part_p32\",\"part_p33\",\"part_p34\",\"part_p35\",\"part_p36\",\"part_p37\",\"part_p38\",\"part_p39\",\"part_p40\",\"part_p41\",\"part_p42\",\"part_p43\",\"part_p44\",\"part_p45\",\"part_p46\",\"part_p47\",\"part_p48\",\"part_p49\",\"part_p50\",\"part_p51\",\"part_p52\",\"par"
+  },
+  "{\"id\":\"part\",\"n\":60,\"seed\":7,\"state\":\"solid\",\"states\":[\"solid\",\"liquid\",\"gas\"],\"temperatures_c\":[0,25,120],\"keyframes\":[{\"temperature_c\":0,\"state\":\"solid\",\"speed_factor\":0.965285,\"mean_speed\":1.9661,\"mean_ke\":2.47589,\"hold_start\":0,\"hold_end\":8,\"colour\":\"#4f9dff\"},{\"temperature_c\":25,\"state\":\"liquid\",\"speed_factor\":1.008492,\"mean_speed\":2.054103,\"mean_ke\":2.702496,\"hold_start\":9.2,\"hold_end\":16,\"colour\":\"#8fbcf5\"},{\"temperature_c\":120,\"state\":\"gas\",\"speed_factor\":1.158068,\"mean_speed\":2.358762,\"mean_ke\":3.563596,\"hold_start\":17.2,\"hold_end\":24,\"colour\":\"#ff4d3a\"}],\"mean_speed_by_keyframe\":[1.9661,2.054103,2.358762],\"mean_ke_by_keyframe\":[2.47589,2.702496,3.563596],\"box\":[1.28,1.08,12.8,7.2],\"wall_x\":12.8,\"gas_box\":[1.482067,1.282041,12.597933,6.997959],\"sites_solid\":[[3.435323,1.524663],[3.989889,1.524663],[4.544454,1.524663],[5.09902,1.524663],[5.653586,1.524663],[6.208151,1.524663],[6.",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "n",
+    "vars": {
+     "n": 60
+    }
+   },
+   "r": "60"
+  },
+  "check ok: particle count = 60",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt((25+273.15)/(0+273.15))",
+    "vars": {}
+   },
+   "r": "1.0447606439858237"
+  },
+  "check ok: speed ratio 25 C to 0 C = 1.0447606439858237",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt((120+273.15)/(25+273.15))",
+    "vars": {}
+   },
+   "r": "1.1483168383746059"
+  },
+  "check ok: speed ratio 120 C to 25 C = 1.1483168383746059",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Everything is made of tiny particles. Here are 60."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Everything is made of tiny par\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.5,\"end\":0.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 4.199999999999999,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 4.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":4.2,\"end\":4.6}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "At 0 °C they are packed and only jiggle: a solid."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"At 0 °C they are packed and on\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 4.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 4.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":4.6,\"end\":5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 7.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 7.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":7.6,\"end\":8}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "At 25 °C they slide past each other: a liquid."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"At 25 °C they slide past each \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 9.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 9.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":9.2,\"end\":9.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 15.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 15.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":15.6,\"end\":16}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "At 120 °C they fly about fast: a gas."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"At 120 °C they fly about fast:\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 17.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 17.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":17.2,\"end\":17.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 24.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 24.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":24.6,\"end\":25}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"4 issue(s): 0 error(s), 4 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":4,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_too_small_for_audience\",\"ids\":[\"world_xlab\"],\"message\":\"text `world_xlab` has size 24, below the minimum of 26 for a primary audience\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 3.0s but needs 3.3s to read or hear (49 chars)\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"c1\",\"world_xlab\"],\"message\":\"text of `c1` and `world_xlab` overlap at t=0.9s\"},{\"se"
+  },
+  "lint before autofix: 4 issue(s): [?] text `world_xlab` has size 24, below the minimum of 26 for a primary audience | [?] caption `c2` is shown for 3.0s but needs 3.3s to read or hear (49 chars) | [?] text of `c1` and `world_xlab` overlap at t=0.9s | [?] text of `c2` and `world_xlab` overlap at t=5.0s",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 4 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_too_small_for_audience\",\"ids\":[\"world_xlab\"],\"what\":\"`world_xlab` size raised to 26\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.4s longer (needs 3.3s to read)\"},{\"code\":\"text_overlap\",\"ids\":[\"c1\",\"world_xlab\"],\"what\":\"moved `c1` by (0, 11) so `c1` and `world_xlab` no longer overlap\"},{\"code\":\"text_overlap\",\"ids\":[\"c2\",\"world_xlab\"],\"what\":\"moved `c2` by (0, 11) so `c2` and `world_xlab` no longer overlap\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 4 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"States of matter\\\", 26.4s, 84 objects, 220 actions, 5 vars\",\"warnings\":[],\"data\":{\"title\":\"States of matter\",\"duration\":26.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"part_s\":0,\"part_m\":0,\"part_a\":0.08,\"part_sp\":1},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Solid, liquid, gas\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"part_box\",\"kind\":\"polygon\",\"name\":\"box\"},{\"id\":\"part_p0\",\"kind\":\"point\",\"name\":\"particle\"},{\"id\":\"part_p1\",\"kind\":\"point\",\"name\":\"particle\"},{\"id\":\"part_p2\",\"kind\""
+  },
+  "duration: 26.4s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/n03/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/n03/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n03/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n03/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/n03.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":792,\"encoded_frames\":792,\"duration\":26.4,\"scene_duration\":26.4,\"size_bytes\":10922176,\"elapsed_s\":18.17}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":792,\"encoded_frames\":792,\"duration\":26.4,\"scene_duration\":26.4,\"size_bytes\":10922176,\"elapsed_s\":18.17}",
+  "done"
+ ]
+}

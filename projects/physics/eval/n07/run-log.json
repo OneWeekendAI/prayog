@@ -1,0 +1,359 @@
+{
+ "checks": [
+  {
+   "what": "I = V/R at 2 V",
+   "expr": "v/r",
+   "vars": {
+    "v": 2,
+    "r": 4
+   },
+   "cas": 0.5,
+   "tool": 0.5,
+   "ok": true
+  },
+  {
+   "what": "I = V/R at 4 V",
+   "expr": "v/r",
+   "vars": {
+    "v": 4,
+    "r": 4
+   },
+   "cas": 1,
+   "tool": 1,
+   "ok": true
+  },
+  {
+   "what": "I = V/R at 6 V",
+   "expr": "v/r",
+   "vars": {
+    "v": 6,
+    "r": 4
+   },
+   "cas": 1.5,
+   "tool": 1.5,
+   "ok": true
+  },
+  {
+   "what": "V = I R at 6 V",
+   "expr": "i*r",
+   "vars": {
+    "i": 1.5,
+    "r": 4
+   },
+   "cas": 6,
+   "tool": 6,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Ohm's law",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Ohm's law\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Ohm's law: V = I R",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Ohm's law: V = I R\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": 0,
+    "x_max": 12,
+    "y_min": 0,
+    "y_max": 6,
+    "y_axis": false,
+    "scale_bar": false,
+    "axis_labels": true,
+    "rect": [
+     140,
+     110,
+     1000,
+     420
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\"],\"changed\":[],\"summary\":\"world `world`: x 0..12 m, y 0..6 m, g = 9.81 m/s^2, 83.3 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (83.3 px/m horizontally, 70.0 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,12],\"y_range\":[0,6],\"rect\":[140,110,1000,420],\"px_per_m\":[83.3333,70],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_circuit",
+   "args": {
+    "id": "c2",
+    "layout": "single",
+    "v": 2,
+    "resistors": [
+     4
+    ],
+    "duration": 7,
+    "rect": [
+     1.2,
+     1.8,
+     10.8,
+     5.2
+    ],
+    "start": 0,
+    "fade_out": true
+   },
+   "r": "{\"created\":[\"c2_batt_plus\",\"c2_batt_minus\",\"c2_v\",\"c2_sw_a\",\"c2_sw_b\",\"c2_switch\",\"c2_sw_lbl\",\"c2_r1\",\"c2_r1_lbl\",\"c2_wire0\",\"c2_wire1\",\"c2_wire2\",\"c2_wire3\",\"c2_wire4\",\"c2_wire5\",\"c2_wire6\",\"c2_r\",\"c2_i\",\"c2_dot0_0\",\"c2_dot0_1\",\"c2_dot0_2\",\"c2_dot0_3\",\"c2_dot1_0\",\"c2_dot1_1\",\"c2_dot1_2\",\"c2_dot1_3\",\"c2_dot1_4\",\"c2_dot1_5\",\"c2_dot1_6\",\"c2_dot1_7\",\"c2_dot2_0\",\"c2_dot2_1\",\"c2_dot2_2\",\"c2_dot2_3\",\"c2_dot2_4\",\"c2_dot2_5\",\"c2_dot2_6\",\"c2_dot2_7\",\"c2_dot3_0\",\"c2_dot3_1\",\"c2_dot3_2\",\"c2_dot3_3\",\"c2_dot3_4\",\"c2_dot3_5\",\"c2_dot3_6\",\"c2_dot3_7\",\"c2_dot4_0\",\"c2_dot4_1\",\"c2_dot4_2\",\"c2_dot4_3\",\"c2_dot4_4\""
+  },
+  "V=2 i=0.5",
+  {
+   "tool": "phys_circuit",
+   "args": {
+    "id": "c4",
+    "layout": "single",
+    "v": 4,
+    "resistors": [
+     4
+    ],
+    "duration": 7,
+    "rect": [
+     1.2,
+     1.8,
+     10.8,
+     5.2
+    ],
+    "start": 7.9,
+    "fade_out": true
+   },
+   "r": "{\"created\":[\"c4_batt_plus\",\"c4_batt_minus\",\"c4_v\",\"c4_sw_a\",\"c4_sw_b\",\"c4_switch\",\"c4_sw_lbl\",\"c4_r1\",\"c4_r1_lbl\",\"c4_wire0\",\"c4_wire1\",\"c4_wire2\",\"c4_wire3\",\"c4_wire4\",\"c4_wire5\",\"c4_wire6\",\"c4_r\",\"c4_i\",\"c4_dot0_0\",\"c4_dot0_1\",\"c4_dot0_2\",\"c4_dot0_3\",\"c4_dot1_0\",\"c4_dot1_1\",\"c4_dot1_2\",\"c4_dot1_3\",\"c4_dot1_4\",\"c4_dot1_5\",\"c4_dot1_6\",\"c4_dot1_7\",\"c4_dot2_0\",\"c4_dot2_1\",\"c4_dot2_2\",\"c4_dot2_3\",\"c4_dot2_4\",\"c4_dot2_5\",\"c4_dot2_6\",\"c4_dot2_7\",\"c4_dot3_0\",\"c4_dot3_1\",\"c4_dot3_2\",\"c4_dot3_3\",\"c4_dot3_4\",\"c4_dot3_5\",\"c4_dot3_6\",\"c4_dot3_7\",\"c4_dot4_0\",\"c4_dot4_1\",\"c4_dot4_2\",\"c4_dot4_3\",\"c4_dot4_4\""
+  },
+  "V=4 i=1",
+  {
+   "tool": "phys_circuit",
+   "args": {
+    "id": "c6",
+    "layout": "single",
+    "v": 6,
+    "resistors": [
+     4
+    ],
+    "duration": 7,
+    "rect": [
+     1.2,
+     1.8,
+     10.8,
+     5.2
+    ],
+    "start": 15.8,
+    "fade_out": false
+   },
+   "r": "{\"created\":[\"c6_batt_plus\",\"c6_batt_minus\",\"c6_v\",\"c6_sw_a\",\"c6_sw_b\",\"c6_switch\",\"c6_sw_lbl\",\"c6_r1\",\"c6_r1_lbl\",\"c6_wire0\",\"c6_wire1\",\"c6_wire2\",\"c6_wire3\",\"c6_wire4\",\"c6_wire5\",\"c6_wire6\",\"c6_r\",\"c6_i\",\"c6_dot0_0\",\"c6_dot0_1\",\"c6_dot0_2\",\"c6_dot0_3\",\"c6_dot1_0\",\"c6_dot1_1\",\"c6_dot1_2\",\"c6_dot1_3\",\"c6_dot1_4\",\"c6_dot1_5\",\"c6_dot1_6\",\"c6_dot1_7\",\"c6_dot2_0\",\"c6_dot2_1\",\"c6_dot2_2\",\"c6_dot2_3\",\"c6_dot2_4\",\"c6_dot2_5\",\"c6_dot2_6\",\"c6_dot2_7\",\"c6_dot3_0\",\"c6_dot3_1\",\"c6_dot3_2\",\"c6_dot3_3\",\"c6_dot3_4\",\"c6_dot3_5\",\"c6_dot3_6\",\"c6_dot3_7\",\"c6_dot4_0\",\"c6_dot4_1\",\"c6_dot4_2\",\"c6_dot4_3\",\"c6_dot4_4\""
+  },
+  "V=6 i=1.5",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v/r",
+    "vars": {
+     "v": 2,
+     "r": 4
+    }
+   },
+   "r": "0.5"
+  },
+  "check ok: I = V/R at 2 V = 0.5",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v/r",
+    "vars": {
+     "v": 4,
+     "r": 4
+    }
+   },
+   "r": "1"
+  },
+  "check ok: I = V/R at 4 V = 1",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v/r",
+    "vars": {
+     "v": 6,
+     "r": 4
+    }
+   },
+   "r": "1.5"
+  },
+  "check ok: I = V/R at 6 V = 1.5",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "i*r",
+    "vars": {
+     "i": 1.5,
+     "r": 4
+    }
+   },
+   "r": "6"
+  },
+  "check ok: V = I R at 6 V = 6",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A 4 ohm resistor on a 2 V battery: I = V / R = 2 V / 4 ohm = 0.5 A."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A 4 ohm resistor on a 2 V batt\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.9,\"end\":1.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 7.199999999999999,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 7.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":7.2,\"end\":7.6}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Double the voltage to 4 V and the current doubles: I = 1 A."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Double the voltage to 4 V and \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 8.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 8.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":8.8,\"end\":9.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 15.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 15.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":15.1,\"end\":15.5}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "At 6 V the current is 1.5 A. Same resistor, so V = I R: 1.5 A x 4 ohm = 6 V."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"At 6 V the current is 1.5 A. S\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 16.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 16.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":16.7,\"end\":17.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 24.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 24.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":24.1,\"end\":24.5}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 0 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Ohm's law\\\", 25.5s, 217 objects, 363 actions, 4 vars\",\"warnings\":[],\"data\":{\"title\":\"Ohm's law\",\"duration\":25.5,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"c2_q\":0,\"c4_q\":0,\"c6_q\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Ohm's law: V = I R\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"c2_batt_plus\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"c2_batt_minus\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"c2_v\",\"kind\":"
+  },
+  "duration: 25.5s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/n07/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/n07/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n07/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n07/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/n07.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n07.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":765,\"encoded_frames\":765,\"duration\":25.5,\"scene_duration\":25.5,\"size_bytes\":4416249,\"elapsed_s\":13.48}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n07.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":765,\"encoded_frames\":765,\"duration\":25.5,\"scene_duration\":25.5,\"size_bytes\":4416249,\"elapsed_s\":13.48}",
+  "done"
+ ]
+}

@@ -1,0 +1,389 @@
+{
+ "checks": [
+  {
+   "what": "series R = 6 + 3",
+   "expr": "a + b",
+   "vars": {
+    "a": 6,
+    "b": 3
+   },
+   "cas": 9,
+   "tool": 9,
+   "ok": true
+  },
+  {
+   "what": "series I = V / R",
+   "expr": "v/r",
+   "vars": {
+    "v": 6,
+    "r": 9
+   },
+   "cas": 0.6666666666666666,
+   "tool": 0.6666666666666666,
+   "ok": true
+  },
+  {
+   "what": "parallel R = 1/(1/6+1/3)",
+   "expr": "1/(1/a + 1/b)",
+   "vars": {
+    "a": 6,
+    "b": 3
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  },
+  {
+   "what": "parallel I = V / R",
+   "expr": "v/r",
+   "vars": {
+    "v": 6,
+    "r": 2
+   },
+   "cas": 3,
+   "tool": 3,
+   "ok": true
+  },
+  {
+   "what": "junction: 1 A + 2 A = 3 A",
+   "expr": "a + b",
+   "vars": {
+    "a": 1,
+    "b": 2
+   },
+   "cas": 3,
+   "tool": 3,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Series and parallel resistors",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Series and parallel resistors\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Series and parallel resistors",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Series and parallel resistors\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": 0,
+    "x_max": 12,
+    "y_min": 0,
+    "y_max": 7.4,
+    "y_axis": false,
+    "scale_bar": false,
+    "axis_labels": true,
+    "rect": [
+     140,
+     100,
+     1000,
+     450
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\"],\"changed\":[],\"summary\":\"world `world`: x 0..12 m, y 0..7.4 m, g = 9.81 m/s^2, 83.3 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (83.3 px/m horizontally, 60.8 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,12],\"y_range\":[0,7.4],\"rect\":[140,100,1000,450],\"px_per_m\":[83.3333,60.8108],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_circuit",
+   "args": {
+    "id": "ser",
+    "layout": "series",
+    "v": 6,
+    "resistors": [
+     6,
+     3
+    ],
+    "duration": 11,
+    "rect": [
+     1.2,
+     1.7,
+     10.8,
+     7.1
+    ],
+    "start": 0,
+    "fade_out": true
+   },
+   "r": "{\"created\":[\"ser_batt_plus\",\"ser_batt_minus\",\"ser_v\",\"ser_sw_a\",\"ser_sw_b\",\"ser_switch\",\"ser_sw_lbl\",\"ser_r1\",\"ser_r1_lbl\",\"ser_r2\",\"ser_r2_lbl\",\"ser_wire0\",\"ser_wire1\",\"ser_wire2\",\"ser_wire3\",\"ser_wire4\",\"ser_wire5\",\"ser_wire6\",\"ser_wire7\",\"ser_r\",\"ser_i\",\"ser_dot0_0\",\"ser_dot0_1\",\"ser_dot0_2\",\"ser_dot0_3\",\"ser_dot1_0\",\"ser_dot1_1\",\"ser_dot2_0\",\"ser_dot2_1\",\"ser_dot2_2\",\"ser_dot3_0\",\"ser_dot3_1\",\"ser_dot4_0\",\"ser_dot4_1\",\"ser_dot4_2\",\"ser_dot4_3\",\"ser_dot4_4\",\"ser_dot4_5\",\"ser_dot4_6\",\"ser_dot4_7\",\"ser_dot5_0\",\"ser_dot5_1\",\"ser_dot5_2\",\"ser_dot5_3\",\"ser_dot5_4\",\"ser_dot5_5\",\"ser_dot6_0\",\"ser_"
+  },
+  {
+   "tool": "phys_circuit",
+   "args": {
+    "id": "par",
+    "layout": "parallel",
+    "v": 6,
+    "resistors": [
+     6,
+     3
+    ],
+    "duration": 11,
+    "rect": [
+     1.2,
+     1.7,
+     10.8,
+     7.1
+    ],
+    "start": 12.3,
+    "fade_out": false
+   },
+   "r": "{\"created\":[\"par_batt_plus\",\"par_batt_minus\",\"par_v\",\"par_sw_a\",\"par_sw_b\",\"par_switch\",\"par_sw_lbl\",\"par_r1\",\"par_r1_lbl\",\"par_i1\",\"par_r2\",\"par_r2_lbl\",\"par_i2\",\"par_wire0\",\"par_wire1\",\"par_wire2\",\"par_wire3\",\"par_wire4\",\"par_wire5\",\"par_wire6\",\"par_wire7\",\"par_wire8\",\"par_wire9\",\"par_wire10\",\"par_wire11\",\"par_wire12\",\"par_junction_a\",\"par_junction_b\",\"par_r\",\"par_i\",\"par_dot0_0\",\"par_dot0_1\",\"par_dot0_2\",\"par_dot0_3\",\"par_dot1_0\",\"par_dot1_1\",\"par_dot1_2\",\"par_dot1_3\",\"par_dot2_0\",\"par_dot3_0\",\"par_dot4_0\",\"par_dot4_1\",\"par_dot4_2\",\"par_dot4_3\",\"par_dot5_0\",\"par_dot6_0\",\"par_dot7_0\",\"par_do"
+  },
+  "{\"layout\":\"series\",\"v\":6,\"r_total\":9,\"i_total\":0.6666666666666666,\"branch_currents\":[0.6666666666666666,0.6666666666666666],\"resistors\":[6,3],\"powers\":[2.6666666666666665,1.3333333333333333],\"junctions\":[],\"switch\":\"closed\",\"switch_closes_at\":null,\"bulb_brightness\":null,\"rated_power\":20,\"dots\":35,\"trackers\":[\"ser_q\"],\"rect\":[1.2,1.7,10.8,7.1],\"duration\":11,\"start\":0,\"motion_starts\":0.8,\"motion_end\":12.3,\"end\":12.3,\"fade_out_at\":11.85,\"chain_start\":12}",
+  "{\"layout\":\"parallel\",\"v\":6,\"r_total\":2,\"i_total\":3,\"branch_currents\":[1,2],\"resistors\":[6,3],\"powers\":[6,12],\"junctions\":[{\"name\":\"A\",\"in\":3,\"out\":3},{\"name\":\"B\",\"in\":3,\"out\":3}],\"switch\":\"closed\",\"switch_closes_at\":null,\"bulb_brightness\":null,\"rated_power\":20,\"dots\":48,\"trackers\":[\"par_q\",\"par_q1\",\"par_q2\"],\"rect\":[1.2,1.7,10.8,7.1],\"duration\":11,\"start\":12.3,\"motion_starts\":13.1,\"motion_end\":24.6,\"end\":24.6}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "a + b",
+    "vars": {
+     "a": 6,
+     "b": 3
+    }
+   },
+   "r": "9"
+  },
+  "check ok: series R = 6 + 3 = 9",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v/r",
+    "vars": {
+     "v": 6,
+     "r": 9
+    }
+   },
+   "r": "0.6666666666666666"
+  },
+  "check ok: series I = V / R = 0.6666666666666666",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/(1/a + 1/b)",
+    "vars": {
+     "a": 6,
+     "b": 3
+    }
+   },
+   "r": "2"
+  },
+  "check ok: parallel R = 1/(1/6+1/3) = 2",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v/r",
+    "vars": {
+     "v": 6,
+     "r": 2
+    }
+   },
+   "r": "3"
+  },
+  "check ok: parallel I = V / R = 3",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "a + b",
+    "vars": {
+     "a": 1,
+     "b": 2
+    }
+   },
+   "r": "3"
+  },
+  "check ok: junction: 1 A + 2 A = 3 A = 3",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Series: one path. 6 ohm + 3 ohm = 9 ohm in total."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Series: one path. 6 ohm + 3 oh\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.9,\"end\":1.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":6,\"end\":6.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "A 6 V battery pushes I = 6 V / 9 ohm = 0.667 A through both."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"A 6 V battery pushes I = 6 V /\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 6.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 6.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":6.8,\"end\":7.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 11.799999999999999,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 11.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":11.8,\"end\":12.2}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Parallel: two paths. 1/R = 1/6 + 1/3, so R = 2 ohm."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Parallel: two paths. 1/R = 1/6\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 13.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 13.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":13.2,\"end\":13.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 18.200000000000003,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 18.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":18.2,\"end\":18.6}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Now I = 6 V / 2 ohm = 3 A. At the junction 1 A + 2 A = 3 A."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Now I = 6 V / 2 ohm = 3 A. At \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 19,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 19s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":19,\"end\":19.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 25.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 25.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":25.1,\"end\":25.5}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"par_r1_lbl\",\"title\"],\"message\":\"text of `par_r1_lbl` and `title` overlap at t=12.6s\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"ser_r1_lbl\",\"title\"],\"message\":\"text of `ser_r1_lbl` and `title` overlap at t=0.0s\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"ser_r2_lbl\",\"title\"],\"message\":\"text of `ser_r2_lbl` and `title` overlap at t=0.0s\"}]}}"
+  },
+  "lint before autofix: 3 issue(s): [?] text of `par_r1_lbl` and `title` overlap at t=12.6s | [?] text of `ser_r1_lbl` and `title` overlap at t=0.0s | [?] text of `ser_r2_lbl` and `title` overlap at t=0.0s",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_overlap\",\"ids\":[\"par_r1_lbl\",\"title\"],\"what\":\"moved `title` by (0, -21) so `par_r1_lbl` and `title` no longer overlap\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Series and parallel resistors\\\", 26.5s, 142 objects, 206 actions, 9 vars\",\"warnings\":[],\"data\":{\"title\":\"Series and parallel resistors\",\"duration\":26.5,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"ser_q\":0,\"par_q\":0,\"par_q1\":0,\"par_q2\":0,\"par_junction_a_in\":3,\"par_junction_a_out\":3,\"par_junction_b_in\":3,\"par_junction_b_out\":3},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Series and parallel resisto…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"nam"
+  },
+  "duration: 26.5s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/n08/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/n08/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n08/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n08/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/n08.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n08.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":795,\"encoded_frames\":795,\"duration\":26.5,\"scene_duration\":26.5,\"size_bytes\":4282743,\"elapsed_s\":8.07}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n08.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":795,\"encoded_frames\":795,\"duration\":26.5,\"scene_duration\":26.5,\"size_bytes\":4282743,\"elapsed_s\":8.07}",
+  "done"
+ ]
+}

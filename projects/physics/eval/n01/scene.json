@@ -1,0 +1,551 @@
+{
+  "version": "0.1",
+  "title": "Why do things fall?",
+  "duration": 27.5,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.8,
+    "ball_t": 0.0
+  },
+  "objects": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "Why do things fall?",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        0.0,
+        30.0,
+        5.0
+      ],
+      "y_range": [
+        0.0,
+        50.0,
+        10.0
+      ],
+      "rect": [
+        160.0,
+        95.0,
+        480.0,
+        420.0
+      ],
+      "show": true,
+      "clip": true,
+      "tick_format": "decimal",
+      "show_y_axis": true
+    },
+    {
+      "id": "world_ground",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "30",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 5.0
+    },
+    {
+      "id": "world_xlab",
+      "type": "text",
+      "text": "x (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "30",
+        "-7.619048"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "world_ylab",
+      "type": "text",
+      "text": "y (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.45",
+        "52"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "ball_shape",
+      "type": "point",
+      "on": "world",
+      "x": "0",
+      "y": "0",
+      "radius": 24.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "ball",
+      "label": "ball ball",
+      "type": "group",
+      "children": [
+        "ball_shape"
+      ],
+      "transform": {
+        "translate": [
+          "(16)*((10)+(0)*ball_t)",
+          "(-8.4)*(45+(-0.01)*ball_t-4.9*ball_t^2)"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      },
+      "style": {
+        "preset": "raised",
+        "gradient": {
+          "kind": "radial",
+          "stops": [
+            "lighter:0.55",
+            "darker:0.25"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ball_path",
+      "label": "trajectory",
+      "type": "parametric",
+      "on": "world",
+      "x": "(10)+(0)*s",
+      "y": "45+(-0.01)*s-4.9*s^2",
+      "s_range": [
+        0,
+        "ball_t"
+      ],
+      "color": "#ffd166",
+      "width": 3,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "ro",
+      "type": "text",
+      "text": "t = {ball_t:.1f} s\nv = {g*ball_t:.1f} m/s",
+      "pos": [
+        1000.0,
+        250.0
+      ],
+      "size": 44.0,
+      "align": "center"
+    },
+    {
+      "id": "m1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "1",
+        "40.1"
+      ],
+      "to": [
+        "22",
+        "40.1"
+      ],
+      "color": "#ffd166",
+      "width": 3.0,
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "ml1",
+      "type": "text",
+      "text": "1 s: fell 4.9 m",
+      "on": "world",
+      "at": [
+        "22.5",
+        "40.1"
+      ],
+      "size": 32.0,
+      "align": "left"
+    },
+    {
+      "id": "m2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "1",
+        "25.4"
+      ],
+      "to": [
+        "22",
+        "25.4"
+      ],
+      "color": "#ffd166",
+      "width": 3.0,
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "ml2",
+      "type": "text",
+      "text": "2 s: fell 19.6 m",
+      "on": "world",
+      "at": [
+        "22.5",
+        "25.4"
+      ],
+      "size": 32.0,
+      "align": "left"
+    },
+    {
+      "id": "m3",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "1",
+        "0.8999999999999986"
+      ],
+      "to": [
+        "22",
+        "0.8999999999999986"
+      ],
+      "color": "#ffd166",
+      "width": 3.0,
+      "dash": [
+        8.0,
+        6.0
+      ]
+    },
+    {
+      "id": "ml3",
+      "type": "text",
+      "text": "3 s: fell 44.1 m",
+      "on": "world",
+      "at": [
+        "22.5",
+        "3.8999999999999986"
+      ],
+      "size": 32.0,
+      "align": "left"
+    },
+    {
+      "id": "gtxt",
+      "type": "text",
+      "text": "Gravity: g = 9.8 m/s²",
+      "pos": [
+        1000.0,
+        380.0
+      ],
+      "size": 36.0,
+      "align": "center"
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "text": "A ball in the air falls down. Why?",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "text": "The Earth pulls it down. We call that gravity.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "text": "After 1 second it has fallen 4.9 metres.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c4",
+      "type": "text",
+      "text": "After 2 seconds: 19.6 metres. It keeps speeding up.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c5",
+      "type": "text",
+      "text": "After 3 seconds: 44.1 metres. Gravity: 9.8 m/s² per second.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_title",
+      "action": "fade_in",
+      "target": "title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world",
+      "action": "create",
+      "target": "world",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ground",
+      "action": "create",
+      "target": "world_ground",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_xlab",
+      "action": "create",
+      "target": "world_xlab",
+      "start": 0.4,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ylab",
+      "action": "create",
+      "target": "world_ylab",
+      "start": 0.4,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ball",
+      "action": "fade_in",
+      "target": "ball",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_ball_path",
+      "action": "fade_in",
+      "target": "ball_path",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_ball_t",
+      "action": "tween",
+      "tracker": "ball_t",
+      "from": 0.0,
+      "to": 3.029437,
+      "start": 0.6,
+      "duration": 21.206062,
+      "ease": "linear"
+    },
+    {
+      "id": "fadein_ro",
+      "action": "fade_in",
+      "target": "ro",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_m1",
+      "action": "fade_in",
+      "target": "m1",
+      "start": 9.6,
+      "duration": 0.3,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_ml1",
+      "action": "fade_in",
+      "target": "ml1",
+      "start": 9.6,
+      "duration": 0.3,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_m2",
+      "action": "fade_in",
+      "target": "m2",
+      "start": 16.6,
+      "duration": 0.3,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_ml2",
+      "action": "fade_in",
+      "target": "ml2",
+      "start": 16.6,
+      "duration": 0.3,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_m3",
+      "action": "fade_in",
+      "target": "m3",
+      "start": 23.6,
+      "duration": 0.3,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_ml3",
+      "action": "fade_in",
+      "target": "ml3",
+      "start": 23.6,
+      "duration": 0.3,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_gtxt",
+      "action": "fade_in",
+      "target": "gtxt",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c1",
+      "action": "fade_in",
+      "target": "c1",
+      "start": 0.3,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c1",
+      "action": "fade_out",
+      "target": "c1",
+      "start": 3.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c2",
+      "action": "fade_in",
+      "target": "c2",
+      "start": 4.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c2",
+      "action": "fade_out",
+      "target": "c2",
+      "start": 7.4,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c3",
+      "action": "fade_in",
+      "target": "c3",
+      "start": 8.1,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c3",
+      "action": "fade_out",
+      "target": "c3",
+      "start": 14.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c4",
+      "action": "fade_in",
+      "target": "c4",
+      "start": 14.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c4",
+      "action": "fade_out",
+      "target": "c4",
+      "start": 21.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c5",
+      "action": "fade_in",
+      "target": "c5",
+      "start": 21.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c5",
+      "action": "fade_out",
+      "target": "c5",
+      "start": 26.106,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "primary"
+}

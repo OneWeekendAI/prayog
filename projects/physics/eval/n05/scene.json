@@ -1,0 +1,1754 @@
+{
+  "version": "0.1",
+  "title": "Refraction and Snell's law",
+  "duration": 26.5,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.81,
+    "a30_snell_n1": 1.0,
+    "a30_snell_n2": 1.5,
+    "a30_snell_i": 30.0,
+    "a30_snell_r": 19.47122063449069,
+    "a30_p1": 0.0,
+    "a30_p2": 0.0,
+    "a45_snell_n1": 1.0,
+    "a45_snell_n2": 1.5,
+    "a45_snell_i": 45.0,
+    "a45_snell_r": 28.125505702055705,
+    "a45_p1": 0.0,
+    "a45_p2": 0.0,
+    "a60_snell_n1": 1.0,
+    "a60_snell_n2": 1.5,
+    "a60_snell_i": 60.0,
+    "a60_snell_r": 35.264389682754654,
+    "a60_p1": 0.0,
+    "a60_p2": 0.0,
+    "tir_p1": 0.0,
+    "tir_p2": 0.0
+  },
+  "objects": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "Refraction: Snell's law",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        -6.0,
+        6.0,
+        2.0
+      ],
+      "y_range": [
+        -3.2,
+        3.2,
+        1.0
+      ],
+      "rect": [
+        140.0,
+        110.0,
+        1000.0,
+        420.0
+      ],
+      "show": true,
+      "clip": true,
+      "tick_format": "decimal",
+      "show_y_axis": false
+    },
+    {
+      "id": "world_ground",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6",
+        "0"
+      ],
+      "to": [
+        "6",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 5.0
+    },
+    {
+      "id": "a30_medium",
+      "label": "lower medium",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 0,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.14,
+      "points": [
+        [
+          "-6",
+          "-3.2"
+        ],
+        [
+          "6",
+          "-3.2"
+        ],
+        [
+          "6",
+          "0"
+        ],
+        [
+          "-6",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "a30_boundary",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6",
+        "0"
+      ],
+      "to": [
+        "6",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 4.0
+    },
+    {
+      "id": "a30_normal",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "-2.7"
+      ],
+      "to": [
+        "0",
+        "2.7"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "a30_lbl_n1",
+      "type": "text",
+      "text": "air, n = 1",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-5.64",
+        "2.816"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "a30_lbl_n2",
+      "type": "text",
+      "text": "glass, n = 1.5",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-5.64",
+        "-2.816"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "a30_inc",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-1.5",
+        "2.598076"
+      ],
+      "to": [
+        "(-1.5)+(1.5)*a30_p1",
+        "(2.598076)+(-2.598076)*a30_p1"
+      ],
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "a30_refl",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0)+(1.5)*a30_p2",
+        "(0)+(2.598076)*a30_p2"
+      ],
+      "color": "#58c4dd",
+      "width": 2.0
+    },
+    {
+      "id": "a30_refr",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0)+(1)*a30_p2",
+        "(0)+(-2.828427)*a30_p2"
+      ],
+      "color": "#81c784",
+      "width": 4.0
+    },
+    {
+      "id": "a30_lbl_i",
+      "type": "text",
+      "text": "i = 30 deg",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-0.403758",
+        "1.506844"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "a30_lbl_r",
+      "type": "text",
+      "text": "r = 19.5 deg",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "0.263799",
+        "-1.537534"
+      ],
+      "color": "#81c784"
+    },
+    {
+      "id": "a30_arc_i",
+      "label": "angle arc",
+      "type": "parametric",
+      "on": "world",
+      "x": "(0)+(0.9)*cos(s)",
+      "y": "(0)+(0.9)*sin(s)",
+      "s_range": [
+        1.570796,
+        2.094395
+      ],
+      "color": "#ffd166",
+      "width": 3
+    },
+    {
+      "id": "a30_arc_r",
+      "label": "angle arc",
+      "type": "parametric",
+      "on": "world",
+      "x": "(0)+(0.9)*cos(s)",
+      "y": "(0)+(0.9)*sin(s)",
+      "s_range": [
+        -1.570796,
+        -1.230959
+      ],
+      "color": "#81c784",
+      "width": 3
+    },
+    {
+      "id": "a45_medium",
+      "label": "lower medium",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 0,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.14,
+      "points": [
+        [
+          "-6",
+          "-3.2"
+        ],
+        [
+          "6",
+          "-3.2"
+        ],
+        [
+          "6",
+          "0"
+        ],
+        [
+          "-6",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "a45_boundary",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6",
+        "0"
+      ],
+      "to": [
+        "6",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 4.0
+    },
+    {
+      "id": "a45_normal",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "-2.7"
+      ],
+      "to": [
+        "0",
+        "2.7"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "a45_lbl_n1",
+      "type": "text",
+      "text": "air, n = 1",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-5.64",
+        "2.816"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "a45_lbl_n2",
+      "type": "text",
+      "text": "glass, n = 1.5",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-5.64",
+        "-2.816"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "a45_inc",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-2.12132",
+        "2.12132"
+      ],
+      "to": [
+        "(-2.12132)+(2.12132)*a45_p1",
+        "(2.12132)+(-2.12132)*a45_p1"
+      ],
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "a45_refl",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0)+(2.12132)*a45_p2",
+        "(0)+(2.12132)*a45_p2"
+      ],
+      "color": "#58c4dd",
+      "width": 2.0
+    },
+    {
+      "id": "a45_refr",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0)+(1.414214)*a45_p2",
+        "(0)+(-2.645751)*a45_p2"
+      ],
+      "color": "#81c784",
+      "width": 4.0
+    },
+    {
+      "id": "a45_lbl_i",
+      "type": "text",
+      "text": "i = 45 deg",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-0.596986",
+        "1.441252"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "a45_lbl_r",
+      "type": "text",
+      "text": "r = 28.1 deg",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "0.379056",
+        "-1.513247"
+      ],
+      "color": "#81c784"
+    },
+    {
+      "id": "a45_arc_i",
+      "label": "angle arc",
+      "type": "parametric",
+      "on": "world",
+      "x": "(0)+(0.9)*cos(s)",
+      "y": "(0)+(0.9)*sin(s)",
+      "s_range": [
+        1.570796,
+        2.356194
+      ],
+      "color": "#ffd166",
+      "width": 3
+    },
+    {
+      "id": "a45_arc_r",
+      "label": "angle arc",
+      "type": "parametric",
+      "on": "world",
+      "x": "(0)+(0.9)*cos(s)",
+      "y": "(0)+(0.9)*sin(s)",
+      "s_range": [
+        -1.570796,
+        -1.079914
+      ],
+      "color": "#81c784",
+      "width": 3
+    },
+    {
+      "id": "a60_medium",
+      "label": "lower medium",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 0,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.14,
+      "points": [
+        [
+          "-6",
+          "-3.2"
+        ],
+        [
+          "6",
+          "-3.2"
+        ],
+        [
+          "6",
+          "0"
+        ],
+        [
+          "-6",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "a60_boundary",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6",
+        "0"
+      ],
+      "to": [
+        "6",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 4.0
+    },
+    {
+      "id": "a60_normal",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "-2.7"
+      ],
+      "to": [
+        "0",
+        "2.7"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "a60_lbl_n1",
+      "type": "text",
+      "text": "air, n = 1",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-5.64",
+        "2.816"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "a60_lbl_n2",
+      "type": "text",
+      "text": "glass, n = 1.5",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-5.64",
+        "-2.816"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "a60_inc",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-2.598076",
+        "1.5"
+      ],
+      "to": [
+        "(-2.598076)+(2.598076)*a60_p1",
+        "(1.5)+(-1.5)*a60_p1"
+      ],
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "a60_refl",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0)+(2.598076)*a60_p2",
+        "(0)+(1.5)*a60_p2"
+      ],
+      "color": "#58c4dd",
+      "width": 2.0
+    },
+    {
+      "id": "a60_refr",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0)+(1.732051)*a60_p2",
+        "(0)+(-2.44949)*a60_p2"
+      ],
+      "color": "#81c784",
+      "width": 4.0
+    },
+    {
+      "id": "a60_lbl_i",
+      "type": "text",
+      "text": "i = 60 deg",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-0.78",
+        "1.351"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "a60_lbl_r",
+      "type": "text",
+      "text": "r = 35.3 deg",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "0.472532",
+        "-1.486712"
+      ],
+      "color": "#81c784"
+    },
+    {
+      "id": "a60_arc_i",
+      "label": "angle arc",
+      "type": "parametric",
+      "on": "world",
+      "x": "(0)+(0.9)*cos(s)",
+      "y": "(0)+(0.9)*sin(s)",
+      "s_range": [
+        1.570796,
+        2.617994
+      ],
+      "color": "#ffd166",
+      "width": 3
+    },
+    {
+      "id": "a60_arc_r",
+      "label": "angle arc",
+      "type": "parametric",
+      "on": "world",
+      "x": "(0)+(0.9)*cos(s)",
+      "y": "(0)+(0.9)*sin(s)",
+      "s_range": [
+        -1.570796,
+        -0.955317
+      ],
+      "color": "#81c784",
+      "width": 3
+    },
+    {
+      "id": "tir_medium",
+      "label": "lower medium",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 0,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.14,
+      "points": [
+        [
+          "-6",
+          "-3.2"
+        ],
+        [
+          "6",
+          "-3.2"
+        ],
+        [
+          "6",
+          "0"
+        ],
+        [
+          "-6",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "tir_boundary",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-6",
+        "0"
+      ],
+      "to": [
+        "6",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 4.0
+    },
+    {
+      "id": "tir_normal",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "-2.7"
+      ],
+      "to": [
+        "0",
+        "2.7"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "tir_lbl_n1",
+      "type": "text",
+      "text": "glass, n = 1.5",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-5.64",
+        "2.816"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "tir_lbl_n2",
+      "type": "text",
+      "text": "air, n = 1",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "-5.64",
+        "-2.816"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "tir_inc",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "-2.298133",
+        "1.928363"
+      ],
+      "to": [
+        "(-2.298133)+(2.298133)*tir_p1",
+        "(1.928363)+(-1.928363)*tir_p1"
+      ],
+      "color": "#ffd166",
+      "width": 4.0
+    },
+    {
+      "id": "tir_refl",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0)+(2.298133)*tir_p2",
+        "(0)+(1.928363)*tir_p2"
+      ],
+      "color": "#58c4dd",
+      "width": 4.0
+    },
+    {
+      "id": "tir_lbl_i",
+      "type": "text",
+      "text": "i = 50 deg",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "-0.659284",
+        "1.41384"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "tir_lbl_tir",
+      "type": "text",
+      "text": "total internal reflection (critical angle 41.8 deg)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "0",
+        "-2.816"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "tir_arc_i",
+      "label": "angle arc",
+      "type": "parametric",
+      "on": "world",
+      "x": "(0)+(0.9)*cos(s)",
+      "y": "(0)+(0.9)*sin(s)",
+      "s_range": [
+        1.570796,
+        2.443461
+      ],
+      "color": "#ffd166",
+      "width": 3
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "text": "Air to glass (n = 1.5): i = 30 deg bends to r = 19.5 deg.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "text": "i = 45 deg gives r = 28.1 deg. Light bends toward the normal.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "text": "i = 60 deg gives r = 35.3 deg. Snell: sin i = 1.5 sin r.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c4",
+      "type": "text",
+      "text": "Glass to air: past 41.8 deg all light reflects. At i = 50 deg, no light leaves.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_title",
+      "action": "fade_in",
+      "target": "title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world",
+      "action": "create",
+      "target": "world",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ground",
+      "action": "create",
+      "target": "world_ground",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a30_medium",
+      "action": "create",
+      "target": "a30_medium",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a30_boundary",
+      "action": "create",
+      "target": "a30_boundary",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a30_normal",
+      "action": "create",
+      "target": "a30_normal",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a30_lbl_n1",
+      "action": "create",
+      "target": "a30_lbl_n1",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a30_lbl_n2",
+      "action": "create",
+      "target": "a30_lbl_n2",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_a30_p1",
+      "action": "tween",
+      "tracker": "a30_p1",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 0.8,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "tween_a30_p2",
+      "action": "tween",
+      "tracker": "a30_p2",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 3.3,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_a30_inc",
+      "action": "fade_in",
+      "target": "a30_inc",
+      "start": 0.8,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_a30_refl",
+      "action": "fade_in",
+      "target": "a30_refl",
+      "start": 3.3,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_a30_refr",
+      "action": "fade_in",
+      "target": "a30_refr",
+      "start": 3.3,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a30_lbl_i",
+      "action": "create",
+      "target": "a30_lbl_i",
+      "start": 3.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a30_lbl_r",
+      "action": "create",
+      "target": "a30_lbl_r",
+      "start": 3.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a30_arc_i",
+      "action": "create",
+      "target": "a30_arc_i",
+      "start": 3.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a30_arc_r",
+      "action": "create",
+      "target": "a30_arc_r",
+      "start": 3.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a30_medium",
+      "action": "fade_out",
+      "target": "a30_medium",
+      "start": 5.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a30_boundary",
+      "action": "fade_out",
+      "target": "a30_boundary",
+      "start": 5.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a30_normal",
+      "action": "fade_out",
+      "target": "a30_normal",
+      "start": 5.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a30_lbl_n1",
+      "action": "fade_out",
+      "target": "a30_lbl_n1",
+      "start": 5.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a30_lbl_n2",
+      "action": "fade_out",
+      "target": "a30_lbl_n2",
+      "start": 5.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a30_inc",
+      "action": "fade_out",
+      "target": "a30_inc",
+      "start": 5.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a30_refl",
+      "action": "fade_out",
+      "target": "a30_refl",
+      "start": 5.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a30_refr",
+      "action": "fade_out",
+      "target": "a30_refr",
+      "start": 5.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a30_lbl_i",
+      "action": "fade_out",
+      "target": "a30_lbl_i",
+      "start": 5.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a30_lbl_r",
+      "action": "fade_out",
+      "target": "a30_lbl_r",
+      "start": 5.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a30_arc_i",
+      "action": "fade_out",
+      "target": "a30_arc_i",
+      "start": 5.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a30_arc_r",
+      "action": "fade_out",
+      "target": "a30_arc_r",
+      "start": 5.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a45_medium",
+      "action": "create",
+      "target": "a45_medium",
+      "start": 6.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a45_boundary",
+      "action": "create",
+      "target": "a45_boundary",
+      "start": 6.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a45_normal",
+      "action": "create",
+      "target": "a45_normal",
+      "start": 6.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a45_lbl_n1",
+      "action": "create",
+      "target": "a45_lbl_n1",
+      "start": 6.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a45_lbl_n2",
+      "action": "create",
+      "target": "a45_lbl_n2",
+      "start": 6.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_a45_p1",
+      "action": "tween",
+      "tracker": "a45_p1",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 6.8,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "tween_a45_p2",
+      "action": "tween",
+      "tracker": "a45_p2",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 9.3,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_a45_inc",
+      "action": "fade_in",
+      "target": "a45_inc",
+      "start": 6.8,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_a45_refl",
+      "action": "fade_in",
+      "target": "a45_refl",
+      "start": 9.3,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_a45_refr",
+      "action": "fade_in",
+      "target": "a45_refr",
+      "start": 9.3,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a45_lbl_i",
+      "action": "create",
+      "target": "a45_lbl_i",
+      "start": 9.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a45_lbl_r",
+      "action": "create",
+      "target": "a45_lbl_r",
+      "start": 9.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a45_arc_i",
+      "action": "create",
+      "target": "a45_arc_i",
+      "start": 9.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a45_arc_r",
+      "action": "create",
+      "target": "a45_arc_r",
+      "start": 9.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a45_medium",
+      "action": "fade_out",
+      "target": "a45_medium",
+      "start": 11.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a45_boundary",
+      "action": "fade_out",
+      "target": "a45_boundary",
+      "start": 11.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a45_normal",
+      "action": "fade_out",
+      "target": "a45_normal",
+      "start": 11.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a45_lbl_n1",
+      "action": "fade_out",
+      "target": "a45_lbl_n1",
+      "start": 11.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a45_lbl_n2",
+      "action": "fade_out",
+      "target": "a45_lbl_n2",
+      "start": 11.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a45_inc",
+      "action": "fade_out",
+      "target": "a45_inc",
+      "start": 11.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a45_refl",
+      "action": "fade_out",
+      "target": "a45_refl",
+      "start": 11.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a45_refr",
+      "action": "fade_out",
+      "target": "a45_refr",
+      "start": 11.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a45_lbl_i",
+      "action": "fade_out",
+      "target": "a45_lbl_i",
+      "start": 11.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a45_lbl_r",
+      "action": "fade_out",
+      "target": "a45_lbl_r",
+      "start": 11.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a45_arc_i",
+      "action": "fade_out",
+      "target": "a45_arc_i",
+      "start": 11.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a45_arc_r",
+      "action": "fade_out",
+      "target": "a45_arc_r",
+      "start": 11.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a60_medium",
+      "action": "create",
+      "target": "a60_medium",
+      "start": 12.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a60_boundary",
+      "action": "create",
+      "target": "a60_boundary",
+      "start": 12.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a60_normal",
+      "action": "create",
+      "target": "a60_normal",
+      "start": 12.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a60_lbl_n1",
+      "action": "create",
+      "target": "a60_lbl_n1",
+      "start": 12.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a60_lbl_n2",
+      "action": "create",
+      "target": "a60_lbl_n2",
+      "start": 12.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_a60_p1",
+      "action": "tween",
+      "tracker": "a60_p1",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 12.8,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "tween_a60_p2",
+      "action": "tween",
+      "tracker": "a60_p2",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 15.3,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_a60_inc",
+      "action": "fade_in",
+      "target": "a60_inc",
+      "start": 12.8,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_a60_refl",
+      "action": "fade_in",
+      "target": "a60_refl",
+      "start": 15.3,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_a60_refr",
+      "action": "fade_in",
+      "target": "a60_refr",
+      "start": 15.3,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a60_lbl_i",
+      "action": "create",
+      "target": "a60_lbl_i",
+      "start": 15.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a60_lbl_r",
+      "action": "create",
+      "target": "a60_lbl_r",
+      "start": 15.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a60_arc_i",
+      "action": "create",
+      "target": "a60_arc_i",
+      "start": 15.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_a60_arc_r",
+      "action": "create",
+      "target": "a60_arc_r",
+      "start": 15.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a60_medium",
+      "action": "fade_out",
+      "target": "a60_medium",
+      "start": 17.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a60_boundary",
+      "action": "fade_out",
+      "target": "a60_boundary",
+      "start": 17.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a60_normal",
+      "action": "fade_out",
+      "target": "a60_normal",
+      "start": 17.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a60_lbl_n1",
+      "action": "fade_out",
+      "target": "a60_lbl_n1",
+      "start": 17.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a60_lbl_n2",
+      "action": "fade_out",
+      "target": "a60_lbl_n2",
+      "start": 17.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a60_inc",
+      "action": "fade_out",
+      "target": "a60_inc",
+      "start": 17.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a60_refl",
+      "action": "fade_out",
+      "target": "a60_refl",
+      "start": 17.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a60_refr",
+      "action": "fade_out",
+      "target": "a60_refr",
+      "start": 17.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a60_lbl_i",
+      "action": "fade_out",
+      "target": "a60_lbl_i",
+      "start": 17.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a60_lbl_r",
+      "action": "fade_out",
+      "target": "a60_lbl_r",
+      "start": 17.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a60_arc_i",
+      "action": "fade_out",
+      "target": "a60_arc_i",
+      "start": 17.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_a60_arc_r",
+      "action": "fade_out",
+      "target": "a60_arc_r",
+      "start": 17.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_tir_medium",
+      "action": "create",
+      "target": "tir_medium",
+      "start": 18.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_tir_boundary",
+      "action": "create",
+      "target": "tir_boundary",
+      "start": 18.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_tir_normal",
+      "action": "create",
+      "target": "tir_normal",
+      "start": 18.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_tir_lbl_n1",
+      "action": "create",
+      "target": "tir_lbl_n1",
+      "start": 18.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_tir_lbl_n2",
+      "action": "create",
+      "target": "tir_lbl_n2",
+      "start": 18.0,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_tir_p1",
+      "action": "tween",
+      "tracker": "tir_p1",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 18.8,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "tween_tir_p2",
+      "action": "tween",
+      "tracker": "tir_p2",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 21.3,
+      "duration": 2.5,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_tir_inc",
+      "action": "fade_in",
+      "target": "tir_inc",
+      "start": 18.8,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_tir_refl",
+      "action": "fade_in",
+      "target": "tir_refl",
+      "start": 21.3,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_tir_lbl_i",
+      "action": "create",
+      "target": "tir_lbl_i",
+      "start": 21.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_tir_lbl_tir",
+      "action": "create",
+      "target": "tir_lbl_tir",
+      "start": 21.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_tir_arc_i",
+      "action": "create",
+      "target": "tir_arc_i",
+      "start": 21.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c1",
+      "action": "fade_in",
+      "target": "c1",
+      "start": 0.9,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c1",
+      "action": "fade_out",
+      "target": "c1",
+      "start": 5.5,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c2",
+      "action": "fade_in",
+      "target": "c2",
+      "start": 6.9,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c2",
+      "action": "fade_out",
+      "target": "c2",
+      "start": 11.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c3",
+      "action": "fade_in",
+      "target": "c3",
+      "start": 12.9,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c3",
+      "action": "fade_out",
+      "target": "c3",
+      "start": 17.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c4",
+      "action": "fade_in",
+      "target": "c4",
+      "start": 18.9,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c4",
+      "action": "fade_out",
+      "target": "c4",
+      "start": 25.1,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "secondary"
+}

@@ -1,0 +1,727 @@
+{
+  "version": "0.1",
+  "title": "Buoyancy and Archimedes",
+  "duration": 29.8,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.81,
+    "fl_u": 0.0
+  },
+  "objects": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "Buoyancy and Archimedes",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        0.0,
+        16.0,
+        2.0
+      ],
+      "y_range": [
+        0.0,
+        9.0,
+        2.0
+      ],
+      "rect": [
+        204.0,
+        95.0,
+        871.0,
+        490.0
+      ],
+      "show": true,
+      "clip": true,
+      "tick_format": "decimal",
+      "show_y_axis": false
+    },
+    {
+      "id": "world_ground",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "16",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 5.0
+    },
+    {
+      "id": "world_xlab",
+      "type": "text",
+      "text": "x (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "16",
+        "-1.17551"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "fl_water",
+      "label": "water",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 1,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.3,
+      "points": [
+        [
+          "1",
+          "2.4"
+        ],
+        [
+          "15",
+          "2.4"
+        ],
+        [
+          "15",
+          "6.185714"
+        ],
+        [
+          "1",
+          "6.185714"
+        ]
+      ]
+    },
+    {
+      "id": "fl_tank",
+      "label": "tank",
+      "type": "polyline",
+      "on": "world",
+      "closed": false,
+      "color": "#c9ced6",
+      "width": 5,
+      "points": [
+        [
+          "1",
+          "7.7"
+        ],
+        [
+          "1",
+          "2.4"
+        ],
+        [
+          "15",
+          "2.4"
+        ],
+        [
+          "15",
+          "7.7"
+        ]
+      ]
+    },
+    {
+      "id": "fl_block0_shape",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ffd166",
+      "width": 3,
+      "fill": "#ffd166",
+      "fill_opacity": 0.45,
+      "points": [
+        [
+          "-0.946429",
+          "-0.946429"
+        ],
+        [
+          "0.946429",
+          "-0.946429"
+        ],
+        [
+          "0.946429",
+          "0.946429"
+        ],
+        [
+          "-0.946429",
+          "0.946429"
+        ]
+      ]
+    },
+    {
+      "id": "fl_block0",
+      "label": "block 1",
+      "type": "group",
+      "children": [
+        "fl_block0_shape"
+      ],
+      "transform": {
+        "translate": [
+          "244.96875",
+          "(-54.444444)*(6.185714+-0.189286+1.135714*exp(-6*(max(fl_u-0.4,0)/0.6))*cos(9*(max(fl_u-0.4,0)/0.6))+0.378571*(1-(min(fl_u,0.4)/0.4)*(min(fl_u,0.4)/0.4)))"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "fl_rho0",
+      "type": "text",
+      "text": "600 kg/m^3",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "4.5",
+        "8.030612"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "fl_w0",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "4.5",
+        "5.996429"
+      ],
+      "to": [
+        "4.5",
+        "5.930907"
+      ],
+      "color": "#ff8a65",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "fl_fb0",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "4.5",
+        "5.996429"
+      ],
+      "to": [
+        "4.5",
+        "6.061951"
+      ],
+      "color": "#81c784",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "fl_w0_lbl",
+      "type": "text",
+      "text": "W = 5.9 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "4.5",
+        "8.544898"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "fl_fb0_lbl",
+      "type": "text",
+      "text": "F_b = 5.9 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "4.5",
+        "9.059184"
+      ],
+      "color": "#81c784"
+    },
+    {
+      "id": "fl_block1_shape",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#a1887f",
+      "width": 3,
+      "fill": "#a1887f",
+      "fill_opacity": 0.45,
+      "points": [
+        [
+          "-0.946429",
+          "-0.946429"
+        ],
+        [
+          "0.946429",
+          "-0.946429"
+        ],
+        [
+          "0.946429",
+          "0.946429"
+        ],
+        [
+          "-0.946429",
+          "0.946429"
+        ]
+      ]
+    },
+    {
+      "id": "fl_block1",
+      "label": "block 2",
+      "type": "group",
+      "children": [
+        "fl_block1_shape"
+      ],
+      "transform": {
+        "translate": [
+          "626.03125",
+          "(-54.444444)*(3.346429+3.785714*(1-(max(fl_u-0.4,0)/0.6)*(max(fl_u-0.4,0)/0.6)*(3-2*(max(fl_u-0.4,0)/0.6)))+0.378571*(1-(min(fl_u,0.4)/0.4)*(min(fl_u,0.4)/0.4)))"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "id": "fl_rho1",
+      "type": "text",
+      "text": "7800 kg/m^3",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "11.5",
+        "8.030612"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "fl_w1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "11.5",
+        "3.346429"
+      ],
+      "to": [
+        "11.5",
+        "2.494643"
+      ],
+      "color": "#ff8a65",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "fl_fb1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "11.5",
+        "3.346429"
+      ],
+      "to": [
+        "11.5",
+        "3.455632"
+      ],
+      "color": "#81c784",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "fl_w1_lbl",
+      "type": "text",
+      "text": "W = 76.4 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "11.5",
+        "8.544898"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "fl_fb1_lbl",
+      "type": "text",
+      "text": "F_b = 9.8 N",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "11.5",
+        "9.059184"
+      ],
+      "color": "#81c784"
+    },
+    {
+      "id": "fl_info",
+      "type": "text",
+      "text": "F_b = rho_fluid g V_sub, rho_fluid = 1000 kg/m^3, g = 9.8 m/s^2",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "8",
+        "1.591837"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "text": "Wood and iron blocks, 0.001 m³ each, go into water.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "text": "Wood, 600 kg/m³, settles with 60% under water.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "text": "Iron, 7800 kg/m³, sinks to the bottom.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c4",
+      "type": "text",
+      "text": "Under water, F = rho g V = 1000 x 9.8 x 0.001 = 9.8 N up.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c5",
+      "type": "text",
+      "text": "Wood: weight 5.88 N is balanced. Iron: 76.44 N beats 9.8 N.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_title",
+      "action": "fade_in",
+      "target": "title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world",
+      "action": "create",
+      "target": "world",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ground",
+      "action": "create",
+      "target": "world_ground",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_xlab",
+      "action": "create",
+      "target": "world_xlab",
+      "start": 0.4,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_fl_u",
+      "action": "tween",
+      "tracker": "fl_u",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 0.8,
+      "duration": 20.0,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_fl_water",
+      "action": "fade_in",
+      "target": "fl_water",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_tank",
+      "action": "create",
+      "target": "fl_tank",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_fl_block0",
+      "action": "fade_in",
+      "target": "fl_block0",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_rho0",
+      "action": "create",
+      "target": "fl_rho0",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_fl_w0",
+      "action": "fade_in",
+      "target": "fl_w0",
+      "start": 17.8,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_fl_fb0",
+      "action": "fade_in",
+      "target": "fl_fb0",
+      "start": 17.8,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_fl_w0_lbl",
+      "action": "fade_in",
+      "target": "fl_w0_lbl",
+      "start": 17.8,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_fl_fb0_lbl",
+      "action": "fade_in",
+      "target": "fl_fb0_lbl",
+      "start": 17.8,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_fl_block1",
+      "action": "fade_in",
+      "target": "fl_block1",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_rho1",
+      "action": "create",
+      "target": "fl_rho1",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_fl_w1",
+      "action": "fade_in",
+      "target": "fl_w1",
+      "start": 17.8,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_fl_fb1",
+      "action": "fade_in",
+      "target": "fl_fb1",
+      "start": 17.8,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_fl_w1_lbl",
+      "action": "fade_in",
+      "target": "fl_w1_lbl",
+      "start": 17.8,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_fl_fb1_lbl",
+      "action": "fade_in",
+      "target": "fl_fb1_lbl",
+      "start": 17.8,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_info",
+      "action": "create",
+      "target": "fl_info",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c1",
+      "action": "fade_in",
+      "target": "c1",
+      "start": 0.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c1",
+      "action": "fade_out",
+      "target": "c1",
+      "start": 7.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c2",
+      "action": "fade_in",
+      "target": "c2",
+      "start": 8.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c2",
+      "action": "fade_out",
+      "target": "c2",
+      "start": 15.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c3",
+      "action": "fade_in",
+      "target": "c3",
+      "start": 16.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c3",
+      "action": "fade_out",
+      "target": "c3",
+      "start": 18.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c4",
+      "action": "fade_in",
+      "target": "c4",
+      "start": 19.4,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c4",
+      "action": "fade_out",
+      "target": "c4",
+      "start": 23.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c5",
+      "action": "fade_in",
+      "target": "c5",
+      "start": 24.4,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c5",
+      "action": "fade_out",
+      "target": "c5",
+      "start": 28.4,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "secondary"
+}

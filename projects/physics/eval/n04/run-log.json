@@ -1,0 +1,334 @@
+{
+ "checks": [
+  {
+   "what": "I = V / R",
+   "expr": "V/R",
+   "vars": {
+    "V": 1.5,
+    "R": 3
+   },
+   "cas": 0.5,
+   "tool": 0.5,
+   "ok": true
+  },
+  {
+   "what": "I = 0.5 A",
+   "expr": "V/R",
+   "vars": {
+    "V": 1.5,
+    "R": 3
+   },
+   "cas": 0.5,
+   "tool": 0.5,
+   "ok": true
+  },
+  {
+   "what": "P = I^2 R",
+   "expr": "I^2*R",
+   "vars": {
+    "I": 0.5,
+    "R": 3
+   },
+   "cas": 0.75,
+   "tool": 0.75,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "A simple circuit",
+    "aspect": "16:9",
+    "audience": "primary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"A simple circuit\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "A simple circuit",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"A simple circuit\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": 0,
+    "x_max": 16,
+    "y_min": 0,
+    "y_max": 9,
+    "axis_labels": true,
+    "y_axis": false,
+    "ground": false,
+    "scale_bar": false,
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_xlab\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..9 m, g = 9.81 m/s^2, 54.4 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,9],\"rect\":[204,95,871,490],\"px_per_m\":[54.4375,54.4444],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_circuit",
+   "args": {
+    "id": "circ",
+    "layout": "single",
+    "v": 1.5,
+    "resistors": [
+     3
+    ],
+    "bulb": true,
+    "rated_power": 0.75,
+    "switch_at": 11,
+    "duration": 16,
+    "start": 0
+   },
+   "r": "{\"created\":[\"circ_batt_plus\",\"circ_batt_minus\",\"circ_v\",\"circ_sw_a\",\"circ_sw_b\",\"circ_switch\",\"circ_sw_lbl\",\"circ_r1_lead_l\",\"circ_r1_lead_r\",\"circ_bulb\",\"circ_bulb_x1\",\"circ_bulb_x2\",\"circ_glow\",\"circ_r1_lbl\",\"circ_p\",\"circ_p_on\",\"circ_wire0\",\"circ_wire1\",\"circ_wire2\",\"circ_wire3\",\"circ_wire4\",\"circ_wire5\",\"circ_wire6\",\"circ_r\",\"circ_i\",\"circ_i_on\",\"circ_dot0_0\",\"circ_dot0_1\",\"circ_dot0_2\",\"circ_dot0_3\",\"circ_dot1_0\",\"circ_dot1_1\",\"circ_dot1_2\",\"circ_dot1_3\",\"circ_dot1_4\",\"circ_dot1_5\",\"circ_dot2_0\",\"circ_dot2_1\",\"circ_dot2_2\",\"circ_dot2_3\",\"circ_dot2_4\",\"circ_dot2_5\",\"circ_dot3_0\",\"circ_dot3"
+  },
+  "{\"layout\":\"single\",\"v\":1.5,\"r_total\":3,\"i_total\":0.5,\"branch_currents\":[0.5],\"resistors\":[3],\"powers\":[0.75],\"junctions\":[],\"switch\":\"closes_at\",\"switch_closes_at\":11,\"bulb_brightness\":1,\"rated_power\":0.75,\"dots\":44,\"trackers\":[\"circ_q\"],\"rect\":[3.2,2.43,14.4,7.2],\"duration\":16,\"start\":0,\"motion_starts\":11,\"motion_end\":27.5,\"end\":27.5}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "V/R",
+    "vars": {
+     "V": 1.5,
+     "R": 3
+    }
+   },
+   "r": "0.5"
+  },
+  "check ok: I = V / R = 0.5",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "V/R",
+    "vars": {
+     "V": 1.5,
+     "R": 3
+    }
+   },
+   "r": "0.5"
+  },
+  "check ok: I = 0.5 A = 0.5",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "I^2*R",
+    "vars": {
+     "I": 0.5,
+     "R": 3
+    }
+   },
+   "r": "0.75"
+  },
+  "check ok: P = I^2 R = 0.75",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A battery, a switch and a bulb in a loop."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A battery, a switch and a bulb\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.5,\"end\":0.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 4.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 4.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":4.1,\"end\":4.5}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "The switch is open. The loop has a gap. No current: 0 A."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"The switch is open. The loop h\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 4.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 4.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":4.5,\"end\":4.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 9.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 9.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":9.9,\"end\":10.3}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Close the switch. Now the loop is complete."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Close the switch. Now the loop\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 10.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 10.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":10.8,\"end\":11.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 14.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 14.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":14.4,\"end\":14.8}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Current flows: 1.5 V across 3 Ω gives 0.5 A."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Current flows: 1.5 V across 3 \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 15,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 15s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":15,\"end\":15.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 19.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 19.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":19.6,\"end\":20}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c5",
+    "text": "The bulb lights up."
+   },
+   "r": "{\"created\":[\"c5\"],\"changed\":[],\"summary\":\"caption `c5`: \\\"The bulb lights up.\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c5",
+    "start": 20,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade in `c5` at 20s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c5\",\"start\":20,\"end\":20.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c5",
+    "start": 23.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 23.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":23.6,\"end\":24}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_too_small_for_audience\",\"ids\":[\"world_xlab\"],\"message\":\"text `world_xlab` has size 24, below the minimum of 26 for a primary audience\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"c2\",\"world_xlab\"],\"message\":\"text of `c2` and `world_xlab` overlap at t=4.9s\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 8.2s to 9.9s (1.7s): no action runs and no caption is being read; pull the n"
+  },
+  "lint before autofix: 3 issue(s): [?] text `world_xlab` has size 24, below the minimum of 26 for a primary audience | [?] text of `c2` and `world_xlab` overlap at t=4.9s | [?] dead time from 8.2s to 9.9s (1.7s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_too_small_for_audience\",\"ids\":[\"world_xlab\"],\"what\":\"`world_xlab` size raised to 26\"},{\"code\":\"text_overlap\",\"ids\":[\"c2\",\"world_xlab\"],\"what\":\"moved `c2` by (0, 11) so `c2` and `world_xlab` no longer overlap\"},{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (8.2s to 9.9s shortened by 0.9s)\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 3 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"A simple circuit\\\", 27.1s, 78 objects, 87 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"A simple circuit\",\"duration\":27.1,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"circ_sw\":0,\"circ_q\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"A simple circuit\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"circ_batt_plus\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"circ_batt_minus\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"circ_v\",\"kind\":\"text\",\"name\":\"V = 1.5 V\"},{\"id\":\"circ_sw_a\",\"kin"
+  },
+  "duration: 27.1s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/n04/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/n04/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n04/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n04/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/n04.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":813,\"encoded_frames\":813,\"duration\":27.1,\"scene_duration\":27.1,\"size_bytes\":2820030,\"elapsed_s\":13.79}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":813,\"encoded_frames\":813,\"duration\":27.1,\"scene_duration\":27.1,\"size_bytes\":2820030,\"elapsed_s\":13.79}",
+  "done"
+ ]
+}

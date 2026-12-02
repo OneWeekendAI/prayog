@@ -1,0 +1,1021 @@
+{
+  "version": "0.1",
+  "title": "Light and shadows",
+  "duration": 28.4,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.81,
+    "s1_p1": 0.0,
+    "s1_p2": 0.0,
+    "s2_p1": 0.0,
+    "s2_p2": 0.0
+  },
+  "objects": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "Light travels in straight lines",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        0.0,
+        8.7,
+        1.0
+      ],
+      "y_range": [
+        1.5,
+        4.5,
+        0.5
+      ],
+      "rect": [
+        60.0,
+        90.0,
+        1160.0,
+        480.0
+      ],
+      "show": true,
+      "clip": true,
+      "tick_format": "decimal",
+      "show_y_axis": false
+    },
+    {
+      "id": "world_xlab",
+      "type": "text",
+      "text": "x (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "8.7",
+        "1.1"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "s1_block",
+      "label": "block",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#a1887f",
+      "width": 3,
+      "fill": "#a1887f",
+      "fill_opacity": 0.6,
+      "points": [
+        [
+          "2.5",
+          "2.75"
+        ],
+        [
+          "2.761",
+          "2.75"
+        ],
+        [
+          "2.761",
+          "3.25"
+        ],
+        [
+          "2.5",
+          "3.25"
+        ]
+      ]
+    },
+    {
+      "id": "s1_screen",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "6.5",
+        "1.5"
+      ],
+      "to": [
+        "6.5",
+        "4.5"
+      ],
+      "color": "#e8eaed",
+      "width": 5.0
+    },
+    {
+      "id": "s1_source",
+      "label": "source",
+      "type": "point",
+      "on": "world",
+      "x": "0.5",
+      "y": "3",
+      "radius": 11,
+      "color": "#ffd166"
+    },
+    {
+      "id": "s1_source_lbl",
+      "type": "text",
+      "text": "source",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "0.5",
+        "3.1875"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "s1_block_lbl",
+      "type": "text",
+      "text": "block, h = 0.5 m",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "2.6305",
+        "3.425"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "s1_screen_lbl",
+      "type": "text",
+      "text": "screen",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "6.5",
+        "1.65"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "s1_ray_up1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0.5",
+        "3"
+      ],
+      "to": [
+        "(0.5)+(2)*s1_p1",
+        "(3)+(0.25)*s1_p1"
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "s1_ray_up2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "2.5",
+        "3.25"
+      ],
+      "to": [
+        "(2.5)+(4)*s1_p2",
+        "(3.25)+(0.5)*s1_p2"
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "s1_ray_down1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0.5",
+        "3"
+      ],
+      "to": [
+        "(0.5)+(2)*s1_p1",
+        "(3)+(-0.25)*s1_p1"
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "s1_ray_down2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "2.5",
+        "2.75"
+      ],
+      "to": [
+        "(2.5)+(4)*s1_p2",
+        "(2.75)+(-0.5)*s1_p2"
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "s1_shadow_region",
+      "label": "shadow region",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ba68c8",
+      "width": 0,
+      "fill": "#ba68c8",
+      "fill_opacity": 0.3,
+      "points": [
+        [
+          "2.761",
+          "3.25"
+        ],
+        [
+          "6.5",
+          "3.75"
+        ],
+        [
+          "6.5",
+          "2.25"
+        ],
+        [
+          "2.761",
+          "2.75"
+        ]
+      ]
+    },
+    {
+      "id": "s1_shadow",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "6.5",
+        "2.25"
+      ],
+      "to": [
+        "6.5",
+        "3.75"
+      ],
+      "color": "#ba68c8",
+      "width": 9.0
+    },
+    {
+      "id": "s1_shadow_lbl",
+      "type": "text",
+      "text": "shadow = 1.5 m",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "6.635",
+        "3"
+      ],
+      "color": "#ba68c8"
+    },
+    {
+      "id": "s2_block",
+      "label": "block",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#a1887f",
+      "width": 3,
+      "fill": "#a1887f",
+      "fill_opacity": 0.6,
+      "points": [
+        [
+          "4.5",
+          "2.75"
+        ],
+        [
+          "4.761",
+          "2.75"
+        ],
+        [
+          "4.761",
+          "3.25"
+        ],
+        [
+          "4.5",
+          "3.25"
+        ]
+      ]
+    },
+    {
+      "id": "s2_screen",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "6.5",
+        "1.5"
+      ],
+      "to": [
+        "6.5",
+        "4.5"
+      ],
+      "color": "#e8eaed",
+      "width": 5.0
+    },
+    {
+      "id": "s2_source",
+      "label": "source",
+      "type": "point",
+      "on": "world",
+      "x": "0.5",
+      "y": "3",
+      "radius": 11,
+      "color": "#ffd166"
+    },
+    {
+      "id": "s2_source_lbl",
+      "type": "text",
+      "text": "source",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "0.5",
+        "3.1875"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "s2_block_lbl",
+      "type": "text",
+      "text": "block, h = 0.5 m",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "4.6305",
+        "3.425"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "s2_screen_lbl",
+      "type": "text",
+      "text": "screen",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "6.5",
+        "1.65"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "s2_ray_up1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0.5",
+        "3"
+      ],
+      "to": [
+        "(0.5)+(4)*s2_p1",
+        "(3)+(0.25)*s2_p1"
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "s2_ray_up2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "4.5",
+        "3.25"
+      ],
+      "to": [
+        "(4.5)+(2)*s2_p2",
+        "(3.25)+(0.125)*s2_p2"
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "s2_ray_down1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0.5",
+        "3"
+      ],
+      "to": [
+        "(0.5)+(4)*s2_p1",
+        "(3)+(-0.25)*s2_p1"
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "s2_ray_down2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "4.5",
+        "2.75"
+      ],
+      "to": [
+        "(4.5)+(2)*s2_p2",
+        "(2.75)+(-0.125)*s2_p2"
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "s2_shadow_region",
+      "label": "shadow region",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ba68c8",
+      "width": 0,
+      "fill": "#ba68c8",
+      "fill_opacity": 0.3,
+      "points": [
+        [
+          "4.761",
+          "3.25"
+        ],
+        [
+          "6.5",
+          "3.375"
+        ],
+        [
+          "6.5",
+          "2.625"
+        ],
+        [
+          "4.761",
+          "2.75"
+        ]
+      ]
+    },
+    {
+      "id": "s2_shadow",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "6.5",
+        "2.625"
+      ],
+      "to": [
+        "6.5",
+        "3.375"
+      ],
+      "color": "#ba68c8",
+      "width": 9.0
+    },
+    {
+      "id": "s2_shadow_lbl",
+      "type": "text",
+      "text": "shadow = 0.75 m",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "6.635",
+        "3"
+      ],
+      "color": "#ba68c8"
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "text": "A small lamp sends light out in straight lines.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "text": "A block stops the rays. Behind it is a shadow.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "text": "The block is 0.5 m tall. The shadow is 1.5 m tall.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c4",
+      "type": "text",
+      "text": "Block farther from the lamp: shadow only 0.75 m.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_title",
+      "action": "fade_in",
+      "target": "title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world",
+      "action": "create",
+      "target": "world",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_xlab",
+      "action": "create",
+      "target": "world_xlab",
+      "start": 0.4,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_s1_block",
+      "action": "fade_in",
+      "target": "s1_block",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_s1_screen",
+      "action": "create",
+      "target": "s1_screen",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_s1_source",
+      "action": "fade_in",
+      "target": "s1_source",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_s1_source_lbl",
+      "action": "create",
+      "target": "s1_source_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_s1_block_lbl",
+      "action": "create",
+      "target": "s1_block_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_s1_screen_lbl",
+      "action": "create",
+      "target": "s1_screen_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_s1_p1",
+      "action": "tween",
+      "tracker": "s1_p1",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 0.8,
+      "duration": 4.5,
+      "ease": "linear"
+    },
+    {
+      "id": "tween_s1_p2",
+      "action": "tween",
+      "tracker": "s1_p2",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 5.3,
+      "duration": 4.5,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_s1_ray_up1",
+      "action": "fade_in",
+      "target": "s1_ray_up1",
+      "start": 0.8,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_s1_ray_up2",
+      "action": "fade_in",
+      "target": "s1_ray_up2",
+      "start": 5.3,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_s1_ray_down1",
+      "action": "fade_in",
+      "target": "s1_ray_down1",
+      "start": 0.8,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_s1_ray_down2",
+      "action": "fade_in",
+      "target": "s1_ray_down2",
+      "start": 5.3,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_s1_shadow_region",
+      "action": "fade_in",
+      "target": "s1_shadow_region",
+      "start": 9.8,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_s1_shadow",
+      "action": "create",
+      "target": "s1_shadow",
+      "start": 9.8,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_s1_shadow_lbl",
+      "action": "create",
+      "target": "s1_shadow_lbl",
+      "start": 9.8,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_s2_block",
+      "action": "fade_in",
+      "target": "s2_block",
+      "start": 14.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_s2_screen",
+      "action": "create",
+      "target": "s2_screen",
+      "start": 14.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_s2_source",
+      "action": "fade_in",
+      "target": "s2_source",
+      "start": 14.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_s2_source_lbl",
+      "action": "create",
+      "target": "s2_source_lbl",
+      "start": 14.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_s2_block_lbl",
+      "action": "create",
+      "target": "s2_block_lbl",
+      "start": 14.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_s2_screen_lbl",
+      "action": "create",
+      "target": "s2_screen_lbl",
+      "start": 14.1,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_s2_p1",
+      "action": "tween",
+      "tracker": "s2_p1",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 14.9,
+      "duration": 4.5,
+      "ease": "linear"
+    },
+    {
+      "id": "tween_s2_p2",
+      "action": "tween",
+      "tracker": "s2_p2",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 19.4,
+      "duration": 4.5,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_s2_ray_up1",
+      "action": "fade_in",
+      "target": "s2_ray_up1",
+      "start": 14.9,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_s2_ray_up2",
+      "action": "fade_in",
+      "target": "s2_ray_up2",
+      "start": 19.4,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_s2_ray_down1",
+      "action": "fade_in",
+      "target": "s2_ray_down1",
+      "start": 14.9,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_s2_ray_down2",
+      "action": "fade_in",
+      "target": "s2_ray_down2",
+      "start": 19.4,
+      "duration": 0.1,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_s2_shadow_region",
+      "action": "fade_in",
+      "target": "s2_shadow_region",
+      "start": 23.9,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_s2_shadow",
+      "action": "create",
+      "target": "s2_shadow",
+      "start": 23.9,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_s2_shadow_lbl",
+      "action": "create",
+      "target": "s2_shadow_lbl",
+      "start": 23.9,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s1_block",
+      "action": "fade_out",
+      "target": "s1_block",
+      "start": 13.5,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s1_screen",
+      "action": "fade_out",
+      "target": "s1_screen",
+      "start": 13.5,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s1_source",
+      "action": "fade_out",
+      "target": "s1_source",
+      "start": 13.5,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s1_source_lbl",
+      "action": "fade_out",
+      "target": "s1_source_lbl",
+      "start": 13.5,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s1_block_lbl",
+      "action": "fade_out",
+      "target": "s1_block_lbl",
+      "start": 13.5,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s1_screen_lbl",
+      "action": "fade_out",
+      "target": "s1_screen_lbl",
+      "start": 13.5,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s1_ray_up1",
+      "action": "fade_out",
+      "target": "s1_ray_up1",
+      "start": 13.5,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s1_ray_up2",
+      "action": "fade_out",
+      "target": "s1_ray_up2",
+      "start": 13.5,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s1_ray_down1",
+      "action": "fade_out",
+      "target": "s1_ray_down1",
+      "start": 13.5,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s1_ray_down2",
+      "action": "fade_out",
+      "target": "s1_ray_down2",
+      "start": 13.5,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s1_shadow_region",
+      "action": "fade_out",
+      "target": "s1_shadow_region",
+      "start": 13.5,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s1_shadow",
+      "action": "fade_out",
+      "target": "s1_shadow",
+      "start": 13.5,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_s1_shadow_lbl",
+      "action": "fade_out",
+      "target": "s1_shadow_lbl",
+      "start": 13.5,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c1",
+      "action": "fade_in",
+      "target": "c1",
+      "start": 0.5,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c1",
+      "action": "fade_out",
+      "target": "c1",
+      "start": 4.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c2",
+      "action": "fade_in",
+      "target": "c2",
+      "start": 5.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c2",
+      "action": "fade_out",
+      "target": "c2",
+      "start": 8.1,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c3",
+      "action": "fade_in",
+      "target": "c3",
+      "start": 9.3,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c3",
+      "action": "fade_out",
+      "target": "c3",
+      "start": 13.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c4",
+      "action": "fade_in",
+      "target": "c4",
+      "start": 14.3,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c4",
+      "action": "fade_out",
+      "target": "c4",
+      "start": 27.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "primary"
+}

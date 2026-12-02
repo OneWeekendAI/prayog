@@ -1,0 +1,395 @@
+{
+ "checks": [
+  {
+   "what": "P at 1 m",
+   "expr": "rho*g*h/1000",
+   "vars": {
+    "rho": 1000,
+    "g": 9.8,
+    "h": 1
+   },
+   "cas": 9.8,
+   "tool": 9.8,
+   "ok": true
+  },
+  {
+   "what": "P at 2 m",
+   "expr": "rho*g*h/1000",
+   "vars": {
+    "rho": 1000,
+    "g": 9.8,
+    "h": 2
+   },
+   "cas": 19.6,
+   "tool": 19.6,
+   "ok": true
+  },
+  {
+   "what": "P at 3 m",
+   "expr": "rho*g*h/1000",
+   "vars": {
+    "rho": 1000,
+    "g": 9.8,
+    "h": 3
+   },
+   "cas": 29.4,
+   "tool": 29.4,
+   "ok": true
+  },
+  {
+   "what": "tool kPa at 3 m",
+   "expr": "rho*g*h/1000",
+   "vars": {
+    "rho": 1000,
+    "g": 9.8,
+    "h": 3
+   },
+   "cas": 29.4,
+   "tool": 29.4,
+   "ok": true
+  },
+  {
+   "what": "pressure doubles when depth doubles",
+   "expr": "(rho*g*(2*h))/(rho*g*h)",
+   "vars": {
+    "rho": 1000,
+    "g": 9.8,
+    "h": 1
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Pressure in a liquid",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Pressure in a liquid\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Pressure in a liquid",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Pressure in a liquid\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_max": 16,
+    "y_max": 9,
+    "y_axis": false,
+    "scale_bar": false,
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..9 m, g = 9.81 m/s^2, 54.4 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,9],\"rect\":[204,95,871,490],\"px_per_m\":[54.4375,54.4444],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_fluid",
+   "args": {
+    "id": "fl",
+    "mode": "pressure",
+    "level": 3,
+    "depths": [
+     1,
+     2,
+     3
+    ],
+    "density": 1000,
+    "duration": 20,
+    "rect": [
+     1,
+     2.4,
+     12,
+     8.4
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"fl_water\",\"fl_tank\",\"fl_mark0\",\"fl_h0\",\"fl_arrow0\",\"fl_arrow0_lbl\",\"fl_mark1\",\"fl_h1\",\"fl_arrow1\",\"fl_arrow1_lbl\",\"fl_mark2\",\"fl_h2\",\"fl_arrow2\",\"fl_arrow2_lbl\",\"fl_info\",\"fl_note\"],\"changed\":[],\"summary\":\"fluid `fl`: pressure at 3 depth(s), rho 1000 kg/m^3\",\"warnings\":[],\"data\":{\"id\":\"fl\",\"mode\":\"pressure\",\"rho\":1000,\"g\":9.8,\"level_m\":3,\"depths_m\":[1,2,3],\"pressures_kpa\":[9.8,19.6,29.4],\"gauge_kpa\":[9.8,19.6,29.4],\"atmosphere\":false,\"atmosphere_kpa\":101.325,\"buoyant_force_n\":null,\"weight_n\":null,\"submerged_fraction\":null,\"floats\":null,\"blocks\":[],\"level_rise_m\":0,\"tank_area_m2\":0"
+  },
+  "{\"id\":\"fl\",\"mode\":\"pressure\",\"rho\":1000,\"g\":9.8,\"level_m\":3,\"depths_m\":[1,2,3],\"pressures_kpa\":[9.8,19.6,29.4],\"gauge_kpa\":[9.8,19.6,29.4],\"atmosphere\":false,\"atmosphere_kpa\":101.325,\"buoyant_force_n\":null,\"weight_n\":null,\"submerged_fraction\":null,\"floats\":null,\"blocks\":[],\"level_rise_m\":0,\"tank_area_m2\":0.006666666666666667,\"tank\":[1,2.4,12,8.4],\"scale_world_per_m\":1.428571,\"tracker\":\"fl_u\",\"start\":0,\"motion_starts\":0.8,\"motion_end\":20.8,\"end\":20.8}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "rho*g*h/1000",
+    "vars": {
+     "rho": 1000,
+     "g": 9.8,
+     "h": 1
+    }
+   },
+   "r": "9.8"
+  },
+  "check ok: P at 1 m = 9.8",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "rho*g*h/1000",
+    "vars": {
+     "rho": 1000,
+     "g": 9.8,
+     "h": 2
+    }
+   },
+   "r": "19.6"
+  },
+  "check ok: P at 2 m = 19.6",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "rho*g*h/1000",
+    "vars": {
+     "rho": 1000,
+     "g": 9.8,
+     "h": 3
+    }
+   },
+   "r": "29.4"
+  },
+  "check ok: P at 3 m = 29.4",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "rho*g*h/1000",
+    "vars": {
+     "rho": 1000,
+     "g": 9.8,
+     "h": 3
+    }
+   },
+   "r": "29.4"
+  },
+  "check ok: tool kPa at 3 m = 29.4",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(rho*g*(2*h))/(rho*g*h)",
+    "vars": {
+     "rho": 1000,
+     "g": 9.8,
+     "h": 1
+    }
+   },
+   "r": "2"
+  },
+  "check ok: pressure doubles when depth doubles = 2",
+  "end 20.8",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Water pushes on the wall of a tank. Pressure P = rho g h."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Water pushes on the wall of a \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.8,\"end\":1.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 4.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 4.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":4.6,\"end\":5}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "At 1 m deep: P = 1000 x 9.8 x 1 = 9.8 kPa."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"At 1 m deep: P = 1000 x 9.8 x \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 5.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 5.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":5.2,\"end\":5.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 9.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 9.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":9.6,\"end\":10}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "At 2 m deep: P = 1000 x 9.8 x 2 = 19.6 kPa."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"At 2 m deep: P = 1000 x 9.8 x \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 10.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 10.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":10.2,\"end\":10.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 14.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 14.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":14.6,\"end\":15}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "At 3 m deep: P = 1000 x 9.8 x 3 = 29.4 kPa."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"At 3 m deep: P = 1000 x 9.8 x \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 15.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 15.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":15.2,\"end\":15.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 19.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 19.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":19.6,\"end\":20}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c5",
+    "text": "Twice as deep means twice the pressure (gauge, in kPa)."
+   },
+   "r": "{\"created\":[\"c5\"],\"changed\":[],\"summary\":\"caption `c5`: \\\"Twice as deep means twice the \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c5",
+    "start": 20.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade in `c5` at 20.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c5\",\"start\":20.2,\"end\":20.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c5",
+    "start": 24.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 24.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":24.6,\"end\":25}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 0 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Pressure in a liquid\\\", 26s, 25 objects, 31 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Pressure in a liquid\",\"duration\":26,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"fl_u\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Pressure in a liquid\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"fl_water\",\"kind\":\"polygon\",\"name\":\"water\"},{\"id\":\"fl_tank\",\"kind\":\"polyline\",\"name\":\"tank\"},{\"id\":\"fl_mark0\",\"kind\":\"point\",\"name\":\"Poin"
+  },
+  "duration: 26s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/n09/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/n09/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n09/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n09/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/n09.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n09.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":780,\"encoded_frames\":780,\"duration\":26,\"scene_duration\":26,\"size_bytes\":1405193,\"elapsed_s\":12.27}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n09.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":780,\"encoded_frames\":780,\"duration\":26,\"scene_duration\":26,\"size_bytes\":1405193,\"elapsed_s\":12.27}",
+  "done"
+ ]
+}

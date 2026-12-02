@@ -1,0 +1,424 @@
+{
+ "checks": [
+  {
+   "what": "left moment 20 x 0.5",
+   "expr": "F*d",
+   "vars": {
+    "F": 20,
+    "d": 0.5
+   },
+   "cas": 10,
+   "tool": 10,
+   "ok": true
+  },
+  {
+   "what": "right moment 10 x 1.0",
+   "expr": "F*d",
+   "vars": {
+    "F": 10,
+    "d": 1
+   },
+   "cas": 10,
+   "tool": 10,
+   "ok": true
+  },
+  {
+   "what": "mechanical advantage = arm_effort / arm_load",
+   "expr": "d2/d1",
+   "vars": {
+    "d1": 0.5,
+    "d2": 1
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  },
+  {
+   "what": "MA = load / effort",
+   "expr": "W/E",
+   "vars": {
+    "W": 20,
+    "E": 10
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  },
+  {
+   "what": "moved pivot: effort = 20 x 0.25 / 1.25",
+   "expr": "W*d1/d2",
+   "vars": {
+    "W": 20,
+    "d1": 0.25,
+    "d2": 1.25
+   },
+   "cas": 4,
+   "tool": 4,
+   "ok": true
+  },
+  {
+   "what": "moved pivot: MA = 1.25 / 0.25",
+   "expr": "d2/d1",
+   "vars": {
+    "d1": 0.25,
+    "d2": 1.25
+   },
+   "cas": 5,
+   "tool": 5,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "The lever",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"The lever\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "The lever: moments",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"The lever: moments\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_max": 16,
+    "y_max": 9,
+    "y_axis": false,
+    "scale_bar": false,
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..9 m, g = 9.81 m/s^2, 54.4 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,9],\"rect\":[204,95,871,490],\"px_per_m\":[54.4375,54.4444],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_lever",
+   "args": {
+    "id": "lv1",
+    "left": {
+     "force": 20,
+     "arm": 0.5
+    },
+    "right": {
+     "force": 10,
+     "arm": 1
+    },
+    "duration": 13,
+    "fade_out": true,
+    "start": 0
+   },
+   "r": "{\"created\":[\"lv1_pivot\",\"lv1_beam\",\"lv1_load_arrow\",\"lv1_load_arrow_lbl\",\"lv1_effort_arrow\",\"lv1_effort_arrow_lbl\",\"lv1_moment_left\",\"lv1_moment_right\",\"lv1_verdict\",\"lv1_ma_lbl\"],\"changed\":[],\"summary\":\"lever `lv1`: 10 N m vs 10 N m, balanced\",\"warnings\":[],\"data\":{\"mode\":\"lever\",\"moment_left\":10,\"moment_right\":10,\"net_moment\":0,\"balanced\":true,\"tilt\":\"level\",\"beam_angle_deg\":0,\"ma\":2,\"effort\":10,\"load\":20,\"left\":{\"force\":20,\"arm\":0.5},\"right\":{\"force\":10,\"arm\":1},\"tracker\":\"lv1_ang\",\"pivot\":[8,5.265],\"duration\":13,\"start\":0,\"motion_starts\":0.8,\"motion_end\":14.3,\"end\":14.3,\"fade_out_at\":13.85"
+  },
+  "{\"mode\":\"lever\",\"moment_left\":10,\"moment_right\":10,\"net_moment\":0,\"balanced\":true,\"tilt\":\"level\",\"beam_angle_deg\":0,\"ma\":2,\"effort\":10,\"load\":20,\"left\":{\"force\":20,\"arm\":0.5},\"right\":{\"force\":10,\"arm\":1},\"tracker\":\"lv1_ang\",\"pivot\":[8,5.265],\"duration\":13,\"start\":0,\"motion_starts\":0.8,\"motion_end\":14.3,\"end\":14.3,\"fade_out_at\":13.85,\"chain_start\":14}",
+  {
+   "tool": "phys_lever",
+   "args": {
+    "id": "lv2",
+    "left": {
+     "force": 20,
+     "arm": 0.25
+    },
+    "right": {
+     "arm": 1.25
+    },
+    "duration": 10,
+    "fade_out": false,
+    "start": 14.600000000000001
+   },
+   "r": "{\"created\":[\"lv2_pivot\",\"lv2_beam\",\"lv2_load_arrow\",\"lv2_load_arrow_lbl\",\"lv2_effort_arrow\",\"lv2_effort_arrow_lbl\",\"lv2_moment_left\",\"lv2_moment_right\",\"lv2_verdict\",\"lv2_ma_lbl\"],\"changed\":[],\"summary\":\"lever `lv2`: 5 N m vs 5 N m, balanced\",\"warnings\":[],\"data\":{\"mode\":\"lever\",\"moment_left\":5,\"moment_right\":5,\"net_moment\":0,\"balanced\":true,\"tilt\":\"level\",\"beam_angle_deg\":0,\"ma\":5,\"effort\":4,\"load\":20,\"left\":{\"force\":20,\"arm\":0.25},\"right\":{\"force\":4,\"arm\":1.25},\"tracker\":\"lv2_ang\",\"pivot\":[8,5.265],\"duration\":10,\"start\":14.6,\"motion_starts\":15.4,\"motion_end\":25.9,\"end\":25.9}}"
+  },
+  "{\"mode\":\"lever\",\"moment_left\":5,\"moment_right\":5,\"net_moment\":0,\"balanced\":true,\"tilt\":\"level\",\"beam_angle_deg\":0,\"ma\":5,\"effort\":4,\"load\":20,\"left\":{\"force\":20,\"arm\":0.25},\"right\":{\"force\":4,\"arm\":1.25},\"tracker\":\"lv2_ang\",\"pivot\":[8,5.265],\"duration\":10,\"start\":14.6,\"motion_starts\":15.4,\"motion_end\":25.9,\"end\":25.9}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "F*d",
+    "vars": {
+     "F": 20,
+     "d": 0.5
+    }
+   },
+   "r": "10"
+  },
+  "check ok: left moment 20 x 0.5 = 10",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "F*d",
+    "vars": {
+     "F": 10,
+     "d": 1
+    }
+   },
+   "r": "10"
+  },
+  "check ok: right moment 10 x 1.0 = 10",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "d2/d1",
+    "vars": {
+     "d1": 0.5,
+     "d2": 1
+    }
+   },
+   "r": "2"
+  },
+  "check ok: mechanical advantage = arm_effort / arm_load = 2",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "W/E",
+    "vars": {
+     "W": 20,
+     "E": 10
+    }
+   },
+   "r": "2"
+  },
+  "check ok: MA = load / effort = 2",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "W*d1/d2",
+    "vars": {
+     "W": 20,
+     "d1": 0.25,
+     "d2": 1.25
+    }
+   },
+   "r": "4"
+  },
+  "check ok: moved pivot: effort = 20 x 0.25 / 1.25 = 4",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "d2/d1",
+    "vars": {
+     "d1": 0.25,
+     "d2": 1.25
+    }
+   },
+   "r": "5"
+  },
+  "check ok: moved pivot: MA = 1.25 / 0.25 = 5",
+  "ends 14.3 25.9",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A lever turns on a pivot. A turning effect is a moment = force x distance."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A lever turns on a pivot. A tu\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.8,\"end\":1.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 5.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 5.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":5.5,\"end\":5.9}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Left: 20 N x 0.5 m = 10 N m. Right: 10 N x 1.0 m = 10 N m."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Left: 20 N x 0.5 m = 10 N m. R\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":6,\"end\":6.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 9.799999999999999,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 9.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":9.8,\"end\":10.2}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Equal moments, so the beam balances. Mechanical advantage = 20 N / 10 N = 2."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Equal moments, so the beam bal\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 10.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 10.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":10.2,\"end\":10.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 13.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 13.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":13.9,\"end\":14.3}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Move the pivot closer to the load: arms 0.25 m and 1.25 m."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Move the pivot closer to the l\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 14.600000000000001,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 14.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":14.6,\"end\":15}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 19.000000000000004,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 19s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":19,\"end\":19.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c5",
+    "text": "Now 20 N x 0.25 m = 5 N m, so 4 N x 1.25 m balances it. MA = 5."
+   },
+   "r": "{\"created\":[\"c5\"],\"changed\":[],\"summary\":\"caption `c5`: \\\"Now 20 N x 0.25 m = 5 N m, so \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c5",
+    "start": 19.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade in `c5` at 19.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c5\",\"start\":19.6,\"end\":20}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c5",
+    "start": 27,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 27s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":27,\"end\":27.4}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 4.7s but needs 4.9s to read or hear (74 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 3.8s but needs 3.9s to read or hear (58 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 3.7s but needs 5.1s to read or hear (76 chars)\"}]}}"
+  },
+  "lint before autofix: 3 issue(s): [?] caption `c1` is shown for 4.7s but needs 4.9s to read or hear (74 chars) | [?] caption `c2` is shown for 3.8s but needs 3.9s to read or hear (58 chars) | [?] caption `c3` is shown for 3.7s but needs 5.1s to read or hear (76 chars)",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.3s longer (needs 4.9s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.2s longer (needs 3.9s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 1.5s longer (needs 5.1s to read)\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 3 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"The lever\\\", 30.4s, 29 objects, 50 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"The lever\",\"duration\":30.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"lv1_ang\":0.17453292519943295,\"lv2_ang\":0.17453292519943295},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"The lever: moments\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"lv1_pivot\",\"kind\":\"polygon\",\"name\":\"pivot\"},{\"id\":\"lv1_beam\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id"
+  },
+  "duration: 30.4s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/n12/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/n12/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n12/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n12/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/n12.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n12.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":912,\"encoded_frames\":912,\"duration\":30.4,\"scene_duration\":30.4,\"size_bytes\":2652206,\"elapsed_s\":8.38}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n12.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":912,\"encoded_frames\":912,\"duration\":30.4,\"scene_duration\":30.4,\"size_bytes\":2652206,\"elapsed_s\":8.38}",
+  "done"
+ ]
+}
