@@ -13,6 +13,7 @@ pub mod rays;
 pub mod rotation;
 pub mod sky;
 pub mod solver;
+pub mod wavefield;
 
 /// One classical Runge-Kutta 4 step of `y' = f(t, y)`.
 pub fn rk4_step(f: &dyn Fn(f64, &[f64]) -> Vec<f64>, t: f64, y: &[f64], h: f64) -> Vec<f64> {

@@ -450,7 +450,8 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     assert!(names.contains(&"phys_induction"));
     // plus phys_gas (3d)
     assert!(names.contains(&"phys_gas"));
-    assert_eq!(names.len(), 28);
+    assert!(names.contains(&"phys_wavefield"));
+    assert_eq!(names.len(), 29);
 }
 
 // ---------------------------------------------------------------- 3f recipes
