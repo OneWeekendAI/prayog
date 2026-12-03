@@ -75,6 +75,11 @@ pub enum SizeArg {
 /// The picture area `base` of a tool resized by `size`, centred on the same point. A scale is clamped to `free` so the
 /// picture never runs into the graphs or readouts; `[w, h]` is taken as given.
 pub fn size_area(base: [f64; 4], free: [f64; 4], size: Option<SizeArg>) -> Result<[f64; 4]> {
+    size_area_max(base, free, size, 2.5)
+}
+
+/// Like [`size_area`] with a larger upper bound `max` for the scale.
+pub fn size_area_max(base: [f64; 4], free: [f64; 4], size: Option<SizeArg>, max: f64) -> Result<[f64; 4]> {
     let (cx, cy) = ((base[0] + base[2]) / 2.0, (base[1] + base[3]) / 2.0);
     match size {
         None => Ok(base),
@@ -84,8 +89,8 @@ pub fn size_area(base: [f64; 4], free: [f64; 4], size: Option<SizeArg>) -> Resul
             Ok([cx - sz[0] / 2.0, cy - sz[1] / 2.0, cx + sz[0] / 2.0, cy + sz[1] / 2.0])
         }
         Some(SizeArg::Scale(z)) => {
-            if !z.is_finite() || !(0.3..=2.5).contains(&z) {
-                return Err(ToolError("size is a scale of the picture, 0.3 to 2.5 (or [width, height] in world units)".into()));
+            if !z.is_finite() || !(0.3..=max).contains(&z) {
+                return Err(ToolError(format!("size is a scale of the picture, 0.3 to {max} (or [width, height] in world units)")));
             }
             let (hw, hh) = ((base[2] - base[0]) / 2.0 * z, (base[3] - base[1]) / 2.0 * z);
             let (x0, x1) = ((cx - hw).max(free[0].min(base[0])), (cx + hw).min(free[2].max(base[2])));
@@ -336,6 +341,8 @@ pub struct WorldArgs {
     pub axis_labels: Option<bool>,
     /// Draw the vertical (y) axis with its ticks and `y (m)` label (default true). Use `false` for 1-D motion along x, where height means nothing.
     pub y_axis: Option<bool>,
+    /// Draw the x axis line and its ticks (default true). `false` hides both axes and the `x (m)`/`y (m)` labels for a purely pictorial world; the physics lint stays on but skips the axis unit rule for this world.
+    pub axes: Option<bool>,
     /// Start time of the reveal in seconds (default: end of the timeline).
     pub start: Option<f64>,
 }
@@ -369,8 +376,13 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
         }
         let step = nice_step(dx.max(dy) / 8.0);
         let ystep = nice_step(dy / 6.0);
-        put(d, json!({"id": id, "label": "Physics world", "type": "axes", "x_range": [x0, x1, step.max(nice_step(dx / 8.0))], "y_range": [y0, y1, ystep],
-            "rect": rect, "show": true, "clip": true, "tick_format": "decimal", "show_y_axis": a.y_axis.unwrap_or(true)}));
+        let mut wobj = json!({"id": id, "label": "Physics world", "type": "axes", "x_range": [x0, x1, step.max(nice_step(dx / 8.0))], "y_range": [y0, y1, ystep],
+            "rect": rect, "show": true, "clip": true, "tick_format": "decimal", "show_y_axis": a.y_axis.unwrap_or(true)});
+        if a.axes == Some(false) {
+            wobj["show_x_axis"] = json!(false);
+            wobj["show_y_axis"] = json!(false);
+        }
+        put(d, wobj);
         let start = default_start(d, a.start);
         ensure_tracker(d, "g", g)?;
         d.trackers_mut().insert("g".into(), json!(g));
@@ -396,7 +408,7 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
             reveal(d, &lid, start + 0.4, 0.6, false);
             created.extend([sid, lid]);
         }
-        if a.axis_labels.unwrap_or(true) {
+        if a.axis_labels.unwrap_or(true) && a.axes != Some(false) {
             let (xl, yl) = (format!("{id}_xlab"), format!("{id}_ylab"));
             fresh_check(d, &xl)?;
             fresh_check(d, &yl)?;

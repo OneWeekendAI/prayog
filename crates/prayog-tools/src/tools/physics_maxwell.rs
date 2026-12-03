@@ -39,6 +39,8 @@ pub struct MaxwellArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline).
     pub start: Option<f64>,
+    /// Size of the box-and-curve picture: a scale 0.3 to 2.5 of the default area or `[width, height]` in world units (centred; default unchanged).
+    pub size: Option<crate::tools::physics::SizeArg>,
 }
 
 fn f9(v: f64) -> String {
@@ -78,7 +80,15 @@ fn phys_maxwell(s: &mut Session, a: MaxwellArgs) -> Result<Outcome> {
         }
         let start = default_start(d, a.start);
         let (xw, yh) = (w.x[1] - w.x[0], w.y[1] - w.y[0]);
-        let (bx0, by0, bx1, by1) = (w.x[0] + 0.05 * xw, w.y[0] + 0.2 * yh, w.x[0] + 0.5 * xw, w.y[1] - 0.2 * yh);
+        let (mut bx0, mut by0, mut bx1, mut by1) = (w.x[0] + 0.05 * xw, w.y[0] + 0.2 * yh, w.x[0] + 0.5 * xw, w.y[1] - 0.2 * yh);
+        let (mut cx0, mut cx1) = (w.x[0] + 0.58 * xw, w.x[1] - 0.05 * xw);
+        if a.size.is_some() {
+            let base = [w.x[0] + 0.05 * xw, by0, w.x[1] - 0.05 * xw, by1];
+            let ar = size_area(base, [w.x[0], w.y[0], w.x[1], w.y[1]], a.size)?;
+            let aw = ar[2] - ar[0];
+            (bx0, by0, bx1, by1) = (ar[0], ar[1], ar[0] + aw * 0.45 / 0.9, ar[3]);
+            (cx0, cx1) = (ar[0] + aw * 0.53 / 0.9, ar[2]);
+        }
         let rad = 6.0;
         let (mx, my) = ((rad + 1.0) / w.sx, (rad + 1.0) / w.sy);
         let (gx0, gx1, gy0, gy1) = (bx0 + mx, bx1 - mx, by0 + my, by1 - my);
@@ -137,7 +147,7 @@ fn phys_maxwell(s: &mut Session, a: MaxwellArgs) -> Result<Outcome> {
         // the curve f(v) in its own axes
         let vmax = 3.0 * vp;
         let fmax = pdf(vp, t, m);
-        let (cx0, cx1, cy0, cy1) = (w.x[0] + 0.58 * xw, w.x[1] - 0.05 * xw, by0, by1);
+        let (cy0, cy1) = (by0, by1);
         let rect = [w.rect[0] + (cx0 - w.x[0]) * w.sx, w.rect[1] + (w.y[1] - cy1) * w.sy, (cx1 - cx0) * w.sx, (cy1 - cy0) * w.sy];
         let gid = format!("{id}_axes");
         let ymax = 2.2;

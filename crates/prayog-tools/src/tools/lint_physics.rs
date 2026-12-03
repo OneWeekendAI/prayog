@@ -25,6 +25,7 @@ fn needs_units(o: &Value) -> Option<(usize, &'static str)> {
         return None;
     }
     match o.get("label").and_then(Value::as_str) {
+        Some("Physics world") if o.get("show_x_axis").and_then(Value::as_bool) == Some(false) => None,
         Some("Physics world") if o.get("show_y_axis").and_then(Value::as_bool) == Some(false) => Some((1, "`x (m)`")),
         Some("Physics world") => Some((2, "`x (m)` and `y (m)`")),
         Some("Energy") => Some((1, "`E (J)`")),

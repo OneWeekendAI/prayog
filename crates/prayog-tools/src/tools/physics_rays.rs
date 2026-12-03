@@ -60,6 +60,8 @@ pub struct RaysArgs {
     pub shadow_color: Option<String>,
     /// Seconds the ray travel lasts (default 2).
     pub duration: Option<f64>,
+    /// Seconds to keep the final rays or shadow visible before `fade_out` begins and before `end` (default 0).
+    pub hold: Option<f64>,
     /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false). The world is kept for later beats.
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the rays start 0.8 s later.
@@ -146,6 +148,10 @@ fn phys_rays(s: &mut Session, a: RaysArgs) -> Result<Outcome> {
     if let Some(sz) = a.size {
         check_pos(sz, "size")?;
     }
+    let hold = a.hold.unwrap_or(0.0);
+    if !hold.is_finite() || hold < 0.0 {
+        return Err(ToolError("hold must be 0 or more seconds".into()));
+    }
     let mut data = json!({});
     let mut created: Vec<String> = vec![];
     let mut t_end = 0.0;
@@ -164,7 +170,7 @@ fn phys_rays(s: &mut Session, a: RaysArgs) -> Result<Outcome> {
                 data = surface(d, &mut c, &a, &mode, (n1, n2), angle, labels, [&col_in, &col_out, &col_ref])?;
             }
         }
-        t_end = c.t0 + c.dur + 0.5;
+        t_end = c.t0 + c.dur + 0.5 + hold;
         data["start"] = json!(c.start);
         data["motion_starts"] = json!(r3(c.t0));
         data["motion_end"] = json!(r3(t_end));

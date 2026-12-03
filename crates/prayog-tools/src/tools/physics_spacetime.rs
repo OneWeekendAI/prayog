@@ -18,7 +18,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 pub fn defs() -> Vec<ToolDef> {
-    vec![tool!("phys_spacetime", "physics", 2, "Spacetime diagram for special relativity: x horizontal, ct vertical (c = 1 grid), light-cone lines at 45 degrees, and a second frame S' moving at `beta` (fraction of c) whose ct' axis (x = beta ct) and x' axis (ct = beta x) are tilted by atan(beta). `mode`: `frame` (default; the two sets of axes, optional S' grid lines with `show` `frame_grid`), `events` (`events` [{x, ct, name}] plotted as dots with their Lorentz-transformed (x', ct') and the invariant x^2 - (ct)^2 in the labels), `dilation` (the clock worldline of S' between two events `proper_time` seconds apart (default 10 s): proper time tau against coordinate time t = gamma tau, e.g. 0.6c gives tau = 10 s, t = 12.5 s; lengths are light-seconds), `contraction` (a rod of proper length `length` at rest in S' with the worldlines of both ends and its length L = L0 / gamma measured in S at equal t). Readouts give beta, gamma and the numbers with units. `unit` of length: `ls` (light-seconds; default), `m`, `km` or `ly` (contraction defaults to `m`). `extent` is the half-range of both axes. `show` parts: grid, cone, axes, frame_grid, labels, readout (default all but frame_grid). Options: `size` (scale 0.3 to 2.5 or [w, h] world units) or `rect` [x0, y0, x1, y1] world units, `color` (S' frame), `color2` (events / worldlines), `duration`, `fade_out`, `start`, `id`, `world`. Returns beta, gamma, tilt angle and the mode's numbers.", SpacetimeArgs, r#"{"id":"st","mode":"frame","beta":0.6}"#, phys_spacetime)]
+    vec![tool!("phys_spacetime", "physics", 2, "Spacetime diagram for special relativity: x horizontal, ct vertical (c = 1 grid), light-cone lines at 45 degrees, and a second frame S' moving at `beta` (fraction of c) whose ct' axis (x = beta ct) and x' axis (ct = beta x) are tilted by atan(beta). `mode`: `frame` (default; the two sets of axes, optional S' grid lines with `show` `frame_grid`), `events` (`events` [{x, ct, name}] plotted as dots with their Lorentz-transformed (x', ct') and the invariant x^2 - (ct)^2 in the labels), `dilation` (the clock worldline of S' between two events `proper_time` seconds apart (default 10 s): proper time tau against coordinate time t = gamma tau, e.g. 0.6c gives tau = 10 s, t = 12.5 s; lengths are light-seconds), `contraction` (a rod of proper length `length` at rest in S' with the worldlines of both ends and its length L = L0 / gamma measured in S at equal t). Readouts give beta, gamma and the numbers with units. `unit` of length: `ls` (light-seconds; default), `m`, `km` or `ly` (contraction defaults to `m`). `extent` is the half-range of both axes. `show` parts: grid, cone, axes, frame_grid, labels, readout (default all but frame_grid). Options: `size` (scale 0.3 to 4 or [w, h] world units) or `rect` [x0, y0, x1, y1] world units, `color` (S' frame), `color2` (events / worldlines), `duration`, `fade_out`, `start`, `id`, `world`. Returns beta, gamma, tilt angle and the mode's numbers.", SpacetimeArgs, r#"{"id":"st","mode":"frame","beta":0.6}"#, phys_spacetime)]
 }
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
@@ -45,7 +45,7 @@ pub struct SpacetimeArgs {
     pub beta: Option<f64>,
     /// Parts to draw: grid, cone, axes, frame_grid, labels, readout (default all but frame_grid).
     pub show: Option<Vec<String>>,
-    /// Picture size: a scale 0.3 to 2.5 of the default area, or `[width, height]` in world units (centred).
+    /// Picture size: a scale 0.3 to 4 of the default area, or `[width, height]` in world units (centred).
     pub size: Option<crate::tools::physics::SizeArg>,
     /// Picture rectangle `[x0, y0, x1, y1]` in world units (instead of `size`).
     pub rect: Option<[f64; 4]>,
@@ -210,7 +210,7 @@ fn phys_spacetime(s: &mut Session, a: SpacetimeArgs) -> Result<Outcome> {
                 }
                 r
             }
-            None => size_area(base, free, a.size)?,
+            None => size_area_max(base, free, a.size, 4.0)?,
         };
         let px = |p: f64| p / w.sy;
         let pxx = |p: f64| p / w.sx;
