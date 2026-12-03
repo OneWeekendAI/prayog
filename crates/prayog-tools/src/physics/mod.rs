@@ -3,11 +3,13 @@
 
 pub mod circuit;
 pub mod field;
+pub mod fourier;
 pub mod doppler;
 pub mod fluid;
 pub mod lens;
 pub mod lever;
 pub mod magnetic;
+pub mod maxwell;
 pub mod particles;
 pub mod quantum;
 pub mod rays;

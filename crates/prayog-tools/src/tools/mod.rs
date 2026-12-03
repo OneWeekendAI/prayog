@@ -56,6 +56,8 @@ pub mod physics_spacetime;
 pub mod physics_coupled;
 pub mod physics_fluid;
 pub mod physics_particles;
+pub mod physics_fourier;
+pub mod physics_maxwell;
 pub mod physics_lever;
 pub mod physics_sky;
 pub mod physics_rays;

@@ -455,7 +455,9 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     assert!(names.contains(&"phys_spacetime"));
     // plus phys_coupled (4d-1)
     assert!(names.contains(&"phys_coupled"));
-    assert_eq!(names.len(), 32);
+    // plus phys_fourier and phys_maxwell
+    assert!(names.contains(&"phys_fourier") && names.contains(&"phys_maxwell"));
+    assert_eq!(names.len(), 34);
 }
 
 // ---------------------------------------------------------------- 3f recipes
