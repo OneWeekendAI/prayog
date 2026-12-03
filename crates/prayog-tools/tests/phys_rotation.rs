@@ -185,3 +185,23 @@ fn lint_clean_and_bad_input_errors() {
         assert!(call(&mut s, "phys_rotation", bad.clone()).is_err(), "{bad}");
     }
 }
+
+#[test]
+fn rolling_at_offsets_the_whole_drawing_and_default_is_unchanged() {
+    let mut a = session();
+    run(&mut a, json!({"id": "r", "mode": "rolling", "shape": "hoop", "angle": 30, "size": 1.2, "start": 0}));
+    let mut b = session();
+    run(&mut b, json!({"id": "r", "mode": "rolling", "shape": "hoop", "angle": 30, "size": 1.2, "start": 0, "at": [0, 0]}));
+    assert_eq!(a.scene()["objects"], b.scene()["objects"]);
+    let mut c = session();
+    run(&mut c, json!({"id": "r", "mode": "rolling", "shape": "hoop", "angle": 30, "size": 1.2, "start": 0, "at": [1.5, -2.0]}));
+    valid(&c);
+    for id in ["r_centre", "r_contact"] {
+        let (x0, y0) = xy(&a, id, "r_t", 0.7);
+        let (x1, y1) = xy(&c, id, "r_t", 0.7);
+        assert!((x1 - x0 - 1.5).abs() < 1e-9 && (y1 - y0 + 2.0).abs() < 1e-9, "{id}: {x0},{y0} -> {x1},{y1}");
+    }
+    let (ya, yc) = (obj(&a, "r_info")["y"].clone(), obj(&c, "r_info")["y"].clone());
+    let (ya, yc) = (ev(&a, &ya, "r_t", 0.0), ev(&c, &yc, "r_t", 0.0));
+    assert!((yc - ya + 2.0).abs() < 1e-9);
+}

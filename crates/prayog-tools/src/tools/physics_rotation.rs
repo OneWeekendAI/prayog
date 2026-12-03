@@ -70,6 +70,8 @@ pub struct RotationArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
+    /// Optional placement offset [dx, dy] in world units for the whole drawing, readouts included (default [0, 0] = unchanged). Lets several drawings share one world, e.g. stacked lanes.
+    pub at: Option<[f64; 2]>,
 }
 
 fn q(x: f64) -> String {
@@ -137,6 +139,7 @@ struct Space {
     ay: f64,
     w: World,
     yh: f64,
+    oy: f64,
 }
 
 impl Space {
@@ -146,7 +149,7 @@ impl Space {
     }
     /// Header line `i` (top-left readouts).
     fn head(&self, i: usize) -> [String; 2] {
-        p2(self.x0, self.w.y[1] - 0.06 * self.yh - i as f64 * 34.0 / self.w.sy)
+        p2(self.x0, self.w.y[1] + self.oy - 0.06 * self.yh - i as f64 * 34.0 / self.w.sy)
     }
 }
 
@@ -257,7 +260,8 @@ fn phys_rotation(s: &mut Session, a: RotationArgs) -> Result<Outcome> {
     s.edit(|d| {
         let w = get_world(d, &wid)?;
         let (xw, yh) = (w.x[1] - w.x[0], w.y[1] - w.y[0]);
-        let sp = Space { x0: w.x[0] + 0.03 * xw, x1: w.x[1] - 0.03 * xw, yb: w.y[0] + 0.06 * yh, hd: 0.64 * yh, ay: w.sx / w.sy, w: w.clone(), yh };
+        let (dx, dy) = a.at.map_or((0.0, 0.0), |v| (v[0], v[1]));
+        let sp = Space { x0: w.x[0] + 0.03 * xw + dx, x1: w.x[1] - 0.03 * xw + dx, yb: w.y[0] + 0.06 * yh + dy, hd: 0.64 * yh, ay: w.sx / w.sy, w: w.clone(), yh, oy: dy };
         let start = default_start(d, a.start);
         let t0 = start + 0.8;
         let t_end = t0 + dur;
@@ -459,7 +463,7 @@ fn rolling_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f6
     c.text(d, "live", &live, sp.head(2), 24.0, C_BODY, "left")?;
     if a.energy.unwrap_or(false) {
         let (bx0, bx1) = (sp.x1 - 0.34 * wdt, sp.x1);
-        let (by, bh) = (sp.w.y[1] - 0.06 * sp.yh - 3.0 * 34.0 / sp.w.sy, 0.03 * sp.yh);
+        let (by, bh) = (sp.w.y[1] + sp.oy - 0.06 * sp.yh - 3.0 * 34.0 / sp.w.sy, 0.03 * sp.yh);
         let split = bx0 + (bx1 - bx0) / (1.0 + kk);
         let bar = |x0: f64, x1: f64| vec![p2(x0, by), p2(x1, by), p2(x1, by - bh), p2(x0, by - bh)];
         c.poly(d, "ke_trans", "translational kinetic energy", bar(bx0, split), C_VEL, Some(0.7), 3.0)?;
