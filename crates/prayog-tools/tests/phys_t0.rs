@@ -78,6 +78,8 @@ fn cases() -> Vec<Case> {
         ("phys_spacetime", "ste", sq.clone(), vec![], json!({"id": "ste", "mode": "events", "start": 0})),
         ("phys_spacetime", "std", sq.clone(), vec![], json!({"id": "std", "mode": "dilation", "start": 0})),
         ("phys_spacetime", "stc", sq.clone(), vec![], json!({"id": "stc", "mode": "contraction", "start": 0})),
+        ("phys_coupled", "cm", json!({"x_min": 0, "x_max": 16, "y_min": 0, "y_max": 9, "start": 0}), vec![], json!({"id": "cm", "mode": "modes", "start": 0})),
+        ("phys_coupled", "cp", json!({"x_min": 0, "x_max": 16, "y_min": 0, "y_max": 9, "start": 0}), vec![], json!({"id": "cp", "mode": "double_pendulum", "start": 0})),
         ("phys_bfield", "bf", json!({"x_min": -8, "x_max": 8, "y_min": -4.5, "y_max": 4.5, "start": 0}), vec![], json!({"id": "bf", "start": 0})),
         ("phys_induction", "ind", json!({"x_min": -8, "x_max": 8, "y_min": -4.5, "y_max": 4.5, "start": 0}), vec![], json!({"id": "ind", "mode": "loop", "start": 0})),
         ("phys_induction", "indm", json!({"x_min": -8, "x_max": 8, "y_min": -4.5, "y_max": 4.5, "start": 0}), vec![], json!({"id": "indm", "mode": "loop", "motion": "magnet", "start": 0})),
@@ -108,7 +110,7 @@ fn cases() -> Vec<Case> {
 fn every_phys_tool_is_visible_at_t0() {
     let mut failures = vec![];
     let cs = cases();
-    assert_eq!(cs.len(), 53, "all 17 phys tools plus phys_lever lever and pulley, plus two phys_solve presets and two extra phys_rays modes plus the series/parallel phys_circuit layouts plus three phys_sky modes plus phys_field plus phys_wavefield plus four phys_quantum modes plus four phys_spacetime modes plus phys_bfield plus four phys_induction scenes plus two phys_gas scenes plus phys_lens (lens and mirror) and phys_doppler plus three phys_rotation modes");
+    assert_eq!(cs.len(), 55, "phys_coupled modes and double_pendulum plus all 17 phys tools plus phys_lever lever and pulley, plus two phys_solve presets and two extra phys_rays modes plus the series/parallel phys_circuit layouts plus three phys_sky modes plus phys_field plus phys_wavefield plus four phys_quantum modes plus four phys_spacetime modes plus phys_bfield plus four phys_induction scenes plus two phys_gas scenes plus phys_lens (lens and mirror) and phys_doppler plus three phys_rotation modes");
     for (tool, prefix, wargs, setup, args) in cs {
         let mut s = all_on();
         call(&mut s, "text_title", json!({"id": "title", "text": "T"})).unwrap();

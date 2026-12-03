@@ -163,13 +163,13 @@ pub struct SolveArgs {
 // ---------------------------------------------------------------------------------------------
 
 /// One body's sampled path: times and the four series x, y, vx, vy (relative to the layout offset).
-struct Track {
-    name: String,
-    t: Vec<f64>,
-    v: [Vec<f64>; 4],
+pub(super) struct Track {
+    pub(super) name: String,
+    pub(super) t: Vec<f64>,
+    pub(super) v: [Vec<f64>; 4],
 }
 
-fn track(name: &str, rows: &Trace, f: &dyn Fn(&[f64]) -> [f64; 4]) -> Track {
+pub(super) fn track(name: &str, rows: &Trace, f: &dyn Fn(&[f64]) -> [f64; 4]) -> Track {
     let mut v: [Vec<f64>; 4] = Default::default();
     let mut t = Vec::with_capacity(rows.len());
     for (tt, s) in rows {
@@ -473,7 +473,7 @@ fn solve(a: &SolveArgs) -> Result<Solved> {
 // ---------------------------------------------------------------------------------------------
 
 /// Write each body's four series as tracker keyframes. Returns tracker names and the largest keyframe count.
-fn emit(d: &mut Doc, id: &str, tracks: &[Track], t0: f64, slow: f64, budget: usize) -> Result<(Vec<String>, usize)> {
+pub(super) fn emit(d: &mut Doc, id: &str, tracks: &[Track], t0: f64, slow: f64, budget: usize) -> Result<(Vec<String>, usize)> {
     let mut names = vec![];
     let mut nk = 0;
     for tr in tracks {
@@ -500,7 +500,7 @@ fn emit(d: &mut Doc, id: &str, tracks: &[Track], t0: f64, slow: f64, budget: usi
     Ok((names, nk))
 }
 
-fn shift(tr: &mut Track, dx: f64, dy: f64) {
+pub(super) fn shift(tr: &mut Track, dx: f64, dy: f64) {
     for v in tr.v[0].iter_mut() {
         *v += dx;
     }
@@ -511,7 +511,7 @@ fn shift(tr: &mut Track, dx: f64, dy: f64) {
 
 /// Zig-zag spring between two x expressions at height `y`.
 #[allow(clippy::too_many_arguments)]
-fn zigzag(d: &mut Doc, id: &str, wid: &str, x0: &str, x1: &str, y: f64, amp: f64, coils: usize) -> Result<()> {
+pub(super) fn zigzag(d: &mut Doc, id: &str, wid: &str, x0: &str, x1: &str, y: f64, amp: f64, coils: usize) -> Result<()> {
     fresh_check(d, id)?;
     let verts = coils * 2;
     let mut pts: Vec<[String; 2]> = vec![[x0.to_string(), n(y)]];
@@ -525,12 +525,12 @@ fn zigzag(d: &mut Doc, id: &str, wid: &str, x0: &str, x1: &str, y: f64, amp: f64
     Ok(())
 }
 
-fn trk(id: &str, body: &str, q: &str) -> String {
+pub(super) fn trk(id: &str, body: &str, q: &str) -> String {
     format!("{id}_{body}_{q}")
 }
 
 #[allow(clippy::too_many_arguments)]
-fn body(d: &mut Doc, id: &str, wid: &str, kind: &str, x: Coord, y: Coord, size: f64, label: Option<String>, color: Option<String>, start: f64) -> Result<()> {
+pub(super) fn body(d: &mut Doc, id: &str, wid: &str, kind: &str, x: Coord, y: Coord, size: f64, label: Option<String>, color: Option<String>, start: f64) -> Result<()> {
     make_body(d, &BodyArgs { id: id.to_string(), kind: Some(kind.to_string()), world: Some(wid.to_string()), x: Some(x), y: Some(y), size: Some(size), label, color, start: Some(start), reveal: Some(true), style: None })
 }
 
