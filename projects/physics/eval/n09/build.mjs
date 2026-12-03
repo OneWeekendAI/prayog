@@ -6,8 +6,8 @@ await lesson("eval/n09", async ({ call, check, caption, log }) => {
   await call("scene_new", { title: "Pressure in a liquid", aspect: "16:9", audience: "secondary" });
   await call("text_title", { id: "title", text: "Pressure in a liquid", reveal: false });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
-  await call("phys_world", { x_max: 16, y_max: 9, y_axis: false, scale_bar: false, start: 0 });
-  const f = await call("phys_fluid", { id: "fl", mode: "pressure", level: 3, depths: [1, 2, 3], density: rho, duration: 20, rect: [1, 2.4, 12, 8.4], start: 0 });
+  await call("phys_world", { x_max: 16, y_max: 9, y_axis: false, axes: false, scale_bar: false, rect: [40, 90, 1200, 540], start: 0 });
+  const f = await call("phys_fluid", { id: "fl", mode: "pressure", level: 3, depths: [1, 2, 3], density: rho, duration: 20, rect: [1.3, 1.6, 11.6, 8.2], start: 0 });
   log(JSON.stringify(f.data).slice(0, 500));
   const P = [1, 2, 3].map((h) => rho * g * h / 1000);
   for (const h of [1, 2, 3]) await check(`P at ${h} m`, "rho*g*h/1000", { rho, g, h }, P[h - 1]);

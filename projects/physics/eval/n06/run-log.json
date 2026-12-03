@@ -1,84 +1,63 @@
 {
  "checks": [
   {
-   "what": "angle out = angle in at 25 deg",
+   "what": "angle out = angle in at 40 deg",
    "expr": "a",
    "vars": {
-    "a": 25
+    "a": 40
    },
-   "cas": 25,
-   "tool": 25,
+   "cas": 40,
+   "tool": 40,
    "ok": true
   },
   {
-   "what": "image distance at 25 deg",
+   "what": "image distance at 40 deg",
    "expr": "s*cos(a*pi/180)",
    "vars": {
-    "s": 2.2067558379249834,
-    "a": 25
+    "s": 2.610814578664557,
+    "a": 40
    },
    "cas": 1.9999999999999998,
    "tool": 2,
    "ok": true
   },
   {
-   "what": "angle out = angle in at 35 deg",
+   "what": "angle out = angle in at 50 deg",
    "expr": "a",
    "vars": {
-    "a": 35
+    "a": 50
    },
-   "cas": 35,
-   "tool": 35,
+   "cas": 50,
+   "tool": 50,
    "ok": true
   },
   {
-   "what": "image distance at 35 deg",
+   "what": "image distance at 50 deg",
    "expr": "s*cos(a*pi/180)",
    "vars": {
-    "s": 2.441549177522912,
-    "a": 35
+    "s": 3.1114476537208247,
+    "a": 50
    },
    "cas": 2,
    "tool": 2,
    "ok": true
   },
   {
-   "what": "angle out = angle in at 45 deg",
+   "what": "angle out = angle in at 60 deg",
    "expr": "a",
    "vars": {
-    "a": 45
+    "a": 60
    },
-   "cas": 45,
-   "tool": 45,
+   "cas": 60,
+   "tool": 60,
    "ok": true
   },
   {
-   "what": "image distance at 45 deg",
+   "what": "image distance at 60 deg",
    "expr": "s*cos(a*pi/180)",
    "vars": {
-    "s": 2.82842712474619,
-    "a": 45
-   },
-   "cas": 2,
-   "tool": 2,
-   "ok": true
-  },
-  {
-   "what": "angle out = angle in at 55 deg",
-   "expr": "a",
-   "vars": {
-    "a": 55
-   },
-   "cas": 55,
-   "tool": 55,
-   "ok": true
-  },
-  {
-   "what": "image distance at 55 deg",
-   "expr": "s*cos(a*pi/180)",
-   "vars": {
-    "s": 3.4868935912421963,
-    "a": 55
+    "s": 3.999999999999999,
+    "a": 60
    },
    "cas": 2,
    "tool": 2,
@@ -139,54 +118,74 @@
   {
    "tool": "phys_world",
    "args": {
-    "x_min": -6,
-    "x_max": 6,
-    "y_min": -3.3,
-    "y_max": 3.3,
+    "x_min": -7.6,
+    "x_max": 7.6,
+    "y_min": -4.2,
+    "y_max": 4.2,
     "y_axis": false,
+    "axes": false,
     "scale_bar": false,
-    "axis_labels": true,
+    "axis_labels": false,
     "rect": [
-     140,
-     110,
-     1000,
-     420
+     100,
+     95,
+     1080,
+     590
     ],
     "start": 0
    },
-   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\"],\"changed\":[],\"summary\":\"world `world`: x -6..6 m, y -3.3..3.3 m, g = 9.81 m/s^2, 83.3 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (83.3 px/m horizontally, 63.6 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[-6,6],\"y_range\":[-3.3,3.3],\"rect\":[140,110,1000,420],\"px_per_m\":[83.3333,63.6364],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+   "r": "{\"created\":[\"world\",\"world_ground\"],\"changed\":[],\"summary\":\"world `world`: x -7.6..7.6 m, y -4.2..4.2 m, g = 9.81 m/s^2, 71.1 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[-7.6,7.6],\"y_range\":[-4.2,4.2],\"rect\":[100,95,1080,590],\"px_per_m\":[71.0526,70.2381],\"g\":9.81,\"start\":0,\"end\":1.2}}"
   },
   {
    "tool": "phys_rays",
    "args": {
-    "id": "m25",
+    "id": "m40",
     "mode": "mirror",
-    "angle": 25,
-    "size": 2.2067558379249834,
-    "duration": 5,
+    "angle": 40,
+    "size": 2.610814578664557,
+    "duration": 4,
+    "hold": 2.5,
     "start": 0,
     "fade_out": true,
-    "labels": false
+    "labels": true
    },
-   "r": "{\"created\":[\"m25_medium\",\"m25_boundary\",\"m25_normal\",\"m25_inc\",\"m25_refl\",\"m25_object\",\"m25_image\",\"m25_object_lbl\",\"m25_image_lbl\",\"m25_inc2\",\"m25_refl2\",\"m25_back1\",\"m25_back2\"],\"changed\":[],\"summary\":\"rays `m25`: mirror, angle in = angle out = 25 deg\",\"warnings\":[],\"data\":{\"mode\":\"mirror\",\"i\":25,\"n1\":1,\"n2\":1.5,\"hit\":[0,0],\"length\":2.206756,\"p1_tracker\":\"m25_p1\",\"p2_tracker\":\"m25_p2\",\"incident\":{\"from\":[-0.932615,2],\"to\":[0,0]},\"reflected\":{\"from\":[0,0],\"to\":[0.932615,2]},\"reflected_angle_deg\":25,\"reflected_direction_deg\":155,\"r\":25,\"critical_angle_deg\":null,\"tir\":false,\"virtual\":{\"object\":"
+   "r": "{\"created\":[\"m40_medium\",\"m40_boundary\",\"m40_normal\",\"m40_inc\",\"m40_refl\",\"m40_lbl_i\",\"m40_lbl_r\",\"m40_arc_i\",\"m40_arc_r\",\"m40_object\",\"m40_image\",\"m40_object_lbl\",\"m40_image_lbl\",\"m40_inc2\",\"m40_refl2\",\"m40_back1\",\"m40_back2\"],\"changed\":[],\"summary\":\"rays `m40`: mirror, angle in = angle out = 40 deg\",\"warnings\":[],\"data\":{\"mode\":\"mirror\",\"i\":40,\"n1\":1,\"n2\":1.5,\"hit\":[0,0],\"length\":2.610815,\"p1_tracker\":\"m40_p1\",\"p2_tracker\":\"m40_p2\",\"incident\":{\"from\":[-1.678199,2],\"to\":[0,0]},\"reflected\":{\"from\":[0,0],\"to\":[1.678199,2]},\"reflected_angle_deg\":40,\"reflected_direction_deg\":140,\"r\":40,\"critical_"
+  },
+  {
+   "tool": "object_delete",
+   "args": {
+    "ids": [
+     "m40_lbl_i"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[\"m40_lbl_i\"],\"summary\":\"deleted 1 object(s) (m40_lbl_i) and 2 action(s)\",\"warnings\":[],\"data\":{\"deleted\":[\"m40_lbl_i\"],\"actions_removed\":2}}"
+  },
+  {
+   "tool": "object_delete",
+   "args": {
+    "ids": [
+     "m40_lbl_r"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[\"m40_lbl_r\"],\"summary\":\"deleted 1 object(s) (m40_lbl_r) and 2 action(s)\",\"warnings\":[],\"data\":{\"deleted\":[\"m40_lbl_r\"],\"actions_removed\":2}}"
   },
   {
    "tool": "text_add",
    "args": {
     "id": "rd0",
-    "text": "angle in = 25 deg      angle out = 25 deg",
+    "text": "angle in = 40 deg      angle out = 40 deg",
     "at": [
      640,
-     96
+     100
     ],
-    "size": 30,
+    "size": 32,
     "align": "center",
     "reveal": false,
     "style": {
      "color": "#ffd166"
     }
    },
-   "r": "{\"created\":[\"rd0\"],\"changed\":[],\"summary\":\"text `rd0`: \\\"angle in = 25 deg      angle o\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"rd0\"],\"changed\":[],\"summary\":\"text `rd0`: \\\"angle in = 40 deg      angle o\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
@@ -201,263 +200,225 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "rd0",
-    "start": 5.35,
+    "start": 7.35,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_rd0\"],\"changed\":[\"rd0\"],\"summary\":\"fade out `rd0` at 5.35s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_rd0\",\"start\":5.35,\"end\":5.75}}"
+   "r": "{\"created\":[\"fadeout_rd0\"],\"changed\":[\"rd0\"],\"summary\":\"fade out `rd0` at 7.35s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_rd0\",\"start\":7.35,\"end\":7.75}}"
   },
-  "i=25 out=25",
+  "i=40 out=40",
   {
    "tool": "phys_rays",
    "args": {
-    "id": "m35",
+    "id": "m50",
     "mode": "mirror",
-    "angle": 35,
-    "size": 2.441549177522912,
-    "duration": 5,
-    "start": 6,
+    "angle": 50,
+    "size": 3.1114476537208247,
+    "duration": 4,
+    "hold": 2.5,
+    "start": 7.5,
     "fade_out": true,
-    "labels": false
+    "labels": true
    },
-   "r": "{\"created\":[\"m35_medium\",\"m35_boundary\",\"m35_normal\",\"m35_inc\",\"m35_refl\",\"m35_object\",\"m35_image\",\"m35_object_lbl\",\"m35_image_lbl\",\"m35_inc2\",\"m35_refl2\",\"m35_back1\",\"m35_back2\"],\"changed\":[],\"summary\":\"rays `m35`: mirror, angle in = angle out = 35 deg\",\"warnings\":[],\"data\":{\"mode\":\"mirror\",\"i\":35,\"n1\":1,\"n2\":1.5,\"hit\":[0,0],\"length\":2.441549,\"p1_tracker\":\"m35_p1\",\"p2_tracker\":\"m35_p2\",\"incident\":{\"from\":[-1.400415,2],\"to\":[0,0]},\"reflected\":{\"from\":[0,0],\"to\":[1.400415,2]},\"reflected_angle_deg\":35,\"reflected_direction_deg\":145,\"r\":35,\"critical_angle_deg\":null,\"tir\":false,\"virtual\":{\"object\":"
+   "r": "{\"created\":[\"m50_medium\",\"m50_boundary\",\"m50_normal\",\"m50_inc\",\"m50_refl\",\"m50_lbl_i\",\"m50_lbl_r\",\"m50_arc_i\",\"m50_arc_r\",\"m50_object\",\"m50_image\",\"m50_object_lbl\",\"m50_image_lbl\",\"m50_inc2\",\"m50_refl2\",\"m50_back1\",\"m50_back2\"],\"changed\":[],\"summary\":\"rays `m50`: mirror, angle in = angle out = 50 deg\",\"warnings\":[],\"data\":{\"mode\":\"mirror\",\"i\":50,\"n1\":1,\"n2\":1.5,\"hit\":[0,0],\"length\":3.111448,\"p1_tracker\":\"m50_p1\",\"p2_tracker\":\"m50_p2\",\"incident\":{\"from\":[-2.383507,2],\"to\":[0,0]},\"reflected\":{\"from\":[0,0],\"to\":[2.383507,2]},\"reflected_angle_deg\":50,\"reflected_direction_deg\":130,\"r\":50,\"critical_"
+  },
+  {
+   "tool": "object_delete",
+   "args": {
+    "ids": [
+     "m50_lbl_i"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[\"m50_lbl_i\"],\"summary\":\"deleted 1 object(s) (m50_lbl_i) and 2 action(s)\",\"warnings\":[],\"data\":{\"deleted\":[\"m50_lbl_i\"],\"actions_removed\":2}}"
+  },
+  {
+   "tool": "object_delete",
+   "args": {
+    "ids": [
+     "m50_lbl_r"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[\"m50_lbl_r\"],\"summary\":\"deleted 1 object(s) (m50_lbl_r) and 2 action(s)\",\"warnings\":[],\"data\":{\"deleted\":[\"m50_lbl_r\"],\"actions_removed\":2}}"
   },
   {
    "tool": "text_add",
    "args": {
     "id": "rd1",
-    "text": "angle in = 35 deg      angle out = 35 deg",
+    "text": "angle in = 50 deg      angle out = 50 deg",
     "at": [
      640,
-     96
+     100
     ],
-    "size": 30,
+    "size": 32,
     "align": "center",
     "reveal": false,
     "style": {
      "color": "#ffd166"
     }
    },
-   "r": "{\"created\":[\"rd1\"],\"changed\":[],\"summary\":\"text `rd1`: \\\"angle in = 35 deg      angle o\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"rd1\"],\"changed\":[],\"summary\":\"text `rd1`: \\\"angle in = 50 deg      angle o\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "rd1",
-    "start": 6.4,
+    "start": 7.9,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_rd1\"],\"changed\":[\"rd1\"],\"summary\":\"fade in `rd1` at 6.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd1\",\"start\":6.4,\"end\":6.8}}"
+   "r": "{\"created\":[\"fadein_rd1\"],\"changed\":[\"rd1\"],\"summary\":\"fade in `rd1` at 7.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd1\",\"start\":7.9,\"end\":8.3}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "rd1",
-    "start": 11.35,
+    "start": 14.85,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_rd1\"],\"changed\":[\"rd1\"],\"summary\":\"fade out `rd1` at 11.35s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_rd1\",\"start\":11.35,\"end\":11.75}}"
+   "r": "{\"created\":[\"fadeout_rd1\"],\"changed\":[\"rd1\"],\"summary\":\"fade out `rd1` at 14.85s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_rd1\",\"start\":14.85,\"end\":15.25}}"
   },
-  "i=35 out=35",
+  "i=50 out=50",
   {
    "tool": "phys_rays",
    "args": {
-    "id": "m45",
+    "id": "m60",
     "mode": "mirror",
-    "angle": 45,
-    "size": 2.82842712474619,
-    "duration": 5,
-    "start": 12,
-    "fade_out": true,
-    "labels": false
+    "angle": 60,
+    "size": 3.999999999999999,
+    "duration": 4,
+    "hold": 2.5,
+    "start": 15,
+    "fade_out": false,
+    "labels": true
    },
-   "r": "{\"created\":[\"m45_medium\",\"m45_boundary\",\"m45_normal\",\"m45_inc\",\"m45_refl\",\"m45_object\",\"m45_image\",\"m45_object_lbl\",\"m45_image_lbl\",\"m45_inc2\",\"m45_refl2\",\"m45_back1\",\"m45_back2\"],\"changed\":[],\"summary\":\"rays `m45`: mirror, angle in = angle out = 45 deg\",\"warnings\":[],\"data\":{\"mode\":\"mirror\",\"i\":45,\"n1\":1,\"n2\":1.5,\"hit\":[0,0],\"length\":2.828427,\"p1_tracker\":\"m45_p1\",\"p2_tracker\":\"m45_p2\",\"incident\":{\"from\":[-2,2],\"to\":[0,0]},\"reflected\":{\"from\":[0,0],\"to\":[2,2]},\"reflected_angle_deg\":45,\"reflected_direction_deg\":135,\"r\":45,\"critical_angle_deg\":null,\"tir\":false,\"virtual\":{\"object\":[-2,2],\"image\""
+   "r": "{\"created\":[\"m60_medium\",\"m60_boundary\",\"m60_normal\",\"m60_inc\",\"m60_refl\",\"m60_lbl_i\",\"m60_lbl_r\",\"m60_arc_i\",\"m60_arc_r\",\"m60_object\",\"m60_image\",\"m60_object_lbl\",\"m60_image_lbl\",\"m60_inc2\",\"m60_refl2\",\"m60_back1\",\"m60_back2\"],\"changed\":[],\"summary\":\"rays `m60`: mirror, angle in = angle out = 60 deg\",\"warnings\":[],\"data\":{\"mode\":\"mirror\",\"i\":60,\"n1\":1,\"n2\":1.5,\"hit\":[0,0],\"length\":4,\"p1_tracker\":\"m60_p1\",\"p2_tracker\":\"m60_p2\",\"incident\":{\"from\":[-3.464102,2],\"to\":[0,0]},\"reflected\":{\"from\":[0,0],\"to\":[3.464102,2]},\"reflected_angle_deg\":60,\"reflected_direction_deg\":120,\"r\":60,\"critical_angle_d"
+  },
+  {
+   "tool": "object_delete",
+   "args": {
+    "ids": [
+     "m60_lbl_i"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[\"m60_lbl_i\"],\"summary\":\"deleted 1 object(s) (m60_lbl_i) and 1 action(s)\",\"warnings\":[],\"data\":{\"deleted\":[\"m60_lbl_i\"],\"actions_removed\":1}}"
+  },
+  {
+   "tool": "object_delete",
+   "args": {
+    "ids": [
+     "m60_lbl_r"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[\"m60_lbl_r\"],\"summary\":\"deleted 1 object(s) (m60_lbl_r) and 1 action(s)\",\"warnings\":[],\"data\":{\"deleted\":[\"m60_lbl_r\"],\"actions_removed\":1}}"
   },
   {
    "tool": "text_add",
    "args": {
     "id": "rd2",
-    "text": "angle in = 45 deg      angle out = 45 deg",
+    "text": "angle in = 60 deg      angle out = 60 deg",
     "at": [
      640,
-     96
+     100
     ],
-    "size": 30,
+    "size": 32,
     "align": "center",
     "reveal": false,
     "style": {
      "color": "#ffd166"
     }
    },
-   "r": "{\"created\":[\"rd2\"],\"changed\":[],\"summary\":\"text `rd2`: \\\"angle in = 45 deg      angle o\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"rd2\"],\"changed\":[],\"summary\":\"text `rd2`: \\\"angle in = 60 deg      angle o\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "rd2",
-    "start": 12.4,
+    "start": 15.4,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_rd2\"],\"changed\":[\"rd2\"],\"summary\":\"fade in `rd2` at 12.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd2\",\"start\":12.4,\"end\":12.8}}"
+   "r": "{\"created\":[\"fadein_rd2\"],\"changed\":[\"rd2\"],\"summary\":\"fade in `rd2` at 15.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd2\",\"start\":15.4,\"end\":15.8}}"
   },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "rd2",
-    "start": 17.35,
-    "duration": 0.4
-   },
-   "r": "{\"created\":[\"fadeout_rd2\"],\"changed\":[\"rd2\"],\"summary\":\"fade out `rd2` at 17.35s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_rd2\",\"start\":17.35,\"end\":17.75}}"
-  },
-  "i=45 out=45",
-  {
-   "tool": "phys_rays",
-   "args": {
-    "id": "m55",
-    "mode": "mirror",
-    "angle": 55,
-    "size": 3.4868935912421963,
-    "duration": 5,
-    "start": 18,
-    "fade_out": false,
-    "labels": false
-   },
-   "r": "{\"created\":[\"m55_medium\",\"m55_boundary\",\"m55_normal\",\"m55_inc\",\"m55_refl\",\"m55_object\",\"m55_image\",\"m55_object_lbl\",\"m55_image_lbl\",\"m55_inc2\",\"m55_refl2\",\"m55_back1\",\"m55_back2\"],\"changed\":[],\"summary\":\"rays `m55`: mirror, angle in = angle out = 55 deg\",\"warnings\":[],\"data\":{\"mode\":\"mirror\",\"i\":55,\"n1\":1,\"n2\":1.5,\"hit\":[0,0],\"length\":3.486894,\"p1_tracker\":\"m55_p1\",\"p2_tracker\":\"m55_p2\",\"incident\":{\"from\":[-2.856296,2],\"to\":[0,0]},\"reflected\":{\"from\":[0,0],\"to\":[2.856296,2]},\"reflected_angle_deg\":55,\"reflected_direction_deg\":125,\"r\":55,\"critical_angle_deg\":null,\"tir\":false,\"virtual\":{\"object\":"
-  },
-  {
-   "tool": "text_add",
-   "args": {
-    "id": "rd3",
-    "text": "angle in = 55 deg      angle out = 55 deg",
-    "at": [
-     640,
-     96
-    ],
-    "size": 30,
-    "align": "center",
-    "reveal": false,
-    "style": {
-     "color": "#ffd166"
-    }
-   },
-   "r": "{\"created\":[\"rd3\"],\"changed\":[],\"summary\":\"text `rd3`: \\\"angle in = 55 deg      angle o\\\"\",\"warnings\":[]}"
-  },
-  {
-   "tool": "anim_fade_in",
-   "args": {
-    "target": "rd3",
-    "start": 18.4,
-    "duration": 0.4
-   },
-   "r": "{\"created\":[\"fadein_rd3\"],\"changed\":[\"rd3\"],\"summary\":\"fade in `rd3` at 18.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_rd3\",\"start\":18.4,\"end\":18.8}}"
-  },
-  "i=55 out=55",
+  "i=60 out=60",
   {
    "tool": "cas",
    "args": {
     "op": "evaluate",
     "expr": "a",
     "vars": {
-     "a": 25
+     "a": 40
     }
    },
-   "r": "25"
+   "r": "40"
   },
-  "check ok: angle out = angle in at 25 deg = 25",
+  "check ok: angle out = angle in at 40 deg = 40",
   {
    "tool": "cas",
    "args": {
     "op": "evaluate",
     "expr": "s*cos(a*pi/180)",
     "vars": {
-     "s": 2.2067558379249834,
-     "a": 25
+     "s": 2.610814578664557,
+     "a": 40
     }
    },
    "r": "1.9999999999999998"
   },
-  "check ok: image distance at 25 deg = 1.9999999999999998",
+  "check ok: image distance at 40 deg = 1.9999999999999998",
   {
    "tool": "cas",
    "args": {
     "op": "evaluate",
     "expr": "a",
     "vars": {
-     "a": 35
+     "a": 50
     }
    },
-   "r": "35"
+   "r": "50"
   },
-  "check ok: angle out = angle in at 35 deg = 35",
+  "check ok: angle out = angle in at 50 deg = 50",
   {
    "tool": "cas",
    "args": {
     "op": "evaluate",
     "expr": "s*cos(a*pi/180)",
     "vars": {
-     "s": 2.441549177522912,
-     "a": 35
+     "s": 3.1114476537208247,
+     "a": 50
     }
    },
    "r": "2"
   },
-  "check ok: image distance at 35 deg = 2",
+  "check ok: image distance at 50 deg = 2",
   {
    "tool": "cas",
    "args": {
     "op": "evaluate",
     "expr": "a",
     "vars": {
-     "a": 45
+     "a": 60
     }
    },
-   "r": "45"
+   "r": "60"
   },
-  "check ok: angle out = angle in at 45 deg = 45",
+  "check ok: angle out = angle in at 60 deg = 60",
   {
    "tool": "cas",
    "args": {
     "op": "evaluate",
     "expr": "s*cos(a*pi/180)",
     "vars": {
-     "s": 2.82842712474619,
-     "a": 45
+     "s": 3.999999999999999,
+     "a": 60
     }
    },
    "r": "2"
   },
-  "check ok: image distance at 45 deg = 2",
-  {
-   "tool": "cas",
-   "args": {
-    "op": "evaluate",
-    "expr": "a",
-    "vars": {
-     "a": 55
-    }
-   },
-   "r": "55"
-  },
-  "check ok: angle out = angle in at 55 deg = 55",
-  {
-   "tool": "cas",
-   "args": {
-    "op": "evaluate",
-    "expr": "s*cos(a*pi/180)",
-    "vars": {
-     "s": 3.4868935912421963,
-     "a": 55
-    }
-   },
-   "r": "2"
-  },
-  "check ok: image distance at 55 deg = 2",
+  "check ok: image distance at 60 deg = 2",
   {
    "tool": "text_caption",
    "args": {
     "id": "c1",
-    "text": "A ray hits the mirror at 25 deg. It leaves at 25 deg: angle in = angle out."
+    "text": "A ray hits the mirror at 40 deg. It leaves at 40 deg: angle in = angle out."
    },
-   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A ray hits the mirror at 25 de\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A ray hits the mirror at 40 de\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
@@ -472,101 +433,75 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c1",
-    "start": 5.6,
+    "start": 6.8999999999999995,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 5.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":5.6,\"end\":6}}"
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 6.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":6.9,\"end\":7.3}}"
   },
   {
    "tool": "text_caption",
    "args": {
     "id": "c2",
-    "text": "At 35 deg in, it leaves at 35 deg. The object is 2 m from the mirror."
+    "text": "At 50 deg in, it leaves at 50 deg. The object is 2 m from the mirror."
    },
-   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"At 35 deg in, it leaves at 35 \\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"At 50 deg in, it leaves at 50 \\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "c2",
-    "start": 6.9,
+    "start": 8.4,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 6.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":6.9,\"end\":7.3}}"
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 8.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":8.4,\"end\":8.8}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c2",
-    "start": 11.6,
+    "start": 14.4,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 11.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":11.6,\"end\":12}}"
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 14.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":14.4,\"end\":14.8}}"
   },
   {
    "tool": "text_caption",
    "args": {
     "id": "c3",
-    "text": "At 45 deg in, 45 deg out. Dashed lines trace back to the image."
+    "text": "At 60 deg in, 60 deg out. Image is 2 m behind the mirror, like the object."
    },
-   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"At 45 deg in, 45 deg out. Dash\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"At 60 deg in, 60 deg out. Imag\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "c3",
-    "start": 12.9,
+    "start": 15.9,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 12.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":12.9,\"end\":13.3}}"
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 15.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":15.9,\"end\":16.3}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 17.6,
+    "start": 22.6,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 17.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":17.6,\"end\":18}}"
-  },
-  {
-   "tool": "text_caption",
-   "args": {
-    "id": "c4",
-    "text": "55 deg in, 55 deg out. Image is 2 m behind the mirror, like the object."
-   },
-   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"55 deg in, 55 deg out. Image i\\\"\",\"warnings\":[]}"
-  },
-  {
-   "tool": "anim_fade_in",
-   "args": {
-    "target": "c4",
-    "start": 18.9,
-    "duration": 0.4
-   },
-   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 18.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":18.9,\"end\":19.3}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "c4",
-    "start": 24.6,
-    "duration": 0.4
-   },
-   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 24.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":24.6,\"end\":25}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 22.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":22.6,\"end\":23}}"
   },
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 4.7s but needs 5.0s to read or hear (75 chars)\"}]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
   },
-  "lint before autofix: 1 issue(s): [?] caption `c1` is shown for 4.7s but needs 5.0s to read or hear (75 chars)",
+  "lint before autofix: clean",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.4s longer (needs 5.0s to read)\"}],\"remaining\":[],\"rounds\":1}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
   },
-  "autofix: fixed 1 issue(s); lint is clean",
+  "autofix: fixed 0 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -576,9 +511,9 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Plane mirror reflection\\\", 26.4s, 64 objects, 118 actions, 9 vars\",\"warnings\":[],\"data\":{\"title\":\"Plane mirror reflection\",\"duration\":26.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"m25_p1\":0,\"m25_p2\":0,\"m35_p1\":0,\"m35_p2\":0,\"m45_p1\":0,\"m45_p2\":0,\"m55_p1\":0,\"m55_p2\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Reflection in a plane mirror\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"m25_medium\",\"kind\":\"polygon\",\"name\":\"m"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Plane mirror reflection\\\", 24s, 54 objects, 95 actions, 7 vars\",\"warnings\":[],\"data\":{\"title\":\"Plane mirror reflection\",\"duration\":24,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"m40_p1\":0,\"m40_p2\":0,\"m50_p1\":0,\"m50_p2\":0,\"m60_p1\":0,\"m60_p2\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Reflection in a plane mirror\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"m40_medium\",\"kind\":\"polygon\",\"name\":\"mirror back\"},{\"id\":\"m40_boundary\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\""
   },
-  "duration: 26.4s",
+  "duration: 24s",
   {
    "tool": "scene_save",
    "args": {
@@ -594,9 +529,9 @@
     "fps": 30,
     "path": "exports/physics/eval/n06.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":792,\"encoded_frames\":792,\"duration\":26.4,\"scene_duration\":26.4,\"size_bytes\":1911196,\"elapsed_s\":8.1}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":720,\"encoded_frames\":720,\"duration\":24,\"scene_duration\":24,\"size_bytes\":1657825,\"elapsed_s\":12.5}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":792,\"encoded_frames\":792,\"duration\":26.4,\"scene_duration\":26.4,\"size_bytes\":1911196,\"elapsed_s\":8.1}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":720,\"encoded_frames\":720,\"duration\":24,\"scene_duration\":24,\"size_bytes\":1657825,\"elapsed_s\":12.5}",
   "done"
  ]
 }

@@ -5,12 +5,11 @@ await lesson("eval/m08", async ({ call, check, caption, log }) => {
   await call("scene_new", { title: "Time dilation", aspect: "16:9", audience: "secondary" });
   await call("text_title", { id: "title", text: "Time dilation: gamma = 1 / sqrt(1 - v^2/c^2)", reveal: false });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
-  await call("phys_world", { x_min: 0, x_max: 16, y_min: 0, y_max: 9, y_axis: false, scale_bar: false, axis_labels: false, rect: [30, 75, 1220, 620], start: 0 });
-  await call("object_set", { id: "world", fields: { show_x_axis: false } });
-  const a = await call("phys_spacetime", { id: "st1", mode: "dilation", beta: 0.6, proper_time: 10, size: 2.5, duration: 17, fade_out: true, start: 0 });
+  await call("phys_world", { x_min: 0, x_max: 16, y_min: 0, y_max: 9, y_axis: false, scale_bar: false, axis_labels: false, axes: false, rect: [30, 75, 1220, 620], start: 0 });
+  const a = await call("phys_spacetime", { id: "st1", mode: "dilation", beta: 0.6, proper_time: 10, size: 4, duration: 17, fade_out: true, start: 0 });
   log(JSON.stringify(a.data).slice(0, 700));
   const T2 = (a.data.end ?? 17) + 0.3;
-  const b = await call("phys_spacetime", { id: "st2", mode: "dilation", beta: 0.8, proper_time: 10, size: 2.5, duration: 17, fade_out: false, start: T2 });
+  const b = await call("phys_spacetime", { id: "st2", mode: "dilation", beta: 0.8, proper_time: 10, size: 4, duration: 17, fade_out: false, start: T2 });
   log(JSON.stringify(b.data).slice(0, 700));
   await check("gamma at 0.6c", "1/sqrt(1-b^2)", { b: 0.6 }, a.data.gamma);
   await check("dilated time 10 s x gamma", "10/sqrt(1-b^2)", { b: 0.6 }, 12.5);

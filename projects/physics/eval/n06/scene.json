@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Plane mirror reflection",
-  "duration": 26.4,
+  "duration": 24.0,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -9,14 +9,12 @@
   },
   "trackers": {
     "g": 9.81,
-    "m25_p1": 0.0,
-    "m25_p2": 0.0,
-    "m35_p1": 0.0,
-    "m35_p2": 0.0,
-    "m45_p1": 0.0,
-    "m45_p2": 0.0,
-    "m55_p1": 0.0,
-    "m55_p2": 0.0
+    "m40_p1": 0.0,
+    "m40_p2": 0.0,
+    "m50_p1": 0.0,
+    "m50_p2": 0.0,
+    "m60_p1": 0.0,
+    "m60_p2": 0.0
   },
   "objects": [
     {
@@ -37,60 +35,44 @@
       "label": "Physics world",
       "type": "axes",
       "x_range": [
-        -6.0,
-        6.0,
+        -7.6,
+        7.6,
         2.0
       ],
       "y_range": [
-        -3.3,
-        3.3,
+        -4.2,
+        4.2,
         1.0
       ],
       "rect": [
-        140.0,
-        110.0,
-        1000.0,
-        420.0
+        100.0,
+        95.0,
+        1080.0,
+        590.0
       ],
       "show": true,
       "clip": true,
       "tick_format": "decimal",
-      "show_y_axis": false
+      "show_y_axis": false,
+      "show_x_axis": false
     },
     {
       "id": "world_ground",
       "type": "segment",
       "on": "world",
       "from": [
-        "-6",
+        "-7.6",
         "0"
       ],
       "to": [
-        "6",
+        "7.6",
         "0"
       ],
       "color": "#a1887f",
       "width": 5.0
     },
     {
-      "id": "world_xlab",
-      "type": "text",
-      "text": "x (m)",
-      "pos": [
-        0,
-        0
-      ],
-      "size": 24.0,
-      "align": "right",
-      "on": "world",
-      "at": [
-        "6",
-        "-4.305714"
-      ],
-      "color": "#c9ced6"
-    },
-    {
-      "id": "m25_medium",
+      "id": "m40_medium",
       "label": "mirror back",
       "type": "polygon",
       "on": "world",
@@ -101,49 +83,49 @@
       "fill_opacity": 0.25,
       "points": [
         [
-          "-6",
-          "-3.3"
+          "-7.6",
+          "-4.2"
         ],
         [
-          "6",
-          "-3.3"
+          "7.6",
+          "-4.2"
         ],
         [
-          "6",
+          "7.6",
           "0"
         ],
         [
-          "-6",
+          "-7.6",
           "0"
         ]
       ]
     },
     {
-      "id": "m25_boundary",
+      "id": "m40_boundary",
       "type": "segment",
       "on": "world",
       "from": [
-        "-6",
+        "-7.6",
         "0"
       ],
       "to": [
-        "6",
+        "7.6",
         "0"
       ],
       "color": "#e8eaed",
       "width": 7.0
     },
     {
-      "id": "m25_normal",
+      "id": "m40_normal",
       "type": "segment",
       "on": "world",
       "from": [
         "0",
-        "-1.98608"
+        "-2.349733"
       ],
       "to": [
         "0",
-        "1.98608"
+        "2.349733"
       ],
       "color": "#c9ced6",
       "width": 2.0,
@@ -153,22 +135,22 @@
       ]
     },
     {
-      "id": "m25_inc",
+      "id": "m40_inc",
       "type": "segment",
       "on": "world",
       "from": [
-        "-0.932615",
+        "-1.678199",
         "2"
       ],
       "to": [
-        "(-0.932615)+(0.932615)*m25_p1",
-        "(2)+(-2)*m25_p1"
+        "(-1.678199)+(1.678199)*m40_p1",
+        "(2)+(-2)*m40_p1"
       ],
       "color": "#ffd166",
       "width": 4.0
     },
     {
-      "id": "m25_refl",
+      "id": "m40_refl",
       "type": "segment",
       "on": "world",
       "from": [
@@ -176,24 +158,52 @@
         "0"
       ],
       "to": [
-        "(0)+(0.932615)*m25_p2",
-        "(0)+(2)*m25_p2"
+        "(0)+(1.678199)*m40_p2",
+        "(0)+(2)*m40_p2"
       ],
       "color": "#58c4dd",
       "width": 4.0
     },
     {
-      "id": "m25_object",
+      "id": "m40_arc_i",
+      "label": "angle arc",
+      "type": "parametric",
+      "on": "world",
+      "x": "(0)+(0.783244)*cos(s)",
+      "y": "(0)+(0.783244)*sin(s)",
+      "s_range": [
+        1.570796,
+        2.268928
+      ],
+      "color": "#ffd166",
+      "width": 3
+    },
+    {
+      "id": "m40_arc_r",
+      "label": "angle arc",
+      "type": "parametric",
+      "on": "world",
+      "x": "(0)+(0.783244)*cos(s)",
+      "y": "(0)+(0.783244)*sin(s)",
+      "s_range": [
+        0.872665,
+        1.570796
+      ],
+      "color": "#58c4dd",
+      "width": 3
+    },
+    {
+      "id": "m40_object",
       "label": "object",
       "type": "point",
       "on": "world",
-      "x": "-0.932615",
+      "x": "-1.678199",
       "y": "2",
       "radius": 9,
       "color": "#ffd166"
     },
     {
-      "id": "m25_object_lbl",
+      "id": "m40_object_lbl",
       "type": "text",
       "text": "object",
       "pos": [
@@ -204,23 +214,23 @@
       "align": "center",
       "on": "world",
       "at": [
-        "-0.932615",
-        "2.408571"
+        "-1.678199",
+        "2.370169"
       ],
       "color": "#ffd166"
     },
     {
-      "id": "m25_image",
+      "id": "m40_image",
       "label": "virtual image",
       "type": "point",
       "on": "world",
-      "x": "-0.932615",
+      "x": "-1.678199",
       "y": "-2",
       "radius": 9,
       "color": "#c9ced6"
     },
     {
-      "id": "m25_image_lbl",
+      "id": "m40_image_lbl",
       "type": "text",
       "text": "virtual image",
       "pos": [
@@ -231,13 +241,13 @@
       "align": "center",
       "on": "world",
       "at": [
-        "-0.932615",
-        "-2.408571"
+        "-1.678199",
+        "-2.370169"
       ],
       "color": "#c9ced6"
     },
     {
-      "id": "m25_back1",
+      "id": "m40_back1",
       "type": "segment",
       "on": "world",
       "from": [
@@ -245,7 +255,7 @@
         "0"
       ],
       "to": [
-        "-0.932615",
+        "-1.678199",
         "-2"
       ],
       "color": "#c9ced6",
@@ -256,15 +266,15 @@
       ]
     },
     {
-      "id": "m25_back2",
+      "id": "m40_back2",
       "type": "segment",
       "on": "world",
       "from": [
-        "0.233154",
+        "0.41955",
         "0"
       ],
       "to": [
-        "-0.932615",
+        "-1.678199",
         "-2"
       ],
       "color": "#c9ced6",
@@ -275,30 +285,30 @@
       ]
     },
     {
-      "id": "m25_inc2",
+      "id": "m40_inc2",
       "type": "segment",
       "on": "world",
       "from": [
-        "-0.932615",
+        "-1.678199",
         "2"
       ],
       "to": [
-        "0.233154",
+        "0.41955",
         "0"
       ],
       "color": "#ffd166",
       "width": 3.0
     },
     {
-      "id": "m25_refl2",
+      "id": "m40_refl2",
       "type": "segment",
       "on": "world",
       "from": [
-        "0.233154",
+        "0.41955",
         "0"
       ],
       "to": [
-        "1.398923",
+        "2.517299",
         "2"
       ],
       "color": "#58c4dd",
@@ -307,17 +317,17 @@
     {
       "id": "rd0",
       "type": "text",
-      "text": "angle in = 25 deg      angle out = 25 deg",
+      "text": "angle in = 40 deg      angle out = 40 deg",
       "pos": [
         640.0,
-        96.0
+        100.0
       ],
-      "size": 30.0,
+      "size": 32.0,
       "align": "center",
       "color": "#ffd166"
     },
     {
-      "id": "m35_medium",
+      "id": "m50_medium",
       "label": "mirror back",
       "type": "polygon",
       "on": "world",
@@ -328,49 +338,49 @@
       "fill_opacity": 0.25,
       "points": [
         [
-          "-6",
-          "-3.3"
+          "-7.6",
+          "-4.2"
         ],
         [
-          "6",
-          "-3.3"
+          "7.6",
+          "-4.2"
         ],
         [
-          "6",
+          "7.6",
           "0"
         ],
         [
-          "-6",
+          "-7.6",
           "0"
         ]
       ]
     },
     {
-      "id": "m35_boundary",
+      "id": "m50_boundary",
       "type": "segment",
       "on": "world",
       "from": [
-        "-6",
+        "-7.6",
         "0"
       ],
       "to": [
-        "6",
+        "7.6",
         "0"
       ],
       "color": "#e8eaed",
       "width": 7.0
     },
     {
-      "id": "m35_normal",
+      "id": "m50_normal",
       "type": "segment",
       "on": "world",
       "from": [
         "0",
-        "-2.197394"
+        "-2.800303"
       ],
       "to": [
         "0",
-        "2.197394"
+        "2.800303"
       ],
       "color": "#c9ced6",
       "width": 2.0,
@@ -380,22 +390,22 @@
       ]
     },
     {
-      "id": "m35_inc",
+      "id": "m50_inc",
       "type": "segment",
       "on": "world",
       "from": [
-        "-1.400415",
+        "-2.383507",
         "2"
       ],
       "to": [
-        "(-1.400415)+(1.400415)*m35_p1",
-        "(2)+(-2)*m35_p1"
+        "(-2.383507)+(2.383507)*m50_p1",
+        "(2)+(-2)*m50_p1"
       ],
       "color": "#ffd166",
       "width": 4.0
     },
     {
-      "id": "m35_refl",
+      "id": "m50_refl",
       "type": "segment",
       "on": "world",
       "from": [
@@ -403,24 +413,52 @@
         "0"
       ],
       "to": [
-        "(0)+(1.400415)*m35_p2",
-        "(0)+(2)*m35_p2"
+        "(0)+(2.383507)*m50_p2",
+        "(0)+(2)*m50_p2"
       ],
       "color": "#58c4dd",
       "width": 4.0
     },
     {
-      "id": "m35_object",
+      "id": "m50_arc_i",
+      "label": "angle arc",
+      "type": "parametric",
+      "on": "world",
+      "x": "(0)+(0.933434)*cos(s)",
+      "y": "(0)+(0.933434)*sin(s)",
+      "s_range": [
+        1.570796,
+        2.443461
+      ],
+      "color": "#ffd166",
+      "width": 3
+    },
+    {
+      "id": "m50_arc_r",
+      "label": "angle arc",
+      "type": "parametric",
+      "on": "world",
+      "x": "(0)+(0.933434)*cos(s)",
+      "y": "(0)+(0.933434)*sin(s)",
+      "s_range": [
+        0.698132,
+        1.570796
+      ],
+      "color": "#58c4dd",
+      "width": 3
+    },
+    {
+      "id": "m50_object",
       "label": "object",
       "type": "point",
       "on": "world",
-      "x": "-1.400415",
+      "x": "-2.383507",
       "y": "2",
       "radius": 9,
       "color": "#ffd166"
     },
     {
-      "id": "m35_object_lbl",
+      "id": "m50_object_lbl",
       "type": "text",
       "text": "object",
       "pos": [
@@ -431,23 +469,23 @@
       "align": "center",
       "on": "world",
       "at": [
-        "-1.400415",
-        "2.408571"
+        "-2.383507",
+        "2.370169"
       ],
       "color": "#ffd166"
     },
     {
-      "id": "m35_image",
+      "id": "m50_image",
       "label": "virtual image",
       "type": "point",
       "on": "world",
-      "x": "-1.400415",
+      "x": "-2.383507",
       "y": "-2",
       "radius": 9,
       "color": "#c9ced6"
     },
     {
-      "id": "m35_image_lbl",
+      "id": "m50_image_lbl",
       "type": "text",
       "text": "virtual image",
       "pos": [
@@ -458,13 +496,13 @@
       "align": "center",
       "on": "world",
       "at": [
-        "-1.400415",
-        "-2.408571"
+        "-2.383507",
+        "-2.370169"
       ],
       "color": "#c9ced6"
     },
     {
-      "id": "m35_back1",
+      "id": "m50_back1",
       "type": "segment",
       "on": "world",
       "from": [
@@ -472,7 +510,7 @@
         "0"
       ],
       "to": [
-        "-1.400415",
+        "-2.383507",
         "-2"
       ],
       "color": "#c9ced6",
@@ -483,15 +521,15 @@
       ]
     },
     {
-      "id": "m35_back2",
+      "id": "m50_back2",
       "type": "segment",
       "on": "world",
       "from": [
-        "0.350104",
+        "0.595877",
         "0"
       ],
       "to": [
-        "-1.400415",
+        "-2.383507",
         "-2"
       ],
       "color": "#c9ced6",
@@ -502,30 +540,30 @@
       ]
     },
     {
-      "id": "m35_inc2",
+      "id": "m50_inc2",
       "type": "segment",
       "on": "world",
       "from": [
-        "-1.400415",
+        "-2.383507",
         "2"
       ],
       "to": [
-        "0.350104",
+        "0.595877",
         "0"
       ],
       "color": "#ffd166",
       "width": 3.0
     },
     {
-      "id": "m35_refl2",
+      "id": "m50_refl2",
       "type": "segment",
       "on": "world",
       "from": [
-        "0.350104",
+        "0.595877",
         "0"
       ],
       "to": [
-        "2.100623",
+        "3.575261",
         "2"
       ],
       "color": "#58c4dd",
@@ -534,17 +572,17 @@
     {
       "id": "rd1",
       "type": "text",
-      "text": "angle in = 35 deg      angle out = 35 deg",
+      "text": "angle in = 50 deg      angle out = 50 deg",
       "pos": [
         640.0,
-        96.0
+        100.0
       ],
-      "size": 30.0,
+      "size": 32.0,
       "align": "center",
       "color": "#ffd166"
     },
     {
-      "id": "m45_medium",
+      "id": "m60_medium",
       "label": "mirror back",
       "type": "polygon",
       "on": "world",
@@ -555,49 +593,49 @@
       "fill_opacity": 0.25,
       "points": [
         [
-          "-6",
-          "-3.3"
+          "-7.6",
+          "-4.2"
         ],
         [
-          "6",
-          "-3.3"
+          "7.6",
+          "-4.2"
         ],
         [
-          "6",
+          "7.6",
           "0"
         ],
         [
-          "-6",
+          "-7.6",
           "0"
         ]
       ]
     },
     {
-      "id": "m45_boundary",
+      "id": "m60_boundary",
       "type": "segment",
       "on": "world",
       "from": [
-        "-6",
+        "-7.6",
         "0"
       ],
       "to": [
-        "6",
+        "7.6",
         "0"
       ],
       "color": "#e8eaed",
       "width": 7.0
     },
     {
-      "id": "m45_normal",
+      "id": "m60_normal",
       "type": "segment",
       "on": "world",
       "from": [
         "0",
-        "-2.545584"
+        "-3.6"
       ],
       "to": [
         "0",
-        "2.545584"
+        "3.6"
       ],
       "color": "#c9ced6",
       "width": 2.0,
@@ -607,22 +645,22 @@
       ]
     },
     {
-      "id": "m45_inc",
+      "id": "m60_inc",
       "type": "segment",
       "on": "world",
       "from": [
-        "-2",
+        "-3.464102",
         "2"
       ],
       "to": [
-        "(-2)+(2)*m45_p1",
-        "(2)+(-2)*m45_p1"
+        "(-3.464102)+(3.464102)*m60_p1",
+        "(2)+(-2)*m60_p1"
       ],
       "color": "#ffd166",
       "width": 4.0
     },
     {
-      "id": "m45_refl",
+      "id": "m60_refl",
       "type": "segment",
       "on": "world",
       "from": [
@@ -630,24 +668,52 @@
         "0"
       ],
       "to": [
-        "(0)+(2)*m45_p2",
-        "(0)+(2)*m45_p2"
+        "(0)+(3.464102)*m60_p2",
+        "(0)+(2)*m60_p2"
       ],
       "color": "#58c4dd",
       "width": 4.0
     },
     {
-      "id": "m45_object",
+      "id": "m60_arc_i",
+      "label": "angle arc",
+      "type": "parametric",
+      "on": "world",
+      "x": "(0)+(1.2)*cos(s)",
+      "y": "(0)+(1.2)*sin(s)",
+      "s_range": [
+        1.570796,
+        2.617994
+      ],
+      "color": "#ffd166",
+      "width": 3
+    },
+    {
+      "id": "m60_arc_r",
+      "label": "angle arc",
+      "type": "parametric",
+      "on": "world",
+      "x": "(0)+(1.2)*cos(s)",
+      "y": "(0)+(1.2)*sin(s)",
+      "s_range": [
+        0.523599,
+        1.570796
+      ],
+      "color": "#58c4dd",
+      "width": 3
+    },
+    {
+      "id": "m60_object",
       "label": "object",
       "type": "point",
       "on": "world",
-      "x": "-2",
+      "x": "-3.464102",
       "y": "2",
       "radius": 9,
       "color": "#ffd166"
     },
     {
-      "id": "m45_object_lbl",
+      "id": "m60_object_lbl",
       "type": "text",
       "text": "object",
       "pos": [
@@ -658,23 +724,23 @@
       "align": "center",
       "on": "world",
       "at": [
-        "-2",
-        "2.408571"
+        "-3.464102",
+        "2.370169"
       ],
       "color": "#ffd166"
     },
     {
-      "id": "m45_image",
+      "id": "m60_image",
       "label": "virtual image",
       "type": "point",
       "on": "world",
-      "x": "-2",
+      "x": "-3.464102",
       "y": "-2",
       "radius": 9,
       "color": "#c9ced6"
     },
     {
-      "id": "m45_image_lbl",
+      "id": "m60_image_lbl",
       "type": "text",
       "text": "virtual image",
       "pos": [
@@ -685,13 +751,13 @@
       "align": "center",
       "on": "world",
       "at": [
-        "-2",
-        "-2.408571"
+        "-3.464102",
+        "-2.370169"
       ],
       "color": "#c9ced6"
     },
     {
-      "id": "m45_back1",
+      "id": "m60_back1",
       "type": "segment",
       "on": "world",
       "from": [
@@ -699,7 +765,7 @@
         "0"
       ],
       "to": [
-        "-2",
+        "-3.464102",
         "-2"
       ],
       "color": "#c9ced6",
@@ -710,15 +776,15 @@
       ]
     },
     {
-      "id": "m45_back2",
+      "id": "m60_back2",
       "type": "segment",
       "on": "world",
       "from": [
-        "0.5",
+        "0.866025",
         "0"
       ],
       "to": [
-        "-2",
+        "-3.464102",
         "-2"
       ],
       "color": "#c9ced6",
@@ -729,30 +795,30 @@
       ]
     },
     {
-      "id": "m45_inc2",
+      "id": "m60_inc2",
       "type": "segment",
       "on": "world",
       "from": [
-        "-2",
+        "-3.464102",
         "2"
       ],
       "to": [
-        "0.5",
+        "0.866025",
         "0"
       ],
       "color": "#ffd166",
       "width": 3.0
     },
     {
-      "id": "m45_refl2",
+      "id": "m60_refl2",
       "type": "segment",
       "on": "world",
       "from": [
-        "0.5",
+        "0.866025",
         "0"
       ],
       "to": [
-        "3",
+        "5.196152",
         "2"
       ],
       "color": "#58c4dd",
@@ -761,246 +827,19 @@
     {
       "id": "rd2",
       "type": "text",
-      "text": "angle in = 45 deg      angle out = 45 deg",
+      "text": "angle in = 60 deg      angle out = 60 deg",
       "pos": [
         640.0,
-        96.0
+        100.0
       ],
-      "size": 30.0,
-      "align": "center",
-      "color": "#ffd166"
-    },
-    {
-      "id": "m55_medium",
-      "label": "mirror back",
-      "type": "polygon",
-      "on": "world",
-      "closed": true,
-      "color": "#58c4dd",
-      "width": 0,
-      "fill": "#a1887f",
-      "fill_opacity": 0.25,
-      "points": [
-        [
-          "-6",
-          "-3.3"
-        ],
-        [
-          "6",
-          "-3.3"
-        ],
-        [
-          "6",
-          "0"
-        ],
-        [
-          "-6",
-          "0"
-        ]
-      ]
-    },
-    {
-      "id": "m55_boundary",
-      "type": "segment",
-      "on": "world",
-      "from": [
-        "-6",
-        "0"
-      ],
-      "to": [
-        "6",
-        "0"
-      ],
-      "color": "#e8eaed",
-      "width": 7.0
-    },
-    {
-      "id": "m55_normal",
-      "type": "segment",
-      "on": "world",
-      "from": [
-        "0",
-        "-3.138204"
-      ],
-      "to": [
-        "0",
-        "3.138204"
-      ],
-      "color": "#c9ced6",
-      "width": 2.0,
-      "dash": [
-        8,
-        6
-      ]
-    },
-    {
-      "id": "m55_inc",
-      "type": "segment",
-      "on": "world",
-      "from": [
-        "-2.856296",
-        "2"
-      ],
-      "to": [
-        "(-2.856296)+(2.856296)*m55_p1",
-        "(2)+(-2)*m55_p1"
-      ],
-      "color": "#ffd166",
-      "width": 4.0
-    },
-    {
-      "id": "m55_refl",
-      "type": "segment",
-      "on": "world",
-      "from": [
-        "0",
-        "0"
-      ],
-      "to": [
-        "(0)+(2.856296)*m55_p2",
-        "(0)+(2)*m55_p2"
-      ],
-      "color": "#58c4dd",
-      "width": 4.0
-    },
-    {
-      "id": "m55_object",
-      "label": "object",
-      "type": "point",
-      "on": "world",
-      "x": "-2.856296",
-      "y": "2",
-      "radius": 9,
-      "color": "#ffd166"
-    },
-    {
-      "id": "m55_object_lbl",
-      "type": "text",
-      "text": "object",
-      "pos": [
-        0,
-        0
-      ],
-      "size": 26.0,
-      "align": "center",
-      "on": "world",
-      "at": [
-        "-2.856296",
-        "2.408571"
-      ],
-      "color": "#ffd166"
-    },
-    {
-      "id": "m55_image",
-      "label": "virtual image",
-      "type": "point",
-      "on": "world",
-      "x": "-2.856296",
-      "y": "-2",
-      "radius": 9,
-      "color": "#c9ced6"
-    },
-    {
-      "id": "m55_image_lbl",
-      "type": "text",
-      "text": "virtual image",
-      "pos": [
-        0,
-        0
-      ],
-      "size": 26.0,
-      "align": "center",
-      "on": "world",
-      "at": [
-        "-2.856296",
-        "-2.408571"
-      ],
-      "color": "#c9ced6"
-    },
-    {
-      "id": "m55_back1",
-      "type": "segment",
-      "on": "world",
-      "from": [
-        "0",
-        "0"
-      ],
-      "to": [
-        "-2.856296",
-        "-2"
-      ],
-      "color": "#c9ced6",
-      "width": 2.0,
-      "dash": [
-        8,
-        6
-      ]
-    },
-    {
-      "id": "m55_back2",
-      "type": "segment",
-      "on": "world",
-      "from": [
-        "0.714074",
-        "0"
-      ],
-      "to": [
-        "-2.856296",
-        "-2"
-      ],
-      "color": "#c9ced6",
-      "width": 2.0,
-      "dash": [
-        8,
-        6
-      ]
-    },
-    {
-      "id": "m55_inc2",
-      "type": "segment",
-      "on": "world",
-      "from": [
-        "-2.856296",
-        "2"
-      ],
-      "to": [
-        "0.714074",
-        "0"
-      ],
-      "color": "#ffd166",
-      "width": 3.0
-    },
-    {
-      "id": "m55_refl2",
-      "type": "segment",
-      "on": "world",
-      "from": [
-        "0.714074",
-        "0"
-      ],
-      "to": [
-        "4.284444",
-        "2"
-      ],
-      "color": "#58c4dd",
-      "width": 3.0
-    },
-    {
-      "id": "rd3",
-      "type": "text",
-      "text": "angle in = 55 deg      angle out = 55 deg",
-      "pos": [
-        640.0,
-        96.0
-      ],
-      "size": 30.0,
+      "size": 32.0,
       "align": "center",
       "color": "#ffd166"
     },
     {
       "id": "c1",
       "type": "text",
-      "text": "A ray hits the mirror at 25 deg. It leaves at 25 deg: angle in = angle out.",
+      "text": "A ray hits the mirror at 40 deg. It leaves at 40 deg: angle in = angle out.",
       "pos": [
         640.0,
         680.0
@@ -1013,7 +852,7 @@
     {
       "id": "c2",
       "type": "text",
-      "text": "At 35 deg in, it leaves at 35 deg. The object is 2 m from the mirror.",
+      "text": "At 50 deg in, it leaves at 50 deg. The object is 2 m from the mirror.",
       "pos": [
         640.0,
         680.0
@@ -1026,20 +865,7 @@
     {
       "id": "c3",
       "type": "text",
-      "text": "At 45 deg in, 45 deg out. Dashed lines trace back to the image.",
-      "pos": [
-        640.0,
-        680.0
-      ],
-      "size": 28.0,
-      "align": "center",
-      "role": "caption",
-      "max_width": 1152.0
-    },
-    {
-      "id": "c4",
-      "type": "text",
-      "text": "55 deg in, 55 deg out. Image is 2 m behind the mirror, like the object.",
+      "text": "At 60 deg in, 60 deg out. Image is 2 m behind the mirror, like the object.",
       "pos": [
         640.0,
         680.0
@@ -1076,238 +902,262 @@
       "ease": "smooth"
     },
     {
-      "id": "create_world_xlab",
+      "id": "create_m40_medium",
       "action": "create",
-      "target": "world_xlab",
-      "start": 0.4,
-      "duration": 0.6,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_m25_medium",
-      "action": "create",
-      "target": "m25_medium",
+      "target": "m40_medium",
       "start": 0.0,
       "duration": 0.0,
       "ease": "smooth"
     },
     {
-      "id": "create_m25_boundary",
+      "id": "create_m40_boundary",
       "action": "create",
-      "target": "m25_boundary",
+      "target": "m40_boundary",
       "start": 0.0,
       "duration": 0.0,
       "ease": "smooth"
     },
     {
-      "id": "create_m25_normal",
+      "id": "create_m40_normal",
       "action": "create",
-      "target": "m25_normal",
+      "target": "m40_normal",
       "start": 0.0,
       "duration": 0.0,
       "ease": "smooth"
     },
     {
-      "id": "tween_m25_p1",
+      "id": "tween_m40_p1",
       "action": "tween",
-      "tracker": "m25_p1",
+      "tracker": "m40_p1",
       "from": 0.0,
       "to": 1.0,
       "start": 0.8,
-      "duration": 2.5,
+      "duration": 2.0,
       "ease": "linear"
     },
     {
-      "id": "tween_m25_p2",
+      "id": "tween_m40_p2",
       "action": "tween",
-      "tracker": "m25_p2",
+      "tracker": "m40_p2",
       "from": 0.0,
       "to": 1.0,
-      "start": 3.3,
-      "duration": 2.5,
+      "start": 2.8,
+      "duration": 2.0,
       "ease": "linear"
     },
     {
-      "id": "fade_in_m25_inc",
+      "id": "fade_in_m40_inc",
       "action": "fade_in",
-      "target": "m25_inc",
+      "target": "m40_inc",
       "start": 0.8,
       "duration": 0.1,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m25_refl",
+      "id": "fade_in_m40_refl",
       "action": "fade_in",
-      "target": "m25_refl",
-      "start": 3.3,
+      "target": "m40_refl",
+      "start": 2.8,
       "duration": 0.1,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m25_object",
+      "id": "create_m40_arc_i",
+      "action": "create",
+      "target": "m40_arc_i",
+      "start": 2.8,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m40_arc_r",
+      "action": "create",
+      "target": "m40_arc_r",
+      "start": 2.8,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m40_object",
       "action": "fade_in",
-      "target": "m25_object",
+      "target": "m40_object",
       "start": 0.0,
       "duration": 0.0,
       "ease": "smooth"
     },
     {
-      "id": "create_m25_object_lbl",
+      "id": "create_m40_object_lbl",
       "action": "create",
-      "target": "m25_object_lbl",
+      "target": "m40_object_lbl",
       "start": 0.0,
       "duration": 0.0,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m25_image",
+      "id": "fade_in_m40_image",
       "action": "fade_in",
-      "target": "m25_image",
-      "start": 3.3,
+      "target": "m40_image",
+      "start": 2.8,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "create_m25_image_lbl",
+      "id": "create_m40_image_lbl",
       "action": "create",
-      "target": "m25_image_lbl",
-      "start": 3.3,
+      "target": "m40_image_lbl",
+      "start": 2.8,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m25_inc2",
+      "id": "fade_in_m40_inc2",
       "action": "fade_in",
-      "target": "m25_inc2",
-      "start": 3.3,
+      "target": "m40_inc2",
+      "start": 2.8,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m25_refl2",
+      "id": "fade_in_m40_refl2",
       "action": "fade_in",
-      "target": "m25_refl2",
-      "start": 3.3,
+      "target": "m40_refl2",
+      "start": 2.8,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m25_back1",
+      "id": "fade_in_m40_back1",
       "action": "fade_in",
-      "target": "m25_back1",
-      "start": 3.3,
+      "target": "m40_back1",
+      "start": 2.8,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m25_back2",
+      "id": "fade_in_m40_back2",
       "action": "fade_in",
-      "target": "m25_back2",
-      "start": 3.3,
+      "target": "m40_back2",
+      "start": 2.8,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m25_medium",
+      "id": "fade_out_m40_medium",
       "action": "fade_out",
-      "target": "m25_medium",
-      "start": 6.25,
+      "target": "m40_medium",
+      "start": 7.35,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m25_boundary",
+      "id": "fade_out_m40_boundary",
       "action": "fade_out",
-      "target": "m25_boundary",
-      "start": 6.25,
+      "target": "m40_boundary",
+      "start": 7.35,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m25_normal",
+      "id": "fade_out_m40_normal",
       "action": "fade_out",
-      "target": "m25_normal",
-      "start": 6.25,
+      "target": "m40_normal",
+      "start": 7.35,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m25_inc",
+      "id": "fade_out_m40_inc",
       "action": "fade_out",
-      "target": "m25_inc",
-      "start": 6.25,
+      "target": "m40_inc",
+      "start": 7.35,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m25_refl",
+      "id": "fade_out_m40_refl",
       "action": "fade_out",
-      "target": "m25_refl",
-      "start": 6.25,
+      "target": "m40_refl",
+      "start": 7.35,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m25_object",
+      "id": "fade_out_m40_arc_i",
       "action": "fade_out",
-      "target": "m25_object",
-      "start": 6.25,
+      "target": "m40_arc_i",
+      "start": 7.35,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m25_image",
+      "id": "fade_out_m40_arc_r",
       "action": "fade_out",
-      "target": "m25_image",
-      "start": 6.25,
+      "target": "m40_arc_r",
+      "start": 7.35,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m25_object_lbl",
+      "id": "fade_out_m40_object",
       "action": "fade_out",
-      "target": "m25_object_lbl",
-      "start": 6.25,
+      "target": "m40_object",
+      "start": 7.35,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m25_image_lbl",
+      "id": "fade_out_m40_image",
       "action": "fade_out",
-      "target": "m25_image_lbl",
-      "start": 6.25,
+      "target": "m40_image",
+      "start": 7.35,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m25_inc2",
+      "id": "fade_out_m40_object_lbl",
       "action": "fade_out",
-      "target": "m25_inc2",
-      "start": 6.25,
+      "target": "m40_object_lbl",
+      "start": 7.35,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m25_refl2",
+      "id": "fade_out_m40_image_lbl",
       "action": "fade_out",
-      "target": "m25_refl2",
-      "start": 6.25,
+      "target": "m40_image_lbl",
+      "start": 7.35,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m25_back1",
+      "id": "fade_out_m40_inc2",
       "action": "fade_out",
-      "target": "m25_back1",
-      "start": 6.25,
+      "target": "m40_inc2",
+      "start": 7.35,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m25_back2",
+      "id": "fade_out_m40_refl2",
       "action": "fade_out",
-      "target": "m25_back2",
-      "start": 6.25,
+      "target": "m40_refl2",
+      "start": 7.35,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m40_back1",
+      "action": "fade_out",
+      "target": "m40_back1",
+      "start": 7.35,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m40_back2",
+      "action": "fade_out",
+      "target": "m40_back2",
+      "start": 7.35,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -1323,235 +1173,267 @@
       "id": "fadeout_rd0",
       "action": "fade_out",
       "target": "rd0",
-      "start": 5.35,
+      "start": 7.35,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "create_m35_medium",
+      "id": "create_m50_medium",
       "action": "create",
-      "target": "m35_medium",
-      "start": 6.4,
+      "target": "m50_medium",
+      "start": 7.5,
       "duration": 0.8,
       "ease": "smooth"
     },
     {
-      "id": "create_m35_boundary",
+      "id": "create_m50_boundary",
       "action": "create",
-      "target": "m35_boundary",
-      "start": 6.4,
+      "target": "m50_boundary",
+      "start": 7.5,
       "duration": 0.8,
       "ease": "smooth"
     },
     {
-      "id": "create_m35_normal",
+      "id": "create_m50_normal",
       "action": "create",
-      "target": "m35_normal",
-      "start": 6.4,
+      "target": "m50_normal",
+      "start": 7.5,
       "duration": 0.8,
       "ease": "smooth"
     },
     {
-      "id": "tween_m35_p1",
+      "id": "tween_m50_p1",
       "action": "tween",
-      "tracker": "m35_p1",
+      "tracker": "m50_p1",
       "from": 0.0,
       "to": 1.0,
-      "start": 7.2,
-      "duration": 2.5,
+      "start": 8.3,
+      "duration": 2.0,
       "ease": "linear"
     },
     {
-      "id": "tween_m35_p2",
+      "id": "tween_m50_p2",
       "action": "tween",
-      "tracker": "m35_p2",
+      "tracker": "m50_p2",
       "from": 0.0,
       "to": 1.0,
-      "start": 9.7,
-      "duration": 2.5,
+      "start": 10.3,
+      "duration": 2.0,
       "ease": "linear"
     },
     {
-      "id": "fade_in_m35_inc",
+      "id": "fade_in_m50_inc",
       "action": "fade_in",
-      "target": "m35_inc",
-      "start": 7.2,
+      "target": "m50_inc",
+      "start": 8.3,
       "duration": 0.1,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m35_refl",
+      "id": "fade_in_m50_refl",
       "action": "fade_in",
-      "target": "m35_refl",
-      "start": 9.7,
+      "target": "m50_refl",
+      "start": 10.3,
       "duration": 0.1,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m35_object",
+      "id": "create_m50_arc_i",
+      "action": "create",
+      "target": "m50_arc_i",
+      "start": 10.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m50_arc_r",
+      "action": "create",
+      "target": "m50_arc_r",
+      "start": 10.3,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m50_object",
       "action": "fade_in",
-      "target": "m35_object",
-      "start": 6.4,
+      "target": "m50_object",
+      "start": 7.5,
       "duration": 0.8,
       "ease": "smooth"
     },
     {
-      "id": "create_m35_object_lbl",
+      "id": "create_m50_object_lbl",
       "action": "create",
-      "target": "m35_object_lbl",
-      "start": 6.4,
+      "target": "m50_object_lbl",
+      "start": 7.5,
       "duration": 0.8,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m35_image",
+      "id": "fade_in_m50_image",
       "action": "fade_in",
-      "target": "m35_image",
-      "start": 9.7,
+      "target": "m50_image",
+      "start": 10.3,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "create_m35_image_lbl",
+      "id": "create_m50_image_lbl",
       "action": "create",
-      "target": "m35_image_lbl",
-      "start": 9.7,
+      "target": "m50_image_lbl",
+      "start": 10.3,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m35_inc2",
+      "id": "fade_in_m50_inc2",
       "action": "fade_in",
-      "target": "m35_inc2",
-      "start": 9.7,
+      "target": "m50_inc2",
+      "start": 10.3,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m35_refl2",
+      "id": "fade_in_m50_refl2",
       "action": "fade_in",
-      "target": "m35_refl2",
-      "start": 9.7,
+      "target": "m50_refl2",
+      "start": 10.3,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m35_back1",
+      "id": "fade_in_m50_back1",
       "action": "fade_in",
-      "target": "m35_back1",
-      "start": 9.7,
+      "target": "m50_back1",
+      "start": 10.3,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m35_back2",
+      "id": "fade_in_m50_back2",
       "action": "fade_in",
-      "target": "m35_back2",
-      "start": 9.7,
+      "target": "m50_back2",
+      "start": 10.3,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m35_medium",
+      "id": "fade_out_m50_medium",
       "action": "fade_out",
-      "target": "m35_medium",
-      "start": 12.25,
+      "target": "m50_medium",
+      "start": 14.85,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m35_boundary",
+      "id": "fade_out_m50_boundary",
       "action": "fade_out",
-      "target": "m35_boundary",
-      "start": 12.25,
+      "target": "m50_boundary",
+      "start": 14.85,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m35_normal",
+      "id": "fade_out_m50_normal",
       "action": "fade_out",
-      "target": "m35_normal",
-      "start": 12.25,
+      "target": "m50_normal",
+      "start": 14.85,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m35_inc",
+      "id": "fade_out_m50_inc",
       "action": "fade_out",
-      "target": "m35_inc",
-      "start": 12.25,
+      "target": "m50_inc",
+      "start": 14.85,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m35_refl",
+      "id": "fade_out_m50_refl",
       "action": "fade_out",
-      "target": "m35_refl",
-      "start": 12.25,
+      "target": "m50_refl",
+      "start": 14.85,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m35_object",
+      "id": "fade_out_m50_arc_i",
       "action": "fade_out",
-      "target": "m35_object",
-      "start": 12.25,
+      "target": "m50_arc_i",
+      "start": 14.85,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m35_image",
+      "id": "fade_out_m50_arc_r",
       "action": "fade_out",
-      "target": "m35_image",
-      "start": 12.25,
+      "target": "m50_arc_r",
+      "start": 14.85,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m35_object_lbl",
+      "id": "fade_out_m50_object",
       "action": "fade_out",
-      "target": "m35_object_lbl",
-      "start": 12.25,
+      "target": "m50_object",
+      "start": 14.85,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m35_image_lbl",
+      "id": "fade_out_m50_image",
       "action": "fade_out",
-      "target": "m35_image_lbl",
-      "start": 12.25,
+      "target": "m50_image",
+      "start": 14.85,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m35_inc2",
+      "id": "fade_out_m50_object_lbl",
       "action": "fade_out",
-      "target": "m35_inc2",
-      "start": 12.25,
+      "target": "m50_object_lbl",
+      "start": 14.85,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m35_refl2",
+      "id": "fade_out_m50_image_lbl",
       "action": "fade_out",
-      "target": "m35_refl2",
-      "start": 12.25,
+      "target": "m50_image_lbl",
+      "start": 14.85,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m35_back1",
+      "id": "fade_out_m50_inc2",
       "action": "fade_out",
-      "target": "m35_back1",
-      "start": 12.25,
+      "target": "m50_inc2",
+      "start": 14.85,
       "duration": 0.45,
       "ease": "smooth"
     },
     {
-      "id": "fade_out_m35_back2",
+      "id": "fade_out_m50_refl2",
       "action": "fade_out",
-      "target": "m35_back2",
-      "start": 12.25,
+      "target": "m50_refl2",
+      "start": 14.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m50_back1",
+      "action": "fade_out",
+      "target": "m50_back1",
+      "start": 14.85,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_m50_back2",
+      "action": "fade_out",
+      "target": "m50_back2",
+      "start": 14.85,
       "duration": 0.45,
       "ease": "smooth"
     },
@@ -1559,7 +1441,7 @@
       "id": "fadein_rd1",
       "action": "fade_in",
       "target": "rd1",
-      "start": 6.8,
+      "start": 7.9,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1567,383 +1449,155 @@
       "id": "fadeout_rd1",
       "action": "fade_out",
       "target": "rd1",
-      "start": 11.75,
+      "start": 14.85,
       "duration": 0.4,
       "ease": "smooth"
     },
     {
-      "id": "create_m45_medium",
+      "id": "create_m60_medium",
       "action": "create",
-      "target": "m45_medium",
-      "start": 12.4,
+      "target": "m60_medium",
+      "start": 15.0,
       "duration": 0.8,
       "ease": "smooth"
     },
     {
-      "id": "create_m45_boundary",
+      "id": "create_m60_boundary",
       "action": "create",
-      "target": "m45_boundary",
-      "start": 12.4,
+      "target": "m60_boundary",
+      "start": 15.0,
       "duration": 0.8,
       "ease": "smooth"
     },
     {
-      "id": "create_m45_normal",
+      "id": "create_m60_normal",
       "action": "create",
-      "target": "m45_normal",
-      "start": 12.4,
+      "target": "m60_normal",
+      "start": 15.0,
       "duration": 0.8,
       "ease": "smooth"
     },
     {
-      "id": "tween_m45_p1",
+      "id": "tween_m60_p1",
       "action": "tween",
-      "tracker": "m45_p1",
+      "tracker": "m60_p1",
       "from": 0.0,
       "to": 1.0,
-      "start": 13.2,
-      "duration": 2.5,
+      "start": 15.8,
+      "duration": 2.0,
       "ease": "linear"
     },
     {
-      "id": "tween_m45_p2",
+      "id": "tween_m60_p2",
       "action": "tween",
-      "tracker": "m45_p2",
+      "tracker": "m60_p2",
       "from": 0.0,
       "to": 1.0,
-      "start": 15.7,
-      "duration": 2.5,
+      "start": 17.8,
+      "duration": 2.0,
       "ease": "linear"
     },
     {
-      "id": "fade_in_m45_inc",
+      "id": "fade_in_m60_inc",
       "action": "fade_in",
-      "target": "m45_inc",
-      "start": 13.2,
+      "target": "m60_inc",
+      "start": 15.8,
       "duration": 0.1,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m45_refl",
+      "id": "fade_in_m60_refl",
       "action": "fade_in",
-      "target": "m45_refl",
-      "start": 15.7,
+      "target": "m60_refl",
+      "start": 17.8,
       "duration": 0.1,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m45_object",
+      "id": "create_m60_arc_i",
+      "action": "create",
+      "target": "m60_arc_i",
+      "start": 17.8,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_m60_arc_r",
+      "action": "create",
+      "target": "m60_arc_r",
+      "start": 17.8,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_m60_object",
       "action": "fade_in",
-      "target": "m45_object",
-      "start": 12.4,
+      "target": "m60_object",
+      "start": 15.0,
       "duration": 0.8,
       "ease": "smooth"
     },
     {
-      "id": "create_m45_object_lbl",
+      "id": "create_m60_object_lbl",
       "action": "create",
-      "target": "m45_object_lbl",
-      "start": 12.4,
+      "target": "m60_object_lbl",
+      "start": 15.0,
       "duration": 0.8,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m45_image",
+      "id": "fade_in_m60_image",
       "action": "fade_in",
-      "target": "m45_image",
-      "start": 15.7,
+      "target": "m60_image",
+      "start": 17.8,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "create_m45_image_lbl",
+      "id": "create_m60_image_lbl",
       "action": "create",
-      "target": "m45_image_lbl",
-      "start": 15.7,
+      "target": "m60_image_lbl",
+      "start": 17.8,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m45_inc2",
+      "id": "fade_in_m60_inc2",
       "action": "fade_in",
-      "target": "m45_inc2",
-      "start": 15.7,
+      "target": "m60_inc2",
+      "start": 17.8,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m45_refl2",
+      "id": "fade_in_m60_refl2",
       "action": "fade_in",
-      "target": "m45_refl2",
-      "start": 15.7,
+      "target": "m60_refl2",
+      "start": 17.8,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m45_back1",
+      "id": "fade_in_m60_back1",
       "action": "fade_in",
-      "target": "m45_back1",
-      "start": 15.7,
+      "target": "m60_back1",
+      "start": 17.8,
       "duration": 0.5,
       "ease": "smooth"
     },
     {
-      "id": "fade_in_m45_back2",
+      "id": "fade_in_m60_back2",
       "action": "fade_in",
-      "target": "m45_back2",
-      "start": 15.7,
+      "target": "m60_back2",
+      "start": 17.8,
       "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_m45_medium",
-      "action": "fade_out",
-      "target": "m45_medium",
-      "start": 18.25,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_m45_boundary",
-      "action": "fade_out",
-      "target": "m45_boundary",
-      "start": 18.25,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_m45_normal",
-      "action": "fade_out",
-      "target": "m45_normal",
-      "start": 18.25,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_m45_inc",
-      "action": "fade_out",
-      "target": "m45_inc",
-      "start": 18.25,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_m45_refl",
-      "action": "fade_out",
-      "target": "m45_refl",
-      "start": 18.25,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_m45_object",
-      "action": "fade_out",
-      "target": "m45_object",
-      "start": 18.25,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_m45_image",
-      "action": "fade_out",
-      "target": "m45_image",
-      "start": 18.25,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_m45_object_lbl",
-      "action": "fade_out",
-      "target": "m45_object_lbl",
-      "start": 18.25,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_m45_image_lbl",
-      "action": "fade_out",
-      "target": "m45_image_lbl",
-      "start": 18.25,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_m45_inc2",
-      "action": "fade_out",
-      "target": "m45_inc2",
-      "start": 18.25,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_m45_refl2",
-      "action": "fade_out",
-      "target": "m45_refl2",
-      "start": 18.25,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_m45_back1",
-      "action": "fade_out",
-      "target": "m45_back1",
-      "start": 18.25,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_m45_back2",
-      "action": "fade_out",
-      "target": "m45_back2",
-      "start": 18.25,
-      "duration": 0.45,
       "ease": "smooth"
     },
     {
       "id": "fadein_rd2",
       "action": "fade_in",
       "target": "rd2",
-      "start": 12.8,
-      "duration": 0.4,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_rd2",
-      "action": "fade_out",
-      "target": "rd2",
-      "start": 17.75,
-      "duration": 0.4,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_m55_medium",
-      "action": "create",
-      "target": "m55_medium",
-      "start": 18.4,
-      "duration": 0.8,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_m55_boundary",
-      "action": "create",
-      "target": "m55_boundary",
-      "start": 18.4,
-      "duration": 0.8,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_m55_normal",
-      "action": "create",
-      "target": "m55_normal",
-      "start": 18.4,
-      "duration": 0.8,
-      "ease": "smooth"
-    },
-    {
-      "id": "tween_m55_p1",
-      "action": "tween",
-      "tracker": "m55_p1",
-      "from": 0.0,
-      "to": 1.0,
-      "start": 19.2,
-      "duration": 2.5,
-      "ease": "linear"
-    },
-    {
-      "id": "tween_m55_p2",
-      "action": "tween",
-      "tracker": "m55_p2",
-      "from": 0.0,
-      "to": 1.0,
-      "start": 21.7,
-      "duration": 2.5,
-      "ease": "linear"
-    },
-    {
-      "id": "fade_in_m55_inc",
-      "action": "fade_in",
-      "target": "m55_inc",
-      "start": 19.2,
-      "duration": 0.1,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_in_m55_refl",
-      "action": "fade_in",
-      "target": "m55_refl",
-      "start": 21.7,
-      "duration": 0.1,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_in_m55_object",
-      "action": "fade_in",
-      "target": "m55_object",
-      "start": 18.4,
-      "duration": 0.8,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_m55_object_lbl",
-      "action": "create",
-      "target": "m55_object_lbl",
-      "start": 18.4,
-      "duration": 0.8,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_in_m55_image",
-      "action": "fade_in",
-      "target": "m55_image",
-      "start": 21.7,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_m55_image_lbl",
-      "action": "create",
-      "target": "m55_image_lbl",
-      "start": 21.7,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_in_m55_inc2",
-      "action": "fade_in",
-      "target": "m55_inc2",
-      "start": 21.7,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_in_m55_refl2",
-      "action": "fade_in",
-      "target": "m55_refl2",
-      "start": 21.7,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_in_m55_back1",
-      "action": "fade_in",
-      "target": "m55_back1",
-      "start": 21.7,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_in_m55_back2",
-      "action": "fade_in",
-      "target": "m55_back2",
-      "start": 21.7,
-      "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadein_rd3",
-      "action": "fade_in",
-      "target": "rd3",
-      "start": 18.8,
+      "start": 15.4,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1959,7 +1613,7 @@
       "id": "fadeout_c1",
       "action": "fade_out",
       "target": "c1",
-      "start": 6.0,
+      "start": 6.9,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1967,7 +1621,7 @@
       "id": "fadein_c2",
       "action": "fade_in",
       "target": "c2",
-      "start": 7.3,
+      "start": 8.4,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1975,7 +1629,7 @@
       "id": "fadeout_c2",
       "action": "fade_out",
       "target": "c2",
-      "start": 12.0,
+      "start": 14.4,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1983,7 +1637,7 @@
       "id": "fadein_c3",
       "action": "fade_in",
       "target": "c3",
-      "start": 13.3,
+      "start": 15.9,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1991,23 +1645,7 @@
       "id": "fadeout_c3",
       "action": "fade_out",
       "target": "c3",
-      "start": 18.0,
-      "duration": 0.4,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadein_c4",
-      "action": "fade_in",
-      "target": "c4",
-      "start": 19.3,
-      "duration": 0.4,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_c4",
-      "action": "fade_out",
-      "target": "c4",
-      "start": 25.0,
+      "start": 22.6,
       "duration": 0.4,
       "ease": "smooth"
     }

@@ -5,10 +5,10 @@ await lesson("eval/n08", async ({ call, check, caption, log }) => {
   await call("scene_new", { title: "Series and parallel resistors", aspect: "16:9", audience: "secondary" });
   await call("text_title", { id: "title", text: "Series and parallel resistors", reveal: false });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
-  await call("phys_world", { x_min: 0, x_max: 12, y_min: 0, y_max: 7.4, y_axis: false, scale_bar: false, axis_labels: true, rect: [140, 100, 1000, 450], start: 0 });
-  const rect = [1.2, 1.7, 10.8, 7.1];
+  await call("phys_world", { x_min: 0, x_max: 12, y_min: 0, y_max: 7.4, y_axis: false, axes: false, scale_bar: false, axis_labels: false, rect: [50, 90, 1180, 520], start: 0 });
+  const rect = [1.3, 1.6, 10.7, 6.9];
   const s = await call("phys_circuit", { id: "ser", layout: "series", v: 6, resistors: [6, 3], duration: 11, rect, start: 0, fade_out: true });
-  const p = await call("phys_circuit", { id: "par", layout: "parallel", v: 6, resistors: [6, 3], duration: 11, rect: [1.2, 1.7, 10.8, 7.1], start: 12.3, fade_out: false });
+  const p = await call("phys_circuit", { id: "par", layout: "parallel", v: 6, resistors: [6, 3], duration: 11, rect, start: s.data.chain_start, fade_out: false });
   log(JSON.stringify(s.data).slice(0, 500));
   log(JSON.stringify(p.data).slice(0, 700));
   await check("series R = 6 + 3", "a + b", { a: 6, b: 3 }, s.data.r_total, 5e-3);

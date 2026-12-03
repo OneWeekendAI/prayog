@@ -7,7 +7,7 @@ await lesson("eval/m03", async ({ call, check, caption, log }) => {
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
   await call("phys_world", { x_min: 0, x_max: 16, y_min: 0, y_max: 8.4, y_axis: false, scale_bar: false, axis_labels: false, ground: false, rect: [20, 70, 1260, 650], start: 0 });
   await call("object_set", { id: "world", fields: { label: "Field world", show_x_axis: false } });
-  const D = 12.5, T = [0, 13.3, 26.6];
+  const D = 12.5, T = [0, 12.55, 25.1];
   const runs = [
     { q: 1, probe: [9, 4.2] },
     { q: 1, probe: [10, 4.2] },
@@ -17,7 +17,7 @@ await lesson("eval/m03", async ({ call, check, caption, log }) => {
   for (let i = 0; i < 3; i++) {
     const r = await call("phys_field", {
       id: "f" + i, charges: [{ x: 8, y: 4.2, q: runs[i].q }], arrows: false, lines: true, lines_per_charge: i === 2 ? 24 : 12,
-      potential: true, probe: runs[i].probe, scale: 0.1, size: [15.6, 6.4], duration: D, fade_out: true, start: T[i],
+      potential: true, probe: runs[i].probe, scale: 0.1, size: [15.6, 6.8], duration: D, fade_out: true, start: T[i],
     });
     if (i === 2) {
       await call("object_set", { id: "f2_e", fields: { color: "#ffd166" } });

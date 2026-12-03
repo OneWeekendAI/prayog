@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Projectile motion",
-  "duration": 13.0,
+  "duration": 15.4,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -47,7 +47,8 @@
       ],
       "show": true,
       "clip": true,
-      "tick_format": "decimal"
+      "tick_format": "decimal",
+      "show_y_axis": true
     },
     {
       "id": "world_ground",
@@ -87,7 +88,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "left",
       "on": "world",
       "at": [
@@ -104,7 +105,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "right",
       "on": "world",
       "at": [
@@ -121,7 +122,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "left",
       "on": "world",
       "at": [
@@ -155,6 +156,16 @@
           "0",
           "0"
         ]
+      },
+      "style": {
+        "preset": "raised",
+        "gradient": {
+          "kind": "radial",
+          "stops": [
+            "lighter:0.55",
+            "darker:0.25"
+          ]
+        }
       }
     },
     {
@@ -199,14 +210,15 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "center",
       "on": "world",
       "at": [
-        "sign(3.90323)*(max(abs(3.90323),0.45)+0.513794)",
-        "sign((0.276)*((14.142136)-9.81*ball_t))*max(abs((0.276)*((14.142136)-9.81*ball_t)),0.450268)+(15*sign((0.276)*((14.142136)-9.81*ball_t))-7)*0.041096"
+        "sign(3.90323)*(max(abs(3.90323),0.45)+0.562406)+step(4-abs(3.90323)*24.347826)*0.644549",
+        "sign((0.276)*((14.142136)-9.81*ball_t))*max(abs((0.276)*((14.142136)-9.81*ball_t)),0.450268)+(20*sign((0.276)*((14.142136)-9.81*ball_t))-9)*0.041096"
       ],
-      "color": "#58c4dd"
+      "color": "#58c4dd",
+      "opacity": "step(abs(3.90323)*24.347826+abs((0.276)*((14.142136)-9.81*ball_t))*24.333333-6)"
     },
     {
       "id": "ball_v_x",
@@ -288,7 +300,7 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "center",
       "on": "world",
       "at": [
@@ -314,12 +326,12 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "center",
       "on": "world",
       "at": [
-        "40.77472",
-        "1.232877"
+        "37.671541",
+        "6.699558"
       ],
       "color": "#81c784"
     },
@@ -333,7 +345,7 @@
       ],
       "to": [
         "0",
-        "-0.981"
+        "-1.4715"
       ],
       "color": "#ff8a65",
       "width": 5.0,
@@ -347,14 +359,15 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "center",
       "on": "world",
       "at": [
-        "sign(0)*(max(abs(0),0.45)+0.973301)",
-        "sign(-0.981)*max(abs(-0.981),0.450268)+(15*sign(-0.981)-7)*0.041096"
+        "sign(0)*(max(abs(0),0.45)+1.105459)+step(4-abs(0)*24.347826)*1.187602",
+        "sign(-1.4715)*max(abs(-1.4715),0.450268)+(20*sign(-1.4715)-9)*0.041096"
       ],
-      "color": "#ff8a65"
+      "color": "#ff8a65",
+      "opacity": "step(abs(0)*24.347826+abs(-1.4715)*24.333333-6)"
     },
     {
       "id": "gravity",
@@ -386,13 +399,7 @@
       "size": 28.0,
       "align": "center",
       "role": "caption",
-      "max_width": 1152.0,
-      "transform": {
-        "translate": [
-          "0",
-          "-34"
-        ]
-      }
+      "max_width": 1152.0
     },
     {
       "id": "c2",
@@ -519,7 +526,7 @@
       "id": "fade_out_ball_v",
       "action": "fade_out",
       "target": "ball_v",
-      "start": 9.055,
+      "start": 11.355,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -527,7 +534,7 @@
       "id": "fade_in_ball_peak",
       "action": "fade_in",
       "target": "ball_peak",
-      "start": 5.825,
+      "start": 8.125,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -535,7 +542,7 @@
       "id": "fade_in_ball_peak_lbl",
       "action": "fade_in",
       "target": "ball_peak_lbl",
-      "start": 5.825,
+      "start": 8.125,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -543,7 +550,7 @@
       "id": "fade_in_ball_range",
       "action": "fade_in",
       "target": "ball_range",
-      "start": 10.15,
+      "start": 12.45,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -551,7 +558,7 @@
       "id": "fade_in_ball_range_lbl",
       "action": "fade_in",
       "target": "ball_range_lbl",
-      "start": 10.15,
+      "start": 12.45,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -577,7 +584,7 @@
       "id": "fade_out_gravity",
       "action": "fade_out",
       "target": "gravity",
-      "start": 9.35,
+      "start": 11.65,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -593,7 +600,7 @@
       "id": "fadeout_c1",
       "action": "fade_out",
       "target": "c1",
-      "start": 3.7,
+      "start": 3.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -601,7 +608,7 @@
       "id": "fadein_c2",
       "action": "fade_in",
       "target": "c2",
-      "start": 1.4,
+      "start": 4.2,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -609,7 +616,7 @@
       "id": "fadeout_c2",
       "action": "fade_out",
       "target": "c2",
-      "start": 5.825,
+      "start": 7.725,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -617,7 +624,7 @@
       "id": "fadein_c3",
       "action": "fade_in",
       "target": "c3",
-      "start": 6.025,
+      "start": 8.325,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -625,7 +632,7 @@
       "id": "fadeout_c3",
       "action": "fade_out",
       "target": "c3",
-      "start": 9.9,
+      "start": 11.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -633,7 +640,7 @@
       "id": "fadein_c4",
       "action": "fade_in",
       "target": "c4",
-      "start": 10.0,
+      "start": 12.3,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -641,7 +648,7 @@
       "id": "fadeout_c4",
       "action": "fade_out",
       "target": "c4",
-      "start": 11.55,
+      "start": 13.95,
       "duration": 0.4,
       "ease": "smooth"
     }

@@ -108,9 +108,9 @@
     ],
     "start": 0.4
    },
-   "r": "{\"created\":[\"pd_ceiling\",\"pd_rod\",\"pd_pivot\",\"pd\",\"pd_bars\",\"pd_bars_ke\",\"pd_bars_ke_lbl\",\"pd_bars_pe\",\"pd_bars_pe_lbl\",\"pd_bars_tot\",\"pd_bars_tot_lbl\",\"pd_bars_ylab\"],\"changed\":[],\"summary\":\"pendulum `pd` (\\\"rk4\\\"): T = 2.886396 s, small-angle T = 2.837007 s\",\"warnings\":[],\"data\":{\"id\":\"pd\",\"mode\":\"rk4\",\"period\":2.886396,\"period_small_angle\":2.837007,\"omega_small\":2.214723,\"theta0_rad\":0.523599,\"energy_drift\":4.2103706134062936e-10,\"keyframes\":400,\"trackers\":[\"pd_th\",\"pd_om\"],\"mass\":1,\"total_energy\":2.628582,\"max_speed\":2.29285,\"ke_expr\":\"2*(pd_om)^2\",\"pe_expr\":\"19.62*(1-cos(pd_th))\",\"start\":"
+   "r": "{\"created\":[\"pd_ceiling\",\"pd_rod\",\"pd_pivot\",\"pd\",\"pd_bars\",\"pd_bars_ke\",\"pd_bars_ke_lbl\",\"pd_bars_pe\",\"pd_bars_pe_lbl\",\"pd_bars_tot\",\"pd_bars_tot_lbl\",\"pd_bars_ylab\"],\"changed\":[],\"summary\":\"pendulum `pd` (\\\"rk4\\\"): T = 2.886396 s, small-angle T = 2.837007 s\",\"warnings\":[],\"data\":{\"id\":\"pd\",\"mode\":\"rk4\",\"period\":2.886396,\"period_small_angle\":2.837007,\"omega_small\":2.214723,\"theta0_rad\":0.523599,\"pivot_y\":2.9,\"energy_drift\":4.2104702917408106e-10,\"keyframes\":400,\"trackers\":[\"pd_th\",\"pd_om\"],\"mass\":1,\"total_energy\":2.628582,\"max_speed\":2.29285,\"ke_expr\":\"2*(pd_om)^2\",\"pe_expr\":\"19.62*(1-cos(pd_"
   },
-  "mode rk4, T 2.886396 s, small-angle 2.837007 s, drift 4.2103706134062936e-10",
+  "mode rk4, T 2.886396 s, small-angle 2.837007 s, drift 4.2104702917408106e-10",
   {
    "tool": "cas",
    "args": {
@@ -160,10 +160,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c1",
-    "start": 2.8,
+    "start": 2.4,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 2.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":2.8,\"end\":3.2}}"
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 2.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":2.4,\"end\":2.8}}"
   },
   {
    "tool": "text_caption",
@@ -186,10 +186,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c2",
-    "start": 6.7,
+    "start": 6.3,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 6.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":6.7,\"end\":7.1}}"
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 6.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":6.3,\"end\":6.7}}"
   },
   {
    "tool": "text_caption",
@@ -212,23 +212,23 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 11.097,
+    "start": 10.697,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 11.097s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":11.097,\"end\":11.497}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 10.697s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":10.697,\"end\":11.097}}"
   },
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"2 issue(s): 0 error(s), 2 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":2,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 2.0s but needs 2.4s to read or hear (36 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 3.4s but needs 3.8s to read or hear (57 chars)\"}]}}"
   },
-  "lint before autofix: clean",
+  "lint before autofix: 2 issue(s): [?] caption `c1` is shown for 2.0s but needs 2.4s to read or hear (36 chars) | [?] caption `c2` is shown for 3.4s but needs 3.8s to read or hear (57 chars)",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.5s longer (needs 2.4s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.5s longer (needs 3.8s to read)\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":1}}"
   },
-  "autofix: fixed 1 issue(s); lint is clean",
+  "autofix: fixed 3 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -238,15 +238,15 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"The pendulum\\\", 12.5s, 23 objects, 823 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"The pendulum\",\"duration\":12.5,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"pd_th\":0.5235987755982988,\"pd_om\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"The pendulum\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale_lbl\",\"kind\":\"text\",\"name\":\"1 m\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"ki"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"The pendulum\\\", 13.1s, 23 objects, 823 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"The pendulum\",\"duration\":13.1,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"pd_th\":0.5235987755982988,\"pd_om\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"The pendulum\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale_lbl\",\"kind\":\"text\",\"name\":\"1 m\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"ki"
   },
-  "duration: 12.5s",
+  "duration: 13.1s",
   {
    "tool": "scene_save",
    "args": {
-    "name": "physics-pendulum"
+    "path": "projects/physics/pendulum/scene.json"
    },
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-pendulum` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-pendulum.json)\",\"warnings\":[]}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/pendulum/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/pendulum/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/pendulum/scene.json\"}}"
   },
   {
    "tool": "export_video",
@@ -256,9 +256,9 @@
     "fps": 30,
     "path": "exports/physics/pendulum.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/pendulum.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":375,\"encoded_frames\":375,\"duration\":12.5,\"scene_duration\":12.5,\"size_bytes\":934694,\"elapsed_s\":4.89}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/pendulum.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":393,\"encoded_frames\":393,\"duration\":13.1,\"scene_duration\":13.1,\"size_bytes\":954256,\"elapsed_s\":7.37}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/pendulum.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":375,\"encoded_frames\":375,\"duration\":12.5,\"scene_duration\":12.5,\"size_bytes\":934694,\"elapsed_s\":4.89}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/pendulum.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":393,\"encoded_frames\":393,\"duration\":13.1,\"scene_duration\":13.1,\"size_bytes\":954256,\"elapsed_s\":7.37}",
   "done"
  ]
 }

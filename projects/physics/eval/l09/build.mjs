@@ -6,7 +6,7 @@ await lesson("eval/l09", async ({ call, check, caption, log }) => {
   await call("text_title", { id: "title", text: "Lens formula: 1/v - 1/u = 1/f", reveal: false });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
   await call("phys_world", { x_min: -45, x_max: 45, y_min: 0, y_max: 32, y_axis: false, scale_bar: false, rect: [60, 90, 1160, 520], start: 0 });
-  const a = await call("phys_lens", { id: "l1", kind: "lens", f: 10, u: -30, at: [0, 16], duration: 7, fade_out: true, start: 0 });
+  const a = await call("phys_lens", { id: "l1", kind: "lens", f: 10, u: -30, at: [0, 16], duration: 9, fade_out: true, start: 0 });
   log(JSON.stringify(a.data).slice(0, 500));
   const tag = async (id, t0, t1) => {
     for (const k of [0, 1]) {
@@ -16,10 +16,10 @@ await lesson("eval/l09", async ({ call, check, caption, log }) => {
     }
   };
   await tag("l1", 0.8, a.data.fade_out_at);
-  const b = await call("phys_lens", { id: "l2", kind: "lens", f: 10, at: [0, 16], sweep: [-30, -15], duration: 9, fade_out: true, start: a.data.chain_start });
+  const b = await call("phys_lens", { id: "l2", kind: "lens", f: 10, at: [0, 16], sweep: [-30, -15], duration: 11, fade_out: true, start: a.data.chain_start });
   log(JSON.stringify(b.data).slice(0, 300));
   await tag("l2", b.data.start + 0.8, b.data.fade_out_at);
-  const c = await call("phys_lens", { id: "m1", kind: "mirror", f: 10, u: -30, at: [0, 16], duration: 8, fade_out: false, start: b.data.chain_start });
+  const c = await call("phys_lens", { id: "m1", kind: "mirror", f: 10, u: -30, at: [0, 16], duration: 10, fade_out: false, start: b.data.chain_start });
   log(JSON.stringify(c.data).slice(0, 300));
   const T2 = b.data.start, T3 = c.data.start;
   await check("v from 1/v = 1/f + 1/u", "1/(1/f + 1/u)", { f: 10, u: -30 }, a.data.v);

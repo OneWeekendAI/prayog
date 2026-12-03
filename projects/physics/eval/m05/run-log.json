@@ -104,25 +104,17 @@
     "y_max": 3,
     "y_axis": false,
     "scale_bar": false,
+    "axes": false,
+    "ground": false,
     "rect": [
      30,
-     290,
+     240,
      1220,
-     300
+     410
     ],
     "start": 0
    },
-   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\"],\"changed\":[],\"summary\":\"world `world`: x 0..12 m, y 0..3 m, g = 9.81 m/s^2, 101.7 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,12],\"y_range\":[0,3],\"rect\":[30,290,1220,300],\"px_per_m\":[101.6667,100],\"g\":9.81,\"start\":0,\"end\":1.2}}"
-  },
-  {
-   "tool": "object_set",
-   "args": {
-    "id": "world",
-    "fields": {
-     "show_x_axis": false
-    }
-   },
-   "r": "{\"created\":[],\"changed\":[\"world\"],\"summary\":\"set show_x_axis on `world`\",\"warnings\":[]}"
+   "r": "{\"created\":[\"world\"],\"changed\":[],\"summary\":\"world `world`: x 0..12 m, y 0..3 m, g = 9.81 m/s^2, 101.7 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (101.7 px/m horizontally, 136.7 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,12],\"y_range\":[0,3],\"rect\":[30,240,1220,410],\"px_per_m\":[101.6667,136.6667],\"g\":9.81,\"start\":0,\"end\":1.2}}"
   },
   {
    "tool": "phys_wavefield",
@@ -135,6 +127,8 @@
      40,
      20
     ],
+    "color": "#e07a6a",
+    "gain": 0.75,
     "time_range": [
      0,
      3
@@ -145,7 +139,7 @@
    },
    "r": "{\"created\":[\"wa_base\",\"wa_c0\",\"wa_c1\",\"wa_c2\",\"wa_c3\",\"wa_c4\",\"wa_c5\",\"wa_c6\",\"wa_c7\",\"wa_c8\",\"wa_c9\",\"wa_c10\",\"wa_c11\",\"wa_c12\",\"wa_c13\",\"wa_c14\",\"wa_c15\",\"wa_c16\",\"wa_c17\",\"wa_c18\",\"wa_c19\",\"wa_c20\",\"wa_c21\",\"wa_c22\",\"wa_c23\",\"wa_c24\",\"wa_c25\",\"wa_c26\",\"wa_c27\",\"wa_c28\",\"wa_c29\",\"wa_c30\",\"wa_c31\",\"wa_c32\",\"wa_c33\",\"wa_c34\",\"wa_c35\",\"wa_c36\",\"wa_c37\",\"wa_c38\",\"wa_c39\",\"wa_c40\",\"wa_c41\",\"wa_c42\",\"wa_c43\",\"wa_c44\",\"wa_c45\",\"wa_c46\",\"wa_c47\",\"wa_c48\",\"wa_c49\",\"wa_c50\",\"wa_c51\",\"wa_c52\",\"wa_c53\",\"wa_c54\",\"wa_c55\",\"wa_c56\",\"wa_c57\",\"wa_c58\",\"wa_c59\",\"wa_c60\",\"wa_c61\",\"wa_c62\",\"wa_c63\",\"wa_c64\",\"wa"
   },
-  "{\"id\":\"wa\",\"mode\":\"plane\",\"wavelength\":3,\"grid\":[40,20],\"n_cells\":800,\"n_objects\":802,\"region\":[0.3600000000000003,0.09000000000000008,11.64,2.91],\"vmax\":1,\"intensity\":false,\"positive_color\":\"#ef4444\",\"negative_color\":\"#10bbbb\",\"time_range\":[0,3],\"start\":0,\"end\":18,\"fade_out_at\":17.55,\"chain_start\":17.7}",
+  "{\"id\":\"wa\",\"mode\":\"plane\",\"wavelength\":3,\"grid\":[40,20],\"n_cells\":800,\"n_objects\":802,\"region\":[0.3600000000000003,0.09000000000000008,11.64,2.91],\"vmax\":1.3333333333333333,\"intensity\":false,\"positive_color\":\"#e07a6a\",\"negative_color\":\"#1f8595\",\"time_range\":[0,3],\"start\":0,\"end\":18,\"fade_out_at\":17.55,\"chain_start\":17.7}",
   {
    "tool": "phys_wavefield",
    "args": {
@@ -157,6 +151,8 @@
      40,
      20
     ],
+    "color": "#e07a6a",
+    "gain": 0.75,
     "time_range": [
      0,
      3
@@ -167,7 +163,7 @@
    },
    "r": "{\"created\":[\"wb_base\",\"wb_c0\",\"wb_c1\",\"wb_c2\",\"wb_c3\",\"wb_c4\",\"wb_c5\",\"wb_c6\",\"wb_c7\",\"wb_c8\",\"wb_c9\",\"wb_c10\",\"wb_c11\",\"wb_c12\",\"wb_c13\",\"wb_c14\",\"wb_c15\",\"wb_c16\",\"wb_c17\",\"wb_c18\",\"wb_c19\",\"wb_c20\",\"wb_c21\",\"wb_c22\",\"wb_c23\",\"wb_c24\",\"wb_c25\",\"wb_c26\",\"wb_c27\",\"wb_c28\",\"wb_c29\",\"wb_c30\",\"wb_c31\",\"wb_c32\",\"wb_c33\",\"wb_c34\",\"wb_c35\",\"wb_c36\",\"wb_c37\",\"wb_c38\",\"wb_c39\",\"wb_c40\",\"wb_c41\",\"wb_c42\",\"wb_c43\",\"wb_c44\",\"wb_c45\",\"wb_c46\",\"wb_c47\",\"wb_c48\",\"wb_c49\",\"wb_c50\",\"wb_c51\",\"wb_c52\",\"wb_c53\",\"wb_c54\",\"wb_c55\",\"wb_c56\",\"wb_c57\",\"wb_c58\",\"wb_c59\",\"wb_c60\",\"wb_c61\",\"wb_c62\",\"wb_c63\",\"wb_c64\",\"wb"
   },
-  "{\"id\":\"wb\",\"mode\":\"plane\",\"wavelength\":1.5,\"grid\":[40,20],\"n_cells\":800,\"n_objects\":802,\"region\":[0.3600000000000003,0.09000000000000008,11.64,2.91],\"vmax\":1,\"intensity\":false,\"positive_color\":\"#ef4444\",\"negative_color\":\"#10bbbb\",\"time_range\":[0,3],\"start\":18.3,\"end\":36.3}",
+  "{\"id\":\"wb\",\"mode\":\"plane\",\"wavelength\":1.5,\"grid\":[40,20],\"n_cells\":800,\"n_objects\":802,\"region\":[0.3600000000000003,0.09000000000000008,11.64,2.91],\"vmax\":1.3333333333333333,\"intensity\":false,\"positive_color\":\"#e07a6a\",\"negative_color\":\"#1f8595\",\"time_range\":[0,3],\"start\":18.3,\"end\":36.3}",
   {
    "tool": "text_add",
    "args": {
@@ -175,9 +171,9 @@
     "text": "wavelength = 3 m",
     "at": [
      640,
-     108
+     100
     ],
-    "size": 38
+    "size": 34
    },
    "r": "{\"created\":[\"ro_a0\"],\"changed\":[],\"summary\":\"text `ro_a0`: \\\"wavelength = 3 m\\\"\",\"warnings\":[]}"
   },
@@ -188,9 +184,9 @@
     "text": "f = c / wavelength = $100$ MHz",
     "at": [
      640,
-     154
+     140
     ],
-    "size": 38
+    "size": 34
    },
    "r": "{\"created\":[\"ro_a1\"],\"changed\":[],\"summary\":\"text `ro_a1`: \\\"f = c / wavelength = $100$ MHz\\\"\",\"warnings\":[]}"
   },
@@ -201,9 +197,9 @@
     "text": "c = 3.00e8 m/s",
     "at": [
      640,
-     200
+     180
     ],
-    "size": 38
+    "size": 34
    },
    "r": "{\"created\":[\"ro_a2\"],\"changed\":[],\"summary\":\"text `ro_a2`: \\\"c = 3.00e8 m/s\\\"\",\"warnings\":[]}"
   },
@@ -213,11 +209,11 @@
     "id": "wl_a",
     "from": [
      260,
-     262
+     222
     ],
     "to": [
      565,
-     262
+     222
     ],
     "double": true
    },
@@ -230,7 +226,7 @@
     "text": "one wavelength = 3 m",
     "at": [
      585,
-     270
+     230
     ],
     "size": 26,
     "align": "left"
@@ -334,9 +330,9 @@
     "text": "wavelength = 1.5 m",
     "at": [
      640,
-     108
+     100
     ],
-    "size": 38
+    "size": 34
    },
    "r": "{\"created\":[\"ro_b0\"],\"changed\":[],\"summary\":\"text `ro_b0`: \\\"wavelength = 1.5 m\\\"\",\"warnings\":[]}"
   },
@@ -347,9 +343,9 @@
     "text": "f = c / wavelength = $200$ MHz",
     "at": [
      640,
-     154
+     140
     ],
-    "size": 38
+    "size": 34
    },
    "r": "{\"created\":[\"ro_b1\"],\"changed\":[],\"summary\":\"text `ro_b1`: \\\"f = c / wavelength = $200$ MHz\\\"\",\"warnings\":[]}"
   },
@@ -360,9 +356,9 @@
     "text": "c = 3.00e8 m/s",
     "at": [
      640,
-     200
+     180
     ],
-    "size": 38
+    "size": 34
    },
    "r": "{\"created\":[\"ro_b2\"],\"changed\":[],\"summary\":\"text `ro_b2`: \\\"c = 3.00e8 m/s\\\"\",\"warnings\":[]}"
   },
@@ -372,11 +368,11 @@
     "id": "wl_b",
     "from": [
      260,
-     262
+     222
     ],
     "to": [
      412,
-     262
+     222
     ],
     "double": true
    },
@@ -389,7 +385,7 @@
     "text": "one wavelength = 1.5 m",
     "at": [
      432,
-     270
+     230
     ],
     "size": 26,
     "align": "left"
@@ -643,7 +639,7 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"EM wave\\\", 37.6s, 1624 objects, 37 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"EM wave\",\"duration\":37.6,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"wa_p\":0,\"wb_p\":0},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Light is an EM wave: c = f…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"wa_base\",\"kind\":\"polygon\",\"name\":\"wave field base\"},{\"id\":\"wa_c0\",\"kind\":\"po"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"EM wave\\\", 37.6s, 1622 objects, 35 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"EM wave\",\"duration\":37.6,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"wa_p\":0,\"wb_p\":0},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Light is an EM wave: c = f…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"wa_base\",\"kind\":\"polygon\",\"name\":\"wave field base\"},{\"id\":\"wa_c0\",\"kind\":\"polygon\",\"name\":\"wave cell\"},{\"id\":\"wa_c1\",\"kind\":\"polygon\",\"name\":\"wave cell\"},{\"id\":\"wa_c2\",\"kind\":\"polygon\",\""
   },
   "duration: 37.6s",
   {
@@ -661,9 +657,9 @@
     "fps": 30,
     "path": "exports/physics/eval/m05.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1128,\"encoded_frames\":1128,\"duration\":37.6,\"scene_duration\":37.6,\"size_bytes\":10990535,\"elapsed_s\":8.21}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1128,\"encoded_frames\":1128,\"duration\":37.6,\"scene_duration\":37.6,\"size_bytes\":10648300,\"elapsed_s\":19.93}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1128,\"encoded_frames\":1128,\"duration\":37.6,\"scene_duration\":37.6,\"size_bytes\":10990535,\"elapsed_s\":8.21}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1128,\"encoded_frames\":1128,\"duration\":37.6,\"scene_duration\":37.6,\"size_bytes\":10648300,\"elapsed_s\":19.93}",
   "done"
  ]
 }

@@ -8,20 +8,24 @@ await lesson("eval/l04", async ({ call, check, caption, log }) => {
   await call("scene_new", { title: "Charge in a magnetic field", aspect: "16:9", audience: "secondary" });
   await call("text_title", { id: "title", text: "Charge in B: r = m v / (q B)", reveal: false });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
-  await call("phys_world", { x_min: -8, x_max: 8, y_min: -4.5, y_max: 4.5, y_axis: false, scale_bar: false, axis_labels: false, ground: false, rect: [30, 85, 980, 551], start: 0 });
-  await call("object_set", { id: "world", fields: { label: "Field world", show_x_axis: false } });
-  // fixed scale: 22 world units per metre so the circles can be compared by eye
-  const base = { scale: 22, show_force: true, show_velocity: true, grid: 9, size: [15, 8] };
+  await call("phys_world", { x_min: -8, x_max: 8, y_min: -4.5, y_max: 4.5, y_axis: false, axes: false, scale_bar: false, axis_labels: false, ground: false, rect: [30, 85, 960, 540], start: 0 });
+  await call("object_set", { id: "world", fields: { label: "Field world" } });
+  // fixed scale: 28 world units per metre so the circles can be compared by eye
+  const base = { scale: 28, show_force: true, show_velocity: true, grid: 9, size: [15, 8] };
   const runs = [
     { id: "ba", v0: 1e6, b: 0.1, periods: 2, duration: 8 },
     { id: "bb", v0: 1.4e6, b: 0.1, periods: 2, duration: 8 },
     { id: "bc", v0: 1e6, b: 0.2, periods: 2, duration: 8 },
-    { id: "bd", v0: 1e6, b: 0.1, periods: 2, duration: 8, v_par: 5e5 },
+    { id: "bd", v0: 1e6, b: 0.1, periods: 2, duration: 8, v_par: 3e5 },
   ];
-  const outs = [];
+  const outs = [], outs_c = [];
   let t = 0.2;
   for (let k = 0; k < runs.length; k++) {
-    const o = await call("phys_bfield", { ...base, ...runs[k], fade_out: k < 3, start: t });
+    const o = await call("phys_bfield", { ...base, ...runs[k], fade_out: false, start: t });
+    const cr = o.created || [];
+    for (const q of cr) await call("anim_fade_in", { target: q, start: k ? t - 0.1 : 0, duration: k ? 0.3 : 0 });
+    if (k) for (const q of outs_c[k - 1]) await call("anim_fade_out", { target: q, start: t - 0.1, duration: 0.3 });
+    outs_c.push(cr);
     log(JSON.stringify(o.data).slice(0, 400));
     outs.push(o.data);
     t = (o.data.end ?? t + 9.3) - 0.5;
@@ -40,7 +44,7 @@ await lesson("eval/l04", async ({ call, check, caption, log }) => {
     ["v = 1e6 m/s\nB = 0.1 T", `r = ${rad(1e6, 0.1).toFixed(3)} m`, `T = ${(per(0.1) * 1e6).toFixed(3)} us`],
     ["v x 1.4:\n1.4e6 m/s", `r = ${rad(1.4e6, 0.1).toFixed(3)} m`, "r x 1.4, T same"],
     ["B doubled:\n0.2 T", `r = ${rad(1e6, 0.2).toFixed(3)} m`, `T = ${(per(0.2) * 1e6).toFixed(3)} us`],
-    ["v along B:\n5e5 m/s", "helix", `pitch = ${(5e5 * per(0.1)).toFixed(3)} m`],
+    ["v along B:\n3e5 m/s", "helix", `pitch = ${(3e5 * per(0.1)).toFixed(3)} m`],
   ];
   const cols = ["#ffd166", "#ff6b6b", "#4ecdc4", "#c3a6ff"];
   for (let k = 0; k < 4; k++) {

@@ -8,11 +8,12 @@ await lesson("eval/l03", async ({ call, check, caption, log }) => {
   await call("scene_new", { title: "Gauss's law", aspect: "16:9", audience: "secondary" });
   await call("text_title", { id: "title", text: "Gauss's law: flux = q / eps0", reveal: false });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
-  await call("phys_world", { x_min: -9, x_max: 9, y_min: -5.0625, y_max: 5.0625, y_axis: false, scale_bar: false, axis_labels: false, ground: false, rect: [30, 85, 980, 551], start: 0 });
-  await call("object_set", { id: "world", fields: { label: "Field world", show_x_axis: false } });
+  await call("phys_world", { x_min: -9, x_max: 9, y_min: -5.0625, y_max: 5.0625, y_axis: false, axes: false, scale_bar: false, axis_labels: false, ground: false, rect: [30, 85, 980, 551], start: 0 });
+  await call("object_set", { id: "world", fields: { label: "Field world" } });
   // 0.04 m per world unit: sphere radii 2.5 and 5 units = 0.1 m and 0.2 m
   const f = await call("phys_field", { id: "g", charges: [{ x: 0, y: 0, q: 1 }], scale: 0.04, arrows: false, lines: true, lines_per_charge: 16, duration: 34, fade_out: false, start: 0.2 });
   log(JSON.stringify(f.data).slice(0, 300));
+  for (const q of f.created || []) await call("anim_fade_in", { target: q, start: 0, duration: 0 });
   const ring = async (id, r, t, col) => {
     await call("shape_circle", { id, center: [0, 0], radius: r, space: "world", style: { fill_opacity: 0.08, fill: col, color: col, width: 4, dash: [12, 8] } });
     await call("anim_fade_in", { target: id, start: t, duration: 0.8 });
@@ -25,21 +26,22 @@ await lesson("eval/l03", async ({ call, check, caption, log }) => {
   };
   await lbl("l1", "S1", 1.9, 1.9, 3.5, "#ffd166");
   await lbl("l2", "S2", 3.7, 3.7, 15.5, "#4ecdc4");
-  const line = async (id, text, y, t, color) => {
+  const line = async (id, text, y, t, color, out) => {
     await call("text_add", { id, text, at: [1020, y], size: 26, align: "left", reveal: false, style: { color } });
     await call("anim_fade_in", { target: id, start: t, duration: 0.5 });
+    if (out) await call("anim_fade_out", { target: id, start: out, duration: 0.4 });
   };
   await call("text_add", { id: "intro", text: "One charge\n+1e-9 C", at: [1020, 190], size: 28, align: "left", reveal: false, style: { color: "#e8ecf4" } });
   await call("anim_fade_in", { target: "intro", start: 0, duration: 0 });
   await line("q", "q = +1e-9 C", 190, 1.5, "#e8ecf4");
-  await line("s1a", "Sphere S1:\nr = 0.1 m", 250, 4, "#ffd166");
-  await line("s1b", `E = ${E(0.1).toFixed(0)} N/C`, 330, 6.5, "#ffd166");
-  await line("s1c", `A = ${A(0.1).toFixed(3)} m^2`, 365, 8.5, "#ffd166");
-  await line("s1d", `flux = E x A\n= ${(E(0.1) * A(0.1)).toFixed(0)} N m^2/C`, 400, 10.5, "#ff6b6b");
-  await line("s2a", "Sphere S2:\nr = 0.2 m", 470, 15.5, "#4ecdc4");
-  await line("s2b", `E = ${E(0.2).toFixed(0)} N/C`, 540, 18, "#4ecdc4");
-  await line("s2c", `A = ${A(0.2).toFixed(3)} m^2`, 575, 20, "#4ecdc4");
-  await line("s2d", `flux = E x A\n= ${(E(0.2) * A(0.2)).toFixed(0)} N m^2/C`, 600, 22, "#ff6b6b");
+  await line("s1a", "Sphere S1:\nr = 0.1 m", 250, 4, "#ffd166", 14.8);
+  await line("s1b", `E = ${E(0.1).toFixed(0)} N/C`, 330, 6.5, "#ffd166", 14.8);
+  await line("s1c", `A = ${A(0.1).toFixed(3)} m^2`, 365, 8.5, "#ffd166", 14.8);
+  await line("s1d", `flux = E x A\n= ${(E(0.1) * A(0.1)).toFixed(0)} N m^2/C`, 400, 10.5, "#ff6b6b", 14.8);
+  await line("s2a", "Sphere S2:\nr = 0.2 m", 250, 15.5, "#4ecdc4");
+  await line("s2b", `E = ${E(0.2).toFixed(0)} N/C`, 330, 18, "#4ecdc4");
+  await line("s2c", `A = ${A(0.2).toFixed(3)} m^2`, 365, 20, "#4ecdc4");
+  await line("s2d", `flux = E x A\n= ${(E(0.2) * A(0.2)).toFixed(0)} N m^2/C`, 400, 22, "#ff6b6b");
   await call("anim_fade_out", { target: "intro", start: 1.0, duration: 0.4 });
   const bot = async (id, text, t, out, col) => {
     await call("text_add", { id, text, space: "world", at: [-8.8, -4.6], size: 24, align: "left", reveal: false, style: { color: col } });

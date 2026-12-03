@@ -15,7 +15,7 @@ await lesson("eval/m02", async ({ call, check, caption, log }) => {
   ];
   const o = [];
   for (let i = 0; i < 3; i++) {
-    const r = await call("phys_coupled", { id: "p" + i, mode: "double_pendulum", l1: 1, l2: 1, size: 1.6, trail: i === 0, duration: D, fade_out: true, start: T[i], ...specs[i] });
+    const r = await call("phys_coupled", { id: "p" + i, mode: "double_pendulum", l1: 1, l2: 1, size: 2.1, trail: i === 0, duration: D, fade_out: true, start: T[i], ...specs[i] });
     o.push(r.data);
     log(JSON.stringify(r.data).slice(0, 500));
   }

@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Waves",
-  "duration": 30.0,
+  "duration": 29.7,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -48,7 +48,8 @@
       ],
       "show": true,
       "clip": true,
-      "tick_format": "decimal"
+      "tick_format": "decimal",
+      "show_y_axis": true
     },
     {
       "id": "sup_world_xlab",
@@ -58,7 +59,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "right",
       "on": "sup_world",
       "at": [
@@ -75,7 +76,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "left",
       "on": "sup_world",
       "at": [
@@ -139,7 +140,7 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "right",
       "on": "sup_world",
       "at": [
@@ -156,11 +157,11 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "right",
       "on": "sup_world",
       "at": [
-        "10.843642",
+        "10.745682",
         "2.58"
       ],
       "color": "#ff8a65"
@@ -173,11 +174,11 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "right",
       "on": "sup_world",
       "at": [
-        "8.743845",
+        "8.547926",
         "2.58"
       ],
       "color": "#58c4dd"
@@ -190,7 +191,7 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "left",
       "on": "sup_world",
       "at": [
@@ -273,7 +274,8 @@
       ],
       "show": true,
       "clip": true,
-      "tick_format": "decimal"
+      "tick_format": "decimal",
+      "show_y_axis": true
     },
     {
       "id": "stand_world_xlab",
@@ -283,7 +285,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "right",
       "on": "stand_world",
       "at": [
@@ -300,7 +302,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "left",
       "on": "stand_world",
       "at": [
@@ -512,7 +514,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "stand_world",
       "at": [
@@ -522,6 +524,72 @@
       "color": "#c9ced6"
     },
     {
+      "id": "stand_w_lam",
+      "type": "segment",
+      "on": "stand_world",
+      "from": [
+        "1",
+        "2.7"
+      ],
+      "to": [
+        "5",
+        "2.7"
+      ],
+      "color": "#81c784",
+      "width": 3.0,
+      "arrow": "both"
+    },
+    {
+      "id": "stand_w_lam_lbl",
+      "type": "text",
+      "text": "λ = 4 m",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "stand_world",
+      "at": [
+        "3",
+        "3.12449"
+      ],
+      "color": "#81c784"
+    },
+    {
+      "id": "stand_w_amp",
+      "type": "segment",
+      "on": "stand_world",
+      "from": [
+        "1",
+        "0"
+      ],
+      "to": [
+        "1",
+        "2"
+      ],
+      "color": "#81c784",
+      "width": 3.0,
+      "arrow": "end"
+    },
+    {
+      "id": "stand_w_amp_lbl",
+      "type": "text",
+      "text": "2A = 2 m",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "stand_world",
+      "at": [
+        "1",
+        "2.359184"
+      ],
+      "color": "#81c784"
+    },
+    {
       "id": "stand_w_info",
       "type": "text",
       "text": "λ = 4 m,  f = 0.5 Hz,  v = fλ = 2 m/s",
@@ -529,7 +597,7 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "right",
       "on": "stand_world",
       "at": [
@@ -591,72 +659,72 @@
       "id": "create_sup_world",
       "action": "create",
       "target": "sup_world",
-      "start": 0.2,
-      "duration": 0.8,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_sup_world_xlab",
       "action": "create",
       "target": "sup_world_xlab",
-      "start": 0.6,
-      "duration": 0.6,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_sup_world_ylab",
       "action": "create",
       "target": "sup_world_ylab",
-      "start": 0.6,
-      "duration": 0.6,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_sup_w_w1",
       "action": "create",
       "target": "sup_w_w1",
-      "start": 0.5,
-      "duration": 0.8,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_sup_w_w2",
       "action": "create",
       "target": "sup_w_w2",
-      "start": 0.5,
-      "duration": 0.8,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_sup_w_sum",
       "action": "create",
       "target": "sup_w_sum",
-      "start": 0.9,
-      "duration": 0.8,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_sup_w_key3",
       "action": "create",
       "target": "sup_w_key3",
-      "start": 1.1,
-      "duration": 0.4,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_sup_w_key2",
       "action": "create",
       "target": "sup_w_key2",
-      "start": 1.1,
-      "duration": 0.4,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_sup_w_key1",
       "action": "create",
       "target": "sup_w_key1",
-      "start": 1.1,
-      "duration": 0.4,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -817,47 +885,47 @@
       "id": "fadein_stand_title",
       "action": "fade_in",
       "target": "stand_title",
-      "start": 15.0,
-      "duration": 0.5,
+      "start": 14.7,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_stand_world",
       "action": "create",
       "target": "stand_world",
-      "start": 15.2,
-      "duration": 0.8,
+      "start": 14.7,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_stand_world_xlab",
       "action": "create",
       "target": "stand_world_xlab",
-      "start": 15.6,
-      "duration": 0.6,
+      "start": 14.7,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_stand_world_ylab",
       "action": "create",
       "target": "stand_world_ylab",
-      "start": 15.6,
-      "duration": 0.6,
+      "start": 14.7,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_stand_w_w1",
       "action": "create",
       "target": "stand_w_w1",
-      "start": 15.5,
-      "duration": 0.8,
+      "start": 14.7,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_stand_w_r",
       "action": "create",
       "target": "stand_w_r",
-      "start": 15.7,
+      "start": 15.4,
       "duration": 0.6,
       "ease": "smooth"
     },
@@ -865,7 +933,7 @@
       "id": "create_stand_w_l",
       "action": "create",
       "target": "stand_w_l",
-      "start": 15.7,
+      "start": 15.4,
       "duration": 0.6,
       "ease": "smooth"
     },
@@ -873,7 +941,7 @@
       "id": "fade_in_stand_w_n1",
       "action": "fade_in",
       "target": "stand_w_n1",
-      "start": 16.1,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -881,7 +949,7 @@
       "id": "fade_in_stand_w_n2",
       "action": "fade_in",
       "target": "stand_w_n2",
-      "start": 16.1,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -889,7 +957,7 @@
       "id": "fade_in_stand_w_n3",
       "action": "fade_in",
       "target": "stand_w_n3",
-      "start": 16.1,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -897,7 +965,7 @@
       "id": "fade_in_stand_w_n4",
       "action": "fade_in",
       "target": "stand_w_n4",
-      "start": 16.1,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -905,7 +973,7 @@
       "id": "fade_in_stand_w_n5",
       "action": "fade_in",
       "target": "stand_w_n5",
-      "start": 16.1,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -913,7 +981,7 @@
       "id": "fade_in_stand_w_n6",
       "action": "fade_in",
       "target": "stand_w_n6",
-      "start": 16.1,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -921,7 +989,7 @@
       "id": "fade_in_stand_w_n7",
       "action": "fade_in",
       "target": "stand_w_n7",
-      "start": 16.1,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -929,7 +997,7 @@
       "id": "fade_in_stand_w_a1",
       "action": "fade_in",
       "target": "stand_w_a1",
-      "start": 16.1,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -937,7 +1005,7 @@
       "id": "fade_in_stand_w_a2",
       "action": "fade_in",
       "target": "stand_w_a2",
-      "start": 16.1,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -945,7 +1013,7 @@
       "id": "fade_in_stand_w_a3",
       "action": "fade_in",
       "target": "stand_w_a3",
-      "start": 16.1,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -953,7 +1021,7 @@
       "id": "fade_in_stand_w_a4",
       "action": "fade_in",
       "target": "stand_w_a4",
-      "start": 16.1,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -961,7 +1029,7 @@
       "id": "fade_in_stand_w_a5",
       "action": "fade_in",
       "target": "stand_w_a5",
-      "start": 16.1,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -969,7 +1037,7 @@
       "id": "fade_in_stand_w_a6",
       "action": "fade_in",
       "target": "stand_w_a6",
-      "start": 16.1,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -977,7 +1045,7 @@
       "id": "create_stand_w_gap",
       "action": "create",
       "target": "stand_w_gap",
-      "start": 16.5,
+      "start": 16.2,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -985,7 +1053,39 @@
       "id": "create_stand_w_gap_lbl",
       "action": "create",
       "target": "stand_w_gap_lbl",
-      "start": 16.5,
+      "start": 16.2,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_stand_w_lam",
+      "action": "create",
+      "target": "stand_w_lam",
+      "start": 16.2,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_stand_w_lam_lbl",
+      "action": "create",
+      "target": "stand_w_lam_lbl",
+      "start": 16.2,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_stand_w_amp",
+      "action": "create",
+      "target": "stand_w_amp",
+      "start": 16.2,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_stand_w_amp_lbl",
+      "action": "create",
+      "target": "stand_w_amp_lbl",
+      "start": 16.2,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -993,7 +1093,7 @@
       "id": "create_stand_w_info",
       "action": "create",
       "target": "stand_w_info",
-      "start": 16.1,
+      "start": 15.8,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -1003,7 +1103,7 @@
       "tracker": "stand_w_t",
       "from": 0.0,
       "to": 10.0,
-      "start": 16.3,
+      "start": 16.0,
       "duration": 12.5,
       "ease": "linear"
     },
@@ -1011,7 +1111,7 @@
       "id": "fadein_stand_c1",
       "action": "fade_in",
       "target": "stand_c1",
-      "start": 15.3,
+      "start": 15.0,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1019,7 +1119,7 @@
       "id": "fadeout_stand_c1",
       "action": "fade_out",
       "target": "stand_c1",
-      "start": 19.25,
+      "start": 18.95,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1027,7 +1127,7 @@
       "id": "fadein_stand_c2",
       "action": "fade_in",
       "target": "stand_c2",
-      "start": 19.7,
+      "start": 19.4,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1035,7 +1135,7 @@
       "id": "fadeout_stand_c2",
       "action": "fade_out",
       "target": "stand_c2",
-      "start": 22.983,
+      "start": 22.683,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1043,7 +1143,7 @@
       "id": "fadein_stand_c3",
       "action": "fade_in",
       "target": "stand_c3",
-      "start": 23.433,
+      "start": 23.133,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1051,7 +1151,7 @@
       "id": "fadeout_stand_c3",
       "action": "fade_out",
       "target": "stand_c3",
-      "start": 28.6,
+      "start": 28.3,
       "duration": 0.4,
       "ease": "smooth"
     }

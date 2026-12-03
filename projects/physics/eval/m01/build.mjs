@@ -7,7 +7,7 @@ await lesson("eval/m01", async ({ call, check, caption, log }) => {
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
   await call("phys_world", { x_min: 0, x_max: 16, y_min: 0, y_max: 8.4, y_axis: false, scale_bar: false, axis_labels: false, ground: false, start: 0 });
   await call("object_set", { id: "world", fields: { show_x_axis: false } });
-  const D = 10.5, T = [0, 11.3, 22.6];
+  const D = 10.5, T = [0, 11.0, 22.0];
   const specs = [
     { start_mode: "in_phase", k: 12 },
     { start_mode: "anti_phase", k: 12 },
@@ -15,7 +15,7 @@ await lesson("eval/m01", async ({ call, check, caption, log }) => {
   ];
   const o = [];
   for (let i = 0; i < 3; i++) {
-    const r = await call("phys_coupled", { id: "c" + i, mode: "modes", m: 1, amp: 1, size: 1.6, duration: D, fade_out: true, start: T[i], ...specs[i] });
+    const r = await call("phys_coupled", { id: "c" + i, mode: "modes", m: 1, amp: 1, size: 2.1, duration: D, fade_out: true, start: T[i], ...specs[i] });
     o.push(r.data);
     log(JSON.stringify(r.data).slice(0, 400));
   }

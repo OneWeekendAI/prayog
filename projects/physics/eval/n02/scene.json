@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Light and shadows",
-  "duration": 28.4,
+  "duration": 23.8,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -51,24 +51,8 @@
       "show": true,
       "clip": true,
       "tick_format": "decimal",
-      "show_y_axis": false
-    },
-    {
-      "id": "world_xlab",
-      "type": "text",
-      "text": "x (m)",
-      "pos": [
-        0,
-        0
-      ],
-      "size": 26.0,
-      "align": "right",
-      "on": "world",
-      "at": [
-        "8.7",
-        "1.1"
-      ],
-      "color": "#c9ced6"
+      "show_y_axis": false,
+      "show_x_axis": false
     },
     {
       "id": "s1_block",
@@ -593,14 +577,6 @@
       "ease": "smooth"
     },
     {
-      "id": "create_world_xlab",
-      "action": "create",
-      "target": "world_xlab",
-      "start": 0.4,
-      "duration": 0.6,
-      "ease": "smooth"
-    },
-    {
       "id": "fade_in_s1_block",
       "action": "fade_in",
       "target": "s1_block",
@@ -655,7 +631,7 @@
       "from": 0.0,
       "to": 1.0,
       "start": 0.8,
-      "duration": 4.5,
+      "duration": 3.5,
       "ease": "linear"
     },
     {
@@ -664,8 +640,8 @@
       "tracker": "s1_p2",
       "from": 0.0,
       "to": 1.0,
-      "start": 5.3,
-      "duration": 4.5,
+      "start": 4.9,
+      "duration": 3.5,
       "ease": "linear"
     },
     {
@@ -680,7 +656,7 @@
       "id": "fade_in_s1_ray_up2",
       "action": "fade_in",
       "target": "s1_ray_up2",
-      "start": 5.3,
+      "start": 4.9,
       "duration": 0.1,
       "ease": "smooth"
     },
@@ -696,7 +672,7 @@
       "id": "fade_in_s1_ray_down2",
       "action": "fade_in",
       "target": "s1_ray_down2",
-      "start": 5.3,
+      "start": 4.9,
       "duration": 0.1,
       "ease": "smooth"
     },
@@ -704,7 +680,7 @@
       "id": "fade_in_s1_shadow_region",
       "action": "fade_in",
       "target": "s1_shadow_region",
-      "start": 9.8,
+      "start": 8.7,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -712,7 +688,7 @@
       "id": "create_s1_shadow",
       "action": "create",
       "target": "s1_shadow",
-      "start": 9.8,
+      "start": 8.7,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -720,15 +696,119 @@
       "id": "create_s1_shadow_lbl",
       "action": "create",
       "target": "s1_shadow_lbl",
-      "start": 9.8,
+      "start": 8.7,
       "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_s1_block",
+      "action": "fade_out",
+      "target": "s1_block",
+      "start": 10.75,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_s1_screen",
+      "action": "fade_out",
+      "target": "s1_screen",
+      "start": 10.75,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_s1_source",
+      "action": "fade_out",
+      "target": "s1_source",
+      "start": 10.75,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_s1_source_lbl",
+      "action": "fade_out",
+      "target": "s1_source_lbl",
+      "start": 10.75,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_s1_block_lbl",
+      "action": "fade_out",
+      "target": "s1_block_lbl",
+      "start": 10.75,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_s1_screen_lbl",
+      "action": "fade_out",
+      "target": "s1_screen_lbl",
+      "start": 10.75,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_s1_ray_up1",
+      "action": "fade_out",
+      "target": "s1_ray_up1",
+      "start": 10.75,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_s1_ray_up2",
+      "action": "fade_out",
+      "target": "s1_ray_up2",
+      "start": 10.75,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_s1_ray_down1",
+      "action": "fade_out",
+      "target": "s1_ray_down1",
+      "start": 10.75,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_s1_ray_down2",
+      "action": "fade_out",
+      "target": "s1_ray_down2",
+      "start": 10.75,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_s1_shadow_region",
+      "action": "fade_out",
+      "target": "s1_shadow_region",
+      "start": 10.75,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_s1_shadow",
+      "action": "fade_out",
+      "target": "s1_shadow",
+      "start": 10.75,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_s1_shadow_lbl",
+      "action": "fade_out",
+      "target": "s1_shadow_lbl",
+      "start": 10.75,
+      "duration": 0.45,
       "ease": "smooth"
     },
     {
       "id": "fade_in_s2_block",
       "action": "fade_in",
       "target": "s2_block",
-      "start": 14.1,
+      "start": 11.5,
       "duration": 0.8,
       "ease": "smooth"
     },
@@ -736,7 +816,7 @@
       "id": "create_s2_screen",
       "action": "create",
       "target": "s2_screen",
-      "start": 14.1,
+      "start": 11.5,
       "duration": 0.8,
       "ease": "smooth"
     },
@@ -744,7 +824,7 @@
       "id": "fade_in_s2_source",
       "action": "fade_in",
       "target": "s2_source",
-      "start": 14.1,
+      "start": 11.5,
       "duration": 0.8,
       "ease": "smooth"
     },
@@ -752,7 +832,7 @@
       "id": "create_s2_source_lbl",
       "action": "create",
       "target": "s2_source_lbl",
-      "start": 14.1,
+      "start": 11.5,
       "duration": 0.8,
       "ease": "smooth"
     },
@@ -760,7 +840,7 @@
       "id": "create_s2_block_lbl",
       "action": "create",
       "target": "s2_block_lbl",
-      "start": 14.1,
+      "start": 11.5,
       "duration": 0.8,
       "ease": "smooth"
     },
@@ -768,7 +848,7 @@
       "id": "create_s2_screen_lbl",
       "action": "create",
       "target": "s2_screen_lbl",
-      "start": 14.1,
+      "start": 11.5,
       "duration": 0.8,
       "ease": "smooth"
     },
@@ -778,8 +858,8 @@
       "tracker": "s2_p1",
       "from": 0.0,
       "to": 1.0,
-      "start": 14.9,
-      "duration": 4.5,
+      "start": 12.3,
+      "duration": 3.5,
       "ease": "linear"
     },
     {
@@ -788,15 +868,15 @@
       "tracker": "s2_p2",
       "from": 0.0,
       "to": 1.0,
-      "start": 19.4,
-      "duration": 4.5,
+      "start": 15.8,
+      "duration": 3.5,
       "ease": "linear"
     },
     {
       "id": "fade_in_s2_ray_up1",
       "action": "fade_in",
       "target": "s2_ray_up1",
-      "start": 14.9,
+      "start": 12.3,
       "duration": 0.1,
       "ease": "smooth"
     },
@@ -804,7 +884,7 @@
       "id": "fade_in_s2_ray_up2",
       "action": "fade_in",
       "target": "s2_ray_up2",
-      "start": 19.4,
+      "start": 15.8,
       "duration": 0.1,
       "ease": "smooth"
     },
@@ -812,7 +892,7 @@
       "id": "fade_in_s2_ray_down1",
       "action": "fade_in",
       "target": "s2_ray_down1",
-      "start": 14.9,
+      "start": 12.3,
       "duration": 0.1,
       "ease": "smooth"
     },
@@ -820,7 +900,7 @@
       "id": "fade_in_s2_ray_down2",
       "action": "fade_in",
       "target": "s2_ray_down2",
-      "start": 19.4,
+      "start": 15.8,
       "duration": 0.1,
       "ease": "smooth"
     },
@@ -828,7 +908,7 @@
       "id": "fade_in_s2_shadow_region",
       "action": "fade_in",
       "target": "s2_shadow_region",
-      "start": 23.9,
+      "start": 19.3,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -836,7 +916,7 @@
       "id": "create_s2_shadow",
       "action": "create",
       "target": "s2_shadow",
-      "start": 23.9,
+      "start": 19.3,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -844,112 +924,8 @@
       "id": "create_s2_shadow_lbl",
       "action": "create",
       "target": "s2_shadow_lbl",
-      "start": 23.9,
+      "start": 19.3,
       "duration": 0.5,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_s1_block",
-      "action": "fade_out",
-      "target": "s1_block",
-      "start": 13.5,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_s1_screen",
-      "action": "fade_out",
-      "target": "s1_screen",
-      "start": 13.5,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_s1_source",
-      "action": "fade_out",
-      "target": "s1_source",
-      "start": 13.5,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_s1_source_lbl",
-      "action": "fade_out",
-      "target": "s1_source_lbl",
-      "start": 13.5,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_s1_block_lbl",
-      "action": "fade_out",
-      "target": "s1_block_lbl",
-      "start": 13.5,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_s1_screen_lbl",
-      "action": "fade_out",
-      "target": "s1_screen_lbl",
-      "start": 13.5,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_s1_ray_up1",
-      "action": "fade_out",
-      "target": "s1_ray_up1",
-      "start": 13.5,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_s1_ray_up2",
-      "action": "fade_out",
-      "target": "s1_ray_up2",
-      "start": 13.5,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_s1_ray_down1",
-      "action": "fade_out",
-      "target": "s1_ray_down1",
-      "start": 13.5,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_s1_ray_down2",
-      "action": "fade_out",
-      "target": "s1_ray_down2",
-      "start": 13.5,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_s1_shadow_region",
-      "action": "fade_out",
-      "target": "s1_shadow_region",
-      "start": 13.5,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_s1_shadow",
-      "action": "fade_out",
-      "target": "s1_shadow",
-      "start": 13.5,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fadeout_s1_shadow_lbl",
-      "action": "fade_out",
-      "target": "s1_shadow_lbl",
-      "start": 13.5,
-      "duration": 0.45,
       "ease": "smooth"
     },
     {
@@ -964,7 +940,7 @@
       "id": "fadeout_c1",
       "action": "fade_out",
       "target": "c1",
-      "start": 4.6,
+      "start": 3.7,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -972,7 +948,7 @@
       "id": "fadein_c2",
       "action": "fade_in",
       "target": "c2",
-      "start": 5.0,
+      "start": 4.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -980,7 +956,7 @@
       "id": "fadeout_c2",
       "action": "fade_out",
       "target": "c2",
-      "start": 8.1,
+      "start": 7.3,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -988,7 +964,7 @@
       "id": "fadein_c3",
       "action": "fade_in",
       "target": "c3",
-      "start": 9.3,
+      "start": 7.7,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -996,7 +972,7 @@
       "id": "fadeout_c3",
       "action": "fade_out",
       "target": "c3",
-      "start": 13.0,
+      "start": 11.1,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1004,7 +980,7 @@
       "id": "fadein_c4",
       "action": "fade_in",
       "target": "c4",
-      "start": 14.3,
+      "start": 12.4,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -1012,7 +988,7 @@
       "id": "fadeout_c4",
       "action": "fade_out",
       "target": "c4",
-      "start": 27.0,
+      "start": 22.4,
       "duration": 0.4,
       "ease": "smooth"
     }

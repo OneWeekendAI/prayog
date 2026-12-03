@@ -31,13 +31,13 @@
       "type": "axes",
       "x_range": [
         0.0,
-        34.0,
+        36.0,
         5.0
       ],
       "y_range": [
         0.0,
-        8.5,
-        1.0
+        9.0,
+        2.0
       ],
       "rect": [
         80.0,
@@ -47,7 +47,8 @@
       ],
       "show": true,
       "clip": true,
-      "tick_format": "decimal"
+      "tick_format": "decimal",
+      "show_y_axis": true
     },
     {
       "id": "n2_world_ground",
@@ -58,7 +59,7 @@
         "0"
       ],
       "to": [
-        "34",
+        "36",
         "0"
       ],
       "color": "#a1887f",
@@ -70,11 +71,11 @@
       "on": "n2_world",
       "from": [
         "0",
-        "-1.942857"
+        "-2.057143"
       ],
       "to": [
         "5",
-        "-1.942857"
+        "-2.057143"
       ],
       "color": "#c9ced6",
       "width": 4.0
@@ -87,12 +88,12 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "left",
       "on": "n2_world",
       "at": [
-        "5.425",
-        "-1.942857"
+        "5.45",
+        "-2.057143"
       ],
       "color": "#c9ced6"
     },
@@ -104,12 +105,12 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "right",
       "on": "n2_world",
       "at": [
-        "34",
-        "-1.942857"
+        "36",
+        "-2.057143"
       ],
       "color": "#c9ced6"
     },
@@ -121,12 +122,12 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "left",
       "on": "n2_world",
       "at": [
-        "0.51",
-        "8.84"
+        "0.54",
+        "9.36"
       ],
       "color": "#c9ced6"
     },
@@ -141,20 +142,20 @@
       "fill_opacity": 0.35,
       "points": [
         [
-          "-0.85",
-          "-0.51"
+          "-0.9",
+          "-0.54"
         ],
         [
-          "0.85",
-          "-0.51"
+          "0.9",
+          "-0.54"
         ],
         [
-          "0.85",
-          "0.51"
+          "0.9",
+          "0.54"
         ],
         [
-          "-0.85",
-          "0.51"
+          "-0.9",
+          "0.54"
         ]
       ]
     },
@@ -166,12 +167,12 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "n2_world",
       "at": [
-        "0",
-        "1.056429"
+        "max(0,2.166064-((3+0.5*5*min(n2_t,2)^2+10*max(0,n2_t-2)-0.5*0*max(0,n2_t-2)^2)-0))",
+        "1.118571"
       ],
       "color": "#e8eaed"
     },
@@ -185,13 +186,16 @@
       ],
       "transform": {
         "translate": [
-          "(32.941176)*(1+0.5*5*min(n2_t,2)^2+10*max(0,n2_t-2)-0.5*0*max(0,n2_t-2)^2)",
+          "(31.111111)*(3+0.5*5*min(n2_t,2)^2+10*max(0,n2_t-2)-0.5*0*max(0,n2_t-2)^2)",
           "-16.8"
         ],
         "origin": [
           "0",
           "0"
         ]
+      },
+      "style": {
+        "preset": "raised"
       }
     },
     {
@@ -203,7 +207,7 @@
         "0"
       ],
       "to": [
-        "2.38",
+        "2.52",
         "0"
       ],
       "color": "#ff8a65",
@@ -218,14 +222,15 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "center",
       "on": "n2_world",
       "at": [
-        "sign(2.38)*(max(abs(2.38),0.85)+1.647157)",
-        "sign(0)*max(abs(0),0.51)+(15*sign(0)-7)*0.030357"
+        "sign(2.52)*(max(abs(2.52),0.9)+2.026083)+step(4-abs(2.52)*31.111111)*2.090369",
+        "sign(0)*max(abs(0),0.54)+(20*sign(0)-9)*0.032143"
       ],
-      "color": "#ff8a65"
+      "color": "#ff8a65",
+      "opacity": "step(abs(2.52)*31.111111+abs(0)*31.111111-6)"
     },
     {
       "id": "n2_force",
@@ -237,7 +242,7 @@
       ],
       "transform": {
         "translate": [
-          "(32.941176)*(1+0.5*5*min(n2_t,2)^2+10*max(0,n2_t-2)-0.5*0*max(0,n2_t-2)^2)",
+          "(31.111111)*(3+0.5*5*min(n2_t,2)^2+10*max(0,n2_t-2)-0.5*0*max(0,n2_t-2)^2)",
           "-16.8"
         ],
         "origin": [
@@ -255,7 +260,7 @@
         "0"
       ],
       "to": [
-        "2.38",
+        "2.52",
         "0"
       ],
       "color": "#81c784",
@@ -270,14 +275,15 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "center",
       "on": "n2_world",
       "at": [
-        "sign(2.38)*(max(abs(2.38),0)+1.943094)",
-        "sign(0)*max(abs(0),0)+(15*sign(0)-7)*0.030357"
+        "sign(2.52)*(max(abs(2.52),0)+2.396401)+step(4-abs(2.52)*31.111111)*2.460686",
+        "sign(0)*max(abs(0),0)+(20*sign(0)-9)*0.032143"
       ],
-      "color": "#81c784"
+      "color": "#81c784",
+      "opacity": "step(abs(2.52)*31.111111+abs(0)*31.111111-6)"
     },
     {
       "id": "n2_acc",
@@ -289,8 +295,8 @@
       ],
       "transform": {
         "translate": [
-          "(32.941176)*(1+0.5*5*min(n2_t,2)^2+10*max(0,n2_t-2)-0.5*0*max(0,n2_t-2)^2)",
-          "-80.376471"
+          "(31.111111)*(3+0.5*5*min(n2_t,2)^2+10*max(0,n2_t-2)-0.5*0*max(0,n2_t-2)^2)",
+          "-79.644444"
         ],
         "origin": [
           "0",
@@ -364,48 +370,48 @@
       "id": "create_n2_world",
       "action": "create",
       "target": "n2_world",
-      "start": 0.2,
-      "duration": 0.8,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_n2_world_ground",
       "action": "create",
       "target": "n2_world_ground",
-      "start": 0.2,
-      "duration": 0.8,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_n2_world_scale",
       "action": "create",
       "target": "n2_world_scale",
-      "start": 0.6,
-      "duration": 0.6,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_n2_world_scale_lbl",
       "action": "create",
       "target": "n2_world_scale_lbl",
-      "start": 0.6,
-      "duration": 0.6,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_n2_world_xlab",
       "action": "create",
       "target": "n2_world_xlab",
-      "start": 0.6,
-      "duration": 0.6,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_n2_world_ylab",
       "action": "create",
       "target": "n2_world_ylab",
-      "start": 0.6,
-      "duration": 0.6,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {

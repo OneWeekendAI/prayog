@@ -11,7 +11,7 @@ await lesson("projectile", async ({ call, check, caption, log }) => {
   const d = p.data;
   log(`range ${d.range} m, peak ${d.peak_height} m, flight ${d.flight_time} s`);
   // gravity on the ball (m = 1 kg): the only force
-  await call("phys_vector", { id: "gravity", body: "ball", vx: 0, vy: -g, kind: "force", label: "mg", scale: 0.1, start: d.flight_starts, until: d.end - 0.8 });
+  await call("phys_vector", { id: "gravity", body: "ball", vx: 0, vy: -g, kind: "force", label: "mg", scale: 0.15, start: d.flight_starts, until: d.end - 0.8 });
   // formulas checked with the CAS against the tool's numbers
   await check("range = v^2 sin(2a) / g", "v^2*sin(2*a*pi/180)/g", { v, a: angle, g }, d.range);
   await check("peak = v^2 sin^2(a) / 2g", "v^2*sin(a*pi/180)^2/(2*g)", { v, a: angle, g }, d.peak_height);

@@ -15,7 +15,7 @@ await lesson("eval/m09", async ({ call, check, caption, log }) => {
   ];
   const o = [];
   for (let i = 0; i < 3; i++) {
-    const r = await call("phys_quantum", { id: "q" + i, mode: "box", width: specs[i].width, mass: specs[i].mass, n_levels: 3, duration: D, fade_out: i < 2, start: T[i], show: ["levels", "labels", "density", "readout"] });
+    const r = await call("phys_quantum", { id: "q" + i, mode: "box", width: specs[i].width, mass: specs[i].mass, n_levels: 3, size: [15.2, 7.2], duration: D, fade_out: i < 2, start: T[i], show: ["levels", "labels", "density", "readout"] });
     o.push(r.data);
     if (i === 2) await call("object_set", { id: "q2_info", fields: { text: "Infinite square well, proton, m = 1.67e-27 kg" } });
     log(JSON.stringify(r.data).slice(0, 400));

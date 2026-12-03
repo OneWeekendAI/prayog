@@ -7,8 +7,8 @@ await lesson("eval/n03", async ({ call, check, caption, log }) => {
   await call("scene_new", { title: "States of matter", aspect: "16:9", audience: "primary" });
   await call("text_title", { id: "title", text: "Solid, liquid, gas", reveal: false });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
-  await call("phys_world", { x_min: 0, x_max: 16, y_min: 0, y_max: 9, axis_labels: true, y_axis: false, ground: false, scale_bar: false, start: 0 });
-  const p = await call("phys_particles", { id: "part", temps, n: N, radius: 10, duration: 24, start: 0 });
+  await call("phys_world", { x_min: 0, x_max: 16, y_min: 0, y_max: 9, axis_labels: true, y_axis: false, axes: false, ground: false, scale_bar: false, rect: [190, 85, 900, 506], start: 0 });
+  const p = await call("phys_particles", { id: "part", temps, n: N, size: [13.2, 7.2], radius: 14, duration: 22, start: 0 });
   log(JSON.stringify(p.data ?? p).slice(0, 900));
   const d = p.data, ms = d.mean_speed_by_keyframe;
   await check("particle count", "n", { n: d.n }, N);
@@ -17,6 +17,6 @@ await lesson("eval/n03", async ({ call, check, caption, log }) => {
   const k = d.keyframes;
   await caption("c1", "Everything is made of tiny particles. Here are 60.", 0.5, 4.6);
   await caption("c2", "At 0 °C they are packed and only jiggle: a solid.", 4.6, k[0].hold_end ?? 8);
-  await caption("c3", "At 25 °C they slide past each other: a liquid.", k[1].hold_start ?? 10, k[1].hold_end ?? 16);
-  await caption("c4", "At 120 °C they fly about fast: a gas.", k[2].hold_start ?? 18, d.end + 1);
+  await caption("c3", "At 25 °C they slide past each other: a liquid.", k[0].hold_end ?? 8, k[1].hold_end ?? 16);
+  await caption("c4", "At 120 °C they fly about fast: a gas.", k[1].hold_end ?? 16, d.end + 1);
 });

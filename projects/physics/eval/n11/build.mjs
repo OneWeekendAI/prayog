@@ -7,13 +7,13 @@ await lesson("eval/n11", async ({ call, check, caption, log }) => {
   await call("scene_new", { title: "Specific heat and heating curve", aspect: "16:9", audience: "secondary" });
   await call("text_title", { id: "title", text: "Specific heat: Q = m c ΔT", reveal: false });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
-  await call("phys_world", { x_max: 12, y_max: 8, y_axis: false, scale_bar: false, axis_labels: true, rect: [40, 90, 560, 480], start: 0 });
+  await call("phys_world", { x_max: 12, y_max: 8, y_axis: false, axes: false, scale_bar: false, axis_labels: false, rect: [20, 90, 700, 560], start: 0 });
   const p = await call("phys_particles", { id: "wat", temps: [20, 24, 28, 32, 36, 40], n: 60, radius: 8, duration: 18, rect: [1, 1.2, 11, 7], start: 0 });
   log(JSON.stringify(p.data).slice(0, 700));
   const kf = p.data.keyframes;
   const h0 = kf[0].hold_end, h1 = kf[5].hold_start;
   // graph T (C) against Q (kJ)
-  await call("layout_axes", { id: "ax", x_range: [0, 50, 10], y_range: [20, 45, 5], rect: [700, 110, 520, 400], show: true, tick_format: "int" });
+  await call("layout_axes", { id: "ax", x_range: [0, 50, 10], y_range: [20, 45, 5], rect: [810, 110, 440, 400], show: true, tick_format: "int" });
   await call("anim_fade_in", { target: "ax", start: 0, duration: 0 });
   await call("text_add", { id: "axx", text: "Q (kJ)", space: "ax", at: [44, 21.5], size: 22 });
   await call("text_add", { id: "axy", text: "T (°C)", space: "ax", at: [6, 43.5], size: 22 });
@@ -27,9 +27,9 @@ await lesson("eval/n11", async ({ call, check, caption, log }) => {
   const t2 = p.data.end + 0.6, ti = 4;
   await call("anim_fade_in", { target: "gi", start: t2, duration: 0 });
   await call("anim_tween_var", { var: "qi", from: 0, to: Qi, start: t2, duration: ti, ease: "linear" });
-  await call("text_value", { id: "rdw", template: `Water: Q = {qw:.2f} kJ`, at: [960, 570], size: 28, align: "center", reveal: false, style: { color: "accent" } });
+  await call("text_value", { id: "rdw", template: `Water: Q = {qw:.2f} kJ`, at: [1030, 570], size: 28, align: "center", reveal: false, style: { color: "accent" } });
   await call("anim_fade_in", { target: "rdw", start: 0, duration: 0 });
-  await call("text_value", { id: "rdi", template: `Iron: Q = {qi:.2f} kJ`, at: [960, 620], size: 28, align: "center", reveal: false, style: { color: "warn" } });
+  await call("text_value", { id: "rdi", template: `Iron: Q = {qi:.2f} kJ`, at: [1030, 620], size: 28, align: "center", reveal: false, style: { color: "warn" } });
   await call("anim_fade_in", { target: "rdi", start: t2, duration: 0.4 });
   await check("water Q = m c dT", "m*c*dT/1000", { m, c: cw, dT }, Qw);
   await check("iron Q = m c dT", "m*c*dT/1000", { m, c: ci, dT }, Qi);

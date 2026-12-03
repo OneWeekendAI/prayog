@@ -15,7 +15,7 @@ await lesson("eval/m10", async ({ call, check, caption, log }) => {
   ];
   const o = [];
   for (let i = 0; i < 3; i++) {
-    const r = await call("phys_quantum", { id: "q" + i, mode: "barrier", ...specs[i], duration: D, fade_out: i < 2, start: T[i] });
+    const r = await call("phys_quantum", { id: "q" + i, mode: "barrier", ...specs[i], size: [15.2, 7.2], duration: D, fade_out: i < 2, start: T[i] });
     o.push(r.data);
     log(JSON.stringify(r.data).slice(0, 500));
   }

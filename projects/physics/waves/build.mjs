@@ -8,7 +8,7 @@ await lesson("waves", async ({ call, check, log }) => {
   const end1 = r1.data.end;
   // clear the first scene part, then the second recipe starts
   for (const id of r1.data.objects.filter((o) => !/_c\d+$/.test(o))) { try { await call("anim_fade_out", { target: id, start: end1, duration: 0.5 }); } catch { /* not an object */ } }
-  const r2 = await call("recipe_standing_wave", { amplitude: A, wavelength: lam, frequency: f, id: "stand", title: "Waves: standing waves", start: end1 + 0.6 });
+  const r2 = await call("recipe_standing_wave", { amplitude: A, wavelength: lam, frequency: f, id: "stand", title: "Waves: standing waves", start: end1 + 0.3 });
   log(`ends ${end1} / ${r2.data.end}`);
   // checks: v = f lambda for both waves, node spacing lambda/2
   await check("v1 = f lambda", "f*lam", { f, lam }, f * lam);

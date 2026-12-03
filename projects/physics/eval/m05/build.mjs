@@ -5,12 +5,11 @@ await lesson("eval/m05", async ({ call, check, caption, log }) => {
   await call("scene_new", { title: "EM wave", aspect: "16:9", audience: "secondary" });
   await call("text_title", { id: "title", text: "Light is an EM wave: c = f x wavelength", reveal: false });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
-  await call("phys_world", { x_min: 0, x_max: 12, y_min: 0, y_max: 3.0, y_axis: false, scale_bar: false, rect: [30, 290, 1220, 300], start: 0 });
-  await call("object_set", { id: "world", fields: { show_x_axis: false } });
-  const a = await call("phys_wavefield", { id: "wa", mode: "plane", wavelength: 3, angle: 0, grid: [40, 20], time_range: [0, 3], duration: 18, fade_out: true, start: 0 });
+  await call("phys_world", { x_min: 0, x_max: 12, y_min: 0, y_max: 3.0, y_axis: false, scale_bar: false, axes: false, ground: false, rect: [30, 240, 1220, 410], start: 0 });
+  const a = await call("phys_wavefield", { id: "wa", mode: "plane", wavelength: 3, angle: 0, grid: [40, 20], color: "#e07a6a", gain: 0.75, time_range: [0, 3], duration: 18, fade_out: true, start: 0 });
   log(JSON.stringify(a.data).slice(0, 500));
   const T2 = (a.data.end ?? 18) + 0.3;
-  const b = await call("phys_wavefield", { id: "wb", mode: "plane", wavelength: 1.5, angle: 0, grid: [40, 20], time_range: [0, 3], duration: 18, fade_out: false, start: T2 });
+  const b = await call("phys_wavefield", { id: "wb", mode: "plane", wavelength: 1.5, angle: 0, grid: [40, 20], color: "#e07a6a", gain: 0.75, time_range: [0, 3], duration: 18, fade_out: false, start: T2 });
   log(JSON.stringify(b.data).slice(0, 500));
   const dur = a.data.end ?? 18;
   const beats = [
@@ -22,11 +21,11 @@ await lesson("eval/m05", async ({ call, check, caption, log }) => {
     const ids = [];
     for (let i = 0; i < 3; i++) {
       const id = `ro_${b.k}${i}`;
-      await call("text_add", { id, text: rows[i], at: [640, 108 + 46 * i], size: 38 });
+      await call("text_add", { id, text: rows[i], at: [640, 100 + 40 * i], size: 34 });
       ids.push(id);
     }
-    await call("shape_arrow", { id: `wl_${b.k}`, from: [260, 262], to: [260 + b.len, 262], double: true });
-    await call("text_add", { id: `wlt_${b.k}`, text: `one wavelength = ${b.w} m`, at: [260 + b.len + 20, 270], size: 26, align: "left" });
+    await call("shape_arrow", { id: `wl_${b.k}`, from: [260, 222], to: [260 + b.len, 222], double: true });
+    await call("text_add", { id: `wlt_${b.k}`, text: `one wavelength = ${b.w} m`, at: [260 + b.len + 20, 230], size: 26, align: "left" });
     ids.push(`wl_${b.k}`, `wlt_${b.k}`);
     for (const id of ids) {
       await call("anim_fade_in", { target: id, start: b.from, duration: 0.4 });

@@ -6,7 +6,7 @@ await lesson("eval/l05", async ({ call, check, caption, log }) => {
   await call("scene_new", { title: "Electromagnetic induction", aspect: "16:9", audience: "secondary" });
   await call("text_title", { id: "title", text: "Induction: emf = -N dPhi/dt", reveal: false });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
-  await call("phys_world", { x_min: -8, x_max: 8, y_min: -4.5, y_max: 4.5, y_axis: false, scale_bar: false, axis_labels: false, start: 0 });
+  await call("phys_world", { x_min: -8, x_max: 8, y_min: -4.5, y_max: 4.5, y_axis: false, axes: false, scale_bar: false, axis_labels: false, rect: [30, 85, 1220, 540], start: 0 });
   // 50 turns, 0.2 m x 0.1 m = 0.02 m^2, B = 0.5 T, pushed in at 2 m/s: flux 0 to 0.01 Wb in 0.1 s
   const a = await call("phys_induction", { id: "ia", mode: "loop", motion: "push_in", turns: 50, width: 0.1, height: 0.2, b: 0.5, speed: 1, size: 2.5, duration: 7, fade_out: true, start: 0 });
   log(JSON.stringify(a.data).slice(0, 900));
@@ -22,7 +22,6 @@ await lesson("eval/l05", async ({ call, check, caption, log }) => {
     await setText(call, `${p}_hdr`, hdr);
   }
   await labelCurrent(call, log);
-  await call("object_set", { id: "world", fields: { show_x_axis: false } });
   for (const p of ["ia", "ib", "ic", "id"]) {
     await call("object_set", { id: `${p}_g1_xlab`, fields: { at: ["150", "-5.4"], align: "center" } }).catch(() => {});
     await call("object_set", { id: `${p}_g2_ylab`, fields: { at: ["3", "1.1"] } }).catch(() => {});
