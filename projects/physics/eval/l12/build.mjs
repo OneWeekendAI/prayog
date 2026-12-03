@@ -18,9 +18,9 @@ await lesson("eval/l12", async ({ call, check, caption, log }) => {
   log(JSON.stringify(b.data).slice(0, 300));
   await sweep("d2", b.data);
   const T3 = b.data.chain_start;
-  const c = await call("phys_doppler", { id: "d3", f0: 440, c: 340, vs: 680, size: 0.3, duration: 9, fade_out: false, start: T3 });
+  const c = await call("phys_doppler", { id: "d3", f0: 440, c: 340, vs: 680, size: 0.3, duration: 7, fade_out: false, start: T3 });
   log(JSON.stringify(c.data).slice(0, 300));
-  log("ends", T2, T3, T3 + 9.8);
+  log("ends", T2, T3, T3 + 7.8);
   await check("f ahead", "f*c/(c-v)", { f: 440, c: 340, v: 34 }, a.data.f_front);
   await check("f behind", "f*c/(c+v)", { f: 440, c: 340, v: 34 }, a.data.f_behind);
   await check("f ahead at 0.8c", "f*c/(c-v)", { f: 440, c: 340, v: 272 }, b.data.f_front);
@@ -29,5 +29,5 @@ await lesson("eval/l12", async ({ call, check, caption, log }) => {
   await caption("c1", "A 440 Hz source moves at 34 m/s (0.1 c). Waves bunch up ahead, stretch out behind.", 0.9, 7);
   await caption("c2", "Ahead: 440 x 340 / (340 - 34) = 488.9 Hz. Behind: 440 x 340 / (340 + 34) = 400.0 Hz.", 7, T2);
   await caption("c3", "Speed up to 272 m/s (0.8 c): ahead 2200.0 Hz, behind 244.4 Hz.", T2 + 0.9, T3);
-  await caption("c4", "At 680 m/s (Mach 2) the source outruns its waves and makes a shock cone.", T3 + 0.9, T3 + 9.8);
+  await caption("c4", "At 680 m/s (Mach 2) the source outruns its waves and makes a shock cone.", T3 + 0.9, T3 + 7.8);
 });
