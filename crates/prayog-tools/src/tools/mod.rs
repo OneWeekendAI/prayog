@@ -34,6 +34,7 @@ pub mod algebra;
 pub mod conic;
 pub mod function_map;
 pub mod tiles;
+pub mod argand;
 pub mod sequence;
 pub mod prims;
 pub mod math;
