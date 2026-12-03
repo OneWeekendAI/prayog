@@ -151,7 +151,9 @@ fn every_phys_tool_is_visible_at_t0() {
             if !vis(&|id| id.starts_with(prefix)) {
                 failures.push(format!("{tool}: no visible `{prefix}*` item at t=0"));
             }
-            if !vis(&|id| id == "world") {
+            // pictorial 2.5D scenes (a circuit, a spring) hide the world's axes on purpose: nothing of it is drawn
+            let axes_off = s.scene()["objects"].as_array().unwrap().iter().any(|o| o["id"] == "world" && o["show_x_axis"] == json!(false) && o["show_y_axis"] == json!(false));
+            if !axes_off && !vis(&|id| id == "world") {
                 failures.push(format!("{tool}: world axes invisible at t=0"));
             }
         }

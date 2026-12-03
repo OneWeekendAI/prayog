@@ -4,6 +4,7 @@
 //! (charge, C) that grows as `I * t`, and the dots sit at `mod(phase + k q, 1)` along their wire piece.
 use super::build::n;
 use super::physics::*;
+use super::look25::{self, Px};
 use super::physics_look::{is_25d, set_style, P_SHADOW};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::circuit::solve;
@@ -183,7 +184,16 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
         let (xw, yh) = (w.x[1] - w.x[0], w.y[1] - w.y[0]);
         let start = default_start(d, a.start);
         let t0 = start + 0.8;
-        let area = [w.x[0] + 0.2 * xw, w.y[0] + 0.27 * yh, w.x[1] - 0.1 * xw, w.y[1] - 0.2 * yh];
+        let (vw, vh) = (d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0), d.scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0));
+        let look_default = look && a.rect.is_none();
+        let area = if look {
+            // 2.5D: the board fills the frame whatever the world's own rectangle is: lay the loop out in screen pixels
+            let (fx, fy) = (vw / 1280.0, vh / 720.0);
+            let (mx, my) = (|p: f64| w.x[0] + (p * fx - w.rect[0]) / w.sx, |p: f64| w.y[1] - (p * fy - w.rect[1]) / w.sy);
+            [mx(295.0), my(520.0), mx(1060.0), my(166.0)]
+        } else {
+            [w.x[0] + 0.2 * xw, w.y[0] + 0.27 * yh, w.x[1] - 0.1 * xw, w.y[1] - 0.2 * yh]
+        };
         let r = match (a.rect, a.size) {
             (Some(_), Some(_)) => return Err(ToolError("give `rect` or `size`, not both".into())),
             (Some(r), None) => r,
@@ -198,7 +208,7 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
         if !r.iter().all(|x| x.is_finite()) || r[2] <= r[0] || r[3] <= r[1] {
             return Err(ToolError("rect is [x_min, y_min, x_max, y_max] with max above min".into()));
         }
-        if !inside(&w, [r[0], r[1]]) || !inside(&w, [r[2], r[3]]) {
+        if !look_default && (!inside(&w, [r[0], r[1]]) || !inside(&w, [r[2], r[3]])) {
             return Err(ToolError(format!("the circuit does not fit in the world: rect {:?} m is outside x {}..{} m, y {}..{} m", r, n(w.x[0]), n(w.x[1]), n(w.y[0]), n(w.y[1]))));
         }
         let (x0, y0, x1, y1) = (r[0], r[1], r[2], r[3]);
@@ -219,38 +229,39 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
         let flows = sw != Sw::Open;
         let px = |p: f64| p / w.sy;
         // ---- battery on the left edge, + plate on top (current leaves it upwards)
-        let g = 0.06 * lh;
-        let pl = (0.05 * lw).min(0.5 * lh);
-        let rect_pts = |xa: f64, ya: f64, xb: f64, yb: f64| json!([p2(xa, ya), p2(xb, ya), p2(xb, yb), p2(xa, yb)]);
+        let spx = Px { sx: w.sx, sy: w.sy };
+        let g = if look { 0.075 * lh } else { 0.06 * lh };
+        let pl = if look { px(46.0) } else { (0.05 * lw).min(0.5 * lh) };
+        let ww = if look { 6.0 } else { 4.0 };
+        let mut battery: Vec<String> = vec![];
         let mut plate_c = batt_c;
         if look {
-            // a board under the whole circuit: dark panel with a lit edge, thickness and a soft drop shadow
-            let bid = format!("{id}_board");
-            let v = json!({"id": bid, "label": "circuit board", "type": "polygon", "on": wid, "closed": true, "color": "#5d6b7e", "width": 0, "fill": "#1f2a38", "fill_opacity": 1.0,
-                "points": rect_pts(x0 - pl - px(190.0), y0 - px(125.0), x1 + px(55.0), y1 + px(80.0)),
-                "style": {"gradient": {"kind": "linear", "angle": 90, "stops": ["#2c3a4d", "#18212d"]}, "corner_radius": 14,
-                    "extrude": {"depth": 12, "angle": 300, "side_shade": 0.45},
-                    "highlight": {"color": "#8fa3bd", "opacity": 0.5, "width": 2},
-                    "shadow": {"dx": 0, "dy": 10, "blur": 22, "color": P_SHADOW, "opacity": 0.45}}});
-            c.add(d, v, start, true)?;
-            // the battery as a shaded gold cell with a terminal cap
-            let cap = json!({"id": format!("{id}_batt_cap"), "label": "battery terminal", "type": "polygon", "on": wid, "closed": true, "color": "#fff1b8", "width": 0, "fill": "#d9d9d9", "fill_opacity": 1.0,
-                "points": rect_pts(x0 - 0.3 * pl, ym + 1.7 * g, x0 + 0.3 * pl, ym + 2.1 * g),
-                "style": {"gradient": {"kind": "linear", "angle": 0, "stops": ["#8d96a3", "#f2f4f7", "#8d96a3"]}, "corner_radius": 2}});
-            c.add(d, cap, start, true)?;
-            let body = json!({"id": format!("{id}_batt_body"), "label": "battery cell", "type": "polygon", "on": wid, "closed": true, "color": "#fff1b8", "width": 0, "fill": batt_c, "fill_opacity": 1.0,
-                "points": rect_pts(x0 - 0.85 * pl, ym - 1.7 * g, x0 + 0.85 * pl, ym + 1.7 * g),
-                "style": {"gradient": {"kind": "linear", "angle": 0, "stops": ["#8a6a1c", "#ffe9a0", "#7a5c14"]}, "corner_radius": 5,
-                    "highlight": {"color": "#ffffff", "opacity": 0.45, "width": 2},
-                    "shadow": {"dx": 2, "dy": 6, "blur": 10, "color": P_SHADOW, "opacity": 0.5}}});
-            c.add(d, body, start, true)?;
+            // the world's floor, axes and scale are not part of this picture: a circuit has no metres to read
+            if !look25::axes_needed(false) {
+                strip_world_dressing(d, &wid);
+            }
+            // a raised board under the whole circuit: thick side faces, lit top edge and a drop shadow thrown right and down
+            let board = look25::card(&format!("{id}_board"), &wid, spx, x0 - px(205.0), y0 - px(156.0), (lw + px(275.0)) * w.sx, (lh + px(266.0)) * w.sy, 26.0, "#33405f", false);
+            for v in board {
+                c.add(d, v, start, true)?;
+            }
+            // the battery: a gold cell standing on the board with a bright terminal cap
+            let (bh_px, br_px) = (3.4 * g * w.sy, 0.85 * pl * w.sx);
+            let mut parts = look25::solid_cylinder(&format!("{id}_batt"), &wid, spx, x0, ym - 1.7 * g, br_px, bh_px, "#e3b341");
+            parts.extend(look25::solid_cylinder(&format!("{id}_batt_cap"), &wid, spx, x0, ym + 1.7 * g, 13.0, 10.0, "#d5dae3"));
+            for v in parts {
+                battery.push(v["id"].as_str().unwrap_or_default().to_string());
+                c.add(d, v, start, true)?;
+            }
             plate_c = "#3b2d0c";
         }
-        c.seg(d, "batt_plus", [x0 - pl, ym + g], [x0 + pl, ym + g], plate_c, 5.0)?;
-        c.seg(d, "batt_minus", [x0 - 0.55 * pl, ym - g], [x0 + 0.55 * pl, ym - g], plate_c, 5.0)?;
+        let (kp, km) = if look { (0.62, 0.4) } else { (1.0, 0.55) };
+        c.seg(d, "batt_plus", [x0 - kp * pl, ym + g], [x0 + kp * pl, ym + g], plate_c, 5.0)?;
+        c.seg(d, "batt_minus", [x0 - km * pl, ym - g], [x0 + km * pl, ym - g], plate_c, 5.0)?;
+        battery.extend([format!("{id}_batt_plus"), format!("{id}_batt_minus")]);
         c.text(d, "v", &format!("V = {} V", f3(v)), [x0 - pl - px(14.0), ym], C_BODY, "right")?;
         // ---- switch on the bottom edge
-        let sg = (0.07 * lw).min(0.2 * lh);
+        let sg = if look { (0.06 * lw).min(0.2 * lh) } else { (0.07 * lw).min(0.2 * lh) };
         let (pivot, tip_closed) = ([xm + sg, y0], [xm - sg, y0]);
         let tip_open = [xm + sg - 2.0 * sg * 0.866, y0 + 2.0 * sg * 0.5];
         for (nm, p) in [("sw_a", pivot), ("sw_b", tip_closed)] {
@@ -278,7 +289,8 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
             Sw::Open => "switch open".to_string(),
             Sw::Later(_) => format!("switch closes at {} s", f3(t_close)),
         };
-        c.text(d, "sw_lbl", &sw_text, [xm, y0 + 2.0 * sg * 0.5 + px(30.0)], C_TEXT, "center")?;
+        let sw_y = if look { y0 - px(40.0) } else { y0 + 2.0 * sg * 0.5 + px(30.0) };
+        c.text(d, "sw_lbl", &sw_text, [xm, sw_y], C_TEXT, "center")?;
         // ---- loads: positions along the top rail
         let mut pieces: Vec<Piece> = vec![];
         let mut loads: Vec<(f64, f64)> = vec![]; // centre of each resistor
@@ -304,11 +316,11 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
             let half_h;
             let col = if is_bulb { C_BODY } else { res_c };
             if is_bulb {
-                let rb = (0.4 * ew).min(0.2 * lh);
+                let rb = if look { (0.3 * ew).min(0.15 * lh) } else { (0.4 * ew).min(0.2 * lh) };
                 half_h = rb;
                 bulb_b = (sol.power[k] / rated).min(1.0);
-                c.seg(d, &format!("{rname}_lead_l"), [cx - ew / 2.0, cy], [cx - rb, cy], wire_c, 4.0)?;
-                c.seg(d, &format!("{rname}_lead_r"), [cx + rb, cy], [cx + ew / 2.0, cy], wire_c, 4.0)?;
+                c.seg(d, &format!("{rname}_lead_l"), [cx - ew / 2.0, cy], [cx - rb, cy], wire_c, ww)?;
+                c.seg(d, &format!("{rname}_lead_r"), [cx + rb, cy], [cx + ew / 2.0, cy], wire_c, ww)?;
                 let bid = format!("{id}_bulb");
                 let v = json!({"id": bid, "label": "bulb", "type": "polygon", "on": wid, "closed": true, "color": col, "width": 4, "points": ring([cx, cy], rb)});
                 c.add(d, v, start, false)?;
@@ -316,6 +328,13 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
                     let on = flows;
                     set_style(d, &bid, json!({"gradient": {"kind": "radial", "stops": if on { ["#fff3c4", "#7a6a3a"] } else { ["#8693a5", "#252d39"] }},
                         "highlight": {"color": "#ffffff", "opacity": 0.5, "width": 2}, "shadow": {"dx": 0, "dy": 6, "blur": 10, "color": P_SHADOW, "opacity": 0.5}}));
+                }
+                if look {
+                    // a glass sphere: key-light glow, specular spot, cool rim
+                    let glass = if flows { "#ffd36b" } else { "#8fa6c4" };
+                    for v in look25::sphere_overlays(&format!("{id}_bulb"), &wid, spx, cx, cy, rb * w.sx, glass) {
+                        c.add(d, v, start, true)?;
+                    }
                 }
                 let d45 = rb * std::f64::consts::FRAC_1_SQRT_2;
                 c.seg(d, "bulb_x1", [cx - d45, cy - d45], [cx + d45, cy + d45], col, 3.0)?;
@@ -330,15 +349,13 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
                     }
                 }
             } else {
-                half_h = amp;
+                half_h = if look { 1.4 * amp } else { amp };
                 if look {
-                    let v = json!({"id": format!("{id}_{rname}_body"), "label": "resistor body", "type": "polygon", "on": wid, "closed": true, "color": "#f0b27a", "width": 0, "fill": "#5a3822", "fill_opacity": 1.0,
-                        "points": rect_pts(cx - 0.43 * ew, cy - 1.7 * amp, cx + 0.43 * ew, cy + 1.7 * amp),
-                        "style": {"gradient": {"kind": "linear", "angle": 90, "stops": ["#9a6a46", "#4a2c1a"]}, "corner_radius": 6,
-                            "extrude": {"depth": 6, "angle": 300, "side_shade": 0.5},
-                            "highlight": {"color": "#ffd9b0", "opacity": 0.55, "width": 2},
-                            "shadow": {"dx": 0, "dy": 8, "blur": 12, "color": P_SHADOW, "opacity": 0.5}}});
-                    c.add(d, v, start, true)?;
+                    // an extruded ceramic block with visible top and side faces; the zig-zag is drawn on its front face
+                    let parts = look25::solid_box(&format!("{id}_{rname}_body"), &wid, spx, cx, cy - half_h, 0.86 * ew * w.sx, 2.0 * half_h * w.sy, 26.0, "#a56b45");
+                    for v in parts {
+                        c.add(d, v, start, true)?;
+                    }
                 }
                 let mut pts = vec![p2(cx - ew / 2.0, cy), p2(cx - 0.4 * ew, cy)];
                 for i in 0..6 {
@@ -352,7 +369,8 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
                 c.add(d, v, start, false)?;
             }
             let rtext = format!("R{} = {} Ohm", k + 1, f3(rs[k]));
-            c.text(d, &format!("{rname}_lbl"), &rtext, [cx, cy + half_h + px(30.0)], col, "center")?;
+            let (up, down) = if look { (px(if is_bulb { 30.0 } else { 40.0 }), px(34.0)) } else { (px(30.0), px(30.0)) };
+            c.text(d, &format!("{rname}_lbl"), &rtext, [cx, cy + half_h + up], col, "center")?;
             if parallel || is_bulb {
                 let (on, off) = if parallel {
                     (format!("I{} = {} A", k + 1, f3(sol.branch[k])), format!("I{} = 0 A", k + 1))
@@ -360,7 +378,7 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
                     (format!("P = {} W", f3(sol.power[k])), "P = 0 W".to_string())
                 };
                 let nm = if parallel { format!("i{}", k + 1) } else { "p".to_string() };
-                c.readout(d, &nm, &on, &off, [cx, cy - half_h - px(30.0)], C_ACC)?;
+                c.readout(d, &nm, &on, &off, [cx, cy - half_h - down], C_ACC)?;
             }
         }
         // ---- wires (and the pieces dots move along, in the direction of the conventional current)
@@ -389,11 +407,11 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
         add_piece([xm - sg, y0], [x0, y0], 0);
         add_piece([x0, y0], [x0, ym - g], 0);
         for (k, p) in pieces.iter().enumerate() {
-            c.seg(d, &format!("wire{k}"), p.a, p.b, wire_c, 4.0)?;
+            c.seg(d, &format!("wire{k}"), p.a, p.b, wire_c, ww)?;
             if look {
                 set_style(d, &format!("{id}_wire{k}"), json!({"shadow": {"dx": 0, "dy": 4, "blur": 6, "color": P_SHADOW, "opacity": 0.55}}));
                 let (ox, oy) = (-0.8 / w.sx, 1.2 / w.sy);
-                c.seg(d, &format!("wire{k}_hi"), [p.a[0] + ox, p.a[1] + oy], [p.b[0] + ox, p.b[1] + oy], "#ffd9b0", 1.4)?;
+                c.seg(d, &format!("wire{k}_hi"), [p.a[0] + ox, p.a[1] + oy], [p.b[0] + ox, p.b[1] + oy], "#ffe3c2", 1.8)?;
             }
         }
         if parallel {
@@ -404,8 +422,9 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
             }
         }
         // ---- total readouts under the loop
-        c.text(d, "r", &format!("R = {} Ohm", f3(sol.r_total)), [xm, y0 - px(44.0)], C_TEXT, "center")?;
-        c.readout(d, "i", &format!("I = {} A", f3(sol.i_total)), "I = 0 A", [xm, y0 - px(82.0)], C_ACC)?;
+        let (ry, iy) = if look { (px(82.0), px(122.0)) } else { (px(44.0), px(82.0)) };
+        c.text(d, "r", &format!("R = {} Ohm", f3(sol.r_total)), [xm, y0 - ry], C_TEXT, "center")?;
+        c.readout(d, "i", &format!("I = {} A", f3(sol.i_total)), "I = 0 A", [xm, y0 - iy], C_ACC)?;
         // ---- current dots: charge trackers q = I t, speed proportional to the current
         let n_br = if parallel { 3 } else { 1 };
         let mut trackers: Vec<String> = vec![];
@@ -440,7 +459,7 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
                     let ex = format!("({})+({})*{ph}", n(p.a[0]), n(p.b[0] - p.a[0]));
                     let ey = format!("({})+({})*{ph}", n(p.a[1]), n(p.b[1] - p.a[1]));
                     let did = format!("{id}_dot{pi}_{j}");
-                    let v = json!({"id": did, "label": "current", "type": "point", "on": wid, "x": ex, "y": ey, "radius": 6, "color": C_VEL});
+                    let v = json!({"id": did, "label": "current", "type": "point", "on": wid, "x": ex, "y": ey, "radius": if look { json!(7.5) } else { json!(6) }, "color": C_VEL});
                     c.add(d, v, flow_at, true)?;
                     if look {
                         set_style(d, &did, json!({"gradient": {"kind": "radial", "stops": ["#ffffff", C_VEL]}, "border": {"color": "#e6f7ff", "width": 1.2},
@@ -465,6 +484,10 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
             "bulb_brightness": if with_bulb && flows { json!(r6(bulb_b)) } else { json!(null) }, "rated_power": rated,
             "dots": dots, "trackers": trackers, "rect": [x0, y0, x1, y1], "duration": dur,
             "start": start, "motion_starts": r3(if let Sw::Later(_) = sw { t_close } else { t0 }), "motion_end": r3(t_flow_end), "end": r3(t_flow_end)});
+        if look {
+            // the cell stands above the wires and the moving dots that run into it
+            look25::raise(d, &battery);
+        }
         created = c.created.clone();
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, t_flow_end);
@@ -475,4 +498,19 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
     })?;
     let summary = format!("circuit `{id}`: {layout}, V = {} V, R = {} Ohm, I = {} A", f3(v), f3(sol.r_total), f3(sol.i_total));
     Ok(Outcome::new(summary).created(created).data(data))
+}
+
+/// Remove the world's floor, sky, axes titles, floor ticks and scale bar (and their reveals), and hide its axes.
+fn strip_world_dressing(d: &mut Doc, wid: &str) {
+    let gone = |id: &str| id == format!("{wid}_sky") || id.starts_with(&format!("{wid}_ground")) || id.starts_with(&format!("{wid}_ft_")) || id.starts_with(&format!("{wid}_scale")) || id == format!("{wid}_xlab") || id == format!("{wid}_ylab");
+    let ids: Vec<String> = d.objects_mut().iter().filter_map(|o| o["id"].as_str().filter(|i| gone(i)).map(str::to_string)).collect();
+    d.objects_mut().retain(|o| !o["id"].as_str().is_some_and(&gone));
+    d.timeline_mut().retain(|a| !a["target"].as_str().is_some_and(|t| ids.iter().any(|i| i == t)));
+    if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == wid) {
+        o["show_x_axis"] = json!(false);
+        o["show_y_axis"] = json!(false);
+        if let Some(m) = o.as_object_mut() {
+            m.remove("phys_ticks");
+        }
+    }
 }

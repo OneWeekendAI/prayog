@@ -45,8 +45,8 @@ fn in_phase_start_oscillates_at_sqrt_k_over_m_and_anti_phase_at_sqrt_3k_over_m()
     for (k, m) in [(4.0, 1.0), (10.0, 2.5), (1.0, 0.3)] {
         let w1 = measured_omega(k, m, 1.0, 1.0);
         let w2 = measured_omega(k, m, 1.0, -1.0);
-        assert!((w1 / (k / m as f64).sqrt() - 1.0).abs() < 0.02, "k {k} m {m}: in phase {w1}");
-        assert!((w2 / (3.0 * k / m as f64).sqrt() - 1.0).abs() < 0.02, "k {k} m {m}: anti-phase {w2}");
+        assert!((w1 / (k / m).sqrt() - 1.0).abs() < 0.02, "k {k} m {m}: in phase {w1}");
+        assert!((w2 / (3.0 * k / m).sqrt() - 1.0).abs() < 0.02, "k {k} m {m}: anti-phase {w2}");
     }
 }
 

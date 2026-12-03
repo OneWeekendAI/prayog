@@ -263,7 +263,7 @@ fn p1d_spring_period_and_motion_match_closed_form() {
     for (m, k, amp) in [(1.0f64, 4.0f64, 1.0f64), (0.5, 20.0, 0.6), (2.0, 3.0, 1.2)] {
         let mut s = all_on();
         world(&mut s, json!({"x_max": 12, "y_max": 4, "rect": [80.0, 80.0, 1100.0, 366.0]}));
-        let o = run(&mut s, "phys_shm", json!({"mass": m, "k": k, "amplitude": amp, "id": "sp", "graph_rect": [80.0, 480.0, 1100.0, 200.0]}));
+        let o = run(&mut s, "phys_shm", json!({"mass": m, "k": k, "amplitude": amp, "id": "sp", "block_size": 0.8, "graph_rect": [80.0, 480.0, 1100.0, 200.0]}));
         valid(&s);
         let tp = 2.0 * std::f64::consts::PI * (m / k).sqrt();
         assert!((o.data["period"].as_f64().unwrap() - tp).abs() < 1e-5, "{} vs {tp}", o.data["period"]);

@@ -84,5 +84,8 @@ fn render_showcase() {
         let s = build("2.5d");
         let dur = Compiled::new(s.typed().unwrap()).scene.duration;
         hero(&s, dur * 0.62, 1600, &dir.join(format!("{name}-hero.png")));
+        if name == "spring" {
+            hero(&s, dur * 0.62, 1600, &dir.join("shm-hero.png"));
+        }
     }
 }

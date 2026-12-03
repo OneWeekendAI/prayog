@@ -25,7 +25,7 @@ fn needs_units(o: &Value) -> Option<(usize, &'static str)> {
         return None;
     }
     match o.get("label").and_then(Value::as_str) {
-        Some("Physics world") if o.get("show_x_axis").and_then(Value::as_bool) == Some(false) => None,
+        Some("Physics world") if o.get("show_x_axis").and_then(Value::as_bool) == Some(false) && o.get("phys_ticks").is_none() => None,
         Some("Physics world") if o.get("show_y_axis").and_then(Value::as_bool) == Some(false) => Some((1, "`x (m)`")),
         Some("Physics world") => Some((2, "`x (m)` and `y (m)`")),
         Some("Energy") => Some((1, "`E (J)`")),
@@ -143,7 +143,8 @@ pub fn physics_issues(cp: &Compiled, scene: &Value, times: &[f64]) -> Vec<Issue>
             continue;
         }
         let Some(text) = o.get("text").and_then(Value::as_str) else { continue };
-        if text.contains('{') || text.contains('$') {
+        // scale ticks along a floor edge carry their unit in the axis title
+        if o.get("label").and_then(Value::as_str) == Some("tick label") || text.contains('{') || text.contains('$') {
             continue;
         }
         let bad = unitless_numbers(text);

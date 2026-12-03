@@ -39,7 +39,7 @@ pub const OBL_DY: f64 = 0.35;
 
 /// Where objects stand in a frame: the main subject should cover about this share of the frame width (diameter of a
 /// ball, width of a body or a board).
-pub const SUBJECT_FRAC: f64 = 0.056;
+pub const SUBJECT_FRAC: f64 = 0.07;
 
 // ---------------------------------------------------------------- small helpers
 
@@ -132,8 +132,9 @@ pub fn subject_size_m(vw: f64, sx: f64) -> f64 {
 pub fn frame_rect(vw: f64, vh: f64, dx: f64, dy: f64, top: f64, below: f64, side: f64) -> [f64; 4] {
     let (aw, ah) = (vw - 2.0 * side, vh - top - below);
     let k = (aw / dx).min(ah / dy);
+    // w and h stay unrounded so the scale is exactly equal along both axes
     let (w, h) = (dx * k, dy * k);
-    [((vw - w) / 2.0).round(), (top + (ah - h) / 2.0).round(), w.round(), h.round()]
+    [((vw - w) / 2.0).round(), (top + (ah - h) / 2.0).round(), w, h]
 }
 
 // ---------------------------------------------------------------- floor (the receding plane)
@@ -158,7 +159,7 @@ pub struct Floor {
 
 impl Default for Floor {
     fn default() -> Self {
-        Floor { near_px: 138.0, far_px: 72.0, thick_px: 36.0, inset: 0.09, ext_px: 44.0, grid: true }
+        Floor { near_px: 210.0, far_px: 130.0, thick_px: 40.0, inset: 0.15, ext_px: 44.0, grid: true }
     }
 }
 
@@ -196,13 +197,13 @@ pub fn floor_plane(id: &str, on: &str, px: Px, x: [f64; 2], f: Floor) -> Vec<Val
         json!({"gradient": lin_grad(90.0, &[FLOOR_FAR.into(), mix(FLOOR_FAR, FLOOR_NEAR, 0.55), FLOOR_NEAR.into()]), "border": {"color": FLOOR_EDGE, "width": 1.0}}),
     ));
     if f.grid {
-        let lines = 12;
+        let lines = 14;
         for i in 0..=lines {
             let u = i as f64 / lines as f64;
             let (a, b) = ((xl + u * (xr - xl), yn), (fl + u * (fr - fl), yf));
             out.push(grid_line(&format!("{id}_grid{}", out.len() - 1), on, &[a, b]));
         }
-        let rows = 7;
+        let rows = 9;
         for k in 1..rows {
             // foreshortening: rows crowd together toward the far edge
             let t = 1.0 - (1.0 - k as f64 / rows as f64).powf(1.8);
@@ -268,46 +269,94 @@ pub fn solid_cylinder(id: &str, on: &str, px: Px, cx: f64, base_y: f64, r_px: f6
     ]
 }
 
-/// Style of the base disc of a sphere (dark rim colour).
+/// `#rrggbb` plus an alpha (0..1) as `#rrggbbaa`, for gradient stops that fade out.
+pub fn rgba(c: &str, a: f64) -> String {
+    format!("{}{:02x}", c, (a.clamp(0.0, 1.0) * 255.0).round() as u8)
+}
+
+/// Style of the base disc of a sphere: a radial gradient that darkens toward the limb (the unlit side shows only this).
 pub fn sphere_base_style(color: &str) -> Value {
-    json!({"gradient": {"kind": "radial", "stops": [shade(color, -0.12), shade(color, -0.68)]}})
+    json!({"gradient": {"kind": "radial", "stops": [shade(color, -0.28), shade(color, -0.52), shade(color, -0.8)]}})
 }
 
 #[allow(clippy::too_many_arguments)]
-/// The lit parts of a sphere of radius `r_px` centred at (`cx`,`cy`): a body highlight toward the key light, a small
-/// specular spot and a thin cool rim light on the lower right. Ids `{id}_lit`, `{id}_spec`, `{id}_rim`. The caller supplies the base disc
-/// (`sphere_base_style`); `sphere` returns everything.
+/// The lit parts of a sphere of radius `r_px` centred at (`cx`,`cy`): a broad key-light glow that fades to nothing (a soft
+/// terminator, never a hard edge), a small specular spot and a thin cool rim light on the lower right. Ids `{id}_lit`,
+/// `{id}_spec`, `{id}_rim`. The caller supplies the base disc (`sphere_base_style`); `sphere` returns everything.
 pub fn sphere_overlays(id: &str, on: &str, px: Px, cx: f64, cy: f64, r_px: f64, color: &str) -> Vec<Value> {
     let at = |ox: f64, oy: f64| (cx + px.x(ox * r_px), cy + px.y(oy * r_px));
     let ell = |ox: f64, oy: f64, rx: f64, ry: f64| {
         let (c0, c1) = at(ox, oy);
-        ellipse_pts(c0, c1, px.x(rx * r_px), px.y(ry * r_px), 28)
+        ellipse_pts(c0, c1, px.x(rx * r_px), px.y(ry * r_px), 36)
     };
-    let (a0, a1) = (-80f64.to_radians(), 5f64.to_radians());
+    let (a0, a1) = (-80f64.to_radians(), 8f64.to_radians());
     let steps = 14;
     let (mut outer, mut inner) = (vec![], vec![]);
     for i in 0..=steps {
         let u = i as f64 / steps as f64;
         let t = a0 + (a1 - a0) * u;
-        let k = 1.0 - 0.16 * (PI * u).sin();
+        let k = 1.0 - 0.14 * (PI * u).sin();
         outer.push(at(0.985 * t.cos(), 0.985 * t.sin()));
         inner.push(at(0.985 * k * t.cos(), 0.985 * k * t.sin()));
     }
     inner.reverse();
     outer.extend(inner);
+    let glow = [rgba(&shade(color, 0.6), 1.0), rgba(&shade(color, 0.28), 0.96), rgba(color, 0.62), rgba(&shade(color, -0.2), 0.0), rgba(color, 0.0), rgba(color, 0.0)];
+    let spot = [rgba("#ffffff", 1.0), rgba("#ffffff", 0.7), rgba("#ffffff", 0.0), rgba("#ffffff", 0.0)];
     vec![
-        poly(&format!("{id}_lit"), "sphere light", on, &ell(-0.2, 0.22, 0.78, 0.78), &shade(color, 0.3), 0.96, json!({"gradient": {"kind": "radial", "stops": [shade(color, 0.5), color]}})),
-        poly(&format!("{id}_spec"), "specular", on, &ell(-0.38, 0.42, 0.25, 0.17), "#ffffff", 0.9, json!({"gradient": {"kind": "radial", "stops": ["#ffffff", shade(color, 0.6)]}, "shadow": {"dx": 0, "dy": 0, "blur": 6, "color": "#ffffff", "opacity": 0.5}})),
-        poly(&format!("{id}_rim"), "rim light", on, &outer, COOL_ACC, 0.6, Value::Null),
+        poly(&format!("{id}_lit"), "sphere light", on, &ell(-0.2, 0.22, 0.8, 0.8), color, 1.0, json!({"gradient": {"kind": "radial", "stops": glow}})),
+        poly(&format!("{id}_spec"), "specular", on, &ell(-0.38, 0.42, 0.3, 0.22), "#ffffff", 1.0, json!({"gradient": {"kind": "radial", "stops": spot}})),
+        poly(&format!("{id}_rim"), "rim light", on, &outer, COOL_ACC, 0.5, Value::Null),
     ]
 }
 
 #[allow(clippy::too_many_arguments)]
 /// A full sphere (base disc plus `sphere_overlays`).
 pub fn sphere(id: &str, on: &str, px: Px, cx: f64, cy: f64, r_px: f64, color: &str) -> Vec<Value> {
-    let mut v = vec![poly(&format!("{id}_base"), "sphere", on, &ellipse_pts(cx, cy, px.x(r_px), px.y(r_px), 40), color, 1.0, sphere_base_style(color))];
+    let mut v = vec![poly(&format!("{id}_base"), "sphere", on, &ellipse_pts(cx, cy, px.x(r_px), px.y(r_px), 48), color, 1.0, sphere_base_style(color))];
     v.extend(sphere_overlays(id, on, px, cx, cy, r_px, color));
     v
+}
+
+/// A 3D-looking steel coil spring between the x expressions `xa` and `xb` at height `y` (metres): a coil of `coils` loops of
+/// pixel radius `r_px` (each loop leans along the oblique depth), straight leads at both ends, drawn as a dark underlay with a
+/// soft shadow, a steel core and a thin bright highlight. Ids `{id}`, `{id}_core`, `{id}_hi`.
+#[allow(clippy::too_many_arguments)]
+pub fn spring_coil(id: &str, on: &str, px: Px, xa: &str, xb: &str, y: f64, coils: usize, r_px: f64) -> Vec<Value> {
+    let per = 14usize;
+    let total = coils * per;
+    let (lead, c, r) = (0.07, px.x(r_px * 0.62), px.y(r_px));
+    let mut p: Vec<[String; 2]> = vec![[xa.to_string(), n(y)]];
+    for i in 0..=total {
+        let f = lead + (1.0 - 2.0 * lead) * i as f64 / total as f64;
+        let th = TAU * i as f64 / per as f64;
+        p.push([format!("({xa})+(({xb})-({xa}))*{}+{}", n(f), n(c * (th.cos() - 1.0))), n(y + r * th.sin())]);
+    }
+    p.push([xb.to_string(), n(y)]);
+    let lift = |p: &[[String; 2]], dy: f64| -> Vec<[String; 2]> { p.iter().map(|q| [q[0].clone(), format!("({})+{}", q[1], n(dy))]).collect() };
+    let line = |i: String, label: &str, pts: Vec<[String; 2]>, col: &str, w: f64, op: f64, st: Value| {
+        let mut v = json!({"id": i, "label": label, "type": "polyline", "on": on, "points": pts, "closed": false, "color": col, "width": w, "opacity": n(op)});
+        if !st.is_null() {
+            v["style"] = st;
+        }
+        v
+    };
+    vec![
+        line(id.to_string(), "spring", p.clone(), "#36445c", 9.0, 1.0, json!({"shadow": {"dx": 5, "dy": 9, "blur": 10, "color": SHADOW, "opacity": 0.55}})),
+        line(format!("{id}_core"), "spring steel", p.clone(), "#8ea3c6", 6.0, 1.0, Value::Null),
+        line(format!("{id}_hi"), "spring highlight", lift(&p, px.y(1.6)), "#f4f8ff", 1.8, 0.9, Value::Null),
+    ]
+}
+
+/// Tick labels for a scale along the front edge of a floor: `ticks` are (x in metres, text); each gets a small tick rising from the
+/// floor's near edge `yn` (metres, negative) and a label just above it, on the lit floor. Ids `{id}_tk{i}` and `{id}_tl{i}`.
+pub fn floor_ticks(id: &str, on: &str, px: Px, yn: f64, ticks: &[(f64, String)]) -> Vec<Value> {
+    let mut out = vec![];
+    for (i, (x, t)) in ticks.iter().enumerate() {
+        out.push(json!({"id": format!("{id}_tk{i}"), "label": "tick", "type": "segment", "on": on, "from": [n(*x), n(yn)], "to": [n(*x), n(yn + px.y(6.0))], "color": AXES_SUBTLE, "width": 1.5}));
+        out.push(json!({"id": format!("{id}_tl{i}"), "label": "tick label", "type": "text", "text": t, "pos": [0, 0], "size": 22, "align": "center", "on": on, "at": [n(*x), n(yn + px.y(20.0))], "color": MUTED}));
+    }
+    out
 }
 
 // ---------------------------------------------------------------- shadows
@@ -514,6 +563,36 @@ mod tests {
         assert!((ang.to_radians().tan() - OBL_DY / OBL_DX).abs() < 1e-9);
         assert!(st["shadow"].is_object() && st["corner_radius"].as_f64().unwrap() > 0.0);
         assert!(c.iter().any(|o| o["id"] == "c_inset"));
+    }
+
+    #[test]
+    fn spring_coil_has_loops_leads_and_highlight() {
+        let c = spring_coil("sp", "w", PX, "0", "x", 1.0, 9, 30.0);
+        assert_eq!(c.len(), 3);
+        let p = c[0]["points"].as_array().unwrap();
+        assert!(p.len() >= 9 * 8, "many samples per loop");
+        assert_eq!(p[0][0], "0");
+        assert_eq!(p.last().unwrap()[0], "x");
+        assert!(c[0]["style"]["shadow"].is_object() && c[2]["color"] == "#f4f8ff");
+        assert!(c[1]["width"].as_f64().unwrap() < c[0]["width"].as_f64().unwrap());
+    }
+
+    #[test]
+    fn floor_ticks_sit_on_the_floor_just_above_the_near_edge() {
+        let t = floor_ticks("ft", "w", PX, -5.0, &[(0.0, "0".into()), (5.0, "5".into())]);
+        assert_eq!(t.len(), 4);
+        let y: f64 = t[1]["at"][1].as_str().unwrap().parse().unwrap();
+        assert!(y > -5.0 && y < -3.5);
+        assert_eq!(t[3]["text"], "5");
+    }
+
+    #[test]
+    fn rgba_appends_alpha_and_sphere_glow_fades_to_zero() {
+        assert_eq!(rgba("#ffffff", 0.0), "#ffffff00");
+        assert_eq!(rgba("#102030", 1.0), "#102030ff");
+        let s = sphere("s", "w", PX, 0.0, 0.0, 40.0, "#ffb347");
+        let stops = find(&s, "s_lit")["style"]["gradient"]["stops"].as_array().unwrap();
+        assert_eq!(stops.last().unwrap(), "#ffb34700");
     }
 
     #[test]

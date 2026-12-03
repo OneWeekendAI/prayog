@@ -66,7 +66,7 @@ pub fn set_style(d: &mut Doc, id: &str, st: Value) {
 /// bodies, a thick slab front below, and a sky panel behind it all. Created before the axes so the axis labels stay readable
 /// on top. `y_min`, `y_max` are the world's y range in metres, `room_below`/`room_side` the pixels left under and beside the world's rect. Returns the ids (to reveal with the ground).
 #[allow(clippy::too_many_arguments)]
-pub fn put_ground_slab(d: &mut Doc, wid: &str, x: [f64; 2], sx: f64, sy: f64, y_min: f64, y_max: f64, room_below: f64, room_side: f64) -> Result<Vec<String>> {
+pub fn put_ground_slab(d: &mut Doc, wid: &str, x: [f64; 2], sx: f64, sy: f64, y_min: f64, y_max: f64, room_below: f64, room_side: f64, room_above: f64) -> Result<(Vec<String>, look25::Floor)> {
     let (top, front, sky) = (format!("{wid}_ground_top"), format!("{wid}_ground_front"), format!("{wid}_sky"));
     for i in [&top, &front, &sky] {
         fresh_check(d, i)?;
@@ -79,15 +79,15 @@ pub fn put_ground_slab(d: &mut Doc, wid: &str, x: [f64; 2], sx: f64, sy: f64, y_
     }
     // never past the canvas: shrink the floor to the room the world's rect leaves
     let total = fl.near_px + fl.thick_px;
-    if total > room_below {
-        let k = (room_below / total).max(0.0);
-        fl.near_px *= k;
-        fl.thick_px *= k;
+    if total > room_below - 10.0 {
+        let room = (room_below - 10.0).max(0.0);
+        fl.thick_px = (room * 0.28).min(fl.thick_px);
+        fl.near_px = (room - fl.thick_px).min(fl.near_px);
     }
     fl.ext_px = fl.ext_px.min(room_side.max(0.0));
-    let mut objs = vec![look25::backdrop(&sky, wid, fl.far_x(px, x), [px.y(fl.far_px), y_max + px.y(26.0)])];
+    let mut objs = vec![look25::backdrop(&sky, wid, fl.far_x(px, x), [px.y(fl.far_px), y_max + px.y(26.0).max(px.y(room_above))])];
     objs.extend(look25::floor_plane(&format!("{wid}_ground"), wid, px, x, fl));
-    look25::put_all(d, objs)
+    Ok((look25::put_all(d, objs)?, fl))
 }
 
 /// Soft contact shadow on the ground plane under a body at x-expression `xe` and height expression `ye`: an ellipse that follows x and

@@ -24,7 +24,8 @@ fn rect(s: &Session, id: &str) -> Vec<f64> {
 #[test]
 fn world_axes_false_hides_axes_and_labels_but_default_is_unchanged() {
     let mut s = all_on();
-    call(&mut s, "phys_world", json!({"start": 0})).unwrap();
+    // the default 2.5D world moves its x tick labels to the floor's front edge; the flat world keeps the axis' own
+    call(&mut s, "phys_world", json!({"start": 0, "style": "flat"})).unwrap();
     assert!(obj(&s, "world").get("show_x_axis").is_none());
     assert!(has(&s, "world_xlab"));
     let mut f = all_on();

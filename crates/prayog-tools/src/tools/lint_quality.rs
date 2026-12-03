@@ -135,7 +135,7 @@ pub fn quality(cp: &Compiled, scene: &Value, duration: f64) -> Vec<Issue> {
         }
         // (c) text over a drawn curve
         // axes tick labels are not placed text: they are meant to sit beside the grid and curves
-        let texts: Vec<_> = placed_at(cp, tm).into_iter().filter(|p| p.is_text && p.opacity >= 0.5 && !p.id.is_empty() && !is_axes(scene, &p.id) && !vec_labels.contains(&p.id)).collect();
+        let texts: Vec<_> = placed_at(cp, tm).into_iter().filter(|p| p.is_text && p.opacity >= 0.5 && !p.id.is_empty() && !is_axes(scene, &p.id) && !vec_labels.contains(&p.id) && !p.id.contains("_ft_tl")).collect();
         if !texts.is_empty() {
             for it in &items {
                 let Item::Path { id, points, opacity, closed: false, .. } = it else { continue };

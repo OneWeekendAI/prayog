@@ -137,7 +137,8 @@ fn gas_cylinder_and_pv_diagram_fill_the_world_with_a_large_size() {
 #[test]
 fn lens_picture_span_the_world_width() {
     let w = json!({"x_min": -50, "x_max": 50, "y_min": -30, "y_max": 30, "start": 0});
-    for kind in ["lens"] {
+    {
+        let kind = "lens";
         let sh = run(w.clone(), "phys_lens", json!({"id": "x", "kind": kind, "f": 10, "u": -30, "size": 0.95, "start": 0}), &|id| id.starts_with("x_ray") || id == "x_object" || id == "x_image" || id == "x_elem");
         assert!(sh.0 >= 0.6, "{kind}: the picture spans only {:.0}% of the world width", 100.0 * sh.0);
     }

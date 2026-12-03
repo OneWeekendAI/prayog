@@ -3,7 +3,7 @@
 //! form for small angles and RK4-sampled keyframes for large ones (see `crate::physics`).
 use super::build::n;
 use super::physics::*;
-use super::physics_look::{ball_style, box_style, is_25d, put_contact_shadow, set_style, P_EDGE, P_FRONT_BOT, P_FRONT_TOP, P_SHADOW};
+use super::physics_look::{ball_style, box_style, is_25d, put_contact_shadow, set_style};
 use super::physics_fbd::{build_energy_bars, EnergySpec};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::{integrate, sample_trace, upward_zero_crossings};
@@ -341,6 +341,40 @@ pub struct ShmArgs {
     pub style: Option<String>,
 }
 
+/// Shift every point's y of polygon `o` by `dy` metres (its points are expressions).
+fn offset_y(o: &mut Value, dy: f64) {
+    if let Some(pts) = o["points"].as_array_mut() {
+        for p in pts {
+            p[1] = json!(format!("{}+{}", n(dy), p[1].as_str().unwrap_or("0")));
+        }
+    }
+}
+
+/// Make a body's base shape draw nothing (it stays for sizing and clearances).
+fn set_shape_invisible(d: &mut Doc, id: &str) {
+    if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == id) {
+        o["fill_opacity"] = json!(0.0);
+        o["width"] = json!(0);
+    }
+}
+
+/// Hide the world's axes, tick labels and axis titles: for pictorial scenes that need no numbers.
+fn hide_world_axes(d: &mut Doc, wid: &str) {
+    let (xl, yl, ft) = (format!("{wid}_xlab"), format!("{wid}_ylab"), format!("{wid}_ft_"));
+    for o in d.objects_mut().iter_mut() {
+        let oid = o["id"].as_str().unwrap_or_default().to_string();
+        if oid == wid {
+            o["show_x_axis"] = json!(false);
+            o["show_y_axis"] = json!(false);
+            if let Some(m) = o.as_object_mut() {
+                m.remove("phys_ticks");
+            }
+        } else if oid == xl || oid == yl || oid.starts_with(&ft) {
+            o["opacity"] = json!("0");
+        }
+    }
+}
+
 /// `3.14 s`, `2.0 s`: two decimals, but at least one.
 fn fmt_period(t: f64) -> String {
     let s = format!("{t:.2}");
@@ -369,13 +403,25 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
     s.edit(|d| {
         let w = get_world(d, &wid)?;
         let look = is_25d(&w, &a.style)?;
-        let bw = a.block_size.unwrap_or(0.8);
+        let mut bw = a.block_size.unwrap_or(0.8);
         check_pos(bw, "block_size")?;
-        let bh = bw * 0.6;
         let bk = body_kind(&a.body, "block", &["block", "spring_end", "cart", "ball"])?;
-        let reach = body_left_reach(&bk, bw);
         let wall = a.wall_x.unwrap_or(w.x[0] + 0.4);
         let xeq = a.x_eq.unwrap_or(wall + a.amplitude + 2.2);
+        let solid = look && matches!(bk.as_str(), "block" | "spring_end");
+        if look {
+            hide_world_axes(d, &wid);
+        }
+        let px = super::look25::Px { sx: w.sx, sy: w.sy };
+        if solid && a.block_size.is_none() {
+            // a big, chunky block: about 16% of the frame width, as far as the wall, spring and world edge leave room
+            let vw = d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0);
+            let f = body_left_reach(&bk, 1.0);
+            let fit = ((xeq - a.amplitude - wall - 0.7) / f).min((w.x[1] - xeq - a.amplitude) / 0.5);
+            bw = bw.max((0.16 * vw / w.sx).min(fit));
+        }
+        let bh = bw * 0.6;
+        let reach = body_left_reach(&bk, bw);
         let min_gap = 0.5;
         if xeq - a.amplitude - reach < wall + min_gap {
             return Err(ToolError(format!("the block would hit the wall: x_eq - amplitude - half width = {} m but the wall is at {wall} m (move x_eq right or reduce the amplitude)", r3_s(xeq - a.amplitude - reach))));
@@ -393,27 +439,27 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         let wl = format!("{id}_wall");
         fresh_check(d, &wl)?;
         if look {
-            // a wall with depth: gradient face, bright inner edge, diagonal hatching
-            let (wt, wwid) = (bh + 0.4, (14.0 / w.sx).min(0.38));
-            put(d, json!({"id": wl, "label": "wall", "type": "polygon", "on": wid, "closed": true, "color": P_EDGE, "width": 0, "fill": P_FRONT_TOP, "fill_opacity": 1.0,
-                "points": [[n(wall - wwid), "0"], [n(wall), "0"], [n(wall), n(wt)], [n(wall - wwid), n(wt)]],
-                "style": json!({"gradient": {"kind": "linear", "angle": 0, "stops": [P_FRONT_BOT, "#8a6a4f"]}, "shadow": {"dx": 3, "dy": 3, "blur": 8, "color": P_SHADOW, "opacity": 0.5}, "highlight": {"color": P_EDGE, "opacity": 0.6, "width": 2}})}));
-            reveal(d, &wl, start, 0.5, false);
-            let hn = 6;
-            for i in 0..hn {
-                let hid = format!("{wl}_h{i}");
-                fresh_check(d, &hid)?;
-                let y0 = wt * (i as f64 + 0.2) / hn as f64;
-                let dy = (wt / hn as f64).min(wwid * w.sx / w.sy);
-                put(d, seg_obj(&hid, &wid, [n(wall - wwid), n(y0)], [n(wall), n(y0 + dy * 0.8)], P_EDGE, 1.5, false));
-                reveal(d, &hid, start, 0.5, false);
-                created.push(hid);
+            // a thick slab wall standing on the floor: lit front and top, dark side, with a long soft shadow
+            let (ww, wh, wd) = (34.0, (bh * w.sy * 2.1).max(90.0), 120.0);
+            let sh = format!("{wl}_shadow");
+            fresh_check(d, &sh)?;
+            let mut shadow = super::look25::contact_shadow(&sh, &wid, px, &n(wall + px.x(30.0)), "0", 62.0, wd * 0.2, 1.0, 0.0);
+            offset_y(&mut shadow, px.y(wd * 0.5 * super::look25::OBL_DY));
+            put(d, shadow);
+            reveal(d, &sh, start, 0.5, true);
+            created.push(sh);
+            let parts = super::look25::solid_box(&wl, &wid, px, wall - px.x(ww / 2.0), 0.0, ww, wh, wd, "#8c7a6b");
+            for p in super::look25::put_all(d, parts)? {
+                reveal(d, &p, start, 0.5, false);
+                created.push(p);
             }
         } else {
             put(d, seg_obj(&wl, &wid, [n(wall), n(0.0)], [n(wall), n(bh + 0.4)], C_GROUND, 6.0, false));
             reveal(d, &wl, start, 0.5, false);
         }
-        created.push(wl);
+        if !look {
+            created.push(wl.clone());
+        }
         // spring polyline: lead-in, zig-zag, lead-out to the block face
         let coils = 8usize;
         let amp = (bh * 0.35).max(0.12);
@@ -429,17 +475,14 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         let sp = format!("{id}_spring");
         fresh_check(d, &sp)?;
         if look {
-            // a shaded steel coil: a dark thick underlay with soft shadow, a lighter core and a thin bright highlight on top
-            put(d, json!({"id": sp, "label": "spring", "type": "polyline", "on": wid, "points": pts.clone(), "closed": false, "color": "#4a5a73", "width": 7,
-                "style": {"shadow": {"dx": 0, "dy": 6, "blur": 8, "color": P_SHADOW, "opacity": 0.5}}}));
-            reveal(d, &sp, start, 0.5, false);
-            for (suf, col, wd, lift, op) in [("core", "#9fb2d0", 4.5, 0.0, 1.0), ("hi", "#f2f7ff", 1.6, 0.045, 0.9)] {
-                let cid = format!("{sp}_{suf}");
-                fresh_check(d, &cid)?;
-                let ps: Vec<[String; 2]> = pts.iter().map(|p| [p[0].clone(), format!("({})+{}", p[1], n(lift))]).collect();
-                put(d, json!({"id": cid, "label": "spring highlight", "type": "polyline", "on": wid, "points": ps, "closed": false, "color": col, "width": wd, "opacity": format!("{op}")}));
-                reveal(d, &cid, start, 0.5, false);
-                created.push(cid);
+            // a 3D steel coil: loops that lean along the depth direction, steel core, bright highlight, soft shadow
+            let r_px = (bh * w.sy * 0.34).clamp(14.0, 44.0);
+            let parts = super::look25::spring_coil(&sp, &wid, px, &n(wall), &xl, ym, 9, r_px);
+            for p in super::look25::put_all(d, parts)? {
+                reveal(d, &p, start, 0.5, false);
+                if p != sp {
+                    created.push(p);
+                }
             }
         } else {
             put(d, json!({"id": sp, "label": "spring", "type": "polyline", "on": wid, "points": pts, "closed": false, "color": C_MUTED, "width": 3}));
@@ -454,19 +497,46 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         put(d, eqo);
         let eql = format!("{id}_eq_lbl");
         fresh_check(d, &eql)?;
-        put(d, text_obj(&eql, &wid, "equilibrium", [n(xeq), n(bh + 0.5 + 20.0 / w.sy)], 20.0, C_MUTED, "center"));
+        let eq_y = if solid { -0.2 - 26.0 / w.sy } else { bh + 0.5 + 20.0 / w.sy };
+        put(d, text_obj(&eql, &wid, "equilibrium", [n(xeq), n(eq_y)], 20.0, C_MUTED, "center"));
         reveal(d, &eq, start, 0.5, false);
         reveal(d, &eql, start, 0.5, false);
         created.extend([eq, eql]);
         // block
-        if look {
+        let bdepth = 0.55 * bw * w.sx;
+        if solid {
+            // thrown right and back by the key light, centred under the block's footprint
+            let sid = format!("{id}_shadow");
+            let sh_cx = format!("({xb})+{}", n(px.x(super::look25::OBL_DX * bdepth * 0.5 + 18.0)));
+            let mut shadow = super::look25::contact_shadow(&sid, &wid, px, &sh_cx, "0", bw * w.sx * 0.5 + 26.0, bdepth * 0.2 + 12.0, 1.0, 0.0);
+            offset_y(&mut shadow, px.y(super::look25::OBL_DY * bdepth * 0.5));
+            put(d, shadow);
+            reveal(d, &sid, start, 0.5, true);
+            created.push(sid);
+        } else if look {
             let sid = format!("{id}_shadow");
             put_contact_shadow(d, &sid, &w, &xb, "0", body_left_reach(&bk, bw) * 0.9, 1.0)?;
             reveal(d, &sid, start, 0.5, true);
             created.push(sid);
         }
-        make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk.clone()), world: Some(wid.clone()), x: Some(Coord::Expr(xb.clone())), y: Some(Coord::Num(ym)), size: Some(bw), label: Some(format!("m = {} kg", r3_s(a.mass))), color: None, start: Some(start), reveal: Some(true), style: None })?;
-        if look {
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk.clone()), world: Some(wid.clone()), x: Some(Coord::Expr(xb.clone())), y: Some(Coord::Num(ym)), size: Some(bw), label: Some(format!("m = {} kg", r3_s(a.mass))), color: None, start: Some(start), reveal: Some(true), style: solid.then(|| "none".to_string()) })?;
+        if solid {
+            let col = color_of(&None, d, C_BODY)?;
+            set_shape_invisible(d, &format!("{id}_shape"));
+            let parts = super::look25::solid_box(&format!("{id}_box"), &wid, px, 0.0, -ym, bw * w.sx, bh * w.sy, bdepth, &col);
+            let kids: Vec<String> = parts.iter().filter_map(|o| o["id"].as_str().map(str::to_string)).collect();
+            super::look25::put_all(d, parts)?;
+            super::look25::attach_to_group(d, &id, &kids);
+            // the label rides above the top face
+            if let Some(l) = d.objects_mut().iter_mut().find(|o| o["id"] == format!("{id}_label").as_str()) {
+                l["at"][1] = json!(n(ym + super::look25::OBL_DY * bdepth / w.sy + 24.0 / w.sy));
+            }
+            let mut order = vec![format!("{id}_shape")];
+            order.extend(kids);
+            order.push(format!("{id}_label"));
+            order.push(id.clone());
+            super::look25::raise(d, &order);
+        } else if look {
             set_style(d, &id, if bk == "ball" { ball_style() } else { box_style() });
         }
         created.push(id.clone());
