@@ -36,6 +36,7 @@ pub mod function_map;
 pub mod tiles;
 pub mod argand;
 pub mod venn;
+pub mod network;
 pub mod sequence;
 pub mod prims;
 pub mod math;
