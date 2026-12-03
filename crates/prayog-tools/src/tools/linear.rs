@@ -153,7 +153,7 @@ fn line_xy(m: &Mat, k: f64, horizontal: bool) -> (String, String) {
 }
 
 /// Numeric value of an expression at the scene's variables' starting values.
-fn eval_at_start(scene: &Value, e: &str) -> Result<f64> {
+pub(crate) fn eval_at_start(scene: &Value, e: &str) -> Result<f64> {
     let vals: Vec<(String, f64)> = scene.get("trackers").and_then(Value::as_object).map(|m| m.iter().filter_map(|(k, v)| v.as_f64().map(|x| (k.clone(), x))).collect()).unwrap_or_default();
     let refs: Vec<(&str, f64)> = vals.iter().map(|(k, v)| (k.as_str(), *v)).collect();
     Expr::parse(e).map_err(ToolError)?.eval(&refs).map_err(ToolError)
