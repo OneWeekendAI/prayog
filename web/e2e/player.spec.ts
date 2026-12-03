@@ -1,5 +1,7 @@
 // Interactive player: beat navigation, live var sliders, canvas follows the override.
 import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const SHOTS = "/Users/ritwiksingh/.claude-yt/jobs/13b81c2a/tmp/player";
 const open = (page: Page) => page.goto("/player.html?scene=/samples/interactive-demo.json");
@@ -69,4 +71,17 @@ test("player: quiz pauses at its beat, marks the pick, Continue resumes", async 
   await page.getByTestId("quiz-continue").click();
   await expect(quiz).toBeHidden();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible(); // playing again
+});
+
+test("player: physics quiz q1 (projects/physics/quiz/q1) answered correctly", async ({ page }) => {
+  const scene = readFileSync(fileURLToPath(new URL("../../projects/physics/quiz/q1/scene.json", import.meta.url)), "utf8");
+  await page.route("**/physics-q1.json", (route) => route.fulfill({ contentType: "application/json", body: scene }));
+  await page.goto("/player.html?scene=/physics-q1.json&autoplay=1&t=4");
+  const quiz = page.getByTestId("player-quiz");
+  await expect(quiz).toBeVisible({ timeout: 8000 });
+  await expect(quiz).toContainText("Which ball lands first?");
+  await page.getByTestId("quiz-choice").nth(2).click(); // "Both land together"
+  await expect(page.getByTestId("quiz-result")).toContainText(/Correct/);
+  await page.getByTestId("quiz-continue").click();
+  await expect(quiz).toBeHidden();
 });
