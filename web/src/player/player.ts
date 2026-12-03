@@ -21,12 +21,23 @@ export interface Interactive {
   beat?: string;
 }
 
+/** A multiple-choice question: playback pauses at `beat` (seconds). */
+export interface Quiz {
+  id: string;
+  question: string;
+  choices: string[];
+  answer: number;
+  beat: number;
+  explain?: string;
+}
+
 export interface PlayableScene {
   duration: number;
   objects: { id: string; type: string; text?: unknown; role?: unknown }[];
   timeline: { action: string; target?: unknown; start: number; duration: number }[];
   trackers?: Record<string, number>;
   interactive?: Interactive[];
+  quiz?: Quiz[];
   /** Voice-over lines (`narrate`): one per caption; `duration` is set once the audio was synthesized. */
   narration?: { caption: string; text?: string; duration?: number }[];
 }
@@ -47,6 +58,33 @@ export function interactivesOf(scene: PlayableScene): Interactive[] {
   return (scene.interactive ?? []).filter(
     (i) => i && typeof i.var === "string" && Number.isFinite(i.min) && Number.isFinite(i.max) && i.min < i.max && (!scene.trackers || i.var in scene.trackers),
   );
+}
+
+/** Valid questions only (2+ choices, answer in range, beat inside the scene), in time order. Old scenes have none. */
+export function quizzesOf(scene: PlayableScene): Quiz[] {
+  return (scene.quiz ?? [])
+    .filter(
+      (q) =>
+        q && typeof q.question === "string" && Array.isArray(q.choices) && q.choices.length >= 2 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.choices.length &&
+        Number.isFinite(q.beat) && q.beat >= 0 && q.beat <= scene.duration,
+    )
+    .sort((a, b) => a.beat - b.beat);
+}
+
+/** The first question whose beat is passed when moving from `prev` to `next` (prev < beat <= next), if any. */
+export function crossedQuiz(prev: number, next: number, quizzes: Quiz[]): Quiz | undefined {
+  return quizzes.find((q) => q.beat > prev + EPS && q.beat <= next + EPS);
+}
+
+export interface Graded {
+  correct: boolean;
+  /** Index of the right choice, to mark it when the viewer picked another. */
+  answer: number;
+}
+
+/** Grade the viewer's pick (a choice index). */
+export function gradeAnswer(q: Quiz, picked: number): Graded {
+  return { correct: picked === q.answer, answer: q.answer };
 }
 
 const EPS = 1e-6;

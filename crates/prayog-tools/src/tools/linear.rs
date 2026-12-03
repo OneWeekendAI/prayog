@@ -55,10 +55,29 @@ shape_args!(
     }
 );
 
+/// Args of `ui_quiz` (plain struct: it makes no canvas objects, so no shape fields).
+#[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct UiQuizArgs {
+    /// Wanted id (letters, digits, `_`); `quiz1`, `quiz2` ... when absent. An existing id is replaced.
+    pub id: Option<String>,
+    /// The question text.
+    pub question: String,
+    /// The answer choices (at least 2).
+    pub choices: Vec<String>,
+    /// Index (from 0) of the right choice.
+    pub answer: usize,
+    /// Scene time in seconds at which the player pauses to ask (0 to the scene duration).
+    pub beat: f64,
+    /// Shown once the viewer has answered.
+    pub explain: Option<String>,
+}
+
 pub fn defs() -> Vec<ToolDef> {
     vec![
         tool!("grid_transform", "linear", 2, "The plane's grid mapped by a 2x2 matrix [[a,b],[c,d]] on axes: transformed grid lines (ids <id>_h<i>, <id>_v<i>, i = k + range), faint original grid (<id>_o_...), basis vectors e1, e2 to their images, and the unit square's image (a filled parallelogram). Matrix entries may be expressions over variables. With t (a variable) it draws I + t(A - I): tween that variable 0 to 1 to morph the grid. eigen_lines:true adds the real eigenvector lines (<id>_eig1, <id>_eig2) and returns the eigenvalues. Lines are clipped to visible axes.", GridTransformArgs, r#"{"axes":"ax1","matrix":[[1,1],[0,2]],"t":"t","eigen_lines":true,"id":"grid"}"#, grid_transform),
         tool!("ui_slider", "linear", 2, "A visible slider on the canvas (display only): a track, a knob that follows the variable linearly between min and max (<id>_track, <id>_knob), and a live label \"name = value\" (<id>_label). Sizes follow the scene audience. Tween the variable to move the knob. With `interactive: true` the interactive player (web ?player=URL) also shows a real slider that the viewer drags to override the variable (optional `step`, `beat` = pause there); the on-canvas knob follows it.", UiSliderArgs, r#"{"var":"t","min":0,"max":1,"at":[200,640],"width":360,"name":"t"}"#, ui_slider),
+        tool!("ui_quiz", "linear", 2, "A multiple-choice question for the interactive player (web ?player=URL): at time `beat` (seconds) playback pauses, the question and choice buttons appear, the viewer's pick is marked right or wrong with the optional `explain` text, and Continue resumes. Display-only in video exports. Stored in the scene's `quiz` list; lint_scene reports an answer out of range, fewer than 2 choices or a beat outside the duration.", UiQuizArgs, r#"{"question":"Which falls first?","choices":["The heavy ball","The light ball","Both together"],"answer":2,"beat":4,"explain":"Without air, all objects fall at g."}"#, ui_quiz),
     ]
 }
 
@@ -349,4 +368,36 @@ fn ui_slider(s: &mut Session, a: UiSliderArgs) -> Result<Outcome> {
         acc.out.summary = format!("slider for `{}` from {} to {} as group `{base}`{}", a.var, n(a.min), n(a.max), if a.interactive == Some(true) { " (interactive in the player)" } else { "" });
         Ok(acc.out)
     })
+}
+
+fn ui_quiz(s: &mut Session, a: UiQuizArgs) -> Result<Outcome> {
+    if a.choices.len() < 2 {
+        return Err("a quiz needs at least 2 choices".into());
+    }
+    if a.answer >= a.choices.len() {
+        return Err(ToolError(format!("answer {} is out of range: there are {} choices (0-based)", a.answer, a.choices.len())));
+    }
+    if !(a.beat.is_finite() && a.beat >= 0.0) {
+        return Err("beat must be a time in seconds, 0 or more".into());
+    }
+    let existing: Vec<String> = s.scene().get("quiz").and_then(Value::as_array).map(|l| l.iter().filter_map(|e| e.get("id").and_then(Value::as_str).map(String::from)).collect()).unwrap_or_default();
+    let id = match &a.id {
+        Some(i) => {
+            check_id(i)?;
+            i.clone()
+        }
+        None => (1..).map(|k| format!("quiz{k}")).find(|c| !existing.contains(c)).unwrap_or_default(),
+    };
+    let mut entry = json!({"id": id, "question": a.question, "choices": a.choices, "answer": a.answer, "beat": a.beat});
+    if let Some(x) = &a.explain {
+        entry["explain"] = json!(x);
+    }
+    s.edit(|d| {
+        let list = d.scene.as_object_mut().ok_or("scene is not an object")?.entry("quiz").or_insert_with(|| json!([]));
+        let arr = list.as_array_mut().ok_or("quiz is not an array")?;
+        arr.retain(|e| e.get("id").and_then(Value::as_str) != Some(id.as_str()));
+        arr.push(entry);
+        Ok(())
+    })?;
+    Ok(Outcome::new(format!("quiz `{id}` at {} s ({} choices, answer {})", n(a.beat), a.choices.len(), a.answer)))
 }

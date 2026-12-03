@@ -55,6 +55,9 @@ pub struct Scene {
     /// Variables the interactive player lets the viewer drag (`player_interactive`). Older scenes lack it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub interactive: Vec<Interactive>,
+    /// Multiple-choice questions the player asks by pausing at `beat` (`ui_quiz`). Older scenes lack it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub quiz: Vec<Quiz>,
     /// Voice-over: one entry per narrated caption (`narrate`, or a beat's `narration` text). Older scenes lack it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub narration: Vec<Narration>,
@@ -71,6 +74,21 @@ pub struct Narration {
     /// Length in seconds of the synthesized audio (set by `narrate`); the beat is never shorter.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub duration: Option<f64>,
+}
+
+/// One multiple-choice question: the player pauses at `beat`, shows the choices and marks the answer.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Quiz {
+    pub id: String,
+    pub question: String,
+    pub choices: Vec<String>,
+    /// Index into `choices` of the right answer.
+    pub answer: usize,
+    /// Scene time in seconds at which playback pauses for the question.
+    pub beat: f64,
+    /// Shown after the viewer answers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub explain: Option<String>,
 }
 
 /// One viewer-controlled variable: the player shows a slider that overrides the tracker's timeline value.
@@ -597,6 +615,21 @@ impl Scene {
             }
             if iv.step.is_some_and(|st| !(st.is_finite() && st > 0.0)) {
                 errs.push(format!("interactive `{}`: step must be positive", iv.var));
+            }
+        }
+        let mut quiz_ids = HashSet::new();
+        for q in &self.quiz {
+            if !quiz_ids.insert(q.id.as_str()) {
+                errs.push(format!("quiz: duplicate id `{}`", q.id));
+            }
+            if q.choices.len() < 2 {
+                errs.push(format!("quiz `{}`: needs at least 2 choices", q.id));
+            }
+            if q.answer >= q.choices.len() {
+                errs.push(format!("quiz `{}`: answer {} is out of range for {} choices", q.id, q.answer, q.choices.len()));
+            }
+            if !(q.beat.is_finite() && q.beat >= 0.0 && q.beat <= self.duration) {
+                errs.push(format!("quiz `{}`: beat {} must be within the scene duration 0..{}", q.id, q.beat, self.duration));
             }
         }
         let mut seen = HashSet::new();

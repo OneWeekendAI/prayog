@@ -58,3 +58,15 @@ test("player: space toggles play, no scene shows a clear message", async ({ page
   await page.goto("/player.html");
   await expect(page.getByRole("alert")).toContainText("?scene=");
 });
+
+test("player: quiz pauses at its beat, marks the pick, Continue resumes", async ({ page }) => {
+  await page.goto("/player.html?scene=/samples/quiz-demo.json&autoplay=1&t=2");
+  const quiz = page.getByTestId("player-quiz");
+  await expect(quiz).toBeVisible({ timeout: 5000 });
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible(); // paused at the beat
+  await page.getByTestId("quiz-choice").nth(0).click(); // a wrong pick
+  await expect(page.getByTestId("quiz-result")).toContainText("Not quite");
+  await page.getByTestId("quiz-continue").click();
+  await expect(quiz).toBeHidden();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible(); // playing again
+});
