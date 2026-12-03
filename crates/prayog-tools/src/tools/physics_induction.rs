@@ -346,6 +346,7 @@ fn phys_induction(s: &mut Session, a: InductionArgs) -> Result<Outcome> {
     let mut created: Vec<String> = vec![];
     let mut t_end = 0.0;
     s.edit(|d| {
+        clear_size_notes();
         let w = get_world(d, &wid)?;
         let start = default_start(d, a.start);
         let t0 = start + 0.8;
@@ -379,7 +380,7 @@ fn phys_induction(s: &mut Session, a: InductionArgs) -> Result<Outcome> {
         "lc" => format!("induction `{id}` lc: f = {} Hz, T = {} s", sci(data["frequency_hz"].as_f64().unwrap_or(0.0)), sci(data["period_s"].as_f64().unwrap_or(0.0))),
         _ => format!("induction `{id}` loop: peak emf = {} V", sci(data["emf_peak_v"].as_f64().unwrap_or(0.0))),
     };
-    Ok(Outcome::new(summary).created(created).data(data))
+    Ok(Outcome::new(summary).created(created).data(data).warnings(take_size_notes()))
 }
 
 /// Three readout lines at the top-left of the world: (name, text template, colour).

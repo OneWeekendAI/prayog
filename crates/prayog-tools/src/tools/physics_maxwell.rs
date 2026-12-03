@@ -74,6 +74,7 @@ fn phys_maxwell(s: &mut Session, a: MaxwellArgs) -> Result<Outcome> {
     let mut created: Vec<String> = vec![];
     let tk = format!("{id}_s");
     s.edit(|d| {
+        clear_size_notes();
         let w = get_world(d, &wid)?;
         if d.scene.get("trackers").and_then(Value::as_object).is_some_and(|mm| mm.contains_key(&tk)) {
             return Err(ToolError(format!("tracker `{tk}` already exists (use another id)")));
@@ -189,5 +190,5 @@ fn phys_maxwell(s: &mut Session, a: MaxwellArgs) -> Result<Outcome> {
         Ok(())
     })?;
     let summary = format!("maxwell `{id}`: {np} dots, T = {} K, m = {} u, v_rms = {} m/s, v_p = {} m/s", n(t), n(m), n(vrms.round()), n(vp.round()));
-    Ok(Outcome::new(summary).created(created).data(data))
+    Ok(Outcome::new(summary).created(created).data(data).warnings(take_size_notes()))
 }

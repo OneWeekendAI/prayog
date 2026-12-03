@@ -72,8 +72,34 @@ pub enum SizeArg {
     Dims([f64; 2]),
 }
 
-/// The picture area `base` of a tool resized by `size`, centred on the same point. A scale is clamped to `free` so the
-/// picture never runs into the graphs or readouts; `[w, h]` is taken as given.
+thread_local! {
+    static SIZE_NOTES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Forget size notes left by an earlier call (a tool calls this before it lays out its picture).
+pub fn clear_size_notes() {
+    SIZE_NOTES.with(|n| n.borrow_mut().clear());
+}
+
+/// Record that the picture was asked for a scale `asked` but only `got` fits, with the hint to use.
+pub fn size_note(asked: f64, got: f64) {
+    let best = (got * 100.0).floor() / 100.0;
+    let msg = format!("size {asked} does not fit here: the picture was reduced to a scale of {best:.2} (the rest of the frame is used by graphs, readouts or the world edge); use size <= {best:.2}, give [width, height] in world units, or enlarge the world (phys_world)");
+    SIZE_NOTES.with(|n| {
+        let mut n = n.borrow_mut();
+        if !n.contains(&msg) {
+            n.push(msg);
+        }
+    });
+}
+
+/// The size notes recorded since `clear_size_notes`, for the tool's `Outcome::warnings`.
+pub fn take_size_notes() -> Vec<String> {
+    SIZE_NOTES.with(|n| std::mem::take(&mut *n.borrow_mut()))
+}
+
+/// The picture area `base` of a tool resized by `size`, centred on the same point. A scale that would not fit in `free` (so the
+/// picture would run into the graphs or readouts) is reduced to the largest scale that fits and the tool warns (see `size_note`); `[w, h]` is taken as given.
 pub fn size_area(base: [f64; 4], free: [f64; 4], size: Option<SizeArg>) -> Result<[f64; 4]> {
     size_area_max(base, free, size, 2.5)
 }
@@ -95,6 +121,11 @@ pub fn size_area_max(base: [f64; 4], free: [f64; 4], size: Option<SizeArg>, max:
             let (hw, hh) = ((base[2] - base[0]) / 2.0 * z, (base[3] - base[1]) / 2.0 * z);
             let (x0, x1) = ((cx - hw).max(free[0].min(base[0])), (cx + hw).min(free[2].max(base[2])));
             let (y0, y1) = ((cy - hh).max(free[1].min(base[1])), (cy + hh).min(free[3].max(base[3])));
+            // never silently smaller than asked: the tool reports how far the picture can grow here
+            let fit = ((x1 - x0) / (hw * 2.0)).min((y1 - y0) / (hh * 2.0));
+            if fit < 0.98 {
+                size_note(z, z * fit);
+            }
             Ok([x0, y0, x1, y1])
         }
     }
@@ -270,8 +301,30 @@ pub fn r4(v: f64) -> f64 {
     (v * 1e4).round() / 1e4
 }
 
+/// Where the next tool starts when `start` is not given: the end of the timeline, except that when the timeline ends
+/// with a `fade_out` (a tool's `fade_out: true`; a stray late reveal within 1.5 s of it does not count) the next tool
+/// starts as that fade begins, so the old picture fades out while the new one fades in and there is never an empty
+/// frame between them (the alpha sum stays well above zero).
 pub fn default_start(d: &Doc, start: Option<f64>) -> f64 {
-    start.unwrap_or_else(|| (timeline_end(d) * 10.0).round() / 10.0)
+    start.unwrap_or_else(|| {
+        let end = timeline_end(d);
+        let fades: Vec<(f64, f64)> = d
+            .scene
+            .get("timeline")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter(|a| a["action"] == "fade_out")
+            .map(crate::scene::action_span)
+            .collect();
+        let fe = fades.iter().map(|f| f.1).fold(f64::NEG_INFINITY, f64::max);
+        let at = if fe.is_finite() && fe >= end - 1.5 {
+            fades.iter().filter(|f| f.1 >= fe - 0.02).map(|f| f.0).fold(f64::INFINITY, f64::min)
+        } else {
+            end
+        };
+        (at * 100.0).round() / 100.0
+    })
 }
 
 /// Physics label sizes below were tuned for full-size viewing; this keeps them readable at contact-sheet / phone scale.

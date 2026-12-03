@@ -129,7 +129,7 @@ fn auto_duration_follows_timeline() {
     let mut s = with_demo();
     run(&mut s, "scene_settings", json!({"duration": "auto"}));
     let end = prayog_tools::scene::arr(s.scene(), "timeline").iter().map(|a| prayog_tools::scene::action_span(a).1).fold(0.0, f64::max);
-    assert!((s.scene()["duration"].as_f64().unwrap() - (end + 1.0)).abs() < 0.11, "{}", s.scene()["duration"]);
+    assert!((s.scene()["duration"].as_f64().unwrap() - (end + 0.25)).abs() < 0.06, "{}", s.scene()["duration"]);
 }
 
 #[test]

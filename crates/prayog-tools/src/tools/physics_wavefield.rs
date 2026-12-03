@@ -161,7 +161,10 @@ fn phys_wavefield(s: &mut Session, a: WavefieldArgs) -> Result<Outcome> {
         };
         let reg = [cx - rw / 2.0, cy - rh / 2.0, cx + rw / 2.0, cy + rh / 2.0];
         if reg[0] < w.x[0] - 1e-9 || reg[2] > w.x[1] + 1e-9 || reg[1] < w.y[0] - 1e-9 || reg[3] > w.y[1] + 1e-9 {
-            return Err(ToolError("`size` is larger than the world".into()));
+            return Err(ToolError(format!(
+                "size [{}, {}] is larger than the world ({} x {} units): use at most [{}, {}], or leave `size` out to fill the world, or enlarge the world (phys_world)",
+                rw, rh, xw, yh, xw, yh
+            )));
         }
         let inside = |x: f64, y: f64| x >= reg[0] && x <= reg[2] && y >= reg[1] && y <= reg[3];
         let lambda = a.wavelength.unwrap_or(rw / 16.0);

@@ -16,6 +16,8 @@ pub struct Doc {
     pub palette: Palette,
     /// Duration follows the timeline until `scene_settings` fixes it.
     pub auto_duration: bool,
+    /// Seconds held after the last action when the duration is automatic (`scene_settings` `tail`).
+    pub tail: f64,
 }
 
 pub fn viewport_for(aspect: &str) -> Result<(f64, f64)> {
@@ -43,7 +45,7 @@ pub fn new_scene_value(title: &str, vp: (f64, f64), background: &str, duration: 
 
 impl Doc {
     pub fn empty() -> Doc {
-        Doc { scene: new_scene_value("Untitled", (1280.0, 720.0), "#0f1117", 2.0), palette: default_palette(), auto_duration: true }
+        Doc { scene: new_scene_value("Untitled", (1280.0, 720.0), "#0f1117", 2.0), palette: default_palette(), auto_duration: true, tail: DEFAULT_TAIL }
     }
     pub fn objects_mut(&mut self) -> &mut Vec<Value> {
         ensure_array(&mut self.scene, "objects")
@@ -79,10 +81,18 @@ pub fn check_scene(scene: &Value) -> std::result::Result<Scene, Vec<String>> {
     if errs.is_empty() { Ok(s) } else { Err(errs) }
 }
 
-/// End of the last action, plus a one second hold.
+/// Default hold after the last action for an automatic duration.
+pub const DEFAULT_TAIL: f64 = 0.25;
+
+/// End of the last action, plus the default hold.
 pub fn auto_duration(scene: &Value) -> f64 {
+    auto_duration_with(scene, DEFAULT_TAIL)
+}
+
+/// End of the last action plus `tail` seconds (at least 2 s in all; rounded to 0.05 s so a small tail survives).
+pub fn auto_duration_with(scene: &Value, tail: f64) -> f64 {
     let end = arr(scene, "timeline").iter().map(|a| action_span(a).1).fold(0.0, f64::max);
-    ((end + 1.0).max(2.0) * 10.0).round() / 10.0
+    ((end + tail).max(2.0) * 20.0).round() / 20.0
 }
 
 /// One tool calling another through the registry (recorded so tests can prove a composite
@@ -169,7 +179,7 @@ impl Session {
         let mut work = self.doc.clone();
         let out = f(&mut work)?;
         if work.auto_duration {
-            let d = auto_duration(&work.scene);
+            let d = auto_duration_with(&work.scene, work.tail);
             work.scene["duration"] = json!(d);
         }
         if let Err(errs) = check_scene(&work.scene) {
