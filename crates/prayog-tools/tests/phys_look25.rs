@@ -145,6 +145,10 @@ fn circuit_flat_is_the_old_ir() {
     let s = circuit_scene(Some("flat"));
     for o in objects(&s) {
         let id = o["id"].as_str().unwrap();
+        // the (default 2.5D) world's own ground slab is not the circuit's
+        if !id.starts_with("circ_") {
+            continue;
+        }
         assert!(o.get("style").is_none(), "{id}: flat must not carry style");
         assert!(!["_board", "_body", "_cap", "_hi"].iter().any(|x| id.ends_with(x)), "{id} is 2.5D only");
     }
