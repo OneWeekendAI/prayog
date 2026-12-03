@@ -46,11 +46,14 @@ fn default_has_style_data_on_ball_and_ground() {
 fn flat_has_no_style_data() {
     let s = scene(Some("flat"), None);
     for o in objects(&s) {
-        assert!(o.get("style").is_none(), "{}: flat world must not carry style", o["id"]);
+        if o["id"] != "proj" {
+            assert!(o.get("style").is_none(), "{}: flat world must not carry style", o["id"]);
+        }
     }
     assert!(obj(&s, "world_ground_front").is_none() && obj(&s, "proj_shadow").is_none() && obj(&s, "proj_glow").is_none());
     let s = scene(None, Some("flat"));
-    assert!(obj(&s, "proj").unwrap().get("style").is_none());
+    // flat is the previous output: the old default `raised` body preset, no extra objects
+    assert_eq!(obj(&s, "proj").unwrap()["style"], json!({"preset": "raised", "gradient": {"kind": "radial", "stops": ["lighter:0.55", "darker:0.25"]}}));
     assert!(obj(&s, "proj_shadow").is_none());
 }
 
@@ -70,4 +73,46 @@ fn flat_equals_old_ir_and_tool_overrides_world() {
     call(&mut s, "phys_projectile", json!({"speed": 10, "angle": 45, "style": "2.5d", "start": 0})).unwrap();
     assert!(obj(&s, "proj").unwrap().get("style").is_some());
     assert!(call(&mut s, "phys_projectile", json!({"id": "q", "speed": 10, "angle": 45, "style": "wobbly"})).is_err());
+}
+
+fn spring_scene(style: Option<&str>) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 12, "y_max": 3, "start": 0})).unwrap();
+    let mut a = json!({"mass": 1, "k": 4, "amplitude": 1.5, "start": 0, "graph": false});
+    if let Some(st) = style {
+        a["style"] = json!(st);
+    }
+    call(&mut s, "phys_shm", a).unwrap();
+    s
+}
+
+#[test]
+fn spring_default_is_shaded_with_wall_depth_and_shadow() {
+    let s = spring_scene(None);
+    assert!(obj(&s, "spring").unwrap()["style"]["gradient"].is_object(), "shaded block");
+    assert!(obj(&s, "spring_shadow").is_some(), "contact shadow");
+    assert!(obj(&s, "spring_wall").unwrap()["style"]["gradient"].is_object(), "wall with depth");
+    assert!(obj(&s, "spring_wall_h0").is_some(), "wall hatching");
+    assert!(obj(&s, "spring_spring").unwrap()["style"]["shadow"].is_object());
+    assert!(obj(&s, "spring_spring_hi").is_some() && obj(&s, "spring_spring_core").is_some(), "coil highlight");
+}
+
+#[test]
+fn spring_flat_is_the_old_ir() {
+    let s = spring_scene(Some("flat"));
+    let ids: Vec<String> = objects(&s).iter().map(|o| o["id"].as_str().unwrap().to_string()).collect();
+    for extra in ["spring_shadow", "spring_wall_h0", "spring_spring_hi", "spring_spring_core"] {
+        assert!(!ids.contains(&extra.to_string()), "{extra} in flat");
+    }
+    assert_eq!(obj(&s, "spring_wall").unwrap()["type"], "segment");
+    assert_eq!(obj(&s, "spring_wall").unwrap()["width"], 6.0);
+    assert!(obj(&s, "spring_spring").unwrap().get("style").is_none());
+    assert_eq!(obj(&s, "spring_spring").unwrap()["width"], 3);
+    // the block keeps the old default `raised` preset
+    assert_eq!(obj(&s, "spring").unwrap()["style"], json!({"preset": "raised"}));
+    // a flat world is inherited
+    let mut w = all_on();
+    call(&mut w, "phys_world", json!({"x_max": 12, "y_max": 3, "style": "flat", "start": 0})).unwrap();
+    call(&mut w, "phys_shm", json!({"mass": 1, "k": 4, "amplitude": 1.5, "start": 0, "graph": false})).unwrap();
+    assert!(obj(&w, "spring_shadow").is_none());
 }
