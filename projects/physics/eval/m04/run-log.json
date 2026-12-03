@@ -111,7 +111,7 @@
      40,
      90,
      1200,
-     600
+     540
     ],
     "y_axis": false,
     "scale_bar": false,
@@ -119,7 +119,7 @@
     "ground": false,
     "start": 0
    },
-   "r": "{\"created\":[\"world\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..8.4 m, g = 9.81 m/s^2, 75.0 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (75.0 px/m horizontally, 71.4 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,8.4],\"rect\":[40,90,1200,600],\"px_per_m\":[75,71.4286],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+   "r": "{\"created\":[\"world\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..8.4 m, g = 9.81 m/s^2, 75.0 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (75.0 px/m horizontally, 64.3 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,8.4],\"rect\":[40,90,1200,540],\"px_per_m\":[75,64.2857],\"g\":9.81,\"start\":0,\"end\":1.2}}"
   },
   {
    "tool": "object_set",
@@ -212,6 +212,71 @@
    "r": "{\"created\":[\"w2_base\",\"w2_c0\",\"w2_c1\",\"w2_c2\",\"w2_c3\",\"w2_c4\",\"w2_c5\",\"w2_c6\",\"w2_c7\",\"w2_c8\",\"w2_c9\",\"w2_c10\",\"w2_c11\",\"w2_c12\",\"w2_c13\",\"w2_c14\",\"w2_c15\",\"w2_c16\",\"w2_c17\",\"w2_c18\",\"w2_c19\",\"w2_c20\",\"w2_c21\",\"w2_c22\",\"w2_c23\",\"w2_c24\",\"w2_c25\",\"w2_c26\",\"w2_c27\",\"w2_c28\",\"w2_c29\",\"w2_c30\",\"w2_c31\",\"w2_c32\",\"w2_c33\",\"w2_c34\",\"w2_c35\",\"w2_c36\",\"w2_c37\",\"w2_c38\",\"w2_c39\",\"w2_c40\",\"w2_c41\",\"w2_c42\",\"w2_c43\",\"w2_c44\",\"w2_c45\",\"w2_c46\",\"w2_c47\",\"w2_c48\",\"w2_c49\",\"w2_c50\",\"w2_c51\",\"w2_c52\",\"w2_c53\",\"w2_c54\",\"w2_c55\",\"w2_c56\",\"w2_c57\",\"w2_c58\",\"w2_c59\",\"w2_c60\",\"w2_c61\",\"w2_c62\",\"w2_c63\",\"w2_c64\",\"w2"
   },
   "{\"id\":\"w2\",\"mode\":\"slits\",\"wavelength\":1.4,\"grid\":[40,20],\"n_cells\":800,\"n_objects\":805,\"region\":[0.20000000000000018,0.20000000000000018,15.8,8.2],\"vmax\":0.25,\"intensity\":true,\"positive_color\":\"#ef4444\",\"negative_color\":\"#10bbbb\",\"time_range\":[0,2],\"start\":30,\"end\":45,\"barrier_x\":3,\"slit_centres\":[1.2000000000000002,7.2],\"slit_width\":0.3,\"slit_separation\":6,\"screen_distance\":12.8,\"fringe_spacing\":2.986667,\"fringe_positions\":[1.060046,4.2,7.339954],\"fade_out_at\":44.55,\"chain_start\":44.7}",
+  {
+   "tool": "graph_parametric",
+   "args": {
+    "id": "fr1",
+    "on": "world",
+    "x": "15.9-1.6*cos(pi*(s-4.2)/5.973333)^2",
+    "y": "s",
+    "s_range": [
+     0.3,
+     8.1
+    ],
+    "style": {
+     "color": "#ffe066",
+     "width": 5
+    },
+    "reveal": false
+   },
+   "r": "{\"created\":[\"fr1\"],\"changed\":[],\"summary\":\"parametric curve `fr1`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "fr1",
+    "start": 15,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_fr1\"],\"changed\":[\"fr1\"],\"summary\":\"fade in `fr1` at 15s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_fr1\",\"start\":15,\"end\":15.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "fr1",
+    "start": 29.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_fr1\"],\"changed\":[\"fr1\"],\"summary\":\"fade out `fr1` at 29.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_fr1\",\"start\":29.6,\"end\":30}}"
+  },
+  {
+   "tool": "graph_parametric",
+   "args": {
+    "id": "fr2",
+    "on": "world",
+    "x": "15.9-1.6*cos(pi*(s-4.2)/2.986667)^2",
+    "y": "s",
+    "s_range": [
+     0.3,
+     8.1
+    ],
+    "style": {
+     "color": "#ffe066",
+     "width": 5
+    },
+    "reveal": false
+   },
+   "r": "{\"created\":[\"fr2\"],\"changed\":[],\"summary\":\"parametric curve `fr2`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "fr2",
+    "start": 30,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_fr2\"],\"changed\":[\"fr2\"],\"summary\":\"fade in `fr2` at 30s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_fr2\",\"start\":30,\"end\":30.4}}"
+  },
   {
    "tool": "cas",
    "args": {
@@ -367,7 +432,7 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Double slit\\\", 29.7s, 2420 objects, 29 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Double slit\",\"duration\":29.7,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"w0_p\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Double slit: spacing = lamb…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Wave world\"},{\"id\":\"w0_base\",\"kind\":\"polygon\",\"name\":\"wave field base\"},{\"id\":\"w0_c0\",\"kind\":\"polygon\",\"name\":\"wave cell\"},{\"id\":\"w0_c1\",\"kind\":\"polygon\",\"name\":\"wave cell\"},{\"id\":\"w0_c2\",\"kind\":\"polygon\",\"name\":\"wave cell\"},{\"id\":\"w0_c3\",\"kind\":\"polygon\",\"name\":\"wave cell"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Double slit\\\", 29.7s, 2422 objects, 32 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Double slit\",\"duration\":29.7,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"w0_p\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Double slit: spacing = lamb…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Wave world\"},{\"id\":\"w0_base\",\"kind\":\"polygon\",\"name\":\"wave field base\"},{\"id\":\"w0_c0\",\"kind\":\"polygon\",\"name\":\"wave cell\"},{\"id\":\"w0_c1\",\"kind\":\"polygon\",\"name\":\"wave cell\"},{\"id\":\"w0_c2\",\"kind\":\"polygon\",\"name\":\"wave cell\"},{\"id\":\"w0_c3\",\"kind\":\"polygon\",\"name\":\"wave cell"
   },
   "duration: 29.7s",
   {
@@ -385,9 +450,9 @@
     "fps": 30,
     "path": "exports/physics/eval/m04.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":891,\"encoded_frames\":891,\"duration\":29.7,\"scene_duration\":29.7,\"size_bytes\":7638907,\"elapsed_s\":20.61}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":891,\"encoded_frames\":891,\"duration\":29.7,\"scene_duration\":29.7,\"size_bytes\":7528364,\"elapsed_s\":8.36}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":891,\"encoded_frames\":891,\"duration\":29.7,\"scene_duration\":29.7,\"size_bytes\":7638907,\"elapsed_s\":20.61}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":891,\"encoded_frames\":891,\"duration\":29.7,\"scene_duration\":29.7,\"size_bytes\":7528364,\"elapsed_s\":8.36}",
   "done"
  ]
 }

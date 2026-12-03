@@ -43,7 +43,7 @@
         40.0,
         90.0,
         1200.0,
-        600.0
+        540.0
       ],
       "show": true,
       "clip": true,
@@ -73221,6 +73221,32 @@
       ]
     },
     {
+      "id": "fr1",
+      "type": "parametric",
+      "on": "world",
+      "x": "15.9-1.6*cos(pi*(s-4.2)/5.973333)^2",
+      "y": "s",
+      "s_range": [
+        0.3,
+        8.1
+      ],
+      "color": "#ffe066",
+      "width": 5.0
+    },
+    {
+      "id": "fr2",
+      "type": "parametric",
+      "on": "world",
+      "x": "15.9-1.6*cos(pi*(s-4.2)/2.986667)^2",
+      "y": "s",
+      "s_range": [
+        0.3,
+        8.1
+      ],
+      "color": "#ffe066",
+      "width": 5.0
+    },
+    {
       "id": "c1",
       "type": "text",
       "text": "Light of 500 nm hits two slits d = 0.1 mm apart. The waves overlap and interfere.",
@@ -73445,6 +73471,30 @@
       "target": "w2_bar2",
       "start": 28.283333,
       "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_fr1",
+      "action": "fade_in",
+      "target": "fr1",
+      "start": 15.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_fr1",
+      "action": "fade_out",
+      "target": "fr1",
+      "start": 22.233333,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_fr2",
+      "action": "fade_in",
+      "target": "fr2",
+      "start": 22.633333,
+      "duration": 0.4,
       "ease": "smooth"
     },
     {

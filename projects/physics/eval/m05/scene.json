@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "EM wave",
-  "duration": 37.6,
+  "duration": 31.2,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -64,9 +64,9 @@
       ],
       "rect": [
         30.0,
-        240.0,
+        232.0,
         1220.0,
-        410.0
+        420.0
       ],
       "show": true,
       "clip": true,
@@ -49752,9 +49752,9 @@
       "text": "wavelength = 3 m",
       "pos": [
         640.0,
-        100.0
+        92.0
       ],
-      "size": 34.0,
+      "size": 30.0,
       "align": "center"
     },
     {
@@ -49763,9 +49763,9 @@
       "text": "f = c / wavelength = $100$ MHz",
       "pos": [
         640.0,
-        140.0
+        126.0
       ],
-      "size": 34.0,
+      "size": 30.0,
       "align": "center"
     },
     {
@@ -49774,9 +49774,9 @@
       "text": "c = 3.00e8 m/s",
       "pos": [
         640.0,
-        180.0
+        160.0
       ],
-      "size": 34.0,
+      "size": 30.0,
       "align": "center"
     },
     {
@@ -49785,11 +49785,11 @@
       "on": "canvas",
       "from": [
         "260",
-        "-222"
+        "-205"
       ],
       "to": [
         "565",
-        "-222"
+        "-205"
       ],
       "arrow": "both"
     },
@@ -49799,7 +49799,7 @@
       "text": "one wavelength = 3 m",
       "pos": [
         585.0,
-        230.0
+        213.0
       ],
       "size": 26.0,
       "align": "left"
@@ -49810,9 +49810,9 @@
       "text": "wavelength = 1.5 m",
       "pos": [
         640.0,
-        100.0
+        92.0
       ],
-      "size": 34.0,
+      "size": 30.0,
       "align": "center"
     },
     {
@@ -49821,9 +49821,9 @@
       "text": "f = c / wavelength = $200$ MHz",
       "pos": [
         640.0,
-        140.0
+        126.0
       ],
-      "size": 34.0,
+      "size": 30.0,
       "align": "center"
     },
     {
@@ -49832,9 +49832,9 @@
       "text": "c = 3.00e8 m/s",
       "pos": [
         640.0,
-        180.0
+        160.0
       ],
-      "size": 34.0,
+      "size": 30.0,
       "align": "center"
     },
     {
@@ -49843,11 +49843,11 @@
       "on": "canvas",
       "from": [
         "260",
-        "-222"
+        "-205"
       ],
       "to": [
         "412",
-        "-222"
+        "-205"
       ],
       "arrow": "both"
     },
@@ -49857,10 +49857,34 @@
       "text": "one wavelength = 1.5 m",
       "pos": [
         432.0,
-        230.0
+        213.0
       ],
       "size": 26.0,
       "align": "left"
+    },
+    {
+      "id": "ef_a",
+      "type": "graph",
+      "on": "world",
+      "expr": "1.5+1.1*cos(wa_p-2*pi*x/3)",
+      "x_range": [
+        0.36,
+        11.64
+      ],
+      "color": "#ffffff",
+      "width": 5.0
+    },
+    {
+      "id": "ef_b",
+      "type": "graph",
+      "on": "world",
+      "expr": "1.5+1.1*cos(wb_p-2*pi*x/1.5)",
+      "x_range": [
+        0.36,
+        11.64
+      ],
+      "color": "#ffffff",
+      "width": 5.0
     },
     {
       "id": "c1",
@@ -49878,7 +49902,7 @@
     {
       "id": "c2",
       "type": "text",
-      "text": "Red and blue are the field, positive and negative. One crest to the next is 3 m.",
+      "text": "White curve = E field; red and blue are its sign. Crest to crest is 3 m.",
       "pos": [
         640.0,
         680.0
@@ -49968,30 +49992,14 @@
       "from": 0.0,
       "to": 18.849556,
       "start": 0.8,
-      "duration": 17.2,
+      "duration": 13.2,
       "ease": "linear"
-    },
-    {
-      "id": "fade_out_wa_base",
-      "action": "fade_out",
-      "target": "wa_base",
-      "start": 17.85,
-      "duration": 0.45,
-      "ease": "smooth"
-    },
-    {
-      "id": "fade_out_wa_cells",
-      "action": "fade_out",
-      "target": "wa_cells",
-      "start": 17.85,
-      "duration": 0.45,
-      "ease": "smooth"
     },
     {
       "id": "fade_in_wb_base",
       "action": "fade_in",
       "target": "wb_base",
-      "start": 18.6,
+      "start": 16.2,
       "duration": 0.8,
       "ease": "smooth"
     },
@@ -49999,7 +50007,7 @@
       "id": "fade_in_wb_cells",
       "action": "fade_in",
       "target": "wb_cells",
-      "start": 18.6,
+      "start": 16.2,
       "duration": 0.8,
       "ease": "smooth"
     },
@@ -50009,128 +50017,152 @@
       "tracker": "wb_p",
       "from": 0.0,
       "to": 18.849556,
-      "start": 19.4,
-      "duration": 17.2,
+      "start": 17.0,
+      "duration": 13.2,
       "ease": "linear"
     },
     {
       "id": "fadein_ro_a0",
       "action": "fade_in",
       "target": "ro_a0",
-      "start": 0.3,
-      "duration": 0.4,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "fadeout_ro_a0",
       "action": "fade_out",
       "target": "ro_a0",
-      "start": 17.9,
-      "duration": 0.4,
+      "start": 16.15,
+      "duration": 0.05,
       "ease": "smooth"
     },
     {
       "id": "fadein_ro_a1",
       "action": "fade_in",
       "target": "ro_a1",
-      "start": 0.3,
-      "duration": 0.4,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "fadeout_ro_a1",
       "action": "fade_out",
       "target": "ro_a1",
-      "start": 17.9,
-      "duration": 0.4,
+      "start": 16.15,
+      "duration": 0.05,
       "ease": "smooth"
     },
     {
       "id": "fadein_ro_a2",
       "action": "fade_in",
       "target": "ro_a2",
-      "start": 0.3,
-      "duration": 0.4,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "fadeout_ro_a2",
       "action": "fade_out",
       "target": "ro_a2",
-      "start": 17.9,
-      "duration": 0.4,
+      "start": 16.15,
+      "duration": 0.05,
       "ease": "smooth"
     },
     {
       "id": "fadein_wl_a",
       "action": "fade_in",
       "target": "wl_a",
-      "start": 0.3,
-      "duration": 0.4,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "fadeout_wl_a",
       "action": "fade_out",
       "target": "wl_a",
-      "start": 17.9,
-      "duration": 0.4,
+      "start": 16.15,
+      "duration": 0.05,
       "ease": "smooth"
     },
     {
       "id": "fadein_wlt_a",
       "action": "fade_in",
       "target": "wlt_a",
-      "start": 0.3,
-      "duration": 0.4,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "fadeout_wlt_a",
       "action": "fade_out",
       "target": "wlt_a",
-      "start": 17.9,
-      "duration": 0.4,
+      "start": 16.15,
+      "duration": 0.05,
       "ease": "smooth"
     },
     {
       "id": "fadein_ro_b0",
       "action": "fade_in",
       "target": "ro_b0",
-      "start": 18.6,
-      "duration": 0.4,
+      "start": 16.2,
+      "duration": 0.05,
       "ease": "smooth"
     },
     {
       "id": "fadein_ro_b1",
       "action": "fade_in",
       "target": "ro_b1",
-      "start": 18.6,
-      "duration": 0.4,
+      "start": 16.2,
+      "duration": 0.05,
       "ease": "smooth"
     },
     {
       "id": "fadein_ro_b2",
       "action": "fade_in",
       "target": "ro_b2",
-      "start": 18.6,
-      "duration": 0.4,
+      "start": 16.2,
+      "duration": 0.05,
       "ease": "smooth"
     },
     {
       "id": "fadein_wl_b",
       "action": "fade_in",
       "target": "wl_b",
-      "start": 18.6,
-      "duration": 0.4,
+      "start": 16.2,
+      "duration": 0.05,
       "ease": "smooth"
     },
     {
       "id": "fadein_wlt_b",
       "action": "fade_in",
       "target": "wlt_b",
-      "start": 18.6,
-      "duration": 0.4,
+      "start": 16.2,
+      "duration": 0.05,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_ef_a",
+      "action": "fade_in",
+      "target": "ef_a",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_ef_a",
+      "action": "fade_out",
+      "target": "ef_a",
+      "start": 16.15,
+      "duration": 0.05,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_ef_b",
+      "action": "fade_in",
+      "target": "ef_b",
+      "start": 16.2,
+      "duration": 0.05,
       "ease": "smooth"
     },
     {
@@ -50145,7 +50177,7 @@
       "id": "fadeout_c1",
       "action": "fade_out",
       "target": "c1",
-      "start": 6.6,
+      "start": 5.6,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -50153,7 +50185,7 @@
       "id": "fadein_c2",
       "action": "fade_in",
       "target": "c2",
-      "start": 7.0,
+      "start": 6.0,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -50161,7 +50193,7 @@
       "id": "fadeout_c2",
       "action": "fade_out",
       "target": "c2",
-      "start": 12.4,
+      "start": 10.9,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -50169,7 +50201,7 @@
       "id": "fadein_c3",
       "action": "fade_in",
       "target": "c3",
-      "start": 12.8,
+      "start": 11.3,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -50177,7 +50209,7 @@
       "id": "fadeout_c3",
       "action": "fade_out",
       "target": "c3",
-      "start": 17.9,
+      "start": 15.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -50185,7 +50217,7 @@
       "id": "fadein_c4",
       "action": "fade_in",
       "target": "c4",
-      "start": 19.4,
+      "start": 17.0,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -50193,7 +50225,7 @@
       "id": "fadeout_c4",
       "action": "fade_out",
       "target": "c4",
-      "start": 27.2,
+      "start": 22.8,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -50201,7 +50233,7 @@
       "id": "fadein_c5",
       "action": "fade_in",
       "target": "c5",
-      "start": 27.6,
+      "start": 23.2,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -50209,7 +50241,7 @@
       "id": "fadeout_c5",
       "action": "fade_out",
       "target": "c5",
-      "start": 36.2,
+      "start": 29.8,
       "duration": 0.4,
       "ease": "smooth"
     }

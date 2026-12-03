@@ -5,7 +5,7 @@ await lesson("eval/m04", async ({ call, check, caption, log }) => {
   await call("scene_new", { title: "Double slit", aspect: "16:9", audience: "university" });
   await call("text_title", { id: "title", text: "Double slit: spacing = lambda L / d", reveal: false });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
-  await call("phys_world", { x_min: 0, x_max: 16, y_min: 0, y_max: 8.4, rect: [40, 90, 1200, 600], y_axis: false, scale_bar: false, axis_labels: false, ground: false, start: 0 });
+  await call("phys_world", { x_min: 0, x_max: 16, y_min: 0, y_max: 8.4, rect: [40, 90, 1200, 540], y_axis: false, scale_bar: false, axis_labels: false, ground: false, start: 0 });
   await call("object_set", { id: "world", fields: { label: "Wave world", show_x_axis: false } });
   const D = 15, T = [0, 15, 30];
   const base = { mode: "slits", n_slits: 2, slit_width: 0.3, wavelength: 1.4, grid: [40, 20], size: [15.6, 8.0], gain: 2, barrier_x: 3 };
@@ -19,6 +19,12 @@ await lesson("eval/m04", async ({ call, check, caption, log }) => {
     const r = await call("phys_wavefield", { id: "w" + i, ...base, ...runs[i], fade_out: i === 2, start: T[i] });
     o.push(r.data);
     log(JSON.stringify(r.data).slice(0, 600));
+  }
+  for (const i of [1, 2]) {
+    const spc = o[i].fringe_spacing;
+    await call("graph_parametric", { id: "fr" + i, on: "world", x: `15.9-1.6*cos(pi*(s-4.2)/${spc})^2`, y: "s", s_range: [0.3, 8.1], style: { color: "#ffe066", width: 5 }, reveal: false });
+    await call("anim_fade_in", { target: "fr" + i, start: T[i], duration: 0.4 });
+    if (i === 1) await call("anim_fade_out", { target: "fr" + i, start: T[2] - 0.4, duration: 0.4 });
   }
   const sp = o.map((x) => x.fringe_spacing);
   const L = o[0].screen_distance;
