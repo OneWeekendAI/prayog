@@ -30,6 +30,12 @@ shape_args!(
         unit_square: Option<bool>,
         /// Draw the real eigenvector lines of the final matrix through the origin (default false). The eigenvalues are returned in `data`.
         eigen_lines: Option<bool>,
+        /// Shade the unit square's image and show a live label "det = value" (the determinant of the drawn matrix, which follows `t` and
+        /// variables; the sign is shown). A negative determinant (orientation flip) tints the square `warn` instead of `accent`.
+        /// Draws the square even if `unit_square` is false. The determinant is returned in `data`. Default false.
+        det_area: Option<bool>,
+        /// Canvas position [x, y] of the det label (default: at the centre of the image of the unit square).
+        det_at: Option<[f64; 2]>,
     }
 );
 shape_args!(
@@ -240,7 +246,10 @@ fn grid_transform(s: &mut Session, a: GridTransformArgs) -> Result<Outcome> {
     let mut st = style_json(&a.style);
     st.entry("color").or_insert(json!("a"));
     st.entry("width").or_insert(json!(2));
-    let (show_orig, basis, square, eig) = (a.show_original != Some(false), a.basis_vectors != Some(false), a.unit_square != Some(false), a.eigen_lines == Some(true));
+    let (show_orig, basis, square, eig) = (a.show_original != Some(false), a.basis_vectors != Some(false), a.unit_square != Some(false) || a.det_area == Some(true), a.eigen_lines == Some(true));
+    let det_area = a.det_area == Some(true);
+    let det_expr = plus(&times(&eff[0][0], &eff[1][1]), &neg(&times(&eff[0][1], &eff[1][0])));
+    let det_final = if det_area { Some(fin[0][0] * fin[1][1] - fin[0][1] * fin[1][0]) } else { None };
     let rf = r as f64;
     s.batch("grid_transform", |s| {
         let mut acc = Acc::new("grid_transform");
@@ -266,11 +275,27 @@ fn grid_transform(s: &mut Session, a: GridTransformArgs) -> Result<Outcome> {
             }
         }
         if square {
+            let sq_col = if det_final.is_some_and(|d| d < -1e-12) { "warn" } else { "accent" };
             let p = |x: &str, y: &str| -> Value {
                 let (px, py) = (plus(&times(&eff[0][0], x), &times(&eff[0][1], y)), plus(&times(&eff[1][0], x), &times(&eff[1][1], y)));
                 json!([cj(&px), cj(&py)])
             };
-            acc.make(s, "shape_polygon", format!("{base}_square"), json!({"points": [p("0", "0"), p("1", "0"), p("1", "1"), p("0", "1")], "space": on, "style": {"color": "accent", "fill": "accent", "fill_opacity": 0.3, "width": 2}}))?;
+            acc.make(s, "shape_polygon", format!("{base}_square"), json!({"points": [p("0", "0"), p("1", "0"), p("1", "1"), p("0", "1")], "space": on, "style": {"color": sq_col, "fill": sq_col, "fill_opacity": if det_area { 0.4 } else { 0.3 }, "width": 2}}))?;
+            if det_area {
+                let sz = f64::from(prayog_core::audience::sizes(s.scene().get("audience").and_then(Value::as_str)).value);
+                let rect = find_object(s.scene(), &on).and_then(|o| o.get("rect")).and_then(Value::as_array).map(|r| r.iter().filter_map(Value::as_f64).collect::<Vec<_>>());
+                let at = match (a.det_at, rect) {
+                    (Some([x, y]), _) => json!({"at": [x, y]}),
+                    // default: just above the axes box (grid lines never reach it), else at the centre of the image
+                    (None, Some(r)) if r.len() == 4 && r[1] >= sz + 12.0 => json!({"at": [r[0], r[1] - 12.0], "align": "left"}),
+                    _ => json!({"at": [cj(&times("0.5", &plus(&eff[0][0], &eff[0][1]))), cj(&times("0.5", &plus(&eff[1][0], &eff[1][1])))], "space": on}),
+                };
+                let mut targs = json!({"template": format!("det = {{{det_expr}:.2f}}"), "align": "center", "style": {"color": sq_col}});
+                if let Some(m) = targs.as_object_mut() {
+                    m.extend(at.as_object().cloned().unwrap_or_default());
+                }
+                acc.make(s, "text_value", format!("{base}_det"), targs)?;
+            }
         }
         if eig {
             let es = eigen(fin[0][0], fin[0][1], fin[1][0], fin[1][1]);
@@ -284,6 +309,13 @@ fn grid_transform(s: &mut Session, a: GridTransformArgs) -> Result<Outcome> {
             let vals: Vec<f64> = es.iter().map(|e| (e.0 * 1e9).round() / 1e9).collect();
             let dirs: Vec<Value> = es.iter().map(|e| json!([(e.1[0] * 1e9).round() / 1e9, (e.1[1] * 1e9).round() / 1e9])).collect();
             acc.out.data = json!({"eigenvalues": vals, "eigenvectors": dirs});
+        }
+        if let Some(dv) = det_final {
+            if !acc.out.data.is_object() {
+                acc.out.data = json!({});
+            }
+            acc.out.data["det"] = json!((dv * 1e9).round() / 1e9);
+            acc.out.data["orientation"] = json!(if dv < -1e-12 { "flipped" } else if dv.abs() <= 1e-12 { "collapsed" } else { "preserved" });
         }
         if basis {
             let e1 = [cj(&eff[0][0]), cj(&eff[1][0])];
