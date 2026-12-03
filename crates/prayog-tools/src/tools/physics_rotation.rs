@@ -72,6 +72,8 @@ pub struct RotationArgs {
     pub start: Option<f64>,
     /// Optional placement offset [dx, dy] in world units for the whole drawing, readouts included (default [0, 0] = unchanged). Lets several drawings share one world, e.g. stacked lanes.
     pub at: Option<[f64; 2]>,
+    /// rolling: draw the three header readouts (shape, a, live v and omega) (default true). Set false when several bodies share a world and you place your own labels.
+    pub readouts: Option<bool>,
 }
 
 fn q(x: f64) -> String {
@@ -455,12 +457,14 @@ fn rolling_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f6
     }
     // readouts
     let (vexp, wexp) = if p.flat { (n(p.v), format!("{}/{}", n(p.v), n(r))) } else { (format!("{}*{tr}", n(p.acc)), format!("{}*{tr}/{}", n(p.acc), n(r))) };
-    c.text(d, "info", &format!("{}: I = {}, R = {} m, m = {} kg", shape.name(), shape.k_text(), f3(r), f3(p.mass)), sp.head(0), 22.0, C_TEXT, "left")?;
-    let acc_txt = if p.flat { format!("flat: v = {} m/s constant, a = 0 m/s^2", f3(p.v)) } else { format!("a = g sin(theta) m R^2/(I + m R^2) = {} m/s^2", f3(p.acc)) };
-    c.text(d, "accel", &acc_txt, sp.head(1), 24.0, C_ACC, "left")?;
-    let live = format!("v = omega R = {{{vexp}:.2f}} m/s, omega = {{{wexp}:.2f}} rad/s");
-    crate::tools::text::check_template(d, &live).map_err(|e| ToolError(format!("internal readout template: {}", e.0)))?;
-    c.text(d, "live", &live, sp.head(2), 24.0, C_BODY, "left")?;
+    if a.readouts.unwrap_or(true) {
+        c.text(d, "info", &format!("{}: I = {}, R = {} m, m = {} kg", shape.name(), shape.k_text(), f3(r), f3(p.mass)), sp.head(0), 22.0, C_TEXT, "left")?;
+        let acc_txt = if p.flat { format!("flat: v = {} m/s constant, a = 0 m/s^2", f3(p.v)) } else { format!("a = g sin(theta) m R^2/(I + m R^2) = {} m/s^2", f3(p.acc)) };
+        c.text(d, "accel", &acc_txt, sp.head(1), 24.0, C_ACC, "left")?;
+        let live = format!("v = omega R = {{{vexp}:.2f}} m/s, omega = {{{wexp}:.2f}} rad/s");
+        crate::tools::text::check_template(d, &live).map_err(|e| ToolError(format!("internal readout template: {}", e.0)))?;
+        c.text(d, "live", &live, sp.head(2), 24.0, C_BODY, "left")?;
+    }
     if a.energy.unwrap_or(false) {
         let (bx0, bx1) = (sp.x1 - 0.34 * wdt, sp.x1);
         let (by, bh) = (sp.w.y[1] + sp.oy - 0.06 * sp.yh - 3.0 * 34.0 / sp.w.sy, 0.03 * sp.yh);

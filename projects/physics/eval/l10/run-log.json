@@ -5,11 +5,11 @@
    "expr": "g*sin(th*pi/180)/(1+k)",
    "vars": {
     "g": 9.81,
-    "th": 30,
+    "th": 6,
     "k": 1
    },
-   "cas": 2.4524999999999997,
-   "tool": 2.4524999999999997,
+   "cas": 0.5127121123278402,
+   "tool": 0.5127121123278403,
    "ok": true
   },
   {
@@ -17,11 +17,11 @@
    "expr": "g*sin(th*pi/180)/(1+k)",
    "vars": {
     "g": 9.81,
-    "th": 30,
+    "th": 6,
     "k": 0.5
    },
-   "cas": 3.2699999999999996,
-   "tool": 3.2699999999999996,
+   "cas": 0.6836161497704536,
+   "tool": 0.6836161497704537,
    "ok": true
   },
   {
@@ -29,11 +29,11 @@
    "expr": "g*sin(th*pi/180)/(1+k)",
    "vars": {
     "g": 9.81,
-    "th": 30,
+    "th": 6,
     "k": 0.4
    },
-   "cas": 3.5035714285714286,
-   "tool": 3.5035714285714286,
+   "cas": 0.7324458747540574,
+   "tool": 0.7324458747540576,
    "ok": true
   },
   {
@@ -41,10 +41,10 @@
    "expr": "2/3*g*sin(th*pi/180)",
    "vars": {
     "g": 9.81,
-    "th": 30
+    "th": 6
    },
-   "cas": 3.2699999999999996,
-   "tool": 3.2699999999999996,
+   "cas": 0.6836161497704536,
+   "tool": 0.6836161497704537,
    "ok": true
   }
  ],
@@ -85,10 +85,10 @@
    "tool": "text_title",
    "args": {
     "id": "title",
-    "text": "Rolling down an incline: a = g sin(theta) / (1 + k)",
+    "text": "Rolling race: a = g sin(theta) / (1 + k)",
     "reveal": false
    },
-   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Rolling down an incline: a = g\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Rolling race: a = g sin(theta)\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
@@ -105,19 +105,18 @@
     "x_min": 0,
     "x_max": 16,
     "y_min": 0,
-    "y_max": 8.4,
-    "y_axis": false,
+    "y_max": 9.2,
+    "axes": false,
     "scale_bar": false,
-    "axis_labels": false,
     "rect": [
      30,
-     85,
+     70,
      1220,
-     575
+     560
     ],
     "start": 0
    },
-   "r": "{\"created\":[\"world\",\"world_ground\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..8.4 m, g = 9.81 m/s^2, 76.2 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (76.2 px/m horizontally, 68.5 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,8.4],\"rect\":[30,85,1220,575],\"px_per_m\":[76.25,68.4524],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+   "r": "{\"created\":[\"world\",\"world_ground\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..9.2 m, g = 9.81 m/s^2, 76.2 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (76.2 px/m horizontally, 60.9 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,9.2],\"rect\":[30,70,1220,560],\"px_per_m\":[76.25,60.8696],\"g\":9.81,\"start\":0,\"end\":1.2}}"
   },
   {
    "tool": "phys_rotation",
@@ -125,429 +124,66 @@
     "id": "hoop",
     "mode": "rolling",
     "shape": "hoop",
-    "angle": 30,
-    "length": 3.5,
-    "size": 2.5,
-    "energy": true,
-    "duration": 10,
-    "fade_out": true,
-    "start": 0
+    "angle": 6,
+    "length": 10,
+    "radius": 0.3,
+    "size": 0.78,
+    "trail": false,
+    "readouts": false,
+    "duration": 8,
+    "start": 0,
+    "at": [
+     0,
+     4.7
+    ]
    },
-   "r": "{\"created\":[\"hoop_incline\",\"hoop_body\",\"hoop_spoke0\",\"hoop_spoke1\",\"hoop_spoke2\",\"hoop_spoke3\",\"hoop_marker\",\"hoop_centre\",\"hoop_contact\",\"hoop_contact_lbl\",\"hoop_v_arrow\",\"hoop_v_arrow_lbl\",\"hoop_trail0\",\"hoop_trail1\",\"hoop_trail2\",\"hoop_trail3\",\"hoop_trail4\",\"hoop_trail5\",\"hoop_trail6\",\"hoop_trail7\",\"hoop_trail8\",\"hoop_trail9\",\"hoop_trail10\",\"hoop_trail11\",\"hoop_trail12\",\"hoop_trail13\",\"hoop_trail14\",\"hoop_trail15\",\"hoop_trail16\",\"hoop_trail17\",\"hoop_trail18\",\"hoop_trail19\",\"hoop_trail20\",\"hoop_trail21\",\"hoop_trail22\",\"hoop_trail23\",\"hoop_trail24\",\"hoop_trail25\",\"hoop_trail26\",\"hoop_trail27\""
+   "r": "{\"created\":[\"hoop_incline\",\"hoop_body\",\"hoop_spoke0\",\"hoop_spoke1\",\"hoop_spoke2\",\"hoop_spoke3\",\"hoop_marker\",\"hoop_centre\",\"hoop_contact\",\"hoop_contact_lbl\",\"hoop_v_arrow\",\"hoop_v_arrow_lbl\"],\"changed\":[],\"summary\":\"rotation `hoop`: hoop on 6 deg, a = 0.513 m/s^2\",\"warnings\":[],\"data\":{\"mode\":\"rolling\",\"shape\":\"hoop\",\"k\":1,\"radius\":0.3,\"incline_deg\":6,\"flat\":false,\"a\":0.5127121123278403,\"v\":null,\"v_end\":3.094747527389602,\"omega_end\":10.315825091298674,\"distance\":9.34,\"revolution_time\":null,\"ke_trans_fraction\":0.5,\"ke_rot_fraction\":0.5,\"scale\":1.1795818729215524,\"trail_dots\":0,\"units\":\"m, s, m/"
   },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "hoop_trail41",
-    "start": 11.65,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_hoop_trail41\"],\"changed\":[\"hoop_trail41\"],\"summary\":\"fade out `hoop_trail41` at 11.65s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_hoop_trail41\",\"start\":11.65,\"end\":11.95}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "hoop_trail42",
-    "start": 11.65,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_hoop_trail42\"],\"changed\":[\"hoop_trail42\"],\"summary\":\"fade out `hoop_trail42` at 11.65s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_hoop_trail42\",\"start\":11.65,\"end\":11.95}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "hoop_trail43",
-    "start": 11.65,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_hoop_trail43\"],\"changed\":[\"hoop_trail43\"],\"summary\":\"fade out `hoop_trail43` at 11.65s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_hoop_trail43\",\"start\":11.65,\"end\":11.95}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "hoop_trail44",
-    "start": 11.65,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_hoop_trail44\"],\"changed\":[\"hoop_trail44\"],\"summary\":\"fade out `hoop_trail44` at 11.65s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_hoop_trail44\",\"start\":11.65,\"end\":11.95}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "hoop_trail45",
-    "start": 11.65,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_hoop_trail45\"],\"changed\":[\"hoop_trail45\"],\"summary\":\"fade out `hoop_trail45` at 11.65s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_hoop_trail45\",\"start\":11.65,\"end\":11.95}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "hoop_trail46",
-    "start": 11.65,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_hoop_trail46\"],\"changed\":[\"hoop_trail46\"],\"summary\":\"fade out `hoop_trail46` at 11.65s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_hoop_trail46\",\"start\":11.65,\"end\":11.95}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "hoop_trail47",
-    "start": 11.65,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_hoop_trail47\"],\"changed\":[\"hoop_trail47\"],\"summary\":\"fade out `hoop_trail47` at 11.65s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_hoop_trail47\",\"start\":11.65,\"end\":11.95}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "hoop_trail48",
-    "start": 11.65,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_hoop_trail48\"],\"changed\":[\"hoop_trail48\"],\"summary\":\"fade out `hoop_trail48` at 11.65s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_hoop_trail48\",\"start\":11.65,\"end\":11.95}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "hoop_trail49",
-    "start": 11.65,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_hoop_trail49\"],\"changed\":[\"hoop_trail49\"],\"summary\":\"fade out `hoop_trail49` at 11.65s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_hoop_trail49\",\"start\":11.65,\"end\":11.95}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "hoop_trail50",
-    "start": 11.65,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_hoop_trail50\"],\"changed\":[\"hoop_trail50\"],\"summary\":\"fade out `hoop_trail50` at 11.65s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_hoop_trail50\",\"start\":11.65,\"end\":11.95}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "hoop_trail51",
-    "start": 11.65,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_hoop_trail51\"],\"changed\":[\"hoop_trail51\"],\"summary\":\"fade out `hoop_trail51` at 11.65s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_hoop_trail51\",\"start\":11.65,\"end\":11.95}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "hoop_trail52",
-    "start": 11.65,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_hoop_trail52\"],\"changed\":[\"hoop_trail52\"],\"summary\":\"fade out `hoop_trail52` at 11.65s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_hoop_trail52\",\"start\":11.65,\"end\":11.95}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "hoop_trail53",
-    "start": 11.65,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_hoop_trail53\"],\"changed\":[\"hoop_trail53\"],\"summary\":\"fade out `hoop_trail53` at 11.65s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_hoop_trail53\",\"start\":11.65,\"end\":11.95}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "hoop_trail54",
-    "start": 11.65,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_hoop_trail54\"],\"changed\":[\"hoop_trail54\"],\"summary\":\"fade out `hoop_trail54` at 11.65s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_hoop_trail54\",\"start\":11.65,\"end\":11.95}}"
-  },
-  "hoop {\"mode\":\"rolling\",\"shape\":\"hoop\",\"k\":1,\"radius\":0.3,\"incline_deg\":30,\"flat\":false,\"a\":2.4524999999999997,\"v\":null,\"v_end\":3.732318314399242,\"omega_end\":12.441061047997474,\"distance\":2.84,\"revolution_time\":null,\"ke_trans_fraction\":0.5,\"ke_rot_fraction\":0.5,\"scale\":2.374607603767004,\"trail_dots\":55,\"u",
+  "hoop {\"mode\":\"rolling\",\"shape\":\"hoop\",\"k\":1,\"radius\":0.3,\"incline_deg\":6,\"flat\":false,\"a\":0.5127121123278403,\"v\":null,\"v_end\":3.094747527389602,\"omega_end\":10.315825091298674,\"distance\":9.34,\"revolution_ti",
   {
    "tool": "phys_rotation",
    "args": {
     "id": "cylinder",
     "mode": "rolling",
     "shape": "cylinder",
-    "angle": 30,
-    "length": 3.5,
-    "size": 2.5,
-    "energy": true,
-    "duration": 10,
-    "fade_out": true,
-    "start": 11.2
+    "angle": 6,
+    "length": 10,
+    "radius": 0.3,
+    "size": 0.78,
+    "trail": false,
+    "readouts": false,
+    "duration": 6.928203230275509,
+    "start": 0,
+    "at": [
+     0,
+     1.8
+    ]
    },
-   "r": "{\"created\":[\"cylinder_incline\",\"cylinder_body\",\"cylinder_spoke0\",\"cylinder_spoke1\",\"cylinder_spoke2\",\"cylinder_spoke3\",\"cylinder_marker\",\"cylinder_centre\",\"cylinder_contact\",\"cylinder_contact_lbl\",\"cylinder_v_arrow\",\"cylinder_v_arrow_lbl\",\"cylinder_trail0\",\"cylinder_trail1\",\"cylinder_trail2\",\"cylinder_trail3\",\"cylinder_trail4\",\"cylinder_trail5\",\"cylinder_trail6\",\"cylinder_trail7\",\"cylinder_trail8\",\"cylinder_trail9\",\"cylinder_trail10\",\"cylinder_trail11\",\"cylinder_trail12\",\"cylinder_trail13\",\"cylinder_trail14\",\"cylinder_trail15\",\"cylinder_trail16\",\"cylinder_trail17\",\"cylinder_trail18\",\"cylinder_"
+   "r": "{\"created\":[\"cylinder_incline\",\"cylinder_body\",\"cylinder_spoke0\",\"cylinder_spoke1\",\"cylinder_spoke2\",\"cylinder_spoke3\",\"cylinder_marker\",\"cylinder_centre\",\"cylinder_contact\",\"cylinder_contact_lbl\",\"cylinder_v_arrow\",\"cylinder_v_arrow_lbl\"],\"changed\":[],\"summary\":\"rotation `cylinder`: solid cylinder on 6 deg, a = 0.684 m/s^2\",\"warnings\":[],\"data\":{\"mode\":\"rolling\",\"shape\":\"solid cylinder\",\"k\":0.5,\"radius\":0.3,\"incline_deg\":6,\"flat\":false,\"a\":0.6836161497704537,\"v\":null,\"v_end\":3.5735066360246313,\"omega_end\":11.91168878674877,\"distance\":9.34,\"revolution_time\":null,\"ke_trans_fraction\":0.666666666"
   },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "cylinder_trail41",
-    "start": 22.849999999999998,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_cylinder_trail41\"],\"changed\":[\"cylinder_trail41\"],\"summary\":\"fade out `cylinder_trail41` at 22.85s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_cylinder_trail41\",\"start\":22.85,\"end\":23.15}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "cylinder_trail42",
-    "start": 22.849999999999998,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_cylinder_trail42\"],\"changed\":[\"cylinder_trail42\"],\"summary\":\"fade out `cylinder_trail42` at 22.85s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_cylinder_trail42\",\"start\":22.85,\"end\":23.15}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "cylinder_trail43",
-    "start": 22.849999999999998,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_cylinder_trail43\"],\"changed\":[\"cylinder_trail43\"],\"summary\":\"fade out `cylinder_trail43` at 22.85s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_cylinder_trail43\",\"start\":22.85,\"end\":23.15}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "cylinder_trail44",
-    "start": 22.849999999999998,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_cylinder_trail44\"],\"changed\":[\"cylinder_trail44\"],\"summary\":\"fade out `cylinder_trail44` at 22.85s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_cylinder_trail44\",\"start\":22.85,\"end\":23.15}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "cylinder_trail45",
-    "start": 22.849999999999998,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_cylinder_trail45\"],\"changed\":[\"cylinder_trail45\"],\"summary\":\"fade out `cylinder_trail45` at 22.85s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_cylinder_trail45\",\"start\":22.85,\"end\":23.15}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "cylinder_trail46",
-    "start": 22.849999999999998,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_cylinder_trail46\"],\"changed\":[\"cylinder_trail46\"],\"summary\":\"fade out `cylinder_trail46` at 22.85s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_cylinder_trail46\",\"start\":22.85,\"end\":23.15}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "cylinder_trail47",
-    "start": 22.849999999999998,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_cylinder_trail47\"],\"changed\":[\"cylinder_trail47\"],\"summary\":\"fade out `cylinder_trail47` at 22.85s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_cylinder_trail47\",\"start\":22.85,\"end\":23.15}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "cylinder_trail48",
-    "start": 22.849999999999998,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_cylinder_trail48\"],\"changed\":[\"cylinder_trail48\"],\"summary\":\"fade out `cylinder_trail48` at 22.85s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_cylinder_trail48\",\"start\":22.85,\"end\":23.15}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "cylinder_trail49",
-    "start": 22.849999999999998,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_cylinder_trail49\"],\"changed\":[\"cylinder_trail49\"],\"summary\":\"fade out `cylinder_trail49` at 22.85s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_cylinder_trail49\",\"start\":22.85,\"end\":23.15}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "cylinder_trail50",
-    "start": 22.849999999999998,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_cylinder_trail50\"],\"changed\":[\"cylinder_trail50\"],\"summary\":\"fade out `cylinder_trail50` at 22.85s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_cylinder_trail50\",\"start\":22.85,\"end\":23.15}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "cylinder_trail51",
-    "start": 22.849999999999998,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_cylinder_trail51\"],\"changed\":[\"cylinder_trail51\"],\"summary\":\"fade out `cylinder_trail51` at 22.85s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_cylinder_trail51\",\"start\":22.85,\"end\":23.15}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "cylinder_trail52",
-    "start": 22.849999999999998,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_cylinder_trail52\"],\"changed\":[\"cylinder_trail52\"],\"summary\":\"fade out `cylinder_trail52` at 22.85s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_cylinder_trail52\",\"start\":22.85,\"end\":23.15}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "cylinder_trail53",
-    "start": 22.849999999999998,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_cylinder_trail53\"],\"changed\":[\"cylinder_trail53\"],\"summary\":\"fade out `cylinder_trail53` at 22.85s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_cylinder_trail53\",\"start\":22.85,\"end\":23.15}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "cylinder_trail54",
-    "start": 22.849999999999998,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_cylinder_trail54\"],\"changed\":[\"cylinder_trail54\"],\"summary\":\"fade out `cylinder_trail54` at 22.85s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_cylinder_trail54\",\"start\":22.85,\"end\":23.15}}"
-  },
-  "cylinder {\"mode\":\"rolling\",\"shape\":\"solid cylinder\",\"k\":0.5,\"radius\":0.3,\"incline_deg\":30,\"flat\":false,\"a\":3.2699999999999996,\"v\":null,\"v_end\":4.309709967039545,\"omega_end\":14.365699890131818,\"distance\":2.84,\"revolution_time\":null,\"ke_trans_fraction\":0.6666666666666666,\"ke_rot_fraction\":0.3333333333333333,\"s",
+  "cylinder {\"mode\":\"rolling\",\"shape\":\"solid cylinder\",\"k\":0.5,\"radius\":0.3,\"incline_deg\":6,\"flat\":false,\"a\":0.6836161497704537,\"v\":null,\"v_end\":3.5735066360246313,\"omega_end\":11.91168878674877,\"distance\":9.34,\"r",
   {
    "tool": "phys_rotation",
    "args": {
     "id": "sphere",
     "mode": "rolling",
     "shape": "sphere",
-    "angle": 30,
-    "length": 3.5,
-    "size": 2.5,
-    "energy": true,
-    "duration": 10,
-    "fade_out": true,
-    "start": 22.4
+    "angle": 6,
+    "length": 10,
+    "radius": 0.3,
+    "size": 0.78,
+    "trail": false,
+    "readouts": false,
+    "duration": 6.693280212272604,
+    "start": 0,
+    "at": [
+     0,
+     -1.1
+    ]
    },
-   "r": "{\"created\":[\"sphere_incline\",\"sphere_body\",\"sphere_spoke0\",\"sphere_spoke1\",\"sphere_spoke2\",\"sphere_spoke3\",\"sphere_marker\",\"sphere_centre\",\"sphere_contact\",\"sphere_contact_lbl\",\"sphere_v_arrow\",\"sphere_v_arrow_lbl\",\"sphere_trail0\",\"sphere_trail1\",\"sphere_trail2\",\"sphere_trail3\",\"sphere_trail4\",\"sphere_trail5\",\"sphere_trail6\",\"sphere_trail7\",\"sphere_trail8\",\"sphere_trail9\",\"sphere_trail10\",\"sphere_trail11\",\"sphere_trail12\",\"sphere_trail13\",\"sphere_trail14\",\"sphere_trail15\",\"sphere_trail16\",\"sphere_trail17\",\"sphere_trail18\",\"sphere_trail19\",\"sphere_trail20\",\"sphere_trail21\",\"sphere_trail22\",\"sph"
+   "r": "{\"created\":[\"sphere_incline\",\"sphere_body\",\"sphere_spoke0\",\"sphere_spoke1\",\"sphere_spoke2\",\"sphere_spoke3\",\"sphere_marker\",\"sphere_centre\",\"sphere_contact\",\"sphere_contact_lbl\",\"sphere_v_arrow\",\"sphere_v_arrow_lbl\"],\"changed\":[],\"summary\":\"rotation `sphere`: solid sphere on 6 deg, a = 0.732 m/s^2\",\"warnings\":[],\"data\":{\"mode\":\"rolling\",\"shape\":\"solid sphere\",\"k\":0.4,\"radius\":0.3,\"incline_deg\":6,\"flat\":false,\"a\":0.7324458747540576,\"v\":null,\"v_end\":3.6989307834029272,\"omega_end\":12.329769278009758,\"distance\":9.34,\"revolution_time\":null,\"ke_trans_fraction\":0.7142857142857143,\"ke_rot_fraction\":0.2"
   },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "sphere_trail41",
-    "start": 34.05,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_sphere_trail41\"],\"changed\":[\"sphere_trail41\"],\"summary\":\"fade out `sphere_trail41` at 34.05s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sphere_trail41\",\"start\":34.05,\"end\":34.35}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "sphere_trail42",
-    "start": 34.05,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_sphere_trail42\"],\"changed\":[\"sphere_trail42\"],\"summary\":\"fade out `sphere_trail42` at 34.05s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sphere_trail42\",\"start\":34.05,\"end\":34.35}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "sphere_trail43",
-    "start": 34.05,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_sphere_trail43\"],\"changed\":[\"sphere_trail43\"],\"summary\":\"fade out `sphere_trail43` at 34.05s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sphere_trail43\",\"start\":34.05,\"end\":34.35}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "sphere_trail44",
-    "start": 34.05,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_sphere_trail44\"],\"changed\":[\"sphere_trail44\"],\"summary\":\"fade out `sphere_trail44` at 34.05s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sphere_trail44\",\"start\":34.05,\"end\":34.35}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "sphere_trail45",
-    "start": 34.05,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_sphere_trail45\"],\"changed\":[\"sphere_trail45\"],\"summary\":\"fade out `sphere_trail45` at 34.05s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sphere_trail45\",\"start\":34.05,\"end\":34.35}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "sphere_trail46",
-    "start": 34.05,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_sphere_trail46\"],\"changed\":[\"sphere_trail46\"],\"summary\":\"fade out `sphere_trail46` at 34.05s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sphere_trail46\",\"start\":34.05,\"end\":34.35}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "sphere_trail47",
-    "start": 34.05,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_sphere_trail47\"],\"changed\":[\"sphere_trail47\"],\"summary\":\"fade out `sphere_trail47` at 34.05s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sphere_trail47\",\"start\":34.05,\"end\":34.35}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "sphere_trail48",
-    "start": 34.05,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_sphere_trail48\"],\"changed\":[\"sphere_trail48\"],\"summary\":\"fade out `sphere_trail48` at 34.05s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sphere_trail48\",\"start\":34.05,\"end\":34.35}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "sphere_trail49",
-    "start": 34.05,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_sphere_trail49\"],\"changed\":[\"sphere_trail49\"],\"summary\":\"fade out `sphere_trail49` at 34.05s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sphere_trail49\",\"start\":34.05,\"end\":34.35}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "sphere_trail50",
-    "start": 34.05,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_sphere_trail50\"],\"changed\":[\"sphere_trail50\"],\"summary\":\"fade out `sphere_trail50` at 34.05s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sphere_trail50\",\"start\":34.05,\"end\":34.35}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "sphere_trail51",
-    "start": 34.05,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_sphere_trail51\"],\"changed\":[\"sphere_trail51\"],\"summary\":\"fade out `sphere_trail51` at 34.05s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sphere_trail51\",\"start\":34.05,\"end\":34.35}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "sphere_trail52",
-    "start": 34.05,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_sphere_trail52\"],\"changed\":[\"sphere_trail52\"],\"summary\":\"fade out `sphere_trail52` at 34.05s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sphere_trail52\",\"start\":34.05,\"end\":34.35}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "sphere_trail53",
-    "start": 34.05,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_sphere_trail53\"],\"changed\":[\"sphere_trail53\"],\"summary\":\"fade out `sphere_trail53` at 34.05s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sphere_trail53\",\"start\":34.05,\"end\":34.35}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "sphere_trail54",
-    "start": 34.05,
-    "duration": 0.3
-   },
-   "r": "{\"created\":[\"fadeout_sphere_trail54\"],\"changed\":[\"sphere_trail54\"],\"summary\":\"fade out `sphere_trail54` at 34.05s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_sphere_trail54\",\"start\":34.05,\"end\":34.35}}"
-  },
-  "sphere {\"mode\":\"rolling\",\"shape\":\"solid sphere\",\"k\":0.4,\"radius\":0.3,\"incline_deg\":30,\"flat\":false,\"a\":3.5035714285714286,\"v\":null,\"v_end\":4.460973628512694,\"omega_end\":14.869912095042315,\"distance\":2.84,\"revolution_time\":null,\"ke_trans_fraction\":0.7142857142857143,\"ke_rot_fraction\":0.28571428571428575,\"sc",
+  "sphere {\"mode\":\"rolling\",\"shape\":\"solid sphere\",\"k\":0.4,\"radius\":0.3,\"incline_deg\":6,\"flat\":false,\"a\":0.7324458747540576,\"v\":null,\"v_end\":3.6989307834029272,\"omega_end\":12.329769278009758,\"distance\":9.34,\"re",
   {
    "tool": "cas",
    "args": {
@@ -555,13 +191,13 @@
     "expr": "g*sin(th*pi/180)/(1+k)",
     "vars": {
      "g": 9.81,
-     "th": 30,
+     "th": 6,
      "k": 1
     }
    },
-   "r": "2.4524999999999997"
+   "r": "0.5127121123278402"
   },
-  "check ok: a for hoop = 2.4524999999999997",
+  "check ok: a for hoop = 0.5127121123278402",
   {
    "tool": "cas",
    "args": {
@@ -569,13 +205,13 @@
     "expr": "g*sin(th*pi/180)/(1+k)",
     "vars": {
      "g": 9.81,
-     "th": 30,
+     "th": 6,
      "k": 0.5
     }
    },
-   "r": "3.2699999999999996"
+   "r": "0.6836161497704536"
   },
-  "check ok: a for cylinder = 3.2699999999999996",
+  "check ok: a for cylinder = 0.6836161497704536",
   {
    "tool": "cas",
    "args": {
@@ -583,13 +219,13 @@
     "expr": "g*sin(th*pi/180)/(1+k)",
     "vars": {
      "g": 9.81,
-     "th": 30,
+     "th": 6,
      "k": 0.4
     }
    },
-   "r": "3.5035714285714286"
+   "r": "0.7324458747540574"
   },
-  "check ok: a for sphere = 3.5035714285714286",
+  "check ok: a for sphere = 0.7324458747540574",
   {
    "tool": "cas",
    "args": {
@@ -597,20 +233,20 @@
     "expr": "2/3*g*sin(th*pi/180)",
     "vars": {
      "g": 9.81,
-     "th": 30
+     "th": 6
     }
    },
-   "r": "3.2699999999999996"
+   "r": "0.6836161497704536"
   },
-  "check ok: solid cylinder = 2/3 g sin = 3.2699999999999996",
+  "check ok: solid cylinder = 2/3 g sin = 0.6836161497704536",
   {
    "tool": "text_add",
    "args": {
-    "id": "sb0",
-    "text": "hoop (k = 1): a = 2.45 m/s^2",
+    "id": "lab0",
+    "text": "hoop (k = 1): a = 0.51 m/s^2, v = {0.51271*hoop_t:.2f} m/s",
     "at": [
-     1255,
-     420
+     1250,
+     182
     ],
     "size": 24,
     "align": "right",
@@ -619,25 +255,25 @@
      "color": "#ff6b6b"
     }
    },
-   "r": "{\"created\":[\"sb0\"],\"changed\":[],\"summary\":\"text `sb0`: \\\"hoop (k = 1): a = 2.45 m/s^2\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"lab0\"],\"changed\":[],\"summary\":\"text `lab0`: \\\"hoop (k = 1): a = 0.51 m/s^2, \\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
-    "target": "sb0",
-    "start": 9.6,
-    "duration": 0.4
+    "target": "lab0",
+    "start": 0,
+    "duration": 0
    },
-   "r": "{\"created\":[\"fadein_sb0\"],\"changed\":[\"sb0\"],\"summary\":\"fade in `sb0` at 9.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_sb0\",\"start\":9.6,\"end\":10}}"
+   "r": "{\"created\":[\"fadein_lab0\"],\"changed\":[\"lab0\"],\"summary\":\"fade in `lab0` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_lab0\",\"start\":0,\"end\":0}}"
   },
   {
    "tool": "text_add",
    "args": {
-    "id": "sb1",
-    "text": "cylinder (k = 1/2): a = 3.27 m/s^2",
+    "id": "lab1",
+    "text": "cylinder (k = 1/2): a = 0.68 m/s^2, v = {0.68362*cylinder_t:.2f} m/s",
     "at": [
-     1255,
-     456
+     1250,
+     359
     ],
     "size": 24,
     "align": "right",
@@ -646,25 +282,25 @@
      "color": "#ffd166"
     }
    },
-   "r": "{\"created\":[\"sb1\"],\"changed\":[],\"summary\":\"text `sb1`: \\\"cylinder (k = 1/2): a = 3.27 m\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"lab1\"],\"changed\":[],\"summary\":\"text `lab1`: \\\"cylinder (k = 1/2): a = 0.68 m\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
-    "target": "sb1",
-    "start": 20.799999999999997,
-    "duration": 0.4
+    "target": "lab1",
+    "start": 0,
+    "duration": 0
    },
-   "r": "{\"created\":[\"fadein_sb1\"],\"changed\":[\"sb1\"],\"summary\":\"fade in `sb1` at 20.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_sb1\",\"start\":20.8,\"end\":21.2}}"
+   "r": "{\"created\":[\"fadein_lab1\"],\"changed\":[\"lab1\"],\"summary\":\"fade in `lab1` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_lab1\",\"start\":0,\"end\":0}}"
   },
   {
    "tool": "text_add",
    "args": {
-    "id": "sb2",
-    "text": "sphere (k = 2/5): a = 3.50 m/s^2",
+    "id": "lab2",
+    "text": "sphere (k = 2/5): a = 0.73 m/s^2, v = {0.73245*sphere_t:.2f} m/s",
     "at": [
-     1255,
-     492
+     1250,
+     535
     ],
     "size": 24,
     "align": "right",
@@ -673,24 +309,24 @@
      "color": "#4ecdc4"
     }
    },
-   "r": "{\"created\":[\"sb2\"],\"changed\":[],\"summary\":\"text `sb2`: \\\"sphere (k = 2/5): a = 3.50 m/s\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"lab2\"],\"changed\":[],\"summary\":\"text `lab2`: \\\"sphere (k = 2/5): a = 0.73 m/s\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
-    "target": "sb2",
-    "start": 32,
-    "duration": 0.4
+    "target": "lab2",
+    "start": 0,
+    "duration": 0
    },
-   "r": "{\"created\":[\"fadein_sb2\"],\"changed\":[\"sb2\"],\"summary\":\"fade in `sb2` at 32s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_sb2\",\"start\":32,\"end\":32.4}}"
+   "r": "{\"created\":[\"fadein_lab2\"],\"changed\":[\"lab2\"],\"summary\":\"fade in `lab2` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_lab2\",\"start\":0,\"end\":0}}"
   },
   {
    "tool": "text_caption",
    "args": {
     "id": "c1",
-    "text": "Hoop, k = 1: a = g sin 30 / 2 = 2.45 m/s^2. Slowest."
+    "text": "Same start, same incline: smaller k wins. Sphere, cylinder, hoop."
    },
-   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Hoop, k = 1: a = g sin 30 / 2 \\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Same start, same incline: smal\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
@@ -705,73 +341,21 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c1",
-    "start": 9.4,
+    "start": 8.200000000000001,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 9.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":9.4,\"end\":9.8}}"
-  },
-  {
-   "tool": "text_caption",
-   "args": {
-    "id": "c2",
-    "text": "Solid cylinder, k = 1/2: a = 2/3 g sin 30 = 3.27 m/s^2."
-   },
-   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Solid cylinder, k = 1/2: a = 2\\\"\",\"warnings\":[]}"
-  },
-  {
-   "tool": "anim_fade_in",
-   "args": {
-    "target": "c2",
-    "start": 12.1,
-    "duration": 0.4
-   },
-   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 12.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":12.1,\"end\":12.5}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "c2",
-    "start": 20.6,
-    "duration": 0.4
-   },
-   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 20.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":20.6,\"end\":21}}"
-  },
-  {
-   "tool": "text_caption",
-   "args": {
-    "id": "c3",
-    "text": "Solid sphere, k = 2/5: a = 3.50 m/s^2. Smaller k, bigger a: it wins."
-   },
-   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Solid sphere, k = 2/5: a = 3.5\\\"\",\"warnings\":[]}"
-  },
-  {
-   "tool": "anim_fade_in",
-   "args": {
-    "target": "c3",
-    "start": 23.299999999999997,
-    "duration": 0.4
-   },
-   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 23.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":23.3,\"end\":23.7}}"
-  },
-  {
-   "tool": "anim_fade_out",
-   "args": {
-    "target": "c3",
-    "start": 31.800000000000004,
-    "duration": 0.4
-   },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 31.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":31.8,\"end\":32.2}}"
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 8.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":8.2,\"end\":8.6}}"
   },
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"tick_overlap\",\"ids\":[\"c1\",\"world\"],\"message\":\"text `c1` overlaps the tick labels of axes `world` at t=1.8s\"},{\"severity\":\"warning\",\"code\":\"tick_overlap\",\"ids\":[\"c2\",\"world\"],\"message\":\"text `c2` overlaps the tick labels of axes `world` at t=12.8s\"},{\"severity\":\"warning\",\"code\":\"tick_overlap\",\"ids\":[\"c3\",\"world\"],\"message\":\"text `c3` overlaps the tick labels of axes `world` at t=24.0s\"}]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"cylinder_v_arrow_lbl\",\"lab1\"],\"message\":\"text of `cylinder_v_arrow_lbl` and `lab1` overlap at t=5.9s\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"hoop_v_arrow_lbl\",\"lab0\"],\"message\":\"text of `hoop_v_arrow_lbl` and `lab0` overlap at t=7.1s\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"lab2\",\"sphere_v_arrow_lbl\"],\"message\":\"text of `lab2` and `sphere_v_arrow_lbl` overlap at t=5.9s\"}]}"
   },
-  "lint before autofix: 3 issue(s): [?] text `c1` overlaps the tick labels of axes `world` at t=1.8s | [?] text `c2` overlaps the tick labels of axes `world` at t=12.8s | [?] text `c3` overlaps the tick labels of axes `world` at t=24.0s",
+  "lint before autofix: 3 issue(s): [?] text of `cylinder_v_arrow_lbl` and `lab1` overlap at t=5.9s | [?] text of `hoop_v_arrow_lbl` and `lab0` overlap at t=7.1s | [?] text of `lab2` and `sphere_v_arrow_lbl` overlap at t=5.9s",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"tick_overlap\",\"ids\":[\"c1\",\"world\"],\"what\":\"moved `c1` by (0, -24) off the tick labels of `world`\"},{\"code\":\"tick_overlap\",\"ids\":[\"c2\",\"world\"],\"what\":\"moved `c2` by (0, -24) off the tick labels of `world`\"},{\"code\":\"tick_overlap\",\"ids\":[\"c3\",\"world\"],\"what\":\"moved `c3` by (0, -24) off the tick labels of `world`\"}],\"remaining\":[],\"rounds\":1}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_overlap\",\"ids\":[\"cylinder_v_arrow_lbl\",\"lab1\"],\"what\":\"moved `lab1` by (0, -36) so `cylinder_v_arrow_lbl` and `lab1` no longer overlap\"},{\"code\":\"text_overlap\",\"ids\":[\"hoop_v_arrow_lbl\",\"lab0\"],\"what\":\"moved `lab0` by (0, -28) so `hoop_v_arrow_lbl` and `lab0` no longer overlap\"},{\"code\":\"text_overlap\",\"ids\":[\"lab2\",\"sphere_v_arrow_lbl\"],\"what\":\"moved `lab2` by (0, -32) so `lab2` and `sphere_v_arrow_lbl` no longer overlap\"}],\"remaining\":[],\"rounds\":1}}"
   },
   "autofix: fixed 3 issue(s); lint is clean",
   {
@@ -783,9 +367,9 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Rolling without slipping\\\", 35.3s, 234 objects, 507 actions, 4 vars\",\"warnings\":[],\"data\":{\"title\":\"Rolling without slipping\",\"duration\":35.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"hoop_t\":0,\"cylinder_t\":0,\"sphere_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Rolling down an incline: a…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"hoop_incline\",\"kind\":\"polygon\",\"name\":\"incline\"},{\"id\":\"hoop_body\",\"kind\":\"polygon\",\"name\":\"hoop\"},{\"id\":\"hoop_spoke0\",\"kind\":\"segment"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Rolling without slipping\\\", 9.8s, 43 objects, 47 actions, 4 vars\",\"warnings\":[],\"data\":{\"title\":\"Rolling without slipping\",\"duration\":9.8,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"hoop_t\":0,\"cylinder_t\":0,\"sphere_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Rolling race: a = g sin(the…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"hoop_incline\",\"kind\":\"polygon\",\"name\":\"incline\"},{\"id\":\"hoop_body\",\"kind\":\"polygon\",\"name\":\"hoop\"},{\"id\":\"hoop_spoke0\",\"kind\":\"segment\",\""
   },
-  "duration: 35.3s",
+  "duration: 9.8s",
   {
    "tool": "scene_save",
    "args": {
@@ -801,9 +385,9 @@
     "fps": 30,
     "path": "exports/physics/eval/l10.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l10.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1059,\"encoded_frames\":1059,\"duration\":35.3,\"scene_duration\":35.3,\"size_bytes\":7795493,\"elapsed_s\":30.47}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l10.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":294,\"encoded_frames\":294,\"duration\":9.8,\"scene_duration\":9.8,\"size_bytes\":3008066,\"elapsed_s\":5.67}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l10.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1059,\"encoded_frames\":1059,\"duration\":35.3,\"scene_duration\":35.3,\"size_bytes\":7795493,\"elapsed_s\":30.47}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l10.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":294,\"encoded_frames\":294,\"duration\":9.8,\"scene_duration\":9.8,\"size_bytes\":3008066,\"elapsed_s\":5.67}",
   "done"
  ]
 }

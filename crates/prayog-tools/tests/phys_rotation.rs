@@ -201,7 +201,22 @@ fn rolling_at_offsets_the_whole_drawing_and_default_is_unchanged() {
         let (x1, y1) = xy(&c, id, "r_t", 0.7);
         assert!((x1 - x0 - 1.5).abs() < 1e-9 && (y1 - y0 + 2.0).abs() < 1e-9, "{id}: {x0},{y0} -> {x1},{y1}");
     }
-    let (ya, yc) = (obj(&a, "r_info")["y"].clone(), obj(&c, "r_info")["y"].clone());
+    let (ya, yc) = (obj(&a, "r_info")["at"][1].clone(), obj(&c, "r_info")["at"][1].clone());
     let (ya, yc) = (ev(&a, &ya, "r_t", 0.0), ev(&c, &yc, "r_t", 0.0));
     assert!((yc - ya + 2.0).abs() < 1e-9);
+}
+
+#[test]
+fn rolling_readouts_false_drops_only_the_header_texts() {
+    let mut a = session();
+    run(&mut a, json!({"id": "r", "mode": "rolling", "angle": 20, "start": 0}));
+    let mut b = session();
+    run(&mut b, json!({"id": "r", "mode": "rolling", "angle": 20, "start": 0, "readouts": false}));
+    valid(&b);
+    let ids = |s: &Session| -> Vec<String> { s.scene()["objects"].as_array().unwrap().iter().map(|o| o["id"].as_str().unwrap().to_string()).collect() };
+    let (ia, ib) = (ids(&a), ids(&b));
+    for gone in ["r_info", "r_accel", "r_live"] {
+        assert!(ia.contains(&gone.to_string()) && !ib.contains(&gone.to_string()), "{gone}");
+    }
+    assert_eq!(ia.len(), ib.len() + 3);
 }
