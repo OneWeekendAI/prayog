@@ -91,7 +91,7 @@ fn p4_counts_help_and_examples() {
         let ex: Value = serde_json::from_str(t.example).unwrap();
         (t.check_args)(ex).unwrap_or_else(|e| panic!("{} example: {e}", t.name));
     }
-    assert_eq!(n, 52);
+    assert_eq!(n, 54);
 }
 
 #[test]
