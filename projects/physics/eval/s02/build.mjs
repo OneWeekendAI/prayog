@@ -25,7 +25,7 @@ await lesson("eval/s02", async ({ call, check, caption, log, prompt, here }) => 
   await check("Earth impact v = g t", "g*t", { g: gE, t: tE }, e.data.impact_speed, 5e-3);
   await check("Moon impact v = g t", "g*t", { g: gM, t: tM }, m.data.impact_speed, 5e-3);
   await check("same height: s = u t + a t^2/2, u = 0", "0*t + g*t^2/2", { g: gM, t: tM }, H, 5e-3);
-  await caption("c1", `Drop two balls from ${H} m.`, 0.1, 2.4);
-  await caption("c2", "Gravity: v = g t, s = g t²/2.", 2.4, 4.5);
-  await caption("c3", `Earth ${tE.toFixed(1)} s, Moon ${tM.toFixed(1)} s.`, 4.5, endAll - 0.2);
+  await caption("c1", `Drop two balls from ${H} m.`, 0.1, 2.2);
+  await caption("c2", "Gravity: v = g t, s = g t²/2.", 2.2, 4.2);
+  await caption("c3", `Earth ${tE.toFixed(1)} s, Moon ${tM.toFixed(1)} s.`, 4.2, endAll + 0.3);
 });

@@ -308,10 +308,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c1",
-    "start": 2,
+    "start": 1.8000000000000003,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":2,\"end\":2.4}}"
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 1.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":1.8,\"end\":2.2}}"
   },
   {
    "tool": "text_caption",
@@ -325,19 +325,19 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "c2",
-    "start": 2.4,
+    "start": 2.2,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 2.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":2.4,\"end\":2.8}}"
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 2.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":2.2,\"end\":2.6}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c2",
-    "start": 4.1,
+    "start": 3.8000000000000003,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 4.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":4.1,\"end\":4.5}}"
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 3.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":3.8,\"end\":4.2}}"
   },
   {
    "tool": "text_caption",
@@ -351,30 +351,30 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "c3",
-    "start": 4.5,
+    "start": 4.2,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 4.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":4.5,\"end\":4.9}}"
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 4.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":4.2,\"end\":4.6}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 5.414,
+    "start": 5.914,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 5.414s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":5.414,\"end\":5.814}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 5.914s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":5.914,\"end\":6.314}}"
   },
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"2 issue(s): 0 error(s), 2 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":2,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 1.7s but needs 1.9s to read or hear (29 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 0.9s but needs 1.6s to read or hear (24 chars)\"}]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"2 issue(s): 0 error(s), 2 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":2,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 1.7s but needs 1.8s to read or hear (27 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 1.6s but needs 1.9s to read or hear (29 chars)\"}]}}"
   },
-  "lint before autofix: 2 issue(s): [?] caption `c2` is shown for 1.7s but needs 1.9s to read or hear (29 chars) | [?] caption `c3` is shown for 0.9s but needs 1.6s to read or hear (24 chars)",
+  "lint before autofix: 2 issue(s): [?] caption `c1` is shown for 1.7s but needs 1.8s to read or hear (27 chars) | [?] caption `c2` is shown for 1.6s but needs 1.9s to read or hear (29 chars)",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.3s longer (needs 1.9s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 0.8s longer (needs 1.6s to read)\"}],\"remaining\":[],\"rounds\":1}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.2s longer (needs 1.8s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.4s longer (needs 1.9s to read)\"}],\"remaining\":[],\"rounds\":1}}"
   },
   "autofix: fixed 2 issue(s); lint is clean",
   {
@@ -404,9 +404,9 @@
     "fps": 30,
     "path": "exports/physics/eval/s02.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":237,\"encoded_frames\":237,\"duration\":7.9,\"scene_duration\":7.9,\"size_bytes\":783589,\"elapsed_s\":3.59}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":237,\"encoded_frames\":237,\"duration\":7.9,\"scene_duration\":7.9,\"size_bytes\":783589,\"elapsed_s\":3.1}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":237,\"encoded_frames\":237,\"duration\":7.9,\"scene_duration\":7.9,\"size_bytes\":783589,\"elapsed_s\":3.59}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/s02.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":237,\"encoded_frames\":237,\"duration\":7.9,\"scene_duration\":7.9,\"size_bytes\":783589,\"elapsed_s\":3.1}",
   "done"
  ]
 }
