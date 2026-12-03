@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { lesson } from "../../lib.mjs";
 
-const T = 2.5, slow = 3.0, x0 = 1.7, size = 2.4; // physical seconds of motion, playback s per physical s
+const T = 2.5, slow = 2.5, x0 = 1.7, size = 2.4; // physical seconds of motion, playback s per physical s
 const A = { m: 2, F: 2 }, B = { m: 2, F: 4 }, C = { m: 4, F: 2 };
 for (const L of [A, B, C]) { L.a = L.F / L.m; L.v = L.a * T; L.s = 0.5 * L.a * T * T; }
 const r1 = 1.0, r1End = r1 + T * slow, rew = r1End + 0.4, r2 = rew + 2.0, r2End = r2 + T * slow;
@@ -12,26 +12,26 @@ await lesson("eval/s05", async ({ call, check, caption, log, prompt, here }) => 
   await call("scene_new", { title: "Newton's second law", aspect: "16:9", audience: "secondary" });
   await call("text_title", { id: "title", text: "Newton's second law: F = m a" });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
-  const lanes = [["A", A, 76], ["B", B, 252], ["C", C, 428]];
+  const lanes = [["A", A, 76], ["B", B, 254], ["C", C, 432]];
   for (const [k, L, y] of lanes) {
-    await call("phys_world", { id: "w" + k, x_max: 10.5, y_max: 1.8, rect: [40, y, 800, 150], y_axis: false, start: 0, scale_bar: false, axis_labels: true });
+    await call("phys_world", { id: "w" + k, x_max: 10.5, y_max: 1.8, rect: [30, y, 880, 148], y_axis: false, start: 0, scale_bar: false, axis_labels: true });
     await call("var_add", { name: "t" + k, value: 0 });
     const xe = `${x0}+0.5*${L.a}*t${k}^2`;
     await call("phys_body", { id: "b" + k, world: "w" + k, kind: "block", x: xe, size, start: 0 });
     const on = k === "C" ? rew + 1 : 0, off = k === "B" ? rew : r2End + 0.3;
     await call("phys_vector", { id: "f" + k, world: "w" + k, body: "b" + k, vx: L.F, vy: 0, kind: "force", label: `F = ${L.F} N`, scale: 0.45, start: on, until: off, fade_at_rest: false });
     await call("phys_vector", { id: "a" + k, world: "w" + k, at: [xe, 1.12], vx: L.a, vy: 0, kind: "acceleration", label: `a = ${L.a} m/s²`, scale: 0.55, start: on, until: off, fade_at_rest: false });
-    await call("text_value", { id: "ro" + k, template: `m = ${L.m} kg\nv = {${L.a}*t${k}:.1f} m/s\nx = {0.5*${L.a}*t${k}^2:.1f} m`, at: [900, y + 38], size: 38, align: "left", reveal: false });
+    await call("text_value", { id: "ro" + k, template: `m = ${L.m} kg\nv = {${L.a}*t${k}:.1f} m/s\nx = {0.5*${L.a}*t${k}^2:.1f} m`, at: [960, y + 40], size: 34, align: "left", reveal: false });
     await call("anim_fade_in", { target: "ro" + k, start: 0, duration: 0 });
   }
   const run = async (k, t0) => call("anim_tween_var", { var: "t" + k, from: 0, to: T, start: t0, duration: T * slow, ease: "linear" });
   const back = async (k) => call("anim_tween_var", { var: "t" + k, from: T, to: 0, start: rew, duration: 0.8, ease: "linear" });
   await run("A", r1); await run("B", r1); await back("A"); await back("B"); await run("A", r2); await run("C", r2);
-  await caption("c1", `A ${A.m} kg block, pushed by ${A.F} N: a = ${A.a} m/s².`, 0.3, 3.8);
-  await caption("c2", `Double the force: a = ${B.F}/${B.m} = ${B.a} m/s². Twice the a.`, 4.0, r1End - 0.1);
-  await caption("c3", "Reset. Now double the mass.", rew, r2 - 0.1);
-  await caption("c4", `Double the mass: a = ${C.F}/${C.m} = ${C.a} m/s², half as much.`, r2 + 0.2, r2 + 3.7);
-  await caption("c5", "a = F/m: more force, more a; more mass, less a.", r2 + 3.9, r2End + 1.0);
+  await caption("c1", `A ${A.m} kg block, pushed by ${A.F} N: a = ${A.a} m/s².`, 0.3, 3.5);
+  await caption("c2", `Double the force: a = ${B.F}/${B.m} = ${B.a} m/s².`, 3.5, r1End - 0.1);
+  await caption("c3", "Reset. Now double the mass.", rew, r2 + 0.5);
+  await caption("c4", `Double the mass: a = ${C.F}/${C.m} = ${C.a} m/s².`, r2 + 0.5, r2 + 3.6);
+  await caption("c5", "a = F/m: more mass, less a.", r2 + 3.6, r2End);
   log(`ends: r1 ${r1End} r2 ${r2End}`);
   const ratio = (L) => `F/m`;
   for (const [n, L] of [["A", A], ["B", B], ["C", C]]) {
