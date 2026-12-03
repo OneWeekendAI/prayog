@@ -96,8 +96,8 @@ pub fn put_contact_shadow(d: &mut Doc, id: &str, w: &World, xe: &str, ye: &str, 
             [format!("({xe})+{}*{k}", n(rx * t.cos())), format!("{}+{}*{k}", n(cy), n(ry * t.sin()))]
         })
         .collect();
-    put(d, json!({"id": id, "label": "contact shadow", "type": "polygon", "on": w.id, "closed": true, "color": P_SHADOW, "width": 0, "fill": P_SHADOW, "fill_opacity": 0.8,
-        "opacity": format!("max(0.25,1-0.6*max(0,{ye})/{})", n(h_ref.max(0.5))),
-        "points": pts, "style": {"shadow": {"dx": 0, "dy": 0, "blur": 9, "color": P_SHADOW, "opacity": 0.7}}}));
+    put(d, json!({"id": id, "label": "contact shadow", "type": "polygon", "on": w.id, "closed": true, "color": P_SHADOW, "width": 0, "fill": P_SHADOW, "fill_opacity": 0.5,
+        "opacity": format!("max(0.2,1-0.6*max(0,{ye})/{})", n(h_ref.max(0.5))),
+        "points": pts, "style": {"shadow": {"dx": 0, "dy": 0, "blur": 14, "color": P_SHADOW, "opacity": 0.4}}}));
     Ok(())
 }

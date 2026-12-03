@@ -116,3 +116,45 @@ fn spring_flat_is_the_old_ir() {
     call(&mut w, "phys_shm", json!({"mass": 1, "k": 4, "amplitude": 1.5, "start": 0, "graph": false})).unwrap();
     assert!(obj(&w, "spring_shadow").is_none());
 }
+
+fn circuit_scene(style: Option<&str>) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 14, "y_max": 8, "start": 0})).unwrap();
+    let mut a = json!({"layout": "series", "resistors": [4, 5], "bulb": true, "rated_power": 8, "start": 0});
+    if let Some(st) = style {
+        a["style"] = json!(st);
+    }
+    call(&mut s, "phys_circuit", a).unwrap();
+    s
+}
+
+#[test]
+fn circuit_default_is_styled() {
+    let s = circuit_scene(None);
+    assert!(obj(&s, "circ_board").unwrap()["style"]["extrude"].is_object(), "board with depth");
+    assert!(obj(&s, "circ_batt_body").unwrap()["style"]["gradient"].is_object(), "shaded battery");
+    assert!(obj(&s, "circ_r1_body").is_some(), "resistor block");
+    assert_eq!(obj(&s, "circ_bulb").unwrap()["style"]["gradient"]["kind"], "radial");
+    assert!(obj(&s, "circ_glow").unwrap()["style"]["shadow"]["blur"].as_f64().unwrap() > 10.0, "glow halo");
+    assert!(obj(&s, "circ_wire0").unwrap()["style"]["shadow"].is_object() && obj(&s, "circ_wire0_hi").is_some(), "copper wires");
+    assert!(obj(&s, "circ_dot0_0").unwrap()["style"]["gradient"].is_object(), "highlighted charge dots");
+}
+
+#[test]
+fn circuit_flat_is_the_old_ir() {
+    let s = circuit_scene(Some("flat"));
+    for o in objects(&s) {
+        let id = o["id"].as_str().unwrap();
+        assert!(o.get("style").is_none(), "{id}: flat must not carry style");
+        assert!(!["_board", "_body", "_cap", "_hi"].iter().any(|x| id.ends_with(x)), "{id} is 2.5D only");
+    }
+    assert_eq!(obj(&s, "circ_wire0").unwrap()["color"], "#c9ced6");
+    assert_eq!(obj(&s, "circ_r1").unwrap()["color"], "#ff8a65");
+    assert_eq!(obj(&s, "circ_batt_plus").unwrap()["color"], "#ffd166");
+    // a flat world is inherited
+    let mut w = all_on();
+    call(&mut w, "phys_world", json!({"x_max": 14, "y_max": 8, "style": "flat", "start": 0})).unwrap();
+    call(&mut w, "phys_circuit", json!({"start": 0})).unwrap();
+    assert!(obj(&w, "circ_board").is_none());
+    assert!(call(&mut w, "phys_circuit", json!({"id": "q", "style": "wobbly"})).is_err());
+}

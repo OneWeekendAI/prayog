@@ -28,8 +28,22 @@ fn spring(style: &str) -> Session {
     s
 }
 
+fn circuit(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 14, "y_max": 8, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_circuit", json!({"layout": "parallel", "v": 9, "resistors": [6, 3], "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn circuit_bulb(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 14, "y_max": 8, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_circuit", json!({"layout": "series", "v": 9, "resistors": [4, 5], "bulb": true, "rated_power": 8, "style": style, "start": 0})).unwrap();
+    s
+}
+
 fn scenes() -> Vec<(&'static str, Build)> {
-    vec![("projectile", projectile), ("spring", spring)]
+    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb)]
 }
 
 fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {
