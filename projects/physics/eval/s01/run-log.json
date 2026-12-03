@@ -4,48 +4,48 @@
    "what": "v = u + a t",
    "expr": "u + a*t",
    "vars": {
-    "u": 4,
-    "a": 3,
+    "u": 3,
+    "a": 2,
     "t": 6
    },
-   "cas": 22,
-   "tool": 22,
+   "cas": 15,
+   "tool": 15,
    "ok": true
   },
   {
    "what": "a = (v - u)/t",
    "expr": "(v - u)/t",
    "vars": {
-    "v": 22,
-    "u": 4,
+    "v": 15,
+    "u": 3,
     "t": 6
    },
-   "cas": 3,
-   "tool": 3,
+   "cas": 2,
+   "tool": 2,
    "ok": true
   },
   {
    "what": "x = u t + a t^2/2",
    "expr": "u*t + a*t^2/2",
    "vars": {
-    "u": 4,
-    "a": 3,
+    "u": 3,
+    "a": 2,
     "t": 6
    },
-   "cas": 78,
-   "tool": 78,
+   "cas": 54,
+   "tool": 54,
    "ok": true
   },
   {
    "what": "tool displacement",
    "expr": "u*t + a*t^2/2",
    "vars": {
-    "u": 4,
-    "a": 3,
+    "u": 3,
+    "a": 2,
     "t": 6
    },
-   "cas": 78,
-   "tool": 78,
+   "cas": 54,
+   "tool": 54,
    "ok": true
   }
  ],
@@ -103,8 +103,8 @@
   {
    "tool": "phys_world",
    "args": {
-    "x_max": 140,
-    "y_max": 24,
+    "x_max": 88,
+    "y_max": 20,
     "y_axis": false,
     "scale_bar": false,
     "axis_labels": true,
@@ -112,31 +112,31 @@
      60,
      120,
      1160,
-     235
+     275
     ],
     "start": 0
    },
-   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\"],\"changed\":[],\"summary\":\"world `world`: x 0..140 m, y 0..24 m, g = 9.81 m/s^2, 8.3 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (8.3 px/m horizontally, 9.8 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,140],\"y_range\":[0,24],\"rect\":[60,120,1160,235],\"px_per_m\":[8.2857,9.7917],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\"],\"changed\":[],\"summary\":\"world `world`: x 0..88 m, y 0..20 m, g = 9.81 m/s^2, 13.2 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (13.2 px/m horizontally, 13.8 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,88],\"y_range\":[0,20],\"rect\":[60,120,1160,275],\"px_per_m\":[13.1818,13.75],\"g\":9.81,\"start\":0,\"end\":1.2}}"
   },
   {
    "tool": "phys_kinematics",
    "args": {
-    "u": 4,
-    "a": 3,
+    "u": 3,
+    "a": 2,
     "time": 6,
     "duration": 15,
     "fade_out": false,
-    "size": 22,
+    "size": 12,
     "graph_rect": [
      60,
-     430,
+     470,
      1160,
-     190
+     170
     ],
     "id": "kin",
     "start": 0
    },
-   "r": "{\"created\":[\"kin\",\"kin_v\",\"kin_a\",\"kin_xt_axes\",\"kin_xt\",\"kin_xt_dot\",\"kin_xt_xlab\",\"kin_xt_ylab\",\"kin_vt_axes\",\"kin_vt\",\"kin_vt_dot\",\"kin_vt_xlab\",\"kin_vt_ylab\"],\"changed\":[],\"summary\":\"kinematics `kin`: s = 78.0 m, v = 22.0 m/s after 6 s\",\"warnings\":[],\"data\":{\"id\":\"kin\",\"time_tracker\":\"kin_t\",\"u\":4,\"a\":3,\"duration\":6,\"x0\":15.8,\"displacement\":78,\"final_position\":93.8,\"final_speed\":22,\"x_expr\":\"(15.8)+(4)*kin_t+(1.5)*kin_t^2\",\"v_expr\":\"(4)+(3)*kin_t\",\"start\":0,\"motion_starts\":0.8,\"end\":15.8,\"time_scale\":2.5}}"
+   "r": "{\"created\":[\"kin\",\"kin_v\",\"kin_a\",\"kin_xt_axes\",\"kin_xt\",\"kin_xt_dot\",\"kin_xt_xlab\",\"kin_xt_ylab\",\"kin_vt_axes\",\"kin_vt\",\"kin_vt_dot\",\"kin_vt_xlab\",\"kin_vt_ylab\"],\"changed\":[],\"summary\":\"kinematics `kin`: s = 54.0 m, v = 15.0 m/s after 6 s\",\"warnings\":[],\"data\":{\"id\":\"kin\",\"time_tracker\":\"kin_t\",\"u\":3,\"a\":2,\"duration\":6,\"x0\":8.8,\"displacement\":54,\"final_position\":62.8,\"final_speed\":15,\"x_expr\":\"(8.8)+(3)*kin_t+(1)*kin_t^2\",\"v_expr\":\"(3)+(2)*kin_t\",\"start\":0,\"motion_starts\":0.8,\"end\":15.8,\"time_scale\":2.5}}"
   },
   {
    "tool": "anim_fade_out",
@@ -147,12 +147,12 @@
    },
    "r": "{\"created\":[\"fadeout_kin_label\"],\"changed\":[\"kin_label\"],\"summary\":\"fade out `kin_label` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_kin_label\",\"start\":0,\"end\":0}}"
   },
-  "{\"id\":\"kin\",\"time_tracker\":\"kin_t\",\"u\":4,\"a\":3,\"duration\":6,\"x0\":15.8,\"displacement\":78,\"final_position\":93.8,\"final_speed\":22,\"x_expr\":\"(15.8)+(4)*kin_t+(1.5)*kin_t^2\",\"v_expr\":\"(4)+(3)*kin_t\",\"start\":0,\"motion_starts\":0.8,\"end\":15.8,\"time_scale\":2.5}",
+  "{\"id\":\"kin\",\"time_tracker\":\"kin_t\",\"u\":3,\"a\":2,\"duration\":6,\"x0\":8.8,\"displacement\":54,\"final_position\":62.8,\"final_speed\":15,\"x_expr\":\"(8.8)+(3)*kin_t+(1)*kin_t^2\",\"v_expr\":\"(3)+(2)*kin_t\",\"start\":0,\"motion_starts\":0.8,\"end\":15.8,\"time_scale\":2.5}",
   {
    "tool": "text_value",
    "args": {
     "id": "readout",
-    "template": "t = {kin_t:.1f} s     v = {4+3*kin_t:.1f} m/s     x = {4*kin_t+0.5*3*kin_t^2:.1f} m",
+    "template": "t = {kin_t:.1f} s     v = {3+2*kin_t:.1f} m/s     x = {3*kin_t+0.5*2*kin_t^2:.1f} m",
     "at": [
      640,
      102
@@ -161,7 +161,7 @@
     "align": "center",
     "reveal": false
    },
-   "r": "{\"created\":[\"readout\"],\"changed\":[],\"summary\":\"live text `readout`: \\\"t = {kin_t:.1f} s     v = {4+3\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"readout\"],\"changed\":[],\"summary\":\"live text `readout`: \\\"t = {kin_t:.1f} s     v = {3+2\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
@@ -178,63 +178,63 @@
     "op": "evaluate",
     "expr": "u + a*t",
     "vars": {
-     "u": 4,
-     "a": 3,
+     "u": 3,
+     "a": 2,
      "t": 6
     }
    },
-   "r": "22"
+   "r": "15"
   },
-  "check ok: v = u + a t = 22",
+  "check ok: v = u + a t = 15",
   {
    "tool": "cas",
    "args": {
     "op": "evaluate",
     "expr": "(v - u)/t",
     "vars": {
-     "v": 22,
-     "u": 4,
+     "v": 15,
+     "u": 3,
      "t": 6
     }
    },
-   "r": "3"
+   "r": "2"
   },
-  "check ok: a = (v - u)/t = 3",
+  "check ok: a = (v - u)/t = 2",
   {
    "tool": "cas",
    "args": {
     "op": "evaluate",
     "expr": "u*t + a*t^2/2",
     "vars": {
-     "u": 4,
-     "a": 3,
+     "u": 3,
+     "a": 2,
      "t": 6
     }
    },
-   "r": "78"
+   "r": "54"
   },
-  "check ok: x = u t + a t^2/2 = 78",
+  "check ok: x = u t + a t^2/2 = 54",
   {
    "tool": "cas",
    "args": {
     "op": "evaluate",
     "expr": "u*t + a*t^2/2",
     "vars": {
-     "u": 4,
-     "a": 3,
+     "u": 3,
+     "a": 2,
      "t": 6
     }
    },
-   "r": "78"
+   "r": "54"
   },
-  "check ok: tool displacement = 78",
+  "check ok: tool displacement = 54",
   {
    "tool": "text_caption",
    "args": {
     "id": "c1",
-    "text": "A cart moves right at 4 m/s and speeds up."
+    "text": "A cart moves right at 3 m/s and speeds up."
    },
-   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A cart moves right at 4 m/s an\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A cart moves right at 3 m/s an\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
@@ -284,9 +284,9 @@
    "tool": "text_caption",
    "args": {
     "id": "c3",
-    "text": "Acceleration: 3 m/s² means v gains 3 m/s each second."
+    "text": "Acceleration: 2 m/s² means v gains 2 m/s each second."
    },
-   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Acceleration: 3 m/s² means v g\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Acceleration: 2 m/s² means v g\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
@@ -310,9 +310,9 @@
    "tool": "text_caption",
    "args": {
     "id": "c4",
-    "text": "After 6 s: v = 22 m/s, so a = (22 - 4)/6 = 3 m/s²."
+    "text": "After 6 s: v = 15 m/s, so a = (15 - 3)/6 = 2 m/s²."
    },
-   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"After 6 s: v = 22 m/s, so a = \\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"After 6 s: v = 15 m/s, so a = \\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
@@ -335,15 +335,15 @@
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"2 issue(s): 0 error(s), 2 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":2,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 3.3s but needs 3.5s to read or hear (53 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c4\"],\"message\":\"caption `c4` is shown for 3.0s but needs 3.3s to read or hear (50 chars)\"}]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"10 issue(s): 0 error(s), 10 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":10,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 3.3s but needs 3.5s to read or hear (53 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c4\"],\"message\":\"caption `c4` is shown for 3.0s but needs 3.3s to read or hear (50 chars)\"},{\"severity\":\"warning\",\"code\":\"tick_overlap\",\"ids\":[\"c1\",\"kin_vt_axes\"],\"message\":\"text `c1` overlaps the tick labels of axes `kin_vt_axes` at t=1.0s\"},{\"se"
   },
-  "lint before autofix: 2 issue(s): [?] caption `c3` is shown for 3.3s but needs 3.5s to read or hear (53 chars) | [?] caption `c4` is shown for 3.0s but needs 3.3s to read or hear (50 chars)",
+  "lint before autofix: 10 issue(s): [?] caption `c3` is shown for 3.3s but needs 3.5s to read or hear (53 chars) | [?] caption `c4` is shown for 3.0s but needs 3.3s to read or hear (50 chars) | [?] text `c1` overlaps the tick labels of axes `kin_vt_axes` at t=1.0s | [?] text `c1` overlaps the tick labels of axes `kin_xt_axes` at t=1.0s | [?] text `c2` overlaps the tick labels of axes `kin_vt_axes` at t=5.0s | [?] text `c2` overlaps the tick labels of axes `kin_xt_axes` at t=5.0s | [?] text `c3` overlaps the tick labels of axes `kin_vt_axes` at t=8.8s | [?] text `c3` overlaps the tick labels of axes `kin_xt_axes` at t=8.8s | [?] text `c4` overlaps the tick labels of axes `kin_vt_axes` at t=12.5s | [?] text `c4` overlaps the tick labels of axes `kin_xt_axes` at t=12.5s",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 0.3s longer (needs 3.5s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c4\"],\"what\":\"caption `c4` now stays 0.4s longer (needs 3.3s to read)\"}],\"remaining\":[],\"rounds\":1}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 6 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 0.3s longer (needs 3.5s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c4\"],\"what\":\"caption `c4` now stays 0.4s longer (needs 3.3s to read)\"},{\"code\":\"tick_overlap\",\"ids\":[\"c1\",\"kin_vt_axes\"],\"what\":\"moved `c1` by (0, 27) off the tick labels of `kin_vt_axes`\"},{\"code\":\"tick_overlap\",\"ids\":[\"c2\",\"kin_vt_axes\"],\"what\":\"moved `c2` by (0, 27) off the tick labels of `kin_vt_axes`\"},{\"code\":\"tick_overlap\",\"ids\":[\"c3"
   },
-  "autofix: fixed 2 issue(s); lint is clean",
+  "autofix: fixed 6 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -371,9 +371,9 @@
     "fps": 30,
     "path": "exports/physics/eval/s01.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/s01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":516,\"encoded_frames\":516,\"duration\":17.2,\"scene_duration\":17.2,\"size_bytes\":1811131,\"elapsed_s\":11.89}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/s01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":516,\"encoded_frames\":516,\"duration\":17.2,\"scene_duration\":17.2,\"size_bytes\":1819664,\"elapsed_s\":3.87}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/s01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":516,\"encoded_frames\":516,\"duration\":17.2,\"scene_duration\":17.2,\"size_bytes\":1811131,\"elapsed_s\":11.89}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/s01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":516,\"encoded_frames\":516,\"duration\":17.2,\"scene_duration\":17.2,\"size_bytes\":1819664,\"elapsed_s\":3.87}",
   "done"
  ]
 }
