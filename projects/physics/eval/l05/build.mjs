@@ -15,7 +15,7 @@ await lesson("eval/l05", async ({ call, check, caption, log }) => {
   log(JSON.stringify(b.data).slice(0, 300));
   const c = await mk("ic", { motion: "pull_out", speed: 1 }, b, 7, true);
   log(JSON.stringify(c.data).slice(0, 300));
-  const d = await mk("id", { motion: "magnet" }, c, 7, false);
+  const d = await mk("id", { motion: "magnet" }, c, 5.6, false);
   log(JSON.stringify(d.data).slice(0, 300));
   for (const [p, hdr] of [["ia", "n = 50, v = 1 m/s"], ["ib", "n = 50, v = 2 m/s"], ["ic", "n = 50, v = 1 m/s, pulled out"], ["id", "n = 50, magnet passes through"]]) {
     await setText(call, `${p}_n`, "n = 50");
