@@ -39,6 +39,7 @@ pub mod lesson;
 pub mod output;
 pub mod narration;
 pub mod physics;
+pub mod physics_look;
 pub mod physics_motion;
 pub mod physics_fbd;
 pub mod physics_recipes;

@@ -1,0 +1,103 @@
+//! Shared 2.5D look of the physics tools. `style: "2.5d"` (default) adds depth: an earth slab with a lit top plane under the
+//! ground line, shaded and shadowed bodies, a ground contact shadow, a glowing trail and ringed markers. `style: "flat"`
+//! draws none of it (no `style` data, no extra objects). `phys_world` stores its choice on the world (`phys_style`);
+//! the other tools inherit it and a per-tool `style` overrides it.
+use super::physics::*;
+use crate::outcome::{Result, ToolError};
+use crate::session::Doc;
+use serde_json::{json, Value};
+
+/// Dark-background friendly 2.5D palette.
+pub const P_TOP_LIT: &str = "#b08d6a";
+pub const P_TOP_FAR: &str = "#8a6a4f";
+pub const P_FRONT_TOP: &str = "#6b4e3a";
+pub const P_FRONT_BOT: &str = "#2f2119";
+pub const P_EDGE: &str = "#d9b98f";
+pub const P_SHADOW: &str = "#000000";
+
+/// Parse a `style` argument. `None` means "inherit".
+pub fn parse_style(arg: &Option<String>) -> Result<Option<bool>> {
+    match arg.as_deref().map(|s| s.to_lowercase()) {
+        None => Ok(None),
+        Some(s) if matches!(s.as_str(), "2.5d" | "25d" | "2_5d") => Ok(Some(true)),
+        Some(s) if s == "flat" => Ok(Some(false)),
+        Some(s) => Err(ToolError(format!("unknown style `{s}` (`2.5d` (default) or `flat`)"))),
+    }
+}
+
+/// Is the 2.5D look on for a tool: its own `style`, else the world's, else on.
+pub fn is_25d(w: &World, arg: &Option<String>) -> Result<bool> {
+    Ok(parse_style(arg)?.unwrap_or(w.style25))
+}
+
+/// Linear gradient style for a filled polygon (top to bottom), with optional soft shadow and top highlight.
+pub fn slab_style(top: &str, bottom: &str, shadow: Option<(f64, f64, f64)>, highlight: Option<&str>) -> Value {
+    let mut st = json!({"gradient": {"kind": "linear", "angle": 90, "stops": [top, bottom]}});
+    if let Some((dy, blur, op)) = shadow {
+        st["shadow"] = json!({"dx": 0, "dy": dy, "blur": blur, "color": P_SHADOW, "opacity": op});
+    }
+    if let Some(c) = highlight {
+        st["highlight"] = json!({"color": c, "opacity": 0.55, "width": 2});
+    }
+    st
+}
+
+/// A glowing, shaded ball look for the group of a body: radial gradient, top highlight, soft shadow.
+pub fn ball_style() -> Value {
+    json!({"preset": "raised", "gradient": {"kind": "radial", "stops": ["lighter:0.7", "darker:0.35"]},
+        "highlight": {"opacity": 0.7, "width": 3}, "shadow": {"dx": 3, "dy": 6, "blur": 10, "color": P_SHADOW, "opacity": 0.55}})
+}
+
+/// A raised block/cart look: gradient body, bevelled edge, soft shadow.
+pub fn box_style() -> Value {
+    json!({"preset": "raised", "gradient": {"kind": "linear", "angle": 90, "stops": ["lighter:0.35", "darker:0.3"]},
+        "corner_radius": 4, "highlight": {"opacity": 0.6, "width": 2}, "shadow": {"dx": 2, "dy": 6, "blur": 9, "color": P_SHADOW, "opacity": 0.5}})
+}
+
+/// Replace the `style` of the object `id`.
+pub fn set_style(d: &mut Doc, id: &str, st: Value) {
+    if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == id) {
+        o["style"] = st;
+    }
+}
+
+/// Earth slab under the ground line: a lit top plane (the ground seen at a slight angle, behind the bodies), a front
+/// face with a vertical gradient, a bright top edge and a soft drop shadow. Created before the axes so the axis
+/// labels stay readable on top. Returns the ids (to reveal with the ground).
+pub fn put_ground_slab(d: &mut Doc, wid: &str, x: [f64; 2], sx: f64, sy: f64, shown_below: f64) -> Result<Vec<String>> {
+    let (top, front) = (format!("{wid}_ground_top"), format!("{wid}_ground_front"));
+    fresh_check(d, &top)?;
+    fresh_check(d, &front)?;
+    let depth = shown_below.max(8.0) / sy;
+    let plane = 18.0 / sy;
+    let _ = sx;
+    let (x0, x1) = (x[0], x[1]);
+    let n = |v: f64| format!("{}", (v * 1e6).round() / 1e6);
+    put(d, json!({"id": top, "label": "ground plane", "type": "polygon", "on": wid, "closed": true, "color": P_TOP_LIT, "width": 0, "fill": P_TOP_LIT, "fill_opacity": 0.9,
+        "points": [[n(x0), "0"], [n(x1), "0"], [n(x1), n(plane)], [n(x0), n(plane)]],
+        "style": slab_style("#7d8a6c", P_TOP_LIT, None, None)}));
+    put(d, json!({"id": front, "label": "ground", "type": "polygon", "on": wid, "closed": true, "color": P_EDGE, "width": 0, "fill": P_FRONT_TOP, "fill_opacity": 1.0,
+        "points": [[n(x0), "0"], [n(x1), "0"], [n(x1), n(-depth)], [n(x0), n(-depth)]],
+        "style": slab_style(P_FRONT_TOP, P_FRONT_BOT, Some((5.0, 10.0, 0.55)), Some(P_EDGE))}));
+    Ok(vec![top, front])
+}
+
+/// Soft contact shadow on the ground plane under a body at x-expression `xe` and height expression `ye`: an ellipse that follows x and
+/// shrinks and fades with height. `half_w` is the body half width in metres, `h_ref` the height (m) at which it is smallest.
+pub fn put_contact_shadow(d: &mut Doc, id: &str, w: &World, xe: &str, ye: &str, half_w: f64, h_ref: f64) -> Result<()> {
+    fresh_check(d, id)?;
+    let n = |v: f64| format!("{}", (v * 1e6).round() / 1e6);
+    let k = format!("max(0.3,1-0.7*max(0,{ye})/{})", n(h_ref.max(0.5)));
+    let (rx, ry) = (half_w * 1.9, 12.0 / w.sy);
+    let cy = 9.0 / w.sy;
+    let pts: Vec<[String; 2]> = (0..28)
+        .map(|i| {
+            let t = std::f64::consts::TAU * i as f64 / 28.0;
+            [format!("({xe})+{}*{k}", n(rx * t.cos())), format!("{}+{}*{k}", n(cy), n(ry * t.sin()))]
+        })
+        .collect();
+    put(d, json!({"id": id, "label": "contact shadow", "type": "polygon", "on": w.id, "closed": true, "color": P_SHADOW, "width": 0, "fill": P_SHADOW, "fill_opacity": 0.8,
+        "opacity": format!("max(0.25,1-0.6*max(0,{ye})/{})", n(h_ref.max(0.5))),
+        "points": pts, "style": {"shadow": {"dx": 0, "dy": 0, "blur": 9, "color": P_SHADOW, "opacity": 0.7}}}));
+    Ok(())
+}

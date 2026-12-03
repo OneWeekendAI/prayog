@@ -109,6 +109,8 @@ pub struct World {
     pub rect: [f64; 4],
     pub sx: f64,
     pub sy: f64,
+    /// The world's look: true for the default 2.5D, false for `style: "flat"`.
+    pub style25: bool,
 }
 
 pub fn get_world(d: &Doc, id: &str) -> Result<World> {
@@ -124,7 +126,7 @@ pub fn get_world(d: &Doc, id: &str) -> Result<World> {
     let r = o.get("rect").and_then(Value::as_array).cloned().unwrap_or_default();
     let rv = |i: usize| r.get(i).and_then(Value::as_f64).unwrap_or(1.0);
     let rect = [rv(0), rv(1), rv(2), rv(3)];
-    Ok(World { id: id.into(), x, y, rect, sx: rect[2] / (x[1] - x[0]), sy: rect[3] / (y[1] - y[0]) })
+    Ok(World { id: id.into(), x, y, rect, sx: rect[2] / (x[1] - x[0]), sy: rect[3] / (y[1] - y[0]), style25: o.get("phys_style").and_then(Value::as_str) != Some("flat") })
 }
 
 pub fn tracker_vals(d: &Doc) -> Vec<(String, f64)> {
@@ -345,6 +347,8 @@ pub struct WorldArgs {
     pub axes: Option<bool>,
     /// Start time of the reveal in seconds (default: end of the timeline).
     pub start: Option<f64>,
+    /// `2.5d` (default): the ground is an earth slab with depth (lit top plane, gradient front, soft shadow) and the physics tools drawn in this world are shaded, shadowed and glowing. `flat` is the plain line-and-fill look. Other physics tools inherit this and may override it with their own `style`.
+    pub style: Option<String>,
 }
 
 fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
@@ -356,6 +360,7 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
     }
     let g = a.g.unwrap_or(9.81);
     check_pos(g, "g")?;
+    let look25 = super::physics_look::parse_style(&a.style)?.unwrap_or(true);
     let mut warns = vec![];
     let out = s.edit(|d| {
         fresh_check(d, &id)?;
@@ -382,16 +387,30 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
             wobj["show_x_axis"] = json!(false);
             wobj["show_y_axis"] = json!(false);
         }
-        put(d, wobj);
+        if !look25 {
+            wobj["phys_style"] = json!("flat");
+        }
+        let has_ground = a.ground.unwrap_or(true) && y0 <= 0.0 && y1 >= 0.0;
         let start = default_start(d, a.start);
+        let mut slab = vec![];
+        if look25 && has_ground {
+            // before the axes, so the tick labels are drawn over the slab
+            slab = super::physics_look::put_ground_slab(d, &id, [x0, x1], sxy[0], sxy[1], 24.0)?;
+        }
+        put(d, wobj);
         ensure_tracker(d, "g", g)?;
         d.trackers_mut().insert("g".into(), json!(g));
         reveal(d, &id, start, 0.8, false);
         let mut created = vec![id.clone()];
-        if a.ground.unwrap_or(true) && y0 <= 0.0 && y1 >= 0.0 {
+        for sid in slab {
+            reveal(d, &sid, start, 0.8, true);
+            created.push(sid);
+        }
+        if has_ground {
             let gid = format!("{id}_ground");
             fresh_check(d, &gid)?;
-            put(d, seg_obj(&gid, &id, [n(x0), "0".into()], [n(x1), "0".into()], C_GROUND, 5.0, false));
+            let (gc, gw) = if look25 { (super::physics_look::P_EDGE, 3.0) } else { (C_GROUND, 5.0) };
+            put(d, seg_obj(&gid, &id, [n(x0), "0".into()], [n(x1), "0".into()], gc, gw, false));
             reveal(d, &gid, start, 0.8, false);
             created.push(gid);
         }

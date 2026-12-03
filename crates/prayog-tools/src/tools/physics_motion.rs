@@ -3,6 +3,7 @@
 //! form for small angles and RK4-sampled keyframes for large ones (see `crate::physics`).
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{ball_style, box_style, is_25d, put_contact_shadow, set_style};
 use super::physics_fbd::{build_energy_bars, EnergySpec};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::{integrate, sample_trace, upward_zero_crossings};
@@ -88,6 +89,8 @@ pub struct ProjectileArgs {
     pub readout: Option<ReadoutArg>,
     /// Reveal time of the ball (default: end of the timeline); the flight starts 0.6 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, or the world's style): shaded ball with a ground contact shadow that follows it and shrinks with height, glowing trail, ringed markers with a drop line. `flat` is the plain look without style data.
+    pub style: Option<String>,
 }
 
 fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
@@ -105,11 +108,16 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
     check_duration(a.duration, a.time_scale)?;
     let slow_arg = a.time_scale.unwrap_or(1.0);
     check_pos(slow_arg, "time_scale")?;
-    let size = a.size.unwrap_or(0.4);
+    let mut size = a.size.unwrap_or(0.4);
     let mut data = json!({});
     let mut created = vec![];
     s.edit(|d| {
         let w = get_world(d, &wid)?;
+        let look = is_25d(&w, &a.style)?;
+        if look && a.size.is_none() {
+            // a shaded sphere needs a few more pixels than a flat dot to read as one
+            size = size.max(28.0 / w.sx);
+        }
         let g = gval(d, a.g);
         check_pos(g, "g")?;
         let th = a.angle.to_radians();
@@ -134,12 +142,32 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
         let run_col = color_of(&a.color, d, C_BODY)?;
         let mark_col = color_of(&a.color, d, C_ACC)?;
         let bk = body_kind(&a.body, "ball", &["ball", "block", "cart"])?;
-        make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: a.color.clone(), start: Some(start), reveal: Some(true), style: None })?;
+        if look {
+            // behind the body: a soft ground shadow that follows x and shrinks with height
+            let sid = format!("{id}_shadow");
+            put_contact_shadow(d, &sid, &w, &xe, &ye, body_left_reach(&bk, size) * 0.9, peak.max(h).max(1.0))?;
+            reveal(d, &sid, start, 0.5, true);
+            created.push(sid);
+        }
+        let flat_none = if look { None } else { Some("none".to_string()) };
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk.clone()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: a.color.clone(), start: Some(start), reveal: Some(true), style: flat_none })?;
+        if look {
+            set_style(d, &id, if bk == "ball" { ball_style() } else { box_style() });
+        }
         created.push(id.clone());
         let t0 = start + 0.6;
         if a.trail.unwrap_or(true) {
             let pid = format!("{id}_path");
             fresh_check(d, &pid)?;
+            if look {
+                // a wide faint copy under the dashed line reads as a glow
+                let gl = format!("{id}_glow");
+                fresh_check(d, &gl)?;
+                put(d, json!({"id": gl, "label": "trail glow", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
+                    "y": format!("{}+({})*s-{}*s^2", n(h), n(vy0), n(0.5 * g)), "s_range": [0, tr], "color": run_col, "width": 11, "opacity": "0.2"}));
+                reveal(d, &gl, start, 0.3, true);
+                created.push(gl);
+            }
             put(d, json!({"id": pid, "label": "trajectory", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
                 "y": format!("{}+({})*s-{}*s^2", n(h), n(vy0), n(0.5 * g)), "s_range": [0, tr], "color": run_col, "width": 3, "dash": [8, 6]}));
             reveal(d, &pid, start, 0.3, true);
@@ -159,9 +187,22 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
             for i in [&pk, &pl, &rg, &rl] {
                 fresh_check(d, i)?;
             }
-            put(d, json!({"id": pk, "type": "point", "on": wid, "x": n(x0 + vx * t_peak), "y": n(peak), "radius": 5, "color": mark_col}));
+            put(d, json!({"id": pk, "type": "point", "on": wid, "x": n(x0 + vx * t_peak), "y": n(peak), "radius": if look { 7 } else { 5 }, "color": mark_col}));
+            if look {
+                set_style(d, &pk, json!({"gradient": {"kind": "radial", "stops": ["lighter:0.6", "darker:0.2"]}, "shadow": {"dx": 0, "dy": 0, "blur": 12, "color": mark_col, "opacity": 0.9}, "border": {"color": "#ffffff", "width": 1.5}}));
+                if peak > 0.2 {
+                    let dp = format!("{id}_peak_drop");
+                    fresh_check(d, &dp)?;
+                    put(d, json!({"id": dp, "label": "height guide", "type": "segment", "on": wid, "from": [n(x0 + vx * t_peak), n(peak)], "to": [n(x0 + vx * t_peak), "0"], "color": mark_col, "width": 1.5, "dash": [3, 6], "opacity": "0.55"}));
+                    reveal(d, &dp, hit, 0.3, true);
+                    created.push(dp);
+                }
+            }
             put(d, text_obj(&pl, &wid, &hlab, [n(x0 + vx * t_peak), n(peak + 22.0 / w.sy)], 22.0, &mark_col, "center"));
-            put(d, json!({"id": rg, "type": "point", "on": wid, "x": n(x0 + range), "y": "0", "radius": 3, "color": mark_col}));
+            put(d, json!({"id": rg, "type": "point", "on": wid, "x": n(x0 + range), "y": "0", "radius": if look { 5 } else { 3 }, "color": mark_col}));
+            if look {
+                set_style(d, &rg, json!({"gradient": {"kind": "radial", "stops": ["lighter:0.6", "darker:0.2"]}, "shadow": {"dx": 0, "dy": 0, "blur": 10, "color": mark_col, "opacity": 0.9}, "border": {"color": "#ffffff", "width": 1.5}}));
+            }
             // the trajectory comes down onto the landing point: put the label beside it, not on the descending line.
             // Right of the point when there is room; otherwise left of it and above the line (it descends to the right).
             let rtxt = format!("R = {} m", r3_s(range));
