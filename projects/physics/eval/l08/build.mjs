@@ -18,6 +18,11 @@ await lesson("eval/l08", async ({ call, check, caption, log }) => {
   for (let k = 0; k < 4; k++) await call("object_set", { id: `g2_pt${k}`, fields: { text: pts[k][0], at: [pts[k][1], pts[k][2]], align: pts[k][3] } });
   await call("object_set", { id: "g2_area_l", fields: { text: "1247 J", size: 22 } });
   await call("object_set", { id: "world", fields: { show_x_axis: false } });
+  // final-frame bug: at u = 1 the compress leg divides by zero (V = 0 in the symbolic P), so clamp u in the live P readout
+  const rp = await call("object_inspect", { id: "g2_rP" });
+  const rpText = JSON.stringify(rp).match(/"text\\?":\\?"(P = [^"]*?kPa)\\?"/)?.[1];
+  if (!rpText) throw new Error("g2_rP text not found");
+  await call("object_set", { id: "g2_rP", fields: { text: rpText.replace(/\(g2_u\)/g, "(clamp(g2_u,0,0.995))") } });
   // shade the area under the isothermal curve: W = area
   const spts = [[V1, 0]];
   for (let k = 0; k <= 24; k++) { const v = V1 + (V2 - V1) * k / 24; spts.push([+v.toFixed(3), +(2494.338 / v).toFixed(3)]); }

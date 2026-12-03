@@ -10,21 +10,21 @@ await lesson("eval/l04", async ({ call, check, caption, log }) => {
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
   await call("phys_world", { x_min: -8, x_max: 8, y_min: -4.5, y_max: 4.5, y_axis: false, axes: false, scale_bar: false, axis_labels: false, ground: false, rect: [30, 85, 960, 540], start: 0 });
   await call("object_set", { id: "world", fields: { label: "Field world" } });
-  // fixed scale: 28 world units per metre so the circles can be compared by eye
-  const base = { scale: 28, show_force: true, show_velocity: true, grid: 9, size: [15, 8] };
+  // fixed scale: 20 world units per metre so the circles can be compared by eye
+  const base = { scale: 20, show_force: true, show_velocity: true, grid: 9, size: [15, 8] };
   const runs = [
-    { id: "ba", v0: 1e6, b: 0.1, periods: 2, duration: 8 },
-    { id: "bb", v0: 1.4e6, b: 0.1, periods: 2, duration: 8 },
-    { id: "bc", v0: 1e6, b: 0.2, periods: 2, duration: 8 },
-    { id: "bd", v0: 1e6, b: 0.1, periods: 2, duration: 8, v_par: 3e5 },
+    { id: "ba", v0: 1e6, b: 0.1, periods: 2, duration: 7 },
+    { id: "bb", v0: 1.4e6, b: 0.1, periods: 2, duration: 7 },
+    { id: "bc", v0: 1e6, b: 0.2, periods: 2, duration: 7 },
+    { id: "bd", v0: 1e6, b: 0.1, periods: 2, duration: 4, v_par: 3e5 },
   ];
   const outs = [], outs_c = [];
   let t = 0.2;
   for (let k = 0; k < runs.length; k++) {
     const o = await call("phys_bfield", { ...base, ...runs[k], fade_out: false, start: t });
     const cr = o.created || [];
-    for (const q of cr) await call("anim_fade_in", { target: q, start: k ? t - 0.1 : 0, duration: k ? 0.3 : 0 });
-    if (k) for (const q of outs_c[k - 1]) await call("anim_fade_out", { target: q, start: t - 0.1, duration: 0.3 });
+    for (const q of cr) await call("anim_fade_in", { target: q, start: k ? t - 0.1 : 0, duration: k ? 0.12 : 0 });
+    if (k) for (const q of outs_c[k - 1]) await call("anim_fade_out", { target: q, start: t - 0.05, duration: 0.12 });
     outs_c.push(cr);
     log(JSON.stringify(o.data).slice(0, 400));
     outs.push(o.data);
