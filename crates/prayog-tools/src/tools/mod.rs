@@ -32,6 +32,8 @@ pub mod matrix;
 pub mod fields;
 pub mod algebra;
 pub mod conic;
+pub mod function_map;
+pub mod tiles;
 pub mod sequence;
 pub mod prims;
 pub mod math;

@@ -104,6 +104,8 @@ pub fn registry() -> &'static [ToolDef] {
         v.extend(crate::tools::sequence::defs());
         v.extend(crate::tools::algebra::defs());
         v.extend(crate::tools::conic::defs());
+        v.extend(crate::tools::function_map::defs());
+        v.extend(crate::tools::tiles::defs());
         v.extend(crate::tools::prims::defs());
         v.extend(crate::tools::math::defs());
         v.extend(crate::tools::math_plus::defs());
