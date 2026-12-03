@@ -60,6 +60,14 @@ fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {
     prayog_raster::encode_png(&prayog_raster::contact_sheet(&tiles, cols, &cp.scene.background).unwrap()).unwrap()
 }
 
+/// One large frame of `s` at time `t` (seconds), `width` px wide, written to `out` as PNG. Reusable for any tool's scene.
+pub fn hero(s: &Session, t: f64, width: u32, out: &std::path::Path) {
+    let cp = Compiled::new(s.typed().unwrap());
+    let dl = frame_compiled(&cp, t);
+    let img = prayog_raster::render(&dl, cp.scene.viewport.w, cp.scene.viewport.h, &cp.scene.background, width).unwrap();
+    std::fs::write(out, prayog_raster::encode_png(&img).unwrap()).unwrap();
+}
+
 #[test]
 #[ignore = "writes PNGs; run with SHOWCASE=1"]
 fn render_showcase() {
@@ -72,5 +80,9 @@ fn render_showcase() {
         for (suffix, style) in [("before", "flat"), ("after", "2.5d")] {
             std::fs::write(dir.join(format!("{name}-{suffix}.png")), sheet(&build(style), 6, 1500)).unwrap();
         }
+        // the hero frame: one large picture at the best moment (the end of the scene, everything shown)
+        let s = build("2.5d");
+        let dur = Compiled::new(s.typed().unwrap()).scene.duration;
+        hero(&s, dur * 0.62, 1600, &dir.join(format!("{name}-hero.png")));
     }
 }

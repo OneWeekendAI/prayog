@@ -115,8 +115,9 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
         let w = get_world(d, &wid)?;
         let look = is_25d(&w, &a.style)?;
         if look && a.size.is_none() {
-            // a shaded sphere needs a few more pixels than a flat dot to read as one
-            size = size.max(28.0 / w.sx);
+            // the subject fills the frame: a ball is about 5-6% of the frame width across
+            let vw = d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0);
+            size = size.max(super::look25::subject_size_m(vw, w.sx));
         }
         let g = gval(d, a.g);
         check_pos(g, "g")?;
@@ -142,16 +143,36 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
         let run_col = color_of(&a.color, d, C_BODY)?;
         let mark_col = color_of(&a.color, d, C_ACC)?;
         let bk = body_kind(&a.body, "ball", &["ball", "block", "cart"])?;
+        let fs = if look { 25.0 } else { 22.0 };
+        let px = super::look25::Px { sx: w.sx, sy: w.sy };
+        let floor = super::look25::Floor::default();
+        let ball_r = (size * w.sx / 2.0).clamp(5.0, 60.0);
         if look {
-            // behind the body: a soft ground shadow that follows x and shrinks with height
-            let sid = format!("{id}_shadow");
-            put_contact_shadow(d, &sid, &w, &xe, &ye, body_left_reach(&bk, size) * 0.9, peak.max(h).max(1.0))?;
-            reveal(d, &sid, start, 0.5, true);
-            created.push(sid);
+            // behind the body: a soft shadow on the floor thrown away from the key light, and an occlusion halo at contact
+            let (sid, aid) = (format!("{id}_shadow"), format!("{id}_ao"));
+            fresh_check(d, &aid)?;
+            let rx = if bk == "ball" { ball_r * 1.5 } else { body_left_reach(&bk, size) * w.sx };
+            put(d, super::look25::contact_shadow(&sid, &wid, px, &xe, &ye, rx, rx * 0.3, peak.max(h).max(1.0), floor.far_px));
+            put(d, super::look25::ao_halo(&aid, &wid, px, &xe, &ye, rx * 0.8, rx * 0.22, (size * 2.0).max(1.0)));
+            for i in [&sid, &aid] {
+                reveal(d, i, start, 0.5, true);
+            }
+            created.extend([sid, aid]);
         }
-        make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk.clone()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: a.color.clone(), start: Some(start), reveal: Some(true), style: None })?;
-        if look {
-            set_style(d, &id, if bk == "ball" { ball_style() } else { box_style() });
+        let is_ball_look = look && bk == "ball";
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk.clone()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: a.color.clone(), start: Some(start), reveal: Some(true), style: is_ball_look.then(|| "none".to_string()) })?;
+        if is_ball_look {
+            // a lit sphere: dark base disc, light toward the key light, specular spot, cool rim
+            set_style(d, &format!("{id}_shape"), super::look25::sphere_base_style(&run_col));
+            let parts = super::look25::sphere_overlays(&id, &wid, px, 0.0, 0.0, ball_r, &run_col);
+            let kids: Vec<String> = parts.iter().filter_map(|o| o["id"].as_str().map(str::to_string)).collect();
+            for k in &kids {
+                fresh_check(d, k)?;
+            }
+            super::look25::put_all(d, parts)?;
+            super::look25::attach_to_group(d, &id, &kids);
+        } else if look {
+            set_style(d, &id, box_style());
         }
         created.push(id.clone());
         let t0 = start + 0.6;
@@ -159,18 +180,41 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
             let pid = format!("{id}_path");
             fresh_check(d, &pid)?;
             if look {
-                // a wide faint copy under the dashed line reads as a glow
+                // a lit ribbon: soft shadow on the floor, wide glow, bright core, thin white highlight
                 let gl = format!("{id}_glow");
-                fresh_check(d, &gl)?;
+                let (sh, hi) = (format!("{id}_path_shadow"), format!("{id}_path_hi"));
+                for i in [&gl, &sh, &hi] {
+                    fresh_check(d, i)?;
+                }
+                let hexp = |s: &str| format!("{}+({})*{s}-{}*{s}^2", n(h), n(vy0), n(0.5 * g));
+                let k = (floor.far_px * 0.7 / w.sy) / peak.max(h).max(1.0);
+                put(d, json!({"id": sh, "label": "trail shadow", "type": "parametric", "on": wid,
+                    "x": format!("{}+{}*max(0,{})", lin(x0, vx, "s"), n(super::look25::OBL_DY), hexp("s")),
+                    "y": format!("min({},{}*max(0,{}))", n(floor.far_px * 0.7 / w.sy), n(k), hexp("s")), "s_range": [0, tr], "color": super::look25::SHADOW, "width": 7, "opacity": "0.3"}));
                 put(d, json!({"id": gl, "label": "trail glow", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
-                    "y": format!("{}+({})*s-{}*s^2", n(h), n(vy0), n(0.5 * g)), "s_range": [0, tr], "color": run_col, "width": 11, "opacity": "0.2"}));
-                reveal(d, &gl, start, 0.3, true);
-                created.push(gl);
+                    "y": hexp("s"), "s_range": [0, tr], "color": run_col, "width": 16, "opacity": "0.2"}));
+                put(d, json!({"id": hi, "label": "trail highlight", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
+                    "y": hexp("s"), "s_range": [0, tr], "color": "#fff4d6", "width": 1.6, "opacity": "0.8"}));
+                for i in [&sh, &gl] {
+                    reveal(d, i, start, 0.3, true);
+                }
+                put(d, json!({"id": pid, "label": "trajectory", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
+                    "y": hexp("s"), "s_range": [0, tr], "color": run_col, "width": 5.5}));
+                reveal(d, &hi, start, 0.3, true);
+                created.extend([sh, gl, hi]);
+            } else {
+                put(d, json!({"id": pid, "label": "trajectory", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
+                    "y": format!("{}+({})*s-{}*s^2", n(h), n(vy0), n(0.5 * g)), "s_range": [0, tr], "color": run_col, "width": 3, "dash": [8, 6]}));
             }
-            put(d, json!({"id": pid, "label": "trajectory", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
-                "y": format!("{}+({})*s-{}*s^2", n(h), n(vy0), n(0.5 * g)), "s_range": [0, tr], "color": run_col, "width": 3, "dash": [8, 6]}));
             reveal(d, &pid, start, 0.3, true);
             created.push(pid);
+        }
+        if is_ball_look {
+            // the ball is drawn over its own trail
+            let mut order = vec![format!("{id}_shape")];
+            order.extend(["lit", "spec", "rim"].iter().map(|p| format!("{id}_{p}")));
+            order.push(id.clone());
+            super::look25::raise(d, &order);
         }
         if a.show_components.unwrap_or(false) {
             let vid = format!("{id}_v");
@@ -186,7 +230,7 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
             for i in [&pk, &pl, &rg, &rl] {
                 fresh_check(d, i)?;
             }
-            put(d, json!({"id": pk, "type": "point", "on": wid, "x": n(x0 + vx * t_peak), "y": n(peak), "radius": if look { 7 } else { 5 }, "color": mark_col}));
+            put(d, json!({"id": pk, "type": "point", "on": wid, "x": n(x0 + vx * t_peak), "y": n(peak), "radius": if look { 10 } else { 5 }, "color": mark_col}));
             if look {
                 set_style(d, &pk, json!({"gradient": {"kind": "radial", "stops": ["lighter:0.6", "darker:0.2"]}, "shadow": {"dx": 0, "dy": 0, "blur": 12, "color": mark_col, "opacity": 0.9}, "border": {"color": "#ffffff", "width": 1.5}}));
                 if peak > 0.2 {
@@ -197,15 +241,15 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
                     created.push(dp);
                 }
             }
-            put(d, text_obj(&pl, &wid, &hlab, [n(x0 + vx * t_peak), n(peak + 22.0 / w.sy)], 22.0, &mark_col, "center"));
-            put(d, json!({"id": rg, "type": "point", "on": wid, "x": n(x0 + range), "y": "0", "radius": if look { 5 } else { 3 }, "color": mark_col}));
+            put(d, text_obj(&pl, &wid, &hlab, [n(x0 + vx * t_peak), n(peak + 22.0 / w.sy)], fs, &mark_col, "center"));
+            put(d, json!({"id": rg, "type": "point", "on": wid, "x": n(x0 + range), "y": "0", "radius": if look { 7 } else { 3 }, "color": mark_col}));
             if look {
                 set_style(d, &rg, json!({"gradient": {"kind": "radial", "stops": ["lighter:0.6", "darker:0.2"]}, "shadow": {"dx": 0, "dy": 0, "blur": 10, "color": mark_col, "opacity": 0.9}, "border": {"color": "#ffffff", "width": 1.5}}));
             }
             // the trajectory comes down onto the landing point: put the label beside it, not on the descending line.
             // Right of the point when there is room; otherwise left of it and above the line (it descends to the right).
             let rtxt = format!("R = {} m", r3_s(range));
-            let rw_px = prayog_core::text::text_width(&rtxt, 22.0) as f64;
+            let rw_px = prayog_core::text::text_width(&rtxt, fs as f32) as f64;
             let (rhalf, land) = (rw_px / 2.0 / w.sx, x0 + range);
             let (rx, ry) = if land + (10.0 + rw_px) / w.sx <= w.x[1] {
                 (land + 10.0 / w.sx + rhalf, 14.0 / w.sy)
@@ -213,7 +257,7 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
                 let slope_px = ((vy0 - g * flight) / vx.abs().max(1e-9)).abs() * w.sy / w.sx;
                 (land - 6.0 / w.sx - rhalf, (14.0 + slope_px * (rw_px + 10.0)) / w.sy)
             };
-            put(d, text_obj(&rl, &wid, &rtxt, [n(rx), n(ry)], 22.0, &mark_col, "center"));
+            put(d, text_obj(&rl, &wid, &rtxt, [n(rx), n(ry)], fs, &mark_col, "center"));
             reveal(d, &pk, hit, 0.3, true);
             reveal(d, &pl, hit, 0.3, true);
             reveal(d, &rg, t0 + flight * slow, 0.3, true);
@@ -225,7 +269,7 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
             let lid = format!("{id}_label");
             fresh_check(d, &lid)?;
             let lift = if a.markers.unwrap_or(true) { 46.0 } else { 24.0 };
-            put(d, text_obj(&lid, &wid, l, [n(x0 + vx * t_peak), n(peak + lift / w.sy)], 22.0, &run_col, "center"));
+            put(d, text_obj(&lid, &wid, l, [n(x0 + vx * t_peak), n(peak + lift / w.sy)], fs, &run_col, "center"));
             reveal(d, &lid, start, 0.4, false);
             created.push(lid);
         }

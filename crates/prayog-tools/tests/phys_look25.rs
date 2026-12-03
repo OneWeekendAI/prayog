@@ -35,7 +35,7 @@ fn obj(s: &Session, id: &str) -> Option<Value> {
 #[test]
 fn default_has_style_data_on_ball_and_ground() {
     let s = scene(None, None);
-    assert!(obj(&s, "proj").unwrap()["style"]["gradient"]["kind"] == "radial", "shaded ball");
+    assert!(obj(&s, "proj_shape").unwrap()["style"]["gradient"]["kind"] == "radial" && obj(&s, "proj_spec").is_some(), "shaded ball");
     let gf = obj(&s, "world_ground_front").expect("ground slab");
     assert!(gf["style"]["gradient"].is_object() && gf["style"]["shadow"].is_object() && gf["style"]["highlight"].is_object());
     assert!(obj(&s, "proj_shadow").is_some(), "ground contact shadow");
@@ -71,7 +71,7 @@ fn flat_equals_old_ir_and_tool_overrides_world() {
     let mut s = all_on();
     call(&mut s, "phys_world", json!({"style": "flat", "start": 0})).unwrap();
     call(&mut s, "phys_projectile", json!({"speed": 10, "angle": 45, "style": "2.5d", "start": 0})).unwrap();
-    assert!(obj(&s, "proj").unwrap().get("style").is_some());
+    assert!(obj(&s, "proj_shape").unwrap().get("style").is_some());
     assert!(call(&mut s, "phys_projectile", json!({"id": "q", "speed": 10, "angle": 45, "style": "wobbly"})).is_err());
 }
 
@@ -161,4 +161,68 @@ fn circuit_flat_is_the_old_ir() {
     call(&mut w, "phys_circuit", json!({"start": 0})).unwrap();
     assert!(obj(&w, "circ_board").is_none());
     assert!(call(&mut w, "phys_circuit", json!({"id": "q", "style": "wobbly"})).is_err());
+}
+
+// ---- shared look layer (look25): oblique floor, lit sphere, shadows, scale policy
+
+#[test]
+fn world_has_receding_floor_with_grid_sky_and_subtle_axes() {
+    let s = scene(None, None);
+    let top = obj(&s, "world_ground_top").unwrap();
+    let ys: Vec<f64> = top["points"].as_array().unwrap().iter().map(|p| p[1].as_str().unwrap().parse().unwrap()).collect();
+    let xs: Vec<f64> = top["points"].as_array().unwrap().iter().map(|p| p[0].as_str().unwrap().parse().unwrap()).collect();
+    assert!(ys[2] > ys[0] && ys[0] < 0.0, "far edge higher than the near edge, which lies below the ground line");
+    assert!(xs[1] - xs[0] > xs[2] - xs[3], "far edge narrower");
+    assert!(objects(&s).iter().filter(|o| o["id"].as_str().unwrap().starts_with("world_ground_grid")).count() >= 12, "perspective grid");
+    assert!(obj(&s, "world_sky").unwrap()["style"]["gradient"].is_object());
+    assert_eq!(obj(&s, "world").unwrap()["color"], "#8e9cc4", "subtle axes");
+    assert!(obj(&s, "world_ground_front").unwrap()["style"]["shadow"]["opacity"].as_f64().unwrap() > 0.3, "thick slab");
+}
+
+#[test]
+fn flat_world_has_no_floor_objects_and_old_rect() {
+    let s = scene(Some("flat"), None);
+    assert!(objects(&s).iter().all(|o| !o["id"].as_str().unwrap().starts_with("world_ground_") && o["id"] != "world_sky"));
+    // flat keeps the old framing: 160 px side margins in a 1280 px viewport
+    assert_eq!(obj(&s, "world").unwrap()["rect"][0].as_f64().unwrap().round(), 80.0);
+    assert!(obj(&s, "world").unwrap().get("color").is_none());
+}
+
+#[test]
+fn ball_is_big_lit_sphere_with_specular_rim_and_floor_shadow() {
+    let s = scene(None, None);
+    let g = obj(&s, "proj").unwrap();
+    let kids: Vec<String> = g["children"].as_array().unwrap().iter().map(|c| c.as_str().unwrap().to_string()).collect();
+    for part in ["proj_shape", "proj_lit", "proj_spec", "proj_rim"] {
+        assert!(kids.contains(&part.to_string()), "{part} is part of the ball");
+    }
+    assert!(g.get("style").is_none(), "parts carry the look, not the group");
+    assert_eq!(obj(&s, "proj_shape").unwrap()["style"]["gradient"]["kind"], "radial");
+    // at least ~5% of the frame width across (1280 px viewport)
+    let r_px = obj(&s, "proj_shape").unwrap()["radius"].as_f64().unwrap();
+    assert!(r_px * 2.0 >= 0.05 * 1280.0, "ball diameter {} px", r_px * 2.0);
+    assert!(obj(&s, "proj_ao").is_some() && obj(&s, "proj_shadow").is_some());
+    // the shadow is thrown away from the key light (to the right) as the ball rises
+    assert!(obj(&s, "proj_shadow").unwrap()["points"][0][0].as_str().unwrap().contains("*max(0,"));
+}
+
+#[test]
+fn trajectory_is_a_lit_ribbon_with_floor_shadow() {
+    let s = scene(None, None);
+    for id in ["proj_path_shadow", "proj_glow", "proj_path", "proj_path_hi"] {
+        assert!(obj(&s, id).is_some(), "{id}");
+    }
+    assert!(obj(&s, "proj_path").unwrap().get("dash").is_none(), "solid ribbon");
+    assert!(obj(&s, "proj_path").unwrap()["width"].as_f64().unwrap() >= 5.0);
+    // the ball is drawn over its trail
+    let ids: Vec<String> = objects(&s).iter().map(|o| o["id"].as_str().unwrap().to_string()).collect();
+    let pos = |id: &str| ids.iter().position(|i| i == id).unwrap();
+    assert!(pos("proj_spec") > pos("proj_path_hi"));
+}
+
+#[test]
+fn world_fills_the_frame() {
+    let s = scene(None, None);
+    let r = obj(&s, "world").unwrap()["rect"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect::<Vec<_>>();
+    assert!(r[2] >= 0.85 * 1280.0, "the world spans most of the frame width, got {}", r[2]);
 }

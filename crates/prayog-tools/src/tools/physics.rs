@@ -419,8 +419,11 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
         fresh_check(d, &id)?;
         let (vw, vh) = (d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0), d.scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0));
         let (dx, dy) = (x1 - x0, y1 - y0);
+        let has_ground = a.ground.unwrap_or(true) && y0 <= 0.0 && y1 >= 0.0;
         let rect = match a.rect {
             Some(r) => r,
+            // 2.5D with a floor: tight framing, room below for the receding floor and above for the sky
+            None if look25 && has_ground && y0 >= 0.0 => super::look25::frame_rect(vw, vh, dx, dy, 95.0, 135.0, 80.0),
             None => {
                 let (aw, ah) = (vw - 160.0, vh - 230.0);
                 let k = (aw / dx).min(ah / dy);
@@ -442,13 +445,14 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
         }
         if !look25 {
             wobj["phys_style"] = json!("flat");
+        } else {
+            wobj["color"] = json!(super::look25::AXES_SUBTLE);
         }
-        let has_ground = a.ground.unwrap_or(true) && y0 <= 0.0 && y1 >= 0.0;
         let start = default_start(d, a.start);
         let mut slab = vec![];
         if look25 && has_ground {
             // before the axes, so the tick labels are drawn over the slab
-            slab = super::physics_look::put_ground_slab(d, &id, [x0, x1], sxy[0], sxy[1], 24.0)?;
+            slab = super::physics_look::put_ground_slab(d, &id, [x0, x1], sxy[0], sxy[1], y0, y1, vh - (rect[1] + rect[3]) - 6.0, rect[0].min(vw - rect[0] - rect[2]) - 4.0)?;
         }
         put(d, wobj);
         ensure_tracker(d, "g", g)?;
@@ -462,7 +466,7 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
         if has_ground {
             let gid = format!("{id}_ground");
             fresh_check(d, &gid)?;
-            let (gc, gw) = if look25 { (super::physics_look::P_EDGE, 3.0) } else { (C_GROUND, 5.0) };
+            let (gc, gw) = if look25 { (super::look25::GRID, 1.5) } else { (C_GROUND, 5.0) };
             put(d, seg_obj(&gid, &id, [n(x0), "0".into()], [n(x1), "0".into()], gc, gw, false));
             reveal(d, &gid, start, 0.8, false);
             created.push(gid);
