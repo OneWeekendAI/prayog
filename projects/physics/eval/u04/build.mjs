@@ -13,7 +13,9 @@ await lesson("eval/u04", async ({ call, check, caption, log, prompt, here }) => 
   const s = d.end;
   await check("T^2 = 4 pi^2 a^3/GM (a=2)", "4*pi^2*a^3/GM", { a: 2, GM }, d.period ** 2, 5e-3);
   await check("T = 2 pi sqrt(a^3/GM) (a=2)", "2*pi*sqrt(a^3/GM)", { a: 2, GM }, d.period_kepler);
-  await caption("c1", "Law 1: the planet moves on an ellipse with the Sun at one focus.", 0.6, 5);
+  await call("text_caption", { id: "c1", text: "Law 1: the planet moves on an ellipse with the Sun at one focus." });
+  await call("anim_fade_in", { target: "c1", start: 0, duration: 0.01 });
+  await call("anim_fade_out", { target: "c1", start: 4.6, duration: 0.4 });
   await caption("c2", "Law 2: equal times sweep equal areas, so it speeds up near the Sun.", 5.3, s - 0.6);
 
   // part 2: nested orbits, one scale, shared focus
@@ -38,7 +40,7 @@ await lesson("eval/u04", async ({ call, check, caption, log, prompt, here }) => 
   
   for (const [id, a, y, col] of [["lg2", 2, 135, "#4fc3f7"], ["lg3", 3, 168, "#ffb74d"]]) {
     await call("text_add", { id, text: `a = ${a} m: T = ${(a === 2 ? p2 : p3).period.toFixed(2)} s`, at: [300, y], max_width: 400, style: { color: col } });
-    await call("anim_fade_in", { target: id, start: s + 0.3, duration: 0.5 });
+    await call("anim_fade_in", { target: id, start: s - 0.2, duration: 0.5 });
   }
   await call("var_add", { name: "tp", value: 0 });
   await call("anim_tween_var", { var: "tp", from: 0, to: 15.5, start: s - 0.3, duration: 15.5, ease: "linear" });
@@ -47,16 +49,16 @@ await lesson("eval/u04", async ({ call, check, caption, log, prompt, here }) => 
   // T^2 vs a^3 plot
   const x3 = (a) => a ** 3;
   await call("layout_axes", { id: "ax", x_range: [0, 30, 10], y_range: [0, 30, 10], rect: [880, 160, 340, 340], tick_format: "int" });
-  await call("anim_fade_in", { target: "ax", start: s + 0.3, duration: 0.5 });
-  await call("text_add", { id: "axx", text: "a³ (m³)", at: [1010, 580] });
-  await call("text_add", { id: "axy", text: "T² (s²)", at: [900, 140] });
+  await call("anim_fade_in", { target: "ax", start: s - 0.2, duration: 0.5 });
+  await call("text_add", { id: "axx", text: "a³ (m³)", at: [1050, 560] });
+  await call("text_add", { id: "axy", text: "T² (s²)", at: [905, 140] });
   await call("graph_function", { id: "gl", on: "ax", expr: "x", style: { color: "#bbbbbb", dash: true } });
-  for (const t of ["axx", "axy", "gl"]) await call("anim_fade_in", { target: t, start: s + 0.3, duration: 0.5 });
+  for (const t of ["axx", "axy", "gl"]) await call("anim_fade_in", { target: t, start: s - 0.2, duration: 0.5 });
   const t2a = p2.period ** 2, t2b = p3.period ** 2;
   const dot = async (id, a, t2, color, at) => {
     await call("shape_point", { id, at: [x3(a), t2], space: "ax", radius: 9, style: { color } });
     await call("anim_fade_in", { target: id, start: at, duration: 0.5 });
-    await call("text_add", { id: id + "l", text: `a = ${a} m: T² = ${t2.toFixed(1)} s²` , at: a === 2 ? [1090, 445] : [985, 232], max_width: 300 });
+    await call("text_add", { id: id + "l", text: `a = ${a} m: T² = ${t2.toFixed(1)} s²` , at: [1050, a === 2 ? 605 : 640], max_width: 340, style: { color } });
     await call("anim_fade_in", { target: id + "l", start: at, duration: 0.5 });
   };
   await dot("d2", 2, t2a, "#4fc3f7", s + 6);

@@ -16,7 +16,8 @@ await lesson("eval/u05", async ({ call, check, caption, log, prompt, here }) => 
   const ts = TP / T; // playback seconds per physical second: one orbit lasts TP s
   // phase 1: circular orbit alone; phase 2: elliptical orbit alone (same a, same E)
   const o1 = (await call("phys_orbit", { id: "o1", a, e: 0, gm: GM, orbits: 2, hide_axes: true, marks: false, sun, size: 0.5, time_scale: ts, start: 0, fade_out: true })).data;
-  const t2 = o1.chain_start;
+  const t2 = o1.chain_start ?? o1.end;
+  log("t2 " + t2 + " keys " + Object.keys(o1).join());
   const o2 = (await call("phys_orbit", { id: "o2", a, e, gm: GM, orbits: 3, hide_axes: true, sun, size: 0.5, time_scale: ts, start: t2 })).data;
   log("o1 " + JSON.stringify(o1).slice(0, 300));
   log("o2 " + JSON.stringify(o2).slice(0, 300));
@@ -28,28 +29,28 @@ await lesson("eval/u05", async ({ call, check, caption, log, prompt, here }) => 
   const vc = Math.sqrt(GM / a);
   const R = [1010, 120, 230, 330];
   await call("phys_energy_bars", { id: "eb1", ke: `${vc * vc / 2}`, pe: `${GM / a}`, total: false, e_max: 50, rect: R, start: 0 });
-  await call("phys_energy_bars", { id: "eb", ke: KE, pe: PE, total: false, e_max: 50, rect: R, start: t2 + 0.1 });
+  await call("phys_energy_bars", { id: "eb", ke: KE, pe: PE, total: false, e_max: 50, rect: R, start: t2 });
   for (const b of ["eb1", "eb"]) {
     await call("object_set", { id: `${b}_pe_lbl`, fields: { text: "-PE", size: 26 } });
     await call("object_set", { id: `${b}_ylab`, fields: { text: "E (J/kg)", size: 26 } });
   }
   await call("object_set", { id: "o2_peri", fields: { size: 20, text: `perihelion ${f2(vp0)} m/s` } });
   await call("object_set", { id: "o2_aph", fields: { size: 20, text: `aphelion ${f2(va0)} m/s` } });
-  const RD = (id, tpl, y) => call(tpl.includes("{") ? "text_value" : "text_add", tpl.includes("{") ? { id, template: tpl, at: [1010, y], size: 28, align: "left" } : { id, text: tpl, at: [1010, y], size: 28, align: "left" });
-  await RD("rd1", `KE = ${(vc * vc / 2).toFixed(1)} J/kg`, 505);
-  await RD("rd2", `-PE = ${(GM / a).toFixed(1)} J/kg`, 543);
-  await RD("rd3", `E = ${(-GM / (2 * a)).toFixed(2)} J/kg`, 581);
-  await RD("re1", `KE = {${KE}:.1f} J/kg`, 505);
-  await RD("re2", `-PE = {${PE}:.1f} J/kg`, 543);
-  await RD("re3", `E = {${KE}-${PE}:.2f} J/kg`, 581);
+  const RD = (id, tpl, y) => call(tpl.includes("{") ? "text_value" : "text_add", tpl.includes("{") ? { id, template: tpl, at: [1010, y], size: 26, align: "left" } : { id, text: tpl, at: [1010, y], size: 26, align: "left" });
+  await RD("rd1", `KE = ${(vc * vc / 2).toFixed(1)} J/kg`, 530);
+  await RD("rd2", `-PE = ${(GM / a).toFixed(1)} J/kg`, 568);
+  await RD("rd3", `E = ${(-GM / (2 * a)).toFixed(2)} J/kg`, 606);
+  await RD("re1", `KE = {${KE}:.1f} J/kg`, 530);
+  await RD("re2", `-PE = {${PE}:.1f} J/kg`, 568);
+  await RD("re3", `E = {${KE}-${PE}:.2f} J/kg`, 606);
   await call("style_set", { ids: ["o1_info", "o1_v_label"], style: { opacity: 0 } });
   for (const id of ["eb1_pe_lbl"]) void id;
   for (const id of ["rd1", "rd2", "rd3"]) {
     await call("anim_fade_in", { target: id, start: 0, duration: 0 });
-    await call("anim_fade_out", { target: id, start: o1.chain_start - 0.3, duration: 0.3 });
+    await call("anim_fade_out", { target: id, start: t2 - 0.15, duration: 0.15 });
   }
-  for (const id of ["re1", "re2", "re3"]) await call("anim_fade_in", { target: id, start: t2 + 0.1, duration: 0 });
-  for (const id of ["eb1", "eb1_ke", "eb1_pe", "eb1_ke_lbl", "eb1_pe_lbl", "eb1_ylab"]) await call("anim_fade_out", { target: id, start: o1.chain_start - 0.3, duration: 0.3 });
+  for (const id of ["re1", "re2", "re3"]) await call("anim_fade_in", { target: id, start: t2, duration: 0 });
+  for (const id of ["eb1", "eb1_ke", "eb1_pe", "eb1_ke_lbl", "eb1_pe_lbl", "eb1_ylab"]) await call("anim_fade_out", { target: id, start: t2 - 0.15, duration: 0.15 });
   const end = o2.end;
   log("end " + end);
 
@@ -72,7 +73,7 @@ await lesson("eval/u05", async ({ call, check, caption, log, prompt, here }) => 
   await check("r_p v_p = r_a v_a", "r*v", { r: rp, v: vp }, ra * va);
   await check("ellipse period equals the circle's", "2*pi*sqrt(a^3/GM)", { a, GM }, o2.period, 5e-3);
   const f = (x) => x.toFixed(2);
-  await caption("c1", `Circular orbit, r = ${a} m: v = √(GM/r) = ${f(vc)} m/s.`, 1.0, o1.chain_start - 0.6);
+  await caption("c1", `Circular orbit, r = ${a} m: v = √(GM/r) = ${f(vc)} m/s.`, 1.0, t2 - 0.6);
   await caption("c2", `Energy per kg: E = KE + PE = −GM/(2a) = ${f(-GM / (2 * a))} J/kg.`, t2 + 0.3, t2 + 6);
   await caption("c3", `Ellipse, same a and same E: same period T = ${f(o2.period)} s.`, t2 + 6.4, t2 + 10.4);
   await caption("c4", `Fast at perihelion, slow at aphelion: E stays.`, t2 + 10.8, end - 0.3);

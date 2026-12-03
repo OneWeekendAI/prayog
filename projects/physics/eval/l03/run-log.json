@@ -158,13 +158,13 @@
     "arrows": false,
     "lines": true,
     "lines_per_charge": 16,
-    "duration": 34,
+    "duration": 29.5,
     "fade_out": false,
     "start": 0.2
    },
    "r": "{\"created\":[\"g_ln0_0\",\"g_la0_0\",\"g_ln0_1\",\"g_la0_1\",\"g_ln0_2\",\"g_la0_2\",\"g_ln0_3\",\"g_la0_3\",\"g_ln0_4\",\"g_la0_4\",\"g_ln0_5\",\"g_la0_5\",\"g_ln0_6\",\"g_la0_6\",\"g_ln0_7\",\"g_la0_7\",\"g_ln0_8\",\"g_la0_8\",\"g_ln0_9\",\"g_la0_9\",\"g_ln0_10\",\"g_la0_10\",\"g_ln0_11\",\"g_la0_11\",\"g_ln0_12\",\"g_la0_12\",\"g_ln0_13\",\"g_la0_13\",\"g_ln0_14\",\"g_la0_14\",\"g_ln0_15\",\"g_la0_15\",\"g_c0\",\"g_cs0\",\"g_cq0\"],\"changed\":[],\"summary\":\"field `g`: E field with 35 objects\",\"warnings\":[],\"data\":{\"id\":\"g\",\"field\":\"E\",\"scale_m_per_unit\":0.04,\"n_charges\":1,\"n_arrows\":0,\"n_cells\":0,\"n_rings\":0,\"lines_per_source\":[16],\"n_objects\":35,\"probe\":null,\"r"
   },
-  "{\"id\":\"g\",\"field\":\"E\",\"scale_m_per_unit\":0.04,\"n_charges\":1,\"n_arrows\":0,\"n_cells\":0,\"n_rings\":0,\"lines_per_source\":[16],\"n_objects\":35,\"probe\":null,\"region\":[-8.459999999999999,-4.75875,8.459999999999999,4.75875],\"start\":0.2,\"end\":34.2}",
+  "{\"id\":\"g\",\"field\":\"E\",\"scale_m_per_unit\":0.04,\"n_charges\":1,\"n_arrows\":0,\"n_cells\":0,\"n_rings\":0,\"lines_per_source\":[16],\"n_objects\":35,\"probe\":null,\"region\":[-8.459999999999999,-4.75875,8.459999999999999,4.75875],\"start\":0.2,\"end\":29.7}",
   {
    "tool": "anim_fade_in",
    "args": {
@@ -520,7 +520,7 @@
      0,
      0
     ],
-    "radius": 5,
+    "radius": 2.5,
     "space": "world",
     "style": {
      "fill_opacity": 0.08,
@@ -539,10 +539,21 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "s2",
-    "start": 15,
-    "duration": 0.8
+    "start": 14.9,
+    "duration": 0.01
    },
-   "r": "{\"created\":[\"fadein_s2\"],\"changed\":[\"s2\"],\"summary\":\"fade in `s2` at 15s for 0.8s\",\"warnings\":[],\"data\":{\"action\":\"fadein_s2\",\"start\":15,\"end\":15.8}}"
+   "r": "{\"created\":[\"fadein_s2\"],\"changed\":[\"s2\"],\"summary\":\"fade in `s2` at 14.9s for 0.01s\",\"warnings\":[],\"data\":{\"action\":\"fadein_s2\",\"start\":14.9,\"end\":14.91}}"
+  },
+  {
+   "tool": "anim_scale",
+   "args": {
+    "target": "s2",
+    "factor": 2,
+    "start": 14.9,
+    "duration": 3,
+    "ease": "linear"
+   },
+   "r": "{\"created\":[\"scale_s2\",\"sc_s2\"],\"changed\":[\"s2\"],\"summary\":\"scale `s2` by 2 at 14.9s\",\"warnings\":[],\"data\":{\"action\":\"scale_s2\",\"start\":14.9,\"end\":17.9}}"
   },
   {
    "tool": "text_add",
@@ -573,6 +584,15 @@
    "r": "{\"created\":[\"fadein_l1\"],\"changed\":[\"l1\"],\"summary\":\"fade in `l1` at 3.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_l1\",\"start\":3.5,\"end\":4}}"
   },
   {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "l1",
+    "start": 14.6,
+    "duration": 0.2
+   },
+   "r": "{\"created\":[\"fadeout_l1\"],\"changed\":[\"l1\"],\"summary\":\"fade out `l1` at 14.6s for 0.2s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_l1\",\"start\":14.6,\"end\":14.8}}"
+  },
+  {
    "tool": "text_add",
    "args": {
     "id": "l2",
@@ -595,10 +615,10 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "l2",
-    "start": 15.5,
+    "start": 18,
     "duration": 0.5
    },
-   "r": "{\"created\":[\"fadein_l2\"],\"changed\":[\"l2\"],\"summary\":\"fade in `l2` at 15.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_l2\",\"start\":15.5,\"end\":16}}"
+   "r": "{\"created\":[\"fadein_l2\"],\"changed\":[\"l2\"],\"summary\":\"fade in `l2` at 18s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_l2\",\"start\":18,\"end\":18.5}}"
   },
   {
    "tool": "text_add",
@@ -820,10 +840,10 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "s2a",
-    "start": 15.5,
+    "start": 17.6,
     "duration": 0.5
    },
-   "r": "{\"created\":[\"fadein_s2a\"],\"changed\":[\"s2a\"],\"summary\":\"fade in `s2a` at 15.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_s2a\",\"start\":15.5,\"end\":16}}"
+   "r": "{\"created\":[\"fadein_s2a\"],\"changed\":[\"s2a\"],\"summary\":\"fade in `s2a` at 17.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_s2a\",\"start\":17.6,\"end\":18.1}}"
   },
   {
    "tool": "text_add",
@@ -847,10 +867,10 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "s2b",
-    "start": 18,
+    "start": 19.2,
     "duration": 0.5
    },
-   "r": "{\"created\":[\"fadein_s2b\"],\"changed\":[\"s2b\"],\"summary\":\"fade in `s2b` at 18s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_s2b\",\"start\":18,\"end\":18.5}}"
+   "r": "{\"created\":[\"fadein_s2b\"],\"changed\":[\"s2b\"],\"summary\":\"fade in `s2b` at 19.2s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_s2b\",\"start\":19.2,\"end\":19.7}}"
   },
   {
    "tool": "text_add",
@@ -874,10 +894,10 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "s2c",
-    "start": 20,
+    "start": 20.6,
     "duration": 0.5
    },
-   "r": "{\"created\":[\"fadein_s2c\"],\"changed\":[\"s2c\"],\"summary\":\"fade in `s2c` at 20s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_s2c\",\"start\":20,\"end\":20.5}}"
+   "r": "{\"created\":[\"fadein_s2c\"],\"changed\":[\"s2c\"],\"summary\":\"fade in `s2c` at 20.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_s2c\",\"start\":20.6,\"end\":21.1}}"
   },
   {
    "tool": "text_add",
@@ -975,19 +995,19 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "m2",
-    "start": 24,
+    "start": 22.6,
     "duration": 0.5
    },
-   "r": "{\"created\":[\"fadein_m2\"],\"changed\":[\"m2\"],\"summary\":\"fade in `m2` at 24s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_m2\",\"start\":24,\"end\":24.5}}"
+   "r": "{\"created\":[\"fadein_m2\"],\"changed\":[\"m2\"],\"summary\":\"fade in `m2` at 22.6s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_m2\",\"start\":22.6,\"end\":23.1}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "m2",
-    "start": 26.5,
+    "start": 24.8,
     "duration": 0.5
    },
-   "r": "{\"created\":[\"fadeout_m2\"],\"changed\":[\"m2\"],\"summary\":\"fade out `m2` at 26.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_m2\",\"start\":26.5,\"end\":27}}"
+   "r": "{\"created\":[\"fadeout_m2\"],\"changed\":[\"m2\"],\"summary\":\"fade out `m2` at 24.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_m2\",\"start\":24.8,\"end\":25.3}}"
   },
   {
    "tool": "text_add",
@@ -1012,19 +1032,19 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "m3",
-    "start": 27,
+    "start": 25,
     "duration": 0.5
    },
-   "r": "{\"created\":[\"fadein_m3\"],\"changed\":[\"m3\"],\"summary\":\"fade in `m3` at 27s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_m3\",\"start\":27,\"end\":27.5}}"
+   "r": "{\"created\":[\"fadein_m3\"],\"changed\":[\"m3\"],\"summary\":\"fade in `m3` at 25s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_m3\",\"start\":25,\"end\":25.5}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "m3",
-    "start": 30,
+    "start": 27.2,
     "duration": 0.5
    },
-   "r": "{\"created\":[\"fadeout_m3\"],\"changed\":[\"m3\"],\"summary\":\"fade out `m3` at 30s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_m3\",\"start\":30,\"end\":30.5}}"
+   "r": "{\"created\":[\"fadeout_m3\"],\"changed\":[\"m3\"],\"summary\":\"fade out `m3` at 27.2s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_m3\",\"start\":27.2,\"end\":27.7}}"
   },
   {
    "tool": "text_add",
@@ -1049,10 +1069,10 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "m4",
-    "start": 30.5,
+    "start": 27.5,
     "duration": 0.5
    },
-   "r": "{\"created\":[\"fadein_m4\"],\"changed\":[\"m4\"],\"summary\":\"fade in `m4` at 30.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_m4\",\"start\":30.5,\"end\":31}}"
+   "r": "{\"created\":[\"fadein_m4\"],\"changed\":[\"m4\"],\"summary\":\"fade in `m4` at 27.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_m4\",\"start\":27.5,\"end\":28}}"
   },
   {
    "tool": "var_add",
@@ -1243,10 +1263,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 22.6,
+    "start": 21.6,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 22.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":22.6,\"end\":23}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 21.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":21.6,\"end\":22}}"
   },
   {
    "tool": "text_caption",
@@ -1260,32 +1280,32 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "c4",
-    "start": 23.2,
+    "start": 22.3,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 23.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":23.2,\"end\":23.6}}"
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 22.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":22.3,\"end\":22.7}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c4",
-    "start": 33.6,
+    "start": 28.900000000000002,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 33.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":33.6,\"end\":34}}"
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 28.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":28.9,\"end\":29.3}}"
   },
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 28.2s to 30.0s (1.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"}]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
   },
-  "lint before autofix: 1 issue(s): [?] dead time from 28.2s to 30.0s (1.8s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
+  "lint before autofix: clean",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (28.2s to 30.0s shortened by 1.0s)\"}],\"remaining\":[],\"rounds\":1}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
   },
-  "autofix: fixed 1 issue(s); lint is clean",
+  "autofix: fixed 0 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -1295,9 +1315,9 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Gauss's law\\\", 34s, 64 objects, 108 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Gauss's law\",\"duration\":34,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"r\":0.1},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Gauss's law: flux = q / eps0\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Field world\"},{\"id\":\"g_ln0_0\",\"kind\":\"polyline\",\"name\":\"field line\"},{\"id\":\"g_la0_0\",\"kind\":\"segment\",\"name\":\"field line arrow\"},{\"id\":\"g_ln0_1\",\"kind\":\"polyline\",\"name\":\"field line\"},{\"id\":\"g_la0_1\",\"kind\":\"segment\",\"name\":\"field line arrow\"},{\"id\":\"g_ln0_2\",\"kind\":\"polyline\",\""
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Gauss's law\\\", 30.3s, 64 objects, 110 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Gauss's law\",\"duration\":30.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"sc_s2\":1,\"r\":0.1},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Gauss's law: flux = q / eps0\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Field world\"},{\"id\":\"g_ln0_0\",\"kind\":\"polyline\",\"name\":\"field line\"},{\"id\":\"g_la0_0\",\"kind\":\"segment\",\"name\":\"field line arrow\"},{\"id\":\"g_ln0_1\",\"kind\":\"polyline\",\"name\":\"field line\"},{\"id\":\"g_la0_1\",\"kind\":\"segment\",\"name\":\"field line arrow\"},{\"id\":\"g_ln0_2\",\"kind"
   },
-  "duration: 34s",
+  "duration: 30.3s",
   {
    "tool": "scene_save",
    "args": {
@@ -1313,9 +1333,9 @@
     "fps": 30,
     "path": "exports/physics/eval/l03.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1020,\"encoded_frames\":1020,\"duration\":34,\"scene_duration\":34,\"size_bytes\":3568987,\"elapsed_s\":25.24}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":909,\"encoded_frames\":909,\"duration\":30.3,\"scene_duration\":30.3,\"size_bytes\":3954129,\"elapsed_s\":17.7}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1020,\"encoded_frames\":1020,\"duration\":34,\"scene_duration\":34,\"size_bytes\":3568987,\"elapsed_s\":25.24}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":909,\"encoded_frames\":909,\"duration\":30.3,\"scene_duration\":30.3,\"size_bytes\":3954129,\"elapsed_s\":17.7}",
   "done"
  ]
 }

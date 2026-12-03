@@ -16,7 +16,7 @@ await lesson("eval/l01", async ({ call, check, caption, log }) => {
   log(JSON.stringify(a.data).slice(0, 500));
   const T2 = 13.9;
   for (const q of a.created || []) await call("anim_fade_out", { target: q, start: T2 - 0.1, duration: 0.3 });
-  const b = await call("phys_field", { id: "fb", charges: [{ x: -3, y: 0, q: 1000 }, { x: 3, y: 0, q: 1000 }], scale: 0.1, arrows: true, lines: true, lines_per_charge: 10, grid: 14, duration: 19, fade_out: false, start: T2 - 0.1 });
+  const b = await call("phys_field", { id: "fb", charges: [{ x: -3, y: 0, q: 1000 }, { x: 3, y: 0, q: 1000 }], scale: 0.1, arrows: true, lines: true, lines_per_charge: 10, grid: 14, duration: 11, fade_out: false, start: T2 - 0.1 });
   for (const q of b.created || []) await call("anim_fade_in", { target: q, start: T2 - 0.1, duration: 0.3 });
   const ra = 0.3, rb = 0.6;
   const style = { color: "#e8ecf4" };
@@ -33,12 +33,11 @@ await lesson("eval/l01", async ({ call, check, caption, log }) => {
   await line("a3", `F = k q1 q2 / r^2\n  = ${F(ra).toFixed(3)} N`, 320, 7.5, "#ff6b6b", 14.2);
   await line("a4", "Same sign:\nthey repel", 420, 10.5, "#c3a6ff", 14.2);
   await line("a5", "Arrow colour:\nred strong,\nblue weak", 500, 11.6, "#8ab4ff", 14.2);
-  await line("b5", "F ~ 1/r^2", 560, T2 + 15, "#8ab4ff", null);
-  await line("b4", `Check:\n${F(ra).toFixed(3)} N / 4\n= ${F(rb).toFixed(4)} N`, 460, T2 + 12, "#c3a6ff", null);
-    await line("b6", "2x r = F / 4", 600, T2 + 17.5, "#ffd166", null);
+  await line("b5", "F ~ 1/r^2", 560, T2 + 9.5, "#8ab4ff", null);
+  await line("b4", `Check:\n${F(ra).toFixed(3)} N / 4\n= ${F(rb).toFixed(4)} N`, 460, T2 + 7.5, "#c3a6ff", null);
   await line("b1", "r doubled:\nr = 0.60 m", 190, T2 + 1.2, "#4ecdc4", null);
-  await line("b2", `F = ${F(rb).toFixed(4)} N`, 270, T2 + 5, "#ff6b6b", null);
-  await line("b3", "F is 1/4 as big", 330, T2 + 9, "#ffd166", null);
+  await line("b2", `F = ${F(rb).toFixed(4)} N`, 270, T2 + 3.2, "#ff6b6b", null);
+  await line("b3", "F is 1/4 as big", 330, T2 + 5.5, "#ffd166", null);
   await call("var_add", { name: "r", value: ra });
   await call("anim_tween_var", { var: "r", from: ra, to: rb, start: 13.9, duration: 2.5, ease: "linear" });
   await call("text_value", { id: "live", template: "live:  r = {r:.2f} m\nF = {0.00899/(r*r):.3f} N", at: [1020, 92], size: 24, align: "left", reveal: false, style: { color: "#c3a6ff" } });
@@ -49,6 +48,6 @@ await lesson("eval/l01", async ({ call, check, caption, log }) => {
   await check("doubling r quarters F", "(k*q*q/(2*r)^2)/(k*q*q/r^2)", { k: K, q: Q, r: ra }, 0.25);
   await caption("c1", "Two +1 uC charges 0.3 m apart. Field lines leave each charge and push apart.", 0.9, 7);
   await caption("c2", "Coulomb: F = k q1 q2 / r^2 = 8.99e9 x (1e-6)^2 / 0.3^2 = 0.1 N.", 7, 14.2);
-  await caption("c3", "Double the distance to 0.6 m: the charges move apart and the lines spread.", 14.2, 21);
-  await caption("c4", "F falls to 0.025 N: doubling r quarters F (inverse square).", 21, 32);
+  await caption("c3", "Double the distance to 0.6 m: the charges move apart and the lines spread.", 14.2, 19);
+  await caption("c4", "F falls to 0.025 N: doubling r quarters F (inverse square).", 19.3, 24.4);
 });
