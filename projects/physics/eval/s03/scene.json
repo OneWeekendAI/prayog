@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Projectile range and the 45 degree angle",
-  "duration": 17.2,
+  "duration": 11.2,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -32,7 +32,7 @@
         60.0,
         40.0,
         1180.0,
-        480.0
+        520.0
       ],
       "show": true,
       "clip": true,
@@ -55,38 +55,6 @@
       "width": 5.0
     },
     {
-      "id": "world_scale",
-      "type": "segment",
-      "on": "world",
-      "from": [
-        "0",
-        "-2.266667"
-      ],
-      "to": [
-        "5",
-        "-2.266667"
-      ],
-      "color": "#c9ced6",
-      "width": 4.0
-    },
-    {
-      "id": "world_scale_lbl",
-      "type": "text",
-      "text": "5 m",
-      "pos": [
-        0,
-        0
-      ],
-      "size": 24.0,
-      "align": "left",
-      "on": "world",
-      "at": [
-        "5.498305",
-        "-2.266667"
-      ],
-      "color": "#c9ced6"
-    },
-    {
       "id": "world_xlab",
       "type": "text",
       "text": "x (m)",
@@ -99,7 +67,7 @@
       "on": "world",
       "at": [
         "42",
-        "-2.266667"
+        "-2.092308"
       ],
       "color": "#c9ced6"
     },
@@ -126,7 +94,7 @@
       "on": "world",
       "x": "0",
       "y": "0",
-      "radius": 19.666666666666664,
+      "radius": 25.285714285714285,
       "color": "#ff6b6b"
     },
     {
@@ -139,7 +107,7 @@
       "transform": {
         "translate": [
           "(28.095238)*((17.320508)*p30_t)",
-          "(-28.235294)*(0+(10)*p30_t-4.905*p30_t^2)"
+          "(-30.588235)*(0+(10)*p30_t-4.905*p30_t^2)"
         ],
         "origin": [
           "0",
@@ -188,7 +156,7 @@
       "on": "world",
       "at": [
         "17.655972",
-        "5.94684"
+        "5.881455"
       ],
       "color": "#ff6b6b"
     },
@@ -210,7 +178,7 @@
       "on": "world",
       "x": "0",
       "y": "0",
-      "radius": 19.666666666666664,
+      "radius": 25.285714285714285,
       "color": "#ffe66d"
     },
     {
@@ -223,7 +191,7 @@
       "transform": {
         "translate": [
           "(28.095238)*((10)*p60_t)",
-          "(-28.235294)*(0+(17.320508)*p60_t-4.905*p60_t^2)"
+          "(-30.588235)*(0+(17.320508)*p60_t-4.905*p60_t^2)"
         ],
         "origin": [
           "0",
@@ -272,7 +240,7 @@
       "on": "world",
       "at": [
         "17.655972",
-        "16.14052"
+        "16.075135"
       ],
       "color": "#ffe66d"
     },
@@ -294,7 +262,7 @@
       "on": "world",
       "x": "0",
       "y": "0",
-      "radius": 19.666666666666664,
+      "radius": 25.285714285714285,
       "color": "#4ecdc4"
     },
     {
@@ -307,7 +275,7 @@
       "transform": {
         "translate": [
           "(28.095238)*((14.142136)*p45_t)",
-          "(-28.235294)*(0+(14.142136)*p45_t-4.905*p45_t^2)"
+          "(-30.588235)*(0+(14.142136)*p45_t-4.905*p45_t^2)"
         ],
         "origin": [
           "0",
@@ -365,7 +333,7 @@
       "on": "world",
       "at": [
         "20.38736",
-        "10.972847"
+        "10.912911"
       ],
       "color": "#4ecdc4"
     },
@@ -391,7 +359,7 @@
       "on": "world",
       "at": [
         "38.08545",
-        "5.803186"
+        "5.765045"
       ],
       "color": "#4ecdc4"
     },
@@ -408,7 +376,7 @@
       "on": "world",
       "at": [
         "20.38736",
-        "11.822847"
+        "11.697526"
       ],
       "color": "#4ecdc4"
     },
@@ -427,7 +395,7 @@
     {
       "id": "c1",
       "type": "text",
-      "text": "Same speed 20 m/s, three angles. 30 degrees: range 35.3 m.",
+      "text": "30 degrees, 20 m/s: range 35.3 m.",
       "pos": [
         640.0,
         680.0
@@ -440,7 +408,7 @@
     {
       "id": "c2",
       "type": "text",
-      "text": "60 degrees: higher, but the same range 35.3 m.",
+      "text": "60 degrees: higher, same range 35.3 m.",
       "pos": [
         640.0,
         680.0
@@ -453,7 +421,7 @@
     {
       "id": "c3",
       "type": "text",
-      "text": "45 degrees: the longest range, R = v²/g = 40.8 m.",
+      "text": "45 degrees: longest range, v²/g = 40.8 m.",
       "pos": [
         640.0,
         680.0
@@ -479,22 +447,6 @@
       "target": "world_ground",
       "start": 0.0,
       "duration": 0.0,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_world_scale",
-      "action": "create",
-      "target": "world_scale",
-      "start": 0.4,
-      "duration": 0.6,
-      "ease": "smooth"
-    },
-    {
-      "id": "create_world_scale_lbl",
-      "action": "create",
-      "target": "world_scale_lbl",
-      "start": 0.4,
-      "duration": 0.6,
       "ease": "smooth"
     },
     {
@@ -544,14 +496,14 @@
       "from": 0.0,
       "to": 2.038736,
       "start": 0.6,
-      "duration": 4.4,
+      "duration": 2.650357,
       "ease": "linear"
     },
     {
       "id": "fadein_rng30",
       "action": "fade_in",
       "target": "rng30",
-      "start": 5.0,
+      "start": 3.25,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -559,7 +511,7 @@
       "id": "fade_in_p60",
       "action": "fade_in",
       "target": "p60",
-      "start": 5.0,
+      "start": 1.2,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -567,7 +519,7 @@
       "id": "fade_in_p60_path",
       "action": "fade_in",
       "target": "p60_path",
-      "start": 5.0,
+      "start": 1.2,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -575,7 +527,7 @@
       "id": "create_p60_label",
       "action": "create",
       "target": "p60_label",
-      "start": 5.0,
+      "start": 1.2,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -585,15 +537,15 @@
       "tracker": "p60_t",
       "from": 0.0,
       "to": 3.531194,
-      "start": 5.6,
-      "duration": 4.4,
+      "start": 1.8,
+      "duration": 4.590553,
       "ease": "linear"
     },
     {
       "id": "fadein_rng60",
       "action": "fade_in",
       "target": "rng60",
-      "start": 10.0,
+      "start": 6.391,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -601,7 +553,7 @@
       "id": "fade_in_p45",
       "action": "fade_in",
       "target": "p45",
-      "start": 10.0,
+      "start": 2.4,
       "duration": 0.5,
       "ease": "smooth"
     },
@@ -609,7 +561,7 @@
       "id": "fade_in_p45_path",
       "action": "fade_in",
       "target": "p45_path",
-      "start": 10.0,
+      "start": 2.4,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -617,7 +569,7 @@
       "id": "fade_in_p45_peak",
       "action": "fade_in",
       "target": "p45_peak",
-      "start": 12.8,
+      "start": 4.874,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -625,7 +577,7 @@
       "id": "fade_in_p45_peak_lbl",
       "action": "fade_in",
       "target": "p45_peak_lbl",
-      "start": 12.8,
+      "start": 4.874,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -633,7 +585,7 @@
       "id": "fade_in_p45_range",
       "action": "fade_in",
       "target": "p45_range",
-      "start": 15.0,
+      "start": 6.748,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -641,7 +593,7 @@
       "id": "fade_in_p45_range_lbl",
       "action": "fade_in",
       "target": "p45_range_lbl",
-      "start": 15.0,
+      "start": 6.748,
       "duration": 0.3,
       "ease": "smooth"
     },
@@ -649,7 +601,7 @@
       "id": "create_p45_label",
       "action": "create",
       "target": "p45_label",
-      "start": 10.0,
+      "start": 2.4,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -659,15 +611,15 @@
       "tracker": "p45_t",
       "from": 0.0,
       "to": 2.883208,
-      "start": 10.6,
-      "duration": 4.4,
+      "start": 3.0,
+      "duration": 3.748171,
       "ease": "linear"
     },
     {
       "id": "fadein_rng45",
       "action": "fade_in",
       "target": "rng45",
-      "start": 15.3,
+      "start": 7.048,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -683,7 +635,7 @@
       "id": "fadeout_c1",
       "action": "fade_out",
       "target": "c1",
-      "start": 4.4,
+      "start": 3.0,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -691,7 +643,7 @@
       "id": "fadein_c2",
       "action": "fade_in",
       "target": "c2",
-      "start": 5.2,
+      "start": 3.6,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -699,7 +651,7 @@
       "id": "fadeout_c2",
       "action": "fade_out",
       "target": "c2",
-      "start": 9.4,
+      "start": 6.4,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -707,7 +659,7 @@
       "id": "fadein_c3",
       "action": "fade_in",
       "target": "c3",
-      "start": 10.2,
+      "start": 7.0,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -715,7 +667,7 @@
       "id": "fadeout_c3",
       "action": "fade_out",
       "target": "c3",
-      "start": 15.8,
+      "start": 9.8,
       "duration": 0.4,
       "ease": "smooth"
     }
