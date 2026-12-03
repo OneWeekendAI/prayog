@@ -7,9 +7,9 @@ await lesson("eval/l06", async ({ call, check, caption, log }) => {
   await call("text_title", { id: "title", text: "RC charging, then an LC circuit", reveal: false });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
   await call("phys_world", { x_min: -8, x_max: 8, y_min: -4.5, y_max: 4.5, y_axis: false, axes: false, scale_bar: false, axis_labels: false, rect: [30, 85, 1220, 540], start: 0 });
-  const a = await call("phys_induction", { id: "rc", mode: "rc", v0: 9, r: 10000, c: 0.0001, span: 5, duration: 20, fade_out: false, size: 2.5, start: 0 });
+  const a = await call("phys_induction", { id: "rc", mode: "rc", v0: 9, r: 10000, c: 0.0001, span: 5, duration: 18, fade_out: false, size: 2.5, start: 0 });
   log(JSON.stringify(a.data).slice(0, 900));
-  const b = await call("phys_induction", { id: "lc", mode: "lc", v0: 9, l: 0.1, c: 0.0001, span: 2, duration: 11, fade_out: false, size: 2.5, start: (a.data.end ?? 22) - 0.1 });
+  const b = await call("phys_induction", { id: "lc", mode: "lc", v0: 9, l: 0.1, c: 0.0001, span: 2, duration: 9, fade_out: false, size: 2.5, start: (a.data.end ?? 22) - 0.1 });
   const XT = a.data.end ?? 22;
   for (const q of a.created || []) await call("anim_fade_out", { target: q, start: XT - 0.1, duration: 0.3 });
   for (const q of b.created || []) await call("anim_fade_in", { target: q, start: XT - 0.1, duration: 0.3 });
@@ -32,8 +32,8 @@ await lesson("eval/l06", async ({ call, check, caption, log }) => {
   await caption("c1", "Charge a 100 uF capacitor through 10 kohm from 9 V.", 0.9, 4.5);
   await caption("c2", "Time constant tau = R C = 10 kohm x 100 uF = 1 s.", 4.5, 9);
   await caption("c3", "After one tau: V = 9 V x 0.632 = 5.69 V. After 3 tau: 8.55 V.", 9, 14);
-  await caption("c4", "After 5 tau the capacitor is almost full: 8.94 V.", 14, 20);
+  await caption("c4", "After 5 tau the capacitor is almost full: 8.94 V.", 14, 18);
   const T = XT;
   await caption("c5", "Swap the resistor for a coil: L = 100 mH, C = 100 uF. Charge and current swing.", T + 0.9, T + 6.5);
-  await caption("c6", "Period T = 2 pi sqrt(L C) = 19.9 ms, so f = 50.3 Hz. Energy swaps between C and L.", T + 6.5, T + 12);
+  await caption("c6", "T = 2 pi sqrt(L C) = 19.9 ms, f = 50.3 Hz. Energy swaps C to L.", T + 6.5, T + 10);
 });
