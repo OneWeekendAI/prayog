@@ -8,16 +8,18 @@ await lesson("eval/n05", async ({ call, check, caption, log }) => {
   await call("scene_new", { title: "Refraction and Snell's law", aspect: "16:9", audience: "secondary" });
   await call("text_title", { id: "title", text: "Refraction: Snell's law", reveal: false });
   await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
-  await call("phys_world", { x_min: -6, x_max: 6, y_min: -3.2, y_max: 3.2, y_axis: false, scale_bar: false, axis_labels: false, rect: [60, 95, 1160, 500], start: 0 });
+  await call("phys_world", { x_min: -6, x_max: 6, y_min: -3.2, y_max: 3.2, y_axis: false, scale_bar: false, axis_labels: false, rect: [30, 85, 1220, 575], start: 0 });
   const data = [];
   const T = [0, 6, 12];
   const A = [30, 45, 60];
+  let nextStart;
   for (let k = 0; k < 3; k++) {
-    const o = await call("phys_rays", { id: "a" + A[k], mode: "refraction", n1: 1, n2: n, angle: A[k], size: 3.0, duration: 4, hold: 1.5, fade_out: true });
+    const o = await call("phys_rays", { id: "a" + A[k], mode: "refraction", n1: 1, n2: n, angle: A[k], size: 3.0, duration: 4, hold: 1.0, fade_out: true, start: nextStart });
+    nextStart = o.data.fade_out_at + 0.45;
     data.push(o.data);
     log(`i=${A[k]} r=${o.data.r}`);
   }
-  const tc = await call("phys_rays", { id: "tir", mode: "refraction", n1: n, n2: 1, angle: 50, size: 3.0, duration: 4, hold: 3, fade_out: false });
+  const tc = await call("phys_rays", { id: "tir", mode: "refraction", n1: n, n2: 1, angle: 50, size: 3.0, duration: 4, hold: 1, fade_out: false, start: nextStart });
   log(`tir=${tc.data.tir} crit=${tc.data.critical_angle_deg}`);
   await check("r at 30 deg", "asin(sin(i*pi/180)/n)*180/pi", { i: 30, n }, data[0].r, 5e-3);
   await check("r at 45 deg", "asin(sin(i*pi/180)/n)*180/pi", { i: 45, n }, data[1].r, 5e-3);
