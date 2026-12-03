@@ -318,21 +318,30 @@ pub fn sphere(id: &str, on: &str, px: Px, cx: f64, cy: f64, r_px: f64, color: &s
     v
 }
 
-/// A 3D-looking steel coil spring between the x expressions `xa` and `xb` at height `y` (metres): a coil of `coils` loops of
-/// pixel radius `r_px` (each loop leans along the oblique depth), straight leads at both ends, drawn as a dark underlay with a
-/// soft shadow, a steel core and a thin bright highlight. Ids `{id}`, `{id}_core`, `{id}_hi`.
+/// A clean 3D steel coil spring between the x expressions `xa` and `xb` at height `y` (metres): a helix of `coils` loops of
+/// pixel radius `r_px`, evenly pitched along the axis (the loop shift never exceeds the pitch, so the wire never scribbles back on
+/// itself, however far the spring is squeezed), straight leads at both ends that start and end on the centre line. The strands
+/// facing the viewer are bright steel with a highlight and are drawn over the far strands, which are dim. Ids: `{id}` (dark
+/// underlay with a soft shadow, full length), `{id}_core` (dim steel, full length = the far strands), `{id}_f{k}` and `{id}_hi{k}`
+/// (bright near strand and its highlight, one per loop; `{id}_hi` is `{id}_hi0`).
 #[allow(clippy::too_many_arguments)]
 pub fn spring_coil(id: &str, on: &str, px: Px, xa: &str, xb: &str, y: f64, coils: usize, r_px: f64) -> Vec<Value> {
-    let per = 14usize;
+    let per = 16usize;
     let total = coils * per;
-    let (lead, c, r) = (0.07, px.x(r_px * 0.62), px.y(r_px));
-    let mut p: Vec<[String; 2]> = vec![[xa.to_string(), n(y)]];
-    for i in 0..=total {
+    let lead = 0.07;
+    let r = px.y(r_px);
+    // loop shift: the pitch over 2 pi, capped so a stretched spring keeps a pleasing loop width
+    let cx = format!("min({},{}*(({xb})-({xa})))", n(px.x(r_px * 0.5)), n(1.5 * (1.0 - 2.0 * lead) / (TAU * coils as f64)));
+    let pt = |i: usize| -> [String; 2] {
         let f = lead + (1.0 - 2.0 * lead) * i as f64 / total as f64;
         let th = TAU * i as f64 / per as f64;
-        p.push([format!("({xa})+(({xb})-({xa}))*{}+{}", n(f), n(c * (th.cos() - 1.0))), n(y + r * th.sin())]);
-    }
-    p.push([xb.to_string(), n(y)]);
+        [format!("({xa})+(({xb})-({xa}))*{}+{}*{}", n(f), cx, n(th.cos())), n(y + r * th.sin())]
+    };
+    let start = [xa.to_string(), n(y)];
+    let end = [xb.to_string(), n(y)];
+    let mut full: Vec<[String; 2]> = vec![start.clone()];
+    full.extend((0..=total).map(pt));
+    full.push(end.clone());
     let lift = |p: &[[String; 2]], dy: f64| -> Vec<[String; 2]> { p.iter().map(|q| [q[0].clone(), format!("({})+{}", q[1], n(dy))]).collect() };
     let line = |i: String, label: &str, pts: Vec<[String; 2]>, col: &str, w: f64, op: f64, st: Value| {
         let mut v = json!({"id": i, "label": label, "type": "polyline", "on": on, "points": pts, "closed": false, "color": col, "width": w, "opacity": n(op)});
@@ -341,11 +350,25 @@ pub fn spring_coil(id: &str, on: &str, px: Px, xa: &str, xb: &str, y: f64, coils
         }
         v
     };
-    vec![
-        line(id.to_string(), "spring", p.clone(), "#36445c", 9.0, 1.0, json!({"shadow": {"dx": 5, "dy": 9, "blur": 10, "color": SHADOW, "opacity": 0.55}})),
-        line(format!("{id}_core"), "spring steel", p.clone(), "#8ea3c6", 6.0, 1.0, Value::Null),
-        line(format!("{id}_hi"), "spring highlight", lift(&p, px.y(1.6)), "#f4f8ff", 1.8, 0.9, Value::Null),
-    ]
+    let mut out = vec![
+        line(id.to_string(), "spring", full.clone(), "#2a364d", 9.5, 1.0, json!({"shadow": {"dx": 5, "dy": 9, "blur": 10, "color": SHADOW, "opacity": 0.55}})),
+        line(format!("{id}_core"), "spring far strands", full, "#5d6f92", 5.5, 1.0, Value::Null),
+    ];
+    // near strands: samples with cos(theta) >= 0, i.e. the half of each loop turned to the viewer (one run per loop)
+    for k in 0..=coils {
+        let (lo, hi) = ((k * per).saturating_sub(per / 4), (k * per + per / 4).min(total));
+        let mut near: Vec<[String; 2]> = (lo..=hi).map(pt).collect();
+        if k == 0 {
+            near.insert(0, start.clone());
+        }
+        if k == coils {
+            near.push(end.clone());
+        }
+        let hid = if k == 0 { format!("{id}_hi") } else { format!("{id}_hi{k}") };
+        out.push(line(format!("{id}_f{k}"), "spring near strand", near.clone(), "#c3d3ee", 6.5, 1.0, Value::Null));
+        out.push(line(hid, "spring highlight", lift(&near, px.y(1.7)), "#f7faff", 1.8, 0.95, Value::Null));
+    }
+    out
 }
 
 /// Tick labels for a scale along the front edge of a floor: `ticks` are (x in metres, text); each gets a small tick rising from the
@@ -566,15 +589,33 @@ mod tests {
     }
 
     #[test]
-    fn spring_coil_has_loops_leads_and_highlight() {
+    fn spring_coil_is_an_even_helix_with_bright_near_strands() {
         let c = spring_coil("sp", "w", PX, "0", "x", 1.0, 9, 30.0);
-        assert_eq!(c.len(), 3);
         let p = c[0]["points"].as_array().unwrap();
         assert!(p.len() >= 9 * 8, "many samples per loop");
         assert_eq!(p[0][0], "0");
         assert_eq!(p.last().unwrap()[0], "x");
-        assert!(c[0]["style"]["shadow"].is_object() && c[2]["color"] == "#f4f8ff");
+        assert!(c[0]["style"]["shadow"].is_object());
+        // one bright near strand and highlight per loop, plus the closing half: coils + 1 of each
+        assert_eq!(c.iter().filter(|o| o["id"].as_str().unwrap().starts_with("sp_f")).count(), 10);
+        assert!(find(&c, "sp_hi")["color"] == "#f7faff" && find(&c, "sp_hi1").is_object());
         assert!(c[1]["width"].as_f64().unwrap() < c[0]["width"].as_f64().unwrap());
+        // evaluate with the free end at x = xb: the wire never runs backwards in x, and the loop tops are evenly spaced
+        for xb in [1.5f64, 4.0, 9.0] {
+            let at = |q: &[String; 2]| -> (f64, f64) {
+                let e = |t: &str| prayog_core::expr::Expr::parse(t).unwrap().eval(&[("x", xb)]).unwrap();
+                (e(&q[0]), e(&q[1]))
+            };
+            let v: Vec<(f64, f64)> = p.iter().map(|q| at(&[q[0].as_str().unwrap().to_string(), q[1].as_str().unwrap().to_string()])).collect();
+            // the loop shift scales with the spring's length: at most a pitch per loop even when squeezed, so no scribble
+            let width = v.iter().map(|q| q.0).fold(f64::MIN, f64::max) - v.iter().map(|q| q.0).fold(f64::MAX, f64::min);
+            assert!(width <= xb + 1.0, "coil stays within its ends (+ one loop shift) at xb = {xb}");
+            let tops: Vec<f64> = (0..9).map(|k| v[1 + k * 16 + 4].0).collect();
+            let gaps: Vec<f64> = tops.windows(2).map(|w| w[1] - w[0]).collect();
+            assert!(gaps.iter().all(|g| (g - gaps[0]).abs() < 1e-4 && *g > 0.0), "even pitch at xb = {xb}");
+            // ends sit on the centre line at the wall and at the block
+            assert!((v[0].1 - 1.0).abs() < 1e-9 && (v.last().unwrap().1 - 1.0).abs() < 1e-9);
+        }
     }
 
     #[test]

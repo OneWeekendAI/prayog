@@ -420,9 +420,15 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
         let (vw, vh) = (d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0), d.scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0));
         let (dx, dy) = (x1 - x0, y1 - y0);
         let has_ground = a.ground.unwrap_or(true) && y0 <= 0.0 && y1 >= 0.0;
+        let mut wide = false;
         let rect = match a.rect {
             Some(r) => r,
             // 2.5D with a floor: tight framing, room below for the receding floor and above for the sky
+            // a wide world leaves vertical slack: spend it on the full floor depth and balanced margins, so the scene fills the height
+            None if look25 && has_ground && y0 >= 0.0 && dy * ((vw - 160.0) / dx) + 140.0 + super::look25::Floor::default().near_px + super::look25::Floor::default().thick_px <= vh => {
+                wide = true;
+                super::look25::frame_rect(vw, vh, dx, dy, 70.0, 70.0 + super::look25::Floor::default().near_px + super::look25::Floor::default().thick_px, 80.0)
+            }
             None if look25 && has_ground && y0 >= 0.0 => super::look25::frame_rect(vw, vh, dx, dy, 95.0, 135.0, 80.0),
             None => {
                 let (aw, ah) = (vw - 160.0, vh - 230.0);
@@ -453,7 +459,7 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
         let mut floor = None;
         if look25 && has_ground {
             // before the axes, so the tick labels are drawn over the slab
-            let (ids, fl) = super::physics_look::put_ground_slab(d, &id, [x0, x1], sxy[0], sxy[1], y0, y1, (vh - 130.0 - (rect[1] + rect[3])).max(24.0), rect[0].min(vw - rect[0] - rect[2]) - 4.0, rect[1] - 40.0)?;
+            let (ids, fl) = super::physics_look::put_ground_slab(d, &id, [x0, x1], sxy[0], sxy[1], y0, y1, (vh - if wide { 60.0 } else { 130.0 } - (rect[1] + rect[3])).max(24.0), rect[0].min(vw - rect[0] - rect[2]) - 4.0, rect[1] - 40.0)?;
             slab = ids;
             floor = Some(fl);
         }
@@ -504,7 +510,8 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
             created.push(oid);
         }
         // on the floor's front slab, unless the world itself extends below the ground line (the slab then lies inside it)
-        let by_floor = floor.filter(|_| y0 >= 0.0).map(|fl| -(fl.near_px + 0.5 * fl.thick_px) / sxy[1]);
+        // in a wide frame there is room under the slab: the bar and label sit there, clear of the tick labels on the floor's near edge
+        let by_floor = floor.filter(|_| y0 >= 0.0).map(|fl| -(fl.near_px + if wide { fl.thick_px + 22.0 } else { 0.5 * fl.thick_px }) / sxy[1]);
         if a.scale_bar.unwrap_or(true) {
             // below the x axis at the left, outside the plot (never floating inside the trajectory area)
             let len = nice_step(dx / 6.0);

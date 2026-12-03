@@ -117,7 +117,7 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
         if look && a.size.is_none() {
             // the subject fills the frame: a ball is about 5-6% of the frame width across
             let vw = d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0);
-            size = size.max(super::look25::subject_size_m(vw, w.sx));
+            size = size.max(0.085 * vw / w.sx);
         }
         let g = gval(d, a.g);
         check_pos(g, "g")?;

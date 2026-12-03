@@ -23,7 +23,7 @@ fn projectile(style: &str) -> Session {
 
 fn spring(style: &str) -> Session {
     let mut s = all_on();
-    call(&mut s, "phys_world", json!({"x_max": 8, "y_max": 2.2, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_world", json!({"x_max": 6.8, "y_max": 1.8, "style": style, "start": 0})).unwrap();
     call(&mut s, "phys_shm", json!({"mass": 1, "k": 4, "amplitude": 1.5, "style": style, "start": 0, "graph": false})).unwrap();
     s
 }

@@ -378,3 +378,31 @@ fn circuit_labels_never_overlap_in_any_layout() {
         }
     }
 }
+
+#[test]
+fn wide_frame_balances_margins_scale_bar_clears_ticks_and_ball_is_big() {
+    let s = scene(None, None);
+    let sky_top = pts_of(&obj(&s, "world_sky").unwrap()).iter().map(|p| p.1).fold(f64::MIN, f64::max);
+    let r = obj(&s, "world").unwrap()["rect"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect::<Vec<_>>();
+    let sy = r[3] / 12.0;
+    let top_px = r[1] - (sky_top - 12.0) * sy;
+    assert!(top_px < 60.0, "sky starts near the top of the frame, got {top_px}");
+    let fb = pts_of(&obj(&s, "world_ground_front").unwrap()).iter().map(|p| p.1).fold(f64::MAX, f64::min);
+    let bottom_px = 720.0 - (r[1] + r[3] - fb * sy);
+    assert!(bottom_px > 40.0 && bottom_px < 110.0, "floor bottom sits near the bottom with a modest margin, got {bottom_px}");
+    // scale bar lies below the floor slab, so it can never overlap the x tick labels
+    let bar_y: f64 = obj(&s, "world_scale").unwrap()["from"][1].as_str().unwrap().parse().unwrap();
+    assert!(bar_y < fb, "scale bar below the slab");
+    // ball is 8-9% of the frame width
+    let r_px = obj(&s, "proj_shape").unwrap()["radius"].as_f64().unwrap();
+    assert!(r_px * 2.0 >= 0.084 * 1280.0 && r_px * 2.0 <= 0.095 * 1280.0, "ball diameter {} px", r_px * 2.0);
+}
+
+#[test]
+fn spring_coil_is_a_helix_with_near_and_far_strands() {
+    let s = spring_scene(None);
+    assert!(obj(&s, "spring_spring_f0").is_some() && obj(&s, "spring_spring_f9").is_some());
+    assert!(obj(&s, "spring_spring_hi3").is_some());
+    let core = obj(&s, "spring_spring_core").unwrap();
+    assert!(core["points"].as_array().unwrap().len() > 100);
+}
