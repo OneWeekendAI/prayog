@@ -110,13 +110,13 @@
     "axis_labels": true,
     "rect": [
      60,
-     120,
+     105,
      1160,
-     275
+     290
     ],
     "start": 0
    },
-   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\"],\"changed\":[],\"summary\":\"world `world`: x 0..88 m, y 0..20 m, g = 9.81 m/s^2, 13.2 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (13.2 px/m horizontally, 13.8 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,88],\"y_range\":[0,20],\"rect\":[60,120,1160,275],\"px_per_m\":[13.1818,13.75],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\"],\"changed\":[],\"summary\":\"world `world`: x 0..88 m, y 0..20 m, g = 9.81 m/s^2, 13.2 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (13.2 px/m horizontally, 14.5 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,88],\"y_range\":[0,20],\"rect\":[60,105,1160,290],\"px_per_m\":[13.1818,14.5],\"g\":9.81,\"start\":0,\"end\":1.2}}"
   },
   {
    "tool": "phys_kinematics",
@@ -124,7 +124,7 @@
     "u": 3,
     "a": 2,
     "time": 6,
-    "duration": 15,
+    "duration": 10.5,
     "fade_out": false,
     "size": 12,
     "graph_rect": [
@@ -136,7 +136,7 @@
     "id": "kin",
     "start": 0
    },
-   "r": "{\"created\":[\"kin\",\"kin_v\",\"kin_a\",\"kin_xt_axes\",\"kin_xt\",\"kin_xt_dot\",\"kin_xt_xlab\",\"kin_xt_ylab\",\"kin_vt_axes\",\"kin_vt\",\"kin_vt_dot\",\"kin_vt_xlab\",\"kin_vt_ylab\"],\"changed\":[],\"summary\":\"kinematics `kin`: s = 54.0 m, v = 15.0 m/s after 6 s\",\"warnings\":[],\"data\":{\"id\":\"kin\",\"time_tracker\":\"kin_t\",\"u\":3,\"a\":2,\"duration\":6,\"x0\":8.8,\"displacement\":54,\"final_position\":62.8,\"final_speed\":15,\"x_expr\":\"(8.8)+(3)*kin_t+(1)*kin_t^2\",\"v_expr\":\"(3)+(2)*kin_t\",\"start\":0,\"motion_starts\":0.8,\"end\":15.8,\"time_scale\":2.5}}"
+   "r": "{\"created\":[\"kin\",\"kin_v\",\"kin_a\",\"kin_xt_axes\",\"kin_xt\",\"kin_xt_dot\",\"kin_xt_xlab\",\"kin_xt_ylab\",\"kin_vt_axes\",\"kin_vt\",\"kin_vt_dot\",\"kin_vt_xlab\",\"kin_vt_ylab\"],\"changed\":[],\"summary\":\"kinematics `kin`: s = 54.0 m, v = 15.0 m/s after 6 s\",\"warnings\":[],\"data\":{\"id\":\"kin\",\"time_tracker\":\"kin_t\",\"u\":3,\"a\":2,\"duration\":6,\"x0\":8.8,\"displacement\":54,\"final_position\":62.8,\"final_speed\":15,\"x_expr\":\"(8.8)+(3)*kin_t+(1)*kin_t^2\",\"v_expr\":\"(3)+(2)*kin_t\",\"start\":0,\"motion_starts\":0.8,\"end\":11.3,\"time_scale\":1.75}}"
   },
   {
    "tool": "anim_fade_out",
@@ -147,7 +147,7 @@
    },
    "r": "{\"created\":[\"fadeout_kin_label\"],\"changed\":[\"kin_label\"],\"summary\":\"fade out `kin_label` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_kin_label\",\"start\":0,\"end\":0}}"
   },
-  "{\"id\":\"kin\",\"time_tracker\":\"kin_t\",\"u\":3,\"a\":2,\"duration\":6,\"x0\":8.8,\"displacement\":54,\"final_position\":62.8,\"final_speed\":15,\"x_expr\":\"(8.8)+(3)*kin_t+(1)*kin_t^2\",\"v_expr\":\"(3)+(2)*kin_t\",\"start\":0,\"motion_starts\":0.8,\"end\":15.8,\"time_scale\":2.5}",
+  "{\"id\":\"kin\",\"time_tracker\":\"kin_t\",\"u\":3,\"a\":2,\"duration\":6,\"x0\":8.8,\"displacement\":54,\"final_position\":62.8,\"final_speed\":15,\"x_expr\":\"(8.8)+(3)*kin_t+(1)*kin_t^2\",\"v_expr\":\"(3)+(2)*kin_t\",\"start\":0,\"motion_starts\":0.8,\"end\":11.3,\"time_scale\":1.75}",
   {
    "tool": "text_value",
    "args": {
@@ -232,118 +232,118 @@
    "tool": "text_caption",
    "args": {
     "id": "c1",
-    "text": "A cart moves right at 3 m/s and speeds up."
+    "text": "Cart: 3 m/s, speeding up."
    },
-   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A cart moves right at 3 m/s an\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Cart: 3 m/s, speeding up.\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "c1",
-    "start": 0.8,
+    "start": 0.3,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.8,\"end\":1.2}}"
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.3,\"end\":0.7}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c1",
-    "start": 3.8000000000000003,
+    "start": 2.6,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 3.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":3.8,\"end\":4.2}}"
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 2.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":2.6,\"end\":3}}"
   },
   {
    "tool": "text_caption",
    "args": {
     "id": "c2",
-    "text": "The cyan arrow is its velocity v. It keeps growing."
+    "text": "Cyan arrow: velocity v, growing."
    },
-   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"The cyan arrow is its velocity\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Cyan arrow: velocity v, growin\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "c2",
-    "start": 4.6,
+    "start": 3,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 4.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":4.6,\"end\":5}}"
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":3,\"end\":3.4}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c2",
-    "start": 8,
+    "start": 5.5,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":8,\"end\":8.4}}"
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 5.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":5.5,\"end\":5.9}}"
   },
   {
    "tool": "text_caption",
    "args": {
     "id": "c3",
-    "text": "Acceleration: 2 m/s² means v gains 2 m/s each second."
+    "text": "a = 2 m/s²: v gains 2 m/s each s."
    },
-   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Acceleration: 2 m/s² means v g\\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"a = 2 m/s²: v gains 2 m/s each\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "c3",
-    "start": 8.4,
+    "start": 5.9,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 8.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":8.4,\"end\":8.8}}"
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 5.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":5.9,\"end\":6.3}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 11.7,
+    "start": 8.299999999999999,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 11.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":11.7,\"end\":12.1}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 8.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":8.3,\"end\":8.7}}"
   },
   {
    "tool": "text_caption",
    "args": {
     "id": "c4",
-    "text": "After 6 s: v = 15 m/s, so a = (15 - 3)/6 = 2 m/s²."
+    "text": "a = (15 - 3)/6 = 2 m/s²."
    },
-   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"After 6 s: v = 15 m/s, so a = \\\"\",\"warnings\":[]}"
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"a = (15 - 3)/6 = 2 m/s².\\\"\",\"warnings\":[]}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "c4",
-    "start": 12.1,
+    "start": 8.7,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 12.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":12.1,\"end\":12.5}}"
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 8.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":8.7,\"end\":9.1}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c4",
-    "start": 15.1,
+    "start": 10.700000000000001,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 15.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":15.1,\"end\":15.5}}"
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 10.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":10.7,\"end\":11.1}}"
   },
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"10 issue(s): 0 error(s), 10 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":10,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 3.3s but needs 3.5s to read or hear (53 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c4\"],\"message\":\"caption `c4` is shown for 3.0s but needs 3.3s to read or hear (50 chars)\"},{\"severity\":\"warning\",\"code\":\"tick_overlap\",\"ids\":[\"c1\",\"kin_vt_axes\"],\"message\":\"text `c1` overlaps the tick labels of axes `kin_vt_axes` at t=1.0s\"},{\"se"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"8 issue(s): 0 error(s), 8 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":8,\"issues\":[{\"severity\":\"warning\",\"code\":\"tick_overlap\",\"ids\":[\"c1\",\"kin_vt_axes\"],\"message\":\"text `c1` overlaps the tick labels of axes `kin_vt_axes` at t=0.6s\"},{\"severity\":\"warning\",\"code\":\"tick_overlap\",\"ids\":[\"c1\",\"kin_xt_axes\"],\"message\":\"text `c1` overlaps the tick labels of axes `kin_xt_axes` at t=0.6s\"},{\"severity\":\"warning\",\"code\":\"tick_overlap\",\"ids\":[\"c2\",\"kin_vt_axes\"],\"message\":\"text `c2` overlaps the tick labels of axes `kin_vt_axes` at t=3.4s\"},{"
   },
-  "lint before autofix: 10 issue(s): [?] caption `c3` is shown for 3.3s but needs 3.5s to read or hear (53 chars) | [?] caption `c4` is shown for 3.0s but needs 3.3s to read or hear (50 chars) | [?] text `c1` overlaps the tick labels of axes `kin_vt_axes` at t=1.0s | [?] text `c1` overlaps the tick labels of axes `kin_xt_axes` at t=1.0s | [?] text `c2` overlaps the tick labels of axes `kin_vt_axes` at t=5.0s | [?] text `c2` overlaps the tick labels of axes `kin_xt_axes` at t=5.0s | [?] text `c3` overlaps the tick labels of axes `kin_vt_axes` at t=8.8s | [?] text `c3` overlaps the tick labels of axes `kin_xt_axes` at t=8.8s | [?] text `c4` overlaps the tick labels of axes `kin_vt_axes` at t=12.5s | [?] text `c4` overlaps the tick labels of axes `kin_xt_axes` at t=12.5s",
+  "lint before autofix: 8 issue(s): [?] text `c1` overlaps the tick labels of axes `kin_vt_axes` at t=0.6s | [?] text `c1` overlaps the tick labels of axes `kin_xt_axes` at t=0.6s | [?] text `c2` overlaps the tick labels of axes `kin_vt_axes` at t=3.4s | [?] text `c2` overlaps the tick labels of axes `kin_xt_axes` at t=3.4s | [?] text `c3` overlaps the tick labels of axes `kin_vt_axes` at t=6.2s | [?] text `c3` overlaps the tick labels of axes `kin_xt_axes` at t=6.2s | [?] text `c4` overlaps the tick labels of axes `kin_vt_axes` at t=8.9s | [?] text `c4` overlaps the tick labels of axes `kin_xt_axes` at t=8.9s",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 6 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 0.3s longer (needs 3.5s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c4\"],\"what\":\"caption `c4` now stays 0.4s longer (needs 3.3s to read)\"},{\"code\":\"tick_overlap\",\"ids\":[\"c1\",\"kin_vt_axes\"],\"what\":\"moved `c1` by (0, 27) off the tick labels of `kin_vt_axes`\"},{\"code\":\"tick_overlap\",\"ids\":[\"c2\",\"kin_vt_axes\"],\"what\":\"moved `c2` by (0, 27) off the tick labels of `kin_vt_axes`\"},{\"code\":\"tick_overlap\",\"ids\":[\"c3"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 4 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"tick_overlap\",\"ids\":[\"c1\",\"kin_vt_axes\"],\"what\":\"moved `c1` by (0, 27) off the tick labels of `kin_vt_axes`\"},{\"code\":\"tick_overlap\",\"ids\":[\"c2\",\"kin_vt_axes\"],\"what\":\"moved `c2` by (0, 27) off the tick labels of `kin_vt_axes`\"},{\"code\":\"tick_overlap\",\"ids\":[\"c3\",\"kin_vt_axes\"],\"what\":\"moved `c3` by (0, 27) off the tick labels of `kin_vt_axes`\"},{\"code\":\"tick_overlap\",\"ids\":[\"c4\",\"kin_vt_axes\"],\"what\":\"moved `c4` by (0, 27) off the tick labels of `kin_vt_axes`\"}],\"remaini"
   },
-  "autofix: fixed 6 issue(s); lint is clean",
+  "autofix: fixed 4 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -353,9 +353,9 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Speed, velocity and acceleration\\\", 17.2s, 32 objects, 28 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Speed, velocity and acceleration\",\"duration\":17.2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"kin_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Velocity and acceleration\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"kin_shape\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"kin_wheel1\",\"kind\":\"polygon\",\"name\":\"P"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Speed, velocity and acceleration\\\", 12.3s, 32 objects, 28 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Speed, velocity and acceleration\",\"duration\":12.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"kin_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Velocity and acceleration\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"kin_shape\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"kin_wheel1\",\"kind\":\"polygon\",\"name\":\"P"
   },
-  "duration: 17.2s",
+  "duration: 12.3s",
   {
    "tool": "scene_save",
    "args": {
@@ -371,9 +371,9 @@
     "fps": 30,
     "path": "exports/physics/eval/s01.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/s01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":516,\"encoded_frames\":516,\"duration\":17.2,\"scene_duration\":17.2,\"size_bytes\":1819664,\"elapsed_s\":3.87}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/s01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":369,\"encoded_frames\":369,\"duration\":12.3,\"scene_duration\":12.3,\"size_bytes\":1300365,\"elapsed_s\":2.8}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/s01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":516,\"encoded_frames\":516,\"duration\":17.2,\"scene_duration\":17.2,\"size_bytes\":1819664,\"elapsed_s\":3.87}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/s01.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":369,\"encoded_frames\":369,\"duration\":12.3,\"scene_duration\":12.3,\"size_bytes\":1300365,\"elapsed_s\":2.8}",
   "done"
  ]
 }
