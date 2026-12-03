@@ -29,6 +29,7 @@ pub mod linear;
 pub mod chart;
 pub mod stats;
 pub mod matrix;
+pub mod fields;
 pub mod prims;
 pub mod math;
 pub mod math_plus;

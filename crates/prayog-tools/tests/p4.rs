@@ -78,7 +78,7 @@ fn p4_counts_help_and_examples() {
     let by_tier = |set: &str, tier: u8| registry().iter().filter(|t| t.toolset == set && t.tier == tier).count();
     assert_eq!((by_tier("anim", 1), by_tier("anim", 2)), (13, 5));
     assert_eq!((by_tier("timeline", 1), by_tier("timeline", 2)), (4, 4));
-    assert_eq!((by_tier("graph", 1), by_tier("graph", 2)), (9, 13));
+    assert_eq!((by_tier("graph", 1), by_tier("graph", 2)), (9, 15));
     assert_eq!((by_tier("math", 1), by_tier("math", 2)), (2, 2));
     let mut s = all_on();
     let mut n = 0;

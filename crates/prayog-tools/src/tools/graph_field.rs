@@ -74,7 +74,7 @@ pub fn defs() -> Vec<ToolDef> {
     ]
 }
 
-fn axes_of(d: &Doc, id: &str) -> Result<([f64; 2], [f64; 2])> {
+pub(super) fn axes_of(d: &Doc, id: &str) -> Result<([f64; 2], [f64; 2])> {
     match find_object(&d.scene, id) {
         Some(o) if kind_of(o) == "axes" => {
             let r = |k: &str| {
@@ -88,7 +88,7 @@ fn axes_of(d: &Doc, id: &str) -> Result<([f64; 2], [f64; 2])> {
     }
 }
 
-fn xy_expr(src: &str, d: &Doc) -> Result<String> {
+pub(super) fn xy_expr(src: &str, d: &Doc) -> Result<String> {
     let mut vs = vars(d);
     vs.push("x".into());
     vs.push("y".into());
@@ -103,7 +103,7 @@ fn in_range(v: Option<u32>, lo: u32, hi: u32, name: &str) -> Result<()> {
 }
 
 /// `f` as a numeric function with the scene's variables at their starting values.
-fn numeric(d: &Doc, src: &str) -> Result<impl Fn(f64, f64) -> Option<f64>> {
+pub(super) fn numeric(d: &Doc, src: &str) -> Result<impl Fn(f64, f64) -> Option<f64>> {
     let vals: Vec<(String, f64)> = d.scene.get("trackers").and_then(Value::as_object).map(|m| m.iter().filter_map(|(k, v)| v.as_f64().map(|x| (k.clone(), x))).collect()).unwrap_or_default();
     let refs: Vec<(&str, f64)> = vals.iter().map(|(k, v)| (k.as_str(), *v)).collect();
     let e = Expr::parse(src).map_err(ToolError)?.subst(&refs);
