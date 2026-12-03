@@ -30,6 +30,8 @@ pub mod chart;
 pub mod stats;
 pub mod matrix;
 pub mod fields;
+pub mod algebra;
+pub mod conic;
 pub mod sequence;
 pub mod prims;
 pub mod math;
