@@ -1,0 +1,502 @@
+{
+ "checks": [
+  {
+   "what": "V = kq/r, 1 nC at 0.1 m",
+   "expr": "k*q/r",
+   "vars": {
+    "k": 8990000000,
+    "q": 1e-9,
+    "r": 0.1
+   },
+   "cas": 89.89999999999999,
+   "tool": 89.90000000000002,
+   "ok": true
+  },
+  {
+   "what": "E = kq/r^2, 1 nC at 0.1 m",
+   "expr": "k*q/r^2",
+   "vars": {
+    "k": 8990000000,
+    "q": 1e-9,
+    "r": 0.1
+   },
+   "cas": 898.9999999999999,
+   "tool": 899.0000000000003,
+   "ok": true
+  },
+  {
+   "what": "r doubled to 0.2 m: V = 44.95 V",
+   "expr": "k*q/r",
+   "vars": {
+    "k": 8990000000,
+    "q": 1e-9,
+    "r": 0.2
+   },
+   "cas": 44.949999999999996,
+   "tool": 44.95000000000001,
+   "ok": true
+  },
+  {
+   "what": "q doubled to 2 nC: V = 179.8 V",
+   "expr": "k*q/r",
+   "vars": {
+    "k": 8990000000,
+    "q": 2e-9,
+    "r": 0.1
+   },
+   "cas": 179.79999999999998,
+   "tool": 179.80000000000004,
+   "ok": true
+  },
+  {
+   "what": "Laplace: V'' + 2V'/r = 0 for V = kq/r",
+   "expr": "2*k*q/r^3 + 2*(-k*q/r^2)/r",
+   "vars": {
+    "k": 8990000000,
+    "q": 1e-9,
+    "r": 0.1
+   },
+   "cas": 0,
+   "tool": 0,
+   "ok": true
+  },
+  {
+   "what": "Gauss flux q/eps0, 1 nC",
+   "expr": "q/e0",
+   "vars": {
+    "q": 1e-9,
+    "e0": 8.854e-12
+   },
+   "cas": 112.94330246216401,
+   "tool": 112.94,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Gauss and Laplace",
+    "aspect": "16:9",
+    "audience": "university"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Gauss and Laplace\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Gauss and Laplace: V = kq/r",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Gauss and Laplace: V = kq/r\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": 0,
+    "x_max": 16,
+    "y_min": 0,
+    "y_max": 8.4,
+    "y_axis": false,
+    "scale_bar": false,
+    "axis_labels": false,
+    "ground": false,
+    "rect": [
+     20,
+     70,
+     1260,
+     650
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..8.4 m, g = 9.81 m/s^2, 78.8 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,8.4],\"rect\":[20,70,1260,650],\"px_per_m\":[78.75,77.381],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "world",
+    "fields": {
+     "label": "Field world",
+     "show_x_axis": false
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"world\"],\"summary\":\"set label, show_x_axis on `world`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "phys_field",
+   "args": {
+    "id": "f0",
+    "charges": [
+     {
+      "x": 8,
+      "y": 4.2,
+      "q": 1
+     }
+    ],
+    "arrows": false,
+    "lines": true,
+    "lines_per_charge": 12,
+    "potential": true,
+    "probe": [
+     9,
+     4.2
+    ],
+    "scale": 0.1,
+    "size": [
+     15.6,
+     6.4
+    ],
+    "duration": 12.5,
+    "fade_out": true,
+    "start": 0
+   },
+   "r": "{\"created\":[\"f0_v0\",\"f0_v1\",\"f0_v2\",\"f0_v3\",\"f0_v4\",\"f0_v5\",\"f0_v6\",\"f0_v7\",\"f0_v8\",\"f0_v9\",\"f0_v10\",\"f0_v11\",\"f0_v12\",\"f0_v13\",\"f0_v14\",\"f0_v15\",\"f0_v16\",\"f0_v17\",\"f0_v18\",\"f0_v19\",\"f0_v20\",\"f0_v21\",\"f0_v22\",\"f0_v23\",\"f0_v24\",\"f0_v25\",\"f0_v26\",\"f0_v27\",\"f0_v28\",\"f0_v29\",\"f0_v30\",\"f0_v31\",\"f0_v32\",\"f0_v33\",\"f0_v34\",\"f0_v35\",\"f0_v36\",\"f0_v37\",\"f0_v38\",\"f0_v39\",\"f0_v40\",\"f0_v41\",\"f0_v42\",\"f0_v43\",\"f0_v44\",\"f0_v45\",\"f0_v46\",\"f0_v47\",\"f0_v48\",\"f0_v49\",\"f0_v50\",\"f0_v51\",\"f0_v52\",\"f0_v53\",\"f0_v54\",\"f0_v55\",\"f0_v56\",\"f0_v57\",\"f0_v58\",\"f0_v59\",\"f0_v60\",\"f0_v61\",\"f0_v62\",\"f0_v63\",\"f0_v64\",\"f0_v65\",\"f0_"
+  },
+  "{\"id\":\"f0\",\"field\":\"E\",\"scale_m_per_unit\":0.1,\"n_charges\":1,\"n_arrows\":0,\"n_cells\":126,\"n_rings\":0,\"lines_per_source\":[12],\"n_objects\":156,\"probe\":{\"x\":9,\"y\":4.2,\"e_n_per_c\":899.0000000000003,\"e_vec\":[899.0000000000003,0],\"direction_deg\":0,\"v_volts\":89.90000000000002},\"region\":[0.20000000000000018,1,15.8,7.4],\"start\":0,\"end\":12.5,\"fade_out_at\":12.05,\"chain_start\":12.2}",
+  {
+   "tool": "phys_field",
+   "args": {
+    "id": "f1",
+    "charges": [
+     {
+      "x": 8,
+      "y": 4.2,
+      "q": 1
+     }
+    ],
+    "arrows": false,
+    "lines": true,
+    "lines_per_charge": 12,
+    "potential": true,
+    "probe": [
+     10,
+     4.2
+    ],
+    "scale": 0.1,
+    "size": [
+     15.6,
+     6.4
+    ],
+    "duration": 12.5,
+    "fade_out": true,
+    "start": 13.3
+   },
+   "r": "{\"created\":[\"f1_v0\",\"f1_v1\",\"f1_v2\",\"f1_v3\",\"f1_v4\",\"f1_v5\",\"f1_v6\",\"f1_v7\",\"f1_v8\",\"f1_v9\",\"f1_v10\",\"f1_v11\",\"f1_v12\",\"f1_v13\",\"f1_v14\",\"f1_v15\",\"f1_v16\",\"f1_v17\",\"f1_v18\",\"f1_v19\",\"f1_v20\",\"f1_v21\",\"f1_v22\",\"f1_v23\",\"f1_v24\",\"f1_v25\",\"f1_v26\",\"f1_v27\",\"f1_v28\",\"f1_v29\",\"f1_v30\",\"f1_v31\",\"f1_v32\",\"f1_v33\",\"f1_v34\",\"f1_v35\",\"f1_v36\",\"f1_v37\",\"f1_v38\",\"f1_v39\",\"f1_v40\",\"f1_v41\",\"f1_v42\",\"f1_v43\",\"f1_v44\",\"f1_v45\",\"f1_v46\",\"f1_v47\",\"f1_v48\",\"f1_v49\",\"f1_v50\",\"f1_v51\",\"f1_v52\",\"f1_v53\",\"f1_v54\",\"f1_v55\",\"f1_v56\",\"f1_v57\",\"f1_v58\",\"f1_v59\",\"f1_v60\",\"f1_v61\",\"f1_v62\",\"f1_v63\",\"f1_v64\",\"f1_v65\",\"f1_"
+  },
+  "{\"id\":\"f1\",\"field\":\"E\",\"scale_m_per_unit\":0.1,\"n_charges\":1,\"n_arrows\":0,\"n_cells\":126,\"n_rings\":0,\"lines_per_source\":[12],\"n_objects\":156,\"probe\":{\"x\":10,\"y\":4.2,\"e_n_per_c\":224.75000000000009,\"e_vec\":[224.75000000000009,0],\"direction_deg\":0,\"v_volts\":44.95000000000001},\"region\":[0.20000000000000018,1,15.8,7.4],\"start\":13.3,\"end\":25.8,\"fade_out_at\":25.35,\"chain_start\":25.5}",
+  {
+   "tool": "phys_field",
+   "args": {
+    "id": "f2",
+    "charges": [
+     {
+      "x": 8,
+      "y": 4.2,
+      "q": 2
+     }
+    ],
+    "arrows": false,
+    "lines": true,
+    "lines_per_charge": 24,
+    "potential": true,
+    "probe": [
+     9,
+     4.2
+    ],
+    "scale": 0.1,
+    "size": [
+     15.6,
+     6.4
+    ],
+    "duration": 12.5,
+    "fade_out": true,
+    "start": 26.6
+   },
+   "r": "{\"created\":[\"f2_v0\",\"f2_v1\",\"f2_v2\",\"f2_v3\",\"f2_v4\",\"f2_v5\",\"f2_v6\",\"f2_v7\",\"f2_v8\",\"f2_v9\",\"f2_v10\",\"f2_v11\",\"f2_v12\",\"f2_v13\",\"f2_v14\",\"f2_v15\",\"f2_v16\",\"f2_v17\",\"f2_v18\",\"f2_v19\",\"f2_v20\",\"f2_v21\",\"f2_v22\",\"f2_v23\",\"f2_v24\",\"f2_v25\",\"f2_v26\",\"f2_v27\",\"f2_v28\",\"f2_v29\",\"f2_v30\",\"f2_v31\",\"f2_v32\",\"f2_v33\",\"f2_v34\",\"f2_v35\",\"f2_v36\",\"f2_v37\",\"f2_v38\",\"f2_v39\",\"f2_v40\",\"f2_v41\",\"f2_v42\",\"f2_v43\",\"f2_v44\",\"f2_v45\",\"f2_v46\",\"f2_v47\",\"f2_v48\",\"f2_v49\",\"f2_v50\",\"f2_v51\",\"f2_v52\",\"f2_v53\",\"f2_v54\",\"f2_v55\",\"f2_v56\",\"f2_v57\",\"f2_v58\",\"f2_v59\",\"f2_v60\",\"f2_v61\",\"f2_v62\",\"f2_v63\",\"f2_v64\",\"f2_v65\",\"f2_"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "f2_e",
+    "fields": {
+     "color": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"f2_e\"],\"summary\":\"set color on `f2_e`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "f2_v",
+    "fields": {
+     "color": "#06d6a0"
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"f2_v\"],\"summary\":\"set color on `f2_v`\",\"warnings\":[]}"
+  },
+  "{\"id\":\"f2\",\"field\":\"E\",\"scale_m_per_unit\":0.1,\"n_charges\":1,\"n_arrows\":0,\"n_cells\":126,\"n_rings\":0,\"lines_per_source\":[24],\"n_objects\":180,\"probe\":{\"x\":9,\"y\":4.2,\"e_n_per_c\":1798.0000000000007,\"e_vec\":[1798.0000000000007,0],\"direction_deg\":0,\"v_volts\":179.80000000000004},\"region\":[0.20000000000000018,1,15.8,7.4],\"start\":26.6,\"end\":39.1,\"fade_out_at\":38.65,\"chain_start\":38.8}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "k*q/r",
+    "vars": {
+     "k": 8990000000,
+     "q": 1e-9,
+     "r": 0.1
+    }
+   },
+   "r": "89.89999999999999"
+  },
+  "check ok: V = kq/r, 1 nC at 0.1 m = 89.89999999999999",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "k*q/r^2",
+    "vars": {
+     "k": 8990000000,
+     "q": 1e-9,
+     "r": 0.1
+    }
+   },
+   "r": "898.9999999999999"
+  },
+  "check ok: E = kq/r^2, 1 nC at 0.1 m = 898.9999999999999",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "k*q/r",
+    "vars": {
+     "k": 8990000000,
+     "q": 1e-9,
+     "r": 0.2
+    }
+   },
+   "r": "44.949999999999996"
+  },
+  "check ok: r doubled to 0.2 m: V = 44.95 V = 44.949999999999996",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "k*q/r",
+    "vars": {
+     "k": 8990000000,
+     "q": 2e-9,
+     "r": 0.1
+    }
+   },
+   "r": "179.79999999999998"
+  },
+  "check ok: q doubled to 2 nC: V = 179.8 V = 179.79999999999998",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*k*q/r^3 + 2*(-k*q/r^2)/r",
+    "vars": {
+     "k": 8990000000,
+     "q": 1e-9,
+     "r": 0.1
+    }
+   },
+   "r": "0"
+  },
+  "check ok: Laplace: V'' + 2V'/r = 0 for V = kq/r = 0",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "q/e0",
+    "vars": {
+     "q": 1e-9,
+     "e0": 8.854e-12
+    }
+   },
+   "r": "112.94330246216401"
+  },
+  "check ok: Gauss flux q/eps0, 1 nC = 112.94330246216401",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A 1 nC charge: V = kq/r = 89.9 V at r = 0.1 m. All lines leave it."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A 1 nC charge: V = kq/r = 89.9\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.9,\"end\":1.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 6.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 6.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":6.1,\"end\":6.5}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Gauss: flux through any closed surface = q/eps0 = 113 N m^2/C. Same flux."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Gauss: flux through any closed\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 6.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 6.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":6.5,\"end\":6.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 12.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 12.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":12.2,\"end\":12.6}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Twice as far, r = 0.2 m: V = 44.9 V. Away from the charge V'' + 2V'/r = 0 (Laplace)."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Twice as far, r = 0.2 m: V = 4\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 14.200000000000001,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 14.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":14.2,\"end\":14.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 24.900000000000002,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 24.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":24.9,\"end\":25.3}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Double it: q = 2 nC gives 180 V at 0.1 m, and flux 226 N m^2/C."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Double it: q = 2 nC gives 180 \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 27.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 27.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":27.5,\"end\":27.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 38.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 38.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":38.2,\"end\":38.6}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"2 issue(s): 0 error(s), 2 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":2,\"issues\":[{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 19.8s to 24.9s (5.1s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)\"},{\"severity\":\"warning\",\"code\":\"dead_time\",\"ids\":[],\"message\":\"dead time from 31.7s to 38.1s (6.4s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix "
+  },
+  "lint before autofix: 2 issue(s): [?] dead time from 19.8s to 24.9s (5.1s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it) | [?] dead time from 31.7s to 38.1s (6.4s): no action runs and no caption is being read; pull the next action earlier or fill the gap (lesson_retime / lesson_autofix close it)",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"dead_time\",\"ids\":[],\"what\":\"dead time closed (31.7s to 38.2s shortened by 5.7s; 19.8s to 24.9s shortened by 4.3s)\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Gauss and Laplace\\\", 30.1s, 498 objects, 994 actions, 1 vars\",\"warnings\":[],\"data\":{\"title\":\"Gauss and Laplace\",\"duration\":30.1,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Gauss and Laplace: V = kq/r\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Field world\"},{\"id\":\"f0_v0\",\"kind\":\"polygon\",\"name\":\"potential cell\"},{\"id\":\"f0_v1\",\"kind\":\"polygon\",\"name\":\"potential cell\"},{\"id\":\"f0_v2\",\"kind\":\"polygon\",\"name\":\"potential cell\"},{\"id\":\"f0_v3\",\"kind\":\"polygon\",\"name\":\"potential cell\"},{\"id\":\"f0_v4\",\"kind\":\"polygon\",\"n"
+  },
+  "duration: 30.1s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/m03/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/m03/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/m03/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/m03/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/m03.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":903,\"encoded_frames\":903,\"duration\":30.1,\"scene_duration\":30.1,\"size_bytes\":3334116,\"elapsed_s\":8.94}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m03.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":903,\"encoded_frames\":903,\"duration\":30.1,\"scene_duration\":30.1,\"size_bytes\":3334116,\"elapsed_s\":8.94}",
+  "done"
+ ]
+}

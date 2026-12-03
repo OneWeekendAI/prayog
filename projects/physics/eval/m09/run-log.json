@@ -1,0 +1,466 @@
+{
+ "checks": [
+  {
+   "what": "E1 electron, L = 1 nm",
+   "expr": "h^2/(8*m*L^2)/q",
+   "vars": {
+    "h": 6.62607015e-34,
+    "m": 9.1093837015e-31,
+    "L": 1e-9,
+    "q": 1.602176634e-19
+   },
+   "cas": 0.3760301626167374,
+   "tool": 0.37603,
+   "ok": true
+  },
+  {
+   "what": "E2 = 4 E1",
+   "expr": "4*a",
+   "vars": {
+    "a": 0.37603
+   },
+   "cas": 1.50412,
+   "tool": 1.50412,
+   "ok": true
+  },
+  {
+   "what": "E1 electron, L = 2 nm (quarter)",
+   "expr": "h^2/(8*m*L^2)/q",
+   "vars": {
+    "h": 6.62607015e-34,
+    "m": 9.1093837015e-31,
+    "L": 2e-9,
+    "q": 1.602176634e-19
+   },
+   "cas": 0.09400754065418435,
+   "tool": 0.094008,
+   "ok": true
+  },
+  {
+   "what": "E1 proton, L = 1 nm",
+   "expr": "h^2/(8*m*L^2)/q",
+   "vars": {
+    "h": 6.62607015e-34,
+    "m": 1.67262192e-27,
+    "L": 1e-9,
+    "q": 1.602176634e-19
+   },
+   "cas": 0.0002047924276045182,
+   "tool": 0.000205,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Particle in a box",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Particle in a box\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Particle in a box: E_n = n^2 h^2 / (8 m L^2)",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Particle in a box: E_n = n^2 h\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": 0,
+    "x_max": 16,
+    "y_min": 0,
+    "y_max": 7.5,
+    "y_axis": false,
+    "scale_bar": false,
+    "axis_labels": false,
+    "ground": false,
+    "rect": [
+     30,
+     85,
+     1220,
+     575
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..7.5 m, g = 9.81 m/s^2, 76.2 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,7.5],\"rect\":[30,85,1220,575],\"px_per_m\":[76.25,76.6667],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "world",
+    "fields": {
+     "show_x_axis": false,
+     "show": false
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"world\"],\"summary\":\"set show_x_axis, show on `world`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "phys_quantum",
+   "args": {
+    "id": "q0",
+    "mode": "box",
+    "width": 1,
+    "mass": 1,
+    "n_levels": 3,
+    "duration": 11,
+    "fade_out": true,
+    "start": 0,
+    "show": [
+     "levels",
+     "labels",
+     "density",
+     "readout"
+    ]
+   },
+   "r": "{\"created\":[\"q0_wall_l\",\"q0_wall_r\",\"q0_floor\",\"q0_len\",\"q0_info\",\"q0_read\",\"q0_lv1\",\"q0_lv2\",\"q0_lv3\",\"q0_lbl1\",\"q0_lbl2\",\"q0_lbl3\",\"q0_d1\",\"q0_d2\",\"q0_d3\"],\"changed\":[],\"summary\":\"quantum `q0` (box): 15 objects\",\"warnings\":[],\"data\":{\"mode\":\"box\",\"width_nm\":1,\"mass_me\":1,\"levels_ev\":[0.37603,1.504121,3.384271],\"curve_levels\":[1,2,3],\"e1_ev\":0.37603,\"region\":[0.48,0.3,15.52,7.2],\"start\":0,\"end\":11,\"fade_out_at\":10.55,\"chain_start\":10.7}}"
+  },
+  "{\"mode\":\"box\",\"width_nm\":1,\"mass_me\":1,\"levels_ev\":[0.37603,1.504121,3.384271],\"curve_levels\":[1,2,3],\"e1_ev\":0.37603,\"region\":[0.48,0.3,15.52,7.2],\"start\":0,\"end\":11,\"fade_out_at\":10.55,\"chain_start\":10.7}",
+  {
+   "tool": "phys_quantum",
+   "args": {
+    "id": "q1",
+    "mode": "box",
+    "width": 2,
+    "mass": 1,
+    "n_levels": 3,
+    "duration": 11,
+    "fade_out": true,
+    "start": 11.3,
+    "show": [
+     "levels",
+     "labels",
+     "density",
+     "readout"
+    ]
+   },
+   "r": "{\"created\":[\"q1_wall_l\",\"q1_wall_r\",\"q1_floor\",\"q1_len\",\"q1_info\",\"q1_read\",\"q1_lv1\",\"q1_lv2\",\"q1_lv3\",\"q1_lbl1\",\"q1_lbl2\",\"q1_lbl3\",\"q1_d1\",\"q1_d2\",\"q1_d3\"],\"changed\":[],\"summary\":\"quantum `q1` (box): 15 objects\",\"warnings\":[],\"data\":{\"mode\":\"box\",\"width_nm\":2,\"mass_me\":1,\"levels_ev\":[0.094008,0.37603,0.846068],\"curve_levels\":[1,2,3],\"e1_ev\":0.094008,\"region\":[0.48,0.3,15.52,7.2],\"start\":11.3,\"end\":22.3,\"fade_out_at\":21.85,\"chain_start\":22}}"
+  },
+  "{\"mode\":\"box\",\"width_nm\":2,\"mass_me\":1,\"levels_ev\":[0.094008,0.37603,0.846068],\"curve_levels\":[1,2,3],\"e1_ev\":0.094008,\"region\":[0.48,0.3,15.52,7.2],\"start\":11.3,\"end\":22.3,\"fade_out_at\":21.85,\"chain_start\":22}",
+  {
+   "tool": "phys_quantum",
+   "args": {
+    "id": "q2",
+    "mode": "box",
+    "width": 1,
+    "mass": 1836.15,
+    "n_levels": 3,
+    "duration": 11,
+    "fade_out": false,
+    "start": 22.6,
+    "show": [
+     "levels",
+     "labels",
+     "density",
+     "readout"
+    ]
+   },
+   "r": "{\"created\":[\"q2_wall_l\",\"q2_wall_r\",\"q2_floor\",\"q2_len\",\"q2_info\",\"q2_read\",\"q2_lv1\",\"q2_lv2\",\"q2_lv3\",\"q2_lbl1\",\"q2_lbl2\",\"q2_lbl3\",\"q2_d1\",\"q2_d2\",\"q2_d3\"],\"changed\":[],\"summary\":\"quantum `q2` (box): 15 objects\",\"warnings\":[],\"data\":{\"mode\":\"box\",\"width_nm\":1,\"mass_me\":1836.15,\"levels_ev\":[0.000205,0.000819,0.001843],\"curve_levels\":[1,2,3],\"e1_ev\":0.000205,\"region\":[0.48,0.3,15.52,7.2],\"start\":22.6,\"end\":33.6}}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "q2_info",
+    "fields": {
+     "text": "Infinite square well, proton, m = 1.67e-27 kg"
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"q2_info\"],\"summary\":\"set text on `q2_info`\",\"warnings\":[]}"
+  },
+  "{\"mode\":\"box\",\"width_nm\":1,\"mass_me\":1836.15,\"levels_ev\":[0.000205,0.000819,0.001843],\"curve_levels\":[1,2,3],\"e1_ev\":0.000205,\"region\":[0.48,0.3,15.52,7.2],\"start\":22.6,\"end\":33.6}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "h^2/(8*m*L^2)/q",
+    "vars": {
+     "h": 6.62607015e-34,
+     "m": 9.1093837015e-31,
+     "L": 1e-9,
+     "q": 1.602176634e-19
+    }
+   },
+   "r": "0.3760301626167374"
+  },
+  "check ok: E1 electron, L = 1 nm = 0.3760301626167374",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "4*a",
+    "vars": {
+     "a": 0.37603
+    }
+   },
+   "r": "1.50412"
+  },
+  "check ok: E2 = 4 E1 = 1.50412",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "h^2/(8*m*L^2)/q",
+    "vars": {
+     "h": 6.62607015e-34,
+     "m": 9.1093837015e-31,
+     "L": 2e-9,
+     "q": 1.602176634e-19
+    }
+   },
+   "r": "0.09400754065418435"
+  },
+  "check ok: E1 electron, L = 2 nm (quarter) = 0.09400754065418435",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "h^2/(8*m*L^2)/q",
+    "vars": {
+     "h": 6.62607015e-34,
+     "m": 1.67262192e-27,
+     "L": 1e-9,
+     "q": 1.602176634e-19
+    }
+   },
+   "r": "0.0002047924276045182"
+  },
+  "check ok: E1 proton, L = 1 nm = 0.0002047924276045182",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Electron in a 1 nm box: E1 = 0.376 eV, E2 = 1.50 eV, E3 = 3.38 eV."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Electron in a 1 nm box: E1 = 0\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.9,\"end\":1.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 5.3999999999999995,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 5.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":5.4,\"end\":5.8}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Energy goes as n^2; the wave has n - 1 nodes and is zero at both walls."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Energy goes as n^2; the wave h\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 5.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 5.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":5.8,\"end\":6.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 10.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 10.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":10.6,\"end\":11}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Double the width to L = 2 nm: E1 falls 4 times to 0.094 eV."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Double the width to L = 2 nm: \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 12.200000000000001,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 12.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":12.2,\"end\":12.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 16.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 16.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":16.5,\"end\":16.9}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3b",
+    "text": "E goes as 1 / L^2, so E2 = 0.376 eV and E3 = 0.846 eV."
+   },
+   "r": "{\"created\":[\"c3b\"],\"changed\":[],\"summary\":\"caption `c3b`: \\\"E goes as 1 / L^2, so E2 = 0.3\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3b",
+    "start": 16.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3b\"],\"changed\":[\"c3b\"],\"summary\":\"fade in `c3b` at 16.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3b\",\"start\":16.9,\"end\":17.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3b",
+    "start": 21.300000000000004,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3b\"],\"changed\":[\"c3b\"],\"summary\":\"fade out `c3b` at 21.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3b\",\"start\":21.3,\"end\":21.7}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "A proton in 1 nm: E1 = 2.05e-4 eV, so 1836 times heavier gives 1836 times less."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"A proton in 1 nm: E1 = 2.05e-4\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 23.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 23.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":23.5,\"end\":23.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 27.800000000000004,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 27.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":27.8,\"end\":28.2}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4b",
+    "text": "Heavy and confined, its levels are packed 1836 times closer than the electron's."
+   },
+   "r": "{\"created\":[\"c4b\"],\"changed\":[],\"summary\":\"caption `c4b`: \\\"Heavy and confined, its levels\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4b",
+    "start": 28.200000000000003,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4b\"],\"changed\":[\"c4b\"],\"summary\":\"fade in `c4b` at 28.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4b\",\"start\":28.2,\"end\":28.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4b",
+    "start": 32.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4b\"],\"changed\":[\"c4b\"],\"summary\":\"fade out `c4b` at 32.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4b\",\"start\":32.6,\"end\":33}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"2 issue(s): 0 error(s), 2 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":2,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c4\"],\"message\":\"caption `c4` is shown for 4.3s but needs 5.3s to read or hear (79 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c4b\"],\"message\":\"caption `c4b` is shown for 4.4s but needs 5.3s to read or hear (80 chars)\"}]}}"
+  },
+  "lint before autofix: 2 issue(s): [?] caption `c4` is shown for 4.3s but needs 5.3s to read or hear (79 chars) | [?] caption `c4b` is shown for 4.4s but needs 5.3s to read or hear (80 chars)",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c4\"],\"what\":\"caption `c4` now stays 1.1s longer (needs 5.3s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c4b\"],\"what\":\"caption `c4b` now stays 1.0s longer (needs 5.3s to read)\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 2 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Particle in a box\\\", 36.1s, 53 objects, 92 actions, 4 vars\",\"warnings\":[],\"data\":{\"title\":\"Particle in a box\",\"duration\":36.1,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"q0_b\":0,\"q1_b\":0,\"q2_b\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Particle in a box: E_n = n^…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"q0_wall_l\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"q0_wall_r\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"q0_floor\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"q0_len\",\"kind\":\"text\",\"name\":\"L = 1 nm\"},{\"id\":\"q"
+  },
+  "duration: 36.1s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/m09/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/m09/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/m09/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/m09/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/m09.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m09.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1083,\"encoded_frames\":1083,\"duration\":36.1,\"scene_duration\":36.1,\"size_bytes\":3201405,\"elapsed_s\":7.11}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m09.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":1083,\"encoded_frames\":1083,\"duration\":36.1,\"scene_duration\":36.1,\"size_bytes\":3201405,\"elapsed_s\":7.11}",
+  "done"
+ ]
+}

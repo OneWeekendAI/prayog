@@ -1,0 +1,413 @@
+{
+ "checks": [
+  {
+   "what": "v_rms = sqrt(3kT/m), N2 300 K",
+   "expr": "sqrt(3*k*T/m)",
+   "vars": {
+    "k": 1.380649e-23,
+    "T": 300,
+    "m": 4.6517345183538005e-26
+   },
+   "cas": 516.8391881288965,
+   "tool": 516.839189,
+   "ok": true
+  },
+  {
+   "what": "v_p = sqrt(2kT/m), N2 300 K",
+   "expr": "sqrt(2*k*T/m)",
+   "vars": {
+    "k": 1.380649e-23,
+    "T": 300,
+    "m": 4.6517345183538005e-26
+   },
+   "cas": 421.99742999670576,
+   "tool": 421.99743,
+   "ok": true
+  },
+  {
+   "what": "mean speed sqrt(8kT/(pi m))",
+   "expr": "sqrt(8*k*T/(pi*m))",
+   "vars": {
+    "k": 1.380649e-23,
+    "T": 300,
+    "m": 4.6517345183538005e-26
+   },
+   "cas": 476.1731085761297,
+   "tool": 476.173109,
+   "ok": true
+  },
+  {
+   "what": "v_rms at 600 K",
+   "expr": "sqrt(3*k*T/m)",
+   "vars": {
+    "k": 1.380649e-23,
+    "T": 600,
+    "m": 4.6517345183538005e-26
+   },
+   "cas": 730.920989417785,
+   "tool": 730.92099,
+   "ok": true
+  },
+  {
+   "what": "double T gives sqrt(2) faster",
+   "expr": "sqrt(2)*a",
+   "vars": {
+    "a": 516.839189
+   },
+   "cas": 730.9209906497115,
+   "tool": 730.92099,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Maxwell-Boltzmann",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Maxwell-Boltzmann\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Gas speeds: v_rms = sqrt(3kT/m)",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Gas speeds: v_rms = sqrt(3kT/m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": 0,
+    "x_max": 16,
+    "y_min": 0,
+    "y_max": 9,
+    "y_axis": false,
+    "scale_bar": false,
+    "axis_labels": false,
+    "rect": [
+     30,
+     75,
+     1220,
+     620
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..9 m, g = 9.81 m/s^2, 76.2 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (76.2 px/m horizontally, 68.9 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,9],\"rect\":[30,75,1220,620],\"px_per_m\":[76.25,68.8889],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "world",
+    "fields": {
+     "show_x_axis": false
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"world\"],\"summary\":\"set show_x_axis on `world`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "phys_maxwell",
+   "args": {
+    "id": "mb1",
+    "temperature_k": 300,
+    "mass": 28.0134,
+    "n": 120,
+    "duration": 16,
+    "fade_out": true,
+    "start": 0
+   },
+   "r": "{\"created\":[\"mb1_box\",\"mb1_p0\",\"mb1_p1\",\"mb1_p2\",\"mb1_p3\",\"mb1_p4\",\"mb1_p5\",\"mb1_p6\",\"mb1_p7\",\"mb1_p8\",\"mb1_p9\",\"mb1_p10\",\"mb1_p11\",\"mb1_p12\",\"mb1_p13\",\"mb1_p14\",\"mb1_p15\",\"mb1_p16\",\"mb1_p17\",\"mb1_p18\",\"mb1_p19\",\"mb1_p20\",\"mb1_p21\",\"mb1_p22\",\"mb1_p23\",\"mb1_p24\",\"mb1_p25\",\"mb1_p26\",\"mb1_p27\",\"mb1_p28\",\"mb1_p29\",\"mb1_p30\",\"mb1_p31\",\"mb1_p32\",\"mb1_p33\",\"mb1_p34\",\"mb1_p35\",\"mb1_p36\",\"mb1_p37\",\"mb1_p38\",\"mb1_p39\",\"mb1_p40\",\"mb1_p41\",\"mb1_p42\",\"mb1_p43\",\"mb1_p44\",\"mb1_p45\",\"mb1_p46\",\"mb1_p47\",\"mb1_p48\",\"mb1_p49\",\"mb1_p50\",\"mb1_p51\",\"mb1_p52\",\"mb1_p53\",\"mb1_p54\",\"mb1_p55\",\"mb1_p56\",\"mb1_p57\",\"mb1_p58"
+  },
+  "{\"id\":\"mb1\",\"n\":120,\"seed\":7,\"temperature_k\":300,\"mass_u\":28.0134,\"v_rms\":516.839189,\"v_p\":421.99743,\"v_mean\":476.173109,\"f_peak\":0.00196734609023028,\"sample_v_rms\":510.770846,\"sample_v_mean\":471.195876,\"tracker\":\"mb1_s\",\"box\":[0.8,1.8,8,7.2],\"start\":0,\"end\":16,\"fade_out_at\":15.55,\"chain_start\":15.7}",
+  {
+   "tool": "phys_maxwell",
+   "args": {
+    "id": "mb2",
+    "temperature_k": 600,
+    "mass": 28.0134,
+    "n": 120,
+    "duration": 16,
+    "fade_out": false,
+    "start": 16.3
+   },
+   "r": "{\"created\":[\"mb2_box\",\"mb2_p0\",\"mb2_p1\",\"mb2_p2\",\"mb2_p3\",\"mb2_p4\",\"mb2_p5\",\"mb2_p6\",\"mb2_p7\",\"mb2_p8\",\"mb2_p9\",\"mb2_p10\",\"mb2_p11\",\"mb2_p12\",\"mb2_p13\",\"mb2_p14\",\"mb2_p15\",\"mb2_p16\",\"mb2_p17\",\"mb2_p18\",\"mb2_p19\",\"mb2_p20\",\"mb2_p21\",\"mb2_p22\",\"mb2_p23\",\"mb2_p24\",\"mb2_p25\",\"mb2_p26\",\"mb2_p27\",\"mb2_p28\",\"mb2_p29\",\"mb2_p30\",\"mb2_p31\",\"mb2_p32\",\"mb2_p33\",\"mb2_p34\",\"mb2_p35\",\"mb2_p36\",\"mb2_p37\",\"mb2_p38\",\"mb2_p39\",\"mb2_p40\",\"mb2_p41\",\"mb2_p42\",\"mb2_p43\",\"mb2_p44\",\"mb2_p45\",\"mb2_p46\",\"mb2_p47\",\"mb2_p48\",\"mb2_p49\",\"mb2_p50\",\"mb2_p51\",\"mb2_p52\",\"mb2_p53\",\"mb2_p54\",\"mb2_p55\",\"mb2_p56\",\"mb2_p57\",\"mb2_p58"
+  },
+  "{\"id\":\"mb2\",\"n\":120,\"seed\":7,\"temperature_k\":600,\"mass_u\":28.0134,\"v_rms\":730.92099,\"v_p\":596.794489,\"v_mean\":673.410469,\"f_peak\":0.0013911237613426723,\"sample_v_rms\":722.339058,\"sample_v_mean\":666.371599,\"tracker\":\"mb2_s\",\"box\":[0.8,1.8,8,7.2],\"start\":16.3,\"end\":32.3}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(3*k*T/m)",
+    "vars": {
+     "k": 1.380649e-23,
+     "T": 300,
+     "m": 4.6517345183538005e-26
+    }
+   },
+   "r": "516.8391881288965"
+  },
+  "check ok: v_rms = sqrt(3kT/m), N2 300 K = 516.8391881288965",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(2*k*T/m)",
+    "vars": {
+     "k": 1.380649e-23,
+     "T": 300,
+     "m": 4.6517345183538005e-26
+    }
+   },
+   "r": "421.99742999670576"
+  },
+  "check ok: v_p = sqrt(2kT/m), N2 300 K = 421.99742999670576",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(8*k*T/(pi*m))",
+    "vars": {
+     "k": 1.380649e-23,
+     "T": 300,
+     "m": 4.6517345183538005e-26
+    }
+   },
+   "r": "476.1731085761297"
+  },
+  "check ok: mean speed sqrt(8kT/(pi m)) = 476.1731085761297",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(3*k*T/m)",
+    "vars": {
+     "k": 1.380649e-23,
+     "T": 600,
+     "m": 4.6517345183538005e-26
+    }
+   },
+   "r": "730.920989417785"
+  },
+  "check ok: v_rms at 600 K = 730.920989417785",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(2)*a",
+    "vars": {
+     "a": 516.839189
+    }
+   },
+   "r": "730.9209906497115"
+  },
+  "check ok: double T gives sqrt(2) faster = 730.9209906497115",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Nitrogen at 300 K: molecules move at many speeds. Blue is slow, red is fast."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Nitrogen at 300 K: molecules m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.8,\"end\":1.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 5.8999999999999995,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 5.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":5.9,\"end\":6.3}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Most likely speed v_p = sqrt(2kT/m) = 422 m/s."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Most likely speed v_p = sqrt(2\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 6.3,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 6.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":6.3,\"end\":6.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 10.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 10.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":10.6,\"end\":11}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "v_rms = sqrt(3kT/m) = 517 m/s."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"v_rms = sqrt(3kT/m) = 517 m/s.\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 11,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 11s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":11,\"end\":11.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 15.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 15.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":15.6,\"end\":16}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Double T to 600 K: v_rms = 731 m/s, sqrt(2) times faster."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Double T to 600 K: v_rms = 731\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 17.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 17.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":17.1,\"end\":17.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 24.400000000000002,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 24.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":24.4,\"end\":24.8}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c5",
+    "text": "The whole curve shifts right and flattens: v_p = 597 m/s."
+   },
+   "r": "{\"created\":[\"c5\"],\"changed\":[],\"summary\":\"caption `c5`: \\\"The whole curve shifts right a\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c5",
+    "start": 24.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade in `c5` at 24.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c5\",\"start\":24.8,\"end\":25.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c5",
+    "start": 31.400000000000002,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 31.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":31.4,\"end\":31.8}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 0 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Maxwell-Boltzmann\\\", 33.3s, 292 objects, 441 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Maxwell-Boltzmann\",\"duration\":33.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"mb1_s\":0,\"mb2_s\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Gas speeds: v_rms = sqrt(3k…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"mb1_box\",\"kind\":\"polygon\",\"name\":\"box\"},{\"id\":\"mb1_p0\",\"kind\":\"point\",\"name\":\"particle\"},{\"id\":\"mb1_p1\",\"kind\":\"point\",\"name\":\"particle\"},{\"id\":\"mb1_p2\",\"kind\":\"point"
+  },
+  "duration: 33.3s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/m07/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/m07/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/m07/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/m07/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/m07.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m07.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":999,\"encoded_frames\":999,\"duration\":33.3,\"scene_duration\":33.3,\"size_bytes\":19112608,\"elapsed_s\":9.39}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m07.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":999,\"encoded_frames\":999,\"duration\":33.3,\"scene_duration\":33.3,\"size_bytes\":19112608,\"elapsed_s\":9.39}",
+  "done"
+ ]
+}

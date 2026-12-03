@@ -1,0 +1,1407 @@
+{
+  "version": "0.1",
+  "title": "Tunnelling",
+  "duration": 34.6,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.81,
+    "q0_p": 0.0,
+    "q0_b": 0.0,
+    "q1_p": 0.0,
+    "q1_b": 0.0,
+    "q2_p": 0.0,
+    "q2_b": 0.0
+  },
+  "objects": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "Tunnelling: T ~ exp(-2 kappa a)",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        0.0,
+        16.0,
+        2.0
+      ],
+      "y_range": [
+        0.0,
+        7.5,
+        1.0
+      ],
+      "rect": [
+        30.0,
+        85.0,
+        1220.0,
+        575.0
+      ],
+      "show": false,
+      "clip": true,
+      "tick_format": "decimal",
+      "show_y_axis": false,
+      "show_x_axis": false
+    },
+    {
+      "id": "q0_info",
+      "type": "text",
+      "text": "Tunnelling through a barrier, electron",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 29.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.6304",
+        "6.965217"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "q0_barrier",
+      "label": "barrier",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 0,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.28,
+      "points": [
+        [
+          "10.074821",
+          "0.743478"
+        ],
+        [
+          "11.417507",
+          "0.743478"
+        ],
+        [
+          "11.417507",
+          "4.494603"
+        ],
+        [
+          "10.074821",
+          "4.494603"
+        ]
+      ]
+    },
+    {
+      "id": "q0_pot",
+      "label": "potential V(x)",
+      "type": "polyline",
+      "on": "world",
+      "closed": false,
+      "color": "#58c4dd",
+      "width": 4,
+      "points": [
+        [
+          "3.488",
+          "0.743478"
+        ],
+        [
+          "10.074821",
+          "0.743478"
+        ],
+        [
+          "10.074821",
+          "4.494603"
+        ],
+        [
+          "11.417507",
+          "4.494603"
+        ],
+        [
+          "11.417507",
+          "0.743478"
+        ],
+        [
+          "15.3696",
+          "0.743478"
+        ]
+      ]
+    },
+    {
+      "id": "q0_e_line",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "3.488",
+        "2.61904"
+      ],
+      "to": [
+        "15.3696",
+        "2.61904"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        6,
+        5
+      ]
+    },
+    {
+      "id": "q0_e_lbl",
+      "type": "text",
+      "text": "E = 1 eV",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.6304",
+        "2.61904"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "q0_v_lbl",
+      "type": "text",
+      "text": "V0 = 2 eV",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.6304",
+        "4.494603"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "q0_a_lbl",
+      "type": "text",
+      "text": "a = 0.5 nm",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "10.746164",
+        "4.807646"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "q0_read",
+      "type": "text",
+      "text": "T = 2.35 %   R = 97.6 %",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 29.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.6304",
+        "6.547826"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "q0_read2",
+      "type": "text",
+      "text": "decay length inside: 0.1952 nm",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "8",
+        "6.547826"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "q0_wl",
+      "label": "wave before the barrier",
+      "type": "graph",
+      "on": "world",
+      "expr": "2.61904+clamp(q0_b,0,1)*0.598304*((1*cos(1.907805*(x-(10.074821)))+-0.988156*sin(1.907805*(x-(10.074821))))*cos(q0_p)+((1*sin(1.907805*(x-(10.074821)))+-0.988156*cos(1.907805*(x-(10.074821))))*sin(q0_p)))",
+      "x_range": [
+        "3.488",
+        "10.074821"
+      ],
+      "color": "#ffd166",
+      "width": 4
+    },
+    {
+      "id": "q0_wm",
+      "label": "wave inside the barrier",
+      "type": "graph",
+      "on": "world",
+      "expr": "2.61904+clamp(q0_b,0,1)*0.598304*(((0.005922*exp(1.907805*(x-(10.074821)))+0.994078*exp(-1.907805*(x-(10.074821))))*cos(q0_p))+((0.005922*exp(1.907805*(x-(10.074821)))+-0.994078*exp(-1.907805*(x-(10.074821))))*sin(q0_p)))",
+      "x_range": [
+        "10.074821",
+        "11.417507"
+      ],
+      "color": "#ffd166",
+      "width": 4
+    },
+    {
+      "id": "q0_wr",
+      "label": "transmitted wave",
+      "type": "graph",
+      "on": "world",
+      "expr": "2.61904+clamp(q0_b,0,1)*0.598304*(((0.153451*cos(1.907805*(x-(11.417507)))-0*sin(1.907805*(x-(11.417507))))*cos(q0_p))+((0.153451*sin(1.907805*(x-(11.417507)))+0*cos(1.907805*(x-(11.417507))))*sin(q0_p)))",
+      "x_range": [
+        "11.417507",
+        "15.3696"
+      ],
+      "color": "#ffd166",
+      "width": 4
+    },
+    {
+      "id": "q1_info",
+      "type": "text",
+      "text": "Tunnelling through a barrier, electron",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 29.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.6304",
+        "6.965217"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "q1_barrier",
+      "label": "barrier",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 0,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.28,
+      "points": [
+        [
+          "9.406049",
+          "0.743478"
+        ],
+        [
+          "11.818771",
+          "0.743478"
+        ],
+        [
+          "11.818771",
+          "4.494603"
+        ],
+        [
+          "9.406049",
+          "4.494603"
+        ]
+      ]
+    },
+    {
+      "id": "q1_pot",
+      "label": "potential V(x)",
+      "type": "polyline",
+      "on": "world",
+      "closed": false,
+      "color": "#58c4dd",
+      "width": 4,
+      "points": [
+        [
+          "3.488",
+          "0.743478"
+        ],
+        [
+          "9.406049",
+          "0.743478"
+        ],
+        [
+          "9.406049",
+          "4.494603"
+        ],
+        [
+          "11.818771",
+          "4.494603"
+        ],
+        [
+          "11.818771",
+          "0.743478"
+        ],
+        [
+          "15.3696",
+          "0.743478"
+        ]
+      ]
+    },
+    {
+      "id": "q1_e_line",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "3.488",
+        "2.61904"
+      ],
+      "to": [
+        "15.3696",
+        "2.61904"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        6,
+        5
+      ]
+    },
+    {
+      "id": "q1_e_lbl",
+      "type": "text",
+      "text": "E = 1 eV",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.6304",
+        "2.61904"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "q1_v_lbl",
+      "type": "text",
+      "text": "V0 = 2 eV",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.6304",
+        "4.494603"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "q1_a_lbl",
+      "type": "text",
+      "text": "a = 1 nm",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "10.61241",
+        "4.807646"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "q1_read",
+      "type": "text",
+      "text": "T = 0.014 %   R = 100.0 %",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 29.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.6304",
+        "6.547826"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "q1_read2",
+      "type": "text",
+      "text": "decay length inside: 0.1952 nm",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "8",
+        "6.547826"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "q1_wl",
+      "label": "wave before the barrier",
+      "type": "graph",
+      "on": "world",
+      "expr": "2.61904+clamp(q1_b,0,1)*0.598304*((1*cos(2.123398*(x-(9.406049)))+-0.999929*sin(2.123398*(x-(9.406049))))*cos(q1_p)+((1*sin(2.123398*(x-(9.406049)))+-0.999929*cos(2.123398*(x-(9.406049))))*sin(q1_p)))",
+      "x_range": [
+        "3.488",
+        "9.406049"
+      ],
+      "color": "#ffd166",
+      "width": 4
+    },
+    {
+      "id": "q1_wm",
+      "label": "wave inside the barrier",
+      "type": "graph",
+      "on": "world",
+      "expr": "2.61904+clamp(q1_b,0,1)*0.598304*(((0.000035*exp(2.123398*(x-(9.406049)))+0.999965*exp(-2.123398*(x-(9.406049))))*cos(q1_p))+((0.000035*exp(2.123398*(x-(9.406049)))+-0.999965*exp(-2.123398*(x-(9.406049))))*sin(q1_p)))",
+      "x_range": [
+        "9.406049",
+        "11.818771"
+      ],
+      "color": "#ffd166",
+      "width": 4
+    },
+    {
+      "id": "q1_wr",
+      "label": "transmitted wave",
+      "type": "graph",
+      "on": "world",
+      "expr": "2.61904+clamp(q1_b,0,1)*0.598304*(((0.011914*cos(2.123398*(x-(11.818771)))-0*sin(2.123398*(x-(11.818771))))*cos(q1_p))+((0.011914*sin(2.123398*(x-(11.818771)))+0*cos(2.123398*(x-(11.818771))))*sin(q1_p)))",
+      "x_range": [
+        "11.818771",
+        "15.3696"
+      ],
+      "color": "#ffd166",
+      "width": 4
+    },
+    {
+      "id": "q2_info",
+      "type": "text",
+      "text": "Tunnelling through a barrier, electron",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 29.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.6304",
+        "6.965217"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "q2_barrier",
+      "label": "barrier",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 0,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.28,
+      "points": [
+        [
+          "9.147752",
+          "0.743478"
+        ],
+        [
+          "11.973749",
+          "0.743478"
+        ],
+        [
+          "11.973749",
+          "4.494603"
+        ],
+        [
+          "9.147752",
+          "4.494603"
+        ]
+      ]
+    },
+    {
+      "id": "q2_pot",
+      "label": "potential V(x)",
+      "type": "polyline",
+      "on": "world",
+      "closed": false,
+      "color": "#58c4dd",
+      "width": 4,
+      "points": [
+        [
+          "3.488",
+          "0.743478"
+        ],
+        [
+          "9.147752",
+          "0.743478"
+        ],
+        [
+          "9.147752",
+          "4.494603"
+        ],
+        [
+          "11.973749",
+          "4.494603"
+        ],
+        [
+          "11.973749",
+          "0.743478"
+        ],
+        [
+          "15.3696",
+          "0.743478"
+        ]
+      ]
+    },
+    {
+      "id": "q2_e_line",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "3.488",
+        "3.556822"
+      ],
+      "to": [
+        "15.3696",
+        "3.556822"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        6,
+        5
+      ]
+    },
+    {
+      "id": "q2_e_lbl",
+      "type": "text",
+      "text": "E = 1.5 eV",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.6304",
+        "3.556822"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "q2_v_lbl",
+      "type": "text",
+      "text": "V0 = 2 eV",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.6304",
+        "4.494603"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "q2_a_lbl",
+      "type": "text",
+      "text": "a = 1 nm",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "10.56075",
+        "4.807646"
+      ],
+      "color": "#58c4dd"
+    },
+    {
+      "id": "q2_read",
+      "type": "text",
+      "text": "T = 0.21 %   R = 99.8 %",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 29.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.6304",
+        "6.547826"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "q2_read2",
+      "type": "text",
+      "text": "decay length inside: 0.276 nm",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "8",
+        "6.547826"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "q2_wl",
+      "label": "wave before the barrier",
+      "type": "graph",
+      "on": "world",
+      "expr": "3.556822+clamp(q2_b,0,1)*0.598304*((1.49893*cos(2.220304*(x-(9.147752)))+-0.865407*sin(2.220304*(x-(9.147752))))*cos(q2_p)+((0.50107*sin(2.220304*(x-(9.147752)))+-0.865407*cos(2.220304*(x-(9.147752))))*sin(q2_p)))",
+      "x_range": [
+        "3.488",
+        "9.147752"
+      ],
+      "color": "#ffd166",
+      "width": 4
+    },
+    {
+      "id": "q2_wm",
+      "label": "wave inside the barrier",
+      "type": "graph",
+      "on": "world",
+      "expr": "3.556822+clamp(q2_b,0,1)*0.598304*(((0.000001*exp(1.281893*(x-(9.147752)))+1.49893*exp(-1.281893*(x-(9.147752))))*cos(q2_p))+((0.001235*exp(1.281893*(x-(9.147752)))+-0.866642*exp(-1.281893*(x-(9.147752))))*sin(q2_p)))",
+      "x_range": [
+        "9.147752",
+        "11.973749"
+      ],
+      "color": "#ffd166",
+      "width": 4
+    },
+    {
+      "id": "q2_wr",
+      "label": "transmitted wave",
+      "type": "graph",
+      "on": "world",
+      "expr": "3.556822+clamp(q2_b,0,1)*0.598304*(((0.040069*cos(2.220304*(x-(11.973749)))-0.023101*sin(2.220304*(x-(11.973749))))*cos(q2_p))+((0.040069*sin(2.220304*(x-(11.973749)))+0.023101*cos(2.220304*(x-(11.973749))))*sin(q2_p)))",
+      "x_range": [
+        "11.973749",
+        "15.3696"
+      ],
+      "color": "#ffd166",
+      "width": 4
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "text": "Electron, E = 1 eV, barrier V = 2 eV, a = 0.5 nm: kappa = 5.12 /nm, T = 2.4 %.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "text": "Inside the barrier the wave decays as exp(-kappa x); a little leaks out the far side.",
+      "pos": [
+        640.0,
+        645.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "text": "Double the width to a = 1 nm: T falls 166 times to 0.014 %.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c4",
+      "type": "text",
+      "text": "Raise E to 1.5 eV, V - E = 0.5 eV: kappa = 3.62 /nm, T = 0.21 %.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_title",
+      "action": "fade_in",
+      "target": "title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world",
+      "action": "create",
+      "target": "world",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q0_info",
+      "action": "create",
+      "target": "q0_info",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q0_barrier",
+      "action": "fade_in",
+      "target": "q0_barrier",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q0_pot",
+      "action": "fade_in",
+      "target": "q0_pot",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q0_e_line",
+      "action": "fade_in",
+      "target": "q0_e_line",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q0_e_lbl",
+      "action": "create",
+      "target": "q0_e_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q0_v_lbl",
+      "action": "create",
+      "target": "q0_v_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q0_a_lbl",
+      "action": "create",
+      "target": "q0_a_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q0_read",
+      "action": "create",
+      "target": "q0_read",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q0_read2",
+      "action": "create",
+      "target": "q0_read2",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q0_wl",
+      "action": "fade_in",
+      "target": "q0_wl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q0_wm",
+      "action": "fade_in",
+      "target": "q0_wm",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q0_wr",
+      "action": "fade_in",
+      "target": "q0_wr",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_q0_b",
+      "action": "tween",
+      "tracker": "q0_b",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 0.8,
+      "duration": 1.2,
+      "ease": "linear"
+    },
+    {
+      "id": "tween_q0_p",
+      "action": "tween",
+      "tracker": "q0_p",
+      "from": 0.0,
+      "to": 12.566371,
+      "start": 0.8,
+      "duration": 10.2,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_out_q0_info",
+      "action": "fade_out",
+      "target": "q0_info",
+      "start": 10.55,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q0_barrier",
+      "action": "fade_out",
+      "target": "q0_barrier",
+      "start": 10.55,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q0_pot",
+      "action": "fade_out",
+      "target": "q0_pot",
+      "start": 10.55,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q0_e_line",
+      "action": "fade_out",
+      "target": "q0_e_line",
+      "start": 10.55,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q0_e_lbl",
+      "action": "fade_out",
+      "target": "q0_e_lbl",
+      "start": 10.55,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q0_v_lbl",
+      "action": "fade_out",
+      "target": "q0_v_lbl",
+      "start": 10.55,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q0_a_lbl",
+      "action": "fade_out",
+      "target": "q0_a_lbl",
+      "start": 10.55,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q0_read",
+      "action": "fade_out",
+      "target": "q0_read",
+      "start": 10.55,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q0_read2",
+      "action": "fade_out",
+      "target": "q0_read2",
+      "start": 10.55,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q0_wl",
+      "action": "fade_out",
+      "target": "q0_wl",
+      "start": 10.55,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q0_wm",
+      "action": "fade_out",
+      "target": "q0_wm",
+      "start": 10.55,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q0_wr",
+      "action": "fade_out",
+      "target": "q0_wr",
+      "start": 10.55,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q1_info",
+      "action": "create",
+      "target": "q1_info",
+      "start": 10.7,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q1_barrier",
+      "action": "fade_in",
+      "target": "q1_barrier",
+      "start": 10.7,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q1_pot",
+      "action": "fade_in",
+      "target": "q1_pot",
+      "start": 10.7,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q1_e_line",
+      "action": "fade_in",
+      "target": "q1_e_line",
+      "start": 10.7,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q1_e_lbl",
+      "action": "create",
+      "target": "q1_e_lbl",
+      "start": 10.7,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q1_v_lbl",
+      "action": "create",
+      "target": "q1_v_lbl",
+      "start": 10.7,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q1_a_lbl",
+      "action": "create",
+      "target": "q1_a_lbl",
+      "start": 10.7,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q1_read",
+      "action": "create",
+      "target": "q1_read",
+      "start": 10.7,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q1_read2",
+      "action": "create",
+      "target": "q1_read2",
+      "start": 10.7,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q1_wl",
+      "action": "fade_in",
+      "target": "q1_wl",
+      "start": 10.7,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q1_wm",
+      "action": "fade_in",
+      "target": "q1_wm",
+      "start": 10.7,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q1_wr",
+      "action": "fade_in",
+      "target": "q1_wr",
+      "start": 10.7,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_q1_b",
+      "action": "tween",
+      "tracker": "q1_b",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 12.7,
+      "duration": 1.2,
+      "ease": "linear"
+    },
+    {
+      "id": "tween_q1_p",
+      "action": "tween",
+      "tracker": "q1_p",
+      "from": 0.0,
+      "to": 12.566371,
+      "start": 12.7,
+      "duration": 10.2,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_out_q1_info",
+      "action": "fade_out",
+      "target": "q1_info",
+      "start": 22.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q1_barrier",
+      "action": "fade_out",
+      "target": "q1_barrier",
+      "start": 22.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q1_pot",
+      "action": "fade_out",
+      "target": "q1_pot",
+      "start": 22.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q1_e_line",
+      "action": "fade_out",
+      "target": "q1_e_line",
+      "start": 22.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q1_e_lbl",
+      "action": "fade_out",
+      "target": "q1_e_lbl",
+      "start": 22.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q1_v_lbl",
+      "action": "fade_out",
+      "target": "q1_v_lbl",
+      "start": 22.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q1_a_lbl",
+      "action": "fade_out",
+      "target": "q1_a_lbl",
+      "start": 22.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q1_read",
+      "action": "fade_out",
+      "target": "q1_read",
+      "start": 22.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q1_read2",
+      "action": "fade_out",
+      "target": "q1_read2",
+      "start": 22.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q1_wl",
+      "action": "fade_out",
+      "target": "q1_wl",
+      "start": 22.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q1_wm",
+      "action": "fade_out",
+      "target": "q1_wm",
+      "start": 22.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_q1_wr",
+      "action": "fade_out",
+      "target": "q1_wr",
+      "start": 22.45,
+      "duration": 0.45,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q2_info",
+      "action": "create",
+      "target": "q2_info",
+      "start": 22.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q2_barrier",
+      "action": "fade_in",
+      "target": "q2_barrier",
+      "start": 22.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q2_pot",
+      "action": "fade_in",
+      "target": "q2_pot",
+      "start": 22.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q2_e_line",
+      "action": "fade_in",
+      "target": "q2_e_line",
+      "start": 22.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q2_e_lbl",
+      "action": "create",
+      "target": "q2_e_lbl",
+      "start": 22.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q2_v_lbl",
+      "action": "create",
+      "target": "q2_v_lbl",
+      "start": 22.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q2_a_lbl",
+      "action": "create",
+      "target": "q2_a_lbl",
+      "start": 22.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q2_read",
+      "action": "create",
+      "target": "q2_read",
+      "start": 22.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_q2_read2",
+      "action": "create",
+      "target": "q2_read2",
+      "start": 22.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q2_wl",
+      "action": "fade_in",
+      "target": "q2_wl",
+      "start": 22.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q2_wm",
+      "action": "fade_in",
+      "target": "q2_wm",
+      "start": 22.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_q2_wr",
+      "action": "fade_in",
+      "target": "q2_wr",
+      "start": 22.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_q2_b",
+      "action": "tween",
+      "tracker": "q2_b",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 23.4,
+      "duration": 1.2,
+      "ease": "linear"
+    },
+    {
+      "id": "tween_q2_p",
+      "action": "tween",
+      "tracker": "q2_p",
+      "from": 0.0,
+      "to": 12.566371,
+      "start": 23.4,
+      "duration": 10.2,
+      "ease": "linear"
+    },
+    {
+      "id": "fadein_c1",
+      "action": "fade_in",
+      "target": "c1",
+      "start": 0.9,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c1",
+      "action": "fade_out",
+      "target": "c1",
+      "start": 6.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c2",
+      "action": "fade_in",
+      "target": "c2",
+      "start": 6.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c2",
+      "action": "fade_out",
+      "target": "c2",
+      "start": 12.4,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c3",
+      "action": "fade_in",
+      "target": "c3",
+      "start": 12.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c3",
+      "action": "fade_out",
+      "target": "c3",
+      "start": 22.4,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c4",
+      "action": "fade_in",
+      "target": "c4",
+      "start": 23.5,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c4",
+      "action": "fade_out",
+      "target": "c4",
+      "start": 33.1,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "secondary"
+}
