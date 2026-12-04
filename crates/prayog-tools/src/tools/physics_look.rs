@@ -2,12 +2,13 @@
 //! ground line, shaded and shadowed bodies, a ground contact shadow, a glowing trail and ringed markers. `style: "flat"`
 //! draws none of it (no `style` data, no extra objects). `phys_world` stores its choice on the world (`phys_style`);
 //! the other tools inherit it and a per-tool `style` overrides it.
+use super::look25;
 use super::physics::*;
 use crate::outcome::{Result, ToolError};
 use crate::session::Doc;
 use serde_json::{json, Value};
 
-/// Dark-background friendly 2.5D palette.
+/// Earthy palette of the shm/circuit pilot looks (the shared floor and solids use `look25`'s palette).
 pub const P_TOP_LIT: &str = "#b08d6a";
 pub const P_TOP_FAR: &str = "#8a6a4f";
 pub const P_FRONT_TOP: &str = "#6b4e3a";
@@ -61,25 +62,32 @@ pub fn set_style(d: &mut Doc, id: &str, st: Value) {
     }
 }
 
-/// Earth slab under the ground line: a lit top plane (the ground seen at a slight angle, behind the bodies), a front
-/// face with a vertical gradient, a bright top edge and a soft drop shadow. Created before the axes so the axis
-/// labels stay readable on top. Returns the ids (to reveal with the ground).
-pub fn put_ground_slab(d: &mut Doc, wid: &str, x: [f64; 2], sx: f64, sy: f64, shown_below: f64) -> Result<Vec<String>> {
-    let (top, front) = (format!("{wid}_ground_top"), format!("{wid}_ground_front"));
-    fresh_check(d, &top)?;
-    fresh_check(d, &front)?;
-    let depth = shown_below.max(8.0) / sy;
-    let plane = 18.0 / sy;
-    let _ = sx;
-    let (x0, x1) = (x[0], x[1]);
-    let n = |v: f64| format!("{}", (v * 1e6).round() / 1e6);
-    put(d, json!({"id": top, "label": "ground plane", "type": "polygon", "on": wid, "closed": true, "color": P_TOP_LIT, "width": 0, "fill": P_TOP_LIT, "fill_opacity": 0.9,
-        "points": [[n(x0), "0"], [n(x1), "0"], [n(x1), n(plane)], [n(x0), n(plane)]],
-        "style": slab_style("#7d8a6c", P_TOP_LIT, None, None)}));
-    put(d, json!({"id": front, "label": "ground", "type": "polygon", "on": wid, "closed": true, "color": P_EDGE, "width": 0, "fill": P_FRONT_TOP, "fill_opacity": 1.0,
-        "points": [[n(x0), "0"], [n(x1), "0"], [n(x1), n(-depth)], [n(x0), n(-depth)]],
-        "style": slab_style(P_FRONT_TOP, P_FRONT_BOT, Some((5.0, 10.0, 0.55)), Some(P_EDGE))}));
-    Ok(vec![top, front])
+/// Receding floor under the ground line (see `look25::floor_plane`): a lit perspective trapezoid with a faint grid behind the
+/// bodies, a thick slab front below, and a sky panel behind it all. Created before the axes so the axis labels stay readable
+/// on top. `y_min`, `y_max` are the world's y range in metres, `room_below`/`room_side` the pixels left under and beside the world's rect. Returns the ids (to reveal with the ground).
+#[allow(clippy::too_many_arguments)]
+pub fn put_ground_slab(d: &mut Doc, wid: &str, x: [f64; 2], sx: f64, sy: f64, y_min: f64, y_max: f64, room_below: f64, room_side: f64, room_above: f64) -> Result<(Vec<String>, look25::Floor)> {
+    let (top, front, sky) = (format!("{wid}_ground_top"), format!("{wid}_ground_front"), format!("{wid}_sky"));
+    for i in [&top, &front, &sky] {
+        fresh_check(d, i)?;
+    }
+    let px = look25::Px { sx, sy };
+    let mut fl = look25::Floor::default();
+    if y_min < 0.0 {
+        // the world already shows ground below y = 0: the floor only reaches as far as that
+        fl.near_px = (-y_min * sy).clamp(14.0, fl.near_px);
+    }
+    // never past the canvas: shrink the floor to the room the world's rect leaves
+    let total = fl.near_px + fl.thick_px;
+    if total > room_below - 10.0 {
+        let room = (room_below - 10.0).max(0.0);
+        fl.thick_px = (room * 0.28).min(fl.thick_px);
+        fl.near_px = (room - fl.thick_px).min(fl.near_px);
+    }
+    fl.ext_px = fl.ext_px.min(room_side.max(0.0));
+    let mut objs = vec![look25::backdrop(&sky, wid, fl.far_x(px, x), [px.y(fl.far_px), y_max + px.y(26.0).max(px.y(room_above))])];
+    objs.extend(look25::floor_plane(&format!("{wid}_ground"), wid, px, x, fl));
+    Ok((look25::put_all(d, objs)?, fl))
 }
 
 /// Soft contact shadow on the ground plane under a body at x-expression `xe` and height expression `ye`: an ellipse that follows x and

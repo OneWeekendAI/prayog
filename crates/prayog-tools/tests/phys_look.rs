@@ -135,7 +135,7 @@ fn spring_block_and_tool_bodies_are_styled() {
     let mut s = all_on();
     call(&mut s, "phys_world", json!({"x_max": 20, "y_max": 4, "rect": [100, 100, 1080, 216], "start": 0})).unwrap();
     call(&mut s, "phys_shm", json!({"id": "sp", "mass": 1, "k": 4, "amplitude": 1, "start": 0})).unwrap();
-    assert!(obj(&s, "sp")["style"]["preset"].is_string());
+    assert!(obj(&s, "sp_box_front")["style"]["gradient"].is_object(), "the block is a lit solid (front, top and side faces)");
     valid(&s);
 }
 

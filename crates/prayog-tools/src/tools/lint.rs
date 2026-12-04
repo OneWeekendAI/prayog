@@ -299,7 +299,8 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
             let texts: Vec<_> = placed.iter().filter(|p| p.is_text && p.opacity >= 0.5 && !p.id.is_empty()).collect();
             for (i, a) in texts.iter().enumerate() {
                 for b in &texts[i + 1..] {
-                    if a.id == b.id {
+                    // floor tick labels (`..._ft_tl<k>`) are scale ticks like axis tick labels: a passing vector label may cross them
+                    if a.id == b.id || a.id.contains("_ft_tl") || b.id.contains("_ft_tl") {
                         continue;
                     }
                     let small = a.rect.area().min(b.rect.area());

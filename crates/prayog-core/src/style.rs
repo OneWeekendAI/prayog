@@ -104,7 +104,7 @@ pub struct GradientSpec {
     /// Degrees; 0 = left to right, 90 = top to bottom (default 90).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub angle: Option<f32>,
-    /// 2 or 3 colours, evenly spaced.
+    /// 2 to 6 colours (`#rrggbbaa` allowed for a fade), evenly spaced.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stops: Option<Vec<String>>,
 }
@@ -328,7 +328,7 @@ fn fx_for(r: &Resolved, fill: &str, with_border: bool, with_gradient: bool, with
     let gradient = if with_gradient {
         r.gradient.as_ref().map(|g| {
             let cols: Vec<String> = match &g.stops {
-                Some(v) if v.len() >= 2 => v.iter().take(3).map(|c| resolve_color(c, fill)).collect(),
+                Some(v) if v.len() >= 2 => v.iter().take(6).map(|c| resolve_color(c, fill)).collect(),
                 _ => vec![resolve_color("lighter:0.25", fill), resolve_color("darker:0.18", fill)],
             };
             let n = cols.len();

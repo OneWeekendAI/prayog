@@ -419,8 +419,17 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
         fresh_check(d, &id)?;
         let (vw, vh) = (d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0), d.scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0));
         let (dx, dy) = (x1 - x0, y1 - y0);
+        let has_ground = a.ground.unwrap_or(true) && y0 <= 0.0 && y1 >= 0.0;
+        let mut wide = false;
         let rect = match a.rect {
             Some(r) => r,
+            // 2.5D with a floor: tight framing, room below for the receding floor and above for the sky
+            // a wide world leaves vertical slack: spend it on the full floor depth and balanced margins, so the scene fills the height
+            None if look25 && has_ground && y0 >= 0.0 && dy * ((vw - 160.0) / dx) + 140.0 + super::look25::Floor::default().near_px + super::look25::Floor::default().thick_px <= vh => {
+                wide = true;
+                super::look25::frame_rect(vw, vh, dx, dy, 70.0, 70.0 + super::look25::Floor::default().near_px + super::look25::Floor::default().thick_px, 80.0)
+            }
+            None if look25 && has_ground && y0 >= 0.0 => super::look25::frame_rect(vw, vh, dx, dy, 95.0, 135.0, 80.0),
             None => {
                 let (aw, ah) = (vw - 160.0, vh - 230.0);
                 let k = (aw / dx).min(ah / dy);
@@ -442,14 +451,37 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
         }
         if !look25 {
             wobj["phys_style"] = json!("flat");
+        } else {
+            wobj["color"] = json!(super::look25::AXES_SUBTLE);
         }
-        let has_ground = a.ground.unwrap_or(true) && y0 <= 0.0 && y1 >= 0.0;
         let start = default_start(d, a.start);
         let mut slab = vec![];
+        let mut floor = None;
         if look25 && has_ground {
             // before the axes, so the tick labels are drawn over the slab
-            slab = super::physics_look::put_ground_slab(d, &id, [x0, x1], sxy[0], sxy[1], 24.0)?;
+            let (ids, fl) = super::physics_look::put_ground_slab(d, &id, [x0, x1], sxy[0], sxy[1], y0, y1, (vh - if wide { 60.0 } else { 130.0 } - (rect[1] + rect[3])).max(24.0), rect[0].min(vw - rect[0] - rect[2]) - 4.0, rect[1] - 40.0)?;
+            slab = ids;
+            floor = Some(fl);
         }
+        let ground_ticks = match floor {
+            // ticks belong on the floor's front edge, not across the floor: hide the axis' own x ticks
+            Some(fl) if a.axes != Some(false) && y0 >= 0.0 => {
+                wobj["show_x_axis"] = json!(false);
+                wobj["phys_ticks"] = json!("floor");
+                let px = super::look25::Px { sx: sxy[0], sy: sxy[1] };
+                let st = step.max(nice_step(dx / 8.0));
+                let mut ticks = vec![];
+                let mut v = (x0 / st).ceil() * st;
+                while v <= x1 + 1e-9 {
+                    if x1 - v > px.x(75.0) {
+                        ticks.push((v, n(v)));
+                    }
+                    v += st;
+                }
+                super::look25::floor_ticks(&format!("{id}_ft"), &id, px, -px.y(fl.near_px), &ticks)
+            }
+            _ => vec![],
+        };
         put(d, wobj);
         ensure_tracker(d, "g", g)?;
         d.trackers_mut().insert("g".into(), json!(g));
@@ -462,20 +494,38 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
         if has_ground {
             let gid = format!("{id}_ground");
             fresh_check(d, &gid)?;
-            let (gc, gw) = if look25 { (super::physics_look::P_EDGE, 3.0) } else { (C_GROUND, 5.0) };
-            put(d, seg_obj(&gid, &id, [n(x0), "0".into()], [n(x1), "0".into()], gc, gw, false));
+            let (gc, gw) = if look25 { (super::look25::GRID, 1.5) } else { (C_GROUND, 5.0) };
+            let mut gobj = seg_obj(&gid, &id, [n(x0), "0".into()], [n(x1), "0".into()], gc, gw, false);
+            if look25 {
+                gobj["opacity"] = json!("0.3");
+            }
+            put(d, gobj);
             reveal(d, &gid, start, 0.8, false);
             created.push(gid);
         }
+        for o in ground_ticks {
+            let oid = o["id"].as_str().unwrap_or_default().to_string();
+            put(d, o);
+            reveal(d, &oid, start + 0.2, 0.6, false);
+            created.push(oid);
+        }
+        // on the floor's front slab, unless the world itself extends below the ground line (the slab then lies inside it)
+        // in a wide frame there is room under the slab: the bar and label sit there, clear of the tick labels on the floor's near edge
+        let by_floor = floor.filter(|_| y0 >= 0.0).map(|fl| -(fl.near_px + if wide { fl.thick_px + 22.0 } else { 0.5 * fl.thick_px }) / sxy[1]);
         if a.scale_bar.unwrap_or(true) {
             // below the x axis at the left, outside the plot (never floating inside the trajectory area)
             let len = nice_step(dx / 6.0);
-            let (bx0, by) = (x0, y0 - 64.0 / sxy[1]);
+            let (bx0, by) = (if by_floor.is_some() { x1 - 0.8 - len } else { x0 }, by_floor.unwrap_or(y0 - 64.0 / sxy[1]));
             let (sid, lid) = (format!("{id}_scale"), format!("{id}_scale_lbl"));
             fresh_check(d, &sid)?;
             fresh_check(d, &lid)?;
             put(d, seg_obj(&sid, &id, [n(bx0), n(by)], [n(bx0 + len), n(by)], C_MUTED, 4.0, false));
-            put(d, text_obj(&lid, &id, &format!("{} m", n(len)), [n(bx0 + len + 14.0 / sxy[0]), n(by)], 20.0, C_MUTED, "left"));
+            if by_floor.is_some() {
+                // at the right end of the floor, label to the left of the bar
+                put(d, text_obj(&lid, &id, &format!("{} m", n(len)), [n(bx0 - 14.0 / sxy[0]), n(by)], 20.0, C_MUTED, "right"));
+            } else {
+                put(d, text_obj(&lid, &id, &format!("{} m", n(len)), [n(bx0 + len + 14.0 / sxy[0]), n(by)], 20.0, C_MUTED, "left"));
+            }
             reveal(d, &sid, start + 0.4, 0.6, false);
             reveal(d, &lid, start + 0.4, 0.6, false);
             created.extend([sid, lid]);
@@ -484,7 +534,8 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
             let (xl, yl) = (format!("{id}_xlab"), format!("{id}_ylab"));
             fresh_check(d, &xl)?;
             fresh_check(d, &yl)?;
-            put(d, text_obj(&xl, &id, "x (m)", [n(x1), n(y0 - 64.0 / sxy[1])], 20.0, C_MUTED, "right"));
+            let xly = floor.filter(|_| y0 >= 0.0).map_or(y0 - 64.0 / sxy[1], |fl| -(fl.near_px - 20.0) / sxy[1]);
+            put(d, text_obj(&xl, &id, "x (m)", [n(x1), n(xly)], 20.0, C_MUTED, "right"));
             reveal(d, &xl, start + 0.4, 0.6, false);
             created.push(xl);
             if a.y_axis.unwrap_or(true) {

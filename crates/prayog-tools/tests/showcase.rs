@@ -23,7 +23,7 @@ fn projectile(style: &str) -> Session {
 
 fn spring(style: &str) -> Session {
     let mut s = all_on();
-    call(&mut s, "phys_world", json!({"x_max": 8, "y_max": 2.2, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_world", json!({"x_max": 6.8, "y_max": 1.8, "style": style, "start": 0})).unwrap();
     call(&mut s, "phys_shm", json!({"mass": 1, "k": 4, "amplitude": 1.5, "style": style, "start": 0, "graph": false})).unwrap();
     s
 }
@@ -60,6 +60,14 @@ fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {
     prayog_raster::encode_png(&prayog_raster::contact_sheet(&tiles, cols, &cp.scene.background).unwrap()).unwrap()
 }
 
+/// One large frame of `s` at time `t` (seconds), `width` px wide, written to `out` as PNG. Reusable for any tool's scene.
+pub fn hero(s: &Session, t: f64, width: u32, out: &std::path::Path) {
+    let cp = Compiled::new(s.typed().unwrap());
+    let dl = frame_compiled(&cp, t);
+    let img = prayog_raster::render(&dl, cp.scene.viewport.w, cp.scene.viewport.h, &cp.scene.background, width).unwrap();
+    std::fs::write(out, prayog_raster::encode_png(&img).unwrap()).unwrap();
+}
+
 #[test]
 #[ignore = "writes PNGs; run with SHOWCASE=1"]
 fn render_showcase() {
@@ -71,6 +79,13 @@ fn render_showcase() {
     for (name, build) in scenes() {
         for (suffix, style) in [("before", "flat"), ("after", "2.5d")] {
             std::fs::write(dir.join(format!("{name}-{suffix}.png")), sheet(&build(style), 6, 1500)).unwrap();
+        }
+        // the hero frame: one large picture at the best moment (the end of the scene, everything shown)
+        let s = build("2.5d");
+        let dur = Compiled::new(s.typed().unwrap()).scene.duration;
+        hero(&s, dur * 0.62, 1600, &dir.join(format!("{name}-hero.png")));
+        if name == "spring" {
+            hero(&s, dur * 0.62, 1600, &dir.join("shm-hero.png"));
         }
     }
 }
