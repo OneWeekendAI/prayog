@@ -14,7 +14,7 @@ fn run(s: &mut Session, tool: &str, args: Value) -> Outcome {
 }
 fn fail(args: Value) -> String {
     let mut s = setup();
-    call(&mut s, "network", args).err().expect("should fail").to_string()
+    call(&mut s, "network", args).expect_err("should fail").to_string()
 }
 fn has(s: &Session, id: &str) -> bool {
     s.scene()["objects"].as_array().unwrap().iter().any(|o| o["id"] == id)
@@ -150,7 +150,7 @@ fn bond_order_gives_parallel_segments() {
             assert!(cross(s) < 1e-6, "parallel to the centre line");
         }
         if order >= 2 {
-            let len = (dir.0 as f64).hypot(dir.1);
+            let len = dir.0.hypot(dir.1);
             let d = ((segs[1].0 .0 - segs[0].0 .0) * dir.1 - (segs[1].0 .1 - segs[0].0 .1) * dir.0).abs() / len;
             assert!((d - 10.0).abs() < 1e-9, "gap {d}");
         }

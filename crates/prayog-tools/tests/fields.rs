@@ -30,7 +30,7 @@ fn eqs(f: &str, g: &str, extra: Value) -> (Vec<Value>, Outcome, Session) {
 fn near(v: &Value, x: f64) -> bool {
     (v.as_f64().unwrap() - x).abs() < 1e-6
 }
-fn find<'a>(e: &'a [Value], x: f64, y: f64) -> &'a Value {
+fn find(e: &[Value], x: f64, y: f64) -> &Value {
     e.iter().find(|q| near(&q["x"], x) && near(&q["y"], y)).unwrap_or_else(|| panic!("no equilibrium at ({x},{y}) in {e:?}"))
 }
 fn has(s: &Session, id: &str) -> bool {

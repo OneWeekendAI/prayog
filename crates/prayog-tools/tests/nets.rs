@@ -153,6 +153,7 @@ fn flat_net_faces_do_not_overlap_for_the_common_solids() {
         let flat = plan(&k).pose(1.0);
         for i in 0..flat.len() {
             let c = Face::new(flat[i].clone()).centroid();
+            #[allow(clippy::needless_range_loop)]
             for j in 0..flat.len() {
                 if i != j {
                     assert!(!inside(c, &flat[j]), "{:?}: face {i} centre inside face {j}", k.kind);

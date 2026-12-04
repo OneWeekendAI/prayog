@@ -13,7 +13,7 @@ fn run(s: &mut Session, tool: &str, args: Value) -> Outcome {
     call(s, tool, args).unwrap_or_else(|e| panic!("{tool} failed: {e}"))
 }
 fn fail(s: &mut Session, args: Value) -> String {
-    call(s, "venn", args).err().expect("should fail").to_string()
+    call(s, "venn", args).expect_err("should fail").to_string()
 }
 fn u(o: &Outcome, k: &str) -> u64 {
     o.data[k].as_u64().unwrap_or_else(|| panic!("{k} missing in {}", o.data))

@@ -18,7 +18,7 @@ fn argand(s: &mut Session, mut args: Value) -> Outcome {
     run(s, "argand", args)
 }
 fn fail(s: &mut Session, args: Value) -> String {
-    call(s, "argand", args).err().expect("should fail").to_string()
+    call(s, "argand", args).expect_err("should fail").to_string()
 }
 fn f(v: &Value) -> f64 {
     v.as_f64().unwrap()
