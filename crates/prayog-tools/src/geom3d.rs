@@ -210,11 +210,13 @@ pub struct Face {
     pub normals: Option<Vec<Vec3>>,
     /// The mesh outline (`Mesh::edge`) is drawn round this face (default true).
     pub outline: bool,
+    /// Own base colour (height maps); the mesh colour when None.
+    pub color: Option<Rgb>,
 }
 
 impl Face {
     pub fn new(pts: Vec<Vec3>) -> Face {
-        Face { pts, normals: None, outline: true }
+        Face { pts, normals: None, outline: true, color: None }
     }
     /// With per-vertex shading normals (same count and order as the points).
     pub fn with_normals(mut self, n: Vec<Vec3>) -> Face {
@@ -428,7 +430,8 @@ impl Scene3d {
                                 n = if facing < 0.0 { -sn } else { sn };
                             }
                         }
-                        let fill = if m.shaded && !flat { shade(m.color, lambert(n, self.light)) } else { m.color };
+                        let base = f.color.unwrap_or(m.color);
+                        let fill = if m.shaded && !flat { shade(base, lambert(n, self.light)) } else { base };
                         let depth = pr.iter().map(|q| q.depth).sum::<f64>() / pr.len() as f64 + m.bias;
                         items.push(Item {
                             layer: m.layer,

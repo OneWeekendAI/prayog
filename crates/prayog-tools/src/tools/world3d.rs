@@ -157,7 +157,11 @@ const AXIS_COLS: [Rgb; 3] = [[0xff, 0x7a, 0x7a], [0x6f, 0xe0, 0x8f], [0x72, 0xb0
 
 /// Add 3D axes (lines through the origin clamped into the ranges, ticks, tick numbers, name labels).
 pub fn add_axes(sc: &mut Scene3d, r: [[f64; 3]; 3], names: &[String]) {
-    let o = Vec3::new(0f64.clamp(r[0][0], r[0][1]), 0f64.clamp(r[1][0], r[1][1]), 0f64.clamp(r[2][0], r[2][1]));
+    add_axes_at(sc, r, names, Vec3::new(0f64.clamp(r[0][0], r[0][1]), 0f64.clamp(r[1][0], r[1][1]), 0f64.clamp(r[2][0], r[2][1])));
+}
+
+/// `add_axes` with the three axes meeting at `o` (inside the ranges), e.g. a corner of the floor.
+pub fn add_axes_at(sc: &mut Scene3d, r: [[f64; 3]; 3], names: &[String], o: Vec3) {
     let dirs = [Vec3::new(1.0, 0.0, 0.0), Vec3::new(0.0, 1.0, 0.0), Vec3::new(0.0, 0.0, 1.0)];
     let span = (0..3).map(|i| r[i][1] - r[i][0]).fold(0.0, f64::max);
     for i in 0..3 {
@@ -228,10 +232,17 @@ pub fn add_floor(sc: &mut Scene3d, r: [[f64; 3]; 3], z: f64) {
 /// of an orbit shown one after the other, first at `start`, the others from `t0 + j / fps`). Returns (group ids,
 /// objects written, end time). The caller has ensured `base` is free (use `fresh_check`).
 pub fn emit_frames(d: &mut Doc, base: &str, sc: &Scene3d, cams: &[Camera], start: f64, t0: f64, fps: f64) -> Result<(Vec<String>, usize, f64)> {
+    let views: Vec<(&Scene3d, &Camera)> = cams.iter().map(|c| (sc, c)).collect();
+    emit_views(d, base, &views, start, t0, fps)
+}
+
+/// Like `emit_frames` but every view has its own scene (a sweep that grows, a changing surface): one view = a still
+/// group `base`; several = snapshot groups `base_f<j>`, the first at `start`, the others from `t0 + j / fps`.
+pub fn emit_views(d: &mut Doc, base: &str, views: &[(&Scene3d, &Camera)], start: f64, t0: f64, fps: f64) -> Result<(Vec<String>, usize, f64)> {
     super::build::frame_for(d, None)?;
     let (mut groups, mut count) = (vec![], 0usize);
-    let n = cams.len();
-    for (j, cam) in cams.iter().enumerate() {
+    let n = views.len();
+    for (j, (sc, cam)) in views.iter().enumerate() {
         let items = sc.render(cam);
         let gid = if n == 1 { base.to_string() } else { format!("{base}_f{j}") };
         fresh_check(d, &gid)?;
@@ -450,4 +461,129 @@ fn world3d(s: &mut Session, a: World3dArgs) -> Result<Outcome> {
         "start": start, "end": (end * 1000.0).round() / 1000.0,
     });
     Ok(out)
+}
+
+// ---------------------------------------------------------------- shared tool helpers (surface3d, revolve3d)
+
+/// `style` argument to the flat flag.
+pub fn style_flat(style: &Option<String>) -> Result<bool> {
+    match style.as_deref().map(str::to_lowercase).as_deref() {
+        None | Some("2.5d") | Some("25d") => Ok(false),
+        Some("flat") => Ok(true),
+        Some(o) => Err(ToolError(format!("unknown style `{o}` (`2.5d` (default) or `flat`)"))),
+    }
+}
+
+/// The canvas rectangle [x, y, w, h] (default: the frame below a 60 px title strip).
+pub fn rect_of(s: &Session, rect: Option<[f64; 4]>) -> Result<[f64; 4]> {
+    let (vw, vh) = (s.scene().pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0), s.scene().pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0));
+    let rect = rect.unwrap_or([0.0, 60.0, vw, vh - 60.0]);
+    if rect.iter().all(|v| v.is_finite()) && rect[2] > 100.0 && rect[3] > 100.0 {
+        Ok(rect)
+    } else {
+        Err(ToolError("rect must be [x, y, w, h] with w and h above 100".into()))
+    }
+}
+
+/// A camera from `CameraArgs` looking at `centre`; unless a distance is given it is chosen so a sphere of radius `rad` fits.
+pub fn camera_from(ca: &Option<CameraArgs>, rect: [f64; 4], centre: Vec3, rad: f64, az: f64, el: f64) -> Result<Camera> {
+    let ca = ca.clone().unwrap_or(CameraArgs { azimuth: None, elevation: None, distance: None, fov: None, projection: None, target: None });
+    let fov = ca.fov.unwrap_or(35.0);
+    if !(5.0..=120.0).contains(&fov) {
+        return Err("camera.fov must be between 5 and 120 degrees".into());
+    }
+    let projection = match ca.projection.as_deref() {
+        None | Some("perspective") => Projection::Perspective,
+        Some("orthographic") => Projection::Orthographic,
+        Some(o) => return Err(ToolError(format!("unknown projection `{o}` (perspective or orthographic)"))),
+    };
+    let cam = Camera {
+        target: match ca.target {
+            Some(t) if t.iter().all(|v| v.is_finite()) => Vec3::from_arr(t),
+            Some(_) => return Err("camera.target must be finite".into()),
+            None => centre,
+        },
+        distance: ca.distance.unwrap_or(rad / (fov.to_radians() / 2.0).sin()),
+        azimuth_deg: ca.azimuth.unwrap_or(az),
+        elevation_deg: ca.elevation.unwrap_or(el).clamp(-89.0, 89.0),
+        fov_deg: fov,
+        projection,
+        viewport: Viewport { cx: rect[0] + rect[2] / 2.0, cy: rect[1] + rect[3] / 2.0, w: rect[2], h: rect[3] },
+    };
+    if cam.distance.is_finite() && cam.distance > 0.1 {
+        Ok(cam)
+    } else {
+        Err("camera.distance must be a number above 0.1".into())
+    }
+}
+
+/// The cameras of an orbit (or just `cam0`), the snapshot rate and the hold before the sweep.
+pub fn orbit_cams(cam0: Camera, orbit: &Option<OrbitArgs>) -> Result<(Vec<Camera>, f64, f64)> {
+    match orbit {
+        None => Ok((vec![cam0], 10.0, 0.0)),
+        Some(o) => {
+            if !(0.5..=30.0).contains(&o.duration) || !o.azimuth_to.is_finite() {
+                return Err("orbit: duration must be 0.5 to 30 seconds and azimuth_to a number".into());
+            }
+            let fps = o.fps.unwrap_or(10.0);
+            if !(2.0..=24.0).contains(&fps) {
+                return Err("orbit.fps must be between 2 and 24".into());
+            }
+            let n = (o.duration * fps).round() as usize + 1;
+            if n > 90 {
+                return Err(ToolError(format!("the orbit needs {n} snapshots, more than 90: shorten `duration` or lower `fps`")));
+            }
+            let el1 = o.elevation_to.unwrap_or(cam0.elevation_deg).clamp(-89.0, 89.0);
+            let cams = (0..n)
+                .map(|j| {
+                    let t = ease(j as f64 / (n - 1) as f64);
+                    Camera { azimuth_deg: cam0.azimuth_deg + (o.azimuth_to - cam0.azimuth_deg) * t, elevation_deg: cam0.elevation_deg + (el1 - cam0.elevation_deg) * t, ..cam0 }
+                })
+                .collect();
+            Ok((cams, fps, o.delay.unwrap_or(0.8).max(0.0)))
+        }
+    }
+}
+
+/// A "nice" tick step for a span.
+pub fn nice_step(span: f64) -> f64 {
+    if span <= 14.0 {
+        1.0
+    } else if span <= 28.0 {
+        2.0
+    } else {
+        5.0
+    }
+}
+
+/// A 1-2-5 tick step giving roughly 4 to 8 ticks over `span` (works for fractional spans).
+pub fn nice_step_f(span: f64) -> f64 {
+    let raw = (span / 6.0).max(1e-12);
+    let p = 10f64.powf(raw.log10().floor());
+    let m = raw / p;
+    p * if m < 1.5 {
+        1.0
+    } else if m < 3.5 {
+        2.0
+    } else if m < 7.5 {
+        5.0
+    } else {
+        10.0
+    }
+}
+
+/// Pull the camera back until `pts` and the label block (`below` px under the projection of `label_at`) fit inside `rect`.
+pub fn fit_labelled(cam: &mut Camera, pts: &[Vec3], label_at: Vec3, below: f64, rect: [f64; 4]) {
+    cam.fit(pts, 0.9);
+    for _ in 0..600 {
+        let ok = pts.iter().all(|p| {
+            let q = cam.project(*p);
+            q.depth > NEAR && q.x >= rect[0] + 10.0 && q.x <= rect[0] + rect[2] - 10.0 && q.y >= rect[1] + 8.0 && q.y <= rect[1] + rect[3] - 8.0
+        });
+        let lab = cam.project(label_at);
+        if ok && lab.y + below <= rect[1] + rect[3] - 6.0 {
+            return;
+        }
+        cam.distance *= 1.01;
+    }
 }
