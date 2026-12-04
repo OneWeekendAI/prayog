@@ -112,3 +112,71 @@ fn scatter_and_dot_points_have_ids() {
     obj(&s, "dt_stem0");
     assert!(call(&mut s, "chart", json!({"kind": "bar", "labels": ["a"], "values": [1, 2]})).is_err());
 }
+
+fn seg_ends(s: &Session, id: &str) -> ([f64; 2], [f64; 2]) {
+    let o = obj(s, id);
+    let g = |k: &str| {
+        let p = o.get(k).unwrap_or_else(|| panic!("{id} has no {k}: {o}"));
+        [ev(&p[0], &[]), ev(&p[1], &[])]
+    };
+    (g("from"), g("to"))
+}
+
+#[test]
+fn histogram_raw_data_with_edges_and_bins_count() {
+    let mut s = all_on();
+    // data 1..10, edges 1,4,7,10: [1,4) 1,2,3 ; [4,7) 4,5,6 ; [7,10] 7,8,9,10
+    let d: Vec<u32> = (1..=10).collect();
+    let o = run(&mut s, "chart", json!({"kind": "histogram", "data": d, "bins": [1, 4, 7, 10], "id": "h"}));
+    assert_eq!(f(&o.data["counts"]), vec![3.0, 3.0, 4.0]);
+    // bins as a count: 3 equal bins over [1, 10] have the same edges
+    let o = run(&mut s, "chart", json!({"kind": "histogram", "data": d, "bins": 3, "id": "h3"}));
+    assert_eq!(f(&o.data["edges"]), vec![1.0, 4.0, 7.0, 10.0]);
+    assert_eq!(f(&o.data["counts"]), vec![3.0, 3.0, 4.0]);
+    // the old plain-number input still works
+    let o = run(&mut s, "chart", json!({"kind": "histogram", "values": d, "edges": [1, 4, 7, 10], "id": "h4"}));
+    assert_eq!(f(&o.data["counts"]), vec![3.0, 3.0, 4.0]);
+}
+
+#[test]
+fn box_raw_data_inclusive_quartiles() {
+    let mut s = all_on();
+    // Tukey hinges of 1..9: lower half 1..5 (median 3), median 5, upper half 5..9 (median 7)
+    let o = run(&mut s, "chart", json!({"kind": "box", "data": [1, 2, 3, 4, 5, 6, 7, 8, 9], "quartile_method": "inclusive", "id": "b"}));
+    let a = &o.data["series"][0];
+    assert_eq!((a["q1"].as_f64(), a["median"].as_f64(), a["q3"].as_f64()), (Some(3.0), Some(5.0), Some(7.0)));
+    // 30 is beyond Q3 + 1.5 IQR = 7 + 6 = 13
+    let o = run(&mut s, "chart", json!({"kind": "box", "data": [1, 2, 3, 4, 5, 6, 7, 8, 9, 30], "quartile_method": "inclusive", "id": "b2"}));
+    let a = &o.data["series"][0];
+    assert_eq!(f(&a["outliers"]), vec![30.0]);
+    // default stays median-of-halves
+    let o = run(&mut s, "chart", json!({"kind": "box", "data": [1, 2, 3, 4, 5, 6, 7, 8, 9], "id": "b3"}));
+    assert_eq!(o.data["series"][0]["q1"].as_f64(), Some(2.5));
+}
+
+#[test]
+fn error_bar_endpoints_are_value_plus_minus_err() {
+    let mut s = all_on();
+    let o = run(&mut s, "chart", json!({"kind": "bar", "labels": ["a", "b"], "values": [4, 6], "err": [1, [2, 0.5]], "y_range": [0, 10], "id": "eb"}));
+    let k = o.data["px_per_unit"].as_f64().unwrap();
+    let (a, b) = seg_ends(&s, "eb_err0");
+    assert!((a[1] - 3.0 * k).abs() < 1e-6 && (b[1] - 5.0 * k).abs() < 1e-6, "{a:?} {b:?}");
+    let (a, b) = seg_ends(&s, "eb_err1");
+    assert!((a[1] - 4.0 * k).abs() < 1e-6 && (b[1] - 6.5 * k).abs() < 1e-6, "{a:?} {b:?}");
+    obj(&s, "eb_errlo0");
+    obj(&s, "eb_errhi1");
+    assert_eq!(f(&o.data["err"][1]), vec![4.0, 6.5]);
+    // scatter: y range 0..10 fixed, so ky = ph / 10 and the segment spans 5 +/- 1.5
+    let o = run(&mut s, "chart", json!({"kind": "scatter", "points": [[1, 5], [2, 7]], "err": [1.5, 1.0], "y_range": [0, 10], "id": "es"}));
+    let _ = &o;
+    let ky = {
+        let (a, b) = seg_ends(&s, "es_err0");
+        (b[1] - a[1]) / 3.0
+    };
+    let (a, _) = seg_ends(&s, "es_err0");
+    assert!((a[1] - 3.5 * ky).abs() < 1e-6);
+    let (a, b) = seg_ends(&s, "es_err1");
+    assert!(((b[1] - a[1]) / 2.0 - ky).abs() < 1e-6 && (a[1] - 6.0 * ky).abs() < 1e-6);
+    // wrong length is an error
+    assert!(call(&mut s, "chart", json!({"kind": "dot", "points": [[1, 1]], "err": [1, 2]})).is_err());
+}

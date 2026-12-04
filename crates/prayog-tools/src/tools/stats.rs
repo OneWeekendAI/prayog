@@ -5,7 +5,9 @@
 //! Geometry as in `chart`: every mark lives on a hidden frame `<id>_frame` whose unit is one canvas pixel (x right, y UP from
 //! the bottom-left corner of the plot area).
 use super::build::*;
-use super::linear::{style_json, want_id, Acc};
+use super::linear::{eval_at_start, style_json, want_id, Acc};
+use super::graph::cj;
+use crate::types::Point;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::{call_nested, ToolDef};
 use crate::session::Session;
@@ -289,8 +291,9 @@ fn signed(v: f64, dec: usize) -> String {
 
 shape_args!(
     ScatterFitArgs {
-        /// Data points [x, y] (plain numbers, at least 2).
-        points: Vec<[f64; 2]>,
+        /// Data points [x, y], at least 2. Plain numbers, or (linear fit only) expressions over scene variables: then the points, the fit
+        /// line and the equation / r label are live, so tweening a variable moves a point and the label recomputes. Set y_range then.
+        points: Vec<Point>,
         /// linear (default) | quadratic | exponential (y = a e^(b x), needs y > 0).
         fit: Option<FitKind>,
         /// Draw the vertical residual segments from each point to the fit (default true).
@@ -369,7 +372,12 @@ fn scatter_fit(s: &mut Session, a: ScatterFitArgs) -> Result<Outcome> {
     let c = a.common();
     let base = want_id(s, &c, "fit")?;
     let kind = a.fit.unwrap_or(FitKind::Linear);
-    let pts = a.points.clone();
+    let vars = crate::scene::var_names(s.scene());
+    let ex: Vec<[String; 2]> = a.points.iter().map(|p| Ok([p[0].to_expr(&vars)?, p[1].to_expr(&vars)?])).collect::<Result<_>>()?;
+    if ex.iter().flatten().any(|e| as_num(e).is_none()) {
+        return scatter_fit_live(s, &a, ex, base, c);
+    }
+    let pts: Vec<[f64; 2]> = ex.iter().map(|p| [as_num(&p[0]).unwrap_or(f64::NAN), as_num(&p[1]).unwrap_or(f64::NAN)]).collect();
     if pts.len() < 2 || pts.iter().any(|p| !p[0].is_finite() || !p[1].is_finite()) {
         return Err("give at least 2 finite points".into());
     }
@@ -467,6 +475,89 @@ fn scatter_fit(s: &mut Session, a: ScatterFitArgs) -> Result<Outcome> {
     })
 }
 
+/// Live linear fit: points are expressions, so the fit line and the label are expressions over the same variables
+/// (slope = Sxy / Sxx, intercept = (sum y - slope * sum x) / n, r = Sxy / sqrt(Sxx * Syy)).
+fn scatter_fit_live(s: &mut Session, a: &ScatterFitArgs, ex: Vec<[String; 2]>, base: String, c: Common) -> Result<Outcome> {
+    if a.fit.is_some_and(|k| k != FitKind::Linear) {
+        return Err("variable-driven points support the linear fit only".into());
+    }
+    if ex.len() < 2 {
+        return Err("give at least 2 points".into());
+    }
+    let p0: Vec<[f64; 2]> = ex.iter().map(|p| Ok([eval_at_start(s.scene(), &p[0])?, eval_at_start(s.scene(), &p[1])?])).collect::<Result<_>>()?;
+    if p0.iter().flatten().any(|v| !v.is_finite()) {
+        return Err("points must be finite at the variables' starting values".into());
+    }
+    let (slope0, icpt0, r0, _) = linear_fit(&p0)?;
+    let dec = a.decimals.unwrap_or(2) as usize;
+    let m = ex.len() as f64;
+    let sum = |f: &dyn Fn(&[String; 2]) -> String| ex.iter().map(|p| format!("({})", f(p))).collect::<Vec<_>>().join("+");
+    let (sx, sy) = (sum(&|p| p[0].clone()), sum(&|p| p[1].clone()));
+    let sxx = format!("({})-({sx})*({sx})/{}", sum(&|p| format!("({})*({})", p[0], p[0])), n(m));
+    let syy = format!("({})-({sy})*({sy})/{}", sum(&|p| format!("({})*({})", p[1], p[1])), n(m));
+    let sxy = format!("({})-({sx})*({sy})/{}", sum(&|p| format!("({})*({})", p[0], p[1])), n(m));
+    let slope_e = format!("({sxy})/({sxx})");
+    let icpt_e = format!("(({sy})-({slope_e})*({sx}))/{}", n(m));
+    let r_e = format!("({sxy})/sqrt(({sxx})*({syy}))");
+    let r2_e = format!("(({sxy})*({sxy}))/(({sxx})*({syy}))");
+
+    let ext = |i: usize| p0.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), p| (a.min(p[i]), b.max(p[i])));
+    let ((xmn, xmx), (ymn, ymx)) = (ext(0), ext(1));
+    let (fa, fb) = (slope0 * xmn + icpt0, slope0 * xmx + icpt0);
+    let scale = |lo: f64, hi: f64, user: Option<[f64; 2]>| -> Result<(f64, f64, f64)> {
+        if let Some([l, h]) = user {
+            if !(l.is_finite() && h.is_finite() && l < h) {
+                return Err("x_range / y_range must be [min, max] with min < max".into());
+            }
+            return Ok((l, h, nice(l, h, 5.0).2));
+        }
+        let pad = (hi - lo).max(1e-9) * 0.07;
+        Ok(nice(lo - pad, hi + pad, 5.0))
+    };
+    let (xlo, xhi, xstep) = scale(xmn, xmx, a.x_range)?;
+    let (ylo, yhi, ystep) = scale(ymn.min(fa).min(fb), ymx.max(fa).max(fb), a.y_range)?;
+    let ytk = ticks(ylo, yhi, ystep);
+    let show_label = a.show_label.unwrap_or(true);
+    let at = a.at.unwrap_or([90.0, 30.0, 1100.0, 660.0]);
+    let l = layout(s, &Frame { at, title: &a.title, x_label: &a.x_label, row: show_label || a.y_label.is_some(), extra_bottom: 0.0, ytick_chars: ytk.iter().map(|v| fmt_tick(*v).len()).max().unwrap_or(1) })?;
+    let (kx, ky) = (l.pw / (xhi - xlo), l.ph / (yhi - ylo));
+    let look = style_json(&a.style);
+    let t = l.t;
+    let px_e = |e: &str| affine(e, "0", kx, 0.0, -kx * xlo);
+    let py_e = |e: &str| affine(e, "0", ky, 0.0, -ky * ylo);
+    let pj_e = |p: &[String; 2]| json!([cj(&p[0]), cj(&p[1])]);
+    // the label: slope and intercept as separate numbers so any sign reads correctly while the points move
+    let template = {
+        let rs = if r0.is_nan() { "r undefined".to_string() } else { format!("r = {{{r_e}:.{dec}f}}") };
+        format!("slope = {{{slope_e}:.{dec}f}}   intercept = {{{icpt_e}:.{dec}f}}   {rs}   r\u{b2} = {{{r2_e}:.{dec}f}}")
+    };
+
+    s.batch("scatter_fit", |s| {
+        let mut p = open_plot(s, "scatter_fit", &base, look.clone(), &l)?;
+        let xt: Vec<(f64, String)> = ticks(xlo, xhi, xstep).iter().map(|x| ((x - xlo) * kx, fmt_tick(*x))).collect();
+        draw_axes(s, &mut p, &l, ylo, yhi, ystep, &xt)?;
+        let fit_y = |x: f64| py_e(&format!("({slope_e})*({})+({icpt_e})", n(x)));
+        let seg = json!({"from": pj_e(&[n((xmn - xlo) * kx), fit_y(xmn)]), "to": pj_e(&[n((xmx - xlo) * kx), fit_y(xmx)]), "space": p.frame, "style": {"color": "b", "width": 4.0}});
+        p.acc.make(s, "shape_segment", format!("{base}_fit"), seg)?;
+        for (i, q) in ex.iter().enumerate() {
+            let mut st = Map::new();
+            st.insert("preset".into(), p.look.get("preset").cloned().unwrap_or(json!("soft")));
+            st.insert("color".into(), p.look.get("color").cloned().unwrap_or(json!("a")));
+            let args = json!({"at": pj_e(&[px_e(&q[0]), py_e(&q[1])]), "space": p.frame, "radius": t * 0.32, "style": st});
+            p.acc.make(s, "shape_point", format!("{base}_pt{i}"), args)?;
+        }
+        if show_label {
+            let args = json!({"template": template, "at": [r6(l.px0 + l.pw), r6(l.row_y)], "size": t, "align": "right", "style": {"color": "primary"}});
+            p.acc.make(s, "text_value", format!("{base}_label"), args)?;
+        }
+        titles(s, &mut p, &l, at, &a.title, &a.x_label, &a.y_label)?;
+        p.acc.out.warnings.push("variable-driven points: residual segments are omitted and the fit line spans the starting x range".into());
+        let data = json!({"fit": "linear", "live": true, "n": ex.len(), "slope": slope0, "intercept": icpt0, "r": r0, "slope_expr": slope_e, "intercept_expr": icpt_e, "r_expr": r_e,
+            "label_template": template, "x_range": [xlo, xhi], "y_range": [ylo, yhi]});
+        finish(s, p, &c, &base, data, "scatter fit")
+    })
+}
+
 // ---------------------------------------------------------------- distribution
 
 fn distribution(s: &mut Session, a: DistributionArgs) -> Result<Outcome> {
@@ -523,8 +614,15 @@ fn distribution(s: &mut Session, a: DistributionArgs) -> Result<Outcome> {
                         p.poly(s, format!("{base}_bar{k}"), &[[xa, 0.0], [xb, 0.0], [xb, h], [xa, h]], if hit { "d" } else { "a" }, 0.88)?;
                     }
                     if value_labels && *v >= 0.005 {
-                        let top = if overlay { h.max((approx[k] * ky).min(l.ph)) } else { h };
-                        p.text(s, format!("{base}_val{k}"), &format!("{v:.bar_dec$}"), [cx, top + 12.0], l.t, "center", "primary")?;
+                        // clear of the curve: lift the label above the curve's highest point under the label's full width
+                        let txt = format!("{v:.bar_dec$}");
+                        let half_w = txt.chars().count() as f64 * l.t * 0.3 + 3.0;
+                        let top = if overlay {
+                            (0..=8).map(|j| cx - half_w + 2.0 * half_w * f64::from(j) / 8.0).map(|x| (pdf(mean, sd, x / slot - 0.5) * ky).min(l.ph)).fold(h, f64::max)
+                        } else {
+                            h
+                        };
+                        p.text(s, format!("{base}_val{k}"), &txt, [cx, top + 12.0 + if overlay { l.t * 0.5 } else { 0.0 }], l.t, "center", "primary")?;
                     }
                 }
                 if overlay {

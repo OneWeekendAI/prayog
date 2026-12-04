@@ -37,6 +37,18 @@ try {
   await png("chart_start.png", 1.9);
   await call("scene_save", { path: "projects/maths/showcase/chart.scene.json" });
   assert.ok(l.data?.clean, "lint not clean");
+
+  // Raw data: histogram (data 1..10 + edges), box (Tukey hinges) and error bars.
+  await call("scene_new", { title: "Chart data showcase", audience: "secondary" });
+  const h = await call("chart", { kind: "histogram", id: "hist", data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 4.5, 5.5], bins: [1, 4, 7, 10], at: [30, 30, 410, 660], title: "Histogram of raw data", x_label: "value", reveal: true });
+  assert.deepEqual(h.data.counts, [3, 5, 4]);
+  const b = await call("chart", { kind: "box", id: "bx", data: [1, 2, 3, 4, 5, 6, 7, 8, 9, 30], quartile_method: "inclusive", at: [450, 30, 360, 660], title: "Box plot", reveal: true });
+  assert.deepEqual(b.data.series[0].outliers, [30]);
+  await call("chart", { kind: "bar", id: "eb", labels: ["A", "B", "C"], values: [4, 6, 5], err: [1, [2, 0.5], 1.5], y_range: [0, 10], at: [820, 30, 450, 660], title: "Bars with error bars", colors: ["a", "b", "c"], reveal: true });
+  const l2 = await call("lint_scene", {});
+  console.log("lint2:", l2.data?.clean ? "clean" : JSON.stringify(l2.data?.issues ?? []).slice(0, 2500));
+  await png("chart_data.png", 4);
+  assert.ok(l2.data?.clean, "lint2 not clean");
 } catch (e) {
   console.error("build FAILED:", e.message.slice(0, 2500));
   process.exitCode = 1;

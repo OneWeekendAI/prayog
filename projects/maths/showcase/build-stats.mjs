@@ -30,13 +30,15 @@ try {
   assert.ok(Math.abs((await ev("120*0.3^3*0.7^7")) - 0.266827932) < 1e-9);
 
   await call("scene_new", { title: "Fit showcase", audience: "secondary" });
-  const f = await call("scatter_fit", { id: "sf", points: [[1, 2], [2, 3], [3, 5], [4, 4], [5, 6]], title: "Study hours vs score", x_label: "hours", y_label: "score", reveal: true });
+  await call("var_add", { name: "m", value: 0 });
+  const f = await call("scatter_fit", { id: "sf", points: [[1, 2], [2, 3], [3, 5], [4, 4], [5, "6+m"]], y_range: [0, 12], title: "Study hours vs score", x_label: "hours", y_label: "score", reveal: true });
   assert.ok(Math.abs(f.data.slope - 0.9) < 1e-9 && Math.abs(f.data.r - 0.9) < 1e-9);
   for (let i = 0; i < 5; i++) await call("anim_fade_in", { target: `sf_pt${i}`, duration: 0.5, start: 0.2 + 0.2 * i });
   await call("anim_draw", { target: "sf_fit", duration: 1.2, start: 1.6 });
-  for (let i = 0; i < 5; i++) if (Math.abs(f.data.residuals[i]) > 1e-9) await call("anim_fade_in", { target: `sf_res${i}`, duration: 0.5, start: 3 });
+  await call("anim_tween_var", { var: "m", from: 0, to: 4, duration: 2, start: 2.8 });
   await lint("scatter_fit");
-  await png("scatter_fit.png", 4);
+  await png("scatter_fit.png", 2.7);
+  await png("scatter_fit_moved.png", 5.5);
 
   await call("scene_new", { title: "Distribution showcase", audience: "secondary" });
   await call("distribution", { id: "bn", kind: "binomial", n: 10, p: 0.3, a: 2, b: 4, title: "Binomial(10, 0.3)", x_label: "successes k", y_label: "P(X = k)", at: [30, 20, 620, 680], reveal: true });

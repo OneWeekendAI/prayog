@@ -27,13 +27,49 @@ pub enum ChartKind {
     Scatter,
 }
 
+/// Histogram `bins`: a bin count, or explicit bin edges.
+#[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
+#[serde(untagged)]
+pub enum Bins {
+    Count(u32),
+    Edges(Vec<f64>),
+}
+
+/// Error bar of one point: a symmetric half-length `e` (value +/- e) or `[lo, hi]` (value - lo .. value + hi).
+#[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
+#[serde(untagged)]
+pub enum Err1 {
+    Sym(f64),
+    Asym([f64; 2]),
+}
+
+impl Err1 {
+    fn lo_hi(&self) -> [f64; 2] {
+        match self {
+            Err1::Sym(e) => [e.abs(), e.abs()],
+            Err1::Asym(p) => [p[0].abs(), p[1].abs()],
+        }
+    }
+}
+
+/// How quartiles are computed.
+#[derive(Debug, Clone, Copy, PartialEq, serde::Deserialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum QuartileMethod {
+    /// Median of halves, the median excluded from both halves for odd n (default; 1..9 gives 2.5, 5, 7.5).
+    Exclusive,
+    /// Tukey hinges: the median belongs to both halves for odd n (1..9 gives 3, 5, 7).
+    Inclusive,
+}
+
 /// One box-plot series.
 #[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ChartSeries {
     /// Name under the box (default `series 1`, ...).
     pub name: Option<String>,
-    /// Raw observations (plain numbers, at least 1).
+    /// Raw observations (plain numbers, at least 1). `data` is an alias.
+    #[serde(alias = "data")]
     pub values: Vec<f64>,
 }
 
@@ -46,8 +82,14 @@ shape_args!(
         /// bar / pie: one value per label, each a number or an expression over scene variables (tween the variable to animate the
         /// mark). histogram: the raw observations (plain numbers).
         values: Option<Vec<Coord>>,
-        /// histogram: number of equal-width bins between min and max of the data (default Sturges: ceil(log2 n) + 1).
-        bins: Option<u32>,
+        /// histogram: raw observations (alias of `values`). box: raw observations of one series (alias of `series`).
+        data: Option<Vec<f64>>,
+        /// histogram: a number of equal-width bins between min and max of the data (default Sturges: ceil(log2 n) + 1), or an array of bin edges.
+        bins: Option<Bins>,
+        /// box: quartile method, exclusive (median of halves, default) | inclusive (Tukey hinges).
+        quartile_method: Option<QuartileMethod>,
+        /// bar / dot / scatter: error bar per point, a number e (value +/- e) or [lo, hi] (value - lo .. value + hi); plain numbers, in y units.
+        err: Option<Vec<Err1>>,
         /// histogram: explicit bin edges, strictly increasing (at least 2). Bin i is [e_i, e_i+1); the last bin also contains its upper edge.
         edges: Option<Vec<f64>>,
         /// box: one or more series of raw values.
@@ -81,7 +123,7 @@ pub fn defs() -> Vec<ToolDef> {
         "chart",
         "graph",
         2,
-        "A data chart of kind bar | histogram | pie | box | dot | scatter, drawn in a hidden pixel frame `<id>_frame` inside the `at` rectangle [x, y, w, h], with a soft 2.5D look (style \"soft\", default) or style \"flat\". Data: bar/pie `labels` + `values`; histogram raw `values` + `bins` or `edges`; box `series` [{name, values}] (quartiles by the median-of-halves rule, whiskers to the last point within 1.5 IQR, the rest are outliers); dot/scatter `points`. Optional title, x_label, y_label, value_labels, colors (palette roles or hex), x_range/y_range. Stable ids: <id>_bar<i>, <id>_wedge<i>, <id>_box<i> (+ _med, _wlo, _whi, _caplo, _caphi, _out<i>_<j>), <id>_pt<i> (+ _stem<i> for dot), the whole chart is group `<id>`. ANIMATION: bar / pie `values` and dot / scatter point coordinates may be expressions over scene variables (var_add them): tween the variable (anim_tween) and bar heights, wedge angles (and percentages in their labels) or point positions follow. For bars set y_range so the scale stays fixed while values move; pie wedges always fill 360 degrees and show shares of the live total. Histogram and box need plain numbers. Returns computed stats in `data`: bar heights, histogram edges and counts, pie percentages and angles, box quartiles / fences / whiskers / outliers.",
+        "A data chart of kind bar | histogram | pie | box | dot | scatter, drawn in a hidden pixel frame `<id>_frame` inside the `at` rectangle [x, y, w, h], with a soft 2.5D look (style \"soft\", default) or style \"flat\". Data: bar/pie `labels` + `values`; histogram raw `values` (or `data`) + `bins` (count or edges) or `edges`; box `series` [{name, values}] or one raw `data` array (quartiles by the median-of-halves rule, or Tukey hinges with quartile_method inclusive, whiskers to the last point within 1.5 IQR, the rest are outliers); dot/scatter `points`. Optional `err` per point on bar/dot/scatter draws error bars (<id>_err<i>, _errlo<i>, _errhi<i>). Optional title, x_label, y_label, value_labels, colors (palette roles or hex), x_range/y_range. Stable ids: <id>_bar<i>, <id>_wedge<i>, <id>_box<i> (+ _med, _wlo, _whi, _caplo, _caphi, _out<i>_<j>), <id>_pt<i> (+ _stem<i> for dot), the whole chart is group `<id>`. ANIMATION: bar / pie `values` and dot / scatter point coordinates may be expressions over scene variables (var_add them): tween the variable (anim_tween) and bar heights, wedge angles (and percentages in their labels) or point positions follow. For bars set y_range so the scale stays fixed while values move; pie wedges always fill 360 degrees and show shares of the live total. Histogram and box need plain numbers. Returns computed stats in `data`: bar heights, histogram edges and counts, pie percentages and angles, box quartiles / fences / whiskers / outliers.",
         ChartArgs,
         r#"{"kind":"bar","labels":["A","B","C"],"values":[3,5,2],"title":"Sales","id":"ch"}"#,
         chart
@@ -99,12 +141,19 @@ fn median(v: &[f64]) -> f64 {
 /// half (the median itself belongs to neither half when n is odd); Q1 and Q3 are the medians of the halves.
 /// A single observation is its own quartiles.
 pub fn quartiles(sorted: &[f64]) -> (f64, f64, f64) {
+    quartiles_with(sorted, QuartileMethod::Exclusive)
+}
+
+/// Quartiles with a chosen method; `Inclusive` keeps the median in both halves for odd n (Tukey hinges).
+pub fn quartiles_with(sorted: &[f64], method: QuartileMethod) -> (f64, f64, f64) {
     let n = sorted.len();
     if n == 1 {
         return (sorted[0], sorted[0], sorted[0]);
     }
-    let lower = &sorted[..n / 2];
-    let upper = &sorted[n.div_ceil(2)..];
+    let (lower, upper) = match method {
+        QuartileMethod::Exclusive => (&sorted[..n / 2], &sorted[n.div_ceil(2)..]),
+        QuartileMethod::Inclusive => (&sorted[..n.div_ceil(2)], &sorted[n / 2..]),
+    };
     (median(lower), median(sorted), median(upper))
 }
 
@@ -309,7 +358,9 @@ fn chart(s: &mut Session, a: ChartArgs) -> Result<Outcome> {
                 if v0.iter().any(|v| !v.is_finite() || *v < 0.0) {
                     return Err("bar values must be finite and 0 or more (at the variables' starting values)".into());
                 }
-                let (lo, hi, step) = y_scale_of(0.0, v0.iter().cloned().fold(0.0, f64::max).max(1e-9), true, a.y_range)?;
+                let errs = err_pairs(&a.err, v0.len())?;
+                let top = v0.iter().zip(&errs).map(|(v, e)| v + e[1]).fold(0.0, f64::max).max(1e-9);
+                let (lo, hi, step) = y_scale_of(0.0, top, true, a.y_range)?;
                 let ytk = ticks(lo, hi, step);
                 l = layout(ytk.iter().map(|v| fmt_tick(*v).len()).max().unwrap_or(1) as f64, true);
                 mk_frame(s, &mut pen, &l)?;
@@ -325,13 +376,20 @@ fn chart(s: &mut Session, a: ChartArgs) -> Result<Outcome> {
                     pen.poly(s, format!("{base}_bar{i}"), &[[n(cx - bw / 2.0), "0".into()], [n(cx + bw / 2.0), "0".into()], [n(cx + bw / 2.0), h.clone()], [n(cx - bw / 2.0), h.clone()]], &col_of(i))?;
                     cat_labels.push((cx, labels[i].clone()));
                     if value_labels {
-                        let at = [n(cx), shift(&h, 8.0)];
+                        let at = [n(cx), shift(&h, 8.0 + a.err.as_ref().map_or(0.0, |_| errs[i][1] * k))];
                         if as_num(&ex[i]).is_some() {
                             pen.text(s, format!("{base}_val{i}"), &fmt(v0[i], dec), at, t, "center", all_text_color)?;
                         } else {
                             pen.textv(s, format!("{base}_val{i}"), &format!("{{{}:.{dec}f}}", ex[i]), at, t, "center", all_text_color)?;
                         }
                     }
+                }
+                if a.err.is_some() {
+                    for i in 0..m {
+                        let cx = (i as f64 + 0.5) * slot;
+                        draw_err(s, &mut pen, i, n(cx), &ex[i], errs[i], k, lo, bw * 0.25)?;
+                    }
+                    data["err"] = json!(errs.iter().zip(&v0).map(|(e, v)| json!([v - e[0], v + e[1]])).collect::<Vec<_>>());
                 }
                 check_cat_width(&labels, slot, t, &mut warns);
                 data["values"] = json!(v0);
@@ -340,7 +398,11 @@ fn chart(s: &mut Session, a: ChartArgs) -> Result<Outcome> {
                 data["y_range"] = json!([lo, hi]);
             }
             ChartKind::Histogram => {
-                let raw = a.values.clone().ok_or("histogram needs raw `values`")?;
+                let raw: Vec<Coord> = match (&a.values, &a.data) {
+                    (Some(v), _) => v.clone(),
+                    (None, Some(d)) => d.iter().map(|x| Coord::Num(*x)).collect(),
+                    _ => return Err("histogram needs raw `values` (or `data`)".into()),
+                };
                 let vals: Vec<f64> = raw
                     .iter()
                     .map(|c| match c {
@@ -352,9 +414,15 @@ fn chart(s: &mut Session, a: ChartArgs) -> Result<Outcome> {
                 if vals.is_empty() {
                     return Err("histogram needs at least one value".into());
                 }
-                let edges: Vec<f64> = match (&a.edges, a.bins) {
+                let (edge_arg, bin_n): (Option<Vec<f64>>, Option<u32>) = match (&a.edges, &a.bins) {
                     (Some(_), Some(_)) => return Err("give `bins` or `edges`, not both".into()),
-                    (Some(e), None) => e.clone(),
+                    (Some(e), None) => (Some(e.clone()), None),
+                    (None, Some(Bins::Edges(e))) => (Some(e.clone()), None),
+                    (None, Some(Bins::Count(c))) => (None, Some(*c)),
+                    (None, None) => (None, None),
+                };
+                let edges: Vec<f64> = match (edge_arg, bin_n) {
+                    (Some(e), _) => e,
                     (None, b) => {
                         let (mn, mx) = vals.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), v| (a.min(*v), b.max(*v)));
                         let k = b.map(|b| b as usize).unwrap_or_else(|| (vals.len() as f64).log2().ceil() as usize + 1).max(1);
@@ -467,7 +535,12 @@ fn chart(s: &mut Session, a: ChartArgs) -> Result<Outcome> {
                 data["radius_px"] = json!(rr);
             }
             ChartKind::Box => {
-                let series = a.series.clone().ok_or("box needs `series` (one or more {name, values})")?;
+                let series = match (&a.series, &a.data) {
+                    (Some(sr), _) => sr.clone(),
+                    (None, Some(d)) => vec![ChartSeries { name: None, values: d.clone() }],
+                    _ => return Err("box needs `series` (one or more {name, values}) or raw `data`".into()),
+                };
+                let qm = a.quartile_method.unwrap_or(QuartileMethod::Exclusive);
                 if !(1..=10).contains(&series.len()) || series.iter().any(|s| s.values.is_empty() || s.values.iter().any(|v| !v.is_finite())) {
                     return Err("box needs 1 to 10 series, each with at least one finite value".into());
                 }
@@ -477,7 +550,7 @@ fn chart(s: &mut Session, a: ChartArgs) -> Result<Outcome> {
                     .map(|sr| {
                         let mut v = sr.values.clone();
                         v.sort_by(|a, b| a.total_cmp(b));
-                        let (q1, med, q3) = quartiles(&v);
+                        let (q1, med, q3) = quartiles_with(&v, qm);
                         let iqr = q3 - q1;
                         let (fl, fh) = (q1 - 1.5 * iqr, q3 + 1.5 * iqr);
                         let wlo = v.iter().cloned().filter(|x| *x >= fl).fold(f64::INFINITY, f64::min);
@@ -532,7 +605,12 @@ fn chart(s: &mut Session, a: ChartArgs) -> Result<Outcome> {
                 let ex: Vec<[String; 2]> = pts.iter().map(|p| Ok([p[0].to_expr(&vars)?, p[1].to_expr(&vars)?])).collect::<Result<_>>()?;
                 let p0: Vec<[f64; 2]> = ex.iter().map(|p| Ok([eval_at_start(s.scene(), &p[0])?, eval_at_start(s.scene(), &p[1])?])).collect::<Result<_>>()?;
                 let ext = |i: usize| p0.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), p| (a.min(p[i]), b.max(p[i])));
-                let ((xmn, xmx), (ymn, ymx)) = (ext(0), ext(1));
+                let ((xmn, xmx), (mut ymn, mut ymx)) = (ext(0), ext(1));
+                let errs = err_pairs(&a.err, p0.len())?;
+                for (p, e) in p0.iter().zip(&errs) {
+                    ymn = ymn.min(p[1] - e[0]);
+                    ymx = ymx.max(p[1] + e[1]);
+                }
                 let (xlo, xhi, xstep) = y_scale_of(xmn, xmx, false, a.x_range)?;
                 let zero = kind == ChartKind::Dot && ymn >= 0.0;
                 let (ylo, yhi, ystep) = y_scale_of(ymn, ymx, zero, a.y_range)?;
@@ -556,6 +634,12 @@ fn chart(s: &mut Session, a: ChartArgs) -> Result<Outcome> {
                         let tpl = format!("{{{}:.1f}}", p[1]);
                         pen.textv(s, format!("{base}_val{i}"), &tpl, [at[0].clone(), shift(&at[1], r + 8.0)], t, "center", all_text_color)?;
                     }
+                }
+                if a.err.is_some() {
+                    for (i, p) in ex.iter().enumerate() {
+                        draw_err(s, &mut pen, i, lin(&p[0], kx, -kx * xlo), &p[1], errs[i], ky, ylo, t * 0.3)?;
+                    }
+                    data["err"] = json!(errs.iter().zip(&p0).map(|(e, p)| json!([p[1] - e[0], p[1] + e[1]])).collect::<Vec<_>>());
                 }
                 data["points"] = json!(p0);
                 data["x_range"] = json!([xlo, xhi]);
@@ -598,6 +682,36 @@ fn chart(s: &mut Session, a: ChartArgs) -> Result<Outcome> {
         pen.acc.out.summary = format!("{kind:?} chart as group `{base}` ({} marks and labels, frame `{}`)", pen.acc.ids.len(), pen.frame).to_lowercase();
         Ok(pen.acc.out)
     })
+}
+
+/// Per-point (lower, upper) error lengths; empty `err` means none. Must give one entry per point.
+fn err_pairs(err: &Option<Vec<Err1>>, m: usize) -> Result<Vec<[f64; 2]>> {
+    match err {
+        None => Ok(vec![[0.0, 0.0]; m]),
+        Some(e) if e.len() == m => {
+            let v: Vec<[f64; 2]> = e.iter().map(Err1::lo_hi).collect();
+            if v.iter().flatten().any(|x| !x.is_finite()) {
+                return Err("err values must be finite".into());
+            }
+            Ok(v)
+        }
+        Some(e) => Err(ToolError(format!("err has {} entries but there are {m} marks", e.len()))),
+    }
+}
+
+/// Error bar for mark `i` at pixel x `cx`: a vertical segment `<id>_err<i>` from value - lo to value + hi (value is an
+/// expression in y units, `k` px per unit, `lo` the axis minimum) plus caps `<id>_errlo<i>` and `<id>_errhi<i>`.
+#[allow(clippy::too_many_arguments)]
+fn draw_err(s: &mut Session, pen: &mut Pen, i: usize, cx: String, value: &str, e: [f64; 2], k: f64, lo: f64, cap: f64) -> Result<()> {
+    let base = pen.base.clone();
+    let ylo = lin(value, k, -k * lo - k * e[0]);
+    let yhi = lin(value, k, -k * lo + k * e[1]);
+    pen.seg(s, format!("{base}_err{i}"), [cx.clone(), ylo.clone()], [cx.clone(), yhi.clone()], "primary", 2.5, 0.9)?;
+    for (nm, y) in [("errlo", ylo), ("errhi", yhi)] {
+        let (xa, xb) = (shift(&cx, -cap), shift(&cx, cap));
+        pen.seg(s, format!("{base}_{nm}{i}"), [xa, y.clone()], [xb, y], "primary", 2.5, 0.9)?;
+    }
+    Ok(())
 }
 
 fn all_min(v: &[f64]) -> f64 {

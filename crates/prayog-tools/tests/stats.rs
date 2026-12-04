@@ -101,3 +101,42 @@ fn normal_probability_and_markers() {
     assert!((num(&o.data["probability"]) - 0.5).abs() < 1e-12);
     assert!(call(&mut s, "distribution", json!({"kind": "normal", "sigma": 0})).is_err());
 }
+
+#[test]
+fn live_fit_label_follows_a_moving_point() {
+    use prayog_core::expr::Expr;
+    let mut s = all_on();
+    run(&mut s, "var_add", json!({"name": "m", "value": 0}));
+    // points (1,2),(2,3),(3,5),(4,4),(5,6+m): at m = 0 slope 0.9 (sxx 10, sxy 9); at m = 5 the last y is 11,
+    // ybar 5, sxy = (-2)(2-5)+(-1)(3-5)+0+(1)(4-5)+(2)(11-5) = 6+2-1+12 = 19 -> slope 1.9, intercept 5 - 5.7 = -0.7
+    let o = run(&mut s, "scatter_fit", json!({"points": [[1, 2], [2, 3], [3, 5], [4, 4], [5, "6+m"]], "y_range": [0, 12], "id": "lf"}));
+    assert!((num(&o.data["slope"]) - 0.9).abs() < 1e-9);
+    let tpl = s.scene()["objects"].as_array().unwrap().iter().find(|o| o["id"] == "lf_label").unwrap().clone();
+    let tpl = tpl.to_string();
+    // collect the {expr:.2f} parts of the template and evaluate them at a variable value
+    let text_at = |m: f64| -> Vec<f64> {
+        let t = tpl.split("\"template\":\"").nth(1).or_else(|| tpl.split("\"text\":\"").nth(1)).expect("template").to_string();
+        let t = t.split('"').next().unwrap().to_string();
+        let mut out = vec![];
+        let mut rest = t.as_str();
+        while let Some(i) = rest.find('{') {
+            let j = rest[i..].find(":.2f}").expect("spec") + i;
+            out.push(Expr::parse(&rest[i + 1..j]).unwrap().eval(&[("m", m)]).unwrap());
+            rest = &rest[j + 5..];
+        }
+        out
+    };
+    let before = text_at(0.0);
+    assert!((before[0] - 0.9).abs() < 1e-9 && (before[1] - 1.3).abs() < 1e-9 && (before[2] - 0.9).abs() < 1e-9, "{before:?}");
+    let after = text_at(5.0);
+    assert!((after[0] - 1.9).abs() < 1e-9, "{after:?}");
+    // intercept 5 - 1.9 * 3 = -0.7 (shown as its own number, so the sign is always right)
+    assert!((after[1] + 0.7).abs() < 1e-9, "{after:?}");
+    assert!(before != after);
+    // the points follow too
+    obj_exists(&s, "lf_pt4");
+}
+
+fn obj_exists(s: &Session, id: &str) {
+    assert!(has(s, id), "{id}");
+}
