@@ -1,5 +1,6 @@
 //! Prayog tool layer: `(Session, args) -> Outcome`. Pure Rust, no IO beyond the `SceneIo` trait,
 //! so it compiles for wasm32 as well as native.
+pub mod geom3d;
 pub mod geometry;
 pub mod icons;
 pub mod io;

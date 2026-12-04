@@ -38,6 +38,7 @@ pub mod argand;
 pub mod venn;
 pub mod network;
 pub mod algo_trace;
+pub mod world3d;
 pub mod combinatorics;
 pub mod number_theory;
 pub mod sequence;

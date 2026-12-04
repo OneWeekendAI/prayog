@@ -108,6 +108,7 @@ pub fn registry() -> &'static [ToolDef] {
         v.extend(crate::tools::number_theory::defs());
         v.extend(crate::tools::combinatorics::defs());
         v.extend(crate::tools::algo_trace::defs());
+        v.extend(crate::tools::world3d::defs());
         v.extend(crate::tools::algebra::defs());
         v.extend(crate::tools::conic::defs());
         v.extend(crate::tools::function_map::defs());
