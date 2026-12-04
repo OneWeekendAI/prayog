@@ -37,6 +37,7 @@ pub mod tiles;
 pub mod argand;
 pub mod venn;
 pub mod network;
+pub mod number_theory;
 pub mod sequence;
 pub mod prims;
 pub mod math;
