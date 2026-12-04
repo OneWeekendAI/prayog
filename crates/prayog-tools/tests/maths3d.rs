@@ -229,3 +229,85 @@ fn revolve_tool_rejects_bad_input() {
     run(&mut s, "revolve3d", json!({"id": "a", "begin": 0, "expr": "x", "x_range": [0, 1], "resolution": 8, "segments": 12}));
     assert!(call(&mut s, "revolve3d", json!({"id": "a", "expr": "x", "x_range": [0, 1]})).is_err(), "id reuse");
 }
+
+// ------------------------------------------------------------ surface colour bar
+
+fn text_of(s: &Session, id: &str) -> Option<String> {
+    objs(s).iter().find(|v| v["id"] == id).and_then(|v| v["text"].as_str().map(String::from))
+}
+
+#[test]
+fn colorbar_labels_are_the_z_range_and_match_the_colouring() {
+    // z = x + y on [0, 2]^2 samples its corners: z from 0 to 4 exactly, mid 2
+    let mut s = setup();
+    let o = run(&mut s, "surface3d", json!({"id": "sf", "begin": 0, "expr": "x + y", "x_range": [0, 2], "y_range": [0, 2], "resolution": 8, "colormap": "plasma"}));
+    let (zmin, zmax) = (o.data["z_min"].as_f64().unwrap(), o.data["z_max"].as_f64().unwrap());
+    assert!(zmin.abs() < 1e-12 && (zmax - 4.0).abs() < 1e-12, "{zmin} {zmax}");
+    assert_eq!(text_of(&s, "sf_cbar_min").as_deref(), Some("0"));
+    assert_eq!(text_of(&s, "sf_cbar_max").as_deref(), Some("4"));
+    assert_eq!(text_of(&s, "sf_cbar_mid").as_deref(), Some("2"));
+    assert_eq!(o.data["colorbar"]["labels"], json!(["0", "2", "4"]));
+    // the strip runs from the colour of the minimum (bottom) to the colour of the maximum (top)
+    let fill = |id: &str| objs(&s).iter().find(|v| v["id"] == id).map(|v| v["fill"].as_str().unwrap().to_string()).unwrap();
+    let col = |t: f64| hex(colormap("plasma", t).unwrap());
+    let n = 48;
+    let (top, bottom) = (fill("sf_cbar_s0"), fill(&format!("sf_cbar_s{}", n - 1)));
+    assert_eq!(top, col(1.0 - 0.5 / n as f64));
+    assert_eq!(bottom, col(0.5 / n as f64));
+    assert_ne!(top, bottom);
+    // a non-integer range: labels equal the reported range to two decimals
+    let mut s = setup();
+    let o = run(&mut s, "surface3d", json!({"id": "sf", "begin": 0, "expr": "sin(x)*cos(y)", "resolution": 30}));
+    let tr = |v: f64| format!("{:.2}", v).trim_end_matches('0').trim_end_matches('.').to_string();
+    assert_eq!(text_of(&s, "sf_cbar_min").unwrap(), tr(o.data["z_min"].as_f64().unwrap()));
+    assert_eq!(text_of(&s, "sf_cbar_max").unwrap(), tr(o.data["z_max"].as_f64().unwrap()));
+    // off: nothing drawn
+    let mut s = setup();
+    let o = run(&mut s, "surface3d", json!({"id": "sf", "begin": 0, "expr": "x", "colorbar": false}));
+    assert!(o.data["colorbar"].is_null() && !objs(&s).iter().any(|v| v["id"].as_str().is_some_and(|i| i.contains("cbar"))));
+}
+
+// ------------------------------------------------------------ revolve: washers
+
+#[test]
+fn washer_volume_is_pi_times_the_integral_of_f2_minus_g2() {
+    use prayog_tools::tools::revolve3d::washer_volume;
+    let w = |f: &str, g: &str, a: f64, b: f64| washer_volume(&Expr::parse(f).unwrap(), &Expr::parse(g).unwrap(), a, b).unwrap();
+    let v = w("2", "1", 0.0, 3.0);
+    assert!((v.numeric - 9.0 * PI).abs() < 1e-9, "{}", v.numeric);
+    assert_eq!(v.text.as_deref(), Some("9π"));
+    assert_eq!(v.cas_ok, Some(true));
+    // y = x and y = x^2 on [0, 1]: pi (1/3 - 1/5) = 2 pi / 15
+    let v = w("x", "x^2", 0.0, 1.0);
+    assert!((v.numeric - 2.0 * PI / 15.0).abs() < 1e-9, "{}", v.numeric);
+    assert_eq!(v.text.as_deref(), Some("2π/15"));
+}
+
+#[test]
+fn washer_mesh_is_closed_outward_and_has_the_hole() {
+    let prof = |src: &str, a, b| profile(&Expr::parse(src).unwrap(), a, b, 20).unwrap();
+    let (f, g) = (prof("2", 0.0, 3.0), prof("1", 0.0, 3.0));
+    let full = washer_faces(&f, &g, TAU, 96);
+    assert!((mesh_volume(&full) - 9.0 * PI).abs() < 0.01 * 9.0 * PI, "{}", mesh_volume(&full));
+    let quarter = washer_faces(&f, &g, TAU / 4.0, 32);
+    assert!((mesh_volume(&quarter) - 9.0 * PI / 4.0).abs() < 0.01 * 9.0 * PI, "{}", mesh_volume(&quarter));
+}
+
+#[test]
+fn washer_tool_reports_the_volume_and_rejects_bad_inner() {
+    let mut s = setup();
+    let o = run(&mut s, "revolve3d", json!({"id": "r", "begin": 0, "expr": "2", "inner": "1", "x_range": [0, 3], "resolution": 8, "segments": 24}));
+    assert_eq!(o.data["method"], "washer");
+    assert_eq!(o.data["volume_text"], "9π");
+    assert!((o.data["volume"].as_f64().unwrap() - 9.0 * PI).abs() < 1e-9);
+    assert!(objs(&s).iter().any(|v| v["type"] == "text" && v["text"].as_str().is_some_and(|t| t.contains("9π"))), "volume on the picture");
+    for (args, want) in [
+        (json!({"expr": "1", "inner": "2", "x_range": [0, 3]}), "0 <= g(x) <= f(x)"),
+        (json!({"expr": "2", "inner": "-1", "x_range": [0, 3]}), "0 <= g(x) <= f(x)"),
+        (json!({"expr": "2", "inner": "1", "x_range": [0, 3], "axis": "y"}), "needs axis x"),
+        (json!({"expr": "2", "inner": "y", "x_range": [0, 3]}), "unknown variable"),
+    ] {
+        let e = call(&mut s, "revolve3d", args).unwrap_err().to_string();
+        assert!(e.contains(want), "{e}");
+    }
+}

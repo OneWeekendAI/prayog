@@ -2,7 +2,7 @@
 //! `geom3d`: Lambert shading, smooth normals on curved parts, edges, soft floor shadow, optional axes, and the
 //! mensuration labels V and S computed in exact closed form (checked against the `cas` evaluator).
 use super::legacy::CasArgs;
-use super::world3d::{add_axes, add_floor, ease, emit_frames, put_backdrop, CameraArgs, OrbitArgs};
+use super::world3d::{add_axes, add_floor, emit_frames, emit_orbit, orbit_plan, put_backdrop, CameraArgs, OrbitArgs};
 use crate::geom3d::*;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
@@ -304,47 +304,27 @@ fn solid3d(s: &mut Session, a: Solid3dArgs) -> Result<Outcome> {
     }
 
     // camera path (as world3d)
-    let (cams, fps, delay) = match &a.orbit {
-        None => (vec![cam0], 10.0, 0.0),
-        Some(o) => {
-            if !(0.5..=30.0).contains(&o.duration) || !o.azimuth_to.is_finite() {
-                return Err("orbit: duration must be 0.5 to 30 seconds and azimuth_to a number".into());
-            }
-            let fps = o.fps.unwrap_or(10.0);
-            if !(2.0..=24.0).contains(&fps) {
-                return Err("orbit.fps must be between 2 and 24".into());
-            }
-            let n = (o.duration * fps).round() as usize + 1;
-            if n > 90 {
-                return Err(ToolError(format!("the orbit needs {n} snapshots, more than 90: shorten `duration` or lower `fps`")));
-            }
-            let el1 = o.elevation_to.unwrap_or(cam0.elevation_deg).clamp(-89.0, 89.0);
-            let cams = (0..n)
-                .map(|j| {
-                    let t = ease(j as f64 / (n - 1) as f64);
-                    Camera { azimuth_deg: cam0.azimuth_deg + (o.azimuth_to - cam0.azimuth_deg) * t, elevation_deg: cam0.elevation_deg + (el1 - cam0.elevation_deg) * t, ..cam0 }
-                })
-                .collect::<Vec<_>>();
-            (cams, fps, o.delay.unwrap_or(0.8).max(0.0))
-        }
-    };
+    let plan = orbit_plan(cam0, &a.orbit, &base)?;
     let start = a.begin.unwrap_or_else(|| super::physics::default_start(s.doc(), None));
     if !(start.is_finite() && start >= 0.0) {
         return Err("begin must be a time >= 0".into());
     }
-    let nframes = cams.len();
+    let nframes = plan.as_ref().map_or(1, |p| p.epochs);
     let (groups, count, end) = s.edit(|d| {
         super::physics::fresh_check(d, &base)?;
         if !flat {
             put_backdrop(d, &format!("{base}_bg"))?;
         }
-        emit_frames(d, &base, &sc, &cams, start, start + delay, fps)
+        match &plan {
+            Some(p) => emit_orbit(d, &base, &sc, p, start, start + p.delay),
+            None => emit_frames(d, &base, &sc, &[cam0], start, start, 10.0),
+        }
     })?;
     let mut out = Outcome::new(format!("{} solid(s) `{base}`: {count} objects in {nframes} view(s)", a.solids.len()));
     out.created = groups.iter().cloned().chain((!flat).then(|| format!("{base}_bg"))).collect();
     out.data = json!({
-        "solids": results, "frames": nframes, "objects": count, "groups": groups,
-        "camera": {"azimuth": cams[0].azimuth_deg, "elevation": cams[0].elevation_deg, "distance": cams[0].distance, "scale": (cams[0].scale() * 100.0).round() / 100.0},
+        "solids": results, "frames": nframes, "continuous": plan.is_some(), "objects": count, "groups": groups,
+        "camera": {"azimuth": cam0.azimuth_deg, "elevation": cam0.elevation_deg, "distance": cam0.distance, "scale": (cam0.scale() * 100.0).round() / 100.0},
         "start": start, "end": (end * 1000.0).round() / 1000.0,
     });
     Ok(out)

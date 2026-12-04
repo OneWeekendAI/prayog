@@ -1,7 +1,7 @@
 //! `world3d` (toolset graph): a 3D world drawn through the CPU projector in `crate::geom3d`. One call builds the 2.5D
 //! backdrop, the camera, 3D axes with ticks and x / y / z labels, and the points, lines, arrows and planes you list, all
 //! depth sorted together (painter's algorithm) and written as ordinary polygons, segments and text on the hidden canvas
-//! frame. `orbit` sweeps the camera as a series of snapshots (see `emit_frames`).
+//! frame. `orbit` sweeps the camera continuously (see `emit_orbit`).
 //! Later 3D tools build a `geom3d::Scene3d` and call `emit_frames`.
 use super::physics::{fade_out, fresh_check, reveal};
 use crate::geom3d::*;
@@ -37,7 +37,7 @@ pub struct World3dArgs {
     pub floor: Option<bool>,
     /// Camera: azimuth / elevation in degrees, distance, fov (deg), projection ("perspective" default or "orthographic"), target [x, y, z].
     pub camera: Option<CameraArgs>,
-    /// Animate the camera: azimuth_to (and optionally elevation_to) over `duration` seconds.
+    /// Animate the camera continuously: azimuth_to (and optionally elevation_to) over `duration` seconds, eased.
     pub orbit: Option<OrbitArgs>,
     pub points: Option<Vec<PointIn>>,
     pub lines: Option<Vec<LineIn>>,
@@ -67,7 +67,7 @@ pub struct OrbitArgs {
     pub elevation_to: Option<f64>,
     /// Seconds the sweep takes (0.5 to 30).
     pub duration: f64,
-    /// Snapshots per second (default 10, 2 to 24); at most 90 snapshots in all.
+    /// Ignored (kept for older scripts): the sweep is continuous, not stepped.
     pub fps: Option<f64>,
     /// Seconds the first view is held before the sweep (default 0.8).
     pub delay: Option<f64>,
@@ -114,7 +114,7 @@ pub struct PlaneIn {
 }
 
 pub fn defs() -> Vec<ToolDef> {
-    vec![tool!("world3d", "graph", 2, "A 3D world on the 2D canvas: CPU projection, painter's-algorithm depth sorting, Lambert shading from a key light upper-left, soft floor shadows, navy 2.5D backdrop (`style`: \"flat\" turns the backdrop, shading and shadows off; the scene background is set to deep navy in 2.5d). One call draws everything: `camera` {azimuth, elevation, distance, fov, projection: perspective|orthographic, target}; 3D axes with ticks, numbers and labels (`x_range`, `y_range`, `z_range` as [min, max, step], `axis_labels`); `points` [{at:[x,y,z], color, label, radius}]; `lines` [{from, to | points, color, width, label}]; `arrows` (same fields, head at the end); `planes` [{point, normal, size, color, opacity, grid, label}] (translucent quad with a grid); `floor` grid at z_min that catches shadows. z is up. `orbit` {azimuth_to, elevation_to, duration, fps, delay} sweeps the camera: it is drawn as up to 90 snapshots shown one after the other (stepped, not continuous, and every snapshot repeats the objects: keep scenes light when orbiting). Faces are sorted by their centre, so very large faces next to small ones can mis-order. Returns data {frames, objects, camera:{azimuth, elevation, distance, scale}, start, end}. Ids <id>_<k> in draw order (far first); group <id> (or <id>_f<j> per snapshot).", World3dArgs, r#"{"points":[{"at":[1,2,1],"label":"P"}],"planes":[{"normal":[0,0,1],"point":[0,0,0.5]}],"camera":{"azimuth":35,"elevation":25}}"#, world3d)]
+    vec![tool!("world3d", "graph", 2, "A 3D world on the 2D canvas: CPU projection, painter's-algorithm depth sorting, Lambert shading from a key light upper-left, soft floor shadows, navy 2.5D backdrop (`style`: \"flat\" turns the backdrop, shading and shadows off; the scene background is set to deep navy in 2.5d). One call draws everything: `camera` {azimuth, elevation, distance, fov, projection: perspective|orthographic, target}; 3D axes with ticks, numbers and labels (`x_range`, `y_range`, `z_range` as [min, max, step], `axis_labels`); `points` [{at:[x,y,z], color, label, radius}]; `lines` [{from, to | points, color, width, label}]; `arrows` (same fields, head at the end); `planes` [{point, normal, size, color, opacity, grid, label}] (translucent quad with a grid); `floor` grid at z_min that catches shadows. z is up. `orbit` {azimuth_to, elevation_to, duration, fps, delay} sweeps the camera: the camera moves continuously: every vertex is an expression of a tracker tweened with smooth easing, so a frame at any time t shows the camera at the eased azimuth/elevation for t (the draw order is re-chosen in slices of about 15 degrees, one object set per slice: keep scenes light when orbiting). Faces are sorted by their centre, so very large faces next to small ones can mis-order. Returns data {frames, objects, camera:{azimuth, elevation, distance, scale}, start, end}. Ids <id>_<k> in draw order (far first); group <id> (or <id>_f<j> per snapshot).", World3dArgs, r#"{"points":[{"at":[1,2,1],"label":"P"}],"planes":[{"normal":[0,0,1],"point":[0,0,0.5]}],"camera":{"azimuth":35,"elevation":25}}"#, world3d)]
 }
 
 // ---------------------------------------------------------------- building the scene
@@ -271,6 +271,87 @@ pub fn emit_views(d: &mut Doc, base: &str, views: &[(&Scene3d, &Camera)], start:
     Ok((groups, count, end))
 }
 
+/// Time (0..1 of the sweep) at which the smooth-eased tracker reaches `u` (inverse of `Ease::Smooth`).
+fn smooth_inverse(u: f64) -> f64 {
+    let u = u.clamp(0.0, 1.0);
+    if u < 0.5 {
+        (u / 4.0).cbrt()
+    } else {
+        1.0 - (2.0 * (1.0 - u)).cbrt() / 2.0
+    }
+}
+
+/// A validated continuous orbit: the closed-form camera path plus the sweep's start time offset and duration.
+#[derive(Debug, Clone)]
+pub struct OrbitPlan {
+    pub path: OrbitPath,
+    pub duration: f64,
+    pub delay: f64,
+    /// How many draw orders the sweep is cut into (each is valid for a slice of the sweep).
+    pub epochs: usize,
+}
+
+/// The continuous orbit of `orbit` from `cam0`, or None without an orbit. The camera is a function of time: a
+/// tracker tweened 0 to 1 with the scene's smooth easing drives every vertex (see `geom3d::OrbitPath`).
+pub fn orbit_plan(cam0: Camera, orbit: &Option<OrbitArgs>, base: &str) -> Result<Option<OrbitPlan>> {
+    let Some(o) = orbit else { return Ok(None) };
+    if !(0.5..=30.0).contains(&o.duration) || !o.azimuth_to.is_finite() {
+        return Err("orbit: duration must be 0.5 to 30 seconds and azimuth_to a number".into());
+    }
+    if let Some(e) = o.elevation_to {
+        if !e.is_finite() {
+            return Err("orbit.elevation_to must be a number".into());
+        }
+    }
+    let el1 = o.elevation_to.unwrap_or(cam0.elevation_deg).clamp(-89.0, 89.0);
+    let sweep = (o.azimuth_to - cam0.azimuth_deg).abs().max((el1 - cam0.elevation_deg).abs());
+    let epochs = ((sweep / 15.0).ceil() as usize).clamp(1, 24);
+    Ok(Some(OrbitPlan { path: OrbitPath { cam0, az1: o.azimuth_to, el1, tracker: format!("{base}_orb") }, duration: o.duration, delay: o.delay.unwrap_or(0.8).max(0.0), epochs }))
+}
+
+/// Write `sc` seen through a continuously moving camera. Every vertex is an expression of the orbit tracker, which
+/// is tweened from the sweep start `t0` over `plan.duration`: the picture at any time t is the scene seen by
+/// `plan.path.at(ease((t - t0) / duration))`. The painter's order, culling and label offsets cannot move with
+/// time, so the sweep is cut into `plan.epochs` slices; each slice is a group drawn in the order of its middle
+/// camera and shown only during its part of the sweep. Returns (group ids, objects written, end time).
+pub fn emit_orbit(d: &mut Doc, base: &str, sc: &Scene3d, plan: &OrbitPlan, start: f64, t0: f64) -> Result<(Vec<String>, usize, f64)> {
+    super::build::frame_for(d, None)?;
+    let tracker = plan.path.tracker.clone();
+    if d.scene.pointer(&format!("/trackers/{tracker}")).is_some() {
+        return Err(ToolError(format!("tracker `{tracker}` already exists: use another id")));
+    }
+    d.trackers_mut().insert(tracker.clone(), json!(0.0));
+    let aid = super::physics::action_id(d, &format!("orbit_{base}"));
+    d.timeline_mut().push(json!({"id": aid, "action": "tween", "tracker": tracker, "from": 0, "to": 1, "start": (t0 * 1000.0).round() / 1000.0, "duration": plan.duration, "ease": "smooth"}));
+    let (mut groups, mut count) = (vec![], 0usize);
+    let n = plan.epochs;
+    for j in 0..n {
+        let cam = plan.path.at((j as f64 + 0.5) / n as f64);
+        let items = sc.render(&cam);
+        let gid = format!("{base}_f{j}");
+        fresh_check(d, &gid)?;
+        let objs = to_ir_orbit(&items, &gid, sc.look.flat, &plan.path, &cam);
+        let ids: Vec<String> = objs.iter().map(|o| o["id"].as_str().unwrap_or("").to_string()).collect();
+        for o in &objs {
+            fresh_check(d, o["id"].as_str().unwrap_or(""))?;
+        }
+        count += objs.len();
+        d.objects_mut().extend(objs);
+        d.objects_mut().push(json!({"id": gid, "label": format!("3D view {j}"), "type": "group", "children": ids}));
+        let (from, to) = (t0 + plan.duration * smooth_inverse(j as f64 / n as f64), t0 + plan.duration * smooth_inverse((j as f64 + 1.0) / n as f64));
+        if j == 0 {
+            reveal(d, &gid, start, 0.6, true);
+        } else {
+            reveal(d, &gid, from, 0.0, true);
+        }
+        if j + 1 < n {
+            fade_out(d, &gid, to, 0.0);
+        }
+        groups.push(gid);
+    }
+    Ok((groups, count, t0 + plan.duration))
+}
+
 /// The 2.5D backdrop: deep navy scene background plus a lit vignette rectangle under everything.
 pub fn put_backdrop(d: &mut Doc, id: &str) -> Result<()> {
     fresh_check(d, id)?;
@@ -417,48 +498,28 @@ fn world3d(s: &mut Session, a: World3dArgs) -> Result<Outcome> {
     }
 
     // camera path
-    let (cams, fps, delay) = match &a.orbit {
-        None => (vec![cam0], 10.0, 0.0),
-        Some(o) => {
-            if !(0.5..=30.0).contains(&o.duration) || !o.azimuth_to.is_finite() {
-                return Err("orbit: duration must be 0.5 to 30 seconds and azimuth_to a number".into());
-            }
-            let fps = o.fps.unwrap_or(10.0);
-            if !(2.0..=24.0).contains(&fps) {
-                return Err("orbit.fps must be between 2 and 24".into());
-            }
-            let n = (o.duration * fps).round() as usize + 1;
-            if n > 90 {
-                return Err(ToolError(format!("the orbit needs {n} snapshots, more than 90: shorten `duration` or lower `fps`")));
-            }
-            let el1 = o.elevation_to.unwrap_or(cam0.elevation_deg).clamp(-89.0, 89.0);
-            let cams = (0..n)
-                .map(|j| {
-                    let t = ease(j as f64 / (n - 1) as f64);
-                    Camera { azimuth_deg: cam0.azimuth_deg + (o.azimuth_to - cam0.azimuth_deg) * t, elevation_deg: cam0.elevation_deg + (el1 - cam0.elevation_deg) * t, ..cam0 }
-                })
-                .collect::<Vec<_>>();
-            (cams, fps, o.delay.unwrap_or(0.8).max(0.0))
-        }
-    };
+    let plan = orbit_plan(cam0, &a.orbit, &base)?;
     let start = a.begin.unwrap_or_else(|| super::physics::default_start(s.doc(), None));
     if !(start.is_finite() && start >= 0.0) {
         return Err("begin must be a time >= 0".into());
     }
-    let nframes = cams.len();
+    let nframes = plan.as_ref().map_or(1, |p| p.epochs);
     let (groups, count, end) = s.edit(|d| {
         fresh_check(d, &base)?;
         if !flat {
             put_backdrop(d, &format!("{base}_bg"))?;
         }
-        emit_frames(d, &base, &sc, &cams, start, start + delay, fps)
+        match &plan {
+            Some(p) => emit_orbit(d, &base, &sc, p, start, start + p.delay),
+            None => emit_frames(d, &base, &sc, &[cam0], start, start, 10.0),
+        }
     })?;
     let mut out = Outcome::new(format!("3D world `{base}`: {count} objects in {nframes} view(s)"));
     out.created = groups.iter().cloned().chain((!flat).then(|| format!("{base}_bg"))).collect();
     out.data = json!({
         "frames": nframes, "objects": count, "groups": groups,
-        "camera": {"azimuth": cams[0].azimuth_deg, "elevation": cams[0].elevation_deg, "distance": cams[0].distance, "scale": (cams[0].scale() * 100.0).round() / 100.0},
-        "start": start, "end": (end * 1000.0).round() / 1000.0,
+        "camera": {"azimuth": cam0.azimuth_deg, "elevation": cam0.elevation_deg, "distance": cam0.distance, "scale": (cam0.scale() * 100.0).round() / 100.0},
+        "continuous": plan.is_some(), "start": start, "end": (end * 1000.0).round() / 1000.0,
     });
     Ok(out)
 }

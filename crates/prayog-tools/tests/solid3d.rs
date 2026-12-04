@@ -233,10 +233,12 @@ fn tool_rejects_bad_input() {
 }
 
 #[test]
-fn orbit_makes_snapshots() {
+fn orbit_is_continuous_slices() {
     let mut s = setup();
     let o = run(&mut s, "solid3d", json!({"id": "s", "begin": 0, "segments": 12, "orbit": {"azimuth_to": 90, "duration": 1, "fps": 4}, "solids": [{"kind": "cone"}]}));
-    assert_eq!(o.data["frames"], 5);
+    assert_eq!(o.data["continuous"], true);
+    let az = o.data["camera"]["azimuth"].as_f64().unwrap();
+    assert_eq!(o.data["frames"].as_f64().unwrap(), ((90.0 - az).abs() / 15.0).ceil(), "slices of 15 degrees");
 }
 
 // ------------------------------------------------------------ faces present and outward, per kind

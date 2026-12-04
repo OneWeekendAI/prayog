@@ -305,6 +305,30 @@ pub fn revolve_faces(axis: Axis, prof: &[(f64, f64)], sweep: f64, nt: usize) -> 
     faces
 }
 
+/// The closed washer solid about the x-axis: the region between outer profile `outer` and inner profile `inner`
+/// (both y = f(x), same x samples) revolved over `sweep`: outer skin, inner skin (facing the axis), the two annular
+/// end caps and, for a partial sweep, the two cut faces. Outward wound.
+pub fn washer_faces(outer: &[(f64, f64)], inner: &[(f64, f64)], sweep: f64, nt: usize) -> Vec<Face> {
+    let (ro, ri) = (rho_h(Axis::X, outer), rho_h(Axis::X, inner));
+    let mut faces = ribbon(Axis::X, &ro, 0.0, sweep, nt, (1.0, 0.0), true);
+    faces.extend(ribbon(Axis::X, &ri, 0.0, sweep, nt, (-1.0, 0.0), true));
+    let (fo, lo) = (ro[0], ro[ro.len() - 1]);
+    let (fi, li) = (ri[0], ri[ri.len() - 1]);
+    faces.extend(ribbon(Axis::X, &subdivide(fi, fo, 8), 0.0, sweep, nt, (0.0, -1.0), false));
+    faces.extend(ribbon(Axis::X, &subdivide(lo, li, 8), 0.0, sweep, nt, (0.0, 1.0), false));
+    if sweep < std::f64::consts::TAU - 1e-9 {
+        for (th, sign) in [(0.0, -1.0), (sweep, 1.0)] {
+            for (wo, wi) in ro.windows(2).zip(ri.windows(2)) {
+                let pts = vec![Axis::X.map(wi[0].0, wi[0].1, th), Axis::X.map(wo[0].0, wo[0].1, th), Axis::X.map(wo[1].0, wo[1].1, th), Axis::X.map(wi[1].0, wi[1].1, th)];
+                let mut f = Face::new(pts);
+                f.outline = false;
+                faces.push(orient(f, Axis::X.tangent(th) * sign));
+            }
+        }
+    }
+    faces
+}
+
 // ------------------------------------------------------------------ volume
 
 /// Composite Simpson rule with `n` (made even) panels.

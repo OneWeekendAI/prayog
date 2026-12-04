@@ -1,7 +1,8 @@
 //! `surface3d` (toolset graph): z = f(x, y) from an expression as a lit, height-coloured mesh in the 3D world of
 //! `geom3d` (same camera, navy backdrop, key light and `style` as world3d and solid3d). Optional wireframe, contour lines,
 //! axes with labels, and at a point the two partial-derivative slice curves, their tangent lines and the tangent plane.
-use super::world3d::{add_axes_at, add_floor, fit_labelled, emit_frames, nice_step_f, orbit_cams, put_backdrop, camera_from, rect_of, style_flat, CameraArgs, OrbitArgs};
+use super::world3d::{add_axes_at, add_floor, fit_labelled, emit_frames, emit_orbit, nice_step_f, orbit_plan, put_backdrop, camera_from, rect_of, style_flat, CameraArgs, OrbitArgs};
+use super::physics::reveal;
 use crate::geom3d::*;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
@@ -36,6 +37,8 @@ pub struct Surface3dArgs {
     /// Axes with ticks and labels (default true) and the floor grid under the surface (default true in 2.5d).
     pub axes: Option<bool>,
     pub floor: Option<bool>,
+    /// A colour bar at the right edge (a gradient strip with the min, mid and max z of the height colouring; default true).
+    pub colorbar: Option<bool>,
     /// Text labels: the formula and the z range (default true).
     pub labels: Option<bool>,
     /// A point [x, y] on the surface: a dot, and with `partials` the slice curves y = y0 and x = x0 and the tangent lines of f_x and f_y.
@@ -70,7 +73,10 @@ fn range2(r: Option<[f64; 2]>, name: &str) -> Result<[f64; 2]> {
 fn surface3d(s: &mut Session, a: Surface3dArgs) -> Result<Outcome> {
     let base = a.id.clone().unwrap_or_else(|| "surf".into());
     let flat = style_flat(&a.style)?;
-    let rect = rect_of(s, a.rect)?;
+    let full_rect = rect_of(s, a.rect)?;
+    let colorbar = a.colorbar.unwrap_or(true);
+    // the colour bar takes a strip off the right; the 3D view is fitted into the rest
+    let rect = if colorbar && full_rect[2] > 420.0 { [full_rect[0], full_rect[1], full_rect[2] - 120.0, full_rect[3]] } else { full_rect };
     let xr = range2(a.x_range, "x_range")?;
     let yr = range2(a.y_range, "y_range")?;
     let n = a.resolution.unwrap_or(40);
@@ -251,32 +257,78 @@ fn surface3d(s: &mut Session, a: Surface3dArgs) -> Result<Outcome> {
         }
     }
 
-    let (cams, fps, delay) = orbit_cams(cam0, &a.orbit)?;
-    if faces_total(n, cams.len()) > 60000 {
+    let plan = orbit_plan(cam0, &a.orbit, &base)?;
+    if faces_total(n, plan.as_ref().map_or(1, |p| p.epochs)) > 60000 {
         return Err("too many objects (resolution^2 x orbit snapshots above 60000): lower `resolution` or the orbit length".into());
     }
     let start = a.begin.unwrap_or_else(|| super::physics::default_start(s.doc(), None));
     if !(start.is_finite() && start >= 0.0) {
         return Err("begin must be a time >= 0".into());
     }
-    let nframes = cams.len();
+    let nframes = plan.as_ref().map_or(1, |p| p.epochs);
     let (groups, count, end) = s.edit(|d| {
         super::physics::fresh_check(d, &base)?;
         if !flat {
             put_backdrop(d, &format!("{base}_bg"))?;
         }
-        emit_frames(d, &base, &sc, &cams, start, start + delay, fps)
+        let res = match &plan {
+            Some(p) => emit_orbit(d, &base, &sc, p, start, start + p.delay),
+            None => emit_frames(d, &base, &sc, &[cam0], start, start, 10.0),
+        }?;
+        if colorbar {
+            put_colorbar(d, &base, full_rect, &cmap, (zmin, zmax), start);
+        }
+        Ok(res)
     })?;
     let mut out = Outcome::new(format!("surface `{base}`: z in [{zmin:.4}, {zmax:.4}], {count} objects in {nframes} view(s)"));
     out.created = groups.iter().cloned().chain((!flat).then(|| format!("{base}_bg"))).collect();
     out.data = json!({
         "expr": a.expr, "z_min": zmin, "z_max": zmax, "samples": g.z.len(), "faces": (n * n) - dropped, "dropped_faces": dropped,
         "resolution": n, "colormap": cmap, "x_range": xr, "y_range": yr, "point": point, "contour_levels": levels,
-        "frames": nframes, "objects": count, "groups": groups,
-        "camera": {"azimuth": cams[0].azimuth_deg, "elevation": cams[0].elevation_deg, "distance": cams[0].distance},
+        "colorbar": if colorbar { json!({"min": zmin, "max": zmax, "mid": (zmin + zmax) / 2.0, "labels": [tr(zmin), tr((zmin + zmax) / 2.0), tr(zmax)], "id": format!("{base}_cbar")}) } else { Value::Null },
+        "frames": nframes, "continuous": plan.is_some(), "objects": count, "groups": groups,
+        "camera": {"azimuth": cam0.azimuth_deg, "elevation": cam0.elevation_deg, "distance": cam0.distance},
         "start": start, "end": (end * 1000.0).round() / 1000.0,
     });
     Ok(out)
+}
+
+/// The colour bar: a vertical strip of the colour map (top = max z) at the right edge of `rect` with min / mid / max
+/// labels, as a group `<base>_cbar` of stacked rectangles, ticks and texts, revealed with the surface.
+fn put_colorbar(d: &mut crate::session::Doc, base: &str, rect: [f64; 4], cmap: &str, z: (f64, f64), start: f64) {
+    let gid = format!("{base}_cbar");
+    let (x0, w) = (rect[0] + rect[2] - 70.0, 22.0);
+    let (y0, y1) = (rect[1] + rect[3] * 0.2, rect[1] + rect[3] * 0.8);
+    let strips = 48;
+    let pt = |x: f64, y: f64| json!([format!("{}", (x * 100.0).round() / 100.0), format!("{}", -((y * 100.0).round() / 100.0))]);
+    let mut ids: Vec<String> = vec![];
+    let mut objs: Vec<Value> = vec![];
+    for k in 0..strips {
+        let t = 1.0 - (k as f64 + 0.5) / strips as f64;
+        let c = hex(colormap(cmap, t).unwrap_or(WHITE));
+        let (ya, yb) = (y0 + (y1 - y0) * k as f64 / strips as f64, y0 + (y1 - y0) * (k as f64 + 1.0) / strips as f64 + 0.6);
+        let id = format!("{gid}_s{k}");
+        objs.push(json!({"id": id, "type": "polygon", "on": "canvas", "closed": true, "color": c, "width": 0, "fill": c, "fill_opacity": 1.0, "points": [pt(x0, ya), pt(x0 + w, ya), pt(x0 + w, yb), pt(x0, yb)]}));
+        ids.push(id);
+    }
+    let frame = format!("{gid}_frame");
+    objs.push(json!({"id": frame, "type": "polygon", "on": "canvas", "closed": true, "color": "#cfd8ea", "width": 1.2, "fill": "#000000", "fill_opacity": 0.0, "points": [pt(x0, y0), pt(x0 + w, y0), pt(x0 + w, y1), pt(x0, y1)]}));
+    ids.push(frame);
+    let mid = (z.0 + z.1) / 2.0;
+    for (name, v, y) in [("max", z.1, y0), ("mid", mid, (y0 + y1) / 2.0), ("min", z.0, y1)] {
+        let tick = format!("{gid}_tick_{name}");
+        objs.push(json!({"id": tick, "type": "segment", "on": "canvas", "from": pt(x0 + w, y), "to": pt(x0 + w + 6.0, y), "color": "#cfd8ea", "width": 1.5}));
+        let id = format!("{gid}_{name}");
+        objs.push(json!({"id": id, "type": "text", "text": tr(v), "pos": [x0 + w + 12.0, y + 6.0], "size": 18, "align": "left", "color": "#cfd8ea"}));
+        ids.push(tick);
+        ids.push(id);
+    }
+    let title = format!("{gid}_title");
+    objs.push(json!({"id": title, "type": "text", "text": "z", "pos": [x0 + w / 2.0, y0 - 14.0], "size": 22, "align": "center", "color": "#f2f5ff"}));
+    ids.push(title);
+    d.objects_mut().extend(objs);
+    d.objects_mut().push(json!({"id": gid, "label": "Colour bar", "type": "group", "children": ids}));
+    reveal(d, &gid, start, 0.8, true);
 }
 
 fn faces_total(n: usize, views: usize) -> usize {

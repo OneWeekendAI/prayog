@@ -25,6 +25,8 @@ pub struct Revolve3dArgs {
     pub expr: String,
     /// Interval [a, b] of x (a < b).
     pub x_range: [f64; 2],
+    /// Washer mode: the inner curve g(x). The region between the outer `expr` (f) and `inner` (g) is revolved about the x-axis, V = pi * integral (f^2 - g^2) dx (needs axis x and 0 <= g <= f on the interval).
+    pub inner: Option<String>,
     /// Axis of revolution: "x" (default, disc method, V = pi * integral f^2) or "y" (shell method, V = 2 pi * integral x f; needs 0 <= a and f >= 0; drawn standing, the axis of revolution is the vertical one).
     pub axis: Option<String>,
     /// Sweep angle in radians, 0.05 to 2 pi (default 2 pi). Less than 2 pi cuts a wedge out so the inside shows.
@@ -57,7 +59,7 @@ pub struct AnimateArgs {
 }
 
 pub fn defs() -> Vec<ToolDef> {
-    vec![tool!("revolve3d", "graph", 2, "Solid of revolution: rotate y = f(x) on `x_range` [a, b] about the x-axis (disc method) or the y-axis (`axis`: \"y\", shell method) through `sweep` radians (default 2 pi; less shows a cut wedge). Same 3D world as solid3d (camera, navy backdrop, key light, soft shadow, `style`): smooth shaded closed mesh with end caps, the generating curve and a translucent representative disc (shell) at `disc_at` highlighted in gold, axes and floor. `animate` {duration, frames} builds the sweep as growing snapshots. The volume is computed numerically (Simpson, 2000 panels, on pi f^2 or 2 pi x f) and exactly when the integrand is a polynomial with rational coefficients (checked through the `cas` evaluator), and written on the picture (\"V = pi int y^2 dx = 8π ≈ 25.13\"): sqrt(x) on [0,4] gives 8π; x on [0,1] gives π/3; sqrt(r^2-x^2) on [-r,r] gives 4πr^3/3. Returns data {volume, volume_exact, volume_text, method, cas_check, r_max, frames, objects, camera, start, end}.", Revolve3dArgs, r#"{"expr":"sqrt(x)","x_range":[0,4],"sweep":4.71}"#, revolve3d)]
+    vec![tool!("revolve3d", "graph", 2, "Solid of revolution: rotate y = f(x) on `x_range` [a, b] about the x-axis (disc method) or the y-axis (`axis`: \"y\", shell method) through `sweep` radians (default 2 pi; less shows a cut wedge). Same 3D world as solid3d (camera, navy backdrop, key light, soft shadow, `style`): smooth shaded closed mesh with end caps, the generating curve and a translucent representative disc (shell) at `disc_at` highlighted in gold, axes and floor. `animate` {duration, frames} builds the sweep as growing snapshots. The volume is computed numerically (Simpson, 2000 panels, on pi f^2 or 2 pi x f) and exactly when the integrand is a polynomial with rational coefficients (checked through the `cas` evaluator), and written on the picture (\"V = pi int y^2 dx = 8π ≈ 25.13\"): sqrt(x) on [0,4] gives 8π; x on [0,1] gives π/3; sqrt(r^2-x^2) on [-r,r] gives 4πr^3/3. `inner` g(x) switches to the washer method (axis x, 0 <= g <= f): the region between f and g is revolved, V = π∫(f² − g²) dx, e.g. f = 2, g = 1 on [0, 3] gives 9π; method washer. Returns data {volume, volume_exact, volume_text, method, cas_check, r_max, frames, objects, camera, start, end}.", Revolve3dArgs, r#"{"expr":"sqrt(x)","x_range":[0,4],"sweep":4.71}"#, revolve3d)]
 }
 
 const WHITE: Rgb = [0xf2, 0xf5, 0xff];
@@ -91,17 +93,25 @@ pub fn volume(e: &prayog_core::expr::Expr, a: f64, b: f64, axis: Axis) -> Result
         Axis::X => eval(x) * eval(x),
         Axis::Y => x * eval(x),
     };
-    let k = match axis {
-        Axis::X => std::f64::consts::PI,
-        Axis::Y => 2.0 * std::f64::consts::PI,
-    };
-    let numeric = k * simpson(&g, a, b, 2000);
+    let (coef, sym) = if axis == Axis::X { (1.0, "V = π∫ y² dx") } else { (2.0, "V = 2π∫ x·y dx") };
+    volume_core(&g, coef, sym, a, b)
+}
+
+/// Washer method: the region between the outer curve `f` and the inner curve `g` revolved about the x-axis,
+/// V = pi * integral (f^2 - g^2) dx.
+pub fn washer_volume(f: &prayog_core::expr::Expr, g: &prayog_core::expr::Expr, a: f64, b: f64) -> Result<Volume> {
+    let ev = |e: &prayog_core::expr::Expr, x: f64| e.eval(&[("x", x)]).unwrap_or(f64::NAN);
+    let h = move |x: f64| ev(f, x) * ev(f, x) - ev(g, x) * ev(g, x);
+    volume_core(&h, 1.0, "V = π∫ (R² − r²) dx", a, b)
+}
+
+fn volume_core(g: &dyn Fn(f64) -> f64, coef: f64, sym: &str, a: f64, b: f64) -> Result<Volume> {
+    let numeric = coef * std::f64::consts::PI * simpson(g, a, b, 2000);
     if !numeric.is_finite() {
         return Err("f is not finite on the interval".into());
     }
-    let coef = if axis == Axis::X { 1.0 } else { 2.0 };
     let (mut exact, mut text, mut cas_ok) = (None, None, None);
-    if let Some(c) = poly_coeffs(&g, a, b) {
+    if let Some(c) = poly_coeffs(g, a, b) {
         let integral = poly_integral(&c, a, b);
         let anti = antiderivative(&c);
         cas_ok = match (cas_eval(&anti, b), cas_eval(&anti, a)) {
@@ -118,7 +128,6 @@ pub fn volume(e: &prayog_core::expr::Expr, a: f64, b: f64, axis: Axis) -> Result
         text = crate::solids::pi_text(coef * integral);
         exact = Some(v);
     }
-    let sym = if axis == Axis::X { "V = π∫ y² dx" } else { "V = 2π∫ x·y dx" };
     let label = match (&text, exact.unwrap_or(numeric)) {
         (Some(t), v) => format!("{sym} = {t} ≈ {}", trim(v)),
         (None, v) => format!("{sym} ≈ {}", trim(v)),
@@ -163,11 +172,38 @@ fn revolve3d(s: &mut Session, a: Revolve3dArgs) -> Result<Outcome> {
             return Err("axis y (shell method) needs f(x) >= 0".into());
         }
     }
+    let inner = match &a.inner {
+        None => None,
+        Some(src) => {
+            if axis != Axis::X {
+                return Err("`inner` (washer mode) needs axis x".into());
+            }
+            let g = prayog_core::expr::Expr::parse(src).map_err(ToolError)?;
+            let mut gv = vec![];
+            g.free_vars(&mut gv);
+            if let Some(v) = gv.iter().find(|v| *v != "x") {
+                return Err(ToolError(format!("unknown variable `{v}` in inner (use x)")));
+            }
+            let gp = profile(&g, xa, xb, nx).map_err(ToolError)?;
+            let ok = (0..=2000).all(|i| {
+                let x = xa + (xb - xa) * i as f64 / 2000.0;
+                let (fv, gv) = (e.eval(&[("x", x)]).unwrap_or(f64::NAN), g.eval(&[("x", x)]).unwrap_or(f64::NAN));
+                gv >= -1e-9 && gv <= fv + 1e-9
+            });
+            if !ok {
+                return Err("inner (washer mode) needs 0 <= g(x) <= f(x) on the whole interval".into());
+            }
+            Some((g, gp))
+        }
+    };
     let rmax = prof.iter().map(|(_, y)| y.abs()).fold(0.0, f64::max);
     if rmax < 1e-12 && axis == Axis::X {
         return Err("f is zero on the whole interval: nothing to revolve".into());
     }
-    let vol = volume(&e, xa, xb, axis)?;
+    let vol = match &inner {
+        Some((g, _)) => washer_volume(&e, g, xa, xb)?,
+        None => volume(&e, xa, xb, axis)?,
+    };
     let pal = s.palette().clone();
     let colour = {
         let hexs = Color(a.color.clone().unwrap_or_else(|| "#5aa0ff".into())).resolve(&pal)?;
@@ -239,12 +275,22 @@ fn revolve3d(s: &mut Session, a: Revolve3dArgs) -> Result<Outcome> {
             add_axes(&mut sc, r, &names);
         }
         let nt = nt_for(sw);
-        let mut m = Mesh::new(revolve_faces(axis, &prof, sw, nt), colour);
+        let mut m = Mesh::new(
+            match &inner {
+                Some((_, gp)) => washer_faces(&prof, gp, sw, nt),
+                None => revolve_faces(axis, &prof, sw, nt),
+            },
+            colour,
+        );
         m.cull = Cull::Back;
         sc.add_mesh(m);
         if highlight {
             // one polygon for the disc (no seams under the translucent fill); shells are a ring of quads
             let faces = match axis {
+                Axis::X if inner.is_some() => {
+                    let g0 = inner.as_ref().map_or(0.0, |(g, _)| g.eval(&[("x", x0)]).unwrap_or(0.0).abs());
+                    ribbon(axis, &[(g0, x0), (f0.abs(), x0)], 0.0, sw, nt, (0.0, 1.0), false)
+                }
                 Axis::X => {
                     let mut pts = vec![axis.map(0.0, x0, 0.0)];
                     pts.extend((0..=nt).map(|k| axis.map(f0.abs(), x0, sw * k as f64 / nt as f64)));
@@ -263,10 +309,19 @@ fn revolve3d(s: &mut Session, a: Revolve3dArgs) -> Result<Outcome> {
             let mut c = Polyline::new(rh.iter().map(|(rho, h)| axis.map(*rho, *h, 0.0)).collect(), GOLD, 4.0);
             c.bias = -0.15 * rad;
             sc.add_polyline(c);
+            if let Some((_, gp)) = &inner {
+                let mut c = Polyline::new(rho_h(axis, gp).iter().map(|(rho, h)| axis.map(*rho, *h, 0.0)).collect(), [0xff, 0x9f, 0x6b], 4.0);
+                c.bias = -0.15 * rad;
+                sc.add_polyline(c);
+            }
         }
         if labels {
             let anchor = near_c;
             let (name, detail) = match axis {
+                Axis::X if inner.is_some() => {
+                    let g0 = inner.as_ref().map_or(0.0, |(g, _)| g.eval(&[("x", x0)]).unwrap_or(0.0));
+                    ("Washer method", format!("washer at x = {}: outer R = {}, inner r = {}", trim(x0), trim(f0.abs()), trim(g0.abs())))
+                }
                 Axis::X => ("Disc method", format!("disc at x = {}: radius f = {}", trim(x0), trim(f0.abs()))),
                 Axis::Y => ("Shell method", format!("shell at x = {}: height f = {}", trim(x0), trim(f0))),
             };
@@ -310,7 +365,7 @@ fn revolve3d(s: &mut Session, a: Revolve3dArgs) -> Result<Outcome> {
     let mut out = Outcome::new(format!("revolve `{base}`: {}, {count} objects in {nframes} view(s)", vol.label));
     out.created = groups.iter().cloned().chain((!flat).then(|| format!("{base}_bg"))).collect();
     out.data = json!({
-        "expr": a.expr, "axis": if axis == Axis::X { "x" } else { "y" }, "method": if axis == Axis::X { "disc" } else { "shell" },
+        "expr": a.expr, "axis": if axis == Axis::X { "x" } else { "y" }, "method": if inner.is_some() { "washer" } else if axis == Axis::X { "disc" } else { "shell" }, "inner": a.inner,
         "volume": vol.exact.unwrap_or(vol.numeric), "volume_numeric": vol.numeric, "volume_exact": vol.exact, "volume_text": vol.text,
         "cas_check": vol.cas_ok, "label": vol.label, "sweep": sweep, "r_max": rmax,
         "frames": nframes, "objects": count, "groups": groups,

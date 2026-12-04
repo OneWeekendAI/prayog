@@ -140,18 +140,75 @@ fn flat_has_no_backdrop_or_shadows_and_25d_does() {
     assert!(!objs(&f).iter().any(|v| v["id"] == "w_bg" || v["style"]["shadow"].is_object()));
 }
 
+fn scene_of(s: &Session) -> prayog_core::Scene {
+    serde_json::from_value(s.scene().clone()).unwrap()
+}
+
+/// Centres of the ball polygons (20 corners) drawn at time t.
+fn ball_centres(s: &Session, t: f64) -> Vec<[f64; 2]> {
+    prayog_core::frame(&scene_of(s), t)
+        .iter()
+        .filter_map(|i| match i {
+            prayog_core::Item::Path { points, closed: true, fill: Some(_), opacity, .. } if points.len() == 20 && *opacity > 0.01 => {
+                let n = points.len() as f64;
+                Some([points.iter().map(|p| p[0] as f64).sum::<f64>() / n, points.iter().map(|p| p[1] as f64).sum::<f64>() / n])
+            }
+            _ => None,
+        })
+        .collect()
+}
+
 #[test]
-fn orbit_makes_snapshots_that_follow_one_another() {
+fn orbit_is_a_continuous_function_of_time() {
+    for proj in ["perspective", "orthographic"] {
+        let mut s = setup();
+        let o = run(
+            &mut s,
+            "world3d",
+            json!({"id": "w", "begin": 0, "style": "flat", "axes": false, "floor": false, "orbit": {"azimuth_to": 110, "elevation_to": 40, "duration": 2, "delay": 0.5},
+                "camera": {"azimuth": 20, "elevation": 10, "distance": 12, "fov": 35, "projection": proj, "target": [0, 0, 0]}, "points": [{"at": [1.5, -0.5, 1.0], "radius": 0.05}]}),
+        );
+        assert_eq!(o.data["continuous"], true);
+        let cam0 = Camera { target: Vec3::ZERO, distance: 12.0, azimuth_deg: 20.0, elevation_deg: 10.0, fov_deg: 35.0, projection: if proj == "perspective" { Projection::Perspective } else { Projection::Orthographic }, viewport: Viewport { cx: 640.0, cy: 390.0, w: 1280.0, h: 660.0 } };
+        let path = OrbitPath { cam0, az1: 110.0, el1: 40.0, tracker: String::new() };
+        let p = Vec3::new(1.5, -0.5, 1.0);
+        // the tween is eased in-out cubic: t = 0.5 + 2 * p. closed form at p = 0.5 (mid), 0.25, 0.75 and the held ends
+        let ease = |q: f64| if q < 0.5 { 4.0 * q * q * q } else { 1.0 - (2.0 - 2.0 * q).powi(3) / 2.0 };
+        let mid = path.at(0.5);
+        assert!((mid.azimuth_deg - 65.0).abs() < 1e-9 && (mid.elevation_deg - 25.0).abs() < 1e-9, "closed-form midpoint of the sweep");
+        let mut last: Option<[f64; 2]> = None;
+        let mut moved = 0.0;
+        for (t, q) in [(0.1, 0.0), (0.7, 0.1), (1.0, 0.25), (1.31, 0.405), (1.5, 0.5), (1.72, 0.61), (2.0, 0.75), (2.4, 0.95), (3.4, 1.0)] {
+            let c = ball_centres(&s, t);
+            assert_eq!(c.len(), 1, "exactly one slice shows at t={t}: {c:?}");
+            let want = path.at(ease(q)).project(p);
+            assert!((c[0][0] - want.x).abs() < 0.6 && (c[0][1] - want.y).abs() < 0.6, "{proj} t={t}: got {:?} want ({}, {})", c[0], want.x, want.y);
+            if let Some(l) = last {
+                moved += ((c[0][0] - l[0]).powi(2) + (c[0][1] - l[1]).powi(2)).sqrt();
+            }
+            last = Some(c[0]);
+        }
+        assert!(moved > 50.0, "the ball travels across the frame: {moved}");
+        // two close times give close pictures (no jumps): sample finely through the whole sweep
+        let mut prev = ball_centres(&s, 0.5)[0];
+        for k in 1..=100 {
+            let c = ball_centres(&s, 0.5 + 2.0 * k as f64 / 100.0)[0];
+            assert!(((c[0] - prev[0]).powi(2) + (c[1] - prev[1]).powi(2)).sqrt() < 40.0, "jump at step {k}: {prev:?} -> {c:?}");
+            prev = c;
+        }
+    }
+}
+
+#[test]
+fn orbit_validates_and_keeps_one_tracker() {
     let mut s = setup();
-    let o = run(&mut s, "world3d", json!({"id": "w", "begin": 0, "orbit": {"azimuth_to": 100, "duration": 2, "fps": 5}, "axes": false, "points": [{"at": [1, 0, 0]}]}));
-    assert_eq!(o.data["frames"], 11);
+    let e = call(&mut s, "world3d", json!({"id": "w2", "orbit": {"azimuth_to": 90, "duration": 60}})).unwrap_err().to_string();
+    assert!(e.contains("duration"), "{e}");
+    run(&mut s, "world3d", json!({"id": "w", "begin": 0, "orbit": {"azimuth_to": 100, "duration": 2}, "axes": false, "points": [{"at": [1, 0, 0]}]}));
     let tl = s.scene()["timeline"].as_array().unwrap().clone();
-    let at = |act: &str, id: &str| tl.iter().find(|a| a["action"] == act && a["target"] == id).map(|a| a["start"].as_f64().unwrap());
-    assert!((at("fade_in", "w_f3").unwrap() - (0.8 + 2.0 / 5.0)).abs() < 1e-6);
-    assert_eq!(at("fade_out", "w_f2"), at("fade_in", "w_f3"));
-    assert!(at("fade_out", "w_f10").is_none(), "the last view stays");
-    let too_long = call(&mut s, "world3d", json!({"id": "w2", "orbit": {"azimuth_to": 90, "duration": 30, "fps": 10}})).unwrap_err().to_string();
-    assert!(too_long.contains("90"), "{too_long}");
+    let tw: Vec<&Value> = tl.iter().filter(|a| a["action"] == "tween").collect();
+    assert_eq!(tw.len(), 1);
+    assert_eq!((tw[0]["from"].as_f64(), tw[0]["to"].as_f64(), tw[0]["duration"].as_f64(), tw[0]["start"].as_f64()), (Some(0.0), Some(1.0), Some(2.0), Some(0.8)));
 }
 
 #[test]

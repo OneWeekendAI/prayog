@@ -374,6 +374,11 @@ pub struct Item {
     pub draw: Draw,
     /// World-space polygon of a free (non-compact, normal layer) mesh face: lets `render` repair the centroid order.
     pub world: Option<Vec<Vec3>>,
+    /// World points behind the 2D vertices (polygon corners, segment ends, text anchor, disc centre): lets an orbit
+    /// re-project the item in closed form for any camera.
+    pub src: Vec<Vec3>,
+    /// World radius of a disc.
+    pub wr: f64,
 }
 
 impl Scene3d {
@@ -444,6 +449,8 @@ impl Scene3d {
                             depth,
                             draw: Draw::Polygon { pts: pr.iter().map(|q| [q.x, q.y]).collect(), fill, opacity: m.opacity, edge: if f.outline { m.edge } else { None }, shadow: false },
                             world: if !m.compact && m.layer == 2 && m.bias == 0.0 { Some(f.pts.clone()) } else { None },
+                            src: f.pts.clone(),
+                            wr: 0.0,
                         });
                     }
                     if m.compact && items.len() > first {
@@ -459,7 +466,7 @@ impl Scene3d {
                             if a.depth < NEAR || b.depth < NEAR {
                                 continue;
                             }
-                            items.push(Item { layer: m.layer, depth: top - 1e-3, draw: Draw::Segment { a: [a.x, a.y], b: [b.x, b.y], color: m.grid_color, width: 1.2, opacity: 0.5, arrow: false }, world: None });
+                            items.push(Item { layer: m.layer, depth: top - 1e-3, draw: Draw::Segment { a: [a.x, a.y], b: [b.x, b.y], color: m.grid_color, width: 1.2, opacity: 0.5, arrow: false }, world: None, src: vec![g[0], g[1]], wr: 0.0 });
                         }
                     }
                     if m.shadow && !flat {
@@ -480,6 +487,8 @@ impl Scene3d {
                             depth: (a.depth + b.depth) / 2.0 + l.bias,
                             draw: Draw::Segment { a: [a.x, a.y], b: [b.x, b.y], color: l.color, width: l.width, opacity: l.opacity, arrow: l.arrow && last },
                             world: None,
+                            src: vec![w[0], w[1]],
+                            wr: 0.0,
                         });
                     }
                 }
@@ -493,6 +502,8 @@ impl Scene3d {
                         depth: q.depth + l.bias,
                         draw: Draw::Text { at: [q.x + l.dx, q.y + l.dy], text: l.text.clone(), size: l.size, color: l.color, align: l.align },
                         world: None,
+                        src: vec![l.pos],
+                        wr: 0.0,
                     });
                     if l.avoid {
                         avoid.push(items.len() - 1);
@@ -503,7 +514,7 @@ impl Scene3d {
                     if q.depth < NEAR {
                         continue;
                     }
-                    items.push(Item { layer: 2, depth: q.depth + d.bias, draw: Draw::Disc { c: [q.x, q.y], r: d.radius * cam.px_per_unit(q.depth), color: d.color }, world: None });
+                    items.push(Item { layer: 2, depth: q.depth + d.bias, draw: Draw::Disc { c: [q.x, q.y], r: d.radius * cam.px_per_unit(q.depth), color: d.color }, world: None, src: vec![d.pos], wr: d.radius });
                     if d.shadow && !flat {
                         // a ball's shadow: the hull of a ring of points around it
                         let ring = (0..12).map(|k| {
@@ -530,20 +541,20 @@ impl Scene3d {
         if self.light.z < 0.15 {
             return None;
         }
-        let proj: Vec<Projected> = pts
-            .filter(|p| p.z >= fz - 1e-9)
-            .map(|p| cam.project(p - self.light * ((p.z - fz) / self.light.z)))
-            .filter(|q| q.depth >= NEAR)
-            .collect();
+        let slid: Vec<Vec3> = pts.filter(|p| p.z >= fz - 1e-9).map(|p| p - self.light * ((p.z - fz) / self.light.z)).collect();
+        let proj: Vec<Projected> = slid.iter().map(|p| cam.project(*p)).collect();
+        let keep: Vec<usize> = (0..proj.len()).filter(|&i| proj[i].depth >= NEAR).collect();
+        let (slid, proj): (Vec<Vec3>, Vec<Projected>) = (keep.iter().map(|&i| slid[i]).collect(), keep.iter().map(|&i| proj[i]).collect());
         if proj.len() < 3 {
             return None;
         }
         let hull = convex_hull(&proj.iter().map(|q| [q.x, q.y]).collect::<Vec<_>>());
+        let src: Vec<Vec3> = hull.iter().filter_map(|h| proj.iter().position(|q| q.x == h[0] && q.y == h[1]).map(|i| slid[i])).collect();
         if hull.len() < 3 {
             return None;
         }
         let depth = proj.iter().map(|q| q.depth).sum::<f64>() / proj.len() as f64;
-        Some(Item { layer: 1, depth, draw: Draw::Polygon { pts: hull, fill: [0, 0, 0], opacity: 0.32 * strength, edge: None, shadow: true }, world: None })
+        Some(Item { layer: 1, depth, draw: Draw::Polygon { pts: hull, fill: [0, 0, 0], opacity: 0.32 * strength, edge: None, shadow: true }, world: None, src, wr: 0.0 })
     }
 }
 
@@ -702,18 +713,106 @@ fn fp(p: [f64; 2]) -> Value {
     json!([format!("{}", r2(p[0])), format!("{}", r2(-p[1]))])
 }
 
+/// A camera sweep in closed form: azimuth and elevation go linearly from `cam0` to (`az1`, `el1`) as the tracker
+/// `tracker` goes 0 to 1 (the tracker itself is tweened with the scene's smooth easing, so the camera at time t is
+/// `at(Ease::Smooth.apply((t - t0) / duration))`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct OrbitPath {
+    pub cam0: Camera,
+    pub az1: f64,
+    pub el1: f64,
+    pub tracker: String,
+}
+
+/// A number as an expression term (always parenthesised when negative).
+fn num(v: f64) -> String {
+    let t = format!("{:.5}", v);
+    let t = t.trim_end_matches('0').trim_end_matches('.');
+    let t = if t.is_empty() || t == "-0" { "0" } else { t };
+    if t.starts_with('-') {
+        format!("({t})")
+    } else {
+        t.to_string()
+    }
+}
+
+impl OrbitPath {
+    /// The camera at sweep progress `u` in 0..1 (already eased).
+    pub fn at(&self, u: f64) -> Camera {
+        Camera { azimuth_deg: self.cam0.azimuth_deg + (self.az1 - self.cam0.azimuth_deg) * u, elevation_deg: self.cam0.elevation_deg + (self.el1 - self.cam0.elevation_deg) * u, ..self.cam0 }
+    }
+    /// sin / cos of an angle that runs from `a0` to `a1` degrees with the tracker (a literal when it does not move).
+    fn trig(&self, a0: f64, a1: f64) -> (String, String) {
+        if (a1 - a0).abs() < 1e-12 {
+            let r = a0.to_radians();
+            (num(r.sin()), num(r.cos()))
+        } else {
+            let arg = format!("({}+{}*{})*0.01745329252", num(a0), num(a1 - a0), self.tracker);
+            (format!("sin({arg})"), format!("cos({arg})"))
+        }
+    }
+    /// Closed-form screen position of the world point `p` as (x, y) expressions of the tracker, y pointing down
+    /// (pixels, the same projection as `Camera::project`) and the depth expression.
+    pub fn project_expr(&self, p: Vec3) -> (String, String, String) {
+        let c = &self.cam0;
+        let q = p - c.target;
+        let (sa, ca) = self.trig(c.azimuth_deg, self.az1);
+        let (se, ce) = self.trig(c.elevation_deg, self.el1);
+        let (px, py, pz) = (num(q.x), num(q.y), num(q.z));
+        let xv = format!("(-{px}*{sa}+{py}*{ca})");
+        let yv = format!("(-{px}*{ca}*{se}-{py}*{sa}*{se}+{pz}*{ce})");
+        let zv = format!("({}-{ce}*({px}*{ca}+{py}*{sa})-{se}*{pz})", num(c.distance));
+        match c.projection {
+            Projection::Orthographic => (format!("{}+{}*{xv}", num(c.viewport.cx), num(c.scale())), format!("{}-{}*{yv}", num(c.viewport.cy), num(c.scale())), zv),
+            Projection::Perspective => {
+                let f = num(c.focal());
+                (format!("{}+{f}*{xv}/{zv}", num(c.viewport.cx)), format!("{}-{f}*{yv}/{zv}", num(c.viewport.cy)), zv)
+            }
+        }
+    }
+    /// Pixels per world unit expression for a disc at `p`.
+    fn unit_expr(&self, zv: &str) -> String {
+        match self.cam0.projection {
+            Projection::Orthographic => num(self.cam0.scale()),
+            Projection::Perspective => format!("{}/{zv}", num(self.cam0.focal())),
+        }
+    }
+}
+
 /// The IR objects of a draw list, in draw order, with ids `<prefix>_<k>`. Everything is on the `canvas` frame.
 pub fn to_ir(items: &[Item], prefix: &str, flat: bool) -> Vec<Value> {
+    to_ir_with(items, prefix, flat, None)
+}
+
+/// `to_ir`, but with an `orbit` every vertex is written as a closed-form expression of the orbit tracker (the items
+/// were drawn with `cam`, a camera inside the sweep: it fixed the order, the culling and the label offsets).
+pub fn to_ir_orbit(items: &[Item], prefix: &str, flat: bool, path: &OrbitPath, cam: &Camera) -> Vec<Value> {
+    to_ir_with(items, prefix, flat, Some((path, cam)))
+}
+
+fn fpe(x: &str, ydown: &str) -> Value {
+    json!([x, format!("-({ydown})")])
+}
+
+fn to_ir_with(items: &[Item], prefix: &str, flat: bool, orbit: Option<(&OrbitPath, &Camera)>) -> Vec<Value> {
     let mut out = vec![];
     for (k, it) in items.iter().enumerate() {
         let id = format!("{prefix}_{k}");
+        let live = orbit.filter(|_| !it.src.is_empty());
         let o = match &it.draw {
             Draw::Polygon { pts, fill, opacity, edge, shadow } => {
                 let (ec, ew) = match edge {
                     Some((c, w)) => (hex(*c), *w),
                     None => (hex(*fill), if *shadow { 0.0 } else { 0.8 }),
                 };
-                let mut v = json!({"id": id, "type": "polygon", "on": "canvas", "closed": true, "points": pts.iter().map(|p| fp(*p)).collect::<Vec<_>>(),
+                let points: Vec<Value> = match live {
+                    Some((path, _)) if it.src.len() == pts.len() => it.src.iter().map(|p| {
+                        let (x, y, _) = path.project_expr(*p);
+                        fpe(&x, &y)
+                    }).collect(),
+                    _ => pts.iter().map(|p| fp(*p)).collect(),
+                };
+                let mut v = json!({"id": id, "type": "polygon", "on": "canvas", "closed": true, "points": points,
                     "color": ec, "width": ew, "fill": hex(*fill), "fill_opacity": r2(*opacity)});
                 if *shadow {
                     v["style"] = json!({"shadow": {"dx": 0, "dy": 0, "blur": 14, "color": "#000000", "opacity": 0.5}});
@@ -721,7 +820,14 @@ pub fn to_ir(items: &[Item], prefix: &str, flat: bool) -> Vec<Value> {
                 v
             }
             Draw::Segment { a, b, color, width, opacity, arrow } => {
-                let mut v = json!({"id": id, "type": "segment", "on": "canvas", "from": fp(*a), "to": fp(*b), "color": hex(*color), "width": width});
+                let (from, to) = match live {
+                    Some((path, _)) if it.src.len() == 2 => {
+                        let ((xa, ya, _), (xb, yb, _)) = (path.project_expr(it.src[0]), path.project_expr(it.src[1]));
+                        (fpe(&xa, &ya), fpe(&xb, &yb))
+                    }
+                    _ => (fp(*a), fp(*b)),
+                };
+                let mut v = json!({"id": id, "type": "segment", "on": "canvas", "from": from, "to": to, "color": hex(*color), "width": width});
                 if *arrow {
                     v["arrow"] = json!("end");
                 }
@@ -731,14 +837,35 @@ pub fn to_ir(items: &[Item], prefix: &str, flat: bool) -> Vec<Value> {
                 v
             }
             Draw::Text { at, text, size, color, align } => {
-                json!({"id": id, "type": "text", "text": text, "pos": [r2(at[0]), r2(at[1] + size * 0.35)], "size": size, "align": align, "color": hex(*color)})
+                let (text_pos, text_at) = match live {
+                    Some((path, cam)) if it.src.len() == 1 => {
+                        // the label keeps the pixel offset it got at the sweep's reference camera
+                        let q = cam.project(it.src[0]);
+                        let (x, y, _) = path.project_expr(it.src[0]);
+                        (json!([0, 0]), Some(json!([format!("{x}+{}", num(r2(at[0] - q.x))), format!("-({y}+{})", num(r2(at[1] + size * 0.35 - q.y)))])))
+                    }
+                    _ => (json!([r2(at[0]), r2(at[1] + size * 0.35)]), None),
+                };
+                let mut v = json!({"id": id, "type": "text", "text": text, "pos": text_pos, "size": size, "align": align, "color": hex(*color)});
+                if let Some(a) = text_at {
+                    v["on"] = json!("canvas");
+                    v["at"] = a;
+                }
+                v
             }
             Draw::Disc { c, r, color } => {
                 let n = 20;
                 let pts: Vec<Value> = (0..n)
                     .map(|k| {
                         let a = k as f64 / n as f64 * std::f64::consts::TAU;
-                        fp([c[0] + r * a.cos(), c[1] + r * a.sin()])
+                        match live {
+                            Some((path, _)) if it.src.len() == 1 => {
+                                let (x, y, zv) = path.project_expr(it.src[0]);
+                                let rr = format!("{}*{}", num(it.wr), path.unit_expr(&zv));
+                                fpe(&format!("{x}+{rr}*{}", num(a.cos())), &format!("{y}+{rr}*{}", num(a.sin())))
+                            }
+                            _ => fp([c[0] + r * a.cos(), c[1] + r * a.sin()]),
+                        }
                     })
                     .collect();
                 let mut v = json!({"id": id, "type": "polygon", "on": "canvas", "closed": true, "points": pts, "color": hex(*color), "width": 0, "fill": hex(*color), "fill_opacity": 1.0});

@@ -1,4 +1,4 @@
-// Showcase for `solid3d`: 3d_solids.png (a row of labelled solids), 3d_sphere.png (one sphere with axes).
+// Showcase for `solid3d`: 3d_solids.png (a row of labelled solids, the pyramid in the middle so it is seen face-on), 3d_sphere.png (one sphere with axes).
 //   node projects/maths/showcase/build-3d-solids.mjs   (needs target/release/prayog-mcp)
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -23,9 +23,9 @@ try {
     solids: [
       { kind: "cube", side: 2, color: "#ff8a65" },
       { kind: "cylinder", radius: 1, height: 2.5, color: "#5aa0ff" },
+      { kind: "pyramid", sides: 4, side: 2.4, height: 2.5, color: "#ffd166" },
       { kind: "cone", radius: 1.2, height: 2.5, color: "#7ad9a0" },
       { kind: "sphere", radius: 1.5, color: "#c792ea" },
-      { kind: "pyramid", sides: 4, side: 2.4, height: 2.5, color: "#ffd166" },
     ],
   });
   console.log(JSON.stringify(w.data.solids.map((s) => [s.kind, s.volume_text, s.area_text])));
