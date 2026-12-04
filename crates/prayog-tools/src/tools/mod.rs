@@ -42,6 +42,7 @@ pub mod world3d;
 pub mod solid3d;
 pub mod surface3d;
 pub mod revolve3d;
+pub mod vector3d;
 pub mod combinatorics;
 pub mod number_theory;
 pub mod sequence;
