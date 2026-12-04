@@ -148,3 +148,34 @@ fn bad_input_errors() {
         assert!(call(&mut s, "sequence", args.clone()).is_err(), "{args}");
     }
 }
+
+/// Height of the bar `id` (top edge y of its polygon) at time `t`, evaluating its expression with the tracker values.
+fn bar_height(s: &Session, id: &str, t: f64) -> f64 {
+    let o = s.scene()["objects"].as_array().unwrap().iter().find(|o| o["id"] == id).unwrap().clone();
+    let pts = o["points"].as_array().unwrap_or_else(|| panic!("no points on {o}"));
+    let src = pts[2][1].as_str().map(String::from).unwrap_or_else(|| pts[2][1].to_string());
+    let e = prayog_core::expr::Expr::parse(&src).unwrap();
+    let vars: Vec<(String, f64)> = s.scene()["trackers"].as_object().unwrap().keys().map(|k| (k.clone(), prayog_tools::tools::anim::var_at(s.scene(), k, t))).collect();
+    let refs: Vec<(&str, f64)> = vars.iter().map(|(k, v)| (k.as_str(), *v)).collect();
+    e.eval(&refs).unwrap()
+}
+
+#[test]
+fn partial_sum_bars_grow_smoothly_through_their_slot() {
+    let (o, s) = seq(json!([0, 11, 1]), json!([0, 1.2, 0.2]), json!({"mode": "partial_sums", "formula": "1/2^n", "terms": 10, "step_time": 0.5}));
+    let start = f(&o.data["start"]) + 0.6;
+    let sums = o.data["sums"].as_array().unwrap();
+    // bar 3 (index 2) owns the slot [start + 1.0, start + 1.5]
+    let (a, b) = (start + 1.0, start + 1.5);
+    let full = f(&sums[2]);
+    assert!(bar_height(&s, "q_bar3", a - 0.01).abs() < 1e-9, "nothing before the slot");
+    let mid = bar_height(&s, "q_bar3", (a + b) / 2.0);
+    assert!(mid > 0.05 * full && mid < 0.95 * full, "mid-slot height {mid} must be between 0 and {full}");
+    let q1 = bar_height(&s, "q_bar3", a + 0.125);
+    assert!(q1 > 0.0 && q1 < mid, "monotone growth");
+    assert!((bar_height(&s, "q_bar3", b + 0.01) - full).abs() < 1e-5, "final height = S_3");
+    let last = bar_height(&s, "q_bar10", f(&o.data["end"]));
+    assert!((last - f(&sums[9])).abs() < 1e-5, "last bar final = S_10: {last}");
+    // a later bar has not started while bar 3 grows
+    assert!(bar_height(&s, "q_bar6", (a + b) / 2.0).abs() < 1e-9);
+}

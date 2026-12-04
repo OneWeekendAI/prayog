@@ -145,3 +145,27 @@ fn errors() {
     assert!(fail(&mut s, "combinatorics", json!({"mode": "nope"})).contains("unknown mode"));
     assert!(fail(&mut s, "combinatorics", json!({"mode": "pascal", "rows": 5, "items": ["a"]})).contains("not used"));
 }
+
+#[test]
+fn counting_tree_leaves_are_the_product() {
+    let mut s = setup();
+    let o = run(&mut s, "combinatorics", json!({"mode": "tree", "levels": [3, 2, 2], "id": "t"}));
+    assert_eq!(o.data["count"], 12, "leaves = 3 x 2 x 2");
+    assert_eq!(o.data["nodes"], 22, "1 + 3 + 6 + 12");
+    let objs = s.scene()["objects"].as_array().unwrap().clone();
+    let count = |pre: &str| objs.iter().filter(|o| o["id"].as_str().is_some_and(|i| i.starts_with(pre))).count();
+    assert_eq!(count("t_n"), 22, "one node object per tree node");
+    assert_eq!(count("t_o"), 12, "one outcome label per leaf");
+    assert_eq!(count("t_e"), 21, "one edge per non-root node");
+    let outs: Vec<String> = o.data["outcomes"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+    assert_eq!(outs[0], "111");
+    assert_eq!(outs[11], "322");
+    let mut u = outs.clone();
+    u.sort();
+    u.dedup();
+    assert_eq!(u.len(), 12, "outcomes are distinct");
+    let o = run(&mut s, "combinatorics", json!({"mode": "tree", "levels": [2, 2], "labels": [["H", "T"], ["H", "T"]], "id": "c"}));
+    assert_eq!(o.data["outcomes"], json!(["HH", "HT", "TH", "TT"]));
+    assert!(fail(&mut s, "combinatorics", json!({"mode": "tree", "levels": [6, 6, 6]})).contains("60"));
+    assert!(fail(&mut s, "combinatorics", json!({"mode": "tree"})).contains("levels"));
+}

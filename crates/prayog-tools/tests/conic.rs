@@ -138,3 +138,24 @@ fn argument_errors() {
         assert!(e.contains(needle), "{e} vs {needle}");
     }
 }
+
+#[test]
+fn eccentricity_morph_eases_in_and_out() {
+    let mut s = setup();
+    let o = run(&mut s, "conic", json!({"mode": "eccentricity", "axes": "ax", "id": "q", "e0": 0.2, "e1": 1.8, "l": 3, "duration": 4}));
+    let end = f(&o.data["end"]) - 0.3;
+    let (t0, t1) = (end - 4.0, end);
+    let e = |t: f64| prayog_tools::tools::anim::var_at(s.scene(), "q_e", t);
+    assert!(close(e(t0), 0.2) && close(e(t1), 1.8), "endpoints exact");
+    let lin = |u: f64| 0.2 + 1.6 * u;
+    let q = e(t0 + 1.0);
+    assert!((q - lin(0.25)).abs() > 0.02, "quarter time {q} must differ from the linear {}", lin(0.25));
+    assert!(q < lin(0.25), "ease-in: slower than linear at the start");
+    let mut prev = e(t0);
+    for k in 1..=40 {
+        let v = e(t0 + 4.0 * k as f64 / 40.0);
+        assert!(v >= prev - 1e-12, "monotone");
+        prev = v;
+    }
+    assert!(close(e(t0 + 2.0), 1.0), "midpoint stays at the middle value");
+}

@@ -740,7 +740,7 @@ fn eccentricity(s: &mut Session, a: ConicArgs) -> Result<Outcome> {
         mk.make(s, "text_value", format!("{base}_e_t"), json!({"template": format!("e = {{{e}:.2f}}"), "at": [rc[0] + rc[2], rc[1] + rc[3] + 56.0], "size": 30, "align": "right", "style": {"color": "primary"}}))?;
         mk.anim(s, "anim_fade_in", &format!("{base}_e_t"), t0 + 0.9, 0.5)?;
         let end = if moving {
-            call_nested(s, "conic", "anim_tween_var", json!({"var": var, "from": e0, "to": e1, "start": t0 + 1.6, "duration": dur, "ease": "linear"}))?;
+            call_nested(s, "conic", "anim_tween_var", json!({"var": var, "from": e0, "to": e1, "start": t0 + 1.6, "duration": dur, "ease": "smooth"}))?;
             t0 + 1.6 + dur
         } else {
             t0 + 1.6

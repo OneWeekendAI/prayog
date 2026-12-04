@@ -34,6 +34,14 @@ try {
   assert.equal(a.data.count, 12);
   await lint("arrangements");
   await png("combinatorics_arrangements.png", a.data.end + 0.5);
+
+  await call("scene_new", { title: "Counting tree", audience: "secondary" });
+  await call("text_title", { text: "Menu choices: 3 starters, 2 mains, 2 desserts", id: "ttl", reveal: true });
+  const t = await call("combinatorics", { mode: "tree", levels: [3, 2, 2], labels: [["S1", "S2", "S3"], ["M1", "M2"], ["D1", "D2"]], id: "tr", rect: [60, 110, 1160, 580] });
+  assert.equal(t.data.count, 12);
+  assert.equal(t.data.nodes, 22);
+  await lint("tree");
+  await png("combinatorics_tree.png", t.data.end + 0.5);
 } catch (e) {
   console.error("build FAILED:", String(e.message).slice(0, 2500));
   process.exitCode = 1;

@@ -51,6 +51,16 @@ try {
   assert.equal(m.data.degrees.C, 3);
   await lint("bonds");
   await png("network_bonds.png", m.data.end + 1);
+
+  await call("scene_new", { title: "Self-loops", audience: "secondary" });
+  await call("text_title", { text: "A directed graph with self-loops", id: "ttl", reveal: true });
+  const l = await call("network", {
+    id: "lp", nodes: ["A", "B", "C"], directed: true, layout: "circular", rect: [300, 160, 680, 440],
+    edges: [["A", "B", 2], ["B", "C", 3], ["C", "A", 1], ["A", "A", 5], ["C", "C", 4]],
+  });
+  assert.equal(l.data.degrees.A, 4);
+  await lint("loops");
+  await png("network_loops.png", l.data.end + 1);
 } catch (e) {
   console.error("build FAILED:", String(e.message).slice(0, 2500));
   process.exitCode = 1;

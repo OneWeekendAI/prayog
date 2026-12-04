@@ -99,7 +99,7 @@ pub fn even_positions(row: &[u128]) -> Vec<usize> {
 
 shape_args!(
     CombinatoricsArgs {
-        /// "pascal" | "arrangements".
+        /// "pascal" | "arrangements" | "tree".
         mode: String,
         /// pascal: number of rows (1..=14), row 0 is the single 1.
         rows: Option<u32>,
@@ -111,6 +111,10 @@ shape_args!(
         r: Option<u32>,
         /// arrangements: true (default) = order matters (permutations P(n, r)), false = combinations C(n, r).
         order: Option<bool>,
+        /// tree: the branching count of each level, e.g. [3, 2, 2] (1 to 5 levels, each 1..=6, at most 60 leaves).
+        levels: Option<Vec<u32>>,
+        /// tree: optional branch labels per level, e.g. [["A","B","C"],["x","y"],["0","1"]] (default 1, 2, 3 ...); each list needs as many labels as its level has branches.
+        labels: Option<Vec<Vec<String>>>,
         /// Canvas region [x, y, w, h] the drawing uses (default [40, 130, 1200, 540]).
         rect: Option<[f64; 4]>,
         /// Seconds per row (default 0.7).
@@ -121,7 +125,7 @@ shape_args!(
 );
 
 pub fn defs() -> Vec<ToolDef> {
-    vec![tool!("combinatorics", "graph", 2, "Counting pictures, by `mode`. \"pascal\": Pascal's triangle of `rows` rows (1..=14) as centred number cells; the rows appear one after another and the row above (the parents) lights up while a row fades in. `highlight`: \"evens\" marks the even entries, \"row_sums\" writes the row sum 2^n after every row, {n, k} marks C(n, k) and shows 2^n for its row; a caption states what is marked. Returns data {rows:[[...]], row_sums:[...], marked:[[n,k]...] (evens / {n,k}), caption}. \"arrangements\": `items` (1..=6 distinct labels), `r` (default all), `order` true (default) = permutations P(n, r), false = combinations C(n, r); every arrangement is a small labelled chip in a grid (at most 120 shown, in lexicographic order of the items as given), animated in rows, caption \"P(4,2)=12\" or \"C(5,2)=10\" with the true total. Returns data {count, formula, list (first 120 arrangements, each a list of labels)}. Ids: <id>_c<n>_<k> (cell text) / <id>_m<n>_<k> (marker) / <id>_s<n> (row sum) / <id>_cap (pascal); <id>_ch<i> (chip box) / <id>_t<i> (chip text) / <id>_cap (arrangements); the whole drawing is group <id>.", CombinatoricsArgs, r#"{"mode":"pascal","rows":8,"highlight":{"n":6,"k":2}}"#, combinatorics)]
+    vec![tool!("combinatorics", "graph", 2, "Counting pictures, by `mode`. \"tree\": a tree of choices left to right from `levels` (the branching count per level, e.g. [3, 2, 2], 1 to 5 levels of 1..=6 branches, at most 60 leaves) with optional branch `labels` per level; each leaf is an outcome labelled by its path, the caption shows the product rule \"3 x 2 x 2 = 12\". Returns data {count (leaves = product), nodes (1 + 3 + 6 + 12 = 22), levels, outcomes: [label, ...]}; ids <id>_n<level>_<i> nodes (level 0 is the root) / <id>_e<level>_<i> edges / <id>_b<level>_<i> branch labels / <id>_o<i> outcomes / <id>_cap. \"pascal\": Pascal's triangle of `rows` rows (1..=14) as centred number cells; the rows appear one after another and the row above (the parents) lights up while a row fades in. `highlight`: \"evens\" marks the even entries, \"row_sums\" writes the row sum 2^n after every row, {n, k} marks C(n, k) and shows 2^n for its row; a caption states what is marked. Returns data {rows:[[...]], row_sums:[...], marked:[[n,k]...] (evens / {n,k}), caption}. \"arrangements\": `items` (1..=6 distinct labels), `r` (default all), `order` true (default) = permutations P(n, r), false = combinations C(n, r); every arrangement is a small labelled chip in a grid (at most 120 shown, in lexicographic order of the items as given), animated in rows, caption \"P(4,2)=12\" or \"C(5,2)=10\" with the true total. Returns data {count, formula, list (first 120 arrangements, each a list of labels)}. Ids: <id>_c<n>_<k> (cell text) / <id>_m<n>_<k> (marker) / <id>_s<n> (row sum) / <id>_cap (pascal); <id>_ch<i> (chip box) / <id>_t<i> (chip text) / <id>_cap (arrangements); the whole drawing is group <id>.", CombinatoricsArgs, r#"{"mode":"pascal","rows":8,"highlight":{"n":6,"k":2}}"#, combinatorics)]
 }
 
 // ---------------------------------------------------------------- helpers
@@ -185,7 +189,7 @@ fn check_rect(r: [f64; 4]) -> Result<()> {
 }
 
 fn only(a: &CombinatoricsArgs, allowed: &[&str]) -> Result<()> {
-    let given = [("rows", a.rows.is_some()), ("highlight", a.highlight.is_some()), ("items", a.items.is_some()), ("r", a.r.is_some()), ("order", a.order.is_some())];
+    let given = [("rows", a.rows.is_some()), ("highlight", a.highlight.is_some()), ("items", a.items.is_some()), ("r", a.r.is_some()), ("order", a.order.is_some()), ("levels", a.levels.is_some()), ("labels", a.labels.is_some())];
     for (k, g) in given {
         if g && !allowed.contains(&k) {
             return Err(ToolError(format!("`{k}` is not used by mode \"{}\"", a.mode)));
@@ -195,8 +199,8 @@ fn only(a: &CombinatoricsArgs, allowed: &[&str]) -> Result<()> {
 }
 
 fn combinatorics(s: &mut Session, a: CombinatoricsArgs) -> Result<Outcome> {
-    if !matches!(a.mode.as_str(), "pascal" | "arrangements") {
-        return Err(ToolError(format!("unknown mode `{}` (pascal or arrangements)", a.mode)));
+    if !matches!(a.mode.as_str(), "pascal" | "arrangements" | "tree") {
+        return Err(ToolError(format!("unknown mode `{}` (pascal, arrangements or tree)", a.mode)));
     }
     if a.step_time.is_some_and(|t| !(t.is_finite() && (0.02..=10.0).contains(&t))) {
         return Err("step_time must be between 0.02 and 10 seconds".into());
@@ -209,6 +213,9 @@ fn combinatorics(s: &mut Session, a: CombinatoricsArgs) -> Result<Outcome> {
     if a.mode == "pascal" {
         only(&a, &["rows", "highlight"])?;
         pascal_mode(s, a, r)
+    } else if a.mode == "tree" {
+        only(&a, &["levels", "labels"])?;
+        tree_mode(s, a, r)
     } else {
         only(&a, &["items", "r", "order"])?;
         arrangements_mode(s, a, r)
@@ -411,6 +418,117 @@ fn arrangements_mode(s: &mut Session, a: CombinatoricsArgs, r: [f64; 4]) -> Resu
         mk.anim(s, "anim_fade_in", &format!("{base}_cap"), tf, 0.5)?;
         let data = json!({"count": count as u64, "formula": formula, "list": list, "start": t0, "end": r3(tf + 1.2)});
         finish(s, mk, &com, &base, format!("{formula}: {shown} arrangement(s) shown"), data)
+    })?;
+    Ok(out)
+}
+
+// ---------------------------------------------------------------- tree
+
+/// Number of nodes (root included) of a tree with these branching counts: 1 + b1 + b1 b2 + ...
+pub fn tree_node_count(levels: &[u32]) -> u128 {
+    let mut level = 1u128;
+    let mut total = 1u128;
+    for b in levels {
+        level = level.saturating_mul(*b as u128);
+        total = total.saturating_add(level);
+    }
+    total
+}
+
+/// Leaves of the tree (the product of the branching counts).
+pub fn tree_leaf_count(levels: &[u32]) -> u128 {
+    levels.iter().fold(1u128, |acc, b| acc.saturating_mul(*b as u128))
+}
+
+fn tree_mode(s: &mut Session, a: CombinatoricsArgs, r: [f64; 4]) -> Result<Outcome> {
+    let levels = a.levels.clone().ok_or("tree needs `levels`, the branching count of each level, e.g. [3, 2, 2]")?;
+    if !(1..=5).contains(&levels.len()) || levels.iter().any(|b| !(1..=6).contains(b)) {
+        return Err("levels needs 1 to 5 entries, each between 1 and 6".into());
+    }
+    let leaves = tree_leaf_count(&levels) as usize;
+    if leaves > 60 {
+        return Err(ToolError(format!("{leaves} leaves: the tree shows at most 60")));
+    }
+    let labels: Vec<Vec<String>> = match &a.labels {
+        None => levels.iter().map(|b| (1..=*b).map(|k| k.to_string()).collect()).collect(),
+        Some(l) => {
+            if l.len() != levels.len() || l.iter().zip(&levels).any(|(x, b)| x.len() != *b as usize) {
+                return Err("labels needs one list per level with exactly as many labels as that level has branches".into());
+            }
+            if l.iter().flatten().any(|t| t.trim().is_empty() || t.chars().count() > 8) {
+                return Err("every label must be 1 to 8 characters".into());
+            }
+            l.clone()
+        }
+    };
+    let sep = if labels.iter().flatten().any(|t| t.chars().count() > 1) { " " } else { "" };
+    let com = a.common();
+    let base = want_id(s, &com, "tree")?;
+    let t0 = t_begin(s, &a);
+    let dt = a.step_time.unwrap_or(0.7);
+    let depth = levels.len();
+    let nodes_total = tree_node_count(&levels) as usize;
+    let cap_h = 56.0;
+    let out_w = 40.0 + 14.0 * depth as f64 * if sep.is_empty() { 1.0 } else { 3.0 };
+    let (x0, x1) = (r[0] + 30.0, r[0] + r[2] - out_w - 30.0);
+    let dx = (x1 - x0) / depth as f64;
+    let (y0, ph) = (r[1] + 10.0, r[3] - cap_h - 20.0);
+    let dy = ph / leaves as f64;
+    // node positions per level: leaves evenly spaced, a parent sits at the mean of its children
+    let mut ys: Vec<Vec<f64>> = vec![vec![]; depth + 1];
+    ys[depth] = (0..leaves).map(|i| y0 + dy * (i as f64 + 0.5)).collect();
+    for l in (0..depth).rev() {
+        let b = levels[l] as usize;
+        ys[l] = ys[l + 1].chunks(b).map(|c| c.iter().sum::<f64>() / b as f64).collect();
+    }
+    // the label path of every node (by level and index)
+    let path = |l: usize, i: usize| -> Vec<String> {
+        let mut idx = i;
+        let mut out = vec![];
+        for k in (0..l).rev() {
+            out.push(labels[k][idx % levels[k] as usize].clone());
+            idx /= levels[k] as usize;
+        }
+        out.reverse();
+        out
+    };
+    let outcomes: Vec<String> = (0..leaves).map(|i| path(depth, i).join(sep)).collect();
+    let rad = (dy * 0.3).clamp(3.0, 9.0);
+    let size = (dy * 0.55).clamp(14.0, 26.0);
+    let out = s.batch("combinatorics", |s| {
+        let mut mk = Maker { ids: vec![], caller: "combinatorics" };
+        let px = |l: usize| r3(x0 + dx * l as f64);
+        mk.make(s, "shape_point", format!("{base}_n0_0"), json!({"at": [px(0), r3(ys[0][0])], "radius": r3(rad + 2.0), "style": {"color": "warn"}}))?;
+        mk.anim(s, "anim_fade_in", &format!("{base}_n0_0"), t0, 0.4)?;
+        for l in 1..=depth {
+            let ts = t0 + 0.4 + (l - 1) as f64 * dt;
+            let b = levels[l - 1] as usize;
+            for (i, y) in ys[l].iter().enumerate() {
+                let py = r3(ys[l - 1][i / b]);
+                let eid = format!("{base}_e{l}_{i}");
+                mk.make(s, "shape_segment", eid.clone(), json!({"from": [px(l - 1), py], "to": [px(l), r3(*y)], "style": {"color": "muted", "width": 2.5}}))?;
+                mk.anim(s, "anim_draw", &eid, ts, dt * 0.8)?;
+                let nid = format!("{base}_n{l}_{i}");
+                mk.make(s, "shape_point", nid.clone(), json!({"at": [px(l), r3(*y)], "radius": r3(rad), "style": {"color": if l == depth { "good" } else { "primary" }}}))?;
+                mk.anim(s, "anim_fade_in", &nid, ts + dt * 0.5, dt * 0.4)?;
+                let bid = format!("{base}_b{l}_{i}");
+                let (mx, my) = ((px(l - 1) + px(l)) / 2.0, (py + y) / 2.0);
+                mk.make(s, "text_add", bid.clone(), text([r3(mx), r3(my - 6.0)], &labels[l - 1][i % b], (size * 0.75).max(20.0), "center", "accent"))?;
+                mk.anim(s, "anim_fade_in", &bid, ts + dt * 0.3, dt * 0.5)?;
+            }
+        }
+        let tl = t0 + 0.4 + depth as f64 * dt;
+        for (i, o) in outcomes.iter().enumerate() {
+            let oid = format!("{base}_o{i}");
+            mk.make(s, "text_add", oid.clone(), text([r3(px(depth) + rad + 12.0), r3(ys[depth][i] + size * 0.35)], o, size, "left", "primary"))?;
+            mk.anim(s, "anim_fade_in", &oid, tl, 0.5)?;
+        }
+        let prod = levels.iter().map(u32::to_string).collect::<Vec<_>>().join(" × ");
+        let cap = format!("{prod} = {leaves} outcomes");
+        mk.make(s, "text_add", format!("{base}_cap"), text([r3(r[0] + r[2] / 2.0), r3(r[1] + r[3] - 20.0)], &cap, 30.0, "center", "good"))?;
+        mk.anim(s, "anim_fade_in", &format!("{base}_cap"), tl + 0.4, 0.5)?;
+        let data = json!({"count": leaves, "nodes": nodes_total, "levels": levels, "caption": cap, "outcomes": outcomes, "start": t0, "end": r3(tl + 1.6)});
+        finish(s, mk, &com, &base, format!("choice tree {prod}: {leaves} leaves, {nodes_total} nodes"), data)
     })?;
     Ok(out)
 }

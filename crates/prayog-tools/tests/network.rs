@@ -197,3 +197,47 @@ fn errors() {
     assert!(fail(json!({"nodes": ["a", "b"], "edges": [["a", "b"]], "highlight": {"path": ["a", "b", "a", "x"]}})).contains("unknown node"));
     assert!(fail(json!({"nodes": ["a", "b", "c"], "edges": [["a", "b"]], "highlight": {"path": ["a", "c"]}})).contains("no edge"));
 }
+
+fn num(v: &Value) -> f64 {
+    v.as_f64().or_else(|| v.as_str().and_then(|t| t.parse().ok())).unwrap_or_else(|| panic!("not a number: {v}"))
+}
+
+fn obj(s: &Session, id: &str) -> Value {
+    s.scene()["objects"].as_array().unwrap().iter().find(|o| o["id"] == id).unwrap_or_else(|| panic!("missing {id}")).clone()
+}
+
+#[test]
+fn self_loop_is_a_loop_anchored_at_its_node() {
+    let mut s = setup();
+    let nodes = json!([{"id": "a", "at": [400, 300], "r": 24}, {"id": "b", "at": [700, 300], "r": 24}]);
+    run(&mut s, "network", json!({"nodes": nodes, "edges": [["a", "b"], ["a", "a", 3]], "layout": "manual", "directed": true, "id": "g"}));
+    let l = obj(&s, "g_e2");
+    let pts: Vec<(f64, f64)> = l["points"].as_array().unwrap().iter().map(|p| (num(&p[0]), num(&p[1]))).collect();
+    assert!(pts.len() > 10, "a curve, not a segment");
+    let d0 = dist(pts[0], (400.0, -300.0));
+    assert!((d0 - 24.0).abs() < 1.0, "starts on the node rim, got {d0}");
+    assert!(dist(*pts.last().unwrap(), (400.0, -300.0)) < 24.0 + 8.0, "ends at the node");
+    assert!(pts.iter().map(|p| dist(*p, (400.0, -300.0))).fold(0.0, f64::max) > 24.0 + 20.0, "bulges outside the node");
+    assert!(l.to_string().contains("end"), "arrowhead when directed: {l}");
+    assert!(has(&s, "g_w2"), "weight label of the loop");
+    // undirected: no arrow
+    let mut s2 = setup();
+    run(&mut s2, "network", json!({"nodes": nodes, "edges": [["a", "a"]], "layout": "manual", "id": "h"}));
+    assert!(has(&s2, "h_e1") && !obj(&s2, "h_e1").to_string().contains("\"arrow\":\"end\""));
+}
+
+#[test]
+fn style_flat_has_no_shadow_or_depth() {
+    let args = |style: Value| json!({"nodes": ["a", "b", "c"], "edges": [["a", "b"], ["b", "c"]], "id": "g", "style": style});
+    let mut s = setup();
+    run(&mut s, "network", args(json!("flat")));
+    let all = s.scene()["objects"].to_string();
+    for w in ["shadow", "extrude", "raised"] {
+        assert!(!all.contains(w), "flat must not contain {w}");
+    }
+    let mut s2 = setup();
+    run(&mut s2, "network", json!({"nodes": ["a", "b", "c"], "edges": [["a", "b"]], "id": "g"}));
+    assert!(s2.scene()["objects"].to_string().contains("shadow"), "default is 2.5d with a shadow");
+    let mut s3 = setup();
+    assert!(call(&mut s3, "network", args(json!("neon"))).is_err());
+}

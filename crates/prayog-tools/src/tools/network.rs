@@ -5,7 +5,7 @@
 //! on index lists. Built ONLY from tier-1 tools (`shape_circle`, `shape_segment`, `shape_arrow`, `text_add`,
 //! `group_create`, `anim_draw`, `anim_fade_in`).
 use super::build::*;
-use super::linear::{style_json, want_id};
+use super::linear::want_id;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::{call_nested, ToolDef};
 use crate::scene::{action_span, arr};
@@ -57,6 +57,8 @@ pub struct DrawOpts {
     pub t_highlight: f64,
     pub steps: Vec<Step>,
     pub caller: String,
+    /// true: plain flat nodes (no shadow / 2.5D look); false: nodes get a raised look with a soft drop shadow.
+    pub flat: bool,
 }
 
 // ---------------------------------------------------------------- pure algorithms
@@ -339,6 +341,34 @@ impl Maker<'_> {
     }
 }
 
+/// The loop drawn for a self-loop edge on the node at `p` (radius `r`): a circle of radius `lr` that touches the node
+/// and leaves it at `dir` (a unit vector), as a polyline starting and ending on the node's rim (the end stops a few
+/// pixels short for the arrowhead when `pad` > 0). Returns (points, label position).
+pub fn loop_shape(p: P2, r: f64, dir: P2, pad: f64) -> (Vec<P2>, P2) {
+    let lr = (0.75 * r).max(16.0);
+    let d = r + 0.4 * lr;
+    let centre = (p.0 + dir.0 * d, p.1 + dir.1 * d);
+    let back = (p.1 - centre.1).atan2(p.0 - centre.0);
+    let alpha = ((lr * lr + d * d - r * r) / (2.0 * lr * d)).clamp(-1.0, 1.0).acos();
+    let (a0, a1) = (back + alpha, back + std::f64::consts::TAU - alpha - pad / lr);
+    let pts: Vec<P2> = (0..=40).map(|k| {
+        let a = a0 + (a1 - a0) * k as f64 / 40.0;
+        (centre.0 + lr * a.cos(), centre.1 + lr * a.sin())
+    }).collect();
+    (pts, (centre.0 + dir.0 * (lr + 14.0), centre.1 + dir.1 * (lr + 14.0)))
+}
+
+/// Outward direction (unit) for the `k`-th self-loop on node `i`: away from the centroid of the nodes (up when alone),
+/// turned by 70 degrees per further loop on the same node.
+fn loop_dir(pos: &[P2], i: usize, k: usize) -> P2 {
+    let (cx, cy) = (pos.iter().map(|p| p.0).sum::<f64>() / pos.len() as f64, pos.iter().map(|p| p.1).sum::<f64>() / pos.len() as f64);
+    let (dx, dy) = (pos[i].0 - cx, pos[i].1 - cy);
+    let l = dx.hypot(dy);
+    let (ux, uy) = if l < 1e-6 { (0.0, -1.0) } else { (dx / l, dy / l) };
+    let t = k as f64 * 70f64.to_radians();
+    (ux * t.cos() - uy * t.sin(), ux * t.sin() + uy * t.cos())
+}
+
 /// Draws the graph (nodes at `pos`, edges, optional weight labels) and animates it; returns the created ids (in the
 /// order made) and the time the last animation ends. Ids: `<base>_n<i>` nodes, `<base>_t<i>` labels, `<base>_e<j>`
 /// (and `_e<j>_2`, `_e<j>_3` for further bond lines) edges, `<base>_w<j>` weights, `<base>_h<k>` highlight strokes.
@@ -347,13 +377,33 @@ pub fn draw_graph(s: &mut Session, base: &str, nodes: &[NodeSpec], pos: &[P2], e
     let mut end = o.t0;
     let (gap, pad) = (9.0, if o.directed { 3.0 } else { 0.0 });
     let tool = if o.directed { "shape_arrow" } else { "shape_segment" };
+    let mut loops_at = vec![0usize; nodes.len()];
+    let mut loop_of: Vec<Option<(Vec<P2>, P2)>> = vec![None; edges.len()];
     for (j, e) in edges.iter().enumerate() {
-        let segs = edge_segments(pos[e.from], nodes[e.from].r, pos[e.to], nodes[e.to].r, e.order, gap, pad);
+        if e.from == e.to {
+            let k = loops_at[e.from];
+            loops_at[e.from] += 1;
+            loop_of[j] = Some(loop_shape(pos[e.from], nodes[e.from].r, loop_dir(pos, e.from, k), if o.directed { 5.0 } else { 0.0 }));
+        }
+    }
+    for (j, e) in edges.iter().enumerate() {
         let col = e.color.clone().unwrap_or_else(|| "muted".into());
         let mut style = json!({"color": col, "width": 3});
         if e.dashed {
             style["dash"] = json!("dashed");
         }
+        if let Some((pts, _)) = &loop_of[j] {
+            let id = format!("{}_e{}", base, j + 1);
+            let mut args = json!({"points": pts.iter().map(|p| rj(*p)).collect::<Vec<_>>(), "style": style});
+            if o.directed {
+                args["arrow"] = json!("end");
+            }
+            mk.make(s, "shape_polyline", id.clone(), args)?;
+            mk.anim(s, "anim_draw", &id, o.t0 + 0.05 * (j % 8) as f64, 0.6)?;
+            end = end.max(o.t0 + 0.65);
+            continue;
+        }
+        let segs = edge_segments(pos[e.from], nodes[e.from].r, pos[e.to], nodes[e.to].r, e.order, gap, pad);
         for (m, (p, q)) in segs.iter().enumerate() {
             let id = if m == 0 { format!("{}_e{}", base, j + 1) } else { format!("{}_e{}_{}", base, j + 1, m + 1) };
             mk.make(s, tool, id.clone(), json!({"from": rj(*p), "to": rj(*q), "style": style}))?;
@@ -363,7 +413,12 @@ pub fn draw_graph(s: &mut Session, base: &str, nodes: &[NodeSpec], pos: &[P2], e
     }
     for (i, nd) in nodes.iter().enumerate() {
         let id = format!("{}_n{}", base, i + 1);
-        mk.make(s, "shape_circle", id.clone(), json!({"center": rj(pos[i]), "radius": nd.r, "style": {"color": nd.color, "fill": nd.color, "fill_opacity": 0.25, "width": 3.5}}))?;
+        let mut nst = json!({"color": nd.color, "fill": nd.color, "fill_opacity": 0.25, "width": 3.5});
+        if !o.flat {
+            nst["preset"] = json!("raised");
+            nst["shadow"] = json!({"dx": 0, "dy": 7, "blur": 12, "opacity": 0.5});
+        }
+        mk.make(s, "shape_circle", id.clone(), json!({"center": rj(pos[i]), "radius": nd.r, "style": nst}))?;
         mk.anim(s, "anim_fade_in", &id, o.t0, 0.5)?;
         let tid = format!("{}_t{}", base, i + 1);
         mk.make(s, "text_add", tid.clone(), json!({"text": nd.label, "at": rj((pos[i].0, pos[i].1 + 0.02 * nd.r)), "size": (nd.r * 0.95).clamp(14.0, 30.0), "align": "center", "style": {"color": "primary"}}))?;
@@ -373,6 +428,13 @@ pub fn draw_graph(s: &mut Session, base: &str, nodes: &[NodeSpec], pos: &[P2], e
     if o.show_weights {
         for (j, e) in edges.iter().enumerate() {
             let Some(w) = e.weight else { continue };
+            if let Some((_, lp)) = &loop_of[j] {
+                let id = format!("{}_w{}", base, j + 1);
+                mk.make(s, "text_add", id.clone(), json!({"text": n(w), "at": rj(*lp), "size": 20, "align": "center", "style": {"color": "accent"}}))?;
+                mk.anim(s, "anim_fade_in", &id, o.t0 + 0.4, 0.5)?;
+                end = end.max(o.t0 + 0.9);
+                continue;
+            }
             let (a, b) = (pos[e.from], pos[e.to]);
             let len = (b.0 - a.0).hypot(b.1 - a.1).max(1e-9);
             let (mut nx, mut ny) = (-(b.1 - a.1) / len, (b.0 - a.0) / len);
@@ -392,6 +454,18 @@ pub fn draw_graph(s: &mut Session, base: &str, nodes: &[NodeSpec], pos: &[P2], e
         match st {
             Step::Edge { edge, from } => {
                 let e = &edges[*edge];
+                if let Some((pts, _)) = &loop_of[*edge] {
+                    let id = format!("{}_h{}", base, k + 1);
+                    let mut args = json!({"points": pts.iter().map(|p| rj(*p)).collect::<Vec<_>>(), "style": {"color": "good", "width": 6}});
+                    if o.directed {
+                        args["arrow"] = json!("end");
+                    }
+                    mk.make(s, "shape_polyline", id.clone(), args)?;
+                    mk.anim(s, "anim_draw", &id, t, 0.45)?;
+                    end = end.max(t + 0.5);
+                    t += 0.5;
+                    continue;
+                }
                 let (a, b) = if *from == e.from { (e.from, e.to) } else { (e.to, e.from) };
                 let segs = edge_segments(pos[a], nodes[a].r, pos[b], nodes[b].r, e.order, gap, pad);
                 for (m, (p, q)) in segs.iter().enumerate() {
@@ -415,8 +489,19 @@ pub fn draw_graph(s: &mut Session, base: &str, nodes: &[NodeSpec], pos: &[P2], e
 
 // ---------------------------------------------------------------- args
 
-shape_args!(
-    NetworkArgs {
+#[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct NetworkArgs {
+        /// Wanted id (letters, digits, `_`); generated when absent.
+        pub id: Option<String>,
+        /// Friendly name shown in the UI.
+        pub label: Option<String>,
+        /// "2.5d" (default: raised nodes with a soft drop shadow) or "flat" (plain nodes, no shadow).
+        pub style: Option<String>,
+        /// Id of an existing group to add the result to.
+        pub group: Option<String>,
+        /// true: also append a default reveal (create) at the end of the timeline.
+        pub reveal: Option<bool>,
         /// Nodes: ids/labels (strings) or objects {id, label?, color?, r?, at?} (at = pixel position for layout "manual").
         nodes: Vec<Value>,
         /// Edges: [from, to], [from, to, weight] or objects {from, to, weight?, order?, color?, dashed?} (order 1-3 draws parallel lines).
@@ -437,11 +522,15 @@ shape_args!(
         show_weights: Option<bool>,
         /// Scene time the highlight starts (default 1.2 s after the graph starts).
         begin: Option<f64>,
+}
+impl NetworkArgs {
+    pub fn common(&self) -> Common {
+        Common { id: self.id.clone(), label: self.label.clone(), style: None, group: self.group.clone(), reveal: self.reveal }
     }
-);
+}
 
 pub fn defs() -> Vec<ToolDef> {
-    vec![tool!("network", "graph", 2, "A general node/edge graph with automatic layout, in pixel coordinates (`rect`, default [160, 100, 960, 540]; at most 40 nodes). `nodes`: ids (strings) or {id, label?, color?, r?, at?} (colour role or hex, radius in pixels); `edges`: [from, to], [from, to, weight] or {from, to, weight?, order?, color?, dashed?}; `order` 1-3 draws a single/double/triple line (bonds). `directed` adds arrowheads. `layout`: \"circular\" (default, equal spacing), \"force\" (Fruchterman-Reingold from the circular start with fixed iterations: deterministic, never random) or \"manual\" (every node has `at`). `highlight` is drawn in colour `good`, stroke by stroke after `begin`: {path: [ids]}, {edges: [[a, b]], nodes: [ids]} or {shortest: [src, dst]} (Dijkstra by weight, fewest edges when unweighted); `mst: true` highlights the minimum spanning tree. `show_weights` writes the weights beside the edges. Returns data {nodes, edges, degrees: {id: deg}, components, has_cycle, positions: {id: [x, y]}, shortest: {path, length} (with highlight.shortest), mst: {edges, total_weight} (with mst), bfs: [ids] (with bfs), start, end}. Ids: <id>_n<i> nodes, <id>_t<i> labels, <id>_e<j> edges (<id>_e<j>_2.. further bond lines), <id>_w<j> weights, <id>_h<k> highlight strokes; the whole drawing is group <id>.", NetworkArgs, r#"{"nodes":["a","b","c"],"edges":[["a","b",2],["b","c",3],["a","c",7]],"layout":"force","highlight":{"shortest":["a","c"]}}"#, network)]
+    vec![tool!("network", "graph", 2, "A general node/edge graph with automatic layout, in pixel coordinates (`rect`, default [160, 100, 960, 540]; at most 40 nodes). `nodes`: ids (strings) or {id, label?, color?, r?, at?} (colour role or hex, radius in pixels); `edges`: [from, to], [from, to, weight] or {from, to, weight?, order?, color?, dashed?}; `order` 1-3 draws a single/double/triple line (bonds). `directed` adds arrowheads. `layout`: \"circular\" (default, equal spacing), \"force\" (Fruchterman-Reingold from the circular start with fixed iterations: deterministic, never random) or \"manual\" (every node has `at`). `highlight` is drawn in colour `good`, stroke by stroke after `begin`: {path: [ids]}, {edges: [[a, b]], nodes: [ids]} or {shortest: [src, dst]} (Dijkstra by weight, fewest edges when unweighted); `mst: true` highlights the minimum spanning tree. `show_weights` writes the weights beside the edges. A self-loop edge [a, a] is drawn as a loop on the node (with an arrowhead when `directed`, and its weight label outside it). `style`: \"2.5d\" (default: raised nodes with a soft drop shadow) or \"flat\" (plain nodes, no shadow). Returns data {nodes, edges, degrees: {id: deg}, components, has_cycle, positions: {id: [x, y]}, shortest: {path, length} (with highlight.shortest), mst: {edges, total_weight} (with mst), bfs: [ids] (with bfs), start, end}. Ids: <id>_n<i> nodes, <id>_t<i> labels, <id>_e<j> edges (<id>_e<j>_2.. further bond lines), <id>_w<j> weights, <id>_h<k> highlight strokes; the whole drawing is group <id>.", NetworkArgs, r#"{"nodes":["a","b","c"],"edges":[["a","b",2],["b","c",3],["a","c",7]],"layout":"force","highlight":{"shortest":["a","c"]}}"#, network)]
 }
 
 // ---------------------------------------------------------------- parsing
@@ -535,9 +624,6 @@ fn parse_edges(raw: &[Value], nodes: &[NodeSpec]) -> Result<Vec<EdgeSpec>> {
             }
             _ => return Err(ToolError(format!("an edge is [from, to], [from, to, weight] or an object, got {v}"))),
         };
-        if e.from == e.to {
-            return Err(ToolError(format!("edge from `{0}` to itself: self-loops are not drawn", nodes[e.from].id)));
-        }
         out.push(e);
     }
     Ok(out)
@@ -675,10 +761,14 @@ fn network(s: &mut Session, a: NetworkArgs) -> Result<Outcome> {
 
     let c = a.common();
     let base = want_id(s, &c, "network")?;
-    let _ = style_json(&a.style);
+    let flat = match a.style.as_deref().map(str::to_lowercase).as_deref() {
+        None | Some("2.5d") | Some("25d") => false,
+        Some("flat") => true,
+        Some(o) => return Err(ToolError(format!("unknown style `{o}` (`2.5d` (default) or `flat`)"))),
+    };
     let t0 = (timeline_end_of(s.scene()) * 100.0).round() / 100.0;
     let show_weights = a.show_weights.unwrap_or(edges.iter().any(|e| e.weight.is_some()));
-    let opts = DrawOpts { directed, show_weights, t0, t_highlight: a.begin.unwrap_or(t0 + 1.4), steps, caller: "network".into() };
+    let opts = DrawOpts { directed, show_weights, t0, t_highlight: a.begin.unwrap_or(t0 + 1.4), steps, caller: "network".into(), flat };
     let deg = degrees(n_nodes, &pairs);
     let mut out = s.batch("network", |s| {
         let (ids, end) = draw_graph(s, &base, &nodes, &pos, &edges, &opts)?;

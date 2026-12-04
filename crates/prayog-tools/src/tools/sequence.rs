@@ -187,7 +187,7 @@ shape_args!(
 );
 
 pub fn defs() -> Vec<ToolDef> {
-    vec![tool!("sequence", "graph", 2, "Sequences on existing axes, by `mode`. \"cobweb\": iterate x_{n+1} = f(x_n) from x0 for `steps` steps on axes: draws y = f(x), the diagonal y = x and the cobweb path (vertical to the curve, horizontal to the diagonal), animated step by step, and marks the fixed points. Returns data {orbit, fixed_points (numeric roots of f(x) - x in the axes range), converges, limit} (converges: the orbit settles to 1e-9 within 20000 iterations, judged beyond the drawn steps; limit null otherwise). \"staircase\": terms a_n as points (display \"steps\" adds the holding step line) over n, from an explicit `formula` in n or a recurrence `f` with `a0`; optional `limit` line, `eps` band and the index data.n_eps (smallest N with |a_n - L| < eps for all n >= N, strict, judged up to n = 100000; null when never). Returns terms, sums (cumulative), and for arithmetic / geometric terms data.progression, data.sum_n (closed form S_N of the plotted terms: AP N/2 (2a + (N-1)d), GP a (1-r^N)/(1-r)) and for |r| < 1 data.sum_inf. \"partial_sums\": bars for S_k of a series `formula` term(n), k = start..start+terms-1, optional limit line (e.g. the total), `value_labels`, returns data.sums; the bars appear one after the other. Ids: <id>_f / <id>_diag / <id>_w<k> / <id>_x0 / <id>_fp<k> / <id>_lim (cobweb), <id>_pt<n> / <id>_step<n> / <id>_limit / <id>_band / <id>_neps / <id>_neps_t (staircase), <id>_bar<k> / <id>_val<k> / <id>_limit (partial_sums); the whole drawing is group <id>. Data and ids are in `data` / `created`.", SequenceArgs, r#"{"mode":"cobweb","axes":"ax1","f":"cos(x)","x0":1,"steps":12}"#, sequence)]
+    vec![tool!("sequence", "graph", 2, "Sequences on existing axes, by `mode`. \"cobweb\": iterate x_{n+1} = f(x_n) from x0 for `steps` steps on axes: draws y = f(x), the diagonal y = x and the cobweb path (vertical to the curve, horizontal to the diagonal), animated step by step, and marks the fixed points. Returns data {orbit, fixed_points (numeric roots of f(x) - x in the axes range), converges, limit} (converges: the orbit settles to 1e-9 within 20000 iterations, judged beyond the drawn steps; limit null otherwise). \"staircase\": terms a_n as points (display \"steps\" adds the holding step line) over n, from an explicit `formula` in n or a recurrence `f` with `a0`; optional `limit` line, `eps` band and the index data.n_eps (smallest N with |a_n - L| < eps for all n >= N, strict, judged up to n = 100000; null when never). Returns terms, sums (cumulative), and for arithmetic / geometric terms data.progression, data.sum_n (closed form S_N of the plotted terms: AP N/2 (2a + (N-1)d), GP a (1-r^N)/(1-r)) and for |r| < 1 data.sum_inf. \"partial_sums\": bars for S_k of a series `formula` term(n), k = start..start+terms-1, optional limit line (e.g. the total), `value_labels`, returns data.sums; each bar grows smoothly from 0 to S_k in its own time slot, one after the other (height driven by a smoothstep of the variable <id>_g). Ids: <id>_f / <id>_diag / <id>_w<k> / <id>_x0 / <id>_fp<k> / <id>_lim (cobweb), <id>_pt<n> / <id>_step<n> / <id>_limit / <id>_band / <id>_neps / <id>_neps_t (staircase), <id>_bar<k> / <id>_val<k> / <id>_limit (partial_sums); the whole drawing is group <id>. Data and ids are in `data` / `created`.", SequenceArgs, r#"{"mode":"cobweb","axes":"ax1","f":"cos(x)","x0":1,"steps":12}"#, sequence)]
 }
 
 // ---------------------------------------------------------------- helpers
@@ -572,6 +572,9 @@ fn partial_sums(s: &mut Session, a: SequenceArgs) -> Result<Outcome> {
             mk.anim(s, "anim_draw", &format!("{base}_limit"), t0, 0.6)?;
         }
         let t1 = t0 + 0.6;
+        let gv = format!("{base}_g");
+        call_nested(s, "sequence", "var_add", json!({"name": gv, "value": 0}))?;
+        call_nested(s, "sequence", "anim_tween_var", json!({"var": gv, "from": 0, "to": sums.len(), "start": (t1 * 1000.0).round() / 1000.0, "duration": ((sums.len() as f64 * dt) * 1000.0).round() / 1000.0, "ease": "linear"}))?;
         let mut clipped = 0;
         for (i, sv) in sums.iter().enumerate() {
             let k = first + i as i64;
@@ -587,19 +590,23 @@ fn partial_sums(s: &mut Session, a: SequenceArgs) -> Result<Outcome> {
             if h < 1e-12 {
                 continue;
             }
-            let (anchor, y0) = if top >= 0.0 { ("bottom", 0.0) } else { ("top", 0.0) };
             let mut st = user_with(&user, "primary", 2.0);
             st.entry("fill").or_insert(json!("primary"));
             st.entry("fill_opacity").or_insert(json!(0.65));
             let id = format!("{base}_bar{k}");
-            mk.make(s, "shape_rect", id.clone(), json!({"at": pj(x, y0), "width": 0.7, "height": h, "anchor": anchor, "space": a.axes, "style": st}))?;
-            mk.anim(s, "anim_fade_in", &id, t1 + i as f64 * dt, dt.min(0.5))?;
+            // the bar's height follows the growth variable: smoothstep of (g - i) clamped to [0, 1], so each bar
+            // rises continuously (eased) from 0 to S_k during its own slot
+            let u = format!("min(1,max(0,{gv}-{i}))");
+            let hy = format!("{}*({u}^2*(3-2*{u}))", n(top));
+            let (xl, xrr) = (x - 0.35, x + 0.35);
+            mk.make(s, "shape_polygon", id.clone(), json!({"points": [pj(xl, 0.0), pj(xrr, 0.0), json!([xrr, hy.clone()]), json!([xl, hy])], "space": a.axes, "style": st}))?;
+            mk.anim(s, "anim_fade_in", &id, t1 + i as f64 * dt, 0.05)?;
             if labels {
                 let lid = format!("{base}_val{k}");
                 let pad = (yr[1] - yr[0]) * 0.045;
                 let ly = if top >= 0.0 { top + pad } else { top - pad };
                 mk.make(s, "text_add", lid.clone(), json!({"text": n(clean(*sv)), "at": pj(x, ly), "space": a.axes, "size": 18, "align": "center", "style": {"color": "muted"}}))?;
-                mk.anim(s, "anim_fade_in", &lid, t1 + i as f64 * dt, dt.min(0.5))?;
+                mk.anim(s, "anim_fade_in", &lid, t1 + (i + 1) as f64 * dt, dt.min(0.5))?;
             }
         }
         if clipped > 0 {
