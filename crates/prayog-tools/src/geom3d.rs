@@ -205,11 +205,23 @@ pub fn lambert(n: Vec3, to_light: Vec3) -> f64 {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Face {
     pub pts: Vec<Vec3>,
+    /// Optional per-vertex unit normals (smooth shading of curved solids): shading uses their average, culling still
+    /// uses the geometric normal.
+    pub normals: Option<Vec<Vec3>>,
+    /// The mesh outline (`Mesh::edge`) is drawn round this face (default true).
+    pub outline: bool,
 }
 
 impl Face {
     pub fn new(pts: Vec<Vec3>) -> Face {
-        Face { pts }
+        Face { pts, normals: None, outline: true }
+    }
+    /// With per-vertex shading normals (same count and order as the points).
+    pub fn with_normals(mut self, n: Vec<Vec3>) -> Face {
+        if n.len() == self.pts.len() {
+            self.normals = Some(n);
+        }
+        self
     }
     pub fn centroid(&self) -> Vec3 {
         let s = self.pts.iter().fold(Vec3::ZERO, |a, p| a + *p);
@@ -254,11 +266,14 @@ pub struct Mesh {
     /// Grid lines drawn on top of the mesh (planes, floors), in the colour `grid_color`.
     pub grid: Vec<[Vec3; 2]>,
     pub grid_color: Rgb,
+    /// A closed convex solid sorted as ONE unit: its faces keep their order among themselves but sit at the depth of the
+    /// solid's centre against other primitives (fixes the centroid-sort mis-order between neighbouring solids).
+    pub compact: bool,
 }
 
 impl Mesh {
     pub fn new(faces: Vec<Face>, color: Rgb) -> Mesh {
-        Mesh { faces, color, opacity: 1.0, cull: Cull::Back, shaded: true, edge: None, shadow: true, layer: 2, bias: 0.0, grid: vec![], grid_color: [255, 255, 255] }
+        Mesh { faces, color, opacity: 1.0, cull: Cull::Back, shaded: true, edge: None, shadow: true, layer: 2, bias: 0.0, grid: vec![], grid_color: [255, 255, 255], compact: false }
     }
 }
 
@@ -385,6 +400,7 @@ impl Scene3d {
         for p in &self.prims {
             match p {
                 Prim::Mesh(m) => {
+                    let first = items.len();
                     for f in &m.faces {
                         if f.pts.len() < 3 {
                             continue;
@@ -406,13 +422,25 @@ impl Scene3d {
                             }
                             n = -n;
                         }
+                        if let Some(vn) = &f.normals {
+                            let sn = vn.iter().fold(Vec3::ZERO, |a, q| a + *q).norm();
+                            if sn.len() > 0.5 {
+                                n = if facing < 0.0 { -sn } else { sn };
+                            }
+                        }
                         let fill = if m.shaded && !flat { shade(m.color, lambert(n, self.light)) } else { m.color };
                         let depth = pr.iter().map(|q| q.depth).sum::<f64>() / pr.len() as f64 + m.bias;
                         items.push(Item {
                             layer: m.layer,
                             depth,
-                            draw: Draw::Polygon { pts: pr.iter().map(|q| [q.x, q.y]).collect(), fill, opacity: m.opacity, edge: m.edge, shadow: false },
+                            draw: Draw::Polygon { pts: pr.iter().map(|q| [q.x, q.y]).collect(), fill, opacity: m.opacity, edge: if f.outline { m.edge } else { None }, shadow: false },
                         });
+                    }
+                    if m.compact && items.len() > first {
+                        let md = items[first..].iter().map(|i| i.depth).sum::<f64>() / (items.len() - first) as f64;
+                        for it in &mut items[first..] {
+                            it.depth = md + (it.depth - md) * 1e-3;
+                        }
                     }
                     // grid lines sit just in front of the mesh's own faces
                     if let Some(top) = items.iter().rev().find(|i| i.layer == m.layer && matches!(i.draw, Draw::Polygon { .. })).map(|i| i.depth) {

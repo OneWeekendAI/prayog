@@ -279,7 +279,7 @@ pub fn put_backdrop(d: &mut Doc, id: &str) -> Result<()> {
 }
 
 /// Smooth 0..1.
-fn ease(t: f64) -> f64 {
+pub fn ease(t: f64) -> f64 {
     t * t * (3.0 - 2.0 * t)
 }
 

@@ -39,6 +39,7 @@ pub mod venn;
 pub mod network;
 pub mod algo_trace;
 pub mod world3d;
+pub mod solid3d;
 pub mod combinatorics;
 pub mod number_theory;
 pub mod sequence;
