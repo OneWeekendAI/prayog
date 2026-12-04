@@ -29,7 +29,7 @@ pub struct Solid3dArgs {
     pub floor: Option<bool>,
     /// Show the name, V and S labels under each solid (default true; a solid's own `labels` overrides).
     pub labels: Option<bool>,
-    /// Segments round curved surfaces (default 48, 12 to 120; sphere rings = half of it).
+    /// Segments round curved surfaces (default 64, 12 to 120; sphere rings = three quarters of it).
     pub segments: Option<usize>,
     pub camera: Option<CameraArgs>,
     pub orbit: Option<OrbitArgs>,
@@ -64,7 +64,7 @@ pub struct SolidIn {
 }
 
 pub fn defs() -> Vec<ToolDef> {
-    vec![tool!("solid3d", "graph", 2, "3D solids on the 2D canvas through the geom3d projector (same camera, backdrop, key light, soft floor shadows and `style` as world3d). `solids`: [{kind: cube|cuboid|prism|cylinder|cone|sphere|pyramid, side, width, depth, height, radius, sides, position (bottom centre), color, name, labels, edges}] (cube: `side`; cuboid: width, depth, height; prism/pyramid: `sides` + `radius` (circumradius) or `side`; cylinder/cone: radius, height; sphere: radius). Curved parts use smooth normals (`segments`, default 48). Labels show the name plus V and S in exact form where cheap (\"V = 16π ≈ 50.27\"); volume and surface area come from exact closed forms in Rust and are cross-checked with the `cas` evaluator (cube a^3, 6a^2; cuboid; prism A h, 2A+Ph; cylinder pi r^2 h, 2 pi r (r+h); cone pi r^2 h/3, pi r (r+slant); sphere 4/3 pi r^3, 4 pi r^2; pyramid A h/3, A+P slant/2). Solids are drawn as units, so neighbours order correctly. `axes` (default false), `floor`, `labels`, `camera`, `orbit` as in world3d. Net/unfolding is not implemented. Returns data {solids:[{kind, volume, surface_area, volume_text, area_text, cas_check}], frames, objects, camera, start, end}.", Solid3dArgs, r#"{"solids":[{"kind":"cylinder","radius":2,"height":4},{"kind":"sphere","radius":1.5}]}"#, solid3d)]
+    vec![tool!("solid3d", "graph", 2, "3D solids on the 2D canvas through the geom3d projector (same camera, backdrop, key light, soft floor shadows and `style` as world3d). `solids`: [{kind: cube|cuboid|prism|cylinder|cone|sphere|pyramid, side, width, depth, height, radius, sides, position (bottom centre), color, name, labels, edges}] (cube: `side`; cuboid: width, depth, height; prism/pyramid: `sides` + `radius` (circumradius) or `side`; cylinder/cone: radius, height; sphere: radius). Curved parts use smooth normals (`segments`, default 64). Labels show the name plus V and S in exact form where cheap (\"V = 16π ≈ 50.27\"); volume and surface area come from exact closed forms in Rust and are cross-checked with the `cas` evaluator (cube a^3, 6a^2; cuboid; prism A h, 2A+Ph; cylinder pi r^2 h, 2 pi r (r+h); cone pi r^2 h/3, pi r (r+slant); sphere 4/3 pi r^3, 4 pi r^2; pyramid A h/3, A+P slant/2). Solids are drawn as units, so neighbours order correctly. `axes` (default false), `floor`, `labels`, `camera`, `orbit` as in world3d. Net/unfolding is not implemented. Returns data {solids:[{kind, volume, surface_area, volume_text, area_text, cas_check}], frames, objects, camera, start, end}.", Solid3dArgs, r#"{"solids":[{"kind":"cylinder","radius":2,"height":4},{"kind":"sphere","radius":1.5}]}"#, solid3d)]
 }
 
 fn col(pal: &crate::types::Palette, c: &Option<String>, dflt: &str) -> Result<Rgb> {
@@ -158,7 +158,7 @@ fn solid3d(s: &mut Session, a: Solid3dArgs) -> Result<Outcome> {
     if a.solids.is_empty() || a.solids.len() > 8 {
         return Err("`solids` needs 1 to 8 entries".into());
     }
-    let seg = a.segments.unwrap_or(48);
+    let seg = a.segments.unwrap_or(64);
     if !(12..=120).contains(&seg) {
         return Err("segments must be between 12 and 120".into());
     }

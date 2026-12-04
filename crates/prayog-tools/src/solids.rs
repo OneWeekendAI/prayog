@@ -126,7 +126,7 @@ fn polygon(n: usize, r: f64, z: f64, o: Vec3) -> Vec<Vec3> {
         .collect()
 }
 
-/// Faces of the solid with its bottom centre at `o`. `seg` = segments round curved parts (rings = seg / 2 for the sphere).
+/// Faces of the solid with its bottom centre at `o`. `seg` = segments round curved parts (rings = 3 * seg / 4 for the sphere).
 pub fn tessellate(k: &Dims, o: Vec3, seg: usize) -> Vec<Face> {
     let seg = seg.max(6);
     let mut faces = vec![];
@@ -191,7 +191,7 @@ pub fn tessellate(k: &Dims, o: Vec3, seg: usize) -> Vec<Face> {
             }
         }
         Kind::Sphere => {
-            let lat = (seg / 2).max(4);
+            let lat = (seg * 3 / 4).max(4);
             let c = o + Vec3::new(0.0, 0.0, r);
             let dir = |i: usize, j: usize| {
                 let (th, ph) = (PI * i as f64 / lat as f64, TAU * j as f64 / seg as f64);

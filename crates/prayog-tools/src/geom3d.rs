@@ -309,11 +309,14 @@ pub struct Label {
     pub dx: f64,
     pub dy: f64,
     pub bias: f64,
+    /// Slide the label (in screen space, away from the picture's middle) until it clears the projected outline of
+    /// every normal-layer mesh, so it never sits on a surface; it is then drawn on top.
+    pub avoid: bool,
 }
 
 impl Label {
     pub fn new(pos: Vec3, text: &str, color: Rgb) -> Label {
-        Label { pos, text: text.to_string(), size: 22.0, color, align: "center", dx: 0.0, dy: 0.0, bias: 0.0 }
+        Label { pos, text: text.to_string(), size: 22.0, color, align: "center", dx: 0.0, dy: 0.0, bias: 0.0, avoid: false }
     }
 }
 
@@ -369,6 +372,8 @@ pub struct Item {
     pub layer: u8,
     pub depth: f64,
     pub draw: Draw,
+    /// World-space polygon of a free (non-compact, normal layer) mesh face: lets `render` repair the centroid order.
+    pub world: Option<Vec<Vec3>>,
 }
 
 impl Scene3d {
@@ -399,6 +404,7 @@ impl Scene3d {
         let eye = cam.position();
         let (_, _, fwd) = cam.basis();
         let mut items: Vec<Item> = vec![];
+        let mut avoid: Vec<usize> = vec![];
         for p in &self.prims {
             match p {
                 Prim::Mesh(m) => {
@@ -437,6 +443,7 @@ impl Scene3d {
                             layer: m.layer,
                             depth,
                             draw: Draw::Polygon { pts: pr.iter().map(|q| [q.x, q.y]).collect(), fill, opacity: m.opacity, edge: if f.outline { m.edge } else { None }, shadow: false },
+                            world: if !m.compact && m.layer == 2 && m.bias == 0.0 { Some(f.pts.clone()) } else { None },
                         });
                     }
                     if m.compact && items.len() > first {
@@ -452,7 +459,7 @@ impl Scene3d {
                             if a.depth < NEAR || b.depth < NEAR {
                                 continue;
                             }
-                            items.push(Item { layer: m.layer, depth: top - 1e-3, draw: Draw::Segment { a: [a.x, a.y], b: [b.x, b.y], color: m.grid_color, width: 1.2, opacity: 0.5, arrow: false } });
+                            items.push(Item { layer: m.layer, depth: top - 1e-3, draw: Draw::Segment { a: [a.x, a.y], b: [b.x, b.y], color: m.grid_color, width: 1.2, opacity: 0.5, arrow: false }, world: None });
                         }
                     }
                     if m.shadow && !flat {
@@ -472,6 +479,7 @@ impl Scene3d {
                             layer: l.layer,
                             depth: (a.depth + b.depth) / 2.0 + l.bias,
                             draw: Draw::Segment { a: [a.x, a.y], b: [b.x, b.y], color: l.color, width: l.width, opacity: l.opacity, arrow: l.arrow && last },
+                            world: None,
                         });
                     }
                 }
@@ -484,14 +492,18 @@ impl Scene3d {
                         layer: 2,
                         depth: q.depth + l.bias,
                         draw: Draw::Text { at: [q.x + l.dx, q.y + l.dy], text: l.text.clone(), size: l.size, color: l.color, align: l.align },
+                        world: None,
                     });
+                    if l.avoid {
+                        avoid.push(items.len() - 1);
+                    }
                 }
                 Prim::Dot(d) => {
                     let q = cam.project(d.pos);
                     if q.depth < NEAR {
                         continue;
                     }
-                    items.push(Item { layer: 2, depth: q.depth + d.bias, draw: Draw::Disc { c: [q.x, q.y], r: d.radius * cam.px_per_unit(q.depth), color: d.color } });
+                    items.push(Item { layer: 2, depth: q.depth + d.bias, draw: Draw::Disc { c: [q.x, q.y], r: d.radius * cam.px_per_unit(q.depth), color: d.color }, world: None });
                     if d.shadow && !flat {
                         // a ball's shadow: the hull of a ring of points around it
                         let ring = (0..12).map(|k| {
@@ -506,7 +518,9 @@ impl Scene3d {
             }
         }
         // layer first (floor 0, shadows 1, normal 2), then far (large depth) before near; stable for ties
+        clear_labels(&mut items, &avoid);
         items.sort_by(|a, b| a.layer.cmp(&b.layer).then(b.depth.partial_cmp(&a.depth).unwrap_or(std::cmp::Ordering::Equal)));
+        fix_order(&mut items, cam);
         items
     }
 
@@ -529,7 +543,124 @@ impl Scene3d {
             return None;
         }
         let depth = proj.iter().map(|q| q.depth).sum::<f64>() / proj.len() as f64;
-        Some(Item { layer: 1, depth, draw: Draw::Polygon { pts: hull, fill: [0, 0, 0], opacity: 0.32 * strength, edge: None, shadow: true } })
+        Some(Item { layer: 1, depth, draw: Draw::Polygon { pts: hull, fill: [0, 0, 0], opacity: 0.32 * strength, edge: None, shadow: true }, world: None })
+    }
+}
+
+/// Per free face: normal, centroid, screen bounding box, size.
+type FaceInfo = (Vec3, Vec3, [f64; 4], f64);
+
+/// Most free polygons for which `fix_order` runs (it compares pairs, so it is quadratic).
+const FIX_MAX: usize = 1500;
+
+fn bbox(pts: &[[f64; 2]]) -> [f64; 4] {
+    pts.iter().fold([f64::MAX, f64::MAX, f64::MIN, f64::MIN], |b, p| [b[0].min(p[0]), b[1].min(p[1]), b[2].max(p[0]), b[3].max(p[1])])
+}
+
+/// Repair the far-to-near order where sorting by centroid depth fails (a large face with a small one in front of or
+/// behind a far part of it). For two free faces that overlap on screen, the plane of one tells which is in front: a face
+/// whose corners all lie on the eye side of the other's plane must be drawn after it. Moves at most a few passes.
+fn fix_order(items: &mut Vec<Item>, cam: &Camera) {
+    let free: Vec<usize> = (0..items.len()).filter(|&i| items[i].world.is_some()).collect();
+    if free.len() < 2 || free.len() > FIX_MAX {
+        return;
+    }
+    let eye = cam.position();
+    let (_, _, fwd) = cam.basis();
+    let info = |it: &Item| -> Option<FaceInfo> {
+        let f = Face::new(it.world.clone()?);
+        let Draw::Polygon { pts, .. } = &it.draw else { return None };
+        let scale = f.pts.iter().map(|p| (*p - f.pts[0]).len()).fold(0.0, f64::max).max(1e-9);
+        Some((f.normal(), f.centroid(), bbox(pts), scale))
+    };
+    // signed distances of `p`'s corners from the plane of `q`, positive on the eye side
+    let side = |q: &FaceInfo, pts: &[Vec3]| -> (f64, f64) {
+        let to_eye = match cam.projection {
+            Projection::Perspective => (eye - q.1).norm(),
+            Projection::Orthographic => -fwd,
+        };
+        let s = if q.0.dot(to_eye) < 0.0 { -1.0 } else { 1.0 };
+        let d: Vec<f64> = pts.iter().map(|p| s * q.0.dot(*p - q.1)).collect();
+        (d.iter().cloned().fold(f64::MAX, f64::min), d.iter().cloned().fold(f64::MIN, f64::max))
+    };
+    let mut inf: Vec<Option<FaceInfo>> = items.iter().map(info).collect();
+    // each move fixes one pair; the cap keeps cyclic overlaps from looping
+    for _ in 0..free.len().min(300) * 2 {
+        let free: Vec<usize> = (0..items.len()).filter(|&i| items[i].world.is_some()).collect();
+        let mut found = None;
+        'scan: for (k, &i) in free.iter().enumerate() {
+            let Some(pi) = &inf[i] else { continue };
+            for &j in &free[k + 1..] {
+                let Some(qj) = &inf[j] else { continue };
+                let (a, b) = (pi.2, qj.2);
+                if a[0] > b[2] || b[0] > a[2] || a[1] > b[3] || b[1] > a[3] {
+                    continue;
+                }
+                let eps = 1e-6 * pi.3.max(qj.3);
+                // i is drawn first; wrong when i lies wholly in front of j's plane and j is not wholly in front of i's
+                let (imin, _) = side(qj, items[i].world.as_ref().unwrap());
+                let (jmin, _) = side(pi, items[j].world.as_ref().unwrap());
+                if imin > eps && jmin <= eps {
+                    found = Some((i, j));
+                    break 'scan;
+                }
+            }
+        }
+        let Some((i, j)) = found else { break };
+        let it = items.remove(i);
+        items.insert(j, it);
+        let f = inf.remove(i);
+        inf.insert(j, f);
+    }
+}
+
+/// Move the labels at `avoid` (indices into `items`) out of the projected outline of the normal-layer meshes.
+fn clear_labels(items: &mut [Item], avoid: &[usize]) {
+    if avoid.is_empty() {
+        return;
+    }
+    let mut cloud: Vec<[f64; 2]> = vec![];
+    for it in items.iter() {
+        if let (2, Draw::Polygon { pts, shadow: false, .. }) = (it.layer, &it.draw) {
+            cloud.extend(pts.iter().copied());
+        }
+    }
+    let hull = convex_hull(&cloud);
+    if hull.len() < 3 {
+        return;
+    }
+    let mid = [hull.iter().map(|p| p[0]).sum::<f64>() / hull.len() as f64, hull.iter().map(|p| p[1]).sum::<f64>() / hull.len() as f64];
+    // hull is counter-clockwise in math orientation: a point is inside when it is left of every edge
+    let inside = |p: [f64; 2], margin: f64| {
+        (0..hull.len()).all(|i| {
+            let (a, b) = (hull[i], hull[(i + 1) % hull.len()]);
+            let (ex, ey) = (b[0] - a[0], b[1] - a[1]);
+            let len = (ex * ex + ey * ey).sqrt().max(1e-9);
+            (ex * (p[1] - a[1]) - ey * (p[0] - a[0])) / len > -margin
+        })
+    };
+    let mut placed: Vec<([f64; 2], f64)> = vec![];
+    for &k in avoid {
+        let Draw::Text { at, size, text, .. } = &mut items[k].draw else { continue };
+        // the label's box is about a text height tall: keep its centre this far from the outline
+        let margin = *size * 0.9;
+        let w = *size * 0.6 * text.chars().count() as f64 + 6.0;
+        let (dx, dy) = (at[0] - mid[0], at[1] - mid[1]);
+        let l = (dx * dx + dy * dy).sqrt().max(1e-9);
+        let (ux, uy) = (dx / l, dy / l);
+        let mut t = 0.0;
+        let clash = |p: [f64; 2], placed: &[([f64; 2], f64)]| placed.iter().any(|(q, qw)| (p[0] - q[0]).abs() < (w + qw) / 2.0 && (p[1] - q[1]).abs() < *size * 1.1);
+        while t < 4000.0 {
+            let p = [at[0] + ux * t, at[1] + uy * t];
+            if !inside(p, margin) && !clash(p, &placed) {
+                break;
+            }
+            t += 4.0;
+        }
+        at[0] += ux * t;
+        at[1] += uy * t;
+        placed.push((*at, w));
+        items[k].depth = f64::MIN; // on top
     }
 }
 

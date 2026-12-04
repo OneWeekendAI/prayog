@@ -238,3 +238,107 @@ fn orbit_makes_snapshots() {
     let o = run(&mut s, "solid3d", json!({"id": "s", "begin": 0, "segments": 12, "orbit": {"azimuth_to": 90, "duration": 1, "fps": 4}, "solids": [{"kind": "cone"}]}));
     assert_eq!(o.data["frames"], 5);
 }
+
+// ------------------------------------------------------------ faces present and outward, per kind
+
+#[test]
+fn every_solid_has_its_expected_faces_pointing_outward() {
+    let seg = 24;
+    let lat = seg * 3 / 4;
+    // (dims, expected face count, expected area share of the base for the n-gon kinds)
+    let cases: Vec<(Dims, usize)> = vec![
+        (dm(Kind::Cube, 2.0, 2.0, 2.0, 0.0, 0), 6),
+        (dm(Kind::Cuboid, 3.0, 2.0, 1.5, 0.0, 0), 6),
+        (dm(Kind::Prism, 0.0, 0.0, 2.0, 1.0, 3), 5),
+        (dm(Kind::Prism, 0.0, 0.0, 2.0, 1.0, 6), 8),
+        (dm(Kind::Cylinder, 0.0, 0.0, 2.0, 1.0, 0), seg + 2),
+        (dm(Kind::Cone, 0.0, 0.0, 2.0, 1.0, 0), seg + 1),
+        (dm(Kind::Sphere, 0.0, 0.0, 0.0, 1.0, 0), seg * lat),
+        (dm(Kind::Pyramid, 0.0, 0.0, 2.0, 1.0, 3), 4),
+        (dm(Kind::Pyramid, 0.0, 0.0, 2.0, 1.0, 4), 5),
+        (dm(Kind::Pyramid, 0.0, 0.0, 2.0, 1.0, 5), 6),
+        (dm(Kind::Pyramid, 0.0, 0.0, 2.0, 1.0, 8), 9),
+    ];
+    for (k, want) in cases {
+        let o = Vec3::new(2.0, -1.0, 0.5);
+        let faces = tessellate(&k, o, seg);
+        assert_eq!(faces.len(), want, "{:?} n={}: face count", k.kind, k.n);
+        // interior point: on the axis at a quarter of the height (every solid here contains it); centre for the sphere
+        let (_, h) = extent(&k);
+        let inside = match k.kind {
+            Kind::Cube | Kind::Cuboid | Kind::Prism | Kind::Cylinder => o + Vec3::new(0.0, 0.0, h / 2.0),
+            Kind::Sphere => o + Vec3::new(0.0, 0.0, k.r),
+            _ => o + Vec3::new(0.0, 0.0, h / 4.0),
+        };
+        for f in &faces {
+            assert!(f.pts.len() >= 3, "{:?}: degenerate face", k.kind);
+            assert!(f.normal().dot(f.centroid() - inside) > 0.0, "{:?} n={}: a face points inwards", k.kind, k.n);
+        }
+        if k.kind == Kind::Pyramid {
+            // one flat base (normal -z, at z = o.z, n corners) and n triangles that all meet at the apex over the centre
+            let base: Vec<&Face> = faces.iter().filter(|f| f.pts.len() == k.n && (f.normal() + Vec3::Z).len() < 1e-9).collect();
+            assert_eq!(base.len(), 1, "one base");
+            assert!((base[0].normal() + Vec3::Z).len() < 1e-9, "base faces down");
+            assert!(base[0].pts.iter().all(|p| (p.z - o.z).abs() < 1e-12), "base is flat");
+            let apex = Vec3::new(o.x, o.y, o.z + k.h);
+            let tris: Vec<&Face> = faces.iter().filter(|f| f.pts.len() == 3 && (f.normal() + Vec3::Z).len() > 1e-9).collect();
+            assert_eq!(tris.len(), k.n);
+            assert!(tris.iter().all(|f| f.pts.iter().any(|p| (*p - apex).len() < 1e-12)), "every side face has the apex");
+        }
+    }
+}
+
+// ------------------------------------------------------------ depth order where centroid sorting fails
+
+#[test]
+fn a_small_face_far_over_a_large_floor_is_drawn_after_it() {
+    // a long floor strip (centroid near the middle) and a small square floating just above its FAR end: by centroid
+    // the small square is farther and would be drawn first, then covered by the floor
+    let floor = Face::new(vec![Vec3::new(-10.0, -1.0, 0.0), Vec3::new(10.0, -1.0, 0.0), Vec3::new(10.0, 1.0, 0.0), Vec3::new(-10.0, 1.0, 0.0)]);
+    let (x0, x1) = (-9.0, -8.0);
+    let small = Face::new(vec![Vec3::new(x0, -0.3, 0.5), Vec3::new(x1, -0.3, 0.5), Vec3::new(x1, 0.3, 0.5), Vec3::new(x0, 0.3, 0.5)]);
+    let mut sc = Scene3d::new(Vec3::Z, true);
+    let mut a = Mesh::new(vec![floor], [10, 10, 250]);
+    let mut b = Mesh::new(vec![small], [250, 10, 10]);
+    for m in [&mut a, &mut b] {
+        m.cull = Cull::None;
+    }
+    // small first in the list on purpose
+    sc.add_mesh(b);
+    sc.add_mesh(a);
+    let c = Camera { target: Vec3::ZERO, distance: 30.0, azimuth_deg: 0.0, elevation_deg: 35.0, fov_deg: 35.0, projection: Projection::Orthographic, viewport: Viewport { cx: 640.0, cy: 360.0, w: 1280.0, h: 720.0 } };
+    let items = sc.render(&c);
+    let (dfloor, dsmall) = (items.iter().find(|i| matches!(&i.draw, Draw::Polygon { fill, .. } if *fill == [10, 10, 250])).unwrap().depth, items.iter().find(|i| matches!(&i.draw, Draw::Polygon { fill, .. } if *fill == [250, 10, 10])).unwrap().depth);
+    assert!(dsmall > dfloor, "premise: the centroid of the small face is farther, so plain centroid order fails ({dsmall} vs {dfloor})");
+    let fills: Vec<Rgb> = items.iter().filter_map(|i| if let Draw::Polygon { fill, .. } = &i.draw { Some(*fill) } else { None }).collect();
+    assert_eq!(fills, vec![[10, 10, 250], [250, 10, 10]], "floor first, the small square on top of it");
+}
+
+#[test]
+fn surface_labels_clear_the_mesh_outline() {
+    let mut s = setup();
+    run(&mut s, "surface3d", json!({"id": "sf", "begin": 0, "expr": "sin(x)*cos(y)", "resolution": 20, "camera": {"azimuth": 38, "elevation": 30}}));
+    let all = objs(&s);
+    // the surface polygons' bounding hull is approximated by the union of their point boxes per row: a label centre must not be
+    // inside any surface polygon's box once it is a tick label (size 18 text)
+    let polys: Vec<(f64, f64, f64, f64)> = all
+        .iter()
+        .filter(|v| v["type"] == "polygon" && v["id"].as_str().is_some_and(|i| i.starts_with("sf_") && i != "sf_bg") && v["fill_opacity"] == 1.0)
+        .filter_map(|v| {
+            let p = v["points"].as_array()?;
+            let xs: Vec<f64> = p.iter().filter_map(|q| q[0].as_str()?.parse().ok()).collect();
+            let ys: Vec<f64> = p.iter().filter_map(|q| q[1].as_str()?.parse().ok()).collect();
+            if xs.len() != 4 {
+                return None;
+            }
+            Some((xs.iter().cloned().fold(f64::MAX, f64::min), xs.iter().cloned().fold(f64::MIN, f64::max), ys.iter().cloned().fold(f64::MAX, f64::min), ys.iter().cloned().fold(f64::MIN, f64::max)))
+        })
+        .collect();
+    assert!(polys.len() > 100, "{} surface quads", polys.len());
+    let ticks: Vec<&Value> = all.iter().filter(|v| v["type"] == "text" && v["size"] == 18.0).collect();
+    assert!(!ticks.is_empty());
+    for t in ticks {
+        let (x, y) = (t["pos"][0].as_f64().unwrap(), -(t["pos"][1].as_f64().unwrap()));
+        assert!(!polys.iter().any(|b| x >= b.0 && x <= b.1 && y >= b.2 && y <= b.3), "tick label {} sits on the surface", t["text"]);
+    }
+}

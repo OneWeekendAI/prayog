@@ -129,7 +129,14 @@ fn surface3d(s: &mut Session, a: Surface3dArgs) -> Result<Outcome> {
         add_floor(&mut sc, r, zlo);
     }
     if a.axes.unwrap_or(true) {
+        let first = sc.prims.len();
         add_axes_at(&mut sc, r, &[], far_c);
+        // tick numbers and axis names never sit on the surface: they slide out of its outline
+        for p in &mut sc.prims[first..] {
+            if let Prim::Label(l) = p {
+                l.avoid = true;
+            }
+        }
     }
     let mut m = Mesh::new(faces, [0x5a, 0xa0, 0xff]);
     m.cull = Cull::None;

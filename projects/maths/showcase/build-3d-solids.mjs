@@ -33,7 +33,7 @@ try {
 
   await call("scene_new", { title: "3D sphere", audience: "secondary" });
   await call("text_title", { text: "A sphere of radius 3", id: "ttl" });
-  const sp = await call("solid3d", { id: "s", begin: 0, segments: 80, camera: { azimuth: 30, elevation: 22 }, solids: [{ kind: "sphere", radius: 3, color: "#5aa0ff", name: "Sphere, r = 3" }] });
+  const sp = await call("solid3d", { id: "s", begin: 0, camera: { azimuth: 30, elevation: 22 }, solids: [{ kind: "sphere", radius: 3, color: "#5aa0ff", name: "Sphere, r = 3" }] });
   console.log(sp.data.solids[0].volume_text, sp.data.solids[0].area_text, sp.data.objects);
   await png("3d_sphere.png", 1.5);
 } catch (e) {
