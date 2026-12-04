@@ -1,0 +1,311 @@
+{
+ "checks": [
+  {
+   "what": "fall time t = sqrt(2h/g), light ball",
+   "expr": "sqrt(2*h/g)",
+   "vars": {
+    "h": 19.6,
+    "g": 9.81
+   },
+   "cas": 1.9989803720978903,
+   "tool": 1.99898,
+   "ok": true
+  },
+  {
+   "what": "fall time t = sqrt(2h/g), heavy ball",
+   "expr": "sqrt(2*h/g)",
+   "vars": {
+    "h": 19.6,
+    "g": 9.81
+   },
+   "cas": 1.9989803720978903,
+   "tool": 1.99898,
+   "ok": true
+  },
+  {
+   "what": "fall time does not depend on mass: ratio 1",
+   "expr": "sqrt(2*h/g)/sqrt(2*h/g)",
+   "vars": {
+    "h": 19.6,
+    "g": 9.81
+   },
+   "cas": 1,
+   "tool": 1,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "linear"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Which falls first?",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Which falls first?\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_max": 14,
+    "y_min": -1.5,
+    "y_max": 21.5,
+    "g": 9.81,
+    "rect": [
+     50,
+     40,
+     760,
+     540
+    ],
+    "scale_bar": false,
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\",\"world_xlab\",\"world_ylab\"],\"changed\":[],\"summary\":\"world `world`: x 0..14 m, y -1.5..21.5 m, g = 9.81 m/s^2, 54.3 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (54.3 px/m horizontally, 23.5 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,14],\"y_range\":[-1.5,21.5],\"rect\":[50,40,760,540],\"px_per_m\":[54.2857,23.4783],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_free_fall",
+   "args": {
+    "id": "light",
+    "height": 19.6,
+    "g": 9.81,
+    "x": 3.5,
+    "duration": 2.2,
+    "color": "#ffd166",
+    "size": 4,
+    "mark_every": 1,
+    "velocity": false,
+    "readout": false,
+    "body": "ball",
+    "start": 4.2
+   },
+   "r": "{\"created\":[\"light\",\"light_mark1\",\"light_mark1_lbl\"],\"changed\":[],\"summary\":\"free fall `light`: falls for 1.99898 s, hits the ground at 19.609997 m/s\",\"warnings\":[],\"data\":{\"id\":\"light\",\"time\":\"light_t\",\"fall_time\":1.99898,\"impact_speed\":19.609997,\"height\":19.6,\"v0\":0,\"g\":9.81,\"x\":3.5,\"peak_height\":19.6,\"y_expr\":\"19.6+(0)*light_t-4.905*light_t^2\",\"velocity_expr\":\"((0)-9.81*light_t)\",\"marks\":1,\"start\":4.2,\"fall_starts\":4.8,\"end\":7,\"time_scale\":1.100561}}"
+  },
+  {
+   "tool": "phys_free_fall",
+   "args": {
+    "id": "heavy",
+    "height": 19.6,
+    "g": 9.81,
+    "x": 10.5,
+    "duration": 2.2,
+    "color": "#9ad1ff",
+    "size": 8,
+    "mark_every": 1,
+    "velocity": false,
+    "readout": false,
+    "body": "ball",
+    "start": 4.2
+   },
+   "r": "{\"created\":[\"heavy\",\"heavy_mark1\",\"heavy_mark1_lbl\"],\"changed\":[],\"summary\":\"free fall `heavy`: falls for 1.99898 s, hits the ground at 19.609997 m/s\",\"warnings\":[],\"data\":{\"id\":\"heavy\",\"time\":\"heavy_t\",\"fall_time\":1.99898,\"impact_speed\":19.609997,\"height\":19.6,\"v0\":0,\"g\":9.81,\"x\":10.5,\"peak_height\":19.6,\"y_expr\":\"19.6+(0)*heavy_t-4.905*heavy_t^2\",\"velocity_expr\":\"((0)-9.81*heavy_t)\",\"marks\":1,\"start\":4.2,\"fall_starts\":4.8,\"end\":7,\"time_scale\":1.100561}}"
+  },
+  "{\"id\":\"light\",\"time\":\"light_t\",\"fall_time\":1.99898,\"impact_speed\":19.609997,\"height\":19.6,\"v0\":0,\"g\":9.81,\"x\":3.5,\"peak_height\":19.6,\"y_expr\":\"19.6+(0)*light_t-4.905*light_t^2\",\"velocity_expr\":\"((0)-9.81*light_t)\",\"marks\":1,\"start\":4.2,\"fall_starts\":4.8,\"end\":7,\"time_scale\":1.100561} {\"id\":\"heavy\",\"time\":\"heavy_t\",\"fall_time\":1.99898,\"impact_speed\":19.609997,\"height\":19.6,\"v0\":0,\"g\":9.81,\"x\":10.5,\"peak_height\":19.6,\"y_expr\":\"19.6+(0)*heavy_t-4.905*heavy_t^2\",\"velocity_expr\":\"((0)-9.81*heavy_t)\",\"marks\":1,\"start\":4.2,\"fall_starts\":4.8,\"end\":7,\"time_scale\":1.100561}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(2*h/g)",
+    "vars": {
+     "h": 19.6,
+     "g": 9.81
+    }
+   },
+   "r": "1.9989803720978903"
+  },
+  "check ok: fall time t = sqrt(2h/g), light ball = 1.9989803720978903",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(2*h/g)",
+    "vars": {
+     "h": 19.6,
+     "g": 9.81
+    }
+   },
+   "r": "1.9989803720978903"
+  },
+  "check ok: fall time t = sqrt(2h/g), heavy ball = 1.9989803720978903",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(2*h/g)/sqrt(2*h/g)",
+    "vars": {
+     "h": 19.6,
+     "g": 9.81
+    }
+   },
+   "r": "1"
+  },
+  "check ok: fall time does not depend on mass: ratio 1 = 1",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Two balls, 1 kg and 10 kg, are dropped from 19.6 m. No air."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Two balls, 1 kg and 10 kg, are\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.1,\"end\":0.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 3.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 3.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":3.9,\"end\":4.3}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Which ball lands first?"
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Which ball lands first?\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 4.3,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 4.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":4.3,\"end\":4.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 6.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 6.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":6.6,\"end\":7}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Both land together: t = $\\sqrt{2h/g}$ = 2.0 s, whatever the mass."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Both land together: t = $\\\\sqrt\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":7,\"end\":7.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 11.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 11.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":11.6,\"end\":12}}"
+  },
+  {
+   "tool": "ui_quiz",
+   "args": {
+    "id": "q1",
+    "question": "Which ball lands first?",
+    "choices": [
+     "The 1 kg ball",
+     "The 10 kg ball",
+     "Both land together"
+    ],
+    "answer": 2,
+    "beat": 5,
+    "explain": "With no air only gravity acts, so every mass falls with the same g: t = sqrt(2h/g) = 2.0 s."
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"quiz `q1` at 5 s (3 choices, answer 2)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 3.8s but needs 3.9s to read or hear (59 chars)\"}]}}"
+  },
+  "lint before autofix: 1 issue(s): [?] caption `c1` is shown for 3.8s but needs 3.9s to read or hear (59 chars)",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.2s longer (needs 3.9s to read)\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 1 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Which falls first?\\\", 13.2s, 15 objects, 18 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Which falls first?\",\"duration\":13.2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"light_t\":0,\"heavy_t\":0},\"objects\":[{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"light_shape\",\"kind\":\"point\",\"name\":\"Point on Physics world\"},{\"id\":\"light\",\"kind\":\"group\",\"name\":\"ball light\"},{\"id\":\"light_mark1\","
+  },
+  "duration: 13.2s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/quiz/q1/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/quiz/q1/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/quiz/q1/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/quiz/q1/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/quiz/q1.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/quiz/q1.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":396,\"encoded_frames\":396,\"duration\":13.2,\"scene_duration\":13.2,\"size_bytes\":616098,\"elapsed_s\":7.61}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/quiz/q1.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":396,\"encoded_frames\":396,\"duration\":13.2,\"scene_duration\":13.2,\"size_bytes\":616098,\"elapsed_s\":7.61}",
+  "done"
+ ]
+}

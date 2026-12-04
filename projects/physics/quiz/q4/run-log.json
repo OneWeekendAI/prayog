@@ -1,0 +1,292 @@
+{
+ "checks": [
+  {
+   "what": "gamma at 0.6c",
+   "expr": "1/sqrt(1-b^2)",
+   "vars": {
+    "b": 0.6
+   },
+   "cas": 1.25,
+   "tool": 1.25,
+   "ok": true
+  },
+  {
+   "what": "dilated time t = gamma tau",
+   "expr": "10/sqrt(1-b^2)",
+   "vars": {
+    "b": 0.6
+   },
+   "cas": 12.5,
+   "tool": 12.5,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "linear"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Time dilation quiz",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Time dilation quiz\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Time dilation",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Time dilation\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": 0,
+    "x_max": 16,
+    "y_min": 0,
+    "y_max": 9,
+    "y_axis": false,
+    "scale_bar": false,
+    "axis_labels": false,
+    "rect": [
+     30,
+     75,
+     1220,
+     620
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..9 m, g = 9.81 m/s^2, 76.2 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (76.2 px/m horizontally, 68.9 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,9],\"rect\":[30,75,1220,620],\"px_per_m\":[76.25,68.8889],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "world",
+    "fields": {
+     "show_x_axis": false
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"world\"],\"summary\":\"set show_x_axis on `world`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "phys_spacetime",
+   "args": {
+    "id": "st1",
+    "mode": "dilation",
+    "beta": 0.6,
+    "proper_time": 10,
+    "size": 2.5,
+    "duration": 17,
+    "fade_out": false,
+    "start": 0
+   },
+   "r": "{\"created\":[\"st1_info\",\"st1_read\",\"st1_gx0\",\"st1_gy0\",\"st1_gx1\",\"st1_gy1\",\"st1_gx2\",\"st1_gy2\",\"st1_gx3\",\"st1_gy3\",\"st1_gx4\",\"st1_gy4\",\"st1_gx5\",\"st1_gy5\",\"st1_gx6\",\"st1_gy6\",\"st1_gx7\",\"st1_gy7\",\"st1_gx8\",\"st1_gy8\",\"st1_gx9\",\"st1_gy9\",\"st1_gx10\",\"st1_gy10\",\"st1_gx11\",\"st1_gy11\",\"st1_gx12\",\"st1_gy12\",\"st1_gx13\",\"st1_gy13\",\"st1_gx14\",\"st1_gy14\",\"st1_cone1\",\"st1_cone2\",\"st1_cone_lbl\",\"st1_ax\",\"st1_ay\",\"st1_sct\",\"st1_ax_lbl\",\"st1_ay_lbl\",\"st1_sct_lbl\",\"st1_p0\",\"st1_p1\",\"st1_p2\",\"st1_p3\",\"st1_p4\",\"st1_p5\",\"st1_p6\",\"st1_wl\",\"st1_tline\",\"st1_e1\",\"st1_e2\",\"st1_tlbl\",\"st1_taulbl\",\"st1_dot\"],\"changed\":[]"
+  },
+  "{\"mode\":\"dilation\",\"beta\":0.6,\"gamma\":1.25,\"tilt_deg\":30.963757,\"unit\":\"ls\",\"extent\":15,\"grid_step\":2,\"events\":[],\"region\":[0,0,16,9],\"start\":0,\"end\":17,\"proper_time_s\":10,\"coordinate_time_s\":12.5,\"clock_x_ls\":7.5}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/sqrt(1-b^2)",
+    "vars": {
+     "b": 0.6
+    }
+   },
+   "r": "1.25"
+  },
+  "check ok: gamma at 0.6c = 1.25",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "10/sqrt(1-b^2)",
+    "vars": {
+     "b": 0.6
+    }
+   },
+   "r": "12.5"
+  },
+  "check ok: dilated time t = gamma tau = 12.5",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A clock moves at 0.6c. It ticks off 10 s of its own (proper) time."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A clock moves at 0.6c. It tick\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.8,\"end\":1.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 5.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 5.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":5.6,\"end\":6}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "How long does that take by our clocks?"
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"How long does that take by our\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":6,\"end\":6.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 9.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 9.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":9.6,\"end\":10}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "t = $\\gamma \\tau$ = 1.25 x 10 s = 12.5 s: the moving clock runs slow."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"t = $\\\\gamma \\\\tau$ = 1.25 x 10 \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 10,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 10s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":10,\"end\":10.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 16.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 16.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":16.1,\"end\":16.5}}"
+  },
+  {
+   "tool": "ui_quiz",
+   "args": {
+    "id": "q4",
+    "question": "A clock moving at 0.6c ticks 10 s of proper time. How much time passes in our frame?",
+    "choices": [
+     "8 s",
+     "10 s",
+     "12.5 s",
+     "6 s"
+    ],
+    "answer": 2,
+    "beat": 8,
+    "explain": "gamma = 1 / sqrt(1 - 0.36) = 1.25, so t = gamma x 10 s = 12.5 s. Moving clocks run slow."
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"quiz `q4` at 8 s (4 choices, answer 2)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 0 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Time dilation quiz\\\", 17.5s, 61 objects, 65 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Time dilation quiz\",\"duration\":17.5,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"st1_j\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Time dilation\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"st1_info\",\"kind\":\"text\",\"name\":\"Time dilation: a clock movi…\"},{\"id\":\"st1_read\",\"kind\":\"text\",\"name\":\"beta = 0.6 c   gamma = 1.25\"},{\"id\":\"st1_gx0\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"i"
+  },
+  "duration: 17.5s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/quiz/q4/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/quiz/q4/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/quiz/q4/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/quiz/q4/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/quiz/q4.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/quiz/q4.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":525,\"encoded_frames\":525,\"duration\":17.5,\"scene_duration\":17.5,\"size_bytes\":1930526,\"elapsed_s\":8.27}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/quiz/q4.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":525,\"encoded_frames\":525,\"duration\":17.5,\"scene_duration\":17.5,\"size_bytes\":1930526,\"elapsed_s\":8.27}",
+  "done"
+ ]
+}

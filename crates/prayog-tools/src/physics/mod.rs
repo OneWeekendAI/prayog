@@ -1,6 +1,24 @@
 //! Simulation helpers for the `physics` toolset: a fixed-step RK4 integrator and a sampler that turns
 //! a simulated trace into keyframes within a point budget. Pure functions, no scene access.
 
+pub mod circuit;
+pub mod field;
+pub mod fourier;
+pub mod doppler;
+pub mod fluid;
+pub mod lens;
+pub mod lever;
+pub mod magnetic;
+pub mod maxwell;
+pub mod particles;
+pub mod quantum;
+pub mod rays;
+pub mod relativity;
+pub mod rotation;
+pub mod sky;
+pub mod solver;
+pub mod wavefield;
+
 /// One classical Runge-Kutta 4 step of `y' = f(t, y)`.
 pub fn rk4_step(f: &dyn Fn(f64, &[f64]) -> Vec<f64>, t: f64, y: &[f64], h: f64) -> Vec<f64> {
     let add = |a: &[f64], b: &[f64], k: f64| -> Vec<f64> { a.iter().zip(b).map(|(x, d)| x + k * d).collect() };

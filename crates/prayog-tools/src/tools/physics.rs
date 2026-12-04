@@ -33,15 +33,103 @@ pub fn defs() -> Vec<ToolDef> {
         tool!("phys_vector", "physics", 2, "A labelled force/velocity/acceleration arrow attached to a body (or a point). Components vx, vy are expressions; arrow length = scale * magnitude (metres per unit). Optional dashed x/y components. Fades out when the body's motion ends (fade_at_rest:false to keep it).", VectorArgs, r#"{"id":"v1","body":"ball","vx":"2","vy":"3-9.81*t","kind":"velocity","label":"v","scale":0.3,"components":true}"#, phys_vector),
     ];
     v.extend(super::physics_motion::defs());
+    v.extend(super::physics_solve::defs());
     v.extend(super::physics_fbd::defs());
     v.extend(super::physics_waves::defs());
     v.extend(super::physics_dynamics::defs());
     v.extend(super::physics_orbit::defs());
+    v.extend(super::physics_rays::defs());
+    v.extend(super::physics_lens::defs());
+    v.extend(super::physics_doppler::defs());
+    v.extend(super::physics_rotation::defs());
+    v.extend(super::physics_circuit::defs());
+    v.extend(super::physics_lever::defs());
+    v.extend(super::physics_particles::defs());
+    v.extend(super::physics_fluid::defs());
+    v.extend(super::physics_field::defs());
+    v.extend(super::physics_wavefield::defs());
+    v.extend(super::physics_quantum::defs());
+    v.extend(super::physics_spacetime::defs());
+    v.extend(super::physics_coupled::defs());
+    v.extend(super::physics_fourier::defs());
+    v.extend(super::physics_maxwell::defs());
+    v.extend(super::physics_bfield::defs());
+    v.extend(super::physics_induction::defs());
+    v.extend(super::physics_gas::defs());
+    v.extend(super::physics_sky::defs());
     v.extend(super::physics_recipes::defs());
     v
 }
 
 // ---------------------------------------------------------------- shared helpers
+
+/// `size` of a picture area: a number (scale of the default area, 0.3 to 2.5, clamped to the free part of the world) or
+/// `[width, height]` in world units.
+#[derive(Debug, Clone, Copy, serde::Deserialize, schemars::JsonSchema)]
+#[serde(untagged)]
+pub enum SizeArg {
+    Scale(f64),
+    Dims([f64; 2]),
+}
+
+thread_local! {
+    static SIZE_NOTES: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Forget size notes left by an earlier call (a tool calls this before it lays out its picture).
+pub fn clear_size_notes() {
+    SIZE_NOTES.with(|n| n.borrow_mut().clear());
+}
+
+/// Record that the picture was asked for a scale `asked` but only `got` fits, with the hint to use.
+pub fn size_note(asked: f64, got: f64) {
+    let best = (got * 100.0).floor() / 100.0;
+    let msg = format!("size {asked} does not fit here: the picture was reduced to a scale of {best:.2} (the rest of the frame is used by graphs, readouts or the world edge); use size <= {best:.2}, give [width, height] in world units, or enlarge the world (phys_world)");
+    SIZE_NOTES.with(|n| {
+        let mut n = n.borrow_mut();
+        if !n.contains(&msg) {
+            n.push(msg);
+        }
+    });
+}
+
+/// The size notes recorded since `clear_size_notes`, for the tool's `Outcome::warnings`.
+pub fn take_size_notes() -> Vec<String> {
+    SIZE_NOTES.with(|n| std::mem::take(&mut *n.borrow_mut()))
+}
+
+/// The picture area `base` of a tool resized by `size`, centred on the same point. A scale that would not fit in `free` (so the
+/// picture would run into the graphs or readouts) is reduced to the largest scale that fits and the tool warns (see `size_note`); `[w, h]` is taken as given.
+pub fn size_area(base: [f64; 4], free: [f64; 4], size: Option<SizeArg>) -> Result<[f64; 4]> {
+    size_area_max(base, free, size, 2.5)
+}
+
+/// Like [`size_area`] with a larger upper bound `max` for the scale.
+pub fn size_area_max(base: [f64; 4], free: [f64; 4], size: Option<SizeArg>, max: f64) -> Result<[f64; 4]> {
+    let (cx, cy) = ((base[0] + base[2]) / 2.0, (base[1] + base[3]) / 2.0);
+    match size {
+        None => Ok(base),
+        Some(SizeArg::Dims(sz)) => {
+            check_pos(sz[0], "size width")?;
+            check_pos(sz[1], "size height")?;
+            Ok([cx - sz[0] / 2.0, cy - sz[1] / 2.0, cx + sz[0] / 2.0, cy + sz[1] / 2.0])
+        }
+        Some(SizeArg::Scale(z)) => {
+            if !z.is_finite() || !(0.3..=max).contains(&z) {
+                return Err(ToolError(format!("size is a scale of the picture, 0.3 to {max} (or [width, height] in world units)")));
+            }
+            let (hw, hh) = ((base[2] - base[0]) / 2.0 * z, (base[3] - base[1]) / 2.0 * z);
+            let (x0, x1) = ((cx - hw).max(free[0].min(base[0])), (cx + hw).min(free[2].max(base[2])));
+            let (y0, y1) = ((cy - hh).max(free[1].min(base[1])), (cy + hh).min(free[3].max(base[3])));
+            // never silently smaller than asked: the tool reports how far the picture can grow here
+            let fit = ((x1 - x0) / (hw * 2.0)).min((y1 - y0) / (hh * 2.0));
+            if fit < 0.98 {
+                size_note(z, z * fit);
+            }
+            Ok([x0, y0, x1, y1])
+        }
+    }
+}
 
 /// A world's frame: ranges, rect and pixels per metre.
 #[derive(Debug, Clone)]
@@ -52,6 +140,8 @@ pub struct World {
     pub rect: [f64; 4],
     pub sx: f64,
     pub sy: f64,
+    /// The world's look: true for the default 2.5D, false for `style: "flat"`.
+    pub style25: bool,
 }
 
 pub fn get_world(d: &Doc, id: &str) -> Result<World> {
@@ -67,7 +157,7 @@ pub fn get_world(d: &Doc, id: &str) -> Result<World> {
     let r = o.get("rect").and_then(Value::as_array).cloned().unwrap_or_default();
     let rv = |i: usize| r.get(i).and_then(Value::as_f64).unwrap_or(1.0);
     let rect = [rv(0), rv(1), rv(2), rv(3)];
-    Ok(World { id: id.into(), x, y, rect, sx: rect[2] / (x[1] - x[0]), sy: rect[3] / (y[1] - y[0]) })
+    Ok(World { id: id.into(), x, y, rect, sx: rect[2] / (x[1] - x[0]), sy: rect[3] / (y[1] - y[0]), style25: o.get("phys_style").and_then(Value::as_str) != Some("flat") })
 }
 
 pub fn tracker_vals(d: &Doc) -> Vec<(String, f64)> {
@@ -211,8 +301,30 @@ pub fn r4(v: f64) -> f64 {
     (v * 1e4).round() / 1e4
 }
 
+/// Where the next tool starts when `start` is not given: the end of the timeline, except that when the timeline ends
+/// with a `fade_out` (a tool's `fade_out: true`; a stray late reveal within 1.5 s of it does not count) the next tool
+/// starts as that fade begins, so the old picture fades out while the new one fades in and there is never an empty
+/// frame between them (the alpha sum stays well above zero).
 pub fn default_start(d: &Doc, start: Option<f64>) -> f64 {
-    start.unwrap_or_else(|| (timeline_end(d) * 10.0).round() / 10.0)
+    start.unwrap_or_else(|| {
+        let end = timeline_end(d);
+        let fades: Vec<(f64, f64)> = d
+            .scene
+            .get("timeline")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter(|a| a["action"] == "fade_out")
+            .map(crate::scene::action_span)
+            .collect();
+        let fe = fades.iter().map(|f| f.1).fold(f64::NEG_INFINITY, f64::max);
+        let at = if fe.is_finite() && fe >= end - 1.5 {
+            fades.iter().filter(|f| f.1 >= fe - 0.02).map(|f| f.0).fold(f64::INFINITY, f64::min)
+        } else {
+            end
+        };
+        (at * 100.0).round() / 100.0
+    })
 }
 
 /// Physics label sizes below were tuned for full-size viewing; this keeps them readable at contact-sheet / phone scale.
@@ -284,8 +396,12 @@ pub struct WorldArgs {
     pub axis_labels: Option<bool>,
     /// Draw the vertical (y) axis with its ticks and `y (m)` label (default true). Use `false` for 1-D motion along x, where height means nothing.
     pub y_axis: Option<bool>,
+    /// Draw the x axis line and its ticks (default true). `false` hides both axes and the `x (m)`/`y (m)` labels for a purely pictorial world; the physics lint stays on but skips the axis unit rule for this world.
+    pub axes: Option<bool>,
     /// Start time of the reveal in seconds (default: end of the timeline).
     pub start: Option<f64>,
+    /// `2.5d` (default): the ground is an earth slab with depth (lit top plane, gradient front, soft shadow) and the physics tools drawn in this world are shaded, shadowed and glowing. `flat` is the plain line-and-fill look. Other physics tools inherit this and may override it with their own `style`.
+    pub style: Option<String>,
 }
 
 fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
@@ -297,13 +413,23 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
     }
     let g = a.g.unwrap_or(9.81);
     check_pos(g, "g")?;
+    let look25 = super::physics_look::parse_style(&a.style)?.unwrap_or(true);
     let mut warns = vec![];
     let out = s.edit(|d| {
         fresh_check(d, &id)?;
         let (vw, vh) = (d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0), d.scene.pointer("/viewport/h").and_then(Value::as_f64).unwrap_or(720.0));
         let (dx, dy) = (x1 - x0, y1 - y0);
+        let has_ground = a.ground.unwrap_or(true) && y0 <= 0.0 && y1 >= 0.0;
+        let mut wide = false;
         let rect = match a.rect {
             Some(r) => r,
+            // 2.5D with a floor: tight framing, room below for the receding floor and above for the sky
+            // a wide world leaves vertical slack: spend it on the full floor depth and balanced margins, so the scene fills the height
+            None if look25 && has_ground && y0 >= 0.0 && dy * ((vw - 160.0) / dx) + 140.0 + super::look25::Floor::default().near_px + super::look25::Floor::default().thick_px <= vh => {
+                wide = true;
+                super::look25::frame_rect(vw, vh, dx, dy, 70.0, 70.0 + super::look25::Floor::default().near_px + super::look25::Floor::default().thick_px, 80.0)
+            }
+            None if look25 && has_ground && y0 >= 0.0 => super::look25::frame_rect(vw, vh, dx, dy, 95.0, 135.0, 80.0),
             None => {
                 let (aw, ah) = (vw - 160.0, vh - 230.0);
                 let k = (aw / dx).min(ah / dy);
@@ -317,38 +443,99 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
         }
         let step = nice_step(dx.max(dy) / 8.0);
         let ystep = nice_step(dy / 6.0);
-        put(d, json!({"id": id, "label": "Physics world", "type": "axes", "x_range": [x0, x1, step.max(nice_step(dx / 8.0))], "y_range": [y0, y1, ystep],
-            "rect": rect, "show": true, "clip": true, "tick_format": "decimal", "show_y_axis": a.y_axis.unwrap_or(true)}));
+        let mut wobj = json!({"id": id, "label": "Physics world", "type": "axes", "x_range": [x0, x1, step.max(nice_step(dx / 8.0))], "y_range": [y0, y1, ystep],
+            "rect": rect, "show": true, "clip": true, "tick_format": "decimal", "show_y_axis": a.y_axis.unwrap_or(true)});
+        if a.axes == Some(false) {
+            wobj["show_x_axis"] = json!(false);
+            wobj["show_y_axis"] = json!(false);
+        }
+        if !look25 {
+            wobj["phys_style"] = json!("flat");
+        } else {
+            wobj["color"] = json!(super::look25::AXES_SUBTLE);
+        }
         let start = default_start(d, a.start);
+        let mut slab = vec![];
+        let mut floor = None;
+        if look25 && has_ground {
+            // before the axes, so the tick labels are drawn over the slab
+            let (ids, fl) = super::physics_look::put_ground_slab(d, &id, [x0, x1], sxy[0], sxy[1], y0, y1, (vh - if wide { 60.0 } else { 130.0 } - (rect[1] + rect[3])).max(24.0), rect[0].min(vw - rect[0] - rect[2]) - 4.0, rect[1] - 40.0)?;
+            slab = ids;
+            floor = Some(fl);
+        }
+        let ground_ticks = match floor {
+            // ticks belong on the floor's front edge, not across the floor: hide the axis' own x ticks
+            Some(fl) if a.axes != Some(false) && y0 >= 0.0 => {
+                wobj["show_x_axis"] = json!(false);
+                wobj["phys_ticks"] = json!("floor");
+                let px = super::look25::Px { sx: sxy[0], sy: sxy[1] };
+                let st = step.max(nice_step(dx / 8.0));
+                let mut ticks = vec![];
+                let mut v = (x0 / st).ceil() * st;
+                while v <= x1 + 1e-9 {
+                    if x1 - v > px.x(75.0) {
+                        ticks.push((v, n(v)));
+                    }
+                    v += st;
+                }
+                super::look25::floor_ticks(&format!("{id}_ft"), &id, px, -px.y(fl.near_px), &ticks)
+            }
+            _ => vec![],
+        };
+        put(d, wobj);
         ensure_tracker(d, "g", g)?;
         d.trackers_mut().insert("g".into(), json!(g));
         reveal(d, &id, start, 0.8, false);
         let mut created = vec![id.clone()];
-        if a.ground.unwrap_or(true) && y0 <= 0.0 && y1 >= 0.0 {
+        for sid in slab {
+            reveal(d, &sid, start, 0.8, true);
+            created.push(sid);
+        }
+        if has_ground {
             let gid = format!("{id}_ground");
             fresh_check(d, &gid)?;
-            put(d, seg_obj(&gid, &id, [n(x0), "0".into()], [n(x1), "0".into()], C_GROUND, 5.0, false));
+            let (gc, gw) = if look25 { (super::look25::GRID, 1.5) } else { (C_GROUND, 5.0) };
+            let mut gobj = seg_obj(&gid, &id, [n(x0), "0".into()], [n(x1), "0".into()], gc, gw, false);
+            if look25 {
+                gobj["opacity"] = json!("0.3");
+            }
+            put(d, gobj);
             reveal(d, &gid, start, 0.8, false);
             created.push(gid);
         }
+        for o in ground_ticks {
+            let oid = o["id"].as_str().unwrap_or_default().to_string();
+            put(d, o);
+            reveal(d, &oid, start + 0.2, 0.6, false);
+            created.push(oid);
+        }
+        // on the floor's front slab, unless the world itself extends below the ground line (the slab then lies inside it)
+        // in a wide frame there is room under the slab: the bar and label sit there, clear of the tick labels on the floor's near edge
+        let by_floor = floor.filter(|_| y0 >= 0.0).map(|fl| -(fl.near_px + if wide { fl.thick_px + 22.0 } else { 0.5 * fl.thick_px }) / sxy[1]);
         if a.scale_bar.unwrap_or(true) {
             // below the x axis at the left, outside the plot (never floating inside the trajectory area)
             let len = nice_step(dx / 6.0);
-            let (bx0, by) = (x0, y0 - 64.0 / sxy[1]);
+            let (bx0, by) = (if by_floor.is_some() { x1 - 0.8 - len } else { x0 }, by_floor.unwrap_or(y0 - 64.0 / sxy[1]));
             let (sid, lid) = (format!("{id}_scale"), format!("{id}_scale_lbl"));
             fresh_check(d, &sid)?;
             fresh_check(d, &lid)?;
             put(d, seg_obj(&sid, &id, [n(bx0), n(by)], [n(bx0 + len), n(by)], C_MUTED, 4.0, false));
-            put(d, text_obj(&lid, &id, &format!("{} m", n(len)), [n(bx0 + len + 14.0 / sxy[0]), n(by)], 20.0, C_MUTED, "left"));
+            if by_floor.is_some() {
+                // at the right end of the floor, label to the left of the bar
+                put(d, text_obj(&lid, &id, &format!("{} m", n(len)), [n(bx0 - 14.0 / sxy[0]), n(by)], 20.0, C_MUTED, "right"));
+            } else {
+                put(d, text_obj(&lid, &id, &format!("{} m", n(len)), [n(bx0 + len + 14.0 / sxy[0]), n(by)], 20.0, C_MUTED, "left"));
+            }
             reveal(d, &sid, start + 0.4, 0.6, false);
             reveal(d, &lid, start + 0.4, 0.6, false);
             created.extend([sid, lid]);
         }
-        if a.axis_labels.unwrap_or(true) {
+        if a.axis_labels.unwrap_or(true) && a.axes != Some(false) {
             let (xl, yl) = (format!("{id}_xlab"), format!("{id}_ylab"));
             fresh_check(d, &xl)?;
             fresh_check(d, &yl)?;
-            put(d, text_obj(&xl, &id, "x (m)", [n(x1), n(y0 - 64.0 / sxy[1])], 20.0, C_MUTED, "right"));
+            let xly = floor.filter(|_| y0 >= 0.0).map_or(y0 - 64.0 / sxy[1], |fl| -(fl.near_px - 20.0) / sxy[1]);
+            put(d, text_obj(&xl, &id, "x (m)", [n(x1), n(xly)], 20.0, C_MUTED, "right"));
             reveal(d, &xl, start + 0.4, 0.6, false);
             created.push(xl);
             if a.y_axis.unwrap_or(true) {

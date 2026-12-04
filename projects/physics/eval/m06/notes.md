@@ -1,0 +1,3 @@
+Shows an ideal LC circuit (L = 10 mH, C = 10 uF: f0 = 503 Hz, T = 1.99 ms), then resonance curves I/I_max against f for R = 10 ohm (Q = 3.16) and the doubled R = 20 ohm (Q = 1.58).
+Tools: phys_world, phys_induction (lc), layout_axes, graph_function x2, graph_vline, text_add, captions. No rlc mode exists, so the curve is a graph_function of the series-RLC response (not a tool readout).
+CAS checks: f0, f0 = 503 Hz, Q at 10 and 20 ohm, bandwidth f0/Q. Gaps: tool texts needed LaTeX unit rewrites (lc_cap_l, lc_hdr, lc_f, lc_coil_l); ground line had to be turned off; L label overlaps the coil drawing; LC picture is small.

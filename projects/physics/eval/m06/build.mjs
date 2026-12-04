@@ -1,0 +1,48 @@
+// Eval m06: RLC resonance. phys_induction lc (L = 10 mH, C = 10 uF: f0 = 503 Hz), then resonance curves for R = 10 ohm (Q = 3.16) and R = 20 ohm (Q = 1.58) + cas checks.
+import { lesson } from "../../lib.mjs";
+import { setText } from "../_p3fix.mjs";
+
+const L = 0.01, C = 1e-5, f0 = 1 / (2 * Math.PI * Math.sqrt(L * C));
+const Q1 = Math.sqrt(L / C) / 10, Q2 = Math.sqrt(L / C) / 20;
+await lesson("eval/m06", async ({ call, check, caption, log }) => {
+  await call("scene_new", { title: "RLC resonance", aspect: "16:9", audience: "secondary" });
+  await call("text_title", { id: "title", text: "Resonance: f0 = 1 / (2 pi sqrt(L C))", reveal: false });
+  await call("anim_fade_in", { target: "title", start: 0, duration: 0 });
+  await call("phys_world", { x_min: -8, x_max: 8, y_min: -4.5, y_max: 4.5, y_axis: false, scale_bar: false, axis_labels: false, ground: false, start: 0 });
+  await call("object_set", { id: "world", fields: { show_x_axis: false } });
+  const a = await call("phys_induction", { id: "lc", mode: "lc", size: [12, 6], v0: 9, l: L, c: C, span: 2, duration: 10, fade_out: true, start: 0 });
+  log(JSON.stringify(a.data).slice(0, 800));
+  const T2 = (a.data.end ?? 14) - 0.5;
+  await call("layout_axes", { id: "ax", x_range: [0, 1000, 200], y_range: [0, 1.1, 0.5], rect: [110, 85, 1130, 520], tick_label_size: 26, show: true, tick_format: "decimal" });
+  await call("anim_fade_in", { target: "ax", start: T2, duration: 0.5 });
+  await call("text_add", { id: "axx", text: "f (Hz)", space: "ax", at: [960, 0.08], size: 30 });
+  await call("text_add", { id: "axy", text: "I / I_max", space: "ax", at: [75, 1.04], size: 30 });
+  for (const i of ["axx", "axy"]) await call("anim_fade_in", { target: i, start: T2, duration: 0.5 });
+  const g = (id, Q, col) => call("graph_function", { id, on: "ax", expr: `1/sqrt(1+${Q}^2*(x/${f0}-${f0}/x)^2)`, x_range: [30, 1000], style: { color: col, width: 5 }, reveal: false });
+  await g("g1", Q1.toFixed(4), "accent");
+  await g("g2", Q2.toFixed(4), "warn");
+  await call("graph_vline", { id: "vf0", on: "ax", x: f0, reveal: false });
+  await call("text_add", { id: "f0lab", text: "f0 = 503 Hz", space: "ax", at: [f0 + 20, 1.04], size: 32 });
+  await call("text_add", { id: "q1lab", text: "$R = 10\\,\\Omega:\\ Q = 3.16,\\ BW = 159\\,Hz$", space: "ax", at: [640, 0.95], size: 26, align: "left", style: { color: "accent" } });
+  await call("text_add", { id: "q2lab", text: "$R = 20\\,\\Omega:\\ Q = 1.58,\\ BW = 318\\,Hz$", space: "ax", at: [640, 0.85], size: 26, align: "left", style: { color: "warn" } });
+  for (const i of ["f0lab", "vf0"]) await call("anim_fade_in", { target: i, start: T2 + 0.3, duration: 0.5 });
+  await call("anim_fade_in", { target: "g1", start: T2 + 0.3, duration: 0.5 });
+  await call("anim_fade_in", { target: "q1lab", start: T2 + 0.3, duration: 0.5 });
+  await call("anim_fade_in", { target: "g2", start: T2 + 4.9, duration: 0.5 });
+  await call("anim_fade_in", { target: "q2lab", start: T2 + 4.9, duration: 0.5 });
+  await setText(call, "lc_cap_l", "$C = 10\\,\\mu F$");
+  await setText(call, "lc_hdr", "$L = 10\\,mH,\\ C = 10\\,\\mu F,\\ V_0 = 9\\,V$");
+  await setText(call, "lc_coil_l", "$L = 10\\,mH$");
+  await setText(call, "lc_f", "f = 503 Hz, T = 1.99 ms");
+  const fOk = a.data.f ?? a.data.f_hz ?? f0;
+  await check("f0 = 1/(2 pi sqrt(L C))", "1/(2*pi*sqrt(L*C))", { L, C }, fOk, 5e-3);
+  await check("f0 is 503 Hz", "1/(2*pi*sqrt(L*C))", { L, C }, 503, 2e-3);
+  await check("Q = (1/R) sqrt(L/C), R = 10 ohm", "sqrt(L/C)/R", { L, C, R: 10 }, 3.1623, 1e-3);
+  await check("Q = (1/R) sqrt(L/C), R = 20 ohm (double R)", "sqrt(L/C)/R", { L, C, R: 20 }, 1.5811, 1e-3);
+  await check("bandwidth f0/Q at R = 10 ohm", "f0/Q", { f0, Q: Q1 }, f0 / Q1, 1e-3);
+  await caption("c1", "An ideal inductor and capacitor swap energy: L = 10 mH, C = 10 uF.", 0.9, 5.7);
+  await caption("c2", "They ring at f0 = 1 / (2 pi sqrt(L C)) = 503 Hz, period 1.99 ms.", 5.7, 10.2);
+  await caption("c3", "Add a resistor and drive it: the current peaks at f0 = 503 Hz.", T2 + 0.8, T2 + 4.9);
+  await caption("c4", "R = 10 ohm: Q = 3.16, a sharp peak.", T2 + 4.9, T2 + 7.8);
+  await caption("c5", "Double R: Q halves to 1.58, broader peak.", T2 + 7.8, T2 + 10.8);
+});

@@ -76,6 +76,8 @@ pub struct SceneSettingsArgs {
     pub duration: Option<DurationArg>,
     /// primary | middle | secondary (default) | higher | university: scales the default caption, tick-label and value-text sizes and the lint minimum. Set it before adding objects.
     pub audience: Option<String>,
+    /// Seconds the scene holds after its last action when the duration is "auto" (0 to 10, default 0.25; the scene is never shorter than 2 s).
+    pub tail: Option<f64>,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -140,7 +142,7 @@ fn scene_new(s: &mut Session, a: SceneNewArgs) -> Result<Outcome> {
         check_audience(au)?;
         scene["audience"] = json!(au);
     }
-    s.replace(Doc { scene, palette: default_palette(), auto_duration: dur.is_none() })?;
+    s.replace(Doc { scene, palette: default_palette(), auto_duration: dur.is_none(), tail: crate::session::DEFAULT_TAIL })?;
     s.name = None;
     Ok(Outcome::new(format!("new scene \"{title}\" {}x{}", vp.0, vp.1)))
 }
@@ -155,7 +157,7 @@ fn scene_open(s: &mut Session, a: SceneOpenArgs) -> Result<Outcome> {
         (None, None) => return Err(ToolError("give `path` (projects/<slug>/scene.json) or `name` (a sample)".into())),
     };
     let scene: Value = serde_json::from_str(&text).map_err(|e| ToolError(format!("`{label}` is not valid JSON: {e}")))?;
-    s.replace(Doc { scene, palette: default_palette(), auto_duration: false })?;
+    s.replace(Doc { scene, palette: default_palette(), auto_duration: false, tail: crate::session::DEFAULT_TAIL })?;
     s.name = Some(label.clone());
     let ids: Vec<String> = arr(s.scene(), "objects").iter().map(|o| obj_id(o).to_string()).collect();
     Ok(Outcome::new(format!("opened `{label}`: {}", one_line(s.scene()))).created(ids))
@@ -266,10 +268,15 @@ fn scene_settings(s: &mut Session, a: SceneSettingsArgs) -> Result<Outcome> {
     if let Some(au) = &a.audience {
         check_audience(au)?;
     }
-    if a.title.is_none() && dur.is_none() && bg.is_none() && vp.is_none() && a.audience.is_none() {
+    if let Some(t) = a.tail {
+        if !(t.is_finite() && (0.0..=10.0).contains(&t)) {
+            return Err(ToolError(format!("tail {t} must be between 0 and 10 seconds (hint: 0.25 is the default, 0 ends the scene on the last action)")));
+        }
+    }
+    if a.title.is_none() && dur.is_none() && bg.is_none() && vp.is_none() && a.audience.is_none() && a.tail.is_none() {
         let sc = s.scene();
         return Ok(Outcome::new(one_line(sc)).data(json!({
-            "title": sc.get("title"), "duration": sc.get("duration"), "auto_duration": s.doc().auto_duration,
+            "title": sc.get("title"), "duration": sc.get("duration"), "auto_duration": s.doc().auto_duration, "tail": s.doc().tail,
             "background": sc.get("background"), "viewport": sc.get("viewport"),
             "audience": sc.get("audience").cloned().unwrap_or(json!("secondary")),
         })));
@@ -293,6 +300,10 @@ fn scene_settings(s: &mut Session, a: SceneSettingsArgs) -> Result<Outcome> {
             d.scene["viewport"] = json!({"w": v.0, "h": v.1});
             warnings.push("aspect changed: existing objects keep their positions and are not rescaled".to_string());
             did.push("aspect");
+        }
+        if let Some(t) = a.tail {
+            d.tail = t;
+            did.push("tail");
         }
         match dur {
             Some(Some(x)) => {

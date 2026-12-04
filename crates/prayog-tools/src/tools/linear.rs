@@ -30,6 +30,12 @@ shape_args!(
         unit_square: Option<bool>,
         /// Draw the real eigenvector lines of the final matrix through the origin (default false). The eigenvalues are returned in `data`.
         eigen_lines: Option<bool>,
+        /// Shade the unit square's image and show a live label "det = value" (the determinant of the drawn matrix, which follows `t` and
+        /// variables; the sign is shown). A negative determinant (orientation flip) tints the square `warn` instead of `accent`.
+        /// Draws the square even if `unit_square` is false. The determinant is returned in `data`. Default false.
+        det_area: Option<bool>,
+        /// Canvas position [x, y] of the det label (default: at the centre of the image of the unit square).
+        det_at: Option<[f64; 2]>,
     }
 );
 shape_args!(
@@ -55,10 +61,29 @@ shape_args!(
     }
 );
 
+/// Args of `ui_quiz` (plain struct: it makes no canvas objects, so no shape fields).
+#[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct UiQuizArgs {
+    /// Wanted id (letters, digits, `_`); `quiz1`, `quiz2` ... when absent. An existing id is replaced.
+    pub id: Option<String>,
+    /// The question text.
+    pub question: String,
+    /// The answer choices (at least 2).
+    pub choices: Vec<String>,
+    /// Index (from 0) of the right choice.
+    pub answer: usize,
+    /// Scene time in seconds at which the player pauses to ask (0 to the scene duration).
+    pub beat: f64,
+    /// Shown once the viewer has answered.
+    pub explain: Option<String>,
+}
+
 pub fn defs() -> Vec<ToolDef> {
     vec![
         tool!("grid_transform", "linear", 2, "The plane's grid mapped by a 2x2 matrix [[a,b],[c,d]] on axes: transformed grid lines (ids <id>_h<i>, <id>_v<i>, i = k + range), faint original grid (<id>_o_...), basis vectors e1, e2 to their images, and the unit square's image (a filled parallelogram). Matrix entries may be expressions over variables. With t (a variable) it draws I + t(A - I): tween that variable 0 to 1 to morph the grid. eigen_lines:true adds the real eigenvector lines (<id>_eig1, <id>_eig2) and returns the eigenvalues. Lines are clipped to visible axes.", GridTransformArgs, r#"{"axes":"ax1","matrix":[[1,1],[0,2]],"t":"t","eigen_lines":true,"id":"grid"}"#, grid_transform),
         tool!("ui_slider", "linear", 2, "A visible slider on the canvas (display only): a track, a knob that follows the variable linearly between min and max (<id>_track, <id>_knob), and a live label \"name = value\" (<id>_label). Sizes follow the scene audience. Tween the variable to move the knob. With `interactive: true` the interactive player (web ?player=URL) also shows a real slider that the viewer drags to override the variable (optional `step`, `beat` = pause there); the on-canvas knob follows it.", UiSliderArgs, r#"{"var":"t","min":0,"max":1,"at":[200,640],"width":360,"name":"t"}"#, ui_slider),
+        tool!("ui_quiz", "linear", 2, "A multiple-choice question for the interactive player (web ?player=URL): at time `beat` (seconds) playback pauses, the question and choice buttons appear, the viewer's pick is marked right or wrong with the optional `explain` text, and Continue resumes. Display-only in video exports. Stored in the scene's `quiz` list; lint_scene reports an answer out of range, fewer than 2 choices or a beat outside the duration.", UiQuizArgs, r#"{"question":"Which falls first?","choices":["The heavy ball","The light ball","Both together"],"answer":2,"beat":4,"explain":"Without air, all objects fall at g."}"#, ui_quiz),
     ]
 }
 
@@ -134,7 +159,7 @@ fn line_xy(m: &Mat, k: f64, horizontal: bool) -> (String, String) {
 }
 
 /// Numeric value of an expression at the scene's variables' starting values.
-fn eval_at_start(scene: &Value, e: &str) -> Result<f64> {
+pub(crate) fn eval_at_start(scene: &Value, e: &str) -> Result<f64> {
     let vals: Vec<(String, f64)> = scene.get("trackers").and_then(Value::as_object).map(|m| m.iter().filter_map(|(k, v)| v.as_f64().map(|x| (k.clone(), x))).collect()).unwrap_or_default();
     let refs: Vec<(&str, f64)> = vals.iter().map(|(k, v)| (k.as_str(), *v)).collect();
     Expr::parse(e).map_err(ToolError)?.eval(&refs).map_err(ToolError)
@@ -221,7 +246,10 @@ fn grid_transform(s: &mut Session, a: GridTransformArgs) -> Result<Outcome> {
     let mut st = style_json(&a.style);
     st.entry("color").or_insert(json!("a"));
     st.entry("width").or_insert(json!(2));
-    let (show_orig, basis, square, eig) = (a.show_original != Some(false), a.basis_vectors != Some(false), a.unit_square != Some(false), a.eigen_lines == Some(true));
+    let (show_orig, basis, square, eig) = (a.show_original != Some(false), a.basis_vectors != Some(false), a.unit_square != Some(false) || a.det_area == Some(true), a.eigen_lines == Some(true));
+    let det_area = a.det_area == Some(true);
+    let det_expr = plus(&times(&eff[0][0], &eff[1][1]), &neg(&times(&eff[0][1], &eff[1][0])));
+    let det_final = if det_area { Some(fin[0][0] * fin[1][1] - fin[0][1] * fin[1][0]) } else { None };
     let rf = r as f64;
     s.batch("grid_transform", |s| {
         let mut acc = Acc::new("grid_transform");
@@ -247,11 +275,27 @@ fn grid_transform(s: &mut Session, a: GridTransformArgs) -> Result<Outcome> {
             }
         }
         if square {
+            let sq_col = if det_final.is_some_and(|d| d < -1e-12) { "warn" } else { "accent" };
             let p = |x: &str, y: &str| -> Value {
                 let (px, py) = (plus(&times(&eff[0][0], x), &times(&eff[0][1], y)), plus(&times(&eff[1][0], x), &times(&eff[1][1], y)));
                 json!([cj(&px), cj(&py)])
             };
-            acc.make(s, "shape_polygon", format!("{base}_square"), json!({"points": [p("0", "0"), p("1", "0"), p("1", "1"), p("0", "1")], "space": on, "style": {"color": "accent", "fill": "accent", "fill_opacity": 0.3, "width": 2}}))?;
+            acc.make(s, "shape_polygon", format!("{base}_square"), json!({"points": [p("0", "0"), p("1", "0"), p("1", "1"), p("0", "1")], "space": on, "style": {"color": sq_col, "fill": sq_col, "fill_opacity": if det_area { 0.4 } else { 0.3 }, "width": 2}}))?;
+            if det_area {
+                let sz = f64::from(prayog_core::audience::sizes(s.scene().get("audience").and_then(Value::as_str)).value);
+                let rect = find_object(s.scene(), &on).and_then(|o| o.get("rect")).and_then(Value::as_array).map(|r| r.iter().filter_map(Value::as_f64).collect::<Vec<_>>());
+                let at = match (a.det_at, rect) {
+                    (Some([x, y]), _) => json!({"at": [x, y]}),
+                    // default: just above the axes box (grid lines never reach it), else at the centre of the image
+                    (None, Some(r)) if r.len() == 4 && r[1] >= sz + 12.0 => json!({"at": [r[0], r[1] - 12.0], "align": "left"}),
+                    _ => json!({"at": [cj(&times("0.5", &plus(&eff[0][0], &eff[0][1]))), cj(&times("0.5", &plus(&eff[1][0], &eff[1][1])))], "space": on}),
+                };
+                let mut targs = json!({"template": format!("det = {{{det_expr}:.2f}}"), "align": "center", "style": {"color": sq_col}});
+                if let Some(m) = targs.as_object_mut() {
+                    m.extend(at.as_object().cloned().unwrap_or_default());
+                }
+                acc.make(s, "text_value", format!("{base}_det"), targs)?;
+            }
         }
         if eig {
             let es = eigen(fin[0][0], fin[0][1], fin[1][0], fin[1][1]);
@@ -265,6 +309,13 @@ fn grid_transform(s: &mut Session, a: GridTransformArgs) -> Result<Outcome> {
             let vals: Vec<f64> = es.iter().map(|e| (e.0 * 1e9).round() / 1e9).collect();
             let dirs: Vec<Value> = es.iter().map(|e| json!([(e.1[0] * 1e9).round() / 1e9, (e.1[1] * 1e9).round() / 1e9])).collect();
             acc.out.data = json!({"eigenvalues": vals, "eigenvectors": dirs});
+        }
+        if let Some(dv) = det_final {
+            if !acc.out.data.is_object() {
+                acc.out.data = json!({});
+            }
+            acc.out.data["det"] = json!((dv * 1e9).round() / 1e9);
+            acc.out.data["orientation"] = json!(if dv < -1e-12 { "flipped" } else if dv.abs() <= 1e-12 { "collapsed" } else { "preserved" });
         }
         if basis {
             let e1 = [cj(&eff[0][0]), cj(&eff[1][0])];
@@ -349,4 +400,36 @@ fn ui_slider(s: &mut Session, a: UiSliderArgs) -> Result<Outcome> {
         acc.out.summary = format!("slider for `{}` from {} to {} as group `{base}`{}", a.var, n(a.min), n(a.max), if a.interactive == Some(true) { " (interactive in the player)" } else { "" });
         Ok(acc.out)
     })
+}
+
+fn ui_quiz(s: &mut Session, a: UiQuizArgs) -> Result<Outcome> {
+    if a.choices.len() < 2 {
+        return Err("a quiz needs at least 2 choices".into());
+    }
+    if a.answer >= a.choices.len() {
+        return Err(ToolError(format!("answer {} is out of range: there are {} choices (0-based)", a.answer, a.choices.len())));
+    }
+    if !(a.beat.is_finite() && a.beat >= 0.0) {
+        return Err("beat must be a time in seconds, 0 or more".into());
+    }
+    let existing: Vec<String> = s.scene().get("quiz").and_then(Value::as_array).map(|l| l.iter().filter_map(|e| e.get("id").and_then(Value::as_str).map(String::from)).collect()).unwrap_or_default();
+    let id = match &a.id {
+        Some(i) => {
+            check_id(i)?;
+            i.clone()
+        }
+        None => (1..).map(|k| format!("quiz{k}")).find(|c| !existing.contains(c)).unwrap_or_default(),
+    };
+    let mut entry = json!({"id": id, "question": a.question, "choices": a.choices, "answer": a.answer, "beat": a.beat});
+    if let Some(x) = &a.explain {
+        entry["explain"] = json!(x);
+    }
+    s.edit(|d| {
+        let list = d.scene.as_object_mut().ok_or("scene is not an object")?.entry("quiz").or_insert_with(|| json!([]));
+        let arr = list.as_array_mut().ok_or("quiz is not an array")?;
+        arr.retain(|e| e.get("id").and_then(Value::as_str) != Some(id.as_str()));
+        arr.push(entry);
+        Ok(())
+    })?;
+    Ok(Outcome::new(format!("quiz `{id}` at {} s ({} choices, answer {})", n(a.beat), a.choices.len(), a.answer)))
 }

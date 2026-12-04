@@ -1,0 +1,1883 @@
+{
+  "version": "0.1",
+  "title": "A simple circuit",
+  "duration": 9.2,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.81,
+    "circ_sw": 0.0,
+    "circ_q": 0.0,
+    "q": 0.0
+  },
+  "objects": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "A simple circuit",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        0.0,
+        16.0,
+        2.0
+      ],
+      "y_range": [
+        0.0,
+        9.0,
+        2.0
+      ],
+      "rect": [
+        20.0,
+        70.0,
+        1240.0,
+        600.0
+      ],
+      "show": true,
+      "clip": true,
+      "tick_format": "decimal",
+      "show_y_axis": false,
+      "show_x_axis": false
+    },
+    {
+      "id": "circ_batt_plus",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "1.77",
+        "4.812"
+      ],
+      "to": [
+        "3.03",
+        "4.812"
+      ],
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "circ_batt_minus",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "2.0535",
+        "4.188"
+      ],
+      "to": [
+        "2.7465",
+        "4.188"
+      ],
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "circ_v",
+      "type": "text",
+      "text": "V = 1.5 V",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "1.56",
+        "4.5"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "circ_sw_a",
+      "label": "switch contact",
+      "type": "point",
+      "on": "world",
+      "x": "9.582",
+      "y": "1.9",
+      "radius": 6,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "circ_sw_b",
+      "label": "switch contact",
+      "type": "point",
+      "on": "world",
+      "x": "7.818",
+      "y": "1.9",
+      "radius": 6,
+      "color": "#c9ced6"
+    },
+    {
+      "id": "circ_switch",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "9.582",
+        "1.9"
+      ],
+      "to": [
+        "(8.054376)+(-0.236376)*circ_sw",
+        "(2.782)+(-0.882)*circ_sw"
+      ],
+      "color": "#ffd166",
+      "width": 5.0
+    },
+    {
+      "id": "circ_sw_lbl",
+      "type": "text",
+      "text": "switch closes at 2.2 s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "8.7",
+        "3.232"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "circ_r1_lead_l",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "6.495",
+        "7.1"
+      ],
+      "to": [
+        "7.66",
+        "7.1"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "circ_r1_lead_r",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "9.74",
+        "7.1"
+      ],
+      "to": [
+        "10.905",
+        "7.1"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "circ_bulb",
+      "label": "bulb",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ffd166",
+      "width": 4,
+      "points": [
+        [
+          "9.74",
+          "7.1"
+        ],
+        [
+          "9.704563",
+          "7.369172"
+        ],
+        [
+          "9.600666",
+          "7.62"
+        ],
+        [
+          "9.435391",
+          "7.835391"
+        ],
+        [
+          "9.22",
+          "8.000666"
+        ],
+        [
+          "8.969172",
+          "8.104563"
+        ],
+        [
+          "8.7",
+          "8.14"
+        ],
+        [
+          "8.430828",
+          "8.104563"
+        ],
+        [
+          "8.18",
+          "8.000666"
+        ],
+        [
+          "7.964609",
+          "7.835391"
+        ],
+        [
+          "7.799334",
+          "7.62"
+        ],
+        [
+          "7.695437",
+          "7.369172"
+        ],
+        [
+          "7.66",
+          "7.1"
+        ],
+        [
+          "7.695437",
+          "6.830828"
+        ],
+        [
+          "7.799334",
+          "6.58"
+        ],
+        [
+          "7.964609",
+          "6.364609"
+        ],
+        [
+          "8.18",
+          "6.199334"
+        ],
+        [
+          "8.430828",
+          "6.095437"
+        ],
+        [
+          "8.7",
+          "6.06"
+        ],
+        [
+          "8.969172",
+          "6.095437"
+        ],
+        [
+          "9.22",
+          "6.199334"
+        ],
+        [
+          "9.435391",
+          "6.364609"
+        ],
+        [
+          "9.600666",
+          "6.58"
+        ],
+        [
+          "9.704563",
+          "6.830828"
+        ]
+      ]
+    },
+    {
+      "id": "circ_bulb_x1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "7.964609",
+        "6.364609"
+      ],
+      "to": [
+        "9.435391",
+        "7.835391"
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "circ_bulb_x2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "7.964609",
+        "7.835391"
+      ],
+      "to": [
+        "9.435391",
+        "6.364609"
+      ],
+      "color": "#ffd166",
+      "width": 3.0
+    },
+    {
+      "id": "circ_glow",
+      "label": "bulb glow",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#ffd166",
+      "width": 0,
+      "fill": "#ffd166",
+      "fill_opacity": 1.0,
+      "points": [
+        [
+          "9.74",
+          "7.1"
+        ],
+        [
+          "9.704563",
+          "7.369172"
+        ],
+        [
+          "9.600666",
+          "7.62"
+        ],
+        [
+          "9.435391",
+          "7.835391"
+        ],
+        [
+          "9.22",
+          "8.000666"
+        ],
+        [
+          "8.969172",
+          "8.104563"
+        ],
+        [
+          "8.7",
+          "8.14"
+        ],
+        [
+          "8.430828",
+          "8.104563"
+        ],
+        [
+          "8.18",
+          "8.000666"
+        ],
+        [
+          "7.964609",
+          "7.835391"
+        ],
+        [
+          "7.799334",
+          "7.62"
+        ],
+        [
+          "7.695437",
+          "7.369172"
+        ],
+        [
+          "7.66",
+          "7.1"
+        ],
+        [
+          "7.695437",
+          "6.830828"
+        ],
+        [
+          "7.799334",
+          "6.58"
+        ],
+        [
+          "7.964609",
+          "6.364609"
+        ],
+        [
+          "8.18",
+          "6.199334"
+        ],
+        [
+          "8.430828",
+          "6.095437"
+        ],
+        [
+          "8.7",
+          "6.06"
+        ],
+        [
+          "8.969172",
+          "6.095437"
+        ],
+        [
+          "9.22",
+          "6.199334"
+        ],
+        [
+          "9.435391",
+          "6.364609"
+        ],
+        [
+          "9.600666",
+          "6.58"
+        ],
+        [
+          "9.704563",
+          "6.830828"
+        ]
+      ]
+    },
+    {
+      "id": "circ_r1_lbl",
+      "type": "text",
+      "text": "R1 = 3 Ohm",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "8.7",
+        "8.59"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "circ_p",
+      "type": "text",
+      "text": "P = 0 W",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "8.7",
+        "5.61"
+      ],
+      "color": "#81c784"
+    },
+    {
+      "id": "circ_p_on",
+      "type": "text",
+      "text": "P = 0.75 W",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "8.7",
+        "5.61"
+      ],
+      "color": "#81c784"
+    },
+    {
+      "id": "circ_wire0",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "2.4",
+        "4.812"
+      ],
+      "to": [
+        "2.4",
+        "7.1"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "circ_wire1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "2.4",
+        "7.1"
+      ],
+      "to": [
+        "6.495",
+        "7.1"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "circ_wire2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "10.905",
+        "7.1"
+      ],
+      "to": [
+        "15",
+        "7.1"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "circ_wire3",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "15",
+        "7.1"
+      ],
+      "to": [
+        "15",
+        "1.9"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "circ_wire4",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "15",
+        "1.9"
+      ],
+      "to": [
+        "9.582",
+        "1.9"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "circ_wire5",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "7.818",
+        "1.9"
+      ],
+      "to": [
+        "2.4",
+        "1.9"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "circ_wire6",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "2.4",
+        "1.9"
+      ],
+      "to": [
+        "2.4",
+        "4.188"
+      ],
+      "color": "#c9ced6",
+      "width": 4.0
+    },
+    {
+      "id": "circ_r",
+      "type": "text",
+      "text": "R = 3 Ohm",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "8.7",
+        "1.24"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "circ_i",
+      "type": "text",
+      "text": "I = 0 A",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "8.7",
+        "0.67"
+      ],
+      "color": "#81c784"
+    },
+    {
+      "id": "circ_i_on",
+      "type": "text",
+      "text": "I = 0.5 A",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "8.7",
+        "0.67"
+      ],
+      "color": "#81c784"
+    },
+    {
+      "id": "circ_dot0_0",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(0)*mod(0+(1.590909091)*circ_q,1)",
+      "y": "(4.812)+(2.288)*mod(0+(1.590909091)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot0_1",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(0)*mod(0.25+(1.590909091)*circ_q,1)",
+      "y": "(4.812)+(2.288)*mod(0.25+(1.590909091)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot0_2",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(0)*mod(0.5+(1.590909091)*circ_q,1)",
+      "y": "(4.812)+(2.288)*mod(0.5+(1.590909091)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot0_3",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(0)*mod(0.75+(1.590909091)*circ_q,1)",
+      "y": "(4.812)+(2.288)*mod(0.75+(1.590909091)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot1_0",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(4.095)*mod(0+(0.888888889)*circ_q,1)",
+      "y": "(7.1)+(0)*mod(0+(0.888888889)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot1_1",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(4.095)*mod(0.142857143+(0.888888889)*circ_q,1)",
+      "y": "(7.1)+(0)*mod(0.142857143+(0.888888889)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot1_2",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(4.095)*mod(0.285714286+(0.888888889)*circ_q,1)",
+      "y": "(7.1)+(0)*mod(0.285714286+(0.888888889)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot1_3",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(4.095)*mod(0.428571429+(0.888888889)*circ_q,1)",
+      "y": "(7.1)+(0)*mod(0.428571429+(0.888888889)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot1_4",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(4.095)*mod(0.571428571+(0.888888889)*circ_q,1)",
+      "y": "(7.1)+(0)*mod(0.571428571+(0.888888889)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot1_5",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(4.095)*mod(0.714285714+(0.888888889)*circ_q,1)",
+      "y": "(7.1)+(0)*mod(0.714285714+(0.888888889)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot1_6",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(4.095)*mod(0.857142857+(0.888888889)*circ_q,1)",
+      "y": "(7.1)+(0)*mod(0.857142857+(0.888888889)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot2_0",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(10.905)+(4.095)*mod(0+(0.888888889)*circ_q,1)",
+      "y": "(7.1)+(0)*mod(0+(0.888888889)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot2_1",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(10.905)+(4.095)*mod(0.142857143+(0.888888889)*circ_q,1)",
+      "y": "(7.1)+(0)*mod(0.142857143+(0.888888889)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot2_2",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(10.905)+(4.095)*mod(0.285714286+(0.888888889)*circ_q,1)",
+      "y": "(7.1)+(0)*mod(0.285714286+(0.888888889)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot2_3",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(10.905)+(4.095)*mod(0.428571429+(0.888888889)*circ_q,1)",
+      "y": "(7.1)+(0)*mod(0.428571429+(0.888888889)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot2_4",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(10.905)+(4.095)*mod(0.571428571+(0.888888889)*circ_q,1)",
+      "y": "(7.1)+(0)*mod(0.571428571+(0.888888889)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot2_5",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(10.905)+(4.095)*mod(0.714285714+(0.888888889)*circ_q,1)",
+      "y": "(7.1)+(0)*mod(0.714285714+(0.888888889)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot2_6",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(10.905)+(4.095)*mod(0.857142857+(0.888888889)*circ_q,1)",
+      "y": "(7.1)+(0)*mod(0.857142857+(0.888888889)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot3_0",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(0)*mod(0+(0.7)*circ_q,1)",
+      "y": "(7.1)+(-5.2)*mod(0+(0.7)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot3_1",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(0)*mod(0.125+(0.7)*circ_q,1)",
+      "y": "(7.1)+(-5.2)*mod(0.125+(0.7)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot3_2",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(0)*mod(0.25+(0.7)*circ_q,1)",
+      "y": "(7.1)+(-5.2)*mod(0.25+(0.7)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot3_3",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(0)*mod(0.375+(0.7)*circ_q,1)",
+      "y": "(7.1)+(-5.2)*mod(0.375+(0.7)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot3_4",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(0)*mod(0.5+(0.7)*circ_q,1)",
+      "y": "(7.1)+(-5.2)*mod(0.5+(0.7)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot3_5",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(0)*mod(0.625+(0.7)*circ_q,1)",
+      "y": "(7.1)+(-5.2)*mod(0.625+(0.7)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot3_6",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(0)*mod(0.75+(0.7)*circ_q,1)",
+      "y": "(7.1)+(-5.2)*mod(0.75+(0.7)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot3_7",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(0)*mod(0.875+(0.7)*circ_q,1)",
+      "y": "(7.1)+(-5.2)*mod(0.875+(0.7)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot4_0",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(-5.418)*mod(0+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot4_1",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(-5.418)*mod(0.111111111+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.111111111+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot4_2",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(-5.418)*mod(0.222222222+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.222222222+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot4_3",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(-5.418)*mod(0.333333333+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.333333333+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot4_4",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(-5.418)*mod(0.444444444+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.444444444+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot4_5",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(-5.418)*mod(0.555555556+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.555555556+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot4_6",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(-5.418)*mod(0.666666667+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.666666667+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot4_7",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(-5.418)*mod(0.777777778+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.777777778+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot4_8",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(15)+(-5.418)*mod(0.888888889+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.888888889+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot5_0",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(7.818)+(-5.418)*mod(0+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot5_1",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(7.818)+(-5.418)*mod(0.111111111+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.111111111+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot5_2",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(7.818)+(-5.418)*mod(0.222222222+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.222222222+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot5_3",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(7.818)+(-5.418)*mod(0.333333333+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.333333333+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot5_4",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(7.818)+(-5.418)*mod(0.444444444+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.444444444+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot5_5",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(7.818)+(-5.418)*mod(0.555555556+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.555555556+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot5_6",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(7.818)+(-5.418)*mod(0.666666667+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.666666667+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot5_7",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(7.818)+(-5.418)*mod(0.777777778+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.777777778+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot5_8",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(7.818)+(-5.418)*mod(0.888888889+(0.671834625)*circ_q,1)",
+      "y": "(1.9)+(0)*mod(0.888888889+(0.671834625)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot6_0",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(0)*mod(0+(1.590909091)*circ_q,1)",
+      "y": "(1.9)+(2.288)*mod(0+(1.590909091)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot6_1",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(0)*mod(0.25+(1.590909091)*circ_q,1)",
+      "y": "(1.9)+(2.288)*mod(0.25+(1.590909091)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot6_2",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(0)*mod(0.5+(1.590909091)*circ_q,1)",
+      "y": "(1.9)+(2.288)*mod(0.5+(1.590909091)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "circ_dot6_3",
+      "label": "current",
+      "type": "point",
+      "on": "world",
+      "x": "(2.4)+(0)*mod(0.75+(1.590909091)*circ_q,1)",
+      "y": "(1.9)+(2.288)*mod(0.75+(1.590909091)*circ_q,1)",
+      "radius": 6,
+      "color": "#58c4dd"
+    },
+    {
+      "id": "qro",
+      "type": "text",
+      "text": "Charge through bulb: {q*0.5:.1f} C",
+      "pos": [
+        640.0,
+        380.0
+      ],
+      "size": 40.0,
+      "align": "center",
+      "color": "#4ecdc4"
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "text": "Open switch: no current, 0 A.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "text": "Close it: the loop is complete.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "text": "1.5 V / 3 Ω = 0.5 A: bulb lights.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_title",
+      "action": "fade_in",
+      "target": "title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world",
+      "action": "create",
+      "target": "world",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_batt_plus",
+      "action": "create",
+      "target": "circ_batt_plus",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_batt_minus",
+      "action": "create",
+      "target": "circ_batt_minus",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_v",
+      "action": "create",
+      "target": "circ_v",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_sw_a",
+      "action": "fade_in",
+      "target": "circ_sw_a",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_sw_b",
+      "action": "fade_in",
+      "target": "circ_sw_b",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_switch",
+      "action": "create",
+      "target": "circ_switch",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_circ_sw",
+      "action": "tween",
+      "tracker": "circ_sw",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 2.6,
+      "duration": 0.4,
+      "ease": "linear"
+    },
+    {
+      "id": "create_circ_sw_lbl",
+      "action": "create",
+      "target": "circ_sw_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_r1_lead_l",
+      "action": "create",
+      "target": "circ_r1_lead_l",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_r1_lead_r",
+      "action": "create",
+      "target": "circ_r1_lead_r",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_bulb",
+      "action": "create",
+      "target": "circ_bulb",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_bulb_x1",
+      "action": "create",
+      "target": "circ_bulb_x1",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_bulb_x2",
+      "action": "create",
+      "target": "circ_bulb_x2",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_glow",
+      "action": "fade_in",
+      "target": "circ_glow",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_r1_lbl",
+      "action": "create",
+      "target": "circ_r1_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_p",
+      "action": "create",
+      "target": "circ_p",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_circ_p",
+      "action": "fade_out",
+      "target": "circ_p",
+      "start": 2.6,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_p_on",
+      "action": "create",
+      "target": "circ_p_on",
+      "start": 2.8,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_wire0",
+      "action": "create",
+      "target": "circ_wire0",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_wire1",
+      "action": "create",
+      "target": "circ_wire1",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_wire2",
+      "action": "create",
+      "target": "circ_wire2",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_wire3",
+      "action": "create",
+      "target": "circ_wire3",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_wire4",
+      "action": "create",
+      "target": "circ_wire4",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_wire5",
+      "action": "create",
+      "target": "circ_wire5",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_wire6",
+      "action": "create",
+      "target": "circ_wire6",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_r",
+      "action": "create",
+      "target": "circ_r",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_i",
+      "action": "create",
+      "target": "circ_i",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_out_circ_i",
+      "action": "fade_out",
+      "target": "circ_i",
+      "start": 2.6,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_circ_i_on",
+      "action": "create",
+      "target": "circ_i_on",
+      "start": 2.8,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_circ_q_0",
+      "action": "tween",
+      "tracker": "circ_q",
+      "from": 0.0,
+      "to": 1.75,
+      "start": 2.6,
+      "duration": 3.5,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_circ_dot0_0",
+      "action": "fade_in",
+      "target": "circ_dot0_0",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot0_1",
+      "action": "fade_in",
+      "target": "circ_dot0_1",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot0_2",
+      "action": "fade_in",
+      "target": "circ_dot0_2",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot0_3",
+      "action": "fade_in",
+      "target": "circ_dot0_3",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot1_0",
+      "action": "fade_in",
+      "target": "circ_dot1_0",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot1_1",
+      "action": "fade_in",
+      "target": "circ_dot1_1",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot1_2",
+      "action": "fade_in",
+      "target": "circ_dot1_2",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot1_3",
+      "action": "fade_in",
+      "target": "circ_dot1_3",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot1_4",
+      "action": "fade_in",
+      "target": "circ_dot1_4",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot1_5",
+      "action": "fade_in",
+      "target": "circ_dot1_5",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot1_6",
+      "action": "fade_in",
+      "target": "circ_dot1_6",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot2_0",
+      "action": "fade_in",
+      "target": "circ_dot2_0",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot2_1",
+      "action": "fade_in",
+      "target": "circ_dot2_1",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot2_2",
+      "action": "fade_in",
+      "target": "circ_dot2_2",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot2_3",
+      "action": "fade_in",
+      "target": "circ_dot2_3",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot2_4",
+      "action": "fade_in",
+      "target": "circ_dot2_4",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot2_5",
+      "action": "fade_in",
+      "target": "circ_dot2_5",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot2_6",
+      "action": "fade_in",
+      "target": "circ_dot2_6",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot3_0",
+      "action": "fade_in",
+      "target": "circ_dot3_0",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot3_1",
+      "action": "fade_in",
+      "target": "circ_dot3_1",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot3_2",
+      "action": "fade_in",
+      "target": "circ_dot3_2",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot3_3",
+      "action": "fade_in",
+      "target": "circ_dot3_3",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot3_4",
+      "action": "fade_in",
+      "target": "circ_dot3_4",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot3_5",
+      "action": "fade_in",
+      "target": "circ_dot3_5",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot3_6",
+      "action": "fade_in",
+      "target": "circ_dot3_6",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot3_7",
+      "action": "fade_in",
+      "target": "circ_dot3_7",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot4_0",
+      "action": "fade_in",
+      "target": "circ_dot4_0",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot4_1",
+      "action": "fade_in",
+      "target": "circ_dot4_1",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot4_2",
+      "action": "fade_in",
+      "target": "circ_dot4_2",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot4_3",
+      "action": "fade_in",
+      "target": "circ_dot4_3",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot4_4",
+      "action": "fade_in",
+      "target": "circ_dot4_4",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot4_5",
+      "action": "fade_in",
+      "target": "circ_dot4_5",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot4_6",
+      "action": "fade_in",
+      "target": "circ_dot4_6",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot4_7",
+      "action": "fade_in",
+      "target": "circ_dot4_7",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot4_8",
+      "action": "fade_in",
+      "target": "circ_dot4_8",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot5_0",
+      "action": "fade_in",
+      "target": "circ_dot5_0",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot5_1",
+      "action": "fade_in",
+      "target": "circ_dot5_1",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot5_2",
+      "action": "fade_in",
+      "target": "circ_dot5_2",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot5_3",
+      "action": "fade_in",
+      "target": "circ_dot5_3",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot5_4",
+      "action": "fade_in",
+      "target": "circ_dot5_4",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot5_5",
+      "action": "fade_in",
+      "target": "circ_dot5_5",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot5_6",
+      "action": "fade_in",
+      "target": "circ_dot5_6",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot5_7",
+      "action": "fade_in",
+      "target": "circ_dot5_7",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot5_8",
+      "action": "fade_in",
+      "target": "circ_dot5_8",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot6_0",
+      "action": "fade_in",
+      "target": "circ_dot6_0",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot6_1",
+      "action": "fade_in",
+      "target": "circ_dot6_1",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot6_2",
+      "action": "fade_in",
+      "target": "circ_dot6_2",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_circ_dot6_3",
+      "action": "fade_in",
+      "target": "circ_dot6_3",
+      "start": 2.6,
+      "duration": 0.8,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_q",
+      "action": "tween",
+      "tracker": "q",
+      "from": 0.0,
+      "to": 5.6,
+      "start": 2.6,
+      "duration": 5.6,
+      "ease": "linear"
+    },
+    {
+      "id": "fadein_qro",
+      "action": "fade_in",
+      "target": "qro",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c1",
+      "action": "fade_in",
+      "target": "c1",
+      "start": 0.1,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c1",
+      "action": "fade_out",
+      "target": "c1",
+      "start": 2.1,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c2",
+      "action": "fade_in",
+      "target": "c2",
+      "start": 2.5,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c2",
+      "action": "fade_out",
+      "target": "c2",
+      "start": 4.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c3",
+      "action": "fade_in",
+      "target": "c3",
+      "start": 5.0,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c3",
+      "action": "fade_out",
+      "target": "c3",
+      "start": 7.4,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "primary"
+}

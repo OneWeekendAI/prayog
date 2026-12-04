@@ -1,0 +1,362 @@
+{
+ "checks": [
+  {
+   "what": "r at 0.1 T",
+   "expr": "m*v/(q*B)",
+   "vars": {
+    "m": 1.67262192e-27,
+    "v": 1000000,
+    "q": 1.602176634e-19,
+    "B": 0.1
+   },
+   "cas": 0.10439684891821983,
+   "tool": 0.10439684914853152,
+   "ok": true
+  },
+  {
+   "what": "r at 0.2 T",
+   "expr": "m*v/(q*B)",
+   "vars": {
+    "m": 1.67262192e-27,
+    "v": 1000000,
+    "q": 1.602176634e-19,
+    "B": 0.2
+   },
+   "cas": 0.05219842445910992,
+   "tool": 0.05219842457426576,
+   "ok": true
+  },
+  {
+   "what": "doubling B halves r",
+   "expr": "(m*v/(q*2*B))/(m*v/(q*B))",
+   "vars": {
+    "m": 1.67262192e-27,
+    "v": 1000000,
+    "q": 1.602176634e-19,
+    "B": 0.1
+   },
+   "cas": 0.5,
+   "tool": 0.5,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "linear"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Charge in a magnetic field quiz",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Charge in a magnetic field quiz\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Charge in B: r = m v / (q B)",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Charge in B: r = m v / (q B)\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": -8,
+    "x_max": 8,
+    "y_min": -4.5,
+    "y_max": 4.5,
+    "y_axis": false,
+    "scale_bar": false,
+    "axis_labels": false,
+    "ground": false,
+    "rect": [
+     30,
+     85,
+     980,
+     551
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\"],\"changed\":[],\"summary\":\"world `world`: x -8..8 m, y -4.5..4.5 m, g = 9.81 m/s^2, 61.2 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[-8,8],\"y_range\":[-4.5,4.5],\"rect\":[30,85,980,551],\"px_per_m\":[61.25,61.2222],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "world",
+    "fields": {
+     "label": "Field world",
+     "show_x_axis": false
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"world\"],\"summary\":\"set label, show_x_axis on `world`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "phys_bfield",
+   "args": {
+    "scale": 22,
+    "show_force": true,
+    "show_velocity": true,
+    "grid": 9,
+    "size": [
+     15,
+     8
+    ],
+    "v0": 1000000,
+    "periods": 2,
+    "duration": 8,
+    "id": "ba",
+    "b": 0.1,
+    "fade_out": true,
+    "start": 0.2
+   },
+   "r": "{\"created\":[\"ba_s0\",\"ba_s1\",\"ba_s2\",\"ba_s3\",\"ba_s4\",\"ba_s5\",\"ba_s6\",\"ba_s7\",\"ba_s8\",\"ba_s9\",\"ba_s10\",\"ba_s11\",\"ba_s12\",\"ba_s13\",\"ba_s14\",\"ba_s15\",\"ba_s16\",\"ba_s17\",\"ba_s18\",\"ba_s19\",\"ba_s20\",\"ba_s21\",\"ba_s22\",\"ba_s23\",\"ba_s24\",\"ba_s25\",\"ba_s26\",\"ba_s27\",\"ba_s28\",\"ba_s29\",\"ba_s30\",\"ba_s31\",\"ba_s32\",\"ba_s33\",\"ba_s34\",\"ba_s35\",\"ba_s36\",\"ba_s37\",\"ba_s38\",\"ba_s39\",\"ba_s40\",\"ba_s41\",\"ba_s42\",\"ba_s43\",\"ba_s44\",\"ba_p\",\"ba_v\",\"ba_f\",\"ba_hdr\",\"ba_r\",\"ba_t\",\"ba_trail\"],\"changed\":[],\"summary\":\"bfield `ba`: r = 0.104 m, T = 6.56 x 10^-7 s\",\"warnings\":[],\"data\":{\"id\":\"ba\",\"q_c\":1.602176634e-19,\"m_kg\":1.6726"
+  },
+  {
+   "tool": "phys_bfield",
+   "args": {
+    "scale": 22,
+    "show_force": true,
+    "show_velocity": true,
+    "grid": 9,
+    "size": [
+     15,
+     8
+    ],
+    "v0": 1000000,
+    "periods": 2,
+    "duration": 8,
+    "id": "bb",
+    "b": 0.2,
+    "fade_out": false,
+    "start": 9
+   },
+   "r": "{\"created\":[\"bb_s0\",\"bb_s1\",\"bb_s2\",\"bb_s3\",\"bb_s4\",\"bb_s5\",\"bb_s6\",\"bb_s7\",\"bb_s8\",\"bb_s9\",\"bb_s10\",\"bb_s11\",\"bb_s12\",\"bb_s13\",\"bb_s14\",\"bb_s15\",\"bb_s16\",\"bb_s17\",\"bb_s18\",\"bb_s19\",\"bb_s20\",\"bb_s21\",\"bb_s22\",\"bb_s23\",\"bb_s24\",\"bb_s25\",\"bb_s26\",\"bb_s27\",\"bb_s28\",\"bb_s29\",\"bb_s30\",\"bb_s31\",\"bb_s32\",\"bb_s33\",\"bb_s34\",\"bb_s35\",\"bb_s36\",\"bb_s37\",\"bb_s38\",\"bb_s39\",\"bb_s40\",\"bb_s41\",\"bb_s42\",\"bb_s43\",\"bb_s44\",\"bb_p\",\"bb_v\",\"bb_f\",\"bb_hdr\",\"bb_r\",\"bb_t\",\"bb_trail\"],\"changed\":[],\"summary\":\"bfield `bb`: r = 0.0522 m, T = 3.28 x 10^-7 s\",\"warnings\":[],\"data\":{\"id\":\"bb\",\"q_c\":1.602176634e-19,\"m_kg\":1.672"
+  },
+  "{\"id\":\"ba\",\"q_c\":1.602176634e-19,\"m_kg\":1.67262192369e-27,\"v0_m_s\":1000000,\"b_t\":0.1,\"b_dir\":\"out\",\"helix\":false,\"r_m\":0.10439684914853152,\"r_gyro_m\":0.10439684914853152,\"period_s\":6.559447486858969e-7,\"r_measured_m\":0.1043968491483164,\"period_measured_s\":6.55944748751631e-7,\"pitch_m\":null,\"drift_m_ {\"id\":\"bb\",\"q_c\":1.602176634e-19,\"m_kg\":1.67262192369e-27,\"v0_m_s\":1000000,\"b_t\":0.2,\"b_dir\":\"out\",\"helix\":false,\"r_m\":0.05219842457426576,\"r_gyro_m\":0.05219842457426576,\"period_s\":3.2797237434294847e-7,\"r_measured_m\":0.0521984245741582,\"period_measured_s\":3.279723743758155e-7,\"pitch_m\":null,\"drift_",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*v/(q*B)",
+    "vars": {
+     "m": 1.67262192e-27,
+     "v": 1000000,
+     "q": 1.602176634e-19,
+     "B": 0.1
+    }
+   },
+   "r": "0.10439684891821983"
+  },
+  "check ok: r at 0.1 T = 0.10439684891821983",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*v/(q*B)",
+    "vars": {
+     "m": 1.67262192e-27,
+     "v": 1000000,
+     "q": 1.602176634e-19,
+     "B": 0.2
+    }
+   },
+   "r": "0.05219842445910992"
+  },
+  "check ok: r at 0.2 T = 0.05219842445910992",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(m*v/(q*2*B))/(m*v/(q*B))",
+    "vars": {
+     "m": 1.67262192e-27,
+     "v": 1000000,
+     "q": 1.602176634e-19,
+     "B": 0.1
+    }
+   },
+   "r": "0.5"
+  },
+  "check ok: doubling B halves r = 0.5",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A proton enters a 0.1 T field at 1e6 m/s: r = 0.104 m."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A proton enters a 0.1 T field \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.5,\"end\":0.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 4.199999999999999,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 4.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":4.2,\"end\":4.6}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Now the field is doubled to 0.2 T. What happens to the radius?"
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Now the field is doubled to 0.\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 4.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 4.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":4.6,\"end\":5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 9.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 9.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":9.1,\"end\":9.5}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "r = m v / (q B) is halved: r = 0.052 m."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"r = m v / (q B) is halved: r =\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 9.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 9.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":9.6,\"end\":10}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 17.900000000000002,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 17.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":17.9,\"end\":18.3}}"
+  },
+  {
+   "tool": "ui_quiz",
+   "args": {
+    "id": "q3",
+    "question": "The same proton now moves in a field of 0.2 T instead of 0.1 T. What happens to the radius of its circle?",
+    "choices": [
+     "It doubles",
+     "It halves",
+     "It stays the same",
+     "It quadruples"
+    ],
+    "answer": 1,
+    "beat": 5,
+    "explain": "r = m v / (q B): r is proportional to 1 / B, so doubling B halves r (0.104 m to 0.052 m)."
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"quiz `q3` at 5 s (4 choices, answer 1)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint before autofix: clean",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 0 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[],\"remaining\":[],\"rounds\":0}}"
+  },
+  "autofix: fixed 0 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Charge in a magnetic field quiz\\\", 19.3s, 109 objects, 166 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"Charge in a magnetic field quiz\",\"duration\":19.3,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"ba_u\":0,\"bb_u\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Charge in B: r = m v / (q B)\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Field world\"},{\"id\":\"ba_s0\",\"kind\":\"point\",\"name\":\"B out of screen\"},{\"id\":\"ba_s1\",\"kind\":\"point\",\"name\":\"B out of screen\"},{\"id\":\"ba_s2\",\"kind\":\"point\",\"name\":\"B out of screen\"},{\"id\":\"ba_s3\",\"kind\":\"point\",\"name\":\"B out of"
+  },
+  "duration: 19.3s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/quiz/q3/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/quiz/q3/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/quiz/q3/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/quiz/q3/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/quiz/q3.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/quiz/q3.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":579,\"encoded_frames\":579,\"duration\":19.3,\"scene_duration\":19.3,\"size_bytes\":1504878,\"elapsed_s\":6.61}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/quiz/q3.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":579,\"encoded_frames\":579,\"duration\":19.3,\"scene_duration\":19.3,\"size_bytes\":1504878,\"elapsed_s\":6.61}",
+  "done"
+ ]
+}

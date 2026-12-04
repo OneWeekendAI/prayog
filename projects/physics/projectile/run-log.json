@@ -119,11 +119,11 @@
     "vy": -9.81,
     "kind": "force",
     "label": "mg",
-    "scale": 0.1,
+    "scale": 0.15,
     "start": 1.5,
     "until": 9.35
    },
-   "r": "{\"created\":[\"gravity\"],\"changed\":[],\"summary\":\"force vector `gravity`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":9.81,\"length_m_at_start\":0.981}}"
+   "r": "{\"created\":[\"gravity\"],\"changed\":[],\"summary\":\"force vector `gravity`\",\"warnings\":[],\"data\":{\"magnitude_at_start\":9.81,\"length_m_at_start\":1.4715}}"
   },
   {
    "tool": "cas",
@@ -188,10 +188,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c1",
-    "start": 3.7,
+    "start": 3.3000000000000003,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 3.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":3.7,\"end\":4.1}}"
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 3.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":3.3,\"end\":3.7}}"
   },
   {
    "tool": "text_caption",
@@ -205,19 +205,19 @@
    "tool": "anim_fade_in",
    "args": {
     "target": "c2",
-    "start": 1.4,
+    "start": 3.7,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 1.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":1.4,\"end\":1.8}}"
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 3.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":3.7,\"end\":4.1}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "c2",
-    "start": 5.8248120000000005,
+    "start": 5.424812,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 5.825s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":5.825,\"end\":6.225}}"
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 5.425s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":5.425,\"end\":5.825}}"
   },
   {
    "tool": "text_caption",
@@ -240,10 +240,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 9.9,
+    "start": 9.5,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 9.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":9.9,\"end\":10.3}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 9.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":9.5,\"end\":9.9}}"
   },
   {
    "tool": "text_caption",
@@ -266,23 +266,23 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c4",
-    "start": 11.55,
+    "start": 11.15,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 11.55s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":11.55,\"end\":11.95}}"
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 11.15s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":11.15,\"end\":11.55}}"
   },
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"1 issue(s): 0 error(s), 1 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":1,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"c1\",\"c2\"],\"message\":\"text of `c1` and `c2` overlap at t=1.6s\"}]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 3.0s but needs 3.4s to read or hear (51 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 1.7s but needs 3.4s to read or hear (51 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c4\"],\"message\":\"caption `c4` is shown for 1.2s but needs 1.5s to read or hear (17 chars)\"}]}}"
   },
-  "lint before autofix: 1 issue(s): [?] text of `c1` and `c2` overlap at t=1.6s",
+  "lint before autofix: 3 issue(s): [?] caption `c1` is shown for 3.0s but needs 3.4s to read or hear (51 chars) | [?] caption `c2` is shown for 1.7s but needs 3.4s to read or hear (51 chars) | [?] caption `c4` is shown for 1.2s but needs 1.5s to read or hear (17 chars)",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_overlap\",\"ids\":[\"c1\",\"c2\"],\"what\":\"moved `c1` by (0, -34) so `c1` and `c2` no longer overlap\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":1}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 4 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.5s longer (needs 3.4s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 1.8s longer (needs 3.4s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c4\"],\"what\":\"caption `c4` now stays 0.5s longer (needs 1.5s to read)\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":1}}"
   },
-  "autofix: fixed 2 issue(s); lint is clean",
+  "autofix: fixed 4 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -292,15 +292,15 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Projectile motion\\\", 13s, 26 objects, 26 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Projectile motion\",\"duration\":13,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"ball_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Projectile motion\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale_lbl\",\"kind\":\"text\",\"name\":\"10 m\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\",\"nam"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Projectile motion\\\", 15.4s, 26 objects, 26 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Projectile motion\",\"duration\":15.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"ball_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Projectile motion\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_scale_lbl\",\"kind\":\"text\",\"name\":\"10 m\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\","
   },
-  "duration: 13s",
+  "duration: 15.4s",
   {
    "tool": "scene_save",
    "args": {
-    "name": "physics-projectile"
+    "path": "projects/physics/projectile/scene.json"
    },
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-projectile` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-projectile.json)\",\"warnings\":[]}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/projectile/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/projectile/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/projectile/scene.json\"}}"
   },
   {
    "tool": "export_video",
@@ -310,9 +310,9 @@
     "fps": 30,
     "path": "exports/physics/projectile.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/projectile.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":390,\"encoded_frames\":390,\"duration\":13,\"scene_duration\":13,\"size_bytes\":986618,\"elapsed_s\":4.87}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/projectile.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":462,\"encoded_frames\":462,\"duration\":15.4,\"scene_duration\":15.4,\"size_bytes\":1126977,\"elapsed_s\":4.1}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/projectile.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":390,\"encoded_frames\":390,\"duration\":13,\"scene_duration\":13,\"size_bytes\":986618,\"elapsed_s\":4.87}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/projectile.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":462,\"encoded_frames\":462,\"duration\":15.4,\"scene_duration\":15.4,\"size_bytes\":1126977,\"elapsed_s\":4.1}",
   "done"
  ]
 }

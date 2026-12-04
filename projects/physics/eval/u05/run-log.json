@@ -261,6 +261,7 @@
    },
    "r": "{\"created\":[\"o1_sun\",\"o1_sun_lbl\",\"o1_path\",\"o1_trail\",\"o1\",\"o1_v\",\"o1_info\"],\"changed\":[],\"summary\":\"orbit `o1`: T = 2.828427 s (Kepler 2.828427 s), energy drift 1.58e-14\",\"warnings\":[],\"data\":{\"id\":\"o1\",\"e_tracker\":\"o1_E\",\"a\":2,\"b\":2,\"eccentricity\":0,\"gm\":39.47841760435743,\"period\":2.828427,\"period_kepler\":2.828427,\"t2_over_a3\":1,\"kepler_constant\":1,\"energy_drift\":1.5838466823449203e-14,\"angular_momentum_drift\":7.796504848417903e-15,\"max_ellipse_error\":5.385211140539194e-14,\"perihelion\":2,\"aphelion\":2,\"speed_perihelion\":4.442883,\"speed_aphelion\":4.442883,\"total_energy\":-9.869604,\"wedge_areas"
   },
+  "t2 10.5 keys id,e_tracker,a,b,eccentricity,gm,period,period_kepler,t2_over_a3,kepler_constant,energy_drift,angular_momentum_drift,max_ellipse_error,perihelion,aphelion,speed_perihelion,speed_aphelion,total_energy,wedge_areas,wedge_duration,keyframes,x_expr,y_expr,start,motion_starts,motion_end,end,time_scale,fade_out_at,chain_start",
   {
    "tool": "phys_orbit",
    "args": {
@@ -340,7 +341,7 @@
      230,
      330
     ],
-    "start": 10.6
+    "start": 10.5
    },
    "r": "{\"created\":[\"eb\",\"eb_ke\",\"eb_ke_lbl\",\"eb_pe\",\"eb_pe_lbl\",\"eb_ylab\"],\"changed\":[],\"summary\":\"energy bars `eb`\",\"warnings\":[],\"data\":{\"ke_expr\":\"39.47841760435743*(1/(2*(1-0.6*cos(o2_E)))-1/(2*2))\",\"pe_expr\":\"39.47841760435743/(2*(1-0.6*cos(o2_E)))\",\"e_max\":50,\"ke0\":39.478418,\"pe0\":49.348022,\"total0\":88.82644}}"
   },
@@ -417,9 +418,9 @@
     "text": "KE = 9.9 J/kg",
     "at": [
      1010,
-     505
+     530
     ],
-    "size": 28,
+    "size": 26,
     "align": "left"
    },
    "r": "{\"created\":[\"rd1\"],\"changed\":[],\"summary\":\"text `rd1`: \\\"KE = 9.9 J/kg\\\"\",\"warnings\":[]}"
@@ -431,9 +432,9 @@
     "text": "-PE = 19.7 J/kg",
     "at": [
      1010,
-     543
+     568
     ],
-    "size": 28,
+    "size": 26,
     "align": "left"
    },
    "r": "{\"created\":[\"rd2\"],\"changed\":[],\"summary\":\"text `rd2`: \\\"-PE = 19.7 J/kg\\\"\",\"warnings\":[]}"
@@ -445,9 +446,9 @@
     "text": "E = -9.87 J/kg",
     "at": [
      1010,
-     581
+     606
     ],
-    "size": 28,
+    "size": 26,
     "align": "left"
    },
    "r": "{\"created\":[\"rd3\"],\"changed\":[],\"summary\":\"text `rd3`: \\\"E = -9.87 J/kg\\\"\",\"warnings\":[]}"
@@ -459,9 +460,9 @@
     "template": "KE = {39.47841760435743*(1/(2*(1-0.6*cos(o2_E)))-1/(2*2)):.1f} J/kg",
     "at": [
      1010,
-     505
+     530
     ],
-    "size": 28,
+    "size": 26,
     "align": "left"
    },
    "r": "{\"created\":[\"re1\"],\"changed\":[],\"summary\":\"live text `re1`: \\\"KE = {39.47841760435743*(1/(2*\\\"\",\"warnings\":[]}"
@@ -473,9 +474,9 @@
     "template": "-PE = {39.47841760435743/(2*(1-0.6*cos(o2_E))):.1f} J/kg",
     "at": [
      1010,
-     543
+     568
     ],
-    "size": 28,
+    "size": 26,
     "align": "left"
    },
    "r": "{\"created\":[\"re2\"],\"changed\":[],\"summary\":\"live text `re2`: \\\"-PE = {39.47841760435743/(2*(1\\\"\",\"warnings\":[]}"
@@ -487,9 +488,9 @@
     "template": "E = {39.47841760435743*(1/(2*(1-0.6*cos(o2_E)))-1/(2*2))-39.47841760435743/(2*(1-0.6*cos(o2_E))):.2f} J/kg",
     "at": [
      1010,
-     581
+     606
     ],
-    "size": 28,
+    "size": 26,
     "align": "left"
    },
    "r": "{\"created\":[\"re3\"],\"changed\":[],\"summary\":\"live text `re3`: \\\"E = {39.47841760435743*(1/(2*(\\\"\",\"warnings\":[]}"
@@ -520,10 +521,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "rd1",
-    "start": 10.2,
-    "duration": 0.3
+    "start": 10.35,
+    "duration": 0.15
    },
-   "r": "{\"created\":[\"fadeout_rd1\"],\"changed\":[\"rd1\"],\"summary\":\"fade out `rd1` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_rd1\",\"start\":10.2,\"end\":10.5}}"
+   "r": "{\"created\":[\"fadeout_rd1\"],\"changed\":[\"rd1\"],\"summary\":\"fade out `rd1` at 10.35s for 0.15s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_rd1\",\"start\":10.35,\"end\":10.5}}"
   },
   {
    "tool": "anim_fade_in",
@@ -538,10 +539,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "rd2",
-    "start": 10.2,
-    "duration": 0.3
+    "start": 10.35,
+    "duration": 0.15
    },
-   "r": "{\"created\":[\"fadeout_rd2\"],\"changed\":[\"rd2\"],\"summary\":\"fade out `rd2` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_rd2\",\"start\":10.2,\"end\":10.5}}"
+   "r": "{\"created\":[\"fadeout_rd2\"],\"changed\":[\"rd2\"],\"summary\":\"fade out `rd2` at 10.35s for 0.15s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_rd2\",\"start\":10.35,\"end\":10.5}}"
   },
   {
    "tool": "anim_fade_in",
@@ -556,91 +557,91 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "rd3",
-    "start": 10.2,
-    "duration": 0.3
+    "start": 10.35,
+    "duration": 0.15
    },
-   "r": "{\"created\":[\"fadeout_rd3\"],\"changed\":[\"rd3\"],\"summary\":\"fade out `rd3` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_rd3\",\"start\":10.2,\"end\":10.5}}"
+   "r": "{\"created\":[\"fadeout_rd3\"],\"changed\":[\"rd3\"],\"summary\":\"fade out `rd3` at 10.35s for 0.15s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_rd3\",\"start\":10.35,\"end\":10.5}}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "re1",
-    "start": 10.6,
+    "start": 10.5,
     "duration": 0
    },
-   "r": "{\"created\":[\"fadein_re1\"],\"changed\":[\"re1\"],\"summary\":\"fade in `re1` at 10.6s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_re1\",\"start\":10.6,\"end\":10.6}}"
+   "r": "{\"created\":[\"fadein_re1\"],\"changed\":[\"re1\"],\"summary\":\"fade in `re1` at 10.5s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_re1\",\"start\":10.5,\"end\":10.5}}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "re2",
-    "start": 10.6,
+    "start": 10.5,
     "duration": 0
    },
-   "r": "{\"created\":[\"fadein_re2\"],\"changed\":[\"re2\"],\"summary\":\"fade in `re2` at 10.6s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_re2\",\"start\":10.6,\"end\":10.6}}"
+   "r": "{\"created\":[\"fadein_re2\"],\"changed\":[\"re2\"],\"summary\":\"fade in `re2` at 10.5s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_re2\",\"start\":10.5,\"end\":10.5}}"
   },
   {
    "tool": "anim_fade_in",
    "args": {
     "target": "re3",
-    "start": 10.6,
+    "start": 10.5,
     "duration": 0
    },
-   "r": "{\"created\":[\"fadein_re3\"],\"changed\":[\"re3\"],\"summary\":\"fade in `re3` at 10.6s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_re3\",\"start\":10.6,\"end\":10.6}}"
+   "r": "{\"created\":[\"fadein_re3\"],\"changed\":[\"re3\"],\"summary\":\"fade in `re3` at 10.5s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_re3\",\"start\":10.5,\"end\":10.5}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "eb1",
-    "start": 10.2,
-    "duration": 0.3
+    "start": 10.35,
+    "duration": 0.15
    },
-   "r": "{\"created\":[\"fadeout_eb1\"],\"changed\":[\"eb1\"],\"summary\":\"fade out `eb1` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1\",\"start\":10.2,\"end\":10.5}}"
+   "r": "{\"created\":[\"fadeout_eb1\"],\"changed\":[\"eb1\"],\"summary\":\"fade out `eb1` at 10.35s for 0.15s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1\",\"start\":10.35,\"end\":10.5}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "eb1_ke",
-    "start": 10.2,
-    "duration": 0.3
+    "start": 10.35,
+    "duration": 0.15
    },
-   "r": "{\"created\":[\"fadeout_eb1_ke\"],\"changed\":[\"eb1_ke\"],\"summary\":\"fade out `eb1_ke` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_ke\",\"start\":10.2,\"end\":10.5}}"
+   "r": "{\"created\":[\"fadeout_eb1_ke\"],\"changed\":[\"eb1_ke\"],\"summary\":\"fade out `eb1_ke` at 10.35s for 0.15s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_ke\",\"start\":10.35,\"end\":10.5}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "eb1_pe",
-    "start": 10.2,
-    "duration": 0.3
+    "start": 10.35,
+    "duration": 0.15
    },
-   "r": "{\"created\":[\"fadeout_eb1_pe\"],\"changed\":[\"eb1_pe\"],\"summary\":\"fade out `eb1_pe` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_pe\",\"start\":10.2,\"end\":10.5}}"
+   "r": "{\"created\":[\"fadeout_eb1_pe\"],\"changed\":[\"eb1_pe\"],\"summary\":\"fade out `eb1_pe` at 10.35s for 0.15s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_pe\",\"start\":10.35,\"end\":10.5}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "eb1_ke_lbl",
-    "start": 10.2,
-    "duration": 0.3
+    "start": 10.35,
+    "duration": 0.15
    },
-   "r": "{\"created\":[\"fadeout_eb1_ke_lbl\"],\"changed\":[\"eb1_ke_lbl\"],\"summary\":\"fade out `eb1_ke_lbl` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_ke_lbl\",\"start\":10.2,\"end\":10.5}}"
+   "r": "{\"created\":[\"fadeout_eb1_ke_lbl\"],\"changed\":[\"eb1_ke_lbl\"],\"summary\":\"fade out `eb1_ke_lbl` at 10.35s for 0.15s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_ke_lbl\",\"start\":10.35,\"end\":10.5}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "eb1_pe_lbl",
-    "start": 10.2,
-    "duration": 0.3
+    "start": 10.35,
+    "duration": 0.15
    },
-   "r": "{\"created\":[\"fadeout_eb1_pe_lbl\"],\"changed\":[\"eb1_pe_lbl\"],\"summary\":\"fade out `eb1_pe_lbl` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_pe_lbl\",\"start\":10.2,\"end\":10.5}}"
+   "r": "{\"created\":[\"fadeout_eb1_pe_lbl\"],\"changed\":[\"eb1_pe_lbl\"],\"summary\":\"fade out `eb1_pe_lbl` at 10.35s for 0.15s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_pe_lbl\",\"start\":10.35,\"end\":10.5}}"
   },
   {
    "tool": "anim_fade_out",
    "args": {
     "target": "eb1_ylab",
-    "start": 10.2,
-    "duration": 0.3
+    "start": 10.35,
+    "duration": 0.15
    },
-   "r": "{\"created\":[\"fadeout_eb1_ylab\"],\"changed\":[\"eb1_ylab\"],\"summary\":\"fade out `eb1_ylab` at 10.2s for 0.3s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_ylab\",\"start\":10.2,\"end\":10.5}}"
+   "r": "{\"created\":[\"fadeout_eb1_ylab\"],\"changed\":[\"eb1_ylab\"],\"summary\":\"fade out `eb1_ylab` at 10.35s for 0.15s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_eb1_ylab\",\"start\":10.35,\"end\":10.5}}"
   },
   "end 26.3",
   {
@@ -976,7 +977,7 @@
    "args": {
     "path": "projects/physics/eval/u05/scene.json"
    },
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/u05/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/projects/physics/eval/u05/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/projects/physics/eval/u05/scene.json\"}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/u05/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/u05/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/u05/scene.json\"}}"
   },
   {
    "tool": "export_video",
@@ -986,9 +987,9 @@
     "fps": 30,
     "path": "exports/physics/eval/u05.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":819,\"encoded_frames\":819,\"duration\":27.3,\"scene_duration\":27.3,\"size_bytes\":2742487,\"elapsed_s\":15.45}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":819,\"encoded_frames\":819,\"duration\":27.3,\"scene_duration\":27.3,\"size_bytes\":2696496,\"elapsed_s\":11.38}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/.claude/worktrees/phys-phase0/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":819,\"encoded_frames\":819,\"duration\":27.3,\"scene_duration\":27.3,\"size_bytes\":2742487,\"elapsed_s\":15.45}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/u05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":819,\"encoded_frames\":819,\"duration\":27.3,\"scene_duration\":27.3,\"size_bytes\":2696496,\"elapsed_s\":11.38}",
   "done"
  ]
 }

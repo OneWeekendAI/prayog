@@ -38,6 +38,14 @@ fn cases() -> Vec<Case> {
             vec![],
             json!({"id": "pend", "length": 1.5, "angle": 30, "periods": 1, "start": 0}),
         ),
+        ("phys_solve", "sol", big.clone(), vec![], json!({"id": "sol", "preset": "damped_spring", "start": 0})),
+        (
+            "phys_solve",
+            "dp",
+            json!({"x_min": -3, "x_max": 3, "y_min": -3, "y_max": 1, "start": 0}),
+            vec![],
+            json!({"id": "dp", "preset": "double_pendulum", "sim_time": 2, "start": 0}),
+        ),
         ("phys_free_body", "fbd", big.clone(), vec![], json!({"id": "fbd", "mass": 2, "angle": 30, "mu": 0.2, "start": 0})),
         (
             "phys_energy_bars",
@@ -48,7 +56,48 @@ fn cases() -> Vec<Case> {
         ),
         ("phys_collision", "coll", big.clone(), vec![], json!({"id": "coll", "m1": 2, "v1": 3, "m2": 1, "v2": 0, "kind": "elastic", "start": 0})),
         ("phys_circular", "circ", sq.clone(), vec![], json!({"id": "circ", "radius": 2, "period": 2, "mass": 1, "start": 0})),
-        ("phys_orbit", "orbit", sq, vec![], json!({"id": "orbit", "a": 3, "e": 0.5, "orbits": 1, "start": 0})),
+        ("phys_orbit", "orbit", sq.clone(), vec![], json!({"id": "orbit", "a": 3, "e": 0.5, "orbits": 1, "start": 0})),
+        ("phys_rays", "rays", sq.clone(), vec![], json!({"id": "rays", "mode": "refraction", "n1": 1, "n2": 1.5, "angle": 30, "start": 0})),
+        ("phys_rays", "mir", sq.clone(), vec![], json!({"id": "mir", "mode": "mirror", "angle": 30, "start": 0})),
+        ("phys_rays", "shd", sq.clone(), vec![], json!({"id": "shd", "mode": "shadow", "start": 0})),
+        ("phys_circuit", "circ", sq.clone(), vec![], json!({"id": "circ", "layout": "single", "v": 9, "resistors": [6], "start": 0})),
+        ("phys_circuit", "par", sq.clone(), vec![], json!({"id": "par", "layout": "parallel", "v": 9, "resistors": [6, 3], "bulb": true, "start": 0})),
+        ("phys_lever", "lev", sq.clone(), vec![], json!({"id": "lev", "mode": "lever", "start": 0})),
+        ("phys_lever", "pul", sq.clone(), vec![], json!({"id": "pul", "mode": "pulley", "kind": "movable", "start": 0})),
+        ("phys_particles", "gas", sq.clone(), vec![], json!({"id": "gas", "state": "gas", "start": 0})),
+        ("phys_particles", "mlt", sq.clone(), vec![], json!({"id": "mlt", "temps": [0, 25, 120], "start": 0})),
+        ("phys_fluid", "fp", sq.clone(), vec![], json!({"id": "fp", "mode": "pressure", "start": 0})),
+        ("phys_fluid", "fb", sq.clone(), vec![], json!({"id": "fb", "mode": "buoyancy", "start": 0})),
+        ("phys_field", "fld", sq.clone(), vec![], json!({"id": "fld", "charges": [{"x": -2, "y": 0, "q": 2}, {"x": 2, "y": 0, "q": -2}], "lines": true, "start": 0})),
+        ("phys_wavefield", "wf", sq.clone(), vec![], json!({"id": "wf", "mode": "slits", "grid": [24, 24], "start": 0})),
+        ("phys_quantum", "qb", sq.clone(), vec![], json!({"id": "qb", "mode": "box", "start": 0})),
+        ("phys_quantum", "qt", sq.clone(), vec![], json!({"id": "qt", "mode": "barrier", "start": 0})),
+        ("phys_quantum", "qp", sq.clone(), vec![], json!({"id": "qp", "mode": "packet", "start": 0})),
+        ("phys_quantum", "qh", sq.clone(), vec![], json!({"id": "qh", "mode": "hydrogen", "start": 0})),
+        ("phys_spacetime", "stf", sq.clone(), vec![], json!({"id": "stf", "mode": "frame", "start": 0})),
+        ("phys_spacetime", "ste", sq.clone(), vec![], json!({"id": "ste", "mode": "events", "start": 0})),
+        ("phys_spacetime", "std", sq.clone(), vec![], json!({"id": "std", "mode": "dilation", "start": 0})),
+        ("phys_spacetime", "stc", sq.clone(), vec![], json!({"id": "stc", "mode": "contraction", "start": 0})),
+        ("phys_coupled", "cm", json!({"x_min": 0, "x_max": 16, "y_min": 0, "y_max": 9, "start": 0}), vec![], json!({"id": "cm", "mode": "modes", "start": 0})),
+        ("phys_coupled", "cp", json!({"x_min": 0, "x_max": 16, "y_min": 0, "y_max": 9, "start": 0}), vec![], json!({"id": "cp", "mode": "double_pendulum", "start": 0})),
+        ("phys_fourier", "fs", json!({"x_min": 0, "x_max": 16, "y_min": 0, "y_max": 9, "start": 0}), vec![], json!({"id": "fs", "wave": "square", "n": 5, "start": 0})),
+        ("phys_maxwell", "mb", sq.clone(), vec![], json!({"id": "mb", "start": 0})),
+        ("phys_bfield", "bf", json!({"x_min": -8, "x_max": 8, "y_min": -4.5, "y_max": 4.5, "start": 0}), vec![], json!({"id": "bf", "start": 0})),
+        ("phys_induction", "ind", json!({"x_min": -8, "x_max": 8, "y_min": -4.5, "y_max": 4.5, "start": 0}), vec![], json!({"id": "ind", "mode": "loop", "start": 0})),
+        ("phys_induction", "indm", json!({"x_min": -8, "x_max": 8, "y_min": -4.5, "y_max": 4.5, "start": 0}), vec![], json!({"id": "indm", "mode": "loop", "motion": "magnet", "start": 0})),
+        ("phys_induction", "rc", json!({"x_min": -8, "x_max": 8, "y_min": -4.5, "y_max": 4.5, "start": 0}), vec![], json!({"id": "rc", "mode": "rc", "start": 0})),
+        ("phys_induction", "lc", json!({"x_min": -8, "x_max": 8, "y_min": -4.5, "y_max": 4.5, "start": 0}), vec![], json!({"id": "lc", "mode": "lc", "start": 0})),
+        ("phys_gas", "gas", json!({"x_min": -8, "x_max": 8, "y_min": -4.5, "y_max": 4.5, "start": 0}), vec![], json!({"id": "gas", "process": "isothermal", "start": 0})),
+        ("phys_gas", "cyc", json!({"x_min": -8, "x_max": 8, "y_min": -4.5, "y_max": 4.5, "start": 0}), vec![], json!({"id": "cyc", "process": "cycle", "start": 0})),
+        ("phys_sky", "dn", sq.clone(), vec![], json!({"id": "dn", "mode": "day_night", "start": 0})),
+        ("phys_sky", "sea", sq.clone(), vec![], json!({"id": "sea", "mode": "seasons", "start": 0})),
+        ("phys_sky", "ph", sq.clone(), vec![], json!({"id": "ph", "mode": "phases", "eclipse": true, "start": 0})),
+        ("phys_lens", "lens", json!({"x_min": -45, "x_max": 45, "y_min": -20, "y_max": 20, "start": 0}), vec![], json!({"id": "lens", "f": 10, "u": -30, "start": 0})),
+        ("phys_lens", "mlens", json!({"x_min": -45, "x_max": 45, "y_min": -20, "y_max": 20, "start": 0}), vec![], json!({"id": "mlens", "kind": "mirror", "f": 10, "sweep": [-40, -30], "start": 0})),
+        ("phys_doppler", "dop", json!({"x_min": 0, "x_max": 20, "y_min": -5, "y_max": 5, "start": 0}), vec![], json!({"id": "dop", "f0": 100, "c": 340, "vs": 34, "start": 0})),
+        ("phys_rotation", "tq", json!({"x_min": 0, "x_max": 16, "y_min": 0, "y_max": 9, "start": 0}), vec![], json!({"id": "tq", "mode": "torque", "start": 0})),
+        ("phys_rotation", "rl", json!({"x_min": 0, "x_max": 16, "y_min": 0, "y_max": 9, "start": 0}), vec![], json!({"id": "rl", "mode": "rolling", "start": 0})),
+        ("phys_rotation", "bk", json!({"x_min": 0, "x_max": 16, "y_min": 0, "y_max": 9, "start": 0}), vec![], json!({"id": "bk", "mode": "banked", "start": 0})),
         (
             "phys_wave",
             "wave",
@@ -63,7 +112,7 @@ fn cases() -> Vec<Case> {
 fn every_phys_tool_is_visible_at_t0() {
     let mut failures = vec![];
     let cs = cases();
-    assert_eq!(cs.len(), 14, "all 14 phys tools");
+    assert_eq!(cs.len(), 57, "phys_fourier and phys_maxwell plus phys_coupled modes and double_pendulum plus all 17 phys tools plus phys_lever lever and pulley, plus two phys_solve presets and two extra phys_rays modes plus the series/parallel phys_circuit layouts plus three phys_sky modes plus phys_field plus phys_wavefield plus four phys_quantum modes plus four phys_spacetime modes plus phys_bfield plus four phys_induction scenes plus two phys_gas scenes plus phys_lens (lens and mirror) and phys_doppler plus three phys_rotation modes");
     for (tool, prefix, wargs, setup, args) in cs {
         let mut s = all_on();
         call(&mut s, "text_title", json!({"id": "title", "text": "T"})).unwrap();
@@ -102,7 +151,9 @@ fn every_phys_tool_is_visible_at_t0() {
             if !vis(&|id| id.starts_with(prefix)) {
                 failures.push(format!("{tool}: no visible `{prefix}*` item at t=0"));
             }
-            if !vis(&|id| id == "world") {
+            // pictorial 2.5D scenes (a circuit, a spring) hide the world's axes on purpose: nothing of it is drawn
+            let axes_off = s.scene()["objects"].as_array().unwrap().iter().any(|o| o["id"] == "world" && o["show_x_axis"] == json!(false) && o["show_y_axis"] == json!(false));
+            if !axes_off && !vis(&|id| id == "world") {
                 failures.push(format!("{tool}: world axes invisible at t=0"));
             }
         }

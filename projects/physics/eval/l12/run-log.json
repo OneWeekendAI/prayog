@@ -1,0 +1,461 @@
+{
+ "checks": [
+  {
+   "what": "f ahead",
+   "expr": "f*c/(c-v)",
+   "vars": {
+    "f": 440,
+    "c": 340,
+    "v": 34
+   },
+   "cas": 488.8888888888889,
+   "tool": 488.888889,
+   "ok": true
+  },
+  {
+   "what": "f behind",
+   "expr": "f*c/(c+v)",
+   "vars": {
+    "f": 440,
+    "c": 340,
+    "v": 34
+   },
+   "cas": 400,
+   "tool": 400,
+   "ok": true
+  },
+  {
+   "what": "f ahead at 0.8c",
+   "expr": "f*c/(c-v)",
+   "vars": {
+    "f": 440,
+    "c": 340,
+    "v": 272
+   },
+   "cas": 2200,
+   "tool": 2200,
+   "ok": true
+  },
+  {
+   "what": "f behind at 0.8c",
+   "expr": "f*c/(c+v)",
+   "vars": {
+    "f": 440,
+    "c": 340,
+    "v": 272
+   },
+   "cas": 244.44444444444446,
+   "tool": 244.444444,
+   "ok": true
+  },
+  {
+   "what": "Mach number",
+   "expr": "v/c",
+   "vars": {
+    "v": 680,
+    "c": 340
+   },
+   "cas": 2,
+   "tool": 2,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "The Doppler effect",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"The Doppler effect\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Doppler effect: f' = f c / (c - vs)",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Doppler effect: f' = f c / (c \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": 0,
+    "x_max": 30,
+    "y_min": -4.65,
+    "y_max": 4.65,
+    "y_axis": false,
+    "scale_bar": false,
+    "axis_labels": false,
+    "rect": [
+     60,
+     135,
+     1160,
+     360
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\"],\"changed\":[],\"summary\":\"world `world`: x 0..30 m, y -4.65..4.65 m, g = 9.81 m/s^2, 38.7 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[0,30],\"y_range\":[-4.65,4.65],\"rect\":[60,135,1160,360],\"px_per_m\":[38.6667,38.7097],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_doppler",
+   "args": {
+    "id": "d1",
+    "f0": 440,
+    "c": 340,
+    "vs": 34,
+    "size": 0.3,
+    "duration": 12,
+    "max_wavefronts": 150,
+    "fade_out": true,
+    "start": 0
+   },
+   "r": "{\"created\":[\"d1_source\",\"d1_source_lbl\",\"d1_obs_back\",\"d1_obs_back_lbl\",\"d1_obs_front\",\"d1_obs_front_lbl\",\"d1_info\",\"d1_slow\",\"d1_read_back\",\"d1_read_front\",\"d1_w0\",\"d1_w1\",\"d1_w2\",\"d1_w3\",\"d1_w4\",\"d1_w5\",\"d1_w6\",\"d1_w7\",\"d1_w8\",\"d1_w9\",\"d1_w10\",\"d1_w11\",\"d1_w12\",\"d1_w13\",\"d1_w14\",\"d1_w15\",\"d1_w16\",\"d1_w17\",\"d1_w18\",\"d1_w19\",\"d1_w20\",\"d1_w21\",\"d1_w22\",\"d1_w23\",\"d1_w24\",\"d1_w25\",\"d1_w26\",\"d1_w27\",\"d1_w28\",\"d1_w29\",\"d1_w30\",\"d1_w31\",\"d1_w32\",\"d1_w33\",\"d1_w34\",\"d1_w35\",\"d1_w36\",\"d1_w37\",\"d1_w38\",\"d1_w39\",\"d1_w40\",\"d1_w41\",\"d1_w42\",\"d1_w43\",\"d1_w44\",\"d1_w45\",\"d1_w46\",\"d1_w47\",\"d1_w48\",\"d1_w49\",\"d1"
+  },
+  "{\"f0\":440,\"c\":340,\"vs\":34,\"mach\":0.1,\"supersonic\":false,\"f_front\":488.888889,\"f_behind\":400,\"T_emit\":0.0022727272727272726,\"wavelength\":0.772727,\"centre_spacing\":0.077273,\"slow\":0.022059,\"physical_time\":0.264706,\"source_start\":[9,0],\"observers\":{\"front\":[28.2,0],\"behind\":[1.8,0]},\"wavefronts\":[{\"k\":",
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "d1_w111",
+    "start": 12.35,
+    "duration": 0.45
+   },
+   "r": "{\"created\":[\"fadeout_d1_w111\"],\"changed\":[\"d1_w111\"],\"summary\":\"fade out `d1_w111` at 12.35s for 0.45s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_d1_w111\",\"start\":12.35,\"end\":12.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "d1_w112",
+    "start": 12.439,
+    "duration": 0.45
+   },
+   "r": "{\"created\":[\"fadeout_d1_w112\"],\"changed\":[\"d1_w112\"],\"summary\":\"fade out `d1_w112` at 12.439s for 0.45s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_d1_w112\",\"start\":12.439,\"end\":12.889}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "d1_w113",
+    "start": 12.542,
+    "duration": 0.45
+   },
+   "r": "{\"created\":[\"fadeout_d1_w113\"],\"changed\":[\"d1_w113\"],\"summary\":\"fade out `d1_w113` at 12.542s for 0.45s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_d1_w113\",\"start\":12.542,\"end\":12.992}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "d1_w114",
+    "start": 12.645,
+    "duration": 0.45
+   },
+   "r": "{\"created\":[\"fadeout_d1_w114\"],\"changed\":[\"d1_w114\"],\"summary\":\"fade out `d1_w114` at 12.645s for 0.45s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_d1_w114\",\"start\":12.645,\"end\":13.095}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "d1_w115",
+    "start": 12.748,
+    "duration": 0.45
+   },
+   "r": "{\"created\":[\"fadeout_d1_w115\"],\"changed\":[\"d1_w115\"],\"summary\":\"fade out `d1_w115` at 12.748s for 0.45s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_d1_w115\",\"start\":12.748,\"end\":13.198}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "d1_w116",
+    "start": 12.852,
+    "duration": 0.45
+   },
+   "r": "{\"created\":[\"fadeout_d1_w116\"],\"changed\":[\"d1_w116\"],\"summary\":\"fade out `d1_w116` at 12.852s for 0.45s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_d1_w116\",\"start\":12.852,\"end\":13.302}}"
+  },
+  {
+   "tool": "phys_doppler",
+   "args": {
+    "id": "d2",
+    "f0": 440,
+    "c": 340,
+    "vs": 272,
+    "size": 0.3,
+    "duration": 10,
+    "fade_out": true,
+    "start": 12.5
+   },
+   "r": "{\"created\":[\"d2_source\",\"d2_source_lbl\",\"d2_obs_back\",\"d2_obs_back_lbl\",\"d2_obs_front\",\"d2_obs_front_lbl\",\"d2_info\",\"d2_slow\",\"d2_read_back\",\"d2_read_front\",\"d2_w0\",\"d2_w1\",\"d2_w2\",\"d2_w3\",\"d2_w4\",\"d2_w5\",\"d2_w6\",\"d2_w7\",\"d2_w8\",\"d2_w9\",\"d2_w10\",\"d2_w11\",\"d2_w12\",\"d2_w13\",\"d2_w14\"],\"changed\":[],\"summary\":\"doppler `d2`: f' = 2200 Hz ahead, 244.4444 Hz behind (f0 = 440 Hz, vs = 272 m/s, c = 340 m/s)\",\"warnings\":[],\"data\":{\"f0\":440,\"c\":340,\"vs\":272,\"mach\":0.8,\"supersonic\":false,\"f_front\":2200,\"f_behind\":244.444444,\"T_emit\":0.0022727272727272726,\"wavelength\":0.772727,\"centre_spacing\":0.618182,\"slo"
+  },
+  "{\"f0\":440,\"c\":340,\"vs\":272,\"mach\":0.8,\"supersonic\":false,\"f_front\":2200,\"f_behind\":244.444444,\"T_emit\":0.0022727272727272726,\"wavelength\":0.772727,\"centre_spacing\":0.618182,\"slow\":0.003309,\"physical_time\":0.033088,\"source_start\":[9,0],\"observers\":{\"front\":[28.2,0],\"behind\":[1.8,0]},\"wavefronts\":[{\"k",
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "d2_w14",
+    "start": 23.016000000000002,
+    "duration": 0.45
+   },
+   "r": "{\"created\":[\"fadeout_d2_w14\"],\"changed\":[\"d2_w14\"],\"summary\":\"fade out `d2_w14` at 23.016s for 0.45s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_d2_w14\",\"start\":23.016,\"end\":23.466}}"
+  },
+  {
+   "tool": "phys_doppler",
+   "args": {
+    "id": "d3",
+    "f0": 440,
+    "c": 340,
+    "vs": 680,
+    "size": 0.3,
+    "duration": 7,
+    "fade_out": false,
+    "start": 23
+   },
+   "r": "{\"created\":[\"d3_source\",\"d3_source_lbl\",\"d3_obs_back\",\"d3_obs_back_lbl\",\"d3_obs_front\",\"d3_obs_front_lbl\",\"d3_info\",\"d3_slow\",\"d3_read_back\",\"d3_read_front\",\"d3_w0\",\"d3_w1\",\"d3_w2\",\"d3_w3\",\"d3_w4\",\"d3_w5\",\"d3_cone_up\",\"d3_cone_down\",\"d3_mach\"],\"changed\":[],\"summary\":\"doppler `d3`: Mach 2 (vs = 680 m/s >= c = 340 m/s), shock cone, behind f' = 146.6667 Hz\",\"warnings\":[],\"data\":{\"f0\":440,\"c\":340,\"vs\":680,\"mach\":2,\"supersonic\":true,\"f_front\":null,\"f_behind\":146.666667,\"T_emit\":0.0022727272727272726,\"wavelength\":0.772727,\"centre_spacing\":1.545455,\"slow\":0.001891,\"physical_time\":0.013235,\"source_sta"
+  },
+  "{\"f0\":440,\"c\":340,\"vs\":680,\"mach\":2,\"supersonic\":true,\"f_front\":null,\"f_behind\":146.666667,\"T_emit\":0.0022727272727272726,\"wavelength\":0.772727,\"centre_spacing\":1.545455,\"slow\":0.001891,\"physical_time\":0.013235,\"source_start\":[9,0],\"observers\":{\"front\":[28.2,0],\"behind\":[1.8,0]},\"wavefronts\":[{\"k\":0",
+  "ends 12.5 23 30.8",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "f*c/(c-v)",
+    "vars": {
+     "f": 440,
+     "c": 340,
+     "v": 34
+    }
+   },
+   "r": "488.8888888888889"
+  },
+  "check ok: f ahead = 488.8888888888889",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "f*c/(c+v)",
+    "vars": {
+     "f": 440,
+     "c": 340,
+     "v": 34
+    }
+   },
+   "r": "400"
+  },
+  "check ok: f behind = 400",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "f*c/(c-v)",
+    "vars": {
+     "f": 440,
+     "c": 340,
+     "v": 272
+    }
+   },
+   "r": "2200"
+  },
+  "check ok: f ahead at 0.8c = 2200",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "f*c/(c+v)",
+    "vars": {
+     "f": 440,
+     "c": 340,
+     "v": 272
+    }
+   },
+   "r": "244.44444444444446"
+  },
+  "check ok: f behind at 0.8c = 244.44444444444446",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "v/c",
+    "vars": {
+     "v": 680,
+     "c": 340
+    }
+   },
+   "r": "2"
+  },
+  "check ok: Mach number = 2",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A 440 Hz source moves at 34 m/s (0.1 c). Waves bunch up ahead, stretch out behind."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A 440 Hz source moves at 34 m/\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.9,\"end\":1.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 6.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 6.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":6.6,\"end\":7}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Ahead: 440 x 340 / (340 - 34) = 488.9 Hz. Behind: 440 x 340 / (340 + 34) = 400.0 Hz."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Ahead: 440 x 340 / (340 - 34) \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":7,\"end\":7.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 12.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 12.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":12.1,\"end\":12.5}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Speed up to 272 m/s (0.8 c): ahead 2200.0 Hz, behind 244.4 Hz."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Speed up to 272 m/s (0.8 c): a\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 13.4,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 13.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":13.4,\"end\":13.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 22.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 22.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":22.6,\"end\":23}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "At 680 m/s (Mach 2) the source outruns its waves and makes a shock cone."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"At 680 m/s (Mach 2) the source\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 23.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 23.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":23.9,\"end\":24.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 30.400000000000002,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 30.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":30.4,\"end\":30.8}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"2 issue(s): 0 error(s), 2 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":2,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 5.1s but needs 5.6s to read or hear (84 chars)\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"d3_mach\",\"title\"],\"message\":\"text of `d3_mach` and `title` overlap at t=24.3s\"}]}}"
+  },
+  "lint before autofix: 2 issue(s): [?] caption `c2` is shown for 5.1s but needs 5.6s to read or hear (84 chars) | [?] text of `d3_mach` and `title` overlap at t=24.3s",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.6s longer (needs 5.6s to read)\"},{\"code\":\"text_overlap\",\"ids\":[\"d3_mach\",\"title\"],\"what\":\"moved `title` by (0, -14) so `d3_mach` and `title` no longer overlap\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 2 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"The Doppler effect\\\", 32.4s, 178 objects, 344 actions, 13 vars\",\"warnings\":[],\"data\":{\"title\":\"The Doppler effect\",\"duration\":32.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"d1_t\":0,\"d1_f0\":440,\"d1_c\":340,\"d1_vs\":34,\"d2_t\":0,\"d2_f0\":440,\"d2_c\":340,\"d2_vs\":272,\"d3_t\":0,\"d3_f0\":440,\"d3_c\":340,\"d3_vs\":680},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Doppler effect: f' = f c /…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"d1_source\",\"kind\":\"point\",\"name\":\"moving source\"},{\"i"
+  },
+  "duration: 32.4s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/l12/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/l12/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/l12/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/l12/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/l12.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l12.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":972,\"encoded_frames\":972,\"duration\":32.4,\"scene_duration\":32.4,\"size_bytes\":19946692,\"elapsed_s\":44.61}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l12.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":972,\"encoded_frames\":972,\"duration\":32.4,\"scene_duration\":32.4,\"size_bytes\":19946692,\"elapsed_s\":44.61}",
+  "done"
+ ]
+}

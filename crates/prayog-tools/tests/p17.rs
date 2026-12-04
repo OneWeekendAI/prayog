@@ -165,3 +165,37 @@ fn interactive_slider_registers_a_player_control() {
     assert!(scene(&p).interactive.is_empty());
     assert!(call(&mut s, "ui_slider", json!({"var": "k", "min": 0, "max": 1, "at": [0, 0], "width": 10, "interactive": true, "step": -1})).is_err());
 }
+
+#[test]
+fn ui_quiz_adds_a_question_and_validate_rejects_bad_ones() {
+    let mut s = all_on();
+    let ok = json!({"question": "Which falls first?", "choices": ["heavy", "light", "both"], "answer": 2, "beat": 1.0, "explain": "g is the same."});
+    run(&mut s, "ui_quiz", ok.clone());
+    let q = &scene(&s).quiz;
+    assert_eq!((q.len(), q[0].id.as_str(), q[0].answer, q[0].choices.len()), (1, "quiz1", 2, 3));
+    assert_eq!(q[0].explain.as_deref(), Some("g is the same."));
+    assert!(scene(&s).validate().is_empty(), "{:?}", scene(&s).validate());
+    // same id replaces; no quiz means the key is absent from the JSON
+    run(&mut s, "ui_quiz", json!({"id": "quiz1", "question": "Q", "choices": ["a", "b"], "answer": 0, "beat": 0.5}));
+    assert_eq!(scene(&s).quiz.len(), 1);
+    assert!(all_on().scene().get("quiz").is_none());
+    // tool-level rejections
+    assert!(call(&mut s, "ui_quiz", json!({"question": "Q", "choices": ["a"], "answer": 0, "beat": 0})).is_err());
+    assert!(call(&mut s, "ui_quiz", json!({"question": "Q", "choices": ["a", "b"], "answer": 2, "beat": 0})).is_err());
+    // validate / lint catch hand-edited scenes: answer out of range, one choice, beat past the duration
+    let mut bad = scene(&s);
+    bad.quiz[0].answer = 5;
+    assert!(bad.validate().iter().any(|e| e.contains("out of range")), "{:?}", bad.validate());
+    bad.quiz[0].answer = 0;
+    bad.quiz[0].choices.truncate(1);
+    assert!(bad.validate().iter().any(|e| e.contains("at least 2")));
+    bad.quiz[0].choices = vec!["a".into(), "b".into()];
+    bad.quiz[0].beat = bad.duration + 1.0;
+    assert!(bad.validate().iter().any(|e| e.contains("duration")));
+    // an edit that would leave a bad quiz in the session is rejected outright
+    let e = s.edit(|d| {
+        d.scene["quiz"][0]["answer"] = json!(9);
+        Ok(())
+    });
+    assert!(e.unwrap_err().to_string().contains("quiz"));
+}

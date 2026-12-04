@@ -425,7 +425,39 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     }
     // 12 after phase 3, plus phys_kinematics (phase 5d, G3) and phys_free_fall (phase 0e)
     assert!(names.contains(&"phys_kinematics"));
-    assert_eq!(names.len(), 14);
+    // plus phys_solve (N1, phase 1c)
+    assert!(names.contains(&"phys_solve"));
+    // plus phys_rays (N2)
+    assert!(names.contains(&"phys_rays"));
+    // plus phys_circuit (N4)
+    assert!(names.contains(&"phys_circuit"));
+    // plus phys_particles (N3)
+    assert!(names.contains(&"phys_particles"));
+    // plus phys_fluid (N10)
+    assert!(names.contains(&"phys_fluid"));
+    // plus phys_lever (N9)
+    assert!(names.contains(&"phys_lever"));
+    // plus phys_sky (N8)
+    assert!(names.contains(&"phys_sky"));
+    // plus phys_field (N6)
+    assert!(names.contains(&"phys_field"));
+    // plus phys_lens and phys_doppler (3e), phys_rotation (3f)
+    assert!(names.contains(&"phys_rotation"));
+    assert!(names.contains(&"phys_lens") && names.contains(&"phys_doppler"));
+    // plus phys_bfield (N7)
+    assert!(names.contains(&"phys_bfield"));
+    // plus phys_induction (3c)
+    assert!(names.contains(&"phys_induction"));
+    // plus phys_gas (3d)
+    assert!(names.contains(&"phys_gas"));
+    assert!(names.contains(&"phys_wavefield"));
+    assert!(names.contains(&"phys_quantum"));
+    assert!(names.contains(&"phys_spacetime"));
+    // plus phys_coupled (4d-1)
+    assert!(names.contains(&"phys_coupled"));
+    // plus phys_fourier and phys_maxwell
+    assert!(names.contains(&"phys_fourier") && names.contains(&"phys_maxwell"));
+    assert_eq!(names.len(), 34);
 }
 
 // ---------------------------------------------------------------- 3f recipes

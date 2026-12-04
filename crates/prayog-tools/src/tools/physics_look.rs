@@ -1,0 +1,111 @@
+//! Shared 2.5D look of the physics tools. `style: "2.5d"` (default) adds depth: an earth slab with a lit top plane under the
+//! ground line, shaded and shadowed bodies, a ground contact shadow, a glowing trail and ringed markers. `style: "flat"`
+//! draws none of it (no `style` data, no extra objects). `phys_world` stores its choice on the world (`phys_style`);
+//! the other tools inherit it and a per-tool `style` overrides it.
+use super::look25;
+use super::physics::*;
+use crate::outcome::{Result, ToolError};
+use crate::session::Doc;
+use serde_json::{json, Value};
+
+/// Earthy palette of the shm/circuit pilot looks (the shared floor and solids use `look25`'s palette).
+pub const P_TOP_LIT: &str = "#b08d6a";
+pub const P_TOP_FAR: &str = "#8a6a4f";
+pub const P_FRONT_TOP: &str = "#6b4e3a";
+pub const P_FRONT_BOT: &str = "#2f2119";
+pub const P_EDGE: &str = "#d9b98f";
+pub const P_SHADOW: &str = "#000000";
+
+/// Parse a `style` argument. `None` means "inherit".
+pub fn parse_style(arg: &Option<String>) -> Result<Option<bool>> {
+    match arg.as_deref().map(|s| s.to_lowercase()) {
+        None => Ok(None),
+        Some(s) if matches!(s.as_str(), "2.5d" | "25d" | "2_5d") => Ok(Some(true)),
+        Some(s) if s == "flat" => Ok(Some(false)),
+        Some(s) => Err(ToolError(format!("unknown style `{s}` (`2.5d` (default) or `flat`)"))),
+    }
+}
+
+/// Is the 2.5D look on for a tool: its own `style`, else the world's, else on.
+pub fn is_25d(w: &World, arg: &Option<String>) -> Result<bool> {
+    Ok(parse_style(arg)?.unwrap_or(w.style25))
+}
+
+/// Linear gradient style for a filled polygon (top to bottom), with optional soft shadow and top highlight.
+pub fn slab_style(top: &str, bottom: &str, shadow: Option<(f64, f64, f64)>, highlight: Option<&str>) -> Value {
+    let mut st = json!({"gradient": {"kind": "linear", "angle": 90, "stops": [top, bottom]}});
+    if let Some((dy, blur, op)) = shadow {
+        st["shadow"] = json!({"dx": 0, "dy": dy, "blur": blur, "color": P_SHADOW, "opacity": op});
+    }
+    if let Some(c) = highlight {
+        st["highlight"] = json!({"color": c, "opacity": 0.55, "width": 2});
+    }
+    st
+}
+
+/// A glowing, shaded ball look for the group of a body: radial gradient, top highlight, soft shadow.
+pub fn ball_style() -> Value {
+    json!({"preset": "raised", "gradient": {"kind": "radial", "stops": ["lighter:0.7", "darker:0.35"]},
+        "highlight": {"opacity": 0.7, "width": 3}, "shadow": {"dx": 3, "dy": 6, "blur": 10, "color": P_SHADOW, "opacity": 0.55}})
+}
+
+/// A raised block/cart look: gradient body, bevelled edge, soft shadow.
+pub fn box_style() -> Value {
+    json!({"preset": "raised", "gradient": {"kind": "linear", "angle": 90, "stops": ["lighter:0.35", "darker:0.3"]},
+        "corner_radius": 4, "highlight": {"opacity": 0.6, "width": 2}, "shadow": {"dx": 2, "dy": 6, "blur": 9, "color": P_SHADOW, "opacity": 0.5}})
+}
+
+/// Replace the `style` of the object `id`.
+pub fn set_style(d: &mut Doc, id: &str, st: Value) {
+    if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == id) {
+        o["style"] = st;
+    }
+}
+
+/// Receding floor under the ground line (see `look25::floor_plane`): a lit perspective trapezoid with a faint grid behind the
+/// bodies, a thick slab front below, and a sky panel behind it all. Created before the axes so the axis labels stay readable
+/// on top. `y_min`, `y_max` are the world's y range in metres, `room_below`/`room_side` the pixels left under and beside the world's rect. Returns the ids (to reveal with the ground).
+#[allow(clippy::too_many_arguments)]
+pub fn put_ground_slab(d: &mut Doc, wid: &str, x: [f64; 2], sx: f64, sy: f64, y_min: f64, y_max: f64, room_below: f64, room_side: f64, room_above: f64) -> Result<(Vec<String>, look25::Floor)> {
+    let (top, front, sky) = (format!("{wid}_ground_top"), format!("{wid}_ground_front"), format!("{wid}_sky"));
+    for i in [&top, &front, &sky] {
+        fresh_check(d, i)?;
+    }
+    let px = look25::Px { sx, sy };
+    let mut fl = look25::Floor::default();
+    if y_min < 0.0 {
+        // the world already shows ground below y = 0: the floor only reaches as far as that
+        fl.near_px = (-y_min * sy).clamp(14.0, fl.near_px);
+    }
+    // never past the canvas: shrink the floor to the room the world's rect leaves
+    let total = fl.near_px + fl.thick_px;
+    if total > room_below - 10.0 {
+        let room = (room_below - 10.0).max(0.0);
+        fl.thick_px = (room * 0.28).min(fl.thick_px);
+        fl.near_px = (room - fl.thick_px).min(fl.near_px);
+    }
+    fl.ext_px = fl.ext_px.min(room_side.max(0.0));
+    let mut objs = vec![look25::backdrop(&sky, wid, fl.far_x(px, x), [px.y(fl.far_px), y_max + px.y(26.0).max(px.y(room_above))])];
+    objs.extend(look25::floor_plane(&format!("{wid}_ground"), wid, px, x, fl));
+    Ok((look25::put_all(d, objs)?, fl))
+}
+
+/// Soft contact shadow on the ground plane under a body at x-expression `xe` and height expression `ye`: an ellipse that follows x and
+/// shrinks and fades with height. `half_w` is the body half width in metres, `h_ref` the height (m) at which it is smallest.
+pub fn put_contact_shadow(d: &mut Doc, id: &str, w: &World, xe: &str, ye: &str, half_w: f64, h_ref: f64) -> Result<()> {
+    fresh_check(d, id)?;
+    let n = |v: f64| format!("{}", (v * 1e6).round() / 1e6);
+    let k = format!("max(0.3,1-0.7*max(0,{ye})/{})", n(h_ref.max(0.5)));
+    let (rx, ry) = (half_w * 1.9, 12.0 / w.sy);
+    let cy = 9.0 / w.sy;
+    let pts: Vec<[String; 2]> = (0..28)
+        .map(|i| {
+            let t = std::f64::consts::TAU * i as f64 / 28.0;
+            [format!("({xe})+{}*{k}", n(rx * t.cos())), format!("{}+{}*{k}", n(cy), n(ry * t.sin()))]
+        })
+        .collect();
+    put(d, json!({"id": id, "label": "contact shadow", "type": "polygon", "on": w.id, "closed": true, "color": P_SHADOW, "width": 0, "fill": P_SHADOW, "fill_opacity": 0.5,
+        "opacity": format!("max(0.2,1-0.6*max(0,{ye})/{})", n(h_ref.max(0.5))),
+        "points": pts, "style": {"shadow": {"dx": 0, "dy": 0, "blur": 14, "color": P_SHADOW, "opacity": 0.4}}}));
+    Ok(())
+}

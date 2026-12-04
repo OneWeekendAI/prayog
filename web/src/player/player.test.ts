@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { initSync, Engine } from "../wasm/prayog_wasm";
 import { playerParams } from "./params";
 import {
-  beatIndexAt, beatsOf, hasNarration, narrationUrlFor, syncAudio, captionAt, crossedPause, interactivesOf, nextBeatTime, overridesJson, pauseTimes, prevBeatTime, setOverride, shownValue, snapValue,
+  beatIndexAt, beatsOf, hasNarration, narrationUrlFor, syncAudio, captionAt, crossedPause, crossedQuiz, gradeAnswer, quizzesOf, interactivesOf, nextBeatTime, overridesJson, pauseTimes, prevBeatTime, setOverride, shownValue, snapValue,
   type PlayableScene,
 } from "./player";
 
@@ -125,5 +125,26 @@ describe("voice-over sync", () => {
     expect(syncAudio(20, 19.9, true, 20).play).toBe(false);
     expect(syncAudio(25, 5, true, 20)).toEqual({ play: false, seek: 19.999 });
     expect(syncAudio(-2, 5, false, 20)).toEqual({ play: false, seek: 0 });
+  });
+});
+
+describe("quiz", () => {
+  const q = { id: "q", question: "Which?", choices: ["a", "b", "c"], answer: 1, beat: 4, explain: "b." };
+  const s = { ...scene, quiz: [{ ...q, id: "late", beat: 9 }, q] };
+  it("keeps valid questions in time order and drops bad ones; old scenes have none", () => {
+    expect(quizzesOf(s).map((x) => x.id)).toEqual(["q", "late"]);
+    const bad = { ...scene, quiz: [{ ...q, answer: 3 }, { ...q, choices: ["a"], answer: 0 }, { ...q, beat: scene.duration + 1 }, { ...q, beat: -1 }] };
+    expect(quizzesOf(bad)).toEqual([]);
+    expect(quizzesOf(scene)).toEqual([]);
+  });
+  it("pauses when its beat is passed, once", () => {
+    const qs = quizzesOf(s);
+    expect(crossedQuiz(3.9, 4.1, qs)?.id).toBe("q");
+    expect(crossedQuiz(4, 4.1, qs)).toBeUndefined(); // already at the beat: resumed, not asked again
+    expect(crossedQuiz(0, 1, qs)).toBeUndefined();
+  });
+  it("grades the pick and reports the right index", () => {
+    expect(gradeAnswer(q, 1)).toEqual({ correct: true, answer: 1 });
+    expect(gradeAnswer(q, 0)).toEqual({ correct: false, answer: 1 });
   });
 });

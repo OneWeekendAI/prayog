@@ -1,0 +1,423 @@
+{
+  "version": "0.1",
+  "title": "Which falls first?",
+  "duration": 13.2,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.81,
+    "light_t": 0.0,
+    "heavy_t": 0.0
+  },
+  "objects": [
+    {
+      "id": "world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        0.0,
+        14.0,
+        2.0
+      ],
+      "y_range": [
+        -1.5,
+        21.5,
+        5.0
+      ],
+      "rect": [
+        50.0,
+        40.0,
+        760.0,
+        540.0
+      ],
+      "show": true,
+      "clip": true,
+      "tick_format": "decimal",
+      "show_y_axis": true
+    },
+    {
+      "id": "world_ground",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "14",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 5.0
+    },
+    {
+      "id": "world_xlab",
+      "type": "text",
+      "text": "x (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "14",
+        "-4.225926"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "world_ylab",
+      "type": "text",
+      "text": "y (m)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "0.21",
+        "22.42"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "light_shape",
+      "type": "point",
+      "on": "world",
+      "x": "0",
+      "y": "0",
+      "radius": 60.0,
+      "color": "#ffd166"
+    },
+    {
+      "id": "light",
+      "label": "ball light",
+      "type": "group",
+      "children": [
+        "light_shape"
+      ],
+      "transform": {
+        "translate": [
+          "190",
+          "(-23.478261)*(19.6+(0)*light_t-4.905*light_t^2)"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      },
+      "style": {
+        "preset": "raised",
+        "gradient": {
+          "kind": "radial",
+          "stops": [
+            "lighter:0.55",
+            "darker:0.25"
+          ]
+        }
+      }
+    },
+    {
+      "id": "light_mark1",
+      "type": "point",
+      "on": "world",
+      "x": "3.5",
+      "y": "14.695",
+      "radius": 33.0,
+      "color": "#ffd166",
+      "opacity": "0.45"
+    },
+    {
+      "id": "light_mark1_lbl",
+      "type": "text",
+      "text": "t = 1 s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "4.789474",
+        "14.695"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "heavy_shape",
+      "type": "point",
+      "on": "world",
+      "x": "0",
+      "y": "0",
+      "radius": 60.0,
+      "color": "#9ad1ff"
+    },
+    {
+      "id": "heavy",
+      "label": "ball heavy",
+      "type": "group",
+      "children": [
+        "heavy_shape"
+      ],
+      "transform": {
+        "translate": [
+          "570",
+          "(-23.478261)*(19.6+(0)*heavy_t-4.905*heavy_t^2)"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      },
+      "style": {
+        "preset": "raised",
+        "gradient": {
+          "kind": "radial",
+          "stops": [
+            "lighter:0.55",
+            "darker:0.25"
+          ]
+        }
+      }
+    },
+    {
+      "id": "heavy_mark1",
+      "type": "point",
+      "on": "world",
+      "x": "10.5",
+      "y": "14.695",
+      "radius": 33.0,
+      "color": "#9ad1ff",
+      "opacity": "0.45"
+    },
+    {
+      "id": "heavy_mark1_lbl",
+      "type": "text",
+      "text": "t = 1 s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "11.789474",
+        "14.695"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "text": "Two balls, 1 kg and 10 kg, are dropped from 19.6 m. No air.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "text": "Which ball lands first?",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "text": "Both land together: t = $\\sqrt{2h/g}$ = 2.0 s, whatever the mass.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "create_world",
+      "action": "create",
+      "target": "world",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ground",
+      "action": "create",
+      "target": "world_ground",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_xlab",
+      "action": "create",
+      "target": "world_xlab",
+      "start": 0.4,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ylab",
+      "action": "create",
+      "target": "world_ylab",
+      "start": 0.4,
+      "duration": 0.6,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_light",
+      "action": "fade_in",
+      "target": "light",
+      "start": 4.4,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_light_mark1",
+      "action": "fade_in",
+      "target": "light_mark1",
+      "start": 6.101,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_light_mark1_lbl",
+      "action": "fade_in",
+      "target": "light_mark1_lbl",
+      "start": 6.101,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_light_t",
+      "action": "tween",
+      "tracker": "light_t",
+      "from": 0.0,
+      "to": 1.99898,
+      "start": 5.0,
+      "duration": 2.2,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_heavy",
+      "action": "fade_in",
+      "target": "heavy",
+      "start": 4.4,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_heavy_mark1",
+      "action": "fade_in",
+      "target": "heavy_mark1",
+      "start": 6.101,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_heavy_mark1_lbl",
+      "action": "fade_in",
+      "target": "heavy_mark1_lbl",
+      "start": 6.101,
+      "duration": 0.2,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_heavy_t",
+      "action": "tween",
+      "tracker": "heavy_t",
+      "from": 0.0,
+      "to": 1.99898,
+      "start": 5.0,
+      "duration": 2.2,
+      "ease": "linear"
+    },
+    {
+      "id": "fadein_c1",
+      "action": "fade_in",
+      "target": "c1",
+      "start": 0.1,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c1",
+      "action": "fade_out",
+      "target": "c1",
+      "start": 4.1,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c2",
+      "action": "fade_in",
+      "target": "c2",
+      "start": 4.5,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c2",
+      "action": "fade_out",
+      "target": "c2",
+      "start": 6.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c3",
+      "action": "fade_in",
+      "target": "c3",
+      "start": 7.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c3",
+      "action": "fade_out",
+      "target": "c3",
+      "start": 11.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "secondary",
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "Which ball lands first?",
+      "choices": [
+        "The 1 kg ball",
+        "The 10 kg ball",
+        "Both land together"
+      ],
+      "answer": 2,
+      "beat": 5.0,
+      "explain": "With no air only gravity acts, so every mass falls with the same g: t = sqrt(2h/g) = 2.0 s."
+    }
+  ]
+}

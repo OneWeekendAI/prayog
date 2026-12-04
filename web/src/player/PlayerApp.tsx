@@ -3,8 +3,8 @@ import { Button, IconButton, Slider } from "../ui";
 import { draw, type Item, type Meta } from "../render";
 import { Engine } from "../wasm";
 import {
-  beatIndexAt, beatsOf, syncAudio, captionAt, crossedPause, fmtTime, interactivesOf, nextBeatTime, overridesJson, pauseTimes, prevBeatTime,
-  setOverride, shownValue, snapValue, type Overrides, type PlayableScene,
+  beatIndexAt, beatsOf, syncAudio, captionAt, crossedPause, crossedQuiz, gradeAnswer, quizzesOf, fmtTime, interactivesOf, nextBeatTime, overridesJson, pauseTimes, prevBeatTime,
+  setOverride, shownValue, snapValue, type Overrides, type PlayableScene, type Quiz,
 } from "./player";
 import "./player.css";
 
@@ -31,11 +31,14 @@ export default function PlayerApp(props: PlayerAppProps) {
   const beats = beatsOf(scene);
   const interactive = interactivesOf(scene);
   const pauses = pauseTimes(beats, interactive);
+  const quizzes = quizzesOf(scene);
 
   const [time, setTime] = createSignal(Math.min(Math.max(props.start ?? 0, 0), duration));
   const [playing, setPlaying] = createSignal(!!props.autoplay);
   const [overrides, setOverrides] = createSignal<Overrides>({});
   const [offered, setOffered] = createSignal(false); // paused at a slider's beat: nudge the viewer to drag it
+  const [asked, setAsked] = createSignal<Quiz | undefined>(); // the open question, playback paused at its beat
+  const [picked, setPicked] = createSignal<number | undefined>();
   let last = 0;
   let raf = 0;
   // voice-over: one <audio> element that follows the scene clock (play/pause, seeks, beat jumps)
@@ -79,11 +82,21 @@ export default function PlayerApp(props: PlayerAppProps) {
   const seek = (t: number) => {
     setTime(Math.min(Math.max(t, 0), duration));
     setOffered(false);
+    setAsked(undefined);
   };
   const play = () => {
     if (time() >= duration - 1e-3) setTime(0);
     setOverrides({}); // releasing the sliders: the timeline drives the variables again
     setOffered(false);
+    setAsked(undefined);
+    setPlaying(true);
+  };
+  const answer = (i: number) => {
+    if (picked() === undefined) setPicked(i);
+  };
+  const resume = () => {
+    setAsked(undefined);
+    setPicked(undefined);
     setPlaying(true);
   };
   const pause = () => setPlaying(false);
@@ -106,7 +119,13 @@ export default function PlayerApp(props: PlayerAppProps) {
       const from = time();
       const to = from + (now - last) / 1000;
       const p = crossedPause(from, to, pauses);
-      if (p !== undefined) {
+      const q = crossedQuiz(from, to, quizzes);
+      if (q && (p === undefined || q.beat <= p)) {
+        setTime(q.beat);
+        setPlaying(false);
+        setPicked(undefined);
+        setAsked(q);
+      } else if (p !== undefined) {
         setTime(p);
         setPlaying(false);
         setOffered(true);
@@ -192,6 +211,35 @@ export default function PlayerApp(props: PlayerAppProps) {
             )}
           </For>
         </div>
+      </Show>
+      <Show when={asked()}>
+        {(q) => (
+          <div class="player-quiz" data-testid="player-quiz" role="group" aria-label="Question">
+            <span class="player-hint">{q().question}</span>
+            <div class="quiz-choices">
+              <For each={q().choices}>
+                {(c, i) => (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={picked() !== undefined}
+                    class={picked() !== undefined && i() === q().answer ? "quiz-right" : picked() === i() ? "quiz-wrong" : ""}
+                    data-testid="quiz-choice"
+                    onClick={() => answer(i())}
+                  >
+                    {c}
+                  </Button>
+                )}
+              </For>
+            </div>
+            <Show when={picked() !== undefined}>
+              <span class="quiz-result" data-testid="quiz-result" aria-live="polite">
+                {gradeAnswer(q(), picked()!).correct ? "Correct." : `Not quite: the answer is ${q().choices[q().answer]}.`} {q().explain ?? ""}
+              </span>
+              <Button size="sm" variant="primary" data-testid="quiz-continue" onClick={resume}>Continue</Button>
+            </Show>
+          </div>
+        )}
       </Show>
       <Show when={interactive.length > 0}>
         <div class="player-sliders" classList={{ offered: offered() }} data-testid="player-sliders" role="group" aria-label="Interactive variables">

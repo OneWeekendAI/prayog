@@ -1,7 +1,7 @@
 {
   "version": "0.1",
   "title": "Spring and simple harmonic motion",
-  "duration": 12.8,
+  "duration": 13.5,
   "background": "#0f1117",
   "viewport": {
     "w": 1280.0,
@@ -47,7 +47,8 @@
       ],
       "show": true,
       "clip": true,
-      "tick_format": "decimal"
+      "tick_format": "decimal",
+      "show_y_axis": true
     },
     {
       "id": "world_ground",
@@ -72,7 +73,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "right",
       "on": "world",
       "at": [
@@ -89,7 +90,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "left",
       "on": "world",
       "at": [
@@ -223,7 +224,7 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "world",
       "at": [
@@ -268,11 +269,11 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "world",
       "at": [
-        "0",
+        "max(0,0.722021-(((3.6)+(1)*cos(2*sp_t))-0))",
         "0.432857"
       ],
       "color": "#e8eaed"
@@ -294,6 +295,9 @@
           "0",
           "0"
         ]
+      },
+      "style": {
+        "preset": "raised"
       }
     },
     {
@@ -306,9 +310,9 @@
         2.0
       ],
       "y_range": [
-        -1.3,
-        1.3,
-        1.0
+        -1.7,
+        1.7,
+        2.0
       ],
       "rect": [
         80.0,
@@ -349,12 +353,12 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "right",
       "on": "sp_graph",
       "at": [
         "12.566371",
-        "-1.3"
+        "-1.7"
       ],
       "color": "#c9ced6"
     },
@@ -366,14 +370,85 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "left",
       "on": "sp_graph",
       "at": [
         "0.125664",
-        "1.404"
+        "1.836"
       ],
       "color": "#c9ced6"
+    },
+    {
+      "id": "sp_period",
+      "type": "segment",
+      "on": "sp_graph",
+      "from": [
+        "3.141593",
+        "1.2"
+      ],
+      "to": [
+        "6.283185",
+        "1.2"
+      ],
+      "color": "#81c784",
+      "width": 3.0,
+      "arrow": "both"
+    },
+    {
+      "id": "sp_period_l",
+      "type": "segment",
+      "on": "sp_graph",
+      "from": [
+        "3.141593",
+        "1"
+      ],
+      "to": [
+        "3.141593",
+        "1.28"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        5,
+        5
+      ]
+    },
+    {
+      "id": "sp_period_r",
+      "type": "segment",
+      "on": "sp_graph",
+      "from": [
+        "6.283185",
+        "1"
+      ],
+      "to": [
+        "6.283185",
+        "1.28"
+      ],
+      "color": "#c9ced6",
+      "width": 2.0,
+      "dash": [
+        5,
+        5
+      ]
+    },
+    {
+      "id": "sp_period_lbl",
+      "type": "text",
+      "text": "T = 3.14 s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "sp_graph",
+      "at": [
+        "4.712389",
+        "1.674"
+      ],
+      "color": "#81c784"
     },
     {
       "id": "c1",
@@ -537,6 +612,38 @@
       "ease": "smooth"
     },
     {
+      "id": "create_sp_period",
+      "action": "create",
+      "target": "sp_period",
+      "start": 6.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_sp_period_lbl",
+      "action": "create",
+      "target": "sp_period_lbl",
+      "start": 6.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_sp_period_l",
+      "action": "create",
+      "target": "sp_period_l",
+      "start": 6.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_sp_period_r",
+      "action": "create",
+      "target": "sp_period_r",
+      "start": 6.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
       "id": "tween_sp_t",
       "action": "tween",
       "tracker": "sp_t",
@@ -566,7 +673,7 @@
       "id": "fadein_c2",
       "action": "fade_in",
       "target": "c2",
-      "start": 4.9,
+      "start": 5.3,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -574,7 +681,7 @@
       "id": "fadeout_c2",
       "action": "fade_out",
       "target": "c2",
-      "start": 8.1,
+      "start": 8.5,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -582,7 +689,7 @@
       "id": "fadein_c3",
       "action": "fade_in",
       "target": "c3",
-      "start": 8.2,
+      "start": 9.0,
       "duration": 0.4,
       "ease": "smooth"
     },
@@ -590,7 +697,7 @@
       "id": "fadeout_c3",
       "action": "fade_out",
       "target": "c3",
-      "start": 11.4,
+      "start": 12.1,
       "duration": 0.4,
       "ease": "smooth"
     }

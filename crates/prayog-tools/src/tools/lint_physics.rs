@@ -3,6 +3,9 @@
 //! - `missing_units`: a visible physics axes without unit labels, or a number in a value label (not a caption or title) without a unit.
 //! - `unlabelled_vector`: an arrow drawn on a physics frame that has no label.
 //! - `body_off_world`: a body whose centre leaves its world's frame while it is visible.
+//! - `ray_snell`: a phys_rays refraction whose recorded n1, n2, i, r break n1 sin i = n2 sin r (0.2 deg).
+//! - `junction_current`: a phys_circuit junction whose recorded currents in and out differ by more than 1e-6 A.
+//!   Both read constant trackers the tools leave in the scene (`<id>_snell_{n1,n2,i,r}`, `<id>_junction_{a,b}_{in,out}`).
 use super::lint::Issue;
 use crate::geometry::placed_at;
 use crate::scene::{arr, find_object, kind_of, obj_id};
@@ -10,7 +13,7 @@ use prayog_core::Compiled;
 use serde_json::Value;
 
 /// Units that may follow a number (the run of letters right after it, spaces allowed in between).
-const UNITS: &[&str] = &["m", "cm", "mm", "km", "s", "ms", "min", "h", "kg", "g", "N", "kN", "J", "kJ", "W", "kW", "Hz", "rad", "deg", "°", "K", "Pa", "V", "A", "C", "Ohm", "%", "x"];
+const UNITS: &[&str] = &["m", "cm", "mm", "km", "s", "ms", "min", "h", "kg", "g", "N", "kN", "J", "kJ", "W", "kW", "Hz", "rad", "deg", "°", "K", "Pa", "kPa", "V", "A", "C", "Ohm", "%", "x", "nC", "uC", "µC", "μC", "T", "F", "H", "turns", "kohm", "eV", "nm", "fs", "c", "ls", "ly"];
 
 fn is_phys_world(o: &Value) -> bool {
     kind_of(o) == "axes" && o.get("label").and_then(Value::as_str) == Some("Physics world")
@@ -22,6 +25,7 @@ fn needs_units(o: &Value) -> Option<(usize, &'static str)> {
         return None;
     }
     match o.get("label").and_then(Value::as_str) {
+        Some("Physics world") if o.get("show_x_axis").and_then(Value::as_bool) == Some(false) && o.get("phys_ticks").is_none() => None,
         Some("Physics world") if o.get("show_y_axis").and_then(Value::as_bool) == Some(false) => Some((1, "`x (m)`")),
         Some("Physics world") => Some((2, "`x (m)` and `y (m)`")),
         Some("Energy") => Some((1, "`E (J)`")),
@@ -86,7 +90,7 @@ pub fn unitless_numbers(text: &str) -> Vec<String> {
                 b -= 1;
             }
             let tok: String = cs[b..end].iter().collect();
-            dimensionless = tok.starts_with(['μ', 'η', 'ε']) || matches!(tok.as_str(), "e" | "n" | "k") || tok.starts_with("e_");
+            dimensionless = tok.starts_with(['μ', 'η', 'ε', 'γ', 'β']) || matches!(tok.as_str(), "gamma" | "beta") || matches!(tok.as_str(), "e" | "n" | "k") || tok.starts_with("e_");
         }
         if glued || dimensionless || num.parse::<f64>().is_ok_and(|v| v == 0.0) {
             continue;
@@ -139,7 +143,8 @@ pub fn physics_issues(cp: &Compiled, scene: &Value, times: &[f64]) -> Vec<Issue>
             continue;
         }
         let Some(text) = o.get("text").and_then(Value::as_str) else { continue };
-        if text.contains('{') || text.contains('$') {
+        // scale ticks along a floor edge carry their unit in the axis title
+        if o.get("label").and_then(Value::as_str) == Some("tick label") || text.contains('{') || text.contains('$') {
             continue;
         }
         let bad = unitless_numbers(text);
@@ -180,6 +185,29 @@ pub fn physics_issues(cp: &Compiled, scene: &Value, times: &[f64]) -> Vec<Issue>
             break;
         }
     }
+
+    // ---- ray_snell / junction_current: read the constants the tools record as trackers
+    if let Some(tr) = scene.get("trackers").and_then(Value::as_object) {
+        let get = |k: String| tr.get(&k).and_then(Value::as_f64);
+        for key in tr.keys() {
+            if let Some(id) = key.strip_suffix("_snell_n1") {
+                let (Some(n1), Some(n2), Some(i), Some(r)) = (get(key.clone()), get(format!("{id}_snell_n2")), get(format!("{id}_snell_i")), get(format!("{id}_snell_r"))) else { continue };
+                // the angle the recorded n1, i and n2 imply for r, against the recorded r
+                let want = (n1 * i.to_radians().sin() / n2).clamp(-1.0, 1.0).asin().to_degrees();
+                if (want - r).abs() > 0.2 {
+                    issues.push(Issue { severity: "warning", code: "ray_snell", ids: vec![id.into()], message: format!("rays `{id}`: n1 sin i = n2 sin r fails (n1 = {n1}, i = {i:.2} deg, n2 = {n2}, r = {r:.2} deg; Snell's law gives r = {want:.2} deg): fix the angle or the indices") });
+                }
+            }
+            if let Some(id) = key.strip_suffix("_junction_a_in") {
+                for j in ["a", "b"] {
+                    let (Some(i_in), Some(i_out)) = (get(format!("{id}_junction_{j}_in")), get(format!("{id}_junction_{j}_out"))) else { continue };
+                    if (i_in - i_out).abs() > 1e-6 {
+                        issues.push(Issue { severity: "warning", code: "junction_current", ids: vec![id.into()], message: format!("circuit `{id}`: junction {} has {i_in} A in but {i_out} A out: the currents at a junction must sum equal (Kirchhoff)", j.to_uppercase()) });
+                    }
+                }
+            }
+        }
+    }
     issues
 }
 
@@ -195,5 +223,12 @@ mod tests {
         assert_eq!(unitless_numbers("v1 = 1, v2 = 4 m/s"), ["1"]);
         assert_eq!(unitless_numbers("falls 9.8 each second"), ["9.8"]);
         assert_eq!(unitless_numbers("weighs 12."), ["12"]);
+    }
+
+    #[test]
+    fn em_units_accepted() {
+        for ok in ["q = 5 nC", "q = 2 uC", "q = 2 µC", "q = 2 μC", "B = 0.1 T", "C = 100 F", "L = 5 H", "N = 50 turns", "R = 4 kohm", "E = 0.376 eV", "L = 1 nm", "t = 2 fs"] {
+            assert!(unitless_numbers(ok).is_empty(), "{ok}: {:?}", unitless_numbers(ok));
+        }
     }
 }

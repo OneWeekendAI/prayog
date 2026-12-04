@@ -35,6 +35,9 @@ fn cases() -> Vec<Case> {
             main: "pend",
         },
         Case { tool: "phys_orbit", world: sq, args: json!({"id": "orbit", "a": 3, "e": 0.5, "orbits": 1}), start_key: "motion_starts", main: "orbit" },
+        Case { tool: "phys_lens", world: json!({"x_min": -45, "x_max": 45, "y_min": -20, "y_max": 20, "start": 0}), args: json!({"id": "lens", "f": 10, "u": -30}), start_key: "motion_starts", main: "lens_elem" },
+        Case { tool: "phys_doppler", world: json!({"x_min": 0, "x_max": 20, "y_min": -5, "y_max": 5, "start": 0}), args: json!({"id": "dop", "f0": 100, "c": 340, "vs": 34}), start_key: "motion_starts", main: "dop_source" },
+        Case { tool: "phys_rotation", world: json!({"x_min": 0, "x_max": 16, "y_min": 0, "y_max": 9, "start": 0}), args: json!({"id": "rot", "mode": "rolling", "angle": 0}), start_key: "motion_starts", main: "rot_body" },
         Case { tool: "phys_free_body", world: big, args: json!({"id": "fbd", "mass": 2, "angle": 30, "slide": 2}), start_key: "start", main: "fbd_plane" },
     ]
 }
@@ -76,7 +79,7 @@ fn duration_sets_the_motion_length() {
 #[test]
 fn duration_and_time_scale_together_is_an_error() {
     for c in cases() {
-        if c.tool == "phys_free_body" {
+        if ["phys_free_body", "phys_lens", "phys_doppler", "phys_rotation"].contains(&c.tool) {
             continue; // no time_scale
         }
         let (_s, r) = build(&c, json!({"duration": 4, "time_scale": 1}));

@@ -117,7 +117,7 @@
     ],
     "start": 0.4
    },
-   "r": "{\"created\":[\"sp_wall\",\"sp_spring\",\"sp_eq\",\"sp_eq_lbl\",\"sp\",\"sp_graph\",\"sp_xt\",\"sp_xt_dot\",\"sp_graph_xlab\",\"sp_graph_ylab\"],\"changed\":[],\"summary\":\"spring-mass `sp`: T = 3.141593 s (2*pi*sqrt(m/k)), omega = 2.0 rad/s\",\"warnings\":[],\"data\":{\"id\":\"sp\",\"time\":\"sp_t\",\"period\":3.141593,\"omega\":2,\"frequency\":0.31831,\"amplitude\":1,\"max_speed\":2,\"max_acceleration\":4,\"total_energy\":2,\"x_eq\":3.6,\"x_expr\":\"(3.6)+(1)*cos(2*sp_t)\",\"speed_expr\":\"(1)*2*abs(sin(2*sp_t))\",\"start\":0.4,\"motion_starts\":1.2,\"end\":11.6,\"time_scale\":0.827606}}"
+   "r": "{\"created\":[\"sp_wall\",\"sp_spring\",\"sp_eq\",\"sp_eq_lbl\",\"sp\",\"sp_period\",\"sp_period_lbl\",\"sp_period_l\",\"sp_period_r\",\"sp_graph\",\"sp_xt\",\"sp_xt_dot\",\"sp_graph_xlab\",\"sp_graph_ylab\"],\"changed\":[],\"summary\":\"spring-mass `sp`: T = 3.141593 s (2*pi*sqrt(m/k)), omega = 2.0 rad/s\",\"warnings\":[],\"data\":{\"id\":\"sp\",\"time\":\"sp_t\",\"period\":3.141593,\"omega\":2,\"frequency\":0.31831,\"amplitude\":1,\"max_speed\":2,\"max_acceleration\":4,\"total_energy\":2,\"x_eq\":3.6,\"x_expr\":\"(3.6)+(1)*cos(2*sp_t)\",\"speed_expr\":\"(1)*2*abs(sin(2*sp_t))\",\"start\":0.4,\"motion_starts\":1.2,\"end\":11.6,\"time_scale\":0.827606}}"
   },
   "T 3.141593 s, omega 2, vmax 2",
   {
@@ -181,10 +181,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c1",
-    "start": 4.8,
+    "start": 4.3999999999999995,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 4.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":4.8,\"end\":5.2}}"
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 4.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":4.4,\"end\":4.8}}"
   },
   {
    "tool": "text_caption",
@@ -207,10 +207,10 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c2",
-    "start": 8.1,
+    "start": 7.699999999999999,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 8.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":8.1,\"end\":8.5}}"
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 7.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":7.7,\"end\":8.1}}"
   },
   {
    "tool": "text_caption",
@@ -233,23 +233,23 @@
    "tool": "anim_fade_out",
    "args": {
     "target": "c3",
-    "start": 11.4,
+    "start": 11,
     "duration": 0.4
    },
-   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 11.4s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":11.4,\"end\":11.8}}"
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 11s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":11,\"end\":11.4}}"
   },
   {
    "tool": "lint_scene",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 4.0s but needs 4.3s to read or hear (64 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 2.8s but needs 3.1s to read or hear (47 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 2.8s but needs 3.0s to read or hear (45 chars)\"}]}}"
   },
-  "lint before autofix: clean",
+  "lint before autofix: 3 issue(s): [?] caption `c1` is shown for 4.0s but needs 4.3s to read or hear (64 chars) | [?] caption `c2` is shown for 2.8s but needs 3.1s to read or hear (47 chars) | [?] caption `c3` is shown for 2.8s but needs 3.0s to read or hear (45 chars)",
   {
    "tool": "lesson_autofix",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 1 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":0}}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 4 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.4s longer (needs 4.3s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.4s longer (needs 3.1s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 0.3s longer (needs 3.0s to read)\"},{\"code\":\"blank_start\",\"ids\":[],\"what\":\"`title` appears at once at t=0\"}],\"remaining\":[],\"rounds\":1}}"
   },
-  "autofix: fixed 1 issue(s); lint is clean",
+  "autofix: fixed 4 issue(s); lint is clean",
   {
    "tool": "lint_scene",
    "args": {},
@@ -259,15 +259,15 @@
   {
    "tool": "scene_summary",
    "args": {},
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Spring and simple harmonic motion\\\", 12.8s, 20 objects, 22 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Spring and simple harmonic motion\",\"duration\":12.8,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"sp_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Mass on a spring\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"sp_wall\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"sp_sp"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Spring and simple harmonic motion\\\", 13.5s, 24 objects, 26 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Spring and simple harmonic motion\",\"duration\":13.5,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"sp_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Mass on a spring\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"world_xlab\",\"kind\":\"text\",\"name\":\"x (m)\"},{\"id\":\"world_ylab\",\"kind\":\"text\",\"name\":\"y (m)\"},{\"id\":\"sp_wall\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"sp_sp"
   },
-  "duration: 12.8s",
+  "duration: 13.5s",
   {
    "tool": "scene_save",
    "args": {
-    "name": "physics-spring"
+    "path": "projects/physics/spring/scene.json"
    },
-   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `physics-spring` (/Users/ritwiksingh/Desktop/extra/maths-physics/web/src/scenes/physics-spring.json)\",\"warnings\":[]}"
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/spring/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/spring/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/spring/scene.json\"}}"
   },
   {
    "tool": "export_video",
@@ -277,9 +277,9 @@
     "fps": 30,
     "path": "exports/physics/spring.mp4"
    },
-   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/spring.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":384,\"encoded_frames\":384,\"duration\":12.8,\"scene_duration\":12.8,\"size_bytes\":1753415,\"elapsed_s\":5.37}"
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/spring.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":405,\"encoded_frames\":405,\"duration\":13.5,\"scene_duration\":13.5,\"size_bytes\":1687357,\"elapsed_s\":5.72}"
   },
-  "video: {\"path\":\"/Users/ritwiksingh/Desktop/extra/maths-physics/exports/physics/spring.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":384,\"encoded_frames\":384,\"duration\":12.8,\"scene_duration\":12.8,\"size_bytes\":1753415,\"elapsed_s\":5.37}",
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/spring.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":405,\"encoded_frames\":405,\"duration\":13.5,\"scene_duration\":13.5,\"size_bytes\":1687357,\"elapsed_s\":5.72}",
   "done"
  ]
 }

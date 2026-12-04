@@ -1,0 +1,728 @@
+{
+ "checks": [
+  {
+   "what": "c = 1/sqrt(mu0 eps0)",
+   "expr": "1/sqrt(m0*e0)",
+   "vars": {
+    "m0": 0.00000125663706212,
+    "e0": 8.8541878128e-12
+   },
+   "cas": 299792458.0000065,
+   "tool": 299792458,
+   "ok": true
+  },
+  {
+   "what": "f = c / 3 m (MHz)",
+   "expr": "c/l/1000000",
+   "vars": {
+    "c": 299792458,
+    "l": 3
+   },
+   "cas": 99.93081933333333,
+   "tool": 99.93,
+   "ok": true
+  },
+  {
+   "what": "f = c / 1.5 m (MHz)",
+   "expr": "c/l/1000000",
+   "vars": {
+    "c": 299792458,
+    "l": 1.5
+   },
+   "cas": 199.86163866666666,
+   "tool": 199.86,
+   "ok": true
+  },
+  {
+   "what": "half wavelength, double f",
+   "expr": "2*f",
+   "vars": {
+    "f": 99.93
+   },
+   "cas": 199.86,
+   "tool": 199.86,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "EM wave",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"EM wave\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Light is an EM wave: c = f x wavelength",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Light is an EM wave: c = f x w\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": 0,
+    "x_max": 12,
+    "y_min": 0,
+    "y_max": 3,
+    "y_axis": false,
+    "scale_bar": false,
+    "axes": false,
+    "ground": false,
+    "rect": [
+     30,
+     232,
+     1220,
+     420
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\"],\"changed\":[],\"summary\":\"world `world`: x 0..12 m, y 0..3 m, g = 9.81 m/s^2, 101.7 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (101.7 px/m horizontally, 140.0 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,12],\"y_range\":[0,3],\"rect\":[30,232,1220,420],\"px_per_m\":[101.6667,140],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_wavefield",
+   "args": {
+    "id": "wa",
+    "mode": "plane",
+    "wavelength": 3,
+    "angle": 0,
+    "grid": [
+     40,
+     20
+    ],
+    "color": "#e07a6a",
+    "gain": 0.75,
+    "time_range": [
+     0,
+     3
+    ],
+    "duration": 14,
+    "fade_out": false,
+    "start": 0
+   },
+   "r": "{\"created\":[\"wa_base\",\"wa_c0\",\"wa_c1\",\"wa_c2\",\"wa_c3\",\"wa_c4\",\"wa_c5\",\"wa_c6\",\"wa_c7\",\"wa_c8\",\"wa_c9\",\"wa_c10\",\"wa_c11\",\"wa_c12\",\"wa_c13\",\"wa_c14\",\"wa_c15\",\"wa_c16\",\"wa_c17\",\"wa_c18\",\"wa_c19\",\"wa_c20\",\"wa_c21\",\"wa_c22\",\"wa_c23\",\"wa_c24\",\"wa_c25\",\"wa_c26\",\"wa_c27\",\"wa_c28\",\"wa_c29\",\"wa_c30\",\"wa_c31\",\"wa_c32\",\"wa_c33\",\"wa_c34\",\"wa_c35\",\"wa_c36\",\"wa_c37\",\"wa_c38\",\"wa_c39\",\"wa_c40\",\"wa_c41\",\"wa_c42\",\"wa_c43\",\"wa_c44\",\"wa_c45\",\"wa_c46\",\"wa_c47\",\"wa_c48\",\"wa_c49\",\"wa_c50\",\"wa_c51\",\"wa_c52\",\"wa_c53\",\"wa_c54\",\"wa_c55\",\"wa_c56\",\"wa_c57\",\"wa_c58\",\"wa_c59\",\"wa_c60\",\"wa_c61\",\"wa_c62\",\"wa_c63\",\"wa_c64\",\"wa"
+  },
+  "{\"id\":\"wa\",\"mode\":\"plane\",\"wavelength\":3,\"grid\":[40,20],\"n_cells\":800,\"n_objects\":802,\"region\":[0.3600000000000003,0.09000000000000008,11.64,2.91],\"vmax\":1.3333333333333333,\"intensity\":false,\"positive_color\":\"#e07a6a\",\"negative_color\":\"#1f8595\",\"time_range\":[0,3],\"start\":0,\"end\":14}",
+  {
+   "tool": "phys_wavefield",
+   "args": {
+    "id": "wb",
+    "mode": "plane",
+    "wavelength": 1.5,
+    "angle": 0,
+    "grid": [
+     40,
+     20
+    ],
+    "color": "#e07a6a",
+    "gain": 0.75,
+    "time_range": [
+     0,
+     3
+    ],
+    "duration": 14,
+    "fade_out": false,
+    "start": 14
+   },
+   "r": "{\"created\":[\"wb_base\",\"wb_c0\",\"wb_c1\",\"wb_c2\",\"wb_c3\",\"wb_c4\",\"wb_c5\",\"wb_c6\",\"wb_c7\",\"wb_c8\",\"wb_c9\",\"wb_c10\",\"wb_c11\",\"wb_c12\",\"wb_c13\",\"wb_c14\",\"wb_c15\",\"wb_c16\",\"wb_c17\",\"wb_c18\",\"wb_c19\",\"wb_c20\",\"wb_c21\",\"wb_c22\",\"wb_c23\",\"wb_c24\",\"wb_c25\",\"wb_c26\",\"wb_c27\",\"wb_c28\",\"wb_c29\",\"wb_c30\",\"wb_c31\",\"wb_c32\",\"wb_c33\",\"wb_c34\",\"wb_c35\",\"wb_c36\",\"wb_c37\",\"wb_c38\",\"wb_c39\",\"wb_c40\",\"wb_c41\",\"wb_c42\",\"wb_c43\",\"wb_c44\",\"wb_c45\",\"wb_c46\",\"wb_c47\",\"wb_c48\",\"wb_c49\",\"wb_c50\",\"wb_c51\",\"wb_c52\",\"wb_c53\",\"wb_c54\",\"wb_c55\",\"wb_c56\",\"wb_c57\",\"wb_c58\",\"wb_c59\",\"wb_c60\",\"wb_c61\",\"wb_c62\",\"wb_c63\",\"wb_c64\",\"wb"
+  },
+  "{\"id\":\"wb\",\"mode\":\"plane\",\"wavelength\":1.5,\"grid\":[40,20],\"n_cells\":800,\"n_objects\":802,\"region\":[0.3600000000000003,0.09000000000000008,11.64,2.91],\"vmax\":1.3333333333333333,\"intensity\":false,\"positive_color\":\"#e07a6a\",\"negative_color\":\"#1f8595\",\"time_range\":[0,3],\"start\":14,\"end\":28}",
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "ro_a0",
+    "text": "wavelength = 3 m",
+    "at": [
+     640,
+     92
+    ],
+    "size": 30
+   },
+   "r": "{\"created\":[\"ro_a0\"],\"changed\":[],\"summary\":\"text `ro_a0`: \\\"wavelength = 3 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "ro_a1",
+    "text": "f = c / wavelength = $100$ MHz",
+    "at": [
+     640,
+     126
+    ],
+    "size": 30
+   },
+   "r": "{\"created\":[\"ro_a1\"],\"changed\":[],\"summary\":\"text `ro_a1`: \\\"f = c / wavelength = $100$ MHz\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "ro_a2",
+    "text": "c = 3.00e8 m/s",
+    "at": [
+     640,
+     160
+    ],
+    "size": 30
+   },
+   "r": "{\"created\":[\"ro_a2\"],\"changed\":[],\"summary\":\"text `ro_a2`: \\\"c = 3.00e8 m/s\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "shape_arrow",
+   "args": {
+    "id": "wl_a",
+    "from": [
+     260,
+     205
+    ],
+    "to": [
+     565,
+     205
+    ],
+    "double": true
+   },
+   "r": "{\"created\":[\"wl_a\"],\"changed\":[],\"summary\":\"arrow `wl_a`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "wlt_a",
+    "text": "one wavelength = 3 m",
+    "at": [
+     585,
+     213
+    ],
+    "size": 26,
+    "align": "left"
+   },
+   "r": "{\"created\":[\"wlt_a\"],\"changed\":[],\"summary\":\"text `wlt_a`: \\\"one wavelength = 3 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ro_a0",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ro_a0\"],\"changed\":[\"ro_a0\"],\"summary\":\"fade in `ro_a0` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ro_a0\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ro_a0",
+    "start": 13.95,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadeout_ro_a0\"],\"changed\":[\"ro_a0\"],\"summary\":\"fade out `ro_a0` at 13.95s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ro_a0\",\"start\":13.95,\"end\":14}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ro_a1",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ro_a1\"],\"changed\":[\"ro_a1\"],\"summary\":\"fade in `ro_a1` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ro_a1\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ro_a1",
+    "start": 13.95,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadeout_ro_a1\"],\"changed\":[\"ro_a1\"],\"summary\":\"fade out `ro_a1` at 13.95s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ro_a1\",\"start\":13.95,\"end\":14}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ro_a2",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ro_a2\"],\"changed\":[\"ro_a2\"],\"summary\":\"fade in `ro_a2` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ro_a2\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ro_a2",
+    "start": 13.95,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadeout_ro_a2\"],\"changed\":[\"ro_a2\"],\"summary\":\"fade out `ro_a2` at 13.95s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ro_a2\",\"start\":13.95,\"end\":14}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "wl_a",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_wl_a\"],\"changed\":[\"wl_a\"],\"summary\":\"fade in `wl_a` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_wl_a\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "wl_a",
+    "start": 13.95,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadeout_wl_a\"],\"changed\":[\"wl_a\"],\"summary\":\"fade out `wl_a` at 13.95s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_wl_a\",\"start\":13.95,\"end\":14}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "wlt_a",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_wlt_a\"],\"changed\":[\"wlt_a\"],\"summary\":\"fade in `wlt_a` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_wlt_a\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "wlt_a",
+    "start": 13.95,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadeout_wlt_a\"],\"changed\":[\"wlt_a\"],\"summary\":\"fade out `wlt_a` at 13.95s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_wlt_a\",\"start\":13.95,\"end\":14}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "ro_b0",
+    "text": "wavelength = 1.5 m",
+    "at": [
+     640,
+     92
+    ],
+    "size": 30
+   },
+   "r": "{\"created\":[\"ro_b0\"],\"changed\":[],\"summary\":\"text `ro_b0`: \\\"wavelength = 1.5 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "ro_b1",
+    "text": "f = c / wavelength = $200$ MHz",
+    "at": [
+     640,
+     126
+    ],
+    "size": 30
+   },
+   "r": "{\"created\":[\"ro_b1\"],\"changed\":[],\"summary\":\"text `ro_b1`: \\\"f = c / wavelength = $200$ MHz\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "ro_b2",
+    "text": "c = 3.00e8 m/s",
+    "at": [
+     640,
+     160
+    ],
+    "size": 30
+   },
+   "r": "{\"created\":[\"ro_b2\"],\"changed\":[],\"summary\":\"text `ro_b2`: \\\"c = 3.00e8 m/s\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "shape_arrow",
+   "args": {
+    "id": "wl_b",
+    "from": [
+     260,
+     205
+    ],
+    "to": [
+     412,
+     205
+    ],
+    "double": true
+   },
+   "r": "{\"created\":[\"wl_b\"],\"changed\":[],\"summary\":\"arrow `wl_b`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "wlt_b",
+    "text": "one wavelength = 1.5 m",
+    "at": [
+     432,
+     213
+    ],
+    "size": 26,
+    "align": "left"
+   },
+   "r": "{\"created\":[\"wlt_b\"],\"changed\":[],\"summary\":\"text `wlt_b`: \\\"one wavelength = 1.5 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ro_b0",
+    "start": 14,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadein_ro_b0\"],\"changed\":[\"ro_b0\"],\"summary\":\"fade in `ro_b0` at 14s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ro_b0\",\"start\":14,\"end\":14.05}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ro_b1",
+    "start": 14,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadein_ro_b1\"],\"changed\":[\"ro_b1\"],\"summary\":\"fade in `ro_b1` at 14s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ro_b1\",\"start\":14,\"end\":14.05}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ro_b2",
+    "start": 14,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadein_ro_b2\"],\"changed\":[\"ro_b2\"],\"summary\":\"fade in `ro_b2` at 14s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ro_b2\",\"start\":14,\"end\":14.05}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "wl_b",
+    "start": 14,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadein_wl_b\"],\"changed\":[\"wl_b\"],\"summary\":\"fade in `wl_b` at 14s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_wl_b\",\"start\":14,\"end\":14.05}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "wlt_b",
+    "start": 14,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadein_wlt_b\"],\"changed\":[\"wlt_b\"],\"summary\":\"fade in `wlt_b` at 14s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_wlt_b\",\"start\":14,\"end\":14.05}}"
+  },
+  {
+   "tool": "graph_function",
+   "args": {
+    "id": "ef_a",
+    "on": "world",
+    "expr": "1.5+1.1*cos(wa_p-2*pi*x/3)",
+    "x_range": [
+     0.36,
+     11.64
+    ],
+    "style": {
+     "color": "#ffffff",
+     "width": 5
+    },
+    "reveal": false
+   },
+   "r": "{\"created\":[\"ef_a\"],\"changed\":[],\"summary\":\"graph y = 1.5+1.1*cos(wa_p-2*pi*x/3) `ef_a`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ef_a",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ef_a\"],\"changed\":[\"ef_a\"],\"summary\":\"fade in `ef_a` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ef_a\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ef_a",
+    "start": 13.95,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadeout_ef_a\"],\"changed\":[\"ef_a\"],\"summary\":\"fade out `ef_a` at 13.95s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ef_a\",\"start\":13.95,\"end\":14}}"
+  },
+  {
+   "tool": "graph_function",
+   "args": {
+    "id": "ef_b",
+    "on": "world",
+    "expr": "1.5+1.1*cos(wb_p-2*pi*x/1.5)",
+    "x_range": [
+     0.36,
+     11.64
+    ],
+    "style": {
+     "color": "#ffffff",
+     "width": 5
+    },
+    "reveal": false
+   },
+   "r": "{\"created\":[\"ef_b\"],\"changed\":[],\"summary\":\"graph y = 1.5+1.1*cos(wb_p-2*pi*x/1.5) `ef_b`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ef_b",
+    "start": 14,
+    "duration": 0.05
+   },
+   "r": "{\"created\":[\"fadein_ef_b\"],\"changed\":[\"ef_b\"],\"summary\":\"fade in `ef_b` at 14s for 0.05s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ef_b\",\"start\":14,\"end\":14.05}}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/sqrt(m0*e0)",
+    "vars": {
+     "m0": 0.00000125663706212,
+     "e0": 8.8541878128e-12
+    }
+   },
+   "r": "299792458.0000065"
+  },
+  "check ok: c = 1/sqrt(mu0 eps0) = 299792458.0000065",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "c/l/1000000",
+    "vars": {
+     "c": 299792458,
+     "l": 3
+    }
+   },
+   "r": "99.93081933333333"
+  },
+  "check ok: f = c / 3 m (MHz) = 99.93081933333333",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "c/l/1000000",
+    "vars": {
+     "c": 299792458,
+     "l": 1.5
+    }
+   },
+   "r": "199.86163866666666"
+  },
+  "check ok: f = c / 1.5 m (MHz) = 199.86163866666666",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*f",
+    "vars": {
+     "f": 99.93
+    }
+   },
+   "r": "199.86"
+  },
+  "check ok: half wavelength, double f = 199.86",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "An electromagnetic wave travels at c = 1 / sqrt(mu0 eps0) = 3.00e8 m/s."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"An electromagnetic wave travel\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.8,\"end\":1.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 5.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 5.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":5.6,\"end\":6}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "White curve = E field; red and blue are its sign. Crest to crest is 3 m."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"White curve = E field; red and\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":6,\"end\":6.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 10.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 10.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":10.1,\"end\":10.5}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "wavelength = 3 m: f = c / wavelength = 3.00e8 / 3 = about 100 MHz."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"wavelength = 3 m: f = c / wave\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 10.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 10.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":10.5,\"end\":10.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 13.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 13.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":13.6,\"end\":14}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Double it: wavelength = 1.5 m, so f = 3.00e8 / 1.5 = about 200 MHz."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Double it: wavelength = 1.5 m,\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 14.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 14.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":14.8,\"end\":15.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 20.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 20.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":20.6,\"end\":21}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c5",
+    "text": "Shorter wave, higher frequency: c stays the same."
+   },
+   "r": "{\"created\":[\"c5\"],\"changed\":[],\"summary\":\"caption `c5`: \\\"Shorter wave, higher frequency\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c5",
+    "start": 21,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade in `c5` at 21s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c5\",\"start\":21,\"end\":21.4}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c5",
+    "start": 27.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 27.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":27.6,\"end\":28}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"2 issue(s): 0 error(s), 2 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":2,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 4.1s but needs 4.8s to read or hear (72 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 3.1s but needs 4.4s to read or hear (66 chars)\"}]}}"
+  },
+  "lint before autofix: 2 issue(s): [?] caption `c2` is shown for 4.1s but needs 4.8s to read or hear (72 chars) | [?] caption `c3` is shown for 3.1s but needs 4.4s to read or hear (66 chars)",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 2 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.8s longer (needs 4.8s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 1.4s longer (needs 4.4s to read)\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 2 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"EM wave\\\", 31.2s, 1624 objects, 36 actions, 3 vars\",\"warnings\":[],\"data\":{\"title\":\"EM wave\",\"duration\":31.2,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"wa_p\":0,\"wb_p\":0},\"objects\":[{\"id\":\"canvas\",\"kind\":\"axes\",\"name\":\"Canvas frame (invisible)\"},{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Light is an EM wave: c = f…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"wa_base\",\"kind\":\"polygon\",\"name\":\"wave field base\"},{\"id\":\"wa_c0\",\"kind\":\"polygon\",\"name\":\"wave cell\"},{\"id\":\"wa_c1\",\"kind\":\"polygon\",\"name\":\"wave cell\"},{\"id\":\"wa_c2\",\"kind\":\"polygon\",\""
+  },
+  "duration: 31.2s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/m05/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/m05/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/m05/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/m05/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/m05.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":936,\"encoded_frames\":936,\"duration\":31.2,\"scene_duration\":31.2,\"size_bytes\":21354766,\"elapsed_s\":8.17}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m05.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":936,\"encoded_frames\":936,\"duration\":31.2,\"scene_duration\":31.2,\"size_bytes\":21354766,\"elapsed_s\":8.17}",
+  "done"
+ ]
+}

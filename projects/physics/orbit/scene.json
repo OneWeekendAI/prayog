@@ -30,24 +30,25 @@
       "label": "Physics world",
       "type": "axes",
       "x_range": [
-        -3.6,
-        3.6,
-        1.0
+        -7.1083,
+        7.1083,
+        2.0
       ],
       "y_range": [
-        -3.3775,
-        3.3775,
+        -3.1177,
+        3.1177,
         1.0
       ],
       "rect": [
-        379.0,
+        81.0,
         95.0,
-        522.0,
+        1118.0,
         490.0
       ],
       "show": false,
       "clip": true,
-      "tick_format": "decimal"
+      "tick_format": "decimal",
+      "show_y_axis": true
     },
     {
       "id": "kep_p_sun",
@@ -67,12 +68,12 @@
         0,
         0
       ],
-      "size": 20.0,
+      "size": 24.0,
       "align": "center",
       "on": "kep_world",
       "at": [
         "1.5",
-        "0.330857"
+        "0.305407"
       ],
       "color": "#c9ced6"
     },
@@ -85,7 +86,7 @@
       "y": "(0)+(2.598076)*sin(s)",
       "s_range": [
         0,
-        6.283185
+        6.283185307179586
       ],
       "color": "#c9ced6",
       "width": 2,
@@ -105,8 +106,8 @@
         0,
         "kep_p_E"
       ],
-      "color": "#58c4dd",
-      "width": 4
+      "color": "#c9ced6",
+      "width": 3
     },
     {
       "id": "kep_p_shape",
@@ -114,8 +115,8 @@
       "on": "kep_world",
       "x": "0",
       "y": "0",
-      "radius": 10.440000000000001,
-      "color": "#58c4dd"
+      "radius": 15.652,
+      "color": "#e8eaed"
     },
     {
       "id": "kep_p",
@@ -126,14 +127,111 @@
       ],
       "transform": {
         "translate": [
-          "(72.5)*((1.5)+(3)*(cos(kep_p_E)-(0.5)))",
-          "(-72.53886)*((0)+(2.598076)*sin(kep_p_E))"
+          "(78.640463)*((1.5)+(3)*(cos(kep_p_E)-(0.5)))",
+          "(-78.583571)*((0)+(2.598076)*sin(kep_p_E))"
+        ],
+        "origin": [
+          "0",
+          "0"
+        ]
+      },
+      "style": {
+        "preset": "raised",
+        "gradient": {
+          "kind": "radial",
+          "stops": [
+            "lighter:0.55",
+            "darker:0.25"
+          ]
+        }
+      }
+    },
+    {
+      "id": "kep_p_v_arrow",
+      "type": "segment",
+      "on": "kep_world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "(0.286479)*(-(3.627599)*sin(kep_p_E)/(1-(0.5)*cos(kep_p_E)))",
+        "(0.286479)*((3.141593)*cos(kep_p_E)/(1-(0.5)*cos(kep_p_E)))"
+      ],
+      "color": "#58c4dd",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "kep_p_v_label",
+      "type": "text",
+      "text": "v",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "center",
+      "on": "kep_world",
+      "at": [
+        "sign((0.286479)*(-(3.627599)*sin(kep_p_E)/(1-(0.5)*cos(kep_p_E))))*(max(abs((0.286479)*(-(3.627599)*sin(kep_p_E)/(1-(0.5)*cos(kep_p_E)))),0.199032)+0.174126)+step(4-abs((0.286479)*(-(3.627599)*sin(kep_p_E)/(1-(0.5)*cos(kep_p_E))))*78.640463)*0.199558",
+        "sign((0.286479)*((3.141593)*cos(kep_p_E)/(1-(0.5)*cos(kep_p_E))))*max(abs((0.286479)*((3.141593)*cos(kep_p_E)/(1-(0.5)*cos(kep_p_E)))),0.199176)+(20*sign((0.286479)*((3.141593)*cos(kep_p_E)/(1-(0.5)*cos(kep_p_E))))-9)*0.012725"
+      ],
+      "color": "#58c4dd",
+      "opacity": "step(abs((0.286479)*(-(3.627599)*sin(kep_p_E)/(1-(0.5)*cos(kep_p_E))))*78.640463+abs((0.286479)*((3.141593)*cos(kep_p_E)/(1-(0.5)*cos(kep_p_E))))*78.583571-6)"
+    },
+    {
+      "id": "kep_p_v",
+      "label": "vector v",
+      "type": "group",
+      "children": [
+        "kep_p_v_arrow",
+        "kep_p_v_label"
+      ],
+      "transform": {
+        "translate": [
+          "(78.640463)*((1.5)+(3)*(cos(kep_p_E)-(0.5)))",
+          "(-78.583571)*((0)+(2.598076)*sin(kep_p_E))"
         ],
         "origin": [
           "0",
           "0"
         ]
       }
+    },
+    {
+      "id": "kep_p_peri",
+      "type": "text",
+      "text": "perihelion: v = 6.28 m/s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "left",
+      "on": "kep_world",
+      "at": [
+        "3.890127",
+        "0"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "kep_p_aph",
+      "type": "text",
+      "text": "aphelion: v = 2.09 m/s",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 26.0,
+      "align": "right",
+      "on": "kep_world",
+      "at": [
+        "-3.890127",
+        "0"
+      ],
+      "color": "#ff8a65"
     },
     {
       "id": "kep_p_w1",
@@ -398,12 +496,12 @@
         0,
         0
       ],
-      "size": 22.0,
+      "size": 26.0,
       "align": "left",
       "on": "kep_world",
       "at": [
-        "-3.456",
-        "2.90465"
+        "-6.823968",
+        "2.681222"
       ],
       "color": "#e8eaed"
     },
@@ -473,32 +571,32 @@
       "id": "create_kep_world",
       "action": "create",
       "target": "kep_world",
-      "start": 0.2,
-      "duration": 0.8,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "fade_in_kep_p_sun",
       "action": "fade_in",
       "target": "kep_p_sun",
-      "start": 0.2,
-      "duration": 0.5,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_kep_p_sun_lbl",
       "action": "create",
       "target": "kep_p_sun_lbl",
-      "start": 0.2,
-      "duration": 0.5,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
       "id": "create_kep_p_path",
       "action": "create",
       "target": "kep_p_path",
-      "start": 0.4,
-      "duration": 0.8,
+      "start": 0.0,
+      "duration": 0.0,
       "ease": "smooth"
     },
     {
@@ -513,7 +611,31 @@
       "id": "fade_in_kep_p",
       "action": "fade_in",
       "target": "kep_p",
-      "start": 0.5,
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_kep_p_v",
+      "action": "fade_in",
+      "target": "kep_p_v",
+      "start": 0.8,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_kep_p_peri",
+      "action": "create",
+      "target": "kep_p_peri",
+      "start": 1.0,
+      "duration": 0.5,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_kep_p_aph",
+      "action": "create",
+      "target": "kep_p_aph",
+      "start": 1.0,
       "duration": 0.5,
       "ease": "smooth"
     },

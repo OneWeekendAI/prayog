@@ -1,0 +1,669 @@
+{
+ "checks": [
+  {
+   "what": "f0 = 1/(2 pi sqrt(L C))",
+   "expr": "1/(2*pi*sqrt(L*C))",
+   "vars": {
+    "L": 0.01,
+    "C": 0.00001
+   },
+   "cas": 503.2921210448704,
+   "tool": 503.2921210448704,
+   "ok": true
+  },
+  {
+   "what": "f0 is 503 Hz",
+   "expr": "1/(2*pi*sqrt(L*C))",
+   "vars": {
+    "L": 0.01,
+    "C": 0.00001
+   },
+   "cas": 503.2921210448704,
+   "tool": 503,
+   "ok": true
+  },
+  {
+   "what": "Q = (1/R) sqrt(L/C), R = 10 ohm",
+   "expr": "sqrt(L/C)/R",
+   "vars": {
+    "L": 0.01,
+    "C": 0.00001,
+    "R": 10
+   },
+   "cas": 3.162277660168379,
+   "tool": 3.1623,
+   "ok": true
+  },
+  {
+   "what": "Q = (1/R) sqrt(L/C), R = 20 ohm (double R)",
+   "expr": "sqrt(L/C)/R",
+   "vars": {
+    "L": 0.01,
+    "C": 0.00001,
+    "R": 20
+   },
+   "cas": 1.5811388300841895,
+   "tool": 1.5811,
+   "ok": true
+  },
+  {
+   "what": "bandwidth f0/Q at R = 10 ohm",
+   "expr": "f0/Q",
+   "vars": {
+    "f0": 503.2921210448704,
+    "Q": 3.162277660168379
+   },
+   "cas": 159.15494309189535,
+   "tool": 159.15494309189535,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "RLC resonance",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"RLC resonance\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Resonance: f0 = 1 / (2 pi sqrt(L C))",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Resonance: f0 = 1 / (2 pi sqrt\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": -8,
+    "x_max": 8,
+    "y_min": -4.5,
+    "y_max": 4.5,
+    "y_axis": false,
+    "scale_bar": false,
+    "axis_labels": false,
+    "ground": false,
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\"],\"changed\":[],\"summary\":\"world `world`: x -8..8 m, y -4.5..4.5 m, g = 9.81 m/s^2, 54.4 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[-8,8],\"y_range\":[-4.5,4.5],\"rect\":[204,95,871,490],\"px_per_m\":[54.4375,54.4444],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "world",
+    "fields": {
+     "show_x_axis": false
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"world\"],\"summary\":\"set show_x_axis on `world`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "phys_induction",
+   "args": {
+    "id": "lc",
+    "mode": "lc",
+    "size": [
+     12,
+     6
+    ],
+    "v0": 9,
+    "l": 0.01,
+    "c": 0.00001,
+    "span": 2,
+    "duration": 10,
+    "fade_out": true,
+    "start": 0
+   },
+   "r": "{\"created\":[\"lc_wire0\",\"lc_wire1\",\"lc_wire2\",\"lc_wire3\",\"lc_wire4\",\"lc_wire5\",\"lc_cap_p\",\"lc_cap_n\",\"lc_coil\",\"lc_cap_l\",\"lc_coil_l\",\"lc_ue_frame\",\"lc_ue\",\"lc_ue_l\",\"lc_ub_frame\",\"lc_ub\",\"lc_ub_l\",\"lc_hdr\",\"lc_f\",\"lc_q\",\"lc_g1_axes\",\"lc_g1_q\",\"lc_g1_q_dot\",\"lc_g1_i\",\"lc_g1_i_dot\",\"lc_g1_xlab\",\"lc_g1_ylab\"],\"changed\":[],\"summary\":\"induction `lc` lc: f = 503 Hz, T = 1.99 x 10^-3 s\",\"warnings\":[],\"data\":{\"v0_v\":9,\"l_h\":0.01,\"c_f\":0.00001,\"q_c\":0.00009,\"i_max_a\":0.2846049894151541,\"omega_rad_s\":3162.277660168379,\"frequency_hz\":503.2921210448704,\"period_s\":0.0019869176531592202,\"energy_j\":0.0004050"
+  },
+  "{\"v0_v\":9,\"l_h\":0.01,\"c_f\":0.00001,\"q_c\":0.00009,\"i_max_a\":0.2846049894151541,\"omega_rad_s\":3162.277660168379,\"frequency_hz\":503.2921210448704,\"period_s\":0.0019869176531592202,\"energy_j\":0.00040500000000000003,\"t_total_s\":0.0039738353063184404,\"time_unit\":\"ms\",\"id\":\"lc\",\"mode\":\"lc\",\"tracker\":\"lc_t\",\"start\":0,\"motion_starts\":0.8,\"motion_end\":10.8,\"end\":11.3,\"fade_out_at\":10.85,\"chain_start\":11}",
+  {
+   "tool": "layout_axes",
+   "args": {
+    "id": "ax",
+    "x_range": [
+     0,
+     1000,
+     200
+    ],
+    "y_range": [
+     0,
+     1.1,
+     0.5
+    ],
+    "rect": [
+     110,
+     85,
+     1130,
+     520
+    ],
+    "tick_label_size": 26,
+    "show": true,
+    "tick_format": "decimal"
+   },
+   "r": "{\"created\":[\"ax\"],\"changed\":[],\"summary\":\"visible axes `ax`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ax",
+    "start": 10.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_ax\"],\"changed\":[\"ax\"],\"summary\":\"fade in `ax` at 10.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ax\",\"start\":10.8,\"end\":11.3}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "axx",
+    "text": "f (Hz)",
+    "space": "ax",
+    "at": [
+     960,
+     0.08
+    ],
+    "size": 30
+   },
+   "r": "{\"created\":[\"axx\"],\"changed\":[],\"summary\":\"text `axx`: \\\"f (Hz)\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "axy",
+    "text": "I / I_max",
+    "space": "ax",
+    "at": [
+     75,
+     1.04
+    ],
+    "size": 30
+   },
+   "r": "{\"created\":[\"axy\"],\"changed\":[],\"summary\":\"text `axy`: \\\"I / I_max\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "axx",
+    "start": 10.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_axx\"],\"changed\":[\"axx\"],\"summary\":\"fade in `axx` at 10.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_axx\",\"start\":10.8,\"end\":11.3}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "axy",
+    "start": 10.8,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_axy\"],\"changed\":[\"axy\"],\"summary\":\"fade in `axy` at 10.8s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_axy\",\"start\":10.8,\"end\":11.3}}"
+  },
+  {
+   "tool": "graph_function",
+   "args": {
+    "id": "g1",
+    "on": "ax",
+    "expr": "1/sqrt(1+3.1623^2*(x/503.2921210448704-503.2921210448704/x)^2)",
+    "x_range": [
+     30,
+     1000
+    ],
+    "style": {
+     "color": "accent",
+     "width": 5
+    },
+    "reveal": false
+   },
+   "r": "{\"created\":[\"g1\"],\"changed\":[],\"summary\":\"graph y = 1/sqrt(1+3.1623^2*(x/503.2921210448704-503.2921210448704/x)^2) `g1`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "graph_function",
+   "args": {
+    "id": "g2",
+    "on": "ax",
+    "expr": "1/sqrt(1+1.5811^2*(x/503.2921210448704-503.2921210448704/x)^2)",
+    "x_range": [
+     30,
+     1000
+    ],
+    "style": {
+     "color": "warn",
+     "width": 5
+    },
+    "reveal": false
+   },
+   "r": "{\"created\":[\"g2\"],\"changed\":[],\"summary\":\"graph y = 1/sqrt(1+1.5811^2*(x/503.2921210448704-503.2921210448704/x)^2) `g2`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "graph_vline",
+   "args": {
+    "id": "vf0",
+    "on": "ax",
+    "x": 503.2921210448704,
+    "reveal": false
+   },
+   "r": "{\"created\":[\"vf0\"],\"changed\":[],\"summary\":\"vertical line x = 503.2921210448704\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "f0lab",
+    "text": "f0 = 503 Hz",
+    "space": "ax",
+    "at": [
+     523.2921210448703,
+     1.04
+    ],
+    "size": 32
+   },
+   "r": "{\"created\":[\"f0lab\"],\"changed\":[],\"summary\":\"text `f0lab`: \\\"f0 = 503 Hz\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "q1lab",
+    "text": "$R = 10\\,\\Omega:\\ Q = 3.16,\\ BW = 159\\,Hz$",
+    "space": "ax",
+    "at": [
+     640,
+     0.95
+    ],
+    "size": 26,
+    "align": "left",
+    "style": {
+     "color": "accent"
+    }
+   },
+   "r": "{\"created\":[\"q1lab\"],\"changed\":[],\"summary\":\"text `q1lab`: \\\"$R = 10\\\\,\\\\Omega:\\\\ Q = 3.16,\\\\ B\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "q2lab",
+    "text": "$R = 20\\,\\Omega:\\ Q = 1.58,\\ BW = 318\\,Hz$",
+    "space": "ax",
+    "at": [
+     640,
+     0.85
+    ],
+    "size": 26,
+    "align": "left",
+    "style": {
+     "color": "warn"
+    }
+   },
+   "r": "{\"created\":[\"q2lab\"],\"changed\":[],\"summary\":\"text `q2lab`: \\\"$R = 20\\\\,\\\\Omega:\\\\ Q = 1.58,\\\\ B\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "f0lab",
+    "start": 11.100000000000001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_f0lab\"],\"changed\":[\"f0lab\"],\"summary\":\"fade in `f0lab` at 11.1s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_f0lab\",\"start\":11.1,\"end\":11.6}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "vf0",
+    "start": 11.100000000000001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_vf0\"],\"changed\":[\"vf0\"],\"summary\":\"fade in `vf0` at 11.1s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_vf0\",\"start\":11.1,\"end\":11.6}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "g1",
+    "start": 11.100000000000001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_g1\"],\"changed\":[\"g1\"],\"summary\":\"fade in `g1` at 11.1s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_g1\",\"start\":11.1,\"end\":11.6}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "q1lab",
+    "start": 11.100000000000001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_q1lab\"],\"changed\":[\"q1lab\"],\"summary\":\"fade in `q1lab` at 11.1s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_q1lab\",\"start\":11.1,\"end\":11.6}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "g2",
+    "start": 15.700000000000001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_g2\"],\"changed\":[\"g2\"],\"summary\":\"fade in `g2` at 15.7s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_g2\",\"start\":15.7,\"end\":16.2}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "q2lab",
+    "start": 15.700000000000001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_q2lab\"],\"changed\":[\"q2lab\"],\"summary\":\"fade in `q2lab` at 15.7s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_q2lab\",\"start\":15.7,\"end\":16.2}}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "lc_cap_l",
+    "fields": {
+     "text": "$C = 10\\,\\mu F$"
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"lc_cap_l\"],\"summary\":\"set text on `lc_cap_l`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "lc_hdr",
+    "fields": {
+     "text": "$L = 10\\,mH,\\ C = 10\\,\\mu F,\\ V_0 = 9\\,V$"
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"lc_hdr\"],\"summary\":\"set text on `lc_hdr`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "lc_coil_l",
+    "fields": {
+     "text": "$L = 10\\,mH$"
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"lc_coil_l\"],\"summary\":\"set text on `lc_coil_l`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "lc_f",
+    "fields": {
+     "text": "f = 503 Hz, T = 1.99 ms"
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"lc_f\"],\"summary\":\"set text on `lc_f`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/(2*pi*sqrt(L*C))",
+    "vars": {
+     "L": 0.01,
+     "C": 0.00001
+    }
+   },
+   "r": "503.2921210448704"
+  },
+  "check ok: f0 = 1/(2 pi sqrt(L C)) = 503.2921210448704",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "1/(2*pi*sqrt(L*C))",
+    "vars": {
+     "L": 0.01,
+     "C": 0.00001
+    }
+   },
+   "r": "503.2921210448704"
+  },
+  "check ok: f0 is 503 Hz = 503.2921210448704",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(L/C)/R",
+    "vars": {
+     "L": 0.01,
+     "C": 0.00001,
+     "R": 10
+    }
+   },
+   "r": "3.162277660168379"
+  },
+  "check ok: Q = (1/R) sqrt(L/C), R = 10 ohm = 3.162277660168379",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "sqrt(L/C)/R",
+    "vars": {
+     "L": 0.01,
+     "C": 0.00001,
+     "R": 20
+    }
+   },
+   "r": "1.5811388300841895"
+  },
+  "check ok: Q = (1/R) sqrt(L/C), R = 20 ohm (double R) = 1.5811388300841895",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "f0/Q",
+    "vars": {
+     "f0": 503.2921210448704,
+     "Q": 3.162277660168379
+    }
+   },
+   "r": "159.15494309189535"
+  },
+  "check ok: bandwidth f0/Q at R = 10 ohm = 159.15494309189535",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "An ideal inductor and capacitor swap energy: L = 10 mH, C = 10 uF."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"An ideal inductor and capacito\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.9,\"end\":1.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 5.3,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 5.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":5.3,\"end\":5.7}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "They ring at f0 = 1 / (2 pi sqrt(L C)) = 503 Hz, period 1.99 ms."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"They ring at f0 = 1 / (2 pi sq\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 5.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 5.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":5.7,\"end\":6.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 9.799999999999999,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 9.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":9.8,\"end\":10.2}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Add a resistor and drive it: the current peaks at f0 = 503 Hz."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Add a resistor and drive it: t\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 11.600000000000001,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 11.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":11.6,\"end\":12}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 15.3,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 15.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":15.3,\"end\":15.7}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "R = 10 ohm: Q = 3.16, a sharp peak."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"R = 10 ohm: Q = 3.16, a sharp \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 15.700000000000001,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 15.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":15.7,\"end\":16.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 18.200000000000003,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 18.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":18.2,\"end\":18.6}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c5",
+    "text": "Double R: Q halves to 1.58, broader peak."
+   },
+   "r": "{\"created\":[\"c5\"],\"changed\":[],\"summary\":\"caption `c5`: \\\"Double R: Q halves to 1.58, br\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c5",
+    "start": 18.6,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade in `c5` at 18.6s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c5\",\"start\":18.6,\"end\":19}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c5",
+    "start": 21.200000000000003,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 21.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":21.2,\"end\":21.6}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"4 issue(s): 0 error(s), 4 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":4,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_too_small_for_audience\",\"ids\":[\"lc_g1_axes\"],\"message\":\"tick labels of `lc_g1_axes` have size 18, below the minimum of 20 for a secondary audience\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 4.1s but needs 4.3s to read or hear (64 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 3.7s but needs 4.1s to "
+  },
+  "lint before autofix: 4 issue(s): [?] tick labels of `lc_g1_axes` have size 18, below the minimum of 20 for a secondary audience | [?] caption `c2` is shown for 4.1s but needs 4.3s to read or hear (64 chars) | [?] caption `c3` is shown for 3.7s but needs 4.1s to read or hear (62 chars) | [?] caption `c5` is shown for 2.6s but needs 2.7s to read or hear (41 chars)",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 4 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_too_small_for_audience\",\"ids\":[\"lc_g1_axes\"],\"what\":\"`lc_g1_axes` tick_label_size raised to 20\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.3s longer (needs 4.3s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 0.5s longer (needs 4.1s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c5\"],\"what\":\"caption `c5` now stays 0.2s longer (needs 2.7s to read)\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 4 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"RLC resonance\\\", 23.6s, 43 objects, 76 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"RLC resonance\",\"duration\":23.6,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"lc_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Resonance: f0 = 1 / (2 pi s…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"lc_wire0\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"lc_wire1\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"lc_wire2\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"lc_wire3\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"lc_wire4\",\"kind\":\"se"
+  },
+  "duration: 23.6s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/m06/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/m06/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/m06/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/m06/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/m06.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":708,\"encoded_frames\":708,\"duration\":23.6,\"scene_duration\":23.6,\"size_bytes\":2362209,\"elapsed_s\":12.36}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/m06.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":708,\"encoded_frames\":708,\"duration\":23.6,\"scene_duration\":23.6,\"size_bytes\":2362209,\"elapsed_s\":12.36}",
+  "done"
+ ]
+}

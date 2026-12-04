@@ -1,0 +1,431 @@
+{
+ "checks": [
+  {
+   "what": "buoyant force rho g V",
+   "expr": "rho*g*V",
+   "vars": {
+    "rho": 1000,
+    "g": 9.8,
+    "V": 0.001
+   },
+   "cas": 9.8,
+   "tool": 9.8,
+   "ok": true
+  },
+  {
+   "what": "tool buoyant force on iron (fully under)",
+   "expr": "rho*g*V",
+   "vars": {
+    "rho": 1000,
+    "g": 9.8,
+    "V": 0.001
+   },
+   "cas": 9.8,
+   "tool": 9.8,
+   "ok": true
+  },
+  {
+   "what": "floating wood: buoyant force = weight = rho g 0.6 V",
+   "expr": "rho*g*0.6*V",
+   "vars": {
+    "rho": 1000,
+    "g": 9.8,
+    "V": 0.001
+   },
+   "cas": 5.88,
+   "tool": 5.88,
+   "ok": true
+  },
+  {
+   "what": "wood weight = buoyant force when floating",
+   "expr": "rho_o*V*g",
+   "vars": {
+    "rho_o": 600,
+    "V": 0.001,
+    "g": 9.8
+   },
+   "cas": 5.88,
+   "tool": 5.88,
+   "ok": true
+  },
+  {
+   "what": "wood submerged fraction",
+   "expr": "rho_o/rho",
+   "vars": {
+    "rho_o": 600,
+    "rho": 1000
+   },
+   "cas": 0.6,
+   "tool": 0.6,
+   "ok": true
+  },
+  {
+   "what": "iron weight",
+   "expr": "rho_o*V*g",
+   "vars": {
+    "rho_o": 7800,
+    "V": 0.001,
+    "g": 9.8
+   },
+   "cas": 76.44,
+   "tool": 76.44,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Buoyancy and Archimedes",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Buoyancy and Archimedes\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Buoyancy and Archimedes",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Buoyancy and Archimedes\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_max": 16,
+    "y_max": 9,
+    "y_axis": false,
+    "axes": false,
+    "scale_bar": false,
+    "rect": [
+     40,
+     90,
+     1200,
+     540
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..9 m, g = 9.81 m/s^2, 75.0 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (75.0 px/m horizontally, 60.0 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,9],\"rect\":[40,90,1200,540],\"px_per_m\":[75,60],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_fluid",
+   "args": {
+    "id": "fl",
+    "mode": "buoyancy",
+    "density": 1000,
+    "level": 3,
+    "blocks": [
+     {
+      "density": 600,
+      "volume": 0.001
+     },
+     {
+      "density": 7800,
+      "volume": 0.001
+     }
+    ],
+    "duration": 6,
+    "rect": [
+     0.8,
+     1.8,
+     15.2,
+     7.4
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"fl_water\",\"fl_tank\",\"fl_block0\",\"fl_rho0\",\"fl_w0\",\"fl_fb0\",\"fl_w0_lbl\",\"fl_fb0_lbl\",\"fl_block1\",\"fl_rho1\",\"fl_w1\",\"fl_fb1\",\"fl_w1_lbl\",\"fl_fb1_lbl\",\"fl_info\"],\"changed\":[],\"summary\":\"fluid `fl`: 2 block(s) in 1000 kg/m^3\",\"warnings\":[],\"data\":{\"id\":\"fl\",\"mode\":\"buoyancy\",\"rho\":1000,\"g\":9.8,\"level_m\":3,\"depths_m\":[],\"pressures_kpa\":[],\"gauge_kpa\":[],\"atmosphere\":false,\"atmosphere_kpa\":101.325,\"buoyant_force_n\":5.88,\"weight_n\":5.88,\"submerged_fraction\":0.6,\"floats\":true,\"blocks\":[{\"density\":600,\"volume_m3\":0.001,\"weight_n\":5.88,\"buoyant_force_n\":5.88,\"submerged_fraction\":0.6,\"submer"
+  },
+  "{\"id\":\"fl\",\"mode\":\"buoyancy\",\"rho\":1000,\"g\":9.8,\"level_m\":3,\"depths_m\":[],\"pressures_kpa\":[],\"gauge_kpa\":[],\"atmosphere\":false,\"atmosphere_kpa\":101.325,\"buoyant_force_n\":5.88,\"weight_n\":5.88,\"submerged_fraction\":0.6,\"floats\":true,\"blocks\":[{\"density\":600,\"volume_m3\":0.001,\"weight_n\":5.88,\"buoyant_force_n\":5.88,\"submerged_fraction\":0.6,\"submerged_volume_m3\":0.0006,\"floats\":true,\"side\":2,\"centre_end\":[4.4,5.6]},{\"density\":7800,\"volume_m3\":0.001,\"weight_n\":76.44,\"buoyant_force_n\":9.8,\"submerged_fraction\":1,\"submerged_volume_m3\":0.001,\"floats\":false,\"side\":2,\"centre_end\":[11.6,2.8]}],\"level_rise_m\":0,\"tank_area_m2\":0.006666666666666667,\"tank\":[0.8,1.8,15.2,7.4],\"scale_world_per_m\":1.333333,\"tracker\":\"fl_u\",\"start\":0,\"motion_starts\":0.8,\"motion_end\":6.8,\"end\":6.8}",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "rho*g*V",
+    "vars": {
+     "rho": 1000,
+     "g": 9.8,
+     "V": 0.001
+    }
+   },
+   "r": "9.8"
+  },
+  "check ok: buoyant force rho g V = 9.8",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "rho*g*V",
+    "vars": {
+     "rho": 1000,
+     "g": 9.8,
+     "V": 0.001
+    }
+   },
+   "r": "9.8"
+  },
+  "check ok: tool buoyant force on iron (fully under) = 9.8",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "rho*g*0.6*V",
+    "vars": {
+     "rho": 1000,
+     "g": 9.8,
+     "V": 0.001
+    }
+   },
+   "r": "5.88"
+  },
+  "check ok: floating wood: buoyant force = weight = rho g 0.6 V = 5.88",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "rho_o*V*g",
+    "vars": {
+     "rho_o": 600,
+     "V": 0.001,
+     "g": 9.8
+    }
+   },
+   "r": "5.88"
+  },
+  "check ok: wood weight = buoyant force when floating = 5.88",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "rho_o/rho",
+    "vars": {
+     "rho_o": 600,
+     "rho": 1000
+    }
+   },
+   "r": "0.6"
+  },
+  "check ok: wood submerged fraction = 0.6",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "rho_o*V*g",
+    "vars": {
+     "rho_o": 7800,
+     "V": 0.001,
+     "g": 9.8
+    }
+   },
+   "r": "76.44"
+  },
+  "check ok: iron weight = 76.44",
+  "end 6.8",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Wood and iron blocks, 0.001 m³ each, go into water."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Wood and iron blocks, 0.001 m³\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.8,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.8,\"end\":1.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 3.8000000000000003,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 3.8s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":3.8,\"end\":4.2}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "Wood, 600 kg/m³, settles with 60% under water."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"Wood, 600 kg/m³, settles with \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 4.3,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 4.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":4.3,\"end\":4.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 7.199999999999999,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 7.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":7.2,\"end\":7.6}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Iron, 7800 kg/m³, sinks to the bottom."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Iron, 7800 kg/m³, sinks to the\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 7.7,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 7.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":7.7,\"end\":8.1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 10,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 10s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":10,\"end\":10.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Under water, F = rho g V = 1000 x 9.8 x 0.001 = 9.8 N up."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Under water, F = rho g V = 100\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 10.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 10.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":10.5,\"end\":10.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 14,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 14s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":14,\"end\":14.4}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c5",
+    "text": "Wood: weight 5.88 N is balanced. Iron: 76.44 N beats 9.8 N."
+   },
+   "r": "{\"created\":[\"c5\"],\"changed\":[],\"summary\":\"caption `c5`: \\\"Wood: weight 5.88 N is balance\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c5",
+    "start": 14.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade in `c5` at 14.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c5\",\"start\":14.5,\"end\":14.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c5",
+    "start": 18.200000000000003,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 18.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":18.2,\"end\":18.6}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"5 issue(s): 0 error(s), 5 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":5,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 3.0s but needs 3.4s to read or hear (51 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 2.9s but needs 3.1s to read or hear (46 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"message\":\"caption `c3` is shown for 2.3s but needs 2.5s to read or hear (38 chars)\"},{\"severity"
+  },
+  "lint before autofix: 5 issue(s): [?] caption `c1` is shown for 3.0s but needs 3.4s to read or hear (51 chars) | [?] caption `c2` is shown for 2.9s but needs 3.1s to read or hear (46 chars) | [?] caption `c3` is shown for 2.3s but needs 2.5s to read or hear (38 chars) | [?] caption `c4` is shown for 3.5s but needs 3.8s to read or hear (57 chars) | [?] caption `c5` is shown for 3.7s but needs 3.9s to read or hear (59 chars)",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 5 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.5s longer (needs 3.4s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 0.3s longer (needs 3.1s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c3\"],\"what\":\"caption `c3` now stays 0.3s longer (needs 2.5s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c4\"],\"what\":\"caption `c4` now stays 0.4s longer (needs 3.8s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c5\"],\"what\":\"caption "
+  },
+  "autofix: fixed 5 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Buoyancy and Archimedes\\\", 21.4s, 25 objects, 29 actions, 2 vars\",\"warnings\":[],\"data\":{\"title\":\"Buoyancy and Archimedes\",\"duration\":21.4,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"fl_u\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Buoyancy and Archimedes\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"fl_water\",\"kind\":\"polygon\",\"name\":\"water\"},{\"id\":\"fl_tank\",\"kind\":\"polyline\",\"name\":\"tank\"},{\"id\":\"fl_block0_shape\",\"kind\":\"polygon\",\"name\":\"Polygon (4 points)\"},{\"id\":\"fl_"
+  },
+  "duration: 21.4s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/n10/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/n10/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n10/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/n10/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/n10.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n10.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":642,\"encoded_frames\":642,\"duration\":21.4,\"scene_duration\":21.4,\"size_bytes\":1272006,\"elapsed_s\":9.59}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/n10.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":642,\"encoded_frames\":642,\"duration\":21.4,\"scene_duration\":21.4,\"size_bytes\":1272006,\"elapsed_s\":9.59}",
+  "done"
+ ]
+}

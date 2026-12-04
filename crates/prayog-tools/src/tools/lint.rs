@@ -56,8 +56,10 @@ pub fn dead_gaps_in(scene: &Value, clip_hold: bool) -> Vec<DeadGap> {
 /// As `dead_gaps_in`, with the reading speed (characters per second) that text is allowed to be read at.
 pub fn dead_gaps_with(scene: &Value, clip_hold: bool, cps: f64) -> Vec<DeadGap> {
     let duration = scene.get("duration").and_then(Value::as_f64).unwrap_or(0.0);
-    let hold = if clip_hold { (duration - END_HOLD).max(0.0) } else { f64::INFINITY };
     let tl = arr(scene, "timeline");
+    // a short automatic tail must not turn the last actions into the "final hold": count at least 1 s after the last action
+    let last_end = tl.iter().map(|a| action_span(a).1).fold(0.0, f64::max);
+    let hold = if clip_hold { (duration.max(last_end + 1.0) - END_HOLD).max(0.0) } else { f64::INFINITY };
     let mut busy: Vec<(f64, f64)> = vec![];
     for a in tl {
         if action_kind(a) == "tween" && a.get("tracker").and_then(Value::as_str) == Some("wait_clock") {
@@ -297,7 +299,8 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
             let texts: Vec<_> = placed.iter().filter(|p| p.is_text && p.opacity >= 0.5 && !p.id.is_empty()).collect();
             for (i, a) in texts.iter().enumerate() {
                 for b in &texts[i + 1..] {
-                    if a.id == b.id {
+                    // floor tick labels (`..._ft_tl<k>`) are scale ticks like axis tick labels: a passing vector label may cross them
+                    if a.id == b.id || a.id.contains("_ft_tl") || b.id.contains("_ft_tl") {
                         continue;
                     }
                     let small = a.rect.area().min(b.rect.area());

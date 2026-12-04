@@ -1,0 +1,393 @@
+{
+ "checks": [
+  {
+   "what": "a for hoop",
+   "expr": "g*sin(th*pi/180)/(1+k)",
+   "vars": {
+    "g": 9.81,
+    "th": 6,
+    "k": 1
+   },
+   "cas": 0.5127121123278402,
+   "tool": 0.5127121123278403,
+   "ok": true
+  },
+  {
+   "what": "a for cylinder",
+   "expr": "g*sin(th*pi/180)/(1+k)",
+   "vars": {
+    "g": 9.81,
+    "th": 6,
+    "k": 0.5
+   },
+   "cas": 0.6836161497704536,
+   "tool": 0.6836161497704537,
+   "ok": true
+  },
+  {
+   "what": "a for sphere",
+   "expr": "g*sin(th*pi/180)/(1+k)",
+   "vars": {
+    "g": 9.81,
+    "th": 6,
+    "k": 0.4
+   },
+   "cas": 0.7324458747540574,
+   "tool": 0.7324458747540576,
+   "ok": true
+  },
+  {
+   "what": "solid cylinder = 2/3 g sin",
+   "expr": "2/3*g*sin(th*pi/180)",
+   "vars": {
+    "g": 9.81,
+    "th": 6
+   },
+   "cas": 0.6836161497704536,
+   "tool": 0.6836161497704537,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Rolling without slipping",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Rolling without slipping\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Rolling race: a = g sin(theta) / (1 + k)",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Rolling race: a = g sin(theta)\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": 0,
+    "x_max": 16,
+    "y_min": 0,
+    "y_max": 9.2,
+    "axes": false,
+    "scale_bar": false,
+    "rect": [
+     30,
+     70,
+     1220,
+     560
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\",\"world_ground\"],\"changed\":[],\"summary\":\"world `world`: x 0..16 m, y 0..9.2 m, g = 9.81 m/s^2, 76.2 px per metre\",\"warnings\":[\"the world is not drawn at equal scale (76.2 px/m horizontally, 60.9 px/m vertically): circles and angles will look distorted\"],\"data\":{\"world\":\"world\",\"x_range\":[0,16],\"y_range\":[0,9.2],\"rect\":[30,70,1220,560],\"px_per_m\":[76.25,60.8696],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "phys_rotation",
+   "args": {
+    "id": "hoop",
+    "mode": "rolling",
+    "shape": "hoop",
+    "angle": 6,
+    "length": 10,
+    "radius": 0.3,
+    "size": 0.78,
+    "trail": false,
+    "readouts": false,
+    "duration": 8,
+    "start": 0,
+    "at": [
+     0,
+     4.7
+    ]
+   },
+   "r": "{\"created\":[\"hoop_incline\",\"hoop_body\",\"hoop_spoke0\",\"hoop_spoke1\",\"hoop_spoke2\",\"hoop_spoke3\",\"hoop_marker\",\"hoop_centre\",\"hoop_contact\",\"hoop_contact_lbl\",\"hoop_v_arrow\",\"hoop_v_arrow_lbl\"],\"changed\":[],\"summary\":\"rotation `hoop`: hoop on 6 deg, a = 0.513 m/s^2\",\"warnings\":[],\"data\":{\"mode\":\"rolling\",\"shape\":\"hoop\",\"k\":1,\"radius\":0.3,\"incline_deg\":6,\"flat\":false,\"a\":0.5127121123278403,\"v\":null,\"v_end\":3.094747527389602,\"omega_end\":10.315825091298674,\"distance\":9.34,\"revolution_time\":null,\"ke_trans_fraction\":0.5,\"ke_rot_fraction\":0.5,\"scale\":1.1795818729215524,\"trail_dots\":0,\"units\":\"m, s, m/"
+  },
+  "hoop {\"mode\":\"rolling\",\"shape\":\"hoop\",\"k\":1,\"radius\":0.3,\"incline_deg\":6,\"flat\":false,\"a\":0.5127121123278403,\"v\":null,\"v_end\":3.094747527389602,\"omega_end\":10.315825091298674,\"distance\":9.34,\"revolution_ti",
+  {
+   "tool": "phys_rotation",
+   "args": {
+    "id": "cylinder",
+    "mode": "rolling",
+    "shape": "cylinder",
+    "angle": 6,
+    "length": 10,
+    "radius": 0.3,
+    "size": 0.78,
+    "trail": false,
+    "readouts": false,
+    "duration": 6.928203230275509,
+    "start": 0,
+    "at": [
+     0,
+     1.8
+    ]
+   },
+   "r": "{\"created\":[\"cylinder_incline\",\"cylinder_body\",\"cylinder_spoke0\",\"cylinder_spoke1\",\"cylinder_spoke2\",\"cylinder_spoke3\",\"cylinder_marker\",\"cylinder_centre\",\"cylinder_contact\",\"cylinder_contact_lbl\",\"cylinder_v_arrow\",\"cylinder_v_arrow_lbl\"],\"changed\":[],\"summary\":\"rotation `cylinder`: solid cylinder on 6 deg, a = 0.684 m/s^2\",\"warnings\":[],\"data\":{\"mode\":\"rolling\",\"shape\":\"solid cylinder\",\"k\":0.5,\"radius\":0.3,\"incline_deg\":6,\"flat\":false,\"a\":0.6836161497704537,\"v\":null,\"v_end\":3.5735066360246313,\"omega_end\":11.91168878674877,\"distance\":9.34,\"revolution_time\":null,\"ke_trans_fraction\":0.666666666"
+  },
+  "cylinder {\"mode\":\"rolling\",\"shape\":\"solid cylinder\",\"k\":0.5,\"radius\":0.3,\"incline_deg\":6,\"flat\":false,\"a\":0.6836161497704537,\"v\":null,\"v_end\":3.5735066360246313,\"omega_end\":11.91168878674877,\"distance\":9.34,\"r",
+  {
+   "tool": "phys_rotation",
+   "args": {
+    "id": "sphere",
+    "mode": "rolling",
+    "shape": "sphere",
+    "angle": 6,
+    "length": 10,
+    "radius": 0.3,
+    "size": 0.78,
+    "trail": false,
+    "readouts": false,
+    "duration": 6.693280212272604,
+    "start": 0,
+    "at": [
+     0,
+     -1.1
+    ]
+   },
+   "r": "{\"created\":[\"sphere_incline\",\"sphere_body\",\"sphere_spoke0\",\"sphere_spoke1\",\"sphere_spoke2\",\"sphere_spoke3\",\"sphere_marker\",\"sphere_centre\",\"sphere_contact\",\"sphere_contact_lbl\",\"sphere_v_arrow\",\"sphere_v_arrow_lbl\"],\"changed\":[],\"summary\":\"rotation `sphere`: solid sphere on 6 deg, a = 0.732 m/s^2\",\"warnings\":[],\"data\":{\"mode\":\"rolling\",\"shape\":\"solid sphere\",\"k\":0.4,\"radius\":0.3,\"incline_deg\":6,\"flat\":false,\"a\":0.7324458747540576,\"v\":null,\"v_end\":3.6989307834029272,\"omega_end\":12.329769278009758,\"distance\":9.34,\"revolution_time\":null,\"ke_trans_fraction\":0.7142857142857143,\"ke_rot_fraction\":0.2"
+  },
+  "sphere {\"mode\":\"rolling\",\"shape\":\"solid sphere\",\"k\":0.4,\"radius\":0.3,\"incline_deg\":6,\"flat\":false,\"a\":0.7324458747540576,\"v\":null,\"v_end\":3.6989307834029272,\"omega_end\":12.329769278009758,\"distance\":9.34,\"re",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "g*sin(th*pi/180)/(1+k)",
+    "vars": {
+     "g": 9.81,
+     "th": 6,
+     "k": 1
+    }
+   },
+   "r": "0.5127121123278402"
+  },
+  "check ok: a for hoop = 0.5127121123278402",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "g*sin(th*pi/180)/(1+k)",
+    "vars": {
+     "g": 9.81,
+     "th": 6,
+     "k": 0.5
+    }
+   },
+   "r": "0.6836161497704536"
+  },
+  "check ok: a for cylinder = 0.6836161497704536",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "g*sin(th*pi/180)/(1+k)",
+    "vars": {
+     "g": 9.81,
+     "th": 6,
+     "k": 0.4
+    }
+   },
+   "r": "0.7324458747540574"
+  },
+  "check ok: a for sphere = 0.7324458747540574",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2/3*g*sin(th*pi/180)",
+    "vars": {
+     "g": 9.81,
+     "th": 6
+    }
+   },
+   "r": "0.6836161497704536"
+  },
+  "check ok: solid cylinder = 2/3 g sin = 0.6836161497704536",
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "lab0",
+    "text": "hoop (k = 1): a = 0.51 m/s^2, v = {0.51271*hoop_t:.2f} m/s",
+    "at": [
+     1250,
+     182
+    ],
+    "size": 24,
+    "align": "right",
+    "reveal": false,
+    "style": {
+     "color": "#ff6b6b"
+    }
+   },
+   "r": "{\"created\":[\"lab0\"],\"changed\":[],\"summary\":\"text `lab0`: \\\"hoop (k = 1): a = 0.51 m/s^2, \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "lab0",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_lab0\"],\"changed\":[\"lab0\"],\"summary\":\"fade in `lab0` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_lab0\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "lab1",
+    "text": "cylinder (k = 1/2): a = 0.68 m/s^2, v = {0.68362*cylinder_t:.2f} m/s",
+    "at": [
+     1250,
+     359
+    ],
+    "size": 24,
+    "align": "right",
+    "reveal": false,
+    "style": {
+     "color": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"lab1\"],\"changed\":[],\"summary\":\"text `lab1`: \\\"cylinder (k = 1/2): a = 0.68 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "lab1",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_lab1\"],\"changed\":[\"lab1\"],\"summary\":\"fade in `lab1` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_lab1\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "lab2",
+    "text": "sphere (k = 2/5): a = 0.73 m/s^2, v = {0.73245*sphere_t:.2f} m/s",
+    "at": [
+     1250,
+     535
+    ],
+    "size": 24,
+    "align": "right",
+    "reveal": false,
+    "style": {
+     "color": "#4ecdc4"
+    }
+   },
+   "r": "{\"created\":[\"lab2\"],\"changed\":[],\"summary\":\"text `lab2`: \\\"sphere (k = 2/5): a = 0.73 m/s\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "lab2",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_lab2\"],\"changed\":[\"lab2\"],\"summary\":\"fade in `lab2` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_lab2\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "Same start, same incline: smaller k wins. Sphere, cylinder, hoop."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"Same start, same incline: smal\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.9,\"end\":1.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 8.200000000000001,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 8.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":8.2,\"end\":8.6}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"3 issue(s): 0 error(s), 3 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":3,\"issues\":[{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"cylinder_v_arrow_lbl\",\"lab1\"],\"message\":\"text of `cylinder_v_arrow_lbl` and `lab1` overlap at t=5.9s\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"hoop_v_arrow_lbl\",\"lab0\"],\"message\":\"text of `hoop_v_arrow_lbl` and `lab0` overlap at t=7.1s\"},{\"severity\":\"warning\",\"code\":\"text_overlap\",\"ids\":[\"lab2\",\"sphere_v_arrow_lbl\"],\"message\":\"text of `lab2` and `sphere_v_arrow_lbl` overlap at t=5.9s\"}]}"
+  },
+  "lint before autofix: 3 issue(s): [?] text of `cylinder_v_arrow_lbl` and `lab1` overlap at t=5.9s | [?] text of `hoop_v_arrow_lbl` and `lab0` overlap at t=7.1s | [?] text of `lab2` and `sphere_v_arrow_lbl` overlap at t=5.9s",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 3 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"text_overlap\",\"ids\":[\"cylinder_v_arrow_lbl\",\"lab1\"],\"what\":\"moved `lab1` by (0, -36) so `cylinder_v_arrow_lbl` and `lab1` no longer overlap\"},{\"code\":\"text_overlap\",\"ids\":[\"hoop_v_arrow_lbl\",\"lab0\"],\"what\":\"moved `lab0` by (0, -28) so `hoop_v_arrow_lbl` and `lab0` no longer overlap\"},{\"code\":\"text_overlap\",\"ids\":[\"lab2\",\"sphere_v_arrow_lbl\"],\"what\":\"moved `lab2` by (0, -32) so `lab2` and `sphere_v_arrow_lbl` no longer overlap\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 3 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Rolling without slipping\\\", 9.8s, 43 objects, 47 actions, 4 vars\",\"warnings\":[],\"data\":{\"title\":\"Rolling without slipping\",\"duration\":9.8,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"hoop_t\":0,\"cylinder_t\":0,\"sphere_t\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Rolling race: a = g sin(the…\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Physics world\"},{\"id\":\"world_ground\",\"kind\":\"segment\",\"name\":\"Line segment\"},{\"id\":\"hoop_incline\",\"kind\":\"polygon\",\"name\":\"incline\"},{\"id\":\"hoop_body\",\"kind\":\"polygon\",\"name\":\"hoop\"},{\"id\":\"hoop_spoke0\",\"kind\":\"segment\",\""
+  },
+  "duration: 9.8s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/l10/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/l10/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/l10/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/l10/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/l10.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l10.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":294,\"encoded_frames\":294,\"duration\":9.8,\"scene_duration\":9.8,\"size_bytes\":3008066,\"elapsed_s\":5.67}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l10.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":294,\"encoded_frames\":294,\"duration\":9.8,\"scene_duration\":9.8,\"size_bytes\":3008066,\"elapsed_s\":5.67}",
+  "done"
+ ]
+}

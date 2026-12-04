@@ -1,0 +1,647 @@
+{
+  "version": "0.1",
+  "title": "Pressure in a liquid",
+  "duration": 26.0,
+  "background": "#0f1117",
+  "viewport": {
+    "w": 1280.0,
+    "h": 720.0
+  },
+  "trackers": {
+    "g": 9.81,
+    "fl_u": 0.0
+  },
+  "objects": [
+    {
+      "id": "title",
+      "type": "text",
+      "text": "Pressure in a liquid",
+      "pos": [
+        640.0,
+        58.0
+      ],
+      "size": 38.0,
+      "align": "center",
+      "role": "title",
+      "max_width": 1152.0
+    },
+    {
+      "id": "world",
+      "label": "Physics world",
+      "type": "axes",
+      "x_range": [
+        0.0,
+        16.0,
+        2.0
+      ],
+      "y_range": [
+        0.0,
+        9.0,
+        2.0
+      ],
+      "rect": [
+        40.0,
+        90.0,
+        1200.0,
+        540.0
+      ],
+      "show": true,
+      "clip": true,
+      "tick_format": "decimal",
+      "show_y_axis": false,
+      "show_x_axis": false
+    },
+    {
+      "id": "world_ground",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "0",
+        "0"
+      ],
+      "to": [
+        "16",
+        "0"
+      ],
+      "color": "#a1887f",
+      "width": 5.0
+    },
+    {
+      "id": "fl_water",
+      "label": "water",
+      "type": "polygon",
+      "on": "world",
+      "closed": true,
+      "color": "#58c4dd",
+      "width": 1,
+      "fill": "#58c4dd",
+      "fill_opacity": 0.3,
+      "points": [
+        [
+          "1.3",
+          "1.6"
+        ],
+        [
+          "11.6",
+          "1.6"
+        ],
+        [
+          "11.6",
+          "6.314286"
+        ],
+        [
+          "1.3",
+          "6.314286"
+        ]
+      ]
+    },
+    {
+      "id": "fl_tank",
+      "label": "tank",
+      "type": "polyline",
+      "on": "world",
+      "closed": false,
+      "color": "#c9ced6",
+      "width": 5,
+      "points": [
+        [
+          "1.3",
+          "8.2"
+        ],
+        [
+          "1.3",
+          "1.6"
+        ],
+        [
+          "11.6",
+          "1.6"
+        ],
+        [
+          "11.6",
+          "8.2"
+        ]
+      ]
+    },
+    {
+      "id": "fl_mark0",
+      "type": "point",
+      "on": "world",
+      "x": "1.3",
+      "y": "4.742857",
+      "radius": 6,
+      "color": "#ffd166"
+    },
+    {
+      "id": "fl_h0",
+      "type": "text",
+      "text": "h = 1 m",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "1.113333",
+        "4.62619"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "fl_arrow0",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "11.6-1.888333*(0.02+0.98*fl_u)",
+        "4.742857"
+      ],
+      "to": [
+        "11.6",
+        "4.742857"
+      ],
+      "color": "#ff8a65",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "fl_arrow0_lbl",
+      "type": "text",
+      "text": "P = rho g h = 9.8 kPa",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "11.92",
+        "4.62619"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "fl_mark1",
+      "type": "point",
+      "on": "world",
+      "x": "1.3",
+      "y": "3.171429",
+      "radius": 6,
+      "color": "#ffd166"
+    },
+    {
+      "id": "fl_h1",
+      "type": "text",
+      "text": "h = 2 m",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "1.113333",
+        "3.054762"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "fl_arrow1",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "11.6-3.776667*(0.02+0.98*fl_u)",
+        "3.171429"
+      ],
+      "to": [
+        "11.6",
+        "3.171429"
+      ],
+      "color": "#ff8a65",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "fl_arrow1_lbl",
+      "type": "text",
+      "text": "P = rho g h = 19.6 kPa",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "11.92",
+        "3.054762"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "fl_mark2",
+      "type": "point",
+      "on": "world",
+      "x": "1.3",
+      "y": "1.6",
+      "radius": 6,
+      "color": "#ffd166"
+    },
+    {
+      "id": "fl_h2",
+      "type": "text",
+      "text": "h = 3 m",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "right",
+      "on": "world",
+      "at": [
+        "1.113333",
+        "1.483333"
+      ],
+      "color": "#ffd166"
+    },
+    {
+      "id": "fl_arrow2",
+      "type": "segment",
+      "on": "world",
+      "from": [
+        "11.6-5.665*(0.02+0.98*fl_u)",
+        "1.6"
+      ],
+      "to": [
+        "11.6",
+        "1.6"
+      ],
+      "color": "#ff8a65",
+      "width": 5.0,
+      "arrow": "end"
+    },
+    {
+      "id": "fl_arrow2_lbl",
+      "type": "text",
+      "text": "P = rho g h = 29.4 kPa",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "left",
+      "on": "world",
+      "at": [
+        "11.92",
+        "1.483333"
+      ],
+      "color": "#ff8a65"
+    },
+    {
+      "id": "fl_info",
+      "type": "text",
+      "text": "rho = 1000 kg/m^3, g = 9.8 m/s^2, level = 3 m",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "6.45",
+        "0.866667"
+      ],
+      "color": "#e8eaed"
+    },
+    {
+      "id": "fl_note",
+      "type": "text",
+      "text": "gauge pressure = rho g h (atmosphere left out)",
+      "pos": [
+        0,
+        0
+      ],
+      "size": 24.0,
+      "align": "center",
+      "on": "world",
+      "at": [
+        "6.45",
+        "0.4"
+      ],
+      "color": "#c9ced6"
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "text": "Water pushes on the wall of a tank. Pressure P = rho g h.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "text": "At 1 m deep: P = 1000 x 9.8 x 1 = 9.8 kPa.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "text": "At 2 m deep: P = 1000 x 9.8 x 2 = 19.6 kPa.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c4",
+      "type": "text",
+      "text": "At 3 m deep: P = 1000 x 9.8 x 3 = 29.4 kPa.",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    },
+    {
+      "id": "c5",
+      "type": "text",
+      "text": "Twice as deep means twice the pressure (gauge, in kPa).",
+      "pos": [
+        640.0,
+        680.0
+      ],
+      "size": 28.0,
+      "align": "center",
+      "role": "caption",
+      "max_width": 1152.0
+    }
+  ],
+  "timeline": [
+    {
+      "id": "fadein_title",
+      "action": "fade_in",
+      "target": "title",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world",
+      "action": "create",
+      "target": "world",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_world_ground",
+      "action": "create",
+      "target": "world_ground",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "tween_fl_u",
+      "action": "tween",
+      "tracker": "fl_u",
+      "from": 0.0,
+      "to": 1.0,
+      "start": 0.8,
+      "duration": 20.0,
+      "ease": "linear"
+    },
+    {
+      "id": "fade_in_fl_water",
+      "action": "fade_in",
+      "target": "fl_water",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_tank",
+      "action": "create",
+      "target": "fl_tank",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_fl_mark0",
+      "action": "fade_in",
+      "target": "fl_mark0",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_h0",
+      "action": "create",
+      "target": "fl_h0",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_arrow0",
+      "action": "create",
+      "target": "fl_arrow0",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_arrow0_lbl",
+      "action": "create",
+      "target": "fl_arrow0_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_fl_mark1",
+      "action": "fade_in",
+      "target": "fl_mark1",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_h1",
+      "action": "create",
+      "target": "fl_h1",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_arrow1",
+      "action": "create",
+      "target": "fl_arrow1",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_arrow1_lbl",
+      "action": "create",
+      "target": "fl_arrow1_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fade_in_fl_mark2",
+      "action": "fade_in",
+      "target": "fl_mark2",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_h2",
+      "action": "create",
+      "target": "fl_h2",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_arrow2",
+      "action": "create",
+      "target": "fl_arrow2",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_arrow2_lbl",
+      "action": "create",
+      "target": "fl_arrow2_lbl",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_info",
+      "action": "create",
+      "target": "fl_info",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "create_fl_note",
+      "action": "create",
+      "target": "fl_note",
+      "start": 0.0,
+      "duration": 0.0,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c1",
+      "action": "fade_in",
+      "target": "c1",
+      "start": 0.8,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c1",
+      "action": "fade_out",
+      "target": "c1",
+      "start": 4.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c2",
+      "action": "fade_in",
+      "target": "c2",
+      "start": 5.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c2",
+      "action": "fade_out",
+      "target": "c2",
+      "start": 9.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c3",
+      "action": "fade_in",
+      "target": "c3",
+      "start": 10.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c3",
+      "action": "fade_out",
+      "target": "c3",
+      "start": 14.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c4",
+      "action": "fade_in",
+      "target": "c4",
+      "start": 15.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c4",
+      "action": "fade_out",
+      "target": "c4",
+      "start": 19.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadein_c5",
+      "action": "fade_in",
+      "target": "c5",
+      "start": 20.2,
+      "duration": 0.4,
+      "ease": "smooth"
+    },
+    {
+      "id": "fadeout_c5",
+      "action": "fade_out",
+      "target": "c5",
+      "start": 24.6,
+      "duration": 0.4,
+      "ease": "smooth"
+    }
+  ],
+  "audience": "secondary"
+}

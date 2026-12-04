@@ -3,6 +3,7 @@
 //! form for small angles and RK4-sampled keyframes for large ones (see `crate::physics`).
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{ball_style, box_style, is_25d, put_contact_shadow, set_style};
 use super::physics_fbd::{build_energy_bars, EnergySpec};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::{integrate, sample_trace, upward_zero_crossings};
@@ -88,6 +89,8 @@ pub struct ProjectileArgs {
     pub readout: Option<ReadoutArg>,
     /// Reveal time of the ball (default: end of the timeline); the flight starts 0.6 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, or the world's style): shaded ball with a ground contact shadow that follows it and shrinks with height, glowing trail, ringed markers with a drop line. `flat` is the plain look without style data.
+    pub style: Option<String>,
 }
 
 fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
@@ -105,11 +108,17 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
     check_duration(a.duration, a.time_scale)?;
     let slow_arg = a.time_scale.unwrap_or(1.0);
     check_pos(slow_arg, "time_scale")?;
-    let size = a.size.unwrap_or(0.4);
+    let mut size = a.size.unwrap_or(0.4);
     let mut data = json!({});
     let mut created = vec![];
     s.edit(|d| {
         let w = get_world(d, &wid)?;
+        let look = is_25d(&w, &a.style)?;
+        if look && a.size.is_none() {
+            // the subject fills the frame: a ball is about 5-6% of the frame width across
+            let vw = d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0);
+            size = size.max(0.085 * vw / w.sx);
+        }
         let g = gval(d, a.g);
         check_pos(g, "g")?;
         let th = a.angle.to_radians();
@@ -134,16 +143,78 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
         let run_col = color_of(&a.color, d, C_BODY)?;
         let mark_col = color_of(&a.color, d, C_ACC)?;
         let bk = body_kind(&a.body, "ball", &["ball", "block", "cart"])?;
-        make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: a.color.clone(), start: Some(start), reveal: Some(true), style: None })?;
+        let fs = if look { 25.0 } else { 22.0 };
+        let px = super::look25::Px { sx: w.sx, sy: w.sy };
+        let floor = super::look25::Floor::default();
+        let ball_r = (size * w.sx / 2.0).clamp(5.0, 60.0);
+        if look {
+            // behind the body: a soft shadow on the floor thrown away from the key light, and an occlusion halo at contact
+            let (sid, aid) = (format!("{id}_shadow"), format!("{id}_ao"));
+            fresh_check(d, &aid)?;
+            let rx = if bk == "ball" { ball_r * 1.5 } else { body_left_reach(&bk, size) * w.sx };
+            put(d, super::look25::contact_shadow(&sid, &wid, px, &xe, &ye, rx, rx * 0.3, peak.max(h).max(1.0), floor.far_px));
+            put(d, super::look25::ao_halo(&aid, &wid, px, &xe, &ye, rx * 0.8, rx * 0.22, (size * 2.0).max(1.0)));
+            for i in [&sid, &aid] {
+                reveal(d, i, start, 0.5, true);
+            }
+            created.extend([sid, aid]);
+        }
+        let is_ball_look = look && bk == "ball";
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk.clone()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: a.color.clone(), start: Some(start), reveal: Some(true), style: is_ball_look.then(|| "none".to_string()) })?;
+        if is_ball_look {
+            // a lit sphere: dark base disc, light toward the key light, specular spot, cool rim
+            set_style(d, &format!("{id}_shape"), super::look25::sphere_base_style(&run_col));
+            let parts = super::look25::sphere_overlays(&id, &wid, px, 0.0, 0.0, ball_r, &run_col);
+            let kids: Vec<String> = parts.iter().filter_map(|o| o["id"].as_str().map(str::to_string)).collect();
+            for k in &kids {
+                fresh_check(d, k)?;
+            }
+            super::look25::put_all(d, parts)?;
+            super::look25::attach_to_group(d, &id, &kids);
+        } else if look {
+            set_style(d, &id, box_style());
+        }
         created.push(id.clone());
         let t0 = start + 0.6;
         if a.trail.unwrap_or(true) {
             let pid = format!("{id}_path");
             fresh_check(d, &pid)?;
-            put(d, json!({"id": pid, "label": "trajectory", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
-                "y": format!("{}+({})*s-{}*s^2", n(h), n(vy0), n(0.5 * g)), "s_range": [0, tr], "color": run_col, "width": 3, "dash": [8, 6]}));
+            if look {
+                // a lit ribbon: soft shadow on the floor, wide glow, bright core, thin white highlight
+                let gl = format!("{id}_glow");
+                let (sh, hi) = (format!("{id}_path_shadow"), format!("{id}_path_hi"));
+                for i in [&gl, &sh, &hi] {
+                    fresh_check(d, i)?;
+                }
+                let hexp = |s: &str| format!("{}+({})*{s}-{}*{s}^2", n(h), n(vy0), n(0.5 * g));
+                let k = (floor.far_px * 0.7 / w.sy) / peak.max(h).max(1.0);
+                put(d, json!({"id": sh, "label": "trail shadow", "type": "parametric", "on": wid,
+                    "x": format!("{}+{}*max(0,{})", lin(x0, vx, "s"), n(super::look25::OBL_DY), hexp("s")),
+                    "y": format!("min({},{}*max(0,{}))", n(floor.far_px * 0.7 / w.sy), n(k), hexp("s")), "s_range": [0, tr], "color": super::look25::SHADOW, "width": 7, "opacity": "0.3"}));
+                put(d, json!({"id": gl, "label": "trail glow", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
+                    "y": hexp("s"), "s_range": [0, tr], "color": run_col, "width": 16, "opacity": "0.2"}));
+                put(d, json!({"id": hi, "label": "trail highlight", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
+                    "y": hexp("s"), "s_range": [0, tr], "color": "#fff4d6", "width": 1.6, "opacity": "0.8"}));
+                for i in [&sh, &gl] {
+                    reveal(d, i, start, 0.3, true);
+                }
+                put(d, json!({"id": pid, "label": "trajectory", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
+                    "y": hexp("s"), "s_range": [0, tr], "color": run_col, "width": 5.5}));
+                reveal(d, &hi, start, 0.3, true);
+                created.extend([sh, gl, hi]);
+            } else {
+                put(d, json!({"id": pid, "label": "trajectory", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
+                    "y": format!("{}+({})*s-{}*s^2", n(h), n(vy0), n(0.5 * g)), "s_range": [0, tr], "color": run_col, "width": 3, "dash": [8, 6]}));
+            }
             reveal(d, &pid, start, 0.3, true);
             created.push(pid);
+        }
+        if is_ball_look {
+            // the ball is drawn over its own trail
+            let mut order = vec![format!("{id}_shape")];
+            order.extend(["lit", "spec", "rim"].iter().map(|p| format!("{id}_{p}")));
+            order.push(id.clone());
+            super::look25::raise(d, &order);
         }
         if a.show_components.unwrap_or(false) {
             let vid = format!("{id}_v");
@@ -159,13 +230,26 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
             for i in [&pk, &pl, &rg, &rl] {
                 fresh_check(d, i)?;
             }
-            put(d, json!({"id": pk, "type": "point", "on": wid, "x": n(x0 + vx * t_peak), "y": n(peak), "radius": 5, "color": mark_col}));
-            put(d, text_obj(&pl, &wid, &hlab, [n(x0 + vx * t_peak), n(peak + 22.0 / w.sy)], 22.0, &mark_col, "center"));
-            put(d, json!({"id": rg, "type": "point", "on": wid, "x": n(x0 + range), "y": "0", "radius": 3, "color": mark_col}));
+            put(d, json!({"id": pk, "type": "point", "on": wid, "x": n(x0 + vx * t_peak), "y": n(peak), "radius": if look { 10 } else { 5 }, "color": mark_col}));
+            if look {
+                set_style(d, &pk, json!({"gradient": {"kind": "radial", "stops": ["lighter:0.6", "darker:0.2"]}, "shadow": {"dx": 0, "dy": 0, "blur": 12, "color": mark_col, "opacity": 0.9}, "border": {"color": "#ffffff", "width": 1.5}}));
+                if peak > 0.2 {
+                    let dp = format!("{id}_peak_drop");
+                    fresh_check(d, &dp)?;
+                    put(d, json!({"id": dp, "label": "height guide", "type": "segment", "on": wid, "from": [n(x0 + vx * t_peak), n(peak)], "to": [n(x0 + vx * t_peak), "0"], "color": mark_col, "width": 1.5, "dash": [3, 6], "opacity": "0.55"}));
+                    reveal(d, &dp, hit, 0.3, true);
+                    created.push(dp);
+                }
+            }
+            put(d, text_obj(&pl, &wid, &hlab, [n(x0 + vx * t_peak), n(peak + 22.0 / w.sy)], fs, &mark_col, "center"));
+            put(d, json!({"id": rg, "type": "point", "on": wid, "x": n(x0 + range), "y": "0", "radius": if look { 7 } else { 3 }, "color": mark_col}));
+            if look {
+                set_style(d, &rg, json!({"gradient": {"kind": "radial", "stops": ["lighter:0.6", "darker:0.2"]}, "shadow": {"dx": 0, "dy": 0, "blur": 10, "color": mark_col, "opacity": 0.9}, "border": {"color": "#ffffff", "width": 1.5}}));
+            }
             // the trajectory comes down onto the landing point: put the label beside it, not on the descending line.
             // Right of the point when there is room; otherwise left of it and above the line (it descends to the right).
             let rtxt = format!("R = {} m", r3_s(range));
-            let rw_px = prayog_core::text::text_width(&rtxt, 22.0) as f64;
+            let rw_px = prayog_core::text::text_width(&rtxt, fs as f32) as f64;
             let (rhalf, land) = (rw_px / 2.0 / w.sx, x0 + range);
             let (rx, ry) = if land + (10.0 + rw_px) / w.sx <= w.x[1] {
                 (land + 10.0 / w.sx + rhalf, 14.0 / w.sy)
@@ -173,7 +257,7 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
                 let slope_px = ((vy0 - g * flight) / vx.abs().max(1e-9)).abs() * w.sy / w.sx;
                 (land - 6.0 / w.sx - rhalf, (14.0 + slope_px * (rw_px + 10.0)) / w.sy)
             };
-            put(d, text_obj(&rl, &wid, &rtxt, [n(rx), n(ry)], 22.0, &mark_col, "center"));
+            put(d, text_obj(&rl, &wid, &rtxt, [n(rx), n(ry)], fs, &mark_col, "center"));
             reveal(d, &pk, hit, 0.3, true);
             reveal(d, &pl, hit, 0.3, true);
             reveal(d, &rg, t0 + flight * slow, 0.3, true);
@@ -185,7 +269,7 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
             let lid = format!("{id}_label");
             fresh_check(d, &lid)?;
             let lift = if a.markers.unwrap_or(true) { 46.0 } else { 24.0 };
-            put(d, text_obj(&lid, &wid, l, [n(x0 + vx * t_peak), n(peak + lift / w.sy)], 22.0, &run_col, "center"));
+            put(d, text_obj(&lid, &wid, l, [n(x0 + vx * t_peak), n(peak + lift / w.sy)], fs, &run_col, "center"));
             reveal(d, &lid, start, 0.4, false);
             created.push(lid);
         }
@@ -253,6 +337,42 @@ pub struct ShmArgs {
     pub readout: Option<ReadoutArg>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, or the world's style): shaded block with a ground contact shadow, a wall with depth and hatching, a shaded steel coil. `flat` is the plain look without style data.
+    pub style: Option<String>,
+}
+
+/// Shift every point's y of polygon `o` by `dy` metres (its points are expressions).
+fn offset_y(o: &mut Value, dy: f64) {
+    if let Some(pts) = o["points"].as_array_mut() {
+        for p in pts {
+            p[1] = json!(format!("{}+{}", n(dy), p[1].as_str().unwrap_or("0")));
+        }
+    }
+}
+
+/// Make a body's base shape draw nothing (it stays for sizing and clearances).
+fn set_shape_invisible(d: &mut Doc, id: &str) {
+    if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == id) {
+        o["fill_opacity"] = json!(0.0);
+        o["width"] = json!(0);
+    }
+}
+
+/// Hide the world's axes, tick labels and axis titles: for pictorial scenes that need no numbers.
+fn hide_world_axes(d: &mut Doc, wid: &str) {
+    let (xl, yl, ft) = (format!("{wid}_xlab"), format!("{wid}_ylab"), format!("{wid}_ft_"));
+    for o in d.objects_mut().iter_mut() {
+        let oid = o["id"].as_str().unwrap_or_default().to_string();
+        if oid == wid {
+            o["show_x_axis"] = json!(false);
+            o["show_y_axis"] = json!(false);
+            if let Some(m) = o.as_object_mut() {
+                m.remove("phys_ticks");
+            }
+        } else if oid == xl || oid == yl || oid.starts_with(&ft) {
+            o["opacity"] = json!("0");
+        }
+    }
 }
 
 /// `3.14 s`, `2.0 s`: two decimals, but at least one.
@@ -282,13 +402,26 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
     let mut data = json!({});
     s.edit(|d| {
         let w = get_world(d, &wid)?;
-        let bw = a.block_size.unwrap_or(0.8);
+        let look = is_25d(&w, &a.style)?;
+        let mut bw = a.block_size.unwrap_or(0.8);
         check_pos(bw, "block_size")?;
-        let bh = bw * 0.6;
         let bk = body_kind(&a.body, "block", &["block", "spring_end", "cart", "ball"])?;
-        let reach = body_left_reach(&bk, bw);
         let wall = a.wall_x.unwrap_or(w.x[0] + 0.4);
         let xeq = a.x_eq.unwrap_or(wall + a.amplitude + 2.2);
+        let solid = look && matches!(bk.as_str(), "block" | "spring_end");
+        if look {
+            hide_world_axes(d, &wid);
+        }
+        let px = super::look25::Px { sx: w.sx, sy: w.sy };
+        if solid && a.block_size.is_none() {
+            // a big, chunky block: about 16% of the frame width, as far as the wall, spring and world edge leave room
+            let vw = d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0);
+            let f = body_left_reach(&bk, 1.0);
+            let fit = ((xeq - a.amplitude - wall - 0.7) / f).min((w.x[1] - xeq - a.amplitude) / 0.5);
+            bw = bw.max((0.16 * vw / w.sx).min(fit));
+        }
+        let bh = bw * 0.6;
+        let reach = body_left_reach(&bk, bw);
         let min_gap = 0.5;
         if xeq - a.amplitude - reach < wall + min_gap {
             return Err(ToolError(format!("the block would hit the wall: x_eq - amplitude - half width = {} m but the wall is at {wall} m (move x_eq right or reduce the amplitude)", r3_s(xeq - a.amplitude - reach))));
@@ -305,9 +438,28 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         // wall
         let wl = format!("{id}_wall");
         fresh_check(d, &wl)?;
-        put(d, seg_obj(&wl, &wid, [n(wall), n(0.0)], [n(wall), n(bh + 0.4)], C_GROUND, 6.0, false));
-        reveal(d, &wl, start, 0.5, false);
-        created.push(wl);
+        if look {
+            // a thick slab wall standing on the floor: lit front and top, dark side, with a long soft shadow
+            let (ww, wh, wd) = (34.0, (bh * w.sy * 2.1).max(90.0), 120.0);
+            let sh = format!("{wl}_shadow");
+            fresh_check(d, &sh)?;
+            let mut shadow = super::look25::contact_shadow(&sh, &wid, px, &n(wall + px.x(30.0)), "0", 62.0, wd * 0.2, 1.0, 0.0);
+            offset_y(&mut shadow, px.y(wd * 0.5 * super::look25::OBL_DY));
+            put(d, shadow);
+            reveal(d, &sh, start, 0.5, true);
+            created.push(sh);
+            let parts = super::look25::solid_box(&wl, &wid, px, wall - px.x(ww / 2.0), 0.0, ww, wh, wd, "#8c7a6b");
+            for p in super::look25::put_all(d, parts)? {
+                reveal(d, &p, start, 0.5, false);
+                created.push(p);
+            }
+        } else {
+            put(d, seg_obj(&wl, &wid, [n(wall), n(0.0)], [n(wall), n(bh + 0.4)], C_GROUND, 6.0, false));
+            reveal(d, &wl, start, 0.5, false);
+        }
+        if !look {
+            created.push(wl.clone());
+        }
         // spring polyline: lead-in, zig-zag, lead-out to the block face
         let coils = 8usize;
         let amp = (bh * 0.35).max(0.12);
@@ -322,8 +474,20 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         pts.push([xl.clone(), n(ym)]);
         let sp = format!("{id}_spring");
         fresh_check(d, &sp)?;
-        put(d, json!({"id": sp, "label": "spring", "type": "polyline", "on": wid, "points": pts, "closed": false, "color": C_MUTED, "width": 3}));
-        reveal(d, &sp, start, 0.5, false);
+        if look {
+            // a 3D steel coil: loops that lean along the depth direction, steel core, bright highlight, soft shadow
+            let r_px = (bh * w.sy * 0.34).clamp(14.0, 44.0);
+            let parts = super::look25::spring_coil(&sp, &wid, px, &n(wall), &xl, ym, 9, r_px);
+            for p in super::look25::put_all(d, parts)? {
+                reveal(d, &p, start, 0.5, false);
+                if p != sp {
+                    created.push(p);
+                }
+            }
+        } else {
+            put(d, json!({"id": sp, "label": "spring", "type": "polyline", "on": wid, "points": pts, "closed": false, "color": C_MUTED, "width": 3}));
+            reveal(d, &sp, start, 0.5, false);
+        }
         created.push(sp);
         // equilibrium marker
         let eq = format!("{id}_eq");
@@ -333,12 +497,48 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         put(d, eqo);
         let eql = format!("{id}_eq_lbl");
         fresh_check(d, &eql)?;
-        put(d, text_obj(&eql, &wid, "equilibrium", [n(xeq), n(bh + 0.5 + 20.0 / w.sy)], 20.0, C_MUTED, "center"));
+        let eq_y = if solid { -0.2 - 26.0 / w.sy } else { bh + 0.5 + 20.0 / w.sy };
+        put(d, text_obj(&eql, &wid, "equilibrium", [n(xeq), n(eq_y)], 20.0, C_MUTED, "center"));
         reveal(d, &eq, start, 0.5, false);
         reveal(d, &eql, start, 0.5, false);
         created.extend([eq, eql]);
         // block
-        make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk.clone()), world: Some(wid.clone()), x: Some(Coord::Expr(xb.clone())), y: Some(Coord::Num(ym)), size: Some(bw), label: Some(format!("m = {} kg", r3_s(a.mass))), color: None, start: Some(start), reveal: Some(true), style: None })?;
+        let bdepth = 0.55 * bw * w.sx;
+        if solid {
+            // thrown right and back by the key light, centred under the block's footprint
+            let sid = format!("{id}_shadow");
+            let sh_cx = format!("({xb})+{}", n(px.x(super::look25::OBL_DX * bdepth * 0.5 + 18.0)));
+            let mut shadow = super::look25::contact_shadow(&sid, &wid, px, &sh_cx, "0", bw * w.sx * 0.5 + 26.0, bdepth * 0.2 + 12.0, 1.0, 0.0);
+            offset_y(&mut shadow, px.y(super::look25::OBL_DY * bdepth * 0.5));
+            put(d, shadow);
+            reveal(d, &sid, start, 0.5, true);
+            created.push(sid);
+        } else if look {
+            let sid = format!("{id}_shadow");
+            put_contact_shadow(d, &sid, &w, &xb, "0", body_left_reach(&bk, bw) * 0.9, 1.0)?;
+            reveal(d, &sid, start, 0.5, true);
+            created.push(sid);
+        }
+        make_body(d, &BodyArgs { id: id.clone(), kind: Some(bk.clone()), world: Some(wid.clone()), x: Some(Coord::Expr(xb.clone())), y: Some(Coord::Num(ym)), size: Some(bw), label: Some(format!("m = {} kg", r3_s(a.mass))), color: None, start: Some(start), reveal: Some(true), style: solid.then(|| "none".to_string()) })?;
+        if solid {
+            let col = color_of(&None, d, C_BODY)?;
+            set_shape_invisible(d, &format!("{id}_shape"));
+            let parts = super::look25::solid_box(&format!("{id}_box"), &wid, px, 0.0, -ym, bw * w.sx, bh * w.sy, bdepth, &col);
+            let kids: Vec<String> = parts.iter().filter_map(|o| o["id"].as_str().map(str::to_string)).collect();
+            super::look25::put_all(d, parts)?;
+            super::look25::attach_to_group(d, &id, &kids);
+            // the label rides above the top face
+            if let Some(l) = d.objects_mut().iter_mut().find(|o| o["id"] == format!("{id}_label").as_str()) {
+                l["at"][1] = json!(n(ym + super::look25::OBL_DY * bdepth / w.sy + 24.0 / w.sy));
+            }
+            let mut order = vec![format!("{id}_shape")];
+            order.extend(kids);
+            order.push(format!("{id}_label"));
+            order.push(id.clone());
+            super::look25::raise(d, &order);
+        } else if look {
+            set_style(d, &id, if bk == "ball" { ball_style() } else { box_style() });
+        }
         created.push(id.clone());
         let t0 = start + 0.8;
         let dur = periods * period * slow;

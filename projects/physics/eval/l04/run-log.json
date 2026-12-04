@@ -1,0 +1,3946 @@
+{
+ "checks": [
+  {
+   "what": "r at 1e6 m/s, 0.1 T",
+   "expr": "m*v/(q*B)",
+   "vars": {
+    "m": 1.67262192e-27,
+    "v": 1000000,
+    "q": 1.602176634e-19,
+    "B": 0.1
+   },
+   "cas": 0.10439684891821983,
+   "tool": 0.10439684891821983,
+   "ok": true
+  },
+  {
+   "what": "r is 0.104 m",
+   "expr": "m*v/(q*B)",
+   "vars": {
+    "m": 1.67262192e-27,
+    "v": 1000000,
+    "q": 1.602176634e-19,
+    "B": 0.1
+   },
+   "cas": 0.10439684891821983,
+   "tool": 0.104,
+   "ok": true
+  },
+  {
+   "what": "period T = 2 pi m / (q B)",
+   "expr": "2*pi*m/(q*B)",
+   "vars": {
+    "m": 1.67262192e-27,
+    "q": 1.602176634e-19,
+    "B": 0.1
+   },
+   "cas": 6.55944747238806e-7,
+   "tool": 6.55944747238806e-7,
+   "ok": true
+  },
+  {
+   "what": "T is 0.656 us",
+   "expr": "2*pi*m/(q*B)*1000000",
+   "vars": {
+    "m": 1.67262192e-27,
+    "q": 1.602176634e-19,
+    "B": 0.1
+   },
+   "cas": 0.6559447472388059,
+   "tool": 0.656,
+   "ok": true
+  },
+  {
+   "what": "v x 1.4 gives r x 1.4",
+   "expr": "(m*1.4*v/(q*B))/(m*v/(q*B))",
+   "vars": {
+    "m": 1.67262192e-27,
+    "v": 1000000,
+    "q": 1.602176634e-19,
+    "B": 0.1
+   },
+   "cas": 1.4000000000000001,
+   "tool": 1.4,
+   "ok": true
+  },
+  {
+   "what": "tool r at 1.4e6 m/s",
+   "expr": "m*v/(q*B)",
+   "vars": {
+    "m": 1.67262192e-27,
+    "v": 1400000,
+    "q": 1.602176634e-19,
+    "B": 0.1
+   },
+   "cas": 0.14615558848550778,
+   "tool": 0.14615558880794413,
+   "ok": true
+  },
+  {
+   "what": "double B halves r",
+   "expr": "(m*v/(q*2*B))/(m*v/(q*B))",
+   "vars": {
+    "m": 1.67262192e-27,
+    "v": 1000000,
+    "q": 1.602176634e-19,
+    "B": 0.1
+   },
+   "cas": 0.5,
+   "tool": 0.5,
+   "ok": true
+  },
+  {
+   "what": "tool r matches",
+   "expr": "m*v/(q*B)",
+   "vars": {
+    "m": 1.67262192e-27,
+    "v": 1000000,
+    "q": 1.602176634e-19,
+    "B": 0.1
+   },
+   "cas": 0.10439684891821983,
+   "tool": 0.10439684914853152,
+   "ok": true
+  }
+ ],
+ "runLog": [
+  {
+   "tool": "toolsets_enable",
+   "args": {
+    "names": [
+     "object",
+     "style",
+     "number",
+     "shape",
+     "text",
+     "layout",
+     "group",
+     "anim",
+     "timeline",
+     "graph",
+     "math",
+     "lesson",
+     "output",
+     "physics",
+     "physics_recipes"
+    ]
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"enabled nothing new (0 new tools)\",\"warnings\":[]}"
+  },
+  {
+   "tool": "scene_new",
+   "args": {
+    "title": "Charge in a magnetic field",
+    "aspect": "16:9",
+    "audience": "secondary"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"new scene \\\"Charge in a magnetic field\\\" 1280x720\",\"warnings\":[]}"
+  },
+  {
+   "tool": "text_title",
+   "args": {
+    "id": "title",
+    "text": "Charge in B: r = m v / (q B)",
+    "reveal": false
+   },
+   "r": "{\"created\":[\"title\"],\"changed\":[],\"summary\":\"title `title`: \\\"Charge in B: r = m v / (q B)\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "title",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_title\"],\"changed\":[\"title\"],\"summary\":\"fade in `title` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_title\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "phys_world",
+   "args": {
+    "x_min": -8,
+    "x_max": 8,
+    "y_min": -4.5,
+    "y_max": 4.5,
+    "y_axis": false,
+    "axes": false,
+    "scale_bar": false,
+    "axis_labels": false,
+    "ground": false,
+    "rect": [
+     30,
+     85,
+     960,
+     540
+    ],
+    "start": 0
+   },
+   "r": "{\"created\":[\"world\"],\"changed\":[],\"summary\":\"world `world`: x -8..8 m, y -4.5..4.5 m, g = 9.81 m/s^2, 60.0 px per metre\",\"warnings\":[],\"data\":{\"world\":\"world\",\"x_range\":[-8,8],\"y_range\":[-4.5,4.5],\"rect\":[30,85,960,540],\"px_per_m\":[60,60],\"g\":9.81,\"start\":0,\"end\":1.2}}"
+  },
+  {
+   "tool": "object_set",
+   "args": {
+    "id": "world",
+    "fields": {
+     "label": "Field world"
+    }
+   },
+   "r": "{\"created\":[],\"changed\":[\"world\"],\"summary\":\"set label on `world`\",\"warnings\":[]}"
+  },
+  {
+   "tool": "phys_bfield",
+   "args": {
+    "scale": 20,
+    "show_force": true,
+    "show_velocity": true,
+    "grid": 9,
+    "size": [
+     15,
+     8
+    ],
+    "id": "ba",
+    "v0": 1000000,
+    "b": 0.1,
+    "periods": 2,
+    "duration": 7,
+    "fade_out": false,
+    "start": 0.2
+   },
+   "r": "{\"created\":[\"ba_s0\",\"ba_s1\",\"ba_s2\",\"ba_s3\",\"ba_s4\",\"ba_s5\",\"ba_s6\",\"ba_s7\",\"ba_s8\",\"ba_s9\",\"ba_s10\",\"ba_s11\",\"ba_s12\",\"ba_s13\",\"ba_s14\",\"ba_s15\",\"ba_s16\",\"ba_s17\",\"ba_s18\",\"ba_s19\",\"ba_s20\",\"ba_s21\",\"ba_s22\",\"ba_s23\",\"ba_s24\",\"ba_s25\",\"ba_s26\",\"ba_s27\",\"ba_s28\",\"ba_s29\",\"ba_s30\",\"ba_s31\",\"ba_s32\",\"ba_s33\",\"ba_s34\",\"ba_s35\",\"ba_s36\",\"ba_s37\",\"ba_s38\",\"ba_s39\",\"ba_s40\",\"ba_s41\",\"ba_s42\",\"ba_s43\",\"ba_s44\",\"ba_p\",\"ba_v\",\"ba_f\",\"ba_hdr\",\"ba_r\",\"ba_t\",\"ba_trail\"],\"changed\":[],\"summary\":\"bfield `ba`: r = 0.104 m, T = 6.56 x 10^-7 s\",\"warnings\":[],\"data\":{\"id\":\"ba\",\"q_c\":1.602176634e-19,\"m_kg\":1.6726"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s0",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s0\"],\"changed\":[\"ba_s0\"],\"summary\":\"fade in `ba_s0` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s0\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s1",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s1\"],\"changed\":[\"ba_s1\"],\"summary\":\"fade in `ba_s1` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s1\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s2",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s2\"],\"changed\":[\"ba_s2\"],\"summary\":\"fade in `ba_s2` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s2\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s3",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s3\"],\"changed\":[\"ba_s3\"],\"summary\":\"fade in `ba_s3` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s3\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s4",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s4\"],\"changed\":[\"ba_s4\"],\"summary\":\"fade in `ba_s4` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s4\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s5",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s5\"],\"changed\":[\"ba_s5\"],\"summary\":\"fade in `ba_s5` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s5\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s6",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s6\"],\"changed\":[\"ba_s6\"],\"summary\":\"fade in `ba_s6` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s6\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s7",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s7\"],\"changed\":[\"ba_s7\"],\"summary\":\"fade in `ba_s7` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s7\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s8",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s8\"],\"changed\":[\"ba_s8\"],\"summary\":\"fade in `ba_s8` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s8\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s9",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s9\"],\"changed\":[\"ba_s9\"],\"summary\":\"fade in `ba_s9` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s9\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s10",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s10\"],\"changed\":[\"ba_s10\"],\"summary\":\"fade in `ba_s10` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s10\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s11",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s11\"],\"changed\":[\"ba_s11\"],\"summary\":\"fade in `ba_s11` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s11\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s12",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s12\"],\"changed\":[\"ba_s12\"],\"summary\":\"fade in `ba_s12` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s12\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s13",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s13\"],\"changed\":[\"ba_s13\"],\"summary\":\"fade in `ba_s13` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s13\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s14",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s14\"],\"changed\":[\"ba_s14\"],\"summary\":\"fade in `ba_s14` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s14\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s15",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s15\"],\"changed\":[\"ba_s15\"],\"summary\":\"fade in `ba_s15` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s15\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s16",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s16\"],\"changed\":[\"ba_s16\"],\"summary\":\"fade in `ba_s16` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s16\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s17",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s17\"],\"changed\":[\"ba_s17\"],\"summary\":\"fade in `ba_s17` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s17\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s18",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s18\"],\"changed\":[\"ba_s18\"],\"summary\":\"fade in `ba_s18` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s18\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s19",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s19\"],\"changed\":[\"ba_s19\"],\"summary\":\"fade in `ba_s19` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s19\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s20",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s20\"],\"changed\":[\"ba_s20\"],\"summary\":\"fade in `ba_s20` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s20\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s21",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s21\"],\"changed\":[\"ba_s21\"],\"summary\":\"fade in `ba_s21` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s21\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s22",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s22\"],\"changed\":[\"ba_s22\"],\"summary\":\"fade in `ba_s22` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s22\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s23",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s23\"],\"changed\":[\"ba_s23\"],\"summary\":\"fade in `ba_s23` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s23\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s24",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s24\"],\"changed\":[\"ba_s24\"],\"summary\":\"fade in `ba_s24` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s24\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s25",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s25\"],\"changed\":[\"ba_s25\"],\"summary\":\"fade in `ba_s25` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s25\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s26",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s26\"],\"changed\":[\"ba_s26\"],\"summary\":\"fade in `ba_s26` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s26\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s27",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s27\"],\"changed\":[\"ba_s27\"],\"summary\":\"fade in `ba_s27` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s27\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s28",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s28\"],\"changed\":[\"ba_s28\"],\"summary\":\"fade in `ba_s28` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s28\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s29",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s29\"],\"changed\":[\"ba_s29\"],\"summary\":\"fade in `ba_s29` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s29\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s30",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s30\"],\"changed\":[\"ba_s30\"],\"summary\":\"fade in `ba_s30` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s30\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s31",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s31\"],\"changed\":[\"ba_s31\"],\"summary\":\"fade in `ba_s31` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s31\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s32",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s32\"],\"changed\":[\"ba_s32\"],\"summary\":\"fade in `ba_s32` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s32\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s33",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s33\"],\"changed\":[\"ba_s33\"],\"summary\":\"fade in `ba_s33` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s33\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s34",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s34\"],\"changed\":[\"ba_s34\"],\"summary\":\"fade in `ba_s34` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s34\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s35",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s35\"],\"changed\":[\"ba_s35\"],\"summary\":\"fade in `ba_s35` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s35\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s36",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s36\"],\"changed\":[\"ba_s36\"],\"summary\":\"fade in `ba_s36` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s36\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s37",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s37\"],\"changed\":[\"ba_s37\"],\"summary\":\"fade in `ba_s37` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s37\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s38",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s38\"],\"changed\":[\"ba_s38\"],\"summary\":\"fade in `ba_s38` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s38\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s39",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s39\"],\"changed\":[\"ba_s39\"],\"summary\":\"fade in `ba_s39` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s39\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s40",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s40\"],\"changed\":[\"ba_s40\"],\"summary\":\"fade in `ba_s40` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s40\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s41",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s41\"],\"changed\":[\"ba_s41\"],\"summary\":\"fade in `ba_s41` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s41\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s42",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s42\"],\"changed\":[\"ba_s42\"],\"summary\":\"fade in `ba_s42` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s42\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s43",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s43\"],\"changed\":[\"ba_s43\"],\"summary\":\"fade in `ba_s43` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s43\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_s44",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_s44\"],\"changed\":[\"ba_s44\"],\"summary\":\"fade in `ba_s44` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_s44\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_p",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_p\"],\"changed\":[\"ba_p\"],\"summary\":\"fade in `ba_p` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_p\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_v",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_v\"],\"changed\":[\"ba_v\"],\"summary\":\"fade in `ba_v` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_v\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_f",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_f\"],\"changed\":[\"ba_f\"],\"summary\":\"fade in `ba_f` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_f\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_hdr",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_hdr\"],\"changed\":[\"ba_hdr\"],\"summary\":\"fade in `ba_hdr` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_hdr\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_r",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_r\"],\"changed\":[\"ba_r\"],\"summary\":\"fade in `ba_r` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_r\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_t",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_t\"],\"changed\":[\"ba_t\"],\"summary\":\"fade in `ba_t` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_t\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "ba_trail",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_ba_trail\"],\"changed\":[\"ba_trail\"],\"summary\":\"fade in `ba_trail` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_ba_trail\",\"start\":0,\"end\":0}}"
+  },
+  "{\"id\":\"ba\",\"q_c\":1.602176634e-19,\"m_kg\":1.67262192369e-27,\"v0_m_s\":1000000,\"b_t\":0.1,\"b_dir\":\"out\",\"helix\":false,\"r_m\":0.10439684914853152,\"r_gyro_m\":0.10439684914853152,\"period_s\":6.559447486858969e-7,\"r_measured_m\":0.1043968491483164,\"period_measured_s\":6.55944748751631e-7,\"pitch_m\":null,\"drift_m_s\":[0,0],\"sim_time_s\":0.0000013118894973717939,\"steps\":1200,\"scale_units_per_m\":20,\"origin\":[-2.0879",
+  {
+   "tool": "phys_bfield",
+   "args": {
+    "scale": 20,
+    "show_force": true,
+    "show_velocity": true,
+    "grid": 9,
+    "size": [
+     15,
+     8
+    ],
+    "id": "bb",
+    "v0": 1400000,
+    "b": 0.1,
+    "periods": 2,
+    "duration": 7,
+    "fade_out": false,
+    "start": 8
+   },
+   "r": "{\"created\":[\"bb_s0\",\"bb_s1\",\"bb_s2\",\"bb_s3\",\"bb_s4\",\"bb_s5\",\"bb_s6\",\"bb_s7\",\"bb_s8\",\"bb_s9\",\"bb_s10\",\"bb_s11\",\"bb_s12\",\"bb_s13\",\"bb_s14\",\"bb_s15\",\"bb_s16\",\"bb_s17\",\"bb_s18\",\"bb_s19\",\"bb_s20\",\"bb_s21\",\"bb_s22\",\"bb_s23\",\"bb_s24\",\"bb_s25\",\"bb_s26\",\"bb_s27\",\"bb_s28\",\"bb_s29\",\"bb_s30\",\"bb_s31\",\"bb_s32\",\"bb_s33\",\"bb_s34\",\"bb_s35\",\"bb_s36\",\"bb_s37\",\"bb_s38\",\"bb_s39\",\"bb_s40\",\"bb_s41\",\"bb_s42\",\"bb_s43\",\"bb_s44\",\"bb_p\",\"bb_v\",\"bb_f\",\"bb_hdr\",\"bb_r\",\"bb_t\",\"bb_trail\"],\"changed\":[],\"summary\":\"bfield `bb`: r = 0.146 m, T = 6.56 x 10^-7 s\",\"warnings\":[],\"data\":{\"id\":\"bb\",\"q_c\":1.602176634e-19,\"m_kg\":1.6726"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s0",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s0\"],\"changed\":[\"bb_s0\"],\"summary\":\"fade in `bb_s0` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s0\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s1",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s1\"],\"changed\":[\"bb_s1\"],\"summary\":\"fade in `bb_s1` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s1\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s2",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s2\"],\"changed\":[\"bb_s2\"],\"summary\":\"fade in `bb_s2` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s2\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s3",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s3\"],\"changed\":[\"bb_s3\"],\"summary\":\"fade in `bb_s3` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s3\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s4",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s4\"],\"changed\":[\"bb_s4\"],\"summary\":\"fade in `bb_s4` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s4\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s5",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s5\"],\"changed\":[\"bb_s5\"],\"summary\":\"fade in `bb_s5` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s5\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s6",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s6\"],\"changed\":[\"bb_s6\"],\"summary\":\"fade in `bb_s6` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s6\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s7",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s7\"],\"changed\":[\"bb_s7\"],\"summary\":\"fade in `bb_s7` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s7\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s8",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s8\"],\"changed\":[\"bb_s8\"],\"summary\":\"fade in `bb_s8` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s8\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s9",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s9\"],\"changed\":[\"bb_s9\"],\"summary\":\"fade in `bb_s9` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s9\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s10",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s10\"],\"changed\":[\"bb_s10\"],\"summary\":\"fade in `bb_s10` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s10\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s11",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s11\"],\"changed\":[\"bb_s11\"],\"summary\":\"fade in `bb_s11` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s11\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s12",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s12\"],\"changed\":[\"bb_s12\"],\"summary\":\"fade in `bb_s12` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s12\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s13",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s13\"],\"changed\":[\"bb_s13\"],\"summary\":\"fade in `bb_s13` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s13\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s14",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s14\"],\"changed\":[\"bb_s14\"],\"summary\":\"fade in `bb_s14` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s14\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s15",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s15\"],\"changed\":[\"bb_s15\"],\"summary\":\"fade in `bb_s15` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s15\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s16",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s16\"],\"changed\":[\"bb_s16\"],\"summary\":\"fade in `bb_s16` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s16\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s17",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s17\"],\"changed\":[\"bb_s17\"],\"summary\":\"fade in `bb_s17` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s17\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s18",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s18\"],\"changed\":[\"bb_s18\"],\"summary\":\"fade in `bb_s18` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s18\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s19",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s19\"],\"changed\":[\"bb_s19\"],\"summary\":\"fade in `bb_s19` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s19\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s20",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s20\"],\"changed\":[\"bb_s20\"],\"summary\":\"fade in `bb_s20` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s20\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s21",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s21\"],\"changed\":[\"bb_s21\"],\"summary\":\"fade in `bb_s21` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s21\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s22",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s22\"],\"changed\":[\"bb_s22\"],\"summary\":\"fade in `bb_s22` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s22\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s23",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s23\"],\"changed\":[\"bb_s23\"],\"summary\":\"fade in `bb_s23` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s23\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s24",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s24\"],\"changed\":[\"bb_s24\"],\"summary\":\"fade in `bb_s24` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s24\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s25",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s25\"],\"changed\":[\"bb_s25\"],\"summary\":\"fade in `bb_s25` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s25\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s26",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s26\"],\"changed\":[\"bb_s26\"],\"summary\":\"fade in `bb_s26` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s26\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s27",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s27\"],\"changed\":[\"bb_s27\"],\"summary\":\"fade in `bb_s27` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s27\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s28",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s28\"],\"changed\":[\"bb_s28\"],\"summary\":\"fade in `bb_s28` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s28\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s29",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s29\"],\"changed\":[\"bb_s29\"],\"summary\":\"fade in `bb_s29` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s29\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s30",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s30\"],\"changed\":[\"bb_s30\"],\"summary\":\"fade in `bb_s30` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s30\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s31",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s31\"],\"changed\":[\"bb_s31\"],\"summary\":\"fade in `bb_s31` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s31\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s32",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s32\"],\"changed\":[\"bb_s32\"],\"summary\":\"fade in `bb_s32` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s32\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s33",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s33\"],\"changed\":[\"bb_s33\"],\"summary\":\"fade in `bb_s33` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s33\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s34",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s34\"],\"changed\":[\"bb_s34\"],\"summary\":\"fade in `bb_s34` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s34\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s35",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s35\"],\"changed\":[\"bb_s35\"],\"summary\":\"fade in `bb_s35` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s35\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s36",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s36\"],\"changed\":[\"bb_s36\"],\"summary\":\"fade in `bb_s36` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s36\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s37",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s37\"],\"changed\":[\"bb_s37\"],\"summary\":\"fade in `bb_s37` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s37\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s38",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s38\"],\"changed\":[\"bb_s38\"],\"summary\":\"fade in `bb_s38` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s38\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s39",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s39\"],\"changed\":[\"bb_s39\"],\"summary\":\"fade in `bb_s39` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s39\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s40",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s40\"],\"changed\":[\"bb_s40\"],\"summary\":\"fade in `bb_s40` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s40\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s41",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s41\"],\"changed\":[\"bb_s41\"],\"summary\":\"fade in `bb_s41` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s41\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s42",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s42\"],\"changed\":[\"bb_s42\"],\"summary\":\"fade in `bb_s42` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s42\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s43",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s43\"],\"changed\":[\"bb_s43\"],\"summary\":\"fade in `bb_s43` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s43\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_s44",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_s44\"],\"changed\":[\"bb_s44\"],\"summary\":\"fade in `bb_s44` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_s44\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_p",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_p\"],\"changed\":[\"bb_p\"],\"summary\":\"fade in `bb_p` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_p\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_v",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_v\"],\"changed\":[\"bb_v\"],\"summary\":\"fade in `bb_v` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_v\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_f",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_f\"],\"changed\":[\"bb_f\"],\"summary\":\"fade in `bb_f` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_f\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_hdr",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_hdr\"],\"changed\":[\"bb_hdr\"],\"summary\":\"fade in `bb_hdr` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_hdr\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_r",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_r\"],\"changed\":[\"bb_r\"],\"summary\":\"fade in `bb_r` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_r\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_t",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_t\"],\"changed\":[\"bb_t\"],\"summary\":\"fade in `bb_t` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_t\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bb_trail",
+    "start": 7.9,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bb_trail\"],\"changed\":[\"bb_trail\"],\"summary\":\"fade in `bb_trail` at 7.9s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bb_trail\",\"start\":7.9,\"end\":8.02}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s0",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s0\"],\"changed\":[\"ba_s0\"],\"summary\":\"fade out `ba_s0` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s0\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s1",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s1\"],\"changed\":[\"ba_s1\"],\"summary\":\"fade out `ba_s1` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s1\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s2",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s2\"],\"changed\":[\"ba_s2\"],\"summary\":\"fade out `ba_s2` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s2\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s3",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s3\"],\"changed\":[\"ba_s3\"],\"summary\":\"fade out `ba_s3` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s3\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s4",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s4\"],\"changed\":[\"ba_s4\"],\"summary\":\"fade out `ba_s4` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s4\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s5",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s5\"],\"changed\":[\"ba_s5\"],\"summary\":\"fade out `ba_s5` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s5\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s6",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s6\"],\"changed\":[\"ba_s6\"],\"summary\":\"fade out `ba_s6` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s6\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s7",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s7\"],\"changed\":[\"ba_s7\"],\"summary\":\"fade out `ba_s7` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s7\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s8",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s8\"],\"changed\":[\"ba_s8\"],\"summary\":\"fade out `ba_s8` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s8\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s9",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s9\"],\"changed\":[\"ba_s9\"],\"summary\":\"fade out `ba_s9` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s9\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s10",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s10\"],\"changed\":[\"ba_s10\"],\"summary\":\"fade out `ba_s10` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s10\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s11",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s11\"],\"changed\":[\"ba_s11\"],\"summary\":\"fade out `ba_s11` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s11\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s12",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s12\"],\"changed\":[\"ba_s12\"],\"summary\":\"fade out `ba_s12` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s12\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s13",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s13\"],\"changed\":[\"ba_s13\"],\"summary\":\"fade out `ba_s13` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s13\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s14",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s14\"],\"changed\":[\"ba_s14\"],\"summary\":\"fade out `ba_s14` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s14\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s15",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s15\"],\"changed\":[\"ba_s15\"],\"summary\":\"fade out `ba_s15` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s15\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s16",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s16\"],\"changed\":[\"ba_s16\"],\"summary\":\"fade out `ba_s16` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s16\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s17",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s17\"],\"changed\":[\"ba_s17\"],\"summary\":\"fade out `ba_s17` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s17\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s18",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s18\"],\"changed\":[\"ba_s18\"],\"summary\":\"fade out `ba_s18` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s18\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s19",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s19\"],\"changed\":[\"ba_s19\"],\"summary\":\"fade out `ba_s19` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s19\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s20",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s20\"],\"changed\":[\"ba_s20\"],\"summary\":\"fade out `ba_s20` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s20\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s21",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s21\"],\"changed\":[\"ba_s21\"],\"summary\":\"fade out `ba_s21` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s21\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s22",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s22\"],\"changed\":[\"ba_s22\"],\"summary\":\"fade out `ba_s22` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s22\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s23",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s23\"],\"changed\":[\"ba_s23\"],\"summary\":\"fade out `ba_s23` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s23\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s24",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s24\"],\"changed\":[\"ba_s24\"],\"summary\":\"fade out `ba_s24` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s24\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s25",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s25\"],\"changed\":[\"ba_s25\"],\"summary\":\"fade out `ba_s25` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s25\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s26",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s26\"],\"changed\":[\"ba_s26\"],\"summary\":\"fade out `ba_s26` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s26\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s27",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s27\"],\"changed\":[\"ba_s27\"],\"summary\":\"fade out `ba_s27` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s27\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s28",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s28\"],\"changed\":[\"ba_s28\"],\"summary\":\"fade out `ba_s28` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s28\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s29",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s29\"],\"changed\":[\"ba_s29\"],\"summary\":\"fade out `ba_s29` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s29\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s30",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s30\"],\"changed\":[\"ba_s30\"],\"summary\":\"fade out `ba_s30` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s30\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s31",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s31\"],\"changed\":[\"ba_s31\"],\"summary\":\"fade out `ba_s31` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s31\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s32",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s32\"],\"changed\":[\"ba_s32\"],\"summary\":\"fade out `ba_s32` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s32\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s33",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s33\"],\"changed\":[\"ba_s33\"],\"summary\":\"fade out `ba_s33` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s33\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s34",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s34\"],\"changed\":[\"ba_s34\"],\"summary\":\"fade out `ba_s34` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s34\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s35",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s35\"],\"changed\":[\"ba_s35\"],\"summary\":\"fade out `ba_s35` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s35\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s36",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s36\"],\"changed\":[\"ba_s36\"],\"summary\":\"fade out `ba_s36` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s36\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s37",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s37\"],\"changed\":[\"ba_s37\"],\"summary\":\"fade out `ba_s37` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s37\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s38",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s38\"],\"changed\":[\"ba_s38\"],\"summary\":\"fade out `ba_s38` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s38\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s39",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s39\"],\"changed\":[\"ba_s39\"],\"summary\":\"fade out `ba_s39` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s39\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s40",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s40\"],\"changed\":[\"ba_s40\"],\"summary\":\"fade out `ba_s40` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s40\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s41",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s41\"],\"changed\":[\"ba_s41\"],\"summary\":\"fade out `ba_s41` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s41\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s42",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s42\"],\"changed\":[\"ba_s42\"],\"summary\":\"fade out `ba_s42` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s42\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s43",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s43\"],\"changed\":[\"ba_s43\"],\"summary\":\"fade out `ba_s43` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s43\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_s44",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_s44\"],\"changed\":[\"ba_s44\"],\"summary\":\"fade out `ba_s44` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_s44\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_p",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_p\"],\"changed\":[\"ba_p\"],\"summary\":\"fade out `ba_p` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_p\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_v",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_v\"],\"changed\":[\"ba_v\"],\"summary\":\"fade out `ba_v` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_v\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_f",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_f\"],\"changed\":[\"ba_f\"],\"summary\":\"fade out `ba_f` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_f\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_hdr",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_hdr\"],\"changed\":[\"ba_hdr\"],\"summary\":\"fade out `ba_hdr` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_hdr\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_r",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_r\"],\"changed\":[\"ba_r\"],\"summary\":\"fade out `ba_r` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_r\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_t",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_t\"],\"changed\":[\"ba_t\"],\"summary\":\"fade out `ba_t` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_t\",\"start\":7.95,\"end\":8.07}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "ba_trail",
+    "start": 7.95,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_ba_trail\"],\"changed\":[\"ba_trail\"],\"summary\":\"fade out `ba_trail` at 7.95s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_ba_trail\",\"start\":7.95,\"end\":8.07}}"
+  },
+  "{\"id\":\"bb\",\"q_c\":1.602176634e-19,\"m_kg\":1.67262192369e-27,\"v0_m_s\":1400000,\"b_t\":0.1,\"b_dir\":\"out\",\"helix\":false,\"r_m\":0.14615558880794413,\"r_gyro_m\":0.14615558880794413,\"period_s\":6.559447486858969e-7,\"r_measured_m\":0.146155588807643,\"period_measured_s\":6.559447487516312e-7,\"pitch_m\":null,\"drift_m_s\":[0,0],\"sim_time_s\":0.0000013118894973717939,\"steps\":1200,\"scale_units_per_m\":20,\"origin\":[-2.9231",
+  {
+   "tool": "phys_bfield",
+   "args": {
+    "scale": 20,
+    "show_force": true,
+    "show_velocity": true,
+    "grid": 9,
+    "size": [
+     15,
+     8
+    ],
+    "id": "bc",
+    "v0": 1000000,
+    "b": 0.2,
+    "periods": 2,
+    "duration": 7,
+    "fade_out": false,
+    "start": 15.8
+   },
+   "r": "{\"created\":[\"bc_s0\",\"bc_s1\",\"bc_s2\",\"bc_s3\",\"bc_s4\",\"bc_s5\",\"bc_s6\",\"bc_s7\",\"bc_s8\",\"bc_s9\",\"bc_s10\",\"bc_s11\",\"bc_s12\",\"bc_s13\",\"bc_s14\",\"bc_s15\",\"bc_s16\",\"bc_s17\",\"bc_s18\",\"bc_s19\",\"bc_s20\",\"bc_s21\",\"bc_s22\",\"bc_s23\",\"bc_s24\",\"bc_s25\",\"bc_s26\",\"bc_s27\",\"bc_s28\",\"bc_s29\",\"bc_s30\",\"bc_s31\",\"bc_s32\",\"bc_s33\",\"bc_s34\",\"bc_s35\",\"bc_s36\",\"bc_s37\",\"bc_s38\",\"bc_s39\",\"bc_s40\",\"bc_s41\",\"bc_s42\",\"bc_s43\",\"bc_s44\",\"bc_p\",\"bc_v\",\"bc_f\",\"bc_hdr\",\"bc_r\",\"bc_t\",\"bc_trail\"],\"changed\":[],\"summary\":\"bfield `bc`: r = 0.0522 m, T = 3.28 x 10^-7 s\",\"warnings\":[],\"data\":{\"id\":\"bc\",\"q_c\":1.602176634e-19,\"m_kg\":1.672"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s0",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s0\"],\"changed\":[\"bc_s0\"],\"summary\":\"fade in `bc_s0` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s0\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s1",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s1\"],\"changed\":[\"bc_s1\"],\"summary\":\"fade in `bc_s1` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s1\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s2",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s2\"],\"changed\":[\"bc_s2\"],\"summary\":\"fade in `bc_s2` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s2\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s3",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s3\"],\"changed\":[\"bc_s3\"],\"summary\":\"fade in `bc_s3` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s3\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s4",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s4\"],\"changed\":[\"bc_s4\"],\"summary\":\"fade in `bc_s4` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s4\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s5",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s5\"],\"changed\":[\"bc_s5\"],\"summary\":\"fade in `bc_s5` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s5\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s6",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s6\"],\"changed\":[\"bc_s6\"],\"summary\":\"fade in `bc_s6` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s6\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s7",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s7\"],\"changed\":[\"bc_s7\"],\"summary\":\"fade in `bc_s7` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s7\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s8",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s8\"],\"changed\":[\"bc_s8\"],\"summary\":\"fade in `bc_s8` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s8\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s9",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s9\"],\"changed\":[\"bc_s9\"],\"summary\":\"fade in `bc_s9` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s9\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s10",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s10\"],\"changed\":[\"bc_s10\"],\"summary\":\"fade in `bc_s10` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s10\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s11",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s11\"],\"changed\":[\"bc_s11\"],\"summary\":\"fade in `bc_s11` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s11\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s12",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s12\"],\"changed\":[\"bc_s12\"],\"summary\":\"fade in `bc_s12` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s12\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s13",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s13\"],\"changed\":[\"bc_s13\"],\"summary\":\"fade in `bc_s13` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s13\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s14",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s14\"],\"changed\":[\"bc_s14\"],\"summary\":\"fade in `bc_s14` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s14\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s15",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s15\"],\"changed\":[\"bc_s15\"],\"summary\":\"fade in `bc_s15` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s15\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s16",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s16\"],\"changed\":[\"bc_s16\"],\"summary\":\"fade in `bc_s16` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s16\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s17",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s17\"],\"changed\":[\"bc_s17\"],\"summary\":\"fade in `bc_s17` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s17\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s18",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s18\"],\"changed\":[\"bc_s18\"],\"summary\":\"fade in `bc_s18` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s18\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s19",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s19\"],\"changed\":[\"bc_s19\"],\"summary\":\"fade in `bc_s19` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s19\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s20",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s20\"],\"changed\":[\"bc_s20\"],\"summary\":\"fade in `bc_s20` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s20\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s21",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s21\"],\"changed\":[\"bc_s21\"],\"summary\":\"fade in `bc_s21` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s21\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s22",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s22\"],\"changed\":[\"bc_s22\"],\"summary\":\"fade in `bc_s22` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s22\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s23",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s23\"],\"changed\":[\"bc_s23\"],\"summary\":\"fade in `bc_s23` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s23\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s24",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s24\"],\"changed\":[\"bc_s24\"],\"summary\":\"fade in `bc_s24` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s24\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s25",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s25\"],\"changed\":[\"bc_s25\"],\"summary\":\"fade in `bc_s25` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s25\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s26",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s26\"],\"changed\":[\"bc_s26\"],\"summary\":\"fade in `bc_s26` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s26\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s27",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s27\"],\"changed\":[\"bc_s27\"],\"summary\":\"fade in `bc_s27` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s27\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s28",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s28\"],\"changed\":[\"bc_s28\"],\"summary\":\"fade in `bc_s28` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s28\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s29",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s29\"],\"changed\":[\"bc_s29\"],\"summary\":\"fade in `bc_s29` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s29\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s30",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s30\"],\"changed\":[\"bc_s30\"],\"summary\":\"fade in `bc_s30` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s30\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s31",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s31\"],\"changed\":[\"bc_s31\"],\"summary\":\"fade in `bc_s31` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s31\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s32",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s32\"],\"changed\":[\"bc_s32\"],\"summary\":\"fade in `bc_s32` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s32\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s33",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s33\"],\"changed\":[\"bc_s33\"],\"summary\":\"fade in `bc_s33` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s33\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s34",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s34\"],\"changed\":[\"bc_s34\"],\"summary\":\"fade in `bc_s34` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s34\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s35",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s35\"],\"changed\":[\"bc_s35\"],\"summary\":\"fade in `bc_s35` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s35\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s36",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s36\"],\"changed\":[\"bc_s36\"],\"summary\":\"fade in `bc_s36` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s36\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s37",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s37\"],\"changed\":[\"bc_s37\"],\"summary\":\"fade in `bc_s37` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s37\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s38",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s38\"],\"changed\":[\"bc_s38\"],\"summary\":\"fade in `bc_s38` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s38\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s39",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s39\"],\"changed\":[\"bc_s39\"],\"summary\":\"fade in `bc_s39` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s39\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s40",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s40\"],\"changed\":[\"bc_s40\"],\"summary\":\"fade in `bc_s40` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s40\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s41",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s41\"],\"changed\":[\"bc_s41\"],\"summary\":\"fade in `bc_s41` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s41\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s42",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s42\"],\"changed\":[\"bc_s42\"],\"summary\":\"fade in `bc_s42` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s42\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s43",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s43\"],\"changed\":[\"bc_s43\"],\"summary\":\"fade in `bc_s43` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s43\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_s44",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_s44\"],\"changed\":[\"bc_s44\"],\"summary\":\"fade in `bc_s44` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_s44\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_p",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_p\"],\"changed\":[\"bc_p\"],\"summary\":\"fade in `bc_p` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_p\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_v",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_v\"],\"changed\":[\"bc_v\"],\"summary\":\"fade in `bc_v` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_v\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_f",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_f\"],\"changed\":[\"bc_f\"],\"summary\":\"fade in `bc_f` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_f\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_hdr",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_hdr\"],\"changed\":[\"bc_hdr\"],\"summary\":\"fade in `bc_hdr` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_hdr\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_r",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_r\"],\"changed\":[\"bc_r\"],\"summary\":\"fade in `bc_r` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_r\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_t",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_t\"],\"changed\":[\"bc_t\"],\"summary\":\"fade in `bc_t` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_t\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bc_trail",
+    "start": 15.700000000000001,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bc_trail\"],\"changed\":[\"bc_trail\"],\"summary\":\"fade in `bc_trail` at 15.7s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bc_trail\",\"start\":15.7,\"end\":15.82}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s0",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s0\"],\"changed\":[\"bb_s0\"],\"summary\":\"fade out `bb_s0` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s0\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s1",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s1\"],\"changed\":[\"bb_s1\"],\"summary\":\"fade out `bb_s1` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s1\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s2",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s2\"],\"changed\":[\"bb_s2\"],\"summary\":\"fade out `bb_s2` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s2\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s3",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s3\"],\"changed\":[\"bb_s3\"],\"summary\":\"fade out `bb_s3` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s3\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s4",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s4\"],\"changed\":[\"bb_s4\"],\"summary\":\"fade out `bb_s4` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s4\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s5",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s5\"],\"changed\":[\"bb_s5\"],\"summary\":\"fade out `bb_s5` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s5\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s6",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s6\"],\"changed\":[\"bb_s6\"],\"summary\":\"fade out `bb_s6` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s6\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s7",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s7\"],\"changed\":[\"bb_s7\"],\"summary\":\"fade out `bb_s7` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s7\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s8",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s8\"],\"changed\":[\"bb_s8\"],\"summary\":\"fade out `bb_s8` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s8\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s9",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s9\"],\"changed\":[\"bb_s9\"],\"summary\":\"fade out `bb_s9` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s9\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s10",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s10\"],\"changed\":[\"bb_s10\"],\"summary\":\"fade out `bb_s10` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s10\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s11",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s11\"],\"changed\":[\"bb_s11\"],\"summary\":\"fade out `bb_s11` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s11\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s12",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s12\"],\"changed\":[\"bb_s12\"],\"summary\":\"fade out `bb_s12` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s12\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s13",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s13\"],\"changed\":[\"bb_s13\"],\"summary\":\"fade out `bb_s13` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s13\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s14",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s14\"],\"changed\":[\"bb_s14\"],\"summary\":\"fade out `bb_s14` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s14\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s15",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s15\"],\"changed\":[\"bb_s15\"],\"summary\":\"fade out `bb_s15` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s15\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s16",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s16\"],\"changed\":[\"bb_s16\"],\"summary\":\"fade out `bb_s16` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s16\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s17",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s17\"],\"changed\":[\"bb_s17\"],\"summary\":\"fade out `bb_s17` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s17\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s18",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s18\"],\"changed\":[\"bb_s18\"],\"summary\":\"fade out `bb_s18` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s18\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s19",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s19\"],\"changed\":[\"bb_s19\"],\"summary\":\"fade out `bb_s19` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s19\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s20",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s20\"],\"changed\":[\"bb_s20\"],\"summary\":\"fade out `bb_s20` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s20\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s21",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s21\"],\"changed\":[\"bb_s21\"],\"summary\":\"fade out `bb_s21` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s21\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s22",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s22\"],\"changed\":[\"bb_s22\"],\"summary\":\"fade out `bb_s22` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s22\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s23",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s23\"],\"changed\":[\"bb_s23\"],\"summary\":\"fade out `bb_s23` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s23\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s24",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s24\"],\"changed\":[\"bb_s24\"],\"summary\":\"fade out `bb_s24` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s24\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s25",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s25\"],\"changed\":[\"bb_s25\"],\"summary\":\"fade out `bb_s25` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s25\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s26",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s26\"],\"changed\":[\"bb_s26\"],\"summary\":\"fade out `bb_s26` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s26\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s27",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s27\"],\"changed\":[\"bb_s27\"],\"summary\":\"fade out `bb_s27` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s27\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s28",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s28\"],\"changed\":[\"bb_s28\"],\"summary\":\"fade out `bb_s28` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s28\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s29",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s29\"],\"changed\":[\"bb_s29\"],\"summary\":\"fade out `bb_s29` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s29\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s30",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s30\"],\"changed\":[\"bb_s30\"],\"summary\":\"fade out `bb_s30` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s30\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s31",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s31\"],\"changed\":[\"bb_s31\"],\"summary\":\"fade out `bb_s31` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s31\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s32",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s32\"],\"changed\":[\"bb_s32\"],\"summary\":\"fade out `bb_s32` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s32\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s33",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s33\"],\"changed\":[\"bb_s33\"],\"summary\":\"fade out `bb_s33` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s33\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s34",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s34\"],\"changed\":[\"bb_s34\"],\"summary\":\"fade out `bb_s34` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s34\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s35",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s35\"],\"changed\":[\"bb_s35\"],\"summary\":\"fade out `bb_s35` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s35\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s36",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s36\"],\"changed\":[\"bb_s36\"],\"summary\":\"fade out `bb_s36` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s36\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s37",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s37\"],\"changed\":[\"bb_s37\"],\"summary\":\"fade out `bb_s37` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s37\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s38",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s38\"],\"changed\":[\"bb_s38\"],\"summary\":\"fade out `bb_s38` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s38\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s39",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s39\"],\"changed\":[\"bb_s39\"],\"summary\":\"fade out `bb_s39` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s39\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s40",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s40\"],\"changed\":[\"bb_s40\"],\"summary\":\"fade out `bb_s40` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s40\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s41",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s41\"],\"changed\":[\"bb_s41\"],\"summary\":\"fade out `bb_s41` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s41\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s42",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s42\"],\"changed\":[\"bb_s42\"],\"summary\":\"fade out `bb_s42` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s42\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s43",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s43\"],\"changed\":[\"bb_s43\"],\"summary\":\"fade out `bb_s43` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s43\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_s44",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_s44\"],\"changed\":[\"bb_s44\"],\"summary\":\"fade out `bb_s44` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_s44\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_p",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_p\"],\"changed\":[\"bb_p\"],\"summary\":\"fade out `bb_p` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_p\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_v",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_v\"],\"changed\":[\"bb_v\"],\"summary\":\"fade out `bb_v` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_v\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_f",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_f\"],\"changed\":[\"bb_f\"],\"summary\":\"fade out `bb_f` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_f\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_hdr",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_hdr\"],\"changed\":[\"bb_hdr\"],\"summary\":\"fade out `bb_hdr` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_hdr\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_r",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_r\"],\"changed\":[\"bb_r\"],\"summary\":\"fade out `bb_r` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_r\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_t",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_t\"],\"changed\":[\"bb_t\"],\"summary\":\"fade out `bb_t` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_t\",\"start\":15.75,\"end\":15.87}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bb_trail",
+    "start": 15.75,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bb_trail\"],\"changed\":[\"bb_trail\"],\"summary\":\"fade out `bb_trail` at 15.75s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bb_trail\",\"start\":15.75,\"end\":15.87}}"
+  },
+  "{\"id\":\"bc\",\"q_c\":1.602176634e-19,\"m_kg\":1.67262192369e-27,\"v0_m_s\":1000000,\"b_t\":0.2,\"b_dir\":\"out\",\"helix\":false,\"r_m\":0.05219842457426576,\"r_gyro_m\":0.05219842457426576,\"period_s\":3.2797237434294847e-7,\"r_measured_m\":0.0521984245741582,\"period_measured_s\":3.279723743758155e-7,\"pitch_m\":null,\"drift_m_s\":[0,0],\"sim_time_s\":6.559447486858969e-7,\"steps\":1200,\"scale_units_per_m\":20,\"origin\":[-1.043968",
+  {
+   "tool": "phys_bfield",
+   "args": {
+    "scale": 20,
+    "show_force": true,
+    "show_velocity": true,
+    "grid": 9,
+    "size": [
+     15,
+     8
+    ],
+    "id": "bd",
+    "v0": 1000000,
+    "b": 0.1,
+    "periods": 2,
+    "duration": 4,
+    "v_par": 300000,
+    "fade_out": false,
+    "start": 23.6
+   },
+   "r": "{\"created\":[\"bd_s0\",\"bd_s1\",\"bd_s2\",\"bd_p\",\"bd_v\",\"bd_f\",\"bd_hdr\",\"bd_r\",\"bd_t\",\"bd_pitch\",\"bd_trail\"],\"changed\":[],\"summary\":\"bfield `bd`: r = 0.104 m, T = 6.56 x 10^-7 s\",\"warnings\":[],\"data\":{\"id\":\"bd\",\"q_c\":1.602176634e-19,\"m_kg\":1.67262192369e-27,\"v0_m_s\":1000000,\"b_t\":0.1,\"b_dir\":\"out\",\"helix\":true,\"r_m\":0.10439684914853152,\"r_gyro_m\":0.10439684914853152,\"period_s\":6.559447486858969e-7,\"r_measured_m\":null,\"period_measured_s\":null,\"pitch_m\":0.1967834246057691,\"drift_m_s\":[0,0],\"sim_time_s\":0.0000013118894973717939,\"steps\":1200,\"scale_units_per_m\":20,\"origin\":[-3.935668492115382,-2.8688162"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bd_s0",
+    "start": 23.5,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bd_s0\"],\"changed\":[\"bd_s0\"],\"summary\":\"fade in `bd_s0` at 23.5s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bd_s0\",\"start\":23.5,\"end\":23.62}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bd_s1",
+    "start": 23.5,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bd_s1\"],\"changed\":[\"bd_s1\"],\"summary\":\"fade in `bd_s1` at 23.5s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bd_s1\",\"start\":23.5,\"end\":23.62}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bd_s2",
+    "start": 23.5,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bd_s2\"],\"changed\":[\"bd_s2\"],\"summary\":\"fade in `bd_s2` at 23.5s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bd_s2\",\"start\":23.5,\"end\":23.62}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bd_p",
+    "start": 23.5,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bd_p\"],\"changed\":[\"bd_p\"],\"summary\":\"fade in `bd_p` at 23.5s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bd_p\",\"start\":23.5,\"end\":23.62}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bd_v",
+    "start": 23.5,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bd_v\"],\"changed\":[\"bd_v\"],\"summary\":\"fade in `bd_v` at 23.5s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bd_v\",\"start\":23.5,\"end\":23.62}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bd_f",
+    "start": 23.5,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bd_f\"],\"changed\":[\"bd_f\"],\"summary\":\"fade in `bd_f` at 23.5s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bd_f\",\"start\":23.5,\"end\":23.62}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bd_hdr",
+    "start": 23.5,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bd_hdr\"],\"changed\":[\"bd_hdr\"],\"summary\":\"fade in `bd_hdr` at 23.5s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bd_hdr\",\"start\":23.5,\"end\":23.62}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bd_r",
+    "start": 23.5,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bd_r\"],\"changed\":[\"bd_r\"],\"summary\":\"fade in `bd_r` at 23.5s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bd_r\",\"start\":23.5,\"end\":23.62}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bd_t",
+    "start": 23.5,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bd_t\"],\"changed\":[\"bd_t\"],\"summary\":\"fade in `bd_t` at 23.5s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bd_t\",\"start\":23.5,\"end\":23.62}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bd_pitch",
+    "start": 23.5,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bd_pitch\"],\"changed\":[\"bd_pitch\"],\"summary\":\"fade in `bd_pitch` at 23.5s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bd_pitch\",\"start\":23.5,\"end\":23.62}}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "bd_trail",
+    "start": 23.5,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadein_bd_trail\"],\"changed\":[\"bd_trail\"],\"summary\":\"fade in `bd_trail` at 23.5s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadein_bd_trail\",\"start\":23.5,\"end\":23.62}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s0",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s0\"],\"changed\":[\"bc_s0\"],\"summary\":\"fade out `bc_s0` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s0\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s1",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s1\"],\"changed\":[\"bc_s1\"],\"summary\":\"fade out `bc_s1` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s1\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s2",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s2\"],\"changed\":[\"bc_s2\"],\"summary\":\"fade out `bc_s2` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s2\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s3",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s3\"],\"changed\":[\"bc_s3\"],\"summary\":\"fade out `bc_s3` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s3\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s4",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s4\"],\"changed\":[\"bc_s4\"],\"summary\":\"fade out `bc_s4` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s4\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s5",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s5\"],\"changed\":[\"bc_s5\"],\"summary\":\"fade out `bc_s5` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s5\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s6",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s6\"],\"changed\":[\"bc_s6\"],\"summary\":\"fade out `bc_s6` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s6\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s7",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s7\"],\"changed\":[\"bc_s7\"],\"summary\":\"fade out `bc_s7` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s7\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s8",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s8\"],\"changed\":[\"bc_s8\"],\"summary\":\"fade out `bc_s8` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s8\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s9",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s9\"],\"changed\":[\"bc_s9\"],\"summary\":\"fade out `bc_s9` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s9\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s10",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s10\"],\"changed\":[\"bc_s10\"],\"summary\":\"fade out `bc_s10` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s10\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s11",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s11\"],\"changed\":[\"bc_s11\"],\"summary\":\"fade out `bc_s11` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s11\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s12",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s12\"],\"changed\":[\"bc_s12\"],\"summary\":\"fade out `bc_s12` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s12\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s13",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s13\"],\"changed\":[\"bc_s13\"],\"summary\":\"fade out `bc_s13` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s13\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s14",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s14\"],\"changed\":[\"bc_s14\"],\"summary\":\"fade out `bc_s14` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s14\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s15",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s15\"],\"changed\":[\"bc_s15\"],\"summary\":\"fade out `bc_s15` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s15\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s16",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s16\"],\"changed\":[\"bc_s16\"],\"summary\":\"fade out `bc_s16` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s16\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s17",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s17\"],\"changed\":[\"bc_s17\"],\"summary\":\"fade out `bc_s17` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s17\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s18",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s18\"],\"changed\":[\"bc_s18\"],\"summary\":\"fade out `bc_s18` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s18\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s19",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s19\"],\"changed\":[\"bc_s19\"],\"summary\":\"fade out `bc_s19` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s19\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s20",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s20\"],\"changed\":[\"bc_s20\"],\"summary\":\"fade out `bc_s20` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s20\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s21",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s21\"],\"changed\":[\"bc_s21\"],\"summary\":\"fade out `bc_s21` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s21\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s22",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s22\"],\"changed\":[\"bc_s22\"],\"summary\":\"fade out `bc_s22` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s22\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s23",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s23\"],\"changed\":[\"bc_s23\"],\"summary\":\"fade out `bc_s23` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s23\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s24",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s24\"],\"changed\":[\"bc_s24\"],\"summary\":\"fade out `bc_s24` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s24\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s25",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s25\"],\"changed\":[\"bc_s25\"],\"summary\":\"fade out `bc_s25` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s25\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s26",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s26\"],\"changed\":[\"bc_s26\"],\"summary\":\"fade out `bc_s26` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s26\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s27",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s27\"],\"changed\":[\"bc_s27\"],\"summary\":\"fade out `bc_s27` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s27\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s28",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s28\"],\"changed\":[\"bc_s28\"],\"summary\":\"fade out `bc_s28` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s28\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s29",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s29\"],\"changed\":[\"bc_s29\"],\"summary\":\"fade out `bc_s29` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s29\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s30",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s30\"],\"changed\":[\"bc_s30\"],\"summary\":\"fade out `bc_s30` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s30\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s31",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s31\"],\"changed\":[\"bc_s31\"],\"summary\":\"fade out `bc_s31` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s31\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s32",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s32\"],\"changed\":[\"bc_s32\"],\"summary\":\"fade out `bc_s32` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s32\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s33",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s33\"],\"changed\":[\"bc_s33\"],\"summary\":\"fade out `bc_s33` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s33\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s34",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s34\"],\"changed\":[\"bc_s34\"],\"summary\":\"fade out `bc_s34` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s34\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s35",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s35\"],\"changed\":[\"bc_s35\"],\"summary\":\"fade out `bc_s35` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s35\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s36",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s36\"],\"changed\":[\"bc_s36\"],\"summary\":\"fade out `bc_s36` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s36\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s37",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s37\"],\"changed\":[\"bc_s37\"],\"summary\":\"fade out `bc_s37` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s37\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s38",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s38\"],\"changed\":[\"bc_s38\"],\"summary\":\"fade out `bc_s38` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s38\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s39",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s39\"],\"changed\":[\"bc_s39\"],\"summary\":\"fade out `bc_s39` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s39\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s40",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s40\"],\"changed\":[\"bc_s40\"],\"summary\":\"fade out `bc_s40` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s40\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s41",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s41\"],\"changed\":[\"bc_s41\"],\"summary\":\"fade out `bc_s41` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s41\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s42",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s42\"],\"changed\":[\"bc_s42\"],\"summary\":\"fade out `bc_s42` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s42\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s43",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s43\"],\"changed\":[\"bc_s43\"],\"summary\":\"fade out `bc_s43` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s43\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_s44",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_s44\"],\"changed\":[\"bc_s44\"],\"summary\":\"fade out `bc_s44` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_s44\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_p",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_p\"],\"changed\":[\"bc_p\"],\"summary\":\"fade out `bc_p` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_p\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_v",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_v\"],\"changed\":[\"bc_v\"],\"summary\":\"fade out `bc_v` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_v\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_f",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_f\"],\"changed\":[\"bc_f\"],\"summary\":\"fade out `bc_f` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_f\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_hdr",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_hdr\"],\"changed\":[\"bc_hdr\"],\"summary\":\"fade out `bc_hdr` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_hdr\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_r",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_r\"],\"changed\":[\"bc_r\"],\"summary\":\"fade out `bc_r` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_r\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_t",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_t\"],\"changed\":[\"bc_t\"],\"summary\":\"fade out `bc_t` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_t\",\"start\":23.55,\"end\":23.67}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "bc_trail",
+    "start": 23.55,
+    "duration": 0.12
+   },
+   "r": "{\"created\":[\"fadeout_bc_trail\"],\"changed\":[\"bc_trail\"],\"summary\":\"fade out `bc_trail` at 23.55s for 0.12s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_bc_trail\",\"start\":23.55,\"end\":23.67}}"
+  },
+  "{\"id\":\"bd\",\"q_c\":1.602176634e-19,\"m_kg\":1.67262192369e-27,\"v0_m_s\":1000000,\"b_t\":0.1,\"b_dir\":\"out\",\"helix\":true,\"r_m\":0.10439684914853152,\"r_gyro_m\":0.10439684914853152,\"period_s\":6.559447486858969e-7,\"r_measured_m\":null,\"period_measured_s\":null,\"pitch_m\":0.1967834246057691,\"drift_m_s\":[0,0],\"sim_time_s\":0.0000013118894973717939,\"steps\":1200,\"scale_units_per_m\":20,\"origin\":[-3.935668492115382,-2.8",
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "intro",
+    "text": "A proton\nenters B",
+    "at": [
+     1020,
+     190
+    ],
+    "size": 28,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#e8ecf4"
+    }
+   },
+   "r": "{\"created\":[\"intro\"],\"changed\":[],\"summary\":\"text `intro`: \\\"A proton\\nenters B\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "intro",
+    "start": 0,
+    "duration": 0
+   },
+   "r": "{\"created\":[\"fadein_intro\"],\"changed\":[\"intro\"],\"summary\":\"fade in `intro` at 0s for 0s\",\"warnings\":[],\"data\":{\"action\":\"fadein_intro\",\"start\":0,\"end\":0}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "intro",
+    "start": 1.2,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_intro\"],\"changed\":[\"intro\"],\"summary\":\"fade out `intro` at 1.2s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_intro\",\"start\":1.2,\"end\":1.6}}"
+  },
+  "starts 0.2,8,15.8,23.6 ends 8.5,16.3,24.1,28.9",
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "t0a",
+    "text": "v = 1e6 m/s\nB = 0.1 T",
+    "at": [
+     1020,
+     190
+    ],
+    "size": 26,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"t0a\"],\"changed\":[],\"summary\":\"text `t0a`: \\\"v = 1e6 m/s\\nB = 0.1 T\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t0a",
+    "start": 0.5,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_t0a\"],\"changed\":[\"t0a\"],\"summary\":\"fade in `t0a` at 0.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t0a\",\"start\":0.5,\"end\":1}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "t0a",
+    "start": 7.9,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_t0a\"],\"changed\":[\"t0a\"],\"summary\":\"fade out `t0a` at 7.9s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_t0a\",\"start\":7.9,\"end\":8.4}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "t0b",
+    "text": "r = 0.104 m",
+    "at": [
+     1020,
+     290
+    ],
+    "size": 26,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"t0b\"],\"changed\":[],\"summary\":\"text `t0b`: \\\"r = 0.104 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t0b",
+    "start": 2.7,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_t0b\"],\"changed\":[\"t0b\"],\"summary\":\"fade in `t0b` at 2.7s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t0b\",\"start\":2.7,\"end\":3.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "t0b",
+    "start": 7.9,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_t0b\"],\"changed\":[\"t0b\"],\"summary\":\"fade out `t0b` at 7.9s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_t0b\",\"start\":7.9,\"end\":8.4}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "t0c",
+    "text": "T = 0.656 us",
+    "at": [
+     1020,
+     340
+    ],
+    "size": 26,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#ffd166"
+    }
+   },
+   "r": "{\"created\":[\"t0c\"],\"changed\":[],\"summary\":\"text `t0c`: \\\"T = 0.656 us\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t0c",
+    "start": 4.7,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_t0c\"],\"changed\":[\"t0c\"],\"summary\":\"fade in `t0c` at 4.7s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t0c\",\"start\":4.7,\"end\":5.2}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "t0c",
+    "start": 7.9,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_t0c\"],\"changed\":[\"t0c\"],\"summary\":\"fade out `t0c` at 7.9s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_t0c\",\"start\":7.9,\"end\":8.4}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "t1a",
+    "text": "v x 1.4:\n1.4e6 m/s",
+    "at": [
+     1020,
+     190
+    ],
+    "size": 26,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#ff6b6b"
+    }
+   },
+   "r": "{\"created\":[\"t1a\"],\"changed\":[],\"summary\":\"text `t1a`: \\\"v x 1.4:\\n1.4e6 m/s\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t1a",
+    "start": 8.3,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_t1a\"],\"changed\":[\"t1a\"],\"summary\":\"fade in `t1a` at 8.3s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t1a\",\"start\":8.3,\"end\":8.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "t1a",
+    "start": 15.700000000000001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_t1a\"],\"changed\":[\"t1a\"],\"summary\":\"fade out `t1a` at 15.7s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_t1a\",\"start\":15.7,\"end\":16.2}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "t1b",
+    "text": "r = 0.146 m",
+    "at": [
+     1020,
+     290
+    ],
+    "size": 26,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#ff6b6b"
+    }
+   },
+   "r": "{\"created\":[\"t1b\"],\"changed\":[],\"summary\":\"text `t1b`: \\\"r = 0.146 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t1b",
+    "start": 10.5,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_t1b\"],\"changed\":[\"t1b\"],\"summary\":\"fade in `t1b` at 10.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t1b\",\"start\":10.5,\"end\":11}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "t1b",
+    "start": 15.700000000000001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_t1b\"],\"changed\":[\"t1b\"],\"summary\":\"fade out `t1b` at 15.7s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_t1b\",\"start\":15.7,\"end\":16.2}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "t1c",
+    "text": "r x 1.4, T same",
+    "at": [
+     1020,
+     340
+    ],
+    "size": 26,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#ff6b6b"
+    }
+   },
+   "r": "{\"created\":[\"t1c\"],\"changed\":[],\"summary\":\"text `t1c`: \\\"r x 1.4, T same\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t1c",
+    "start": 12.5,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_t1c\"],\"changed\":[\"t1c\"],\"summary\":\"fade in `t1c` at 12.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t1c\",\"start\":12.5,\"end\":13}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "t1c",
+    "start": 15.700000000000001,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_t1c\"],\"changed\":[\"t1c\"],\"summary\":\"fade out `t1c` at 15.7s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_t1c\",\"start\":15.7,\"end\":16.2}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "t2a",
+    "text": "B doubled:\n0.2 T",
+    "at": [
+     1020,
+     190
+    ],
+    "size": 26,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#4ecdc4"
+    }
+   },
+   "r": "{\"created\":[\"t2a\"],\"changed\":[],\"summary\":\"text `t2a`: \\\"B doubled:\\n0.2 T\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t2a",
+    "start": 16.1,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_t2a\"],\"changed\":[\"t2a\"],\"summary\":\"fade in `t2a` at 16.1s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t2a\",\"start\":16.1,\"end\":16.6}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "t2a",
+    "start": 23.5,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_t2a\"],\"changed\":[\"t2a\"],\"summary\":\"fade out `t2a` at 23.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_t2a\",\"start\":23.5,\"end\":24}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "t2b",
+    "text": "r = 0.052 m",
+    "at": [
+     1020,
+     290
+    ],
+    "size": 26,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#4ecdc4"
+    }
+   },
+   "r": "{\"created\":[\"t2b\"],\"changed\":[],\"summary\":\"text `t2b`: \\\"r = 0.052 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t2b",
+    "start": 18.3,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_t2b\"],\"changed\":[\"t2b\"],\"summary\":\"fade in `t2b` at 18.3s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t2b\",\"start\":18.3,\"end\":18.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "t2b",
+    "start": 23.5,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_t2b\"],\"changed\":[\"t2b\"],\"summary\":\"fade out `t2b` at 23.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_t2b\",\"start\":23.5,\"end\":24}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "t2c",
+    "text": "T = 0.328 us",
+    "at": [
+     1020,
+     340
+    ],
+    "size": 26,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#4ecdc4"
+    }
+   },
+   "r": "{\"created\":[\"t2c\"],\"changed\":[],\"summary\":\"text `t2c`: \\\"T = 0.328 us\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t2c",
+    "start": 20.3,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_t2c\"],\"changed\":[\"t2c\"],\"summary\":\"fade in `t2c` at 20.3s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t2c\",\"start\":20.3,\"end\":20.8}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "t2c",
+    "start": 23.5,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadeout_t2c\"],\"changed\":[\"t2c\"],\"summary\":\"fade out `t2c` at 23.5s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_t2c\",\"start\":23.5,\"end\":24}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "t3a",
+    "text": "v along B:\n3e5 m/s",
+    "at": [
+     1020,
+     190
+    ],
+    "size": 26,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#c3a6ff"
+    }
+   },
+   "r": "{\"created\":[\"t3a\"],\"changed\":[],\"summary\":\"text `t3a`: \\\"v along B:\\n3e5 m/s\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t3a",
+    "start": 23.900000000000002,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_t3a\"],\"changed\":[\"t3a\"],\"summary\":\"fade in `t3a` at 23.9s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t3a\",\"start\":23.9,\"end\":24.4}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "t3b",
+    "text": "helix",
+    "at": [
+     1020,
+     290
+    ],
+    "size": 26,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#c3a6ff"
+    }
+   },
+   "r": "{\"created\":[\"t3b\"],\"changed\":[],\"summary\":\"text `t3b`: \\\"helix\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t3b",
+    "start": 26.1,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_t3b\"],\"changed\":[\"t3b\"],\"summary\":\"fade in `t3b` at 26.1s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t3b\",\"start\":26.1,\"end\":26.6}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "t3c",
+    "text": "pitch = 0.197 m",
+    "at": [
+     1020,
+     340
+    ],
+    "size": 26,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#c3a6ff"
+    }
+   },
+   "r": "{\"created\":[\"t3c\"],\"changed\":[],\"summary\":\"text `t3c`: \\\"pitch = 0.197 m\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "t3c",
+    "start": 28.1,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_t3c\"],\"changed\":[\"t3c\"],\"summary\":\"fade in `t3c` at 28.1s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_t3c\",\"start\":28.1,\"end\":28.6}}"
+  },
+  {
+   "tool": "text_add",
+   "args": {
+    "id": "end1",
+    "text": "r ~ v / B",
+    "at": [
+     1020,
+     450
+    ],
+    "size": 26,
+    "align": "left",
+    "reveal": false,
+    "style": {
+     "color": "#8ab4ff"
+    }
+   },
+   "r": "{\"created\":[\"end1\"],\"changed\":[],\"summary\":\"text `end1`: \\\"r ~ v / B\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "end1",
+    "start": 22,
+    "duration": 0.5
+   },
+   "r": "{\"created\":[\"fadein_end1\"],\"changed\":[\"end1\"],\"summary\":\"fade in `end1` at 22s for 0.5s\",\"warnings\":[],\"data\":{\"action\":\"fadein_end1\",\"start\":22,\"end\":22.5}}"
+  },
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*v/(q*B)",
+    "vars": {
+     "m": 1.67262192e-27,
+     "v": 1000000,
+     "q": 1.602176634e-19,
+     "B": 0.1
+    }
+   },
+   "r": "0.10439684891821983"
+  },
+  "check ok: r at 1e6 m/s, 0.1 T = 0.10439684891821983",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*v/(q*B)",
+    "vars": {
+     "m": 1.67262192e-27,
+     "v": 1000000,
+     "q": 1.602176634e-19,
+     "B": 0.1
+    }
+   },
+   "r": "0.10439684891821983"
+  },
+  "check ok: r is 0.104 m = 0.10439684891821983",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*pi*m/(q*B)",
+    "vars": {
+     "m": 1.67262192e-27,
+     "q": 1.602176634e-19,
+     "B": 0.1
+    }
+   },
+   "r": "6.55944747238806e-7"
+  },
+  "check ok: period T = 2 pi m / (q B) = 6.55944747238806e-7",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "2*pi*m/(q*B)*1000000",
+    "vars": {
+     "m": 1.67262192e-27,
+     "q": 1.602176634e-19,
+     "B": 0.1
+    }
+   },
+   "r": "0.6559447472388059"
+  },
+  "check ok: T is 0.656 us = 0.6559447472388059",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(m*1.4*v/(q*B))/(m*v/(q*B))",
+    "vars": {
+     "m": 1.67262192e-27,
+     "v": 1000000,
+     "q": 1.602176634e-19,
+     "B": 0.1
+    }
+   },
+   "r": "1.4000000000000001"
+  },
+  "check ok: v x 1.4 gives r x 1.4 = 1.4000000000000001",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*v/(q*B)",
+    "vars": {
+     "m": 1.67262192e-27,
+     "v": 1400000,
+     "q": 1.602176634e-19,
+     "B": 0.1
+    }
+   },
+   "r": "0.14615558848550778"
+  },
+  "check ok: tool r at 1.4e6 m/s = 0.14615558848550778",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "(m*v/(q*2*B))/(m*v/(q*B))",
+    "vars": {
+     "m": 1.67262192e-27,
+     "v": 1000000,
+     "q": 1.602176634e-19,
+     "B": 0.1
+    }
+   },
+   "r": "0.5"
+  },
+  "check ok: double B halves r = 0.5",
+  {
+   "tool": "cas",
+   "args": {
+    "op": "evaluate",
+    "expr": "m*v/(q*B)",
+    "vars": {
+     "m": 1.67262192e-27,
+     "v": 1000000,
+     "q": 1.602176634e-19,
+     "B": 0.1
+    }
+   },
+   "r": "0.10439684891821983"
+  },
+  "check ok: tool r matches = 0.10439684891821983",
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c1",
+    "text": "A proton at 1e6 m/s in B = 0.1 T: q v x B bends it into a circle."
+   },
+   "r": "{\"created\":[\"c1\"],\"changed\":[],\"summary\":\"caption `c1`: \\\"A proton at 1e6 m/s in B = 0.1\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c1",
+    "start": 0.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade in `c1` at 0.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c1\",\"start\":0.9,\"end\":1.3}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c1",
+    "start": 5.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c1\"],\"changed\":[\"c1\"],\"summary\":\"fade out `c1` at 5.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c1\",\"start\":5.1,\"end\":5.5}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c2",
+    "text": "r = m v / (q B) = 0.104 m. T = 2 pi m / (q B) = 0.656 us."
+   },
+   "r": "{\"created\":[\"c2\"],\"changed\":[],\"summary\":\"caption `c2`: \\\"r = m v / (q B) = 0.104 m. T =\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c2",
+    "start": 5.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade in `c2` at 5.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c2\",\"start\":5.5,\"end\":5.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c2",
+    "start": 8.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c2\"],\"changed\":[\"c2\"],\"summary\":\"fade out `c2` at 8.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c2\",\"start\":8.1,\"end\":8.5}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c3",
+    "text": "Speed x 1.4: the circle grows x 1.4, r = 0.146 m. T stays the same."
+   },
+   "r": "{\"created\":[\"c3\"],\"changed\":[],\"summary\":\"caption `c3`: \\\"Speed x 1.4: the circle grows \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c3",
+    "start": 8.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade in `c3` at 8.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c3\",\"start\":8.5,\"end\":8.9}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c3",
+    "start": 15.9,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c3\"],\"changed\":[\"c3\"],\"summary\":\"fade out `c3` at 15.9s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c3\",\"start\":15.9,\"end\":16.3}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c4",
+    "text": "Double B: r halves to 0.052 m, and the period halves too."
+   },
+   "r": "{\"created\":[\"c4\"],\"changed\":[],\"summary\":\"caption `c4`: \\\"Double B: r halves to 0.052 m,\\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c4",
+    "start": 16.3,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade in `c4` at 16.3s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c4\",\"start\":16.3,\"end\":16.7}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c4",
+    "start": 23.700000000000003,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c4\"],\"changed\":[\"c4\"],\"summary\":\"fade out `c4` at 23.7s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c4\",\"start\":23.7,\"end\":24.1}}"
+  },
+  {
+   "tool": "text_caption",
+   "args": {
+    "id": "c5",
+    "text": "Add speed along B: the circle stretches into a helix, one turn per period."
+   },
+   "r": "{\"created\":[\"c5\"],\"changed\":[],\"summary\":\"caption `c5`: \\\"Add speed along B: the circle \\\"\",\"warnings\":[]}"
+  },
+  {
+   "tool": "anim_fade_in",
+   "args": {
+    "target": "c5",
+    "start": 24.1,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadein_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade in `c5` at 24.1s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadein_c5\",\"start\":24.1,\"end\":24.5}}"
+  },
+  {
+   "tool": "anim_fade_out",
+   "args": {
+    "target": "c5",
+    "start": 28.5,
+    "duration": 0.4
+   },
+   "r": "{\"created\":[\"fadeout_c5\"],\"changed\":[\"c5\"],\"summary\":\"fade out `c5` at 28.5s for 0.4s\",\"warnings\":[],\"data\":{\"action\":\"fadeout_c5\",\"start\":28.5,\"end\":28.9}}"
+  },
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"4 issue(s): 0 error(s), 4 warning(s)\",\"warnings\":[],\"data\":{\"clean\":false,\"errors\":0,\"warnings\":4,\"issues\":[{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"message\":\"caption `c1` is shown for 4.2s but needs 4.3s to read or hear (65 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"message\":\"caption `c2` is shown for 2.6s but needs 3.8s to read or hear (57 chars)\"},{\"severity\":\"warning\",\"code\":\"caption_too_short\",\"ids\":[\"c5\"],\"message\":\"caption `c5` is shown for 4.4s but needs 4.9s to read or hear (74 chars)\"},{\"severity"
+  },
+  "lint before autofix: 4 issue(s): [?] caption `c1` is shown for 4.2s but needs 4.3s to read or hear (65 chars) | [?] caption `c2` is shown for 2.6s but needs 3.8s to read or hear (57 chars) | [?] caption `c5` is shown for 4.4s but needs 4.9s to read or hear (74 chars) | [?] text of `intro` and `t0a` overlap at t=0.9s",
+  {
+   "tool": "lesson_autofix",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"fixed 4 issue(s); lint is clean\",\"warnings\":[],\"data\":{\"clean\":true,\"fixed\":[{\"code\":\"caption_too_short\",\"ids\":[\"c1\"],\"what\":\"caption `c1` now stays 0.2s longer (needs 4.3s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c2\"],\"what\":\"caption `c2` now stays 1.3s longer (needs 3.8s to read)\"},{\"code\":\"caption_too_short\",\"ids\":[\"c5\"],\"what\":\"caption `c5` now stays 0.6s longer (needs 4.9s to read)\"},{\"code\":\"text_overlap\",\"ids\":[\"intro\",\"t0a\"],\"what\":\"moved `intro` by (0, 66) so `intro` and `t0a` no longer overlap\"}],\"remaining\":[],\"rounds\":1}}"
+  },
+  "autofix: fixed 4 issue(s); lint is clean",
+  {
+   "tool": "lint_scene",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"lint clean\",\"warnings\":[],\"data\":{\"clean\":true,\"errors\":0,\"warnings\":0,\"issues\":[]}}"
+  },
+  "lint after autofix: clean",
+  {
+   "tool": "scene_summary",
+   "args": {},
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"\\\"Charge in a magnetic field\\\", 32s, 188 objects, 530 actions, 5 vars\",\"warnings\":[],\"data\":{\"title\":\"Charge in a magnetic field\",\"duration\":32,\"viewport\":{\"w\":1280,\"h\":720},\"vars\":{\"g\":9.81,\"ba_u\":0,\"bb_u\":0,\"bc_u\":0,\"bd_u\":0},\"objects\":[{\"id\":\"title\",\"kind\":\"text\",\"name\":\"Charge in B: r = m v / (q B)\"},{\"id\":\"world\",\"kind\":\"axes\",\"name\":\"Field world\"},{\"id\":\"ba_s0\",\"kind\":\"point\",\"name\":\"B out of screen\"},{\"id\":\"ba_s1\",\"kind\":\"point\",\"name\":\"B out of screen\"},{\"id\":\"ba_s2\",\"kind\":\"point\",\"name\":\"B out of screen\"},{\"id\":\"ba_s3\",\"kind\":\"point\",\"name\":\"B ou"
+  },
+  "duration: 32s",
+  {
+   "tool": "scene_save",
+   "args": {
+    "path": "projects/physics/eval/l04/scene.json"
+   },
+   "r": "{\"created\":[],\"changed\":[],\"summary\":\"saved `projects/physics/eval/l04/scene.json` (/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/l04/scene.json)\",\"warnings\":[],\"data\":{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/projects/physics/eval/l04/scene.json\"}}"
+  },
+  {
+   "tool": "export_video",
+   "args": {
+    "format": "mp4",
+    "preset": "720p",
+    "fps": 30,
+    "path": "exports/physics/eval/l04.mp4"
+   },
+   "r": "{\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":960,\"encoded_frames\":960,\"duration\":32,\"scene_duration\":32,\"size_bytes\":3147916,\"elapsed_s\":19.38}"
+  },
+  "video: {\"path\":\"/Users/ritwiksingh/Desktop/OneWeekendAI/prayog/exports/physics/eval/l04.mp4\",\"format\":\"mp4\",\"codec\":\"h264\",\"width\":1280,\"height\":720,\"fps\":30,\"frames\":960,\"encoded_frames\":960,\"duration\":32,\"scene_duration\":32,\"size_bytes\":3147916,\"elapsed_s\":19.38}",
+  "done"
+ ]
+}
