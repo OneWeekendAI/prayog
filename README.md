@@ -42,8 +42,16 @@ Scenes and exports are saved under `PRAYOG_ROOT` (default `~/Prayog` for an inst
 
 ## What you can make
 
-- **Maths (available).** Equations with TeX typesetting and step-by-step checks by a built-in CAS, function graphs, tangents, areas and Riemann sums, geometry constructions, number lines, vectors, transformations, topic recipes (derivative, Pythagoras, unit circle, limits and more), and lessons with narration. Sample lessons live in `projects/maths/`.
-- **Physics (partial).** Projectile motion, kinematics, springs and pendulums, free-body diagrams, energy bars, waves, collisions, circular motion, orbits and 12 physics recipes (25 physics tools). Sample scenes are in `projects/physics/`. Coverage is thinner than maths and still growing.
+- **Maths (available).** Equations with TeX typesetting and step-by-step checks by a built-in CAS, function graphs, tangents, areas and Riemann sums, geometry constructions, number lines, vectors, transformations, topic recipes and lessons with narration. The tool families:
+  - *Charts and statistics:* `chart` (bar, histogram, pie, box, dot, error bars), `scatter_fit` (least squares, residuals), `distribution` (normal, binomial).
+  - *Linear algebra:* `matrix_grid`, `matrix_row_op` (animated row operations), `grid_transform` (linear maps, determinant as area).
+  - *Fields and ODEs:* `vector_field`, `phase_portrait`, `graph_slope_field`, `sequence` (staircase, cobweb, partial sums).
+  - *Algebra and functions:* `inequality_region`, `conic`, `function_map` (composition, inverse), `algebra_tiles`.
+  - *Complex, sets, discrete:* `argand`, `venn`, `network` (graphs, Dijkstra, MST), `number_theory`, `combinatorics`, `algo_trace`.
+  - *3D:* `world3d`, `solid3d`, `surface3d`, `revolve3d`, `vector3d`, `net3d`, `double_integral3d` (projected to 2D objects, so they play in the editor and export like any scene).
+  Sample lessons live in `projects/maths/`.
+- **Physics (available, growing).** A general fixed-step solver (`phys_solve`: damped and driven springs, double pendulum, coupled masses, drag, or your own bodies and force formulas) plus 34 `phys_*` tools: projectile, free fall, kinematics, SHM, pendulum, free-body diagrams, energy bars, waves and 2D wave fields, collisions, circular motion, rotation, orbits, gases and PV cycles, particles, fluids, levers, rays and lenses, circuits, induction, electric and magnetic fields, Doppler, Fourier synthesis, coupled oscillators, sky, spacetime and quantum scenes, plus 12 physics recipes. Sample scenes are in `projects/physics/`. Topic coverage is still thinner than maths.
+- **2.5D look.** Shapes can carry a depth look (shadow, extrusion, gradient, rounded corners; presets `flat`, `soft`, `raised`, `extruded`, `glass`). It is in preview on `phys_projectile`, `phys_shm` and `phys_circuit` (`style: "flat"` keeps the old flat look) and is not yet rolled out to the other physics tools.
 - **Chemistry (planned).** Not started.
 
 Export is native: MP4 (H.264, no ffmpeg needed), GIF, PNG frames, contact sheets and WebVTT captions.
@@ -81,7 +89,7 @@ flowchart LR
     end
 
     subgraph Native["Local / native"]
-        MCP["prayog-mcp<br/>stdio MCP server, 200 tools"]
+        MCP["prayog-mcp<br/>stdio MCP server, 247 tools"]
         RASTER["prayog-raster<br/>display list → PNG (tiny-skia)"]
         MCP --> RASTER
     end
@@ -99,7 +107,7 @@ An LLM authors scenes through the MCP tools (there is no separate generation ste
 
 `prayog-mcp` is a local stdio MCP server. An LLM can author a scene with small editing tools, validate and lint it, check the algebra with the CAS, look at rendered frames and contact sheets, and export video.
 
-Only the `core` toolset (21 tools) is listed at start. `toolsets_enable({"names": [...]})` adds more and sends `tools/list_changed`, or start the server with `--all`. In total there are 200 tools (checked by the registry test in `crates/prayog-tools/tests/tools.rs`); run `toolsets_list` for the current toolsets and counts. They include core, object, style, number, shape, text, layout, group, anim, timeline, graph, geometry, math, recipes, physics, physics recipes, lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`) and output (`open_preview`, `preview_status`, `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`, `narrate`, `narration_set`).
+Only the `core` toolset (21 tools) is listed at start. `toolsets_enable({"names": [...]})` adds more and sends `tools/list_changed`, or start the server with `--all`. In total there are 247 tools (checked by the registry test in `crates/prayog-tools/tests/tools.rs`); run `toolsets_list` for the current toolsets and counts. They include core, object, style, number, shape, text, layout, group, anim, timeline, graph, geometry, linear, primitives, math, check, icon, recipes, physics, physics recipes, lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`) and output (`open_preview`, `preview_status`, `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`, `narrate`, `narration_set`).
 
 Every tool that takes `scene_json` also accepts `scene_name` (a file in `web/src/scenes`). `node scripts/mcp-smoke.mjs` smoke-tests a release build.
 
