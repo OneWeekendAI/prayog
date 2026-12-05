@@ -473,7 +473,9 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
                 let mut ticks = vec![];
                 let mut v = (x0 / st).ceil() * st;
                 while v <= x1 + 1e-9 {
-                    if x1 - v > px.x(75.0) {
+                    // not wide: the scale bar sits on the near edge at the right, so no tick under it
+                    let bar_clear = wide || !a.scale_bar.unwrap_or(true) || v < x1 - 0.8 - nice_step(dx / 6.0) - px.x(8.0);
+                    if x1 - v > px.x(75.0) && bar_clear {
                         ticks.push((v, n(v)));
                     }
                     v += st;

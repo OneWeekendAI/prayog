@@ -296,3 +296,61 @@ fn drag_projectile_honours_sim_time() {
     assert!((f(&long, "sim_time") - flight).abs() < 1e-9);
     assert!(fail(&mut s, args(json!({"id": "z", "sim_time": -1}))).contains("sim_time"));
 }
+
+fn ids(s: &Session) -> Vec<String> {
+    s.scene()["objects"].as_array().unwrap().iter().map(|o| o["id"].as_str().unwrap().to_string()).collect()
+}
+
+fn lint_clean(s: &mut Session) {
+    let lint = call(s, "lint_scene", json!({})).unwrap();
+    let iss = lint.data.get("issues").and_then(Value::as_array).cloned().unwrap_or_default();
+    assert!(iss.is_empty(), "{iss:#?}");
+}
+
+#[test]
+fn solve_is_25d_by_default_and_flat_on_request() {
+    // (args, ids that exist only in 2.5D)
+    let cases: Vec<(Value, Vec<&str>)> = vec![
+        (json!({"preset": "damped_spring", "id": "sp", "graph": false}), vec!["sp_wall_front", "sp_wall_shadow", "sp_spring_core", "sp_m_box_front", "sp_m_shadow"]),
+        (json!({"preset": "coupled_masses", "id": "sp"}), vec!["sp_wall_l_front", "sp_spring2_core", "sp_m1_box_top", "sp_m2_shadow"]),
+        (json!({"preset": "double_pendulum", "id": "sp", "sim_time": 4}), vec!["sp_ceiling_box_front", "sp_trail", "sp_b1_lit", "sp_b2_spec"]),
+        (json!({"preset": "drag_projectile", "id": "sp", "speed": 15}), vec!["sp_ball_lit", "sp_ball_shadow"]),
+        (json!({"id": "sp", "sim_time": 2, "bodies": [{"id": "a", "mass": 1, "pos": [3, 2]}, {"id": "b", "mass": 1, "pos": [6, 2], "kind": "block"}], "forces": []}), vec!["sp_a_lit", "sp_b_box_front"]),
+    ];
+    for (args, only25) in cases {
+        let tall = args["preset"] == "double_pendulum";
+        let world = if tall { json!({"x_max": 8, "y_min": -4, "y_max": 4, "start": 0}) } else { json!({"x_max": 20, "y_max": 8, "start": 0}) };
+        let mut a = args.clone();
+        a["start"] = json!(0);
+        let mut s = session(world.clone());
+        let o = run(&mut s, a.clone());
+        let got = ids(&s);
+        for id in &only25 {
+            assert!(got.contains(&id.to_string()), "{id} missing in 2.5D for {args}");
+        }
+        valid(&s);
+        if !tall {
+            lint_clean(&mut s);
+        }
+        // flat: per-tool override on a 2.5D world and flat inherited from a flat world
+        let mut af = a.clone();
+        af["style"] = json!("flat");
+        let mut f1 = session(world.clone());
+        let o1 = run(&mut f1, af);
+        let mut w2 = world.clone();
+        w2["style"] = json!("flat");
+        let mut f2 = session(w2);
+        let o2 = run(&mut f2, a.clone());
+        for fs in [&f1, &f2] {
+            valid(fs);
+            let g = ids(fs);
+            for id in &only25 {
+                assert!(!g.contains(&id.to_string()), "{id} present in flat for {args}");
+            }
+            assert!(!g.iter().any(|i| i.starts_with("sp_") && (i.ends_with("_shadow") || i.contains("_lit") || i.contains("_core") || i.contains("_box_"))));
+        }
+        // numbers are identical in both looks
+        assert_eq!(o.data["sim_time"], o1.data["sim_time"]);
+        assert_eq!(o1.data["sim_time"], o2.data["sim_time"]);
+    }
+}

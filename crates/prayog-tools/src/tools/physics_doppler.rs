@@ -9,6 +9,7 @@
 //! `vs / f0` metres apart and successive circles `c / f0` metres apart, exactly as drawn.
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{is_25d, lit_point, put_plate};
 use super::physics_rays::p2;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::doppler::doppler_freq;
@@ -51,6 +52,8 @@ pub struct DopplerArgs {
     pub start: Option<f64>,
     /// Most wavefronts to draw, 1 to 400 (default 120). Each is a curve every frame and the linter walks them all, so keep it modest; raise it only for a very low-speed picture.
     pub max_wavefronts: Option<usize>,
+    /// `2.5d` (default, inherits the world's `style`): the wave tank is a raised dark panel, the source and observers are lit glowing beads and the shock cone glows. `flat` is the plain dots and lines.
+    pub style: Option<String>,
 }
 
 const DEFAULT_FRONTS: usize = 120;
@@ -111,6 +114,7 @@ fn phys_doppler(s: &mut Session, a: DopplerArgs) -> Result<Outcome> {
         if nf > max_fronts {
             return Err(ToolError(format!("{nf} wavefronts would be drawn (the most is {max_fronts}; `max_wavefronts` raises it up to {MAX_FRONTS_LIMIT}): lower f0, speed the source up or shorten `size`/the world so fewer periods fit")));
         }
+        let look = is_25d(&w, &a.style)?;
         let start = default_start(d, a.start);
         let t0 = start + 0.8;
         let t_end = t0 + dur;
@@ -123,6 +127,9 @@ fn phys_doppler(s: &mut Session, a: DopplerArgs) -> Result<Outcome> {
             ensure_tracker(d, &format!("{id}_{k}"), v)?;
         }
         let mut cr: Vec<String> = vec![];
+        if look {
+            put_plate(d, &format!("{id}_plate"), &wid, &w, start, &mut cr)?;
+        }
         // ---- the source, the observers and their labels (all there at t = 0)
         // The wavefronts fill the whole (clipped) world box, so every piece of tool text sits in a strip just outside it:
         // source label above, observer labels / readouts / notes below (offsets in pixels, converted to metres).
@@ -130,9 +137,15 @@ fn phys_doppler(s: &mut Session, a: DopplerArgs) -> Result<Outcome> {
         let (lx, rx) = (w.x[0] + 0.015 * xw, w.x[1] - 0.015 * xw);
         let sx = format!("{}+{}*{tr}", q(xs0), q(vs));
         add(d, &mut cr, json!({"id": format!("{id}_source"), "label": "moving source", "type": "point", "on": wid, "x": sx, "y": n(ys), "radius": 11, "color": C_BODY}), start, 0.8, true)?;
+        if look {
+            lit_point(d, &format!("{id}_source"), C_BODY);
+        }
         add(d, &mut cr, text_obj(&format!("{id}_source_lbl"), &wid, "source", [sx.clone(), n(y_top + 24.0 / w.sy)], 22.0, C_BODY, "center"), start, 0.8, false)?;
         for (nm, x, label, align, ax) in [("obs_back", x_back, "observer behind", "left", w.x[0] + 0.015 * xw), ("obs_front", x_front, "observer ahead", "right", w.x[1] - 0.015 * xw)] {
             add(d, &mut cr, json!({"id": format!("{id}_{nm}"), "label": "stationary observer", "type": "point", "on": wid, "x": n(x), "y": n(ys), "radius": 9, "color": C_ACC}), start, 0.8, true)?;
+            if look {
+                lit_point(d, &format!("{id}_{nm}"), C_ACC);
+            }
             add(d, &mut cr, text_obj(&format!("{id}_{nm}_lbl"), &wid, label, p2(ax, y_bot - 52.0 / w.sy), 22.0, C_ACC, align), start, 0.8, false)?;
         }
         add(d, &mut cr, text_obj(&format!("{id}_info"), &wid, &format!("f0 = {} Hz, c = {} m/s, vs = {} m/s", n(f0), n(c), n(vs)), p2(lx, y_bot - 112.0 / w.sy), 22.0, C_TEXT, "left"), start, 0.8, false)?;

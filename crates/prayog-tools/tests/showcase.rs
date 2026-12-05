@@ -84,8 +84,71 @@ fn lever(style: &str) -> Session {
     s
 }
 
+fn rotation(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_rotation", json!({"mode": "rolling", "shape": "cylinder", "angle": 22, "length": 5, "radius": 0.6, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn rotation_torque(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_rotation", json!({"mode": "torque", "force": 20, "arm": 0.8, "angle": 70, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn solve(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 14, "y_max": 4.5, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_solve", json!({"preset": "damped_spring", "id": "sol", "m": 1, "k": 6, "c": 0.5, "x0": 1.6, "duration": 8, "graph": false, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn coupled(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_coupled", json!({"id": "cm", "mode": "modes", "start_mode": "anti_phase", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn wave(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_min": -4, "y_max": 4, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_wave", json!({"mode": "travelling", "amplitude": 1, "wavelength": 4, "frequency": 0.5, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn wave_standing(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_min": -4, "y_max": 4, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_wave", json!({"mode": "standing", "amplitude": 1, "wavelength": 8, "frequency": 0.5, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn wavefield(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_wavefield", json!({"mode": "slits", "n_slits": 2, "slit_width": 0.6, "slit_separation": 2.4, "wavelength": 0.9, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn fourier(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_fourier", json!({"wave": "square", "n": 9, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn doppler(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_min": 0, "x_max": 300, "y_min": -60, "y_max": 60, "ground": false, "axes": false, "scale_bar": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_doppler", json!({"f0": 2, "c": 100, "vs": 40, "size": 0.45, "duration": 8, "style": style, "start": 0})).unwrap();
+    s
+}
+
 fn scenes() -> Vec<(&'static str, Build)> {
-    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever)]
+    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler)]
 }
 
 fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {

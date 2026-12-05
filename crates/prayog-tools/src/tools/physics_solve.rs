@@ -3,7 +3,9 @@
 //! The maths lives in `crate::physics::solver`; this file is the scene side.
 
 use super::build::n;
+use super::look25;
 use super::physics::*;
+use super::physics_look::{box_style, is_25d, put_block_shadow, put_contact_shadow, put_solid_wall, set_style, solid_block, sphere_body, P_SHADOW};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::sample_trace;
 use crate::physics::solver::*;
@@ -156,6 +158,8 @@ pub struct SolveArgs {
     pub trail: Option<bool>,
     /// x of the launch point in metres (default: world left edge + 0.8).
     pub launch_x: Option<f64>,
+    /// Look: `2.5d` (default; inherits the world's `style`) draws balls as lit spheres and blocks as solid extruded boxes standing on the floor plane with soft contact shadows, springs as 3D steel coils, walls and ceilings as thick slabs, and glowing trails; `flat` draws plain outlines and zig-zag springs (no extra objects). Works with every preset and custom systems.
+    pub style: Option<String>,
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -534,6 +538,50 @@ pub(super) fn body(d: &mut Doc, id: &str, wid: &str, kind: &str, x: Coord, y: Co
     make_body(d, &BodyArgs { id: id.to_string(), kind: Some(kind.to_string()), world: Some(wid.to_string()), x: Some(x), y: Some(y), size: Some(size), label, color, start: Some(start), reveal: Some(true), style: None })
 }
 
+/// A body in the chosen look. Flat: the plain `body`. 2.5D: balls are lit spheres, blocks solid boxes with a floor shadow (when the world has
+/// a ground at y = 0), carts and hooks raised shapes. `xe` and `ye` are the centre expressions in metres.
+#[allow(clippy::too_many_arguments)]
+fn body_look(d: &mut Doc, created: &mut Vec<String>, id: &str, wid: &str, w: &World, look: bool, kind: &str, xe: Coord, ye: Coord, size: f64, label: Option<String>, color: Option<String>, start: f64) -> Result<()> {
+    if !look {
+        return body(d, id, wid, kind, xe, ye, size, label, color, start);
+    }
+    let col = color_of(&color, d, C_BODY)?;
+    let ground = w.y[0] >= 0.0;
+    let h = body_height_in(kind, size, w);
+    let xs = match &xe {
+        Coord::Expr(e) => e.clone(),
+        Coord::Num(v) => n(*v),
+        #[allow(unreachable_patterns)]
+        _ => "0".into(),
+    };
+    let ys = match &ye {
+        Coord::Expr(e) => e.clone(),
+        Coord::Num(v) => n(*v),
+        #[allow(unreachable_patterns)]
+        _ => "0".into(),
+    };
+    let solid = matches!(kind, "block" | "spring_end");
+    if ground {
+        let sid = format!("{id}_shadow");
+        if solid {
+            put_block_shadow(d, &sid, wid, w, &xs, size, 0.0, start, created)?;
+        } else {
+            let height = format!("({ys})-{}", n(h / 2.0));
+            put_contact_shadow(d, &sid, w, &xs, &height, body_left_reach(kind, size) * 0.9, (w.y[1] - w.y[0]).max(1.0) * 0.6)?;
+            reveal(d, &sid, start, 0.5, true);
+            created.push(sid);
+        }
+    }
+    let styled = matches!(kind, "ball" | "block" | "spring_end");
+    make_body(d, &BodyArgs { id: id.to_string(), kind: Some(kind.to_string()), world: Some(wid.to_string()), x: Some(xe), y: Some(ye), size: Some(size), label, color, start: Some(start), reveal: Some(true), style: styled.then(|| "none".to_string()) })?;
+    match kind {
+        "ball" => sphere_body(d, id, wid, w, (size * w.sx / 2.0).clamp(5.0, 60.0), &col)?,
+        "block" | "spring_end" => solid_block(d, id, wid, w, size, h / 2.0, &col)?,
+        _ => set_style(d, id, box_style()),
+    }
+    Ok(())
+}
+
 fn phys_solve(s: &mut Session, a: SolveArgs) -> Result<Outcome> {
     let id = a.id.clone().unwrap_or_else(|| "sol".into());
     let wid = a.world.clone().unwrap_or_else(|| "world".into());
@@ -547,6 +595,8 @@ fn phys_solve(s: &mut Session, a: SolveArgs) -> Result<Outcome> {
     let mut data = json!({});
     s.edit(|d| {
         let w = get_world(d, &wid)?;
+        let look = is_25d(&w, &a.style)?;
+        let pxl = look25::Px { sx: w.sx, sy: w.sy };
         fresh_check(d, &id)?;
         let start = default_start(d, a.start);
         let t0 = start + 0.8;
@@ -578,19 +628,33 @@ fn phys_solve(s: &mut Session, a: SolveArgs) -> Result<Outcome> {
                 // wall, spring, equilibrium marker, block
                 let wl = format!("{id}_wall");
                 fresh_check(d, &wl)?;
-                put(d, seg_obj(&wl, &wid, [n(wall), n(0.0)], [n(wall), n(bh + 0.4)], C_GROUND, 6.0, false));
-                reveal(d, &wl, start, 0.5, false);
+                if look {
+                    put_solid_wall(d, &wl, &wid, &w, wall, 0.0, (bh * w.sy * 2.1).max(90.0), start, &mut created)?;
+                } else {
+                    put(d, seg_obj(&wl, &wid, [n(wall), n(0.0)], [n(wall), n(bh + 0.4)], C_GROUND, 6.0, false));
+                    reveal(d, &wl, start, 0.5, false);
+                }
                 let sp = format!("{id}_spring");
-                zigzag(d, &sp, &wid, &n(wall), &format!("({xb})-{}", n(bw / 2.0)), ym, (bh * 0.35).max(0.12), 8)?;
-                reveal(d, &sp, start, 0.5, false);
+                if look {
+                    let r_px = (bh * w.sy * 0.44).clamp(16.0, 52.0);
+                    for p in look25::put_all(d, look25::spring_coil(&sp, &wid, pxl, &n(wall + pxl.x(17.0)), &format!("({xb})-{}", n(bw / 2.0)), ym, 9, r_px))? {
+                        reveal(d, &p, start, 0.5, false);
+                        if p != sp {
+                            created.push(p);
+                        }
+                    }
+                } else {
+                    zigzag(d, &sp, &wid, &n(wall), &format!("({xb})-{}", n(bw / 2.0)), ym, (bh * 0.35).max(0.12), 8)?;
+                    reveal(d, &sp, start, 0.5, false);
+                }
                 let eq = format!("{id}_eq");
                 fresh_check(d, &eq)?;
-                let mut eqo = seg_obj(&eq, &wid, [n(xeq), n(-0.2)], [n(xeq), n(bh + 0.5)], C_MUTED, 2.0, false);
+                let mut eqo = seg_obj(&eq, &wid, [n(xeq), n(-0.2)], [n(xeq), n(if look { bh * 0.9 } else { bh + 0.5 })], C_MUTED, 2.0, false);
                 eqo["dash"] = json!([6, 6]);
                 put(d, eqo);
                 reveal(d, &eq, start, 0.5, false);
                 let bid = format!("{id}_m");
-                body(d, &bid, &wid, "block", Coord::Expr(xb.clone()), Coord::Num(ym), bw, Some(format!("m = {} kg", r3(m))), None, start)?;
+                body_look(d, &mut created, &bid, &wid, &w, look, "block", Coord::Expr(xb.clone()), Coord::Num(ym), bw, Some(format!("m = {} kg", r3(m))), None, start)?;
                 created.extend([wl, sp, eq, bid]);
                 if driven {
                     let wt = format!("{id}_w");
@@ -658,6 +722,30 @@ fn phys_solve(s: &mut Session, a: SolveArgs) -> Result<Outcome> {
                 put(d, seg_obj(&r1, &wid, [px.clone(), py.clone()], [trk(&id, "b1", "x"), trk(&id, "b1", "y")], C_MUTED, 3.0, false));
                 put(d, seg_obj(&r2, &wid, [trk(&id, "b1", "x"), trk(&id, "b1", "y")], [trk(&id, "b2", "x"), trk(&id, "b2", "y")], C_MUTED, 3.0, false));
                 put(d, json!({"id": pv, "type": "point", "on": wid, "x": px, "y": py, "radius": 5, "color": C_MUTED}));
+                if look {
+                    // steel rods with a soft shadow, a slab ceiling over the pivot and the glowing path of the lower bob
+                    for r in [&r1, &r2] {
+                        if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == r.as_str()) {
+                            o["color"] = json!("#b8c4dc");
+                            o["width"] = json!(4);
+                        }
+                        set_style(d, r, json!({"shadow": {"dx": 3, "dy": 5, "blur": 6, "color": P_SHADOW, "opacity": 0.5}}));
+                    }
+                    let cparts = look25::solid_box(&format!("{id}_ceiling_box"), &wid, pxl, pivot[0], pivot[1] + 0.05, 1.6 * w.sx, 16.0, 46.0, "#8c7a6b");
+                    for p in look25::put_all(d, cparts)? {
+                        reveal(d, &p, start, 0.5, false);
+                        created.push(p);
+                    }
+                    if let Some(t2) = sv.tracks.get(1) {
+                        let pts: Vec<[String; 2]> = sample_trace(&t2.v[0].iter().copied().zip(t2.v[1].iter().copied()).collect::<Vec<_>>(), 240).iter().map(|p| [n(p.0), n(p.1)]).collect();
+                        let tid = format!("{id}_trail");
+                        fresh_check(d, &tid)?;
+                        put(d, json!({"id": tid, "label": "path of the lower bob", "type": "polyline", "on": wid, "points": pts, "closed": false, "color": "#e06c75", "width": 2, "opacity": "0.55",
+                            "style": {"shadow": {"dx": 0, "dy": 0, "blur": 10, "color": "#e06c75", "opacity": 0.8}}}));
+                        reveal(d, &tid, start, 0.8, false);
+                        created.push(tid);
+                    }
+                }
                 for i in [&ceil, &r1, &r2] {
                     reveal(d, i, start, 0.5, false);
                 }
@@ -666,7 +754,7 @@ fn phys_solve(s: &mut Session, a: SolveArgs) -> Result<Outcome> {
                 let size = pos(a.size, 0.3, "size")?;
                 for (nm, col) in [("b1", None), ("b2", Some("#e06c75".to_string()))] {
                     let bid = format!("{id}_{nm}");
-                    body(d, &bid, &wid, "ball", Coord::Expr(trk(&id, nm, "x")), Coord::Expr(trk(&id, nm, "y")), size, None, col, start)?;
+                    body_look(d, &mut created, &bid, &wid, &w, look, "ball", Coord::Expr(trk(&id, nm, "x")), Coord::Expr(trk(&id, nm, "y")), size, None, col, start)?;
                     created.push(bid);
                 }
                 data["pivot"] = json!(pivot);
@@ -697,26 +785,41 @@ fn phys_solve(s: &mut Session, a: SolveArgs) -> Result<Outcome> {
                 for (nm, xw) in [("wall_l", wl), ("wall_r", wr)] {
                     let o = format!("{id}_{nm}");
                     fresh_check(d, &o)?;
-                    put(d, seg_obj(&o, &wid, [n(xw), n(0.0)], [n(xw), n(bh + 0.4)], C_GROUND, 6.0, false));
-                    reveal(d, &o, start, 0.5, false);
-                    created.push(o);
+                    if look {
+                        put_solid_wall(d, &o, &wid, &w, xw, 0.0, (bh * w.sy * 2.1).max(90.0), start, &mut created)?;
+                    } else {
+                        put(d, seg_obj(&o, &wid, [n(xw), n(0.0)], [n(xw), n(bh + 0.4)], C_GROUND, 6.0, false));
+                        reveal(d, &o, start, 0.5, false);
+                        created.push(o);
+                    }
                 }
                 let hb = n(bw / 2.0);
+                let inset = if look { pxl.x(17.0) } else { 0.0 };
                 let springs = [
-                    ("spring1", n(wl), format!("({x1})-{hb}")),
+                    ("spring1", n(wl + inset), format!("({x1})-{hb}")),
                     ("spring2", format!("({x1})+{hb}"), format!("({x2})-{hb}")),
-                    ("spring3", format!("({x2})+{hb}"), n(wr)),
+                    ("spring3", format!("({x2})+{hb}"), n(wr - inset)),
                 ];
                 for (nm, a0, a1) in springs {
                     let o = format!("{id}_{nm}");
-                    zigzag(d, &o, &wid, &a0, &a1, ym, (bh * 0.3).max(0.1), 6)?;
-                    reveal(d, &o, start, 0.5, false);
+                    if look {
+                        let r_px = (bh * w.sy * 0.44).clamp(14.0, 46.0);
+                        for p in look25::put_all(d, look25::spring_coil(&o, &wid, pxl, &a0, &a1, ym, 7, r_px))? {
+                            reveal(d, &p, start, 0.5, false);
+                            if p != o {
+                                created.push(p);
+                            }
+                        }
+                    } else {
+                        zigzag(d, &o, &wid, &a0, &a1, ym, (bh * 0.3).max(0.1), 6)?;
+                        reveal(d, &o, start, 0.5, false);
+                    }
                     created.push(o);
                 }
                 for nm in ["m1", "m2"] {
                     let bid = format!("{id}_{nm}");
                     let col = if nm == "m2" { Some("#e06c75".to_string()) } else { None };
-                    body(d, &bid, &wid, "block", Coord::Expr(trk(&id, nm, "x")), Coord::Num(ym), bw, None, col, start)?;
+                    body_look(d, &mut created, &bid, &wid, &w, look, "block", Coord::Expr(trk(&id, nm, "x")), Coord::Num(ym), bw, None, col, start)?;
                     created.push(bid);
                 }
             }
@@ -738,12 +841,18 @@ fn phys_solve(s: &mut Session, a: SolveArgs) -> Result<Outcome> {
                     let tr = format!("{id}_trail");
                     fresh_check(d, &tr)?;
                     let pts: Vec<[String; 2]> = sample_trace(&path.iter().map(|p| p.0).zip(path.iter().map(|p| p.1)).collect::<Vec<_>>(), 200).iter().map(|p| [n(lx + p.0), n(y0 + p.1)]).collect();
-                    put(d, json!({"id": tr, "label": "path", "type": "polyline", "on": wid, "points": pts, "closed": false, "color": C_MUTED, "width": 2, "dash": [6, 6]}));
+                    let mut tro = json!({"id": tr, "label": "path", "type": "polyline", "on": wid, "points": pts, "closed": false, "color": C_MUTED, "width": 2, "dash": [6, 6]});
+                    if look {
+                        tro["color"] = json!(C_BODY);
+                        tro["width"] = json!(3);
+                        tro["style"] = json!({"shadow": {"dx": 0, "dy": 0, "blur": 10, "color": C_BODY, "opacity": 0.8}});
+                    }
+                    put(d, tro);
                     reveal(d, &tr, start, 0.6, false);
                     created.push(tr);
                 }
                 let bid = format!("{id}_ball");
-                body(d, &bid, &wid, "ball", Coord::Expr(trk(&id, "ball", "x")), Coord::Expr(trk(&id, "ball", "y")), size, None, None, start)?;
+                body_look(d, &mut created, &bid, &wid, &w, look, "ball", Coord::Expr(trk(&id, "ball", "x")), Coord::Expr(trk(&id, "ball", "y")), size, None, None, start)?;
                 created.push(bid);
                 data["launch"] = json!([lx, y0]);
             }
@@ -764,7 +873,7 @@ fn phys_solve(s: &mut Session, a: SolveArgs) -> Result<Outcome> {
                 for b in bodies {
                     let bid = format!("{id}_{}", b.id);
                     let kind = b.kind.clone().unwrap_or_else(|| "ball".into());
-                    body(d, &bid, &wid, &kind, Coord::Expr(trk(&id, &b.id, "x")), Coord::Expr(trk(&id, &b.id, "y")), b.size.or(a.size).unwrap_or(0.4), None, b.color.clone(), start)?;
+                    body_look(d, &mut created, &bid, &wid, &w, look, &kind, Coord::Expr(trk(&id, &b.id, "x")), Coord::Expr(trk(&id, &b.id, "y")), b.size.or(a.size).unwrap_or(0.4), None, b.color.clone(), start)?;
                     created.push(bid);
                 }
             }

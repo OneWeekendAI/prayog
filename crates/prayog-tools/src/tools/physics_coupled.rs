@@ -8,7 +8,9 @@
 //! Everything exists at the first frame when `start` is 0; the motion begins 0.8 s after `start`, one simulated second
 //! per second. Positions are trackers from `phys_solve`'s keyframe writer, so bodies, springs and rods follow them.
 use super::build::n;
+use super::look25;
 use super::physics::*;
+use super::physics_look::{is_25d, put_block_shadow, put_solid_wall, set_style, solid_block, sphere_body, P_SHADOW};
 use super::physics_rays::p2;
 use super::physics_solve::{body, emit, shift, track, trk, zigzag};
 use crate::outcome::{Outcome, Result, ToolError};
@@ -51,6 +53,8 @@ pub struct CoupledArgs {
     pub show_graph: Option<bool>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
+    /// Look: `2.5d` (default; inherits the world's `style`) draws the masses as solid extruded blocks on a floor slab with soft shadows, the springs as 3D steel coils, the walls as thick slabs, and in the pendulum mode lit spheres on steel rods with glowing trails and a hub; `flat` draws plain outlines, zig-zag springs and lines (no extra objects).
+    pub style: Option<String>,
     // ---- modes
     /// Modes: spring constant of each of the three springs in N/m (default 4).
     pub k: Option<f64>,
@@ -102,6 +106,7 @@ struct Fr {
     end: f64,
     c1: String,
     c2: String,
+    look: bool,
 }
 
 impl Fr {
@@ -139,7 +144,8 @@ fn frame_of(d: &Doc, a: &CoupledArgs, wid: &str, dur: f64) -> Result<Fr> {
     };
     let start = default_start(d, a.start);
     let t0 = start + 0.8;
-    Ok(Fr { w, reg, start, t0, end: t0 + dur, c1, c2 })
+    let look = is_25d(&w, &a.style)?;
+    Ok(Fr { w, reg, start, t0, end: t0 + dur, c1, c2, look })
 }
 
 fn add(d: &mut Doc, created: &mut Vec<String>, v: Value, start: f64, dur: f64, fade: bool) -> Result<()> {
@@ -307,7 +313,7 @@ fn draw_modes(d: &mut Doc, a: &CoupledArgs, id: &str, wid: &str, f: &Fr, dur: f6
     let bw = 0.09 * span;
     let bh = body_height_in("block", bw, w);
     let head = 112.0;
-    let yc = f.reg[3] - f.py(head + 64.0);
+    let yc = f.reg[3] - f.py(head + 64.0 + if f.look { 34.0 } else { 0.0 });
     let ym = yc;
     let (e1, e2) = (wl + sp, wl + 2.0 * sp);
     let scale = 0.28 * sp / sv.amp;
@@ -338,26 +344,62 @@ fn draw_modes(d: &mut Doc, a: &CoupledArgs, id: &str, wid: &str, f: &Fr, dur: f6
     let (x1, x2) = (trk(id, "m1", "x"), trk(id, "m2", "x"));
     // walls, equilibrium ticks, springs, masses
     let half_h = f.py(44.0);
-    for (nm, xw) in [("wall_l", wl), ("wall_r", wr)] {
-        add(d, created, seg_obj(&format!("{id}_{nm}"), wid, p2(xw, yc - half_h), p2(xw, yc + half_h), C_GROUND, 6.0, false), f.start, 0.5, false)?;
+    let px = look25::Px { sx: w.sx, sy: w.sy };
+    // 2.5D: the blocks stand mid-way on the floor slab's top plane; the slab's front edge is half its depth lower
+    let (fdepth, base) = (120.0, yc - bh / 2.0);
+    let floor_front = base - px.y(look25::OBL_DY * fdepth * 0.5);
+    if f.look {
+        for p in look25::put_all(d, look25::solid_box(&format!("{id}_floor_box"), wid, px, (wl + wr) / 2.0, floor_front - px.y(16.0), (wr - wl) * w.sx + 34.0, 16.0, fdepth, "#7d6b5d"))? {
+            reveal(d, &p, f.start, 0.5, false);
+            created.push(p);
+        }
     }
-    add(d, created, seg_obj(&format!("{id}_floor"), wid, p2(wl, yc - half_h), p2(wr, yc - half_h), C_GROUND, 3.0, false), f.start, 0.5, false)?;
+    for (nm, xw) in [("wall_l", wl), ("wall_r", wr)] {
+        if f.look {
+            put_solid_wall(d, &format!("{id}_{nm}_slab"), wid, w, xw, floor_front, half_h * w.sy * 2.0 + 20.0, f.start, created)?;
+            // a bright edge on the wall's lit front-left corner
+            let mut o = seg_obj(&format!("{id}_{nm}"), wid, p2(xw - f.px(17.0), floor_front), p2(xw - f.px(17.0), floor_front + f.py(half_h * w.sy * 2.0 + 20.0)), "#d9c7b6", 2.0, false);
+            o["opacity"] = json!("0.7");
+            add(d, created, o, f.start, 0.5, false)?;
+        } else {
+            add(d, created, seg_obj(&format!("{id}_{nm}"), wid, p2(xw, yc - half_h), p2(xw, yc + half_h), C_GROUND, 6.0, false), f.start, 0.5, false)?;
+        }
+    }
+    if !f.look {
+        add(d, created, seg_obj(&format!("{id}_floor"), wid, p2(wl, yc - half_h), p2(wr, yc - half_h), C_GROUND, 3.0, false), f.start, 0.5, false)?;
+    }
     for (nm, e) in [("eq1", e1), ("eq2", e2)] {
         let mut o = seg_obj(&format!("{id}_{nm}"), wid, p2(e, yc - half_h + f.py(6.0)), p2(e, yc - half_h + f.py(30.0)), C_MUTED, 2.0, false);
         o["dash"] = json!([4, 4]);
         add(d, created, o, f.start, 0.5, false)?;
     }
     let hb = n(bw / 2.0);
-    let springs = [("spring1", n(wl), format!("({x1})-{hb}")), ("spring2", format!("({x1})+{hb}"), format!("({x2})-{hb}")), ("spring3", format!("({x2})+{hb}"), n(wr))];
+    let inset = if f.look { f.px(17.0) } else { 0.0 };
+    let springs = [("spring1", n(wl + inset), format!("({x1})-{hb}")), ("spring2", format!("({x1})+{hb}"), format!("({x2})-{hb}")), ("spring3", format!("({x2})+{hb}"), n(wr - inset))];
     for (nm, a0, a1) in springs {
         let o = format!("{id}_{nm}");
-        zigzag(d, &o, wid, &a0, &a1, ym, (bh * 0.3).max(f.py(8.0)), 7)?;
-        reveal(d, &o, f.start, 0.5, false);
+        if f.look {
+            for p in look25::put_all(d, look25::spring_coil(&o, wid, px, &a0, &a1, ym, 7, (bh * w.sy * 0.44).clamp(14.0, 46.0)))? {
+                reveal(d, &p, f.start, 0.5, false);
+                if p != o {
+                    created.push(p);
+                }
+            }
+        } else {
+            zigzag(d, &o, wid, &a0, &a1, ym, (bh * 0.3).max(f.py(8.0)), 7)?;
+            reveal(d, &o, f.start, 0.5, false);
+        }
         created.push(o);
     }
     for (nm, x, col, lab) in [("m1", &x1, c1, "m1"), ("m2", &x2, c2, "m2")] {
         let bid = format!("{id}_{nm}");
-        body(d, &bid, wid, "block", Coord::Expr(x.clone()), Coord::Num(ym), bw, Some(lab.into()), Some(col.to_string()), f.start)?;
+        if f.look {
+            put_block_shadow(d, &format!("{bid}_shadow"), wid, w, x, bw, base, f.start, created)?;
+            make_body(d, &BodyArgs { id: bid.clone(), kind: Some("block".into()), world: Some(wid.to_string()), x: Some(Coord::Expr(x.clone())), y: Some(Coord::Num(ym)), size: Some(bw), label: Some(lab.into()), color: Some(col.to_string()), start: Some(f.start), reveal: Some(true), style: Some("none".into()) })?;
+            solid_block(d, &bid, wid, w, bw, bh / 2.0, col)?;
+        } else {
+            body(d, &bid, wid, "block", Coord::Expr(x.clone()), Coord::Num(ym), bw, Some(lab.into()), Some(col.to_string()), f.start)?;
+        }
         created.push(bid);
     }
     // graphs
@@ -506,10 +548,27 @@ fn draw_pendulum(d: &mut Doc, a: &CoupledArgs, id: &str, wid: &str, f: &Fr, dur:
     rod(d, created, "rb2", q("b1", "x"), q("b2", "x"), cb, 5.0)?;
     rod(d, created, "ra1", pv, q("a1", "x"), ca, 3.0)?;
     rod(d, created, "ra2", q("a1", "x"), q("a2", "x"), ca, 3.0)?;
+    if f.look {
+        for nm in ["rb1", "rb2", "ra1", "ra2"] {
+            set_style(d, &format!("{id}_{nm}"), json!({"shadow": {"dx": 3, "dy": 5, "blur": 6, "color": P_SHADOW, "opacity": 0.5}}));
+        }
+    }
     for (nm, col, px_) in [("b1", cb, 20.0), ("b2", cb, 34.0), ("a1", ca, 12.0), ("a2", ca, 22.0)] {
         let bid = format!("{id}_{nm}");
-        body(d, &bid, wid, "ball", Coord::Expr(trk(id, nm, "x")), Coord::Expr(trk(id, nm, "y")), px_ / w.sx, None, Some(col.to_string()), f.start)?;
+        if f.look {
+            make_body(d, &BodyArgs { id: bid.clone(), kind: Some("ball".into()), world: Some(wid.to_string()), x: Some(Coord::Expr(trk(id, nm, "x"))), y: Some(Coord::Expr(trk(id, nm, "y"))), size: Some(px_ / w.sx), label: None, color: Some(col.to_string()), start: Some(f.start), reveal: Some(true), style: Some("none".into()) })?;
+            sphere_body(d, &bid, wid, w, (px_ / 2.0).clamp(5.0, 60.0), col)?;
+        } else {
+            body(d, &bid, wid, "ball", Coord::Expr(trk(id, nm, "x")), Coord::Expr(trk(id, nm, "y")), px_ / w.sx, None, Some(col.to_string()), f.start)?;
+        }
         created.push(bid);
+    }
+    if f.look {
+        // a steel hub over the pivot
+        let hub = look25::sphere(&format!("{id}_hub"), wid, look25::Px { sx: w.sx, sy: w.sy }, pcx, pcy, 9.0, "#9fb3d1");
+        for o in hub {
+            add(d, created, o, f.start, 0.5, true)?;
+        }
     }
     // fading trails: short segments of the tip path, each shown when the tip passes and faded out over about a second
     let mut ntrail = 0;
@@ -525,6 +584,9 @@ fn draw_pendulum(d: &mut Doc, a: &CoupledArgs, id: &str, wid: &str, f: &Fr, dur:
                 let ts = f.t0 + t_b;
                 let mut o = seg_obj(&sid, wid, p0, p1, col, 4.0, false);
                 o["label"] = json!("trail");
+                if f.look {
+                    o["style"] = json!({"shadow": {"dx": 0, "dy": 0, "blur": 8, "color": col, "opacity": 0.85}});
+                }
                 add(d, created, o, ts, 0.05, true)?;
                 fade_out(d, &sid, ts + 0.05, (f.end - ts - 0.05).clamp(0.2, life));
                 ntrail += 1;

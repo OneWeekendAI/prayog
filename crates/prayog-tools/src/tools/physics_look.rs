@@ -133,3 +133,123 @@ pub fn put_halo(d: &mut Doc, id: &str, wid: &str, w: &World, x: f64, y: f64, r_p
     look25::put_all(d, vec![look25::poly(id, "glow", wid, &pts, color, 1.0, st)])?;
     Ok(())
 }
+
+fn offset_pts_y(o: &mut Value, dy: f64) {
+    if let Some(pts) = o["points"].as_array_mut() {
+        for p in pts {
+            p[1] = json!(format!("{}+{}", (dy * 1e6).round() / 1e6, p[1].as_str().unwrap_or("0")));
+        }
+    }
+}
+
+/// A thick slab wall standing on the floor (its front foot at `base_y` metres) at x = `wall` (metres) with a long soft shadow, revealed at `start`. Ids `{id}_front`,
+/// `{id}_top`, `{id}_side`, `{id}_shadow`; the ids are pushed to `created`. `h_px` is the wall height in pixels.
+#[allow(clippy::too_many_arguments)]
+pub fn put_solid_wall(d: &mut Doc, id: &str, wid: &str, w: &World, wall: f64, base_y: f64, h_px: f64, start: f64, created: &mut Vec<String>) -> Result<()> {
+    let px = look25::Px { sx: w.sx, sy: w.sy };
+    let (ww, wd) = (34.0, 120.0);
+    let sh = format!("{id}_shadow");
+    fresh_check(d, &sh)?;
+    let mut shadow = look25::contact_shadow(&sh, wid, px, &format!("{}", wall + px.x(30.0)), "0", 62.0, wd * 0.2, 1.0, 0.0);
+    offset_pts_y(&mut shadow, base_y + px.y(wd * 0.5 * look25::OBL_DY));
+    put(d, shadow);
+    reveal(d, &sh, start, 0.5, true);
+    created.push(sh);
+    for p in look25::put_all(d, look25::solid_box(id, wid, px, wall - px.x(ww / 2.0), base_y, ww, h_px, wd, "#8c7a6b"))? {
+        reveal(d, &p, start, 0.5, false);
+        created.push(p);
+    }
+    Ok(())
+}
+
+/// Soft shadow thrown right and back under a block of width `bw` (metres) whose centre x is the expression `xb` and whose bottom is at `base_y`.
+#[allow(clippy::too_many_arguments)]
+pub fn put_block_shadow(d: &mut Doc, sid: &str, wid: &str, w: &World, xb: &str, bw: f64, base_y: f64, start: f64, created: &mut Vec<String>) -> Result<()> {
+    let px = look25::Px { sx: w.sx, sy: w.sy };
+    let bdepth = 0.55 * bw * w.sx;
+    let sh_cx = format!("({xb})+{}", (px.x(look25::OBL_DX * bdepth * 0.5 + 18.0) * 1e6).round() / 1e6);
+    let mut shadow = look25::contact_shadow(sid, wid, px, &sh_cx, "0", bw * w.sx * 0.5 + 26.0, bdepth * 0.2 + 12.0, 1.0, 0.0);
+    offset_pts_y(&mut shadow, base_y + px.y(look25::OBL_DY * bdepth * 0.5));
+    fresh_check(d, sid)?;
+    put(d, shadow);
+    reveal(d, sid, start, 0.5, true);
+    created.push(sid.to_string());
+    Ok(())
+}
+
+/// Turn the block `id` (made with `style: "none"`, width `bw` m, centre height `ym` m) into a solid extruded box: lit top, front and
+/// dark side face. The label rides above the top face.
+pub fn solid_block(d: &mut Doc, id: &str, wid: &str, w: &World, bw: f64, ym: f64, color: &str) -> Result<()> {
+    let px = look25::Px { sx: w.sx, sy: w.sy };
+    let bdepth = 0.55 * bw * w.sx;
+    if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == format!("{id}_shape").as_str()) {
+        o["fill_opacity"] = json!(0.0);
+        o["width"] = json!(0);
+    }
+    let parts = look25::solid_box(&format!("{id}_box"), wid, px, 0.0, -ym, bw * w.sx, 2.0 * ym * w.sy, bdepth, color);
+    let kids: Vec<String> = parts.iter().filter_map(|o| o["id"].as_str().map(str::to_string)).collect();
+    look25::put_all(d, parts)?;
+    look25::attach_to_group(d, id, &kids);
+    if let Some(l) = d.objects_mut().iter_mut().find(|o| o["id"] == format!("{id}_label").as_str()) {
+        l["at"][1] = json!(format!("{}", ((ym + look25::OBL_DY * bdepth / w.sy + 24.0 / w.sy) * 1e6).round() / 1e6));
+    }
+    let mut order = vec![format!("{id}_shape")];
+    order.extend(kids);
+    order.push(format!("{id}_label"));
+    order.push(id.to_string());
+    look25::raise(d, &order);
+    Ok(())
+}
+
+/// A dark raised panel (rounded plate with side thickness and a soft drop shadow) behind a whole world, for the picture tools
+/// (waves, Fourier, wave fields) that fill the world's rectangle. Id `{id}`, revealed at `start`; pushed to `created`.
+pub fn put_plate(d: &mut Doc, id: &str, wid: &str, w: &World, start: f64, created: &mut Vec<String>) -> Result<()> {
+    fresh_check(d, id)?;
+    let px = look25::Px { sx: w.sx, sy: w.sy };
+    let (wpx, hpx) = ((w.x[1] - w.x[0]) * w.sx, (w.y[1] - w.y[0]) * w.sy);
+    let ids = look25::put_all(d, look25::card(id, wid, px, w.x[0], w.y[0], wpx, hpx, 12.0, "#1b2744", false))?;
+    for i in ids {
+        reveal(d, &i, start, 0.6, false);
+        created.push(i);
+    }
+    Ok(())
+}
+
+/// Put a glow (wide, faint copy) and a drop shadow (dark copy shifted down by `dy_px`) under the graph or parametric curve `main`
+/// (not yet put in the scene). Ids `{id}_glow` and `{id}_shadow`; both reveal with the curve at `start`.
+pub fn put_curve_fx(d: &mut Doc, main: &Value, w: &World, shadow_dy_px: f64, start: f64, created: &mut Vec<String>) -> Result<()> {
+    let id = main["id"].as_str().unwrap_or_default().to_string();
+    let width = main["width"].as_f64().unwrap_or(3.0);
+    let mut sh = main.clone();
+    sh["id"] = json!(format!("{id}_shadow"));
+    sh["label"] = json!("curve shadow");
+    sh["color"] = json!("#000000");
+    sh["width"] = json!(width + 2.0);
+    sh["opacity"] = json!("0.35");
+    if let Some(e) = main.get("expr").and_then(Value::as_str) {
+        sh["expr"] = json!(format!("({e})-{}", shadow_dy_px / w.sy));
+    } else if let Some(y) = main.get("y").and_then(Value::as_str) {
+        sh["y"] = json!(format!("({y})-{}", shadow_dy_px / w.sy));
+    }
+    sh.as_object_mut().map(|o| o.remove("dash"));
+    let mut gl = main.clone();
+    gl["id"] = json!(format!("{id}_glow"));
+    gl["label"] = json!("curve glow");
+    gl["width"] = json!(width + 9.0);
+    gl["opacity"] = json!("0.2");
+    gl.as_object_mut().map(|o| o.remove("dash"));
+    for o in [sh, gl] {
+        let oid = o["id"].as_str().unwrap_or_default().to_string();
+        fresh_check(d, &oid)?;
+        put(d, o);
+        reveal(d, &oid, start, 0.8, false);
+        created.push(oid);
+    }
+    Ok(())
+}
+
+/// Give the point `id` a lit-bead look: radial gradient from a bright centre to a darker rim, with a soft coloured glow.
+pub fn lit_point(d: &mut Doc, id: &str, color: &str) {
+    set_style(d, id, json!({"gradient": {"kind": "radial", "stops": [look25::shade(color, 0.6), color, look25::shade(color, -0.45)]},
+        "shadow": {"dx": 0, "dy": 0, "blur": 14, "color": color, "opacity": 0.8}}));
+}
