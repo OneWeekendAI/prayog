@@ -520,11 +520,13 @@ fn phys_world(s: &mut Session, a: WorldArgs) -> Result<Outcome> {
             fresh_check(d, &sid)?;
             fresh_check(d, &lid)?;
             put(d, seg_obj(&sid, &id, [n(bx0), n(by)], [n(bx0 + len), n(by)], C_MUTED, 4.0, false));
-            if by_floor.is_some() {
+            if by_floor.is_some() && wide {
                 // at the right end of the floor, label to the left of the bar
                 put(d, text_obj(&lid, &id, &format!("{} m", n(len)), [n(bx0 - 14.0 / sxy[0]), n(by)], 20.0, C_MUTED, "right"));
             } else {
-                put(d, text_obj(&lid, &id, &format!("{} m", n(len)), [n(bx0 + len + 14.0 / sxy[0]), n(by)], 20.0, C_MUTED, "left"));
+                // on a floor that is not wide the label drops a little, clear of the "x (m)" title above the floor edge
+                let ly = if by_floor.is_some() { by - 5.0 / sxy[1] } else { by };
+                put(d, text_obj(&lid, &id, &format!("{} m", n(len)), [n(bx0 + len + 14.0 / sxy[0]), n(ly)], 20.0, C_MUTED, "left"));
             }
             reveal(d, &sid, start + 0.4, 0.6, false);
             reveal(d, &lid, start + 0.4, 0.6, false);

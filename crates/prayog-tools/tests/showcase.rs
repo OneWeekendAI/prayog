@@ -42,8 +42,50 @@ fn circuit_bulb(style: &str) -> Session {
     s
 }
 
+fn collision(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 4, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_collision", json!({"m1": 2, "v1": 3, "m2": 1, "v2": 0, "kind": "elastic", "style": style, "start": 0, "bars": false})).unwrap();
+    s
+}
+
+fn circular(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 10, "y_max": 7, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_circular", json!({"radius": 2.4, "period": 2, "centre": [5, 3.6], "style": style, "start": 0, "hide_axes": true})).unwrap();
+    s
+}
+
+fn orbit(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_min": -6, "x_max": 6, "y_min": -4, "y_max": 4, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_orbit", json!({"a": 4, "e": 0.5, "orbits": 1, "wedges": 2, "style": style, "start": 0, "hide_axes": true})).unwrap();
+    s
+}
+
+fn free_body(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_free_body", json!({"mass": 2, "angle": 30, "mu": 0.2, "components": true, "size": 90, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn energy_bars(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_energy_bars", json!({"id": "eb", "ke": "12", "pe": "8", "e_max": 25, "extra": [{"label": "Heat", "value": "3"}], "rect": [380, 110, 520, 380], "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn lever(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_lever", json!({"id": "lev", "left": {"force": 30, "arm": 0.5}, "right": {"force": 10, "arm": 1.5}, "style": style, "start": 0})).unwrap();
+    s
+}
+
 fn scenes() -> Vec<(&'static str, Build)> {
-    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb)]
+    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever)]
 }
 
 fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {

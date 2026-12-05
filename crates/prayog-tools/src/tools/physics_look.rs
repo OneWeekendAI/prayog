@@ -109,3 +109,27 @@ pub fn put_contact_shadow(d: &mut Doc, id: &str, w: &World, xe: &str, ye: &str, 
         "points": pts, "style": {"shadow": {"dx": 0, "dy": 0, "blur": 14, "color": P_SHADOW, "opacity": 0.4}}}));
     Ok(())
 }
+
+/// Turn the ball `id` (made with `style: "none"`) into a lit sphere of pixel radius `ball_r`: dark base disc, key-light glow,
+/// specular spot, cool rim. The overlays join the ball's group.
+pub fn sphere_body(d: &mut Doc, id: &str, wid: &str, w: &World, ball_r: f64, color: &str) -> Result<()> {
+    set_style(d, &format!("{id}_shape"), look25::sphere_base_style(color));
+    let parts = look25::sphere_overlays(id, wid, look25::Px { sx: w.sx, sy: w.sy }, 0.0, 0.0, ball_r, color);
+    let kids: Vec<String> = parts.iter().filter_map(|o| o["id"].as_str().map(str::to_string)).collect();
+    for k in &kids {
+        fresh_check(d, k)?;
+    }
+    look25::put_all(d, parts)?;
+    look25::attach_to_group(d, id, &kids);
+    Ok(())
+}
+
+/// A soft glow disc (radial gradient fading to nothing) of pixel radius `r_px` at world position (`x`,`y`) metres.
+#[allow(clippy::too_many_arguments)]
+pub fn put_halo(d: &mut Doc, id: &str, wid: &str, w: &World, x: f64, y: f64, r_px: f64, color: &str, strength: f64) -> Result<()> {
+    fresh_check(d, id)?;
+    let st = json!({"gradient": {"kind": "radial", "stops": [look25::rgba(color, strength), look25::rgba(color, strength * 0.35), look25::rgba(color, 0.0)]}});
+    let pts = look25::ellipse_pts(x, y, r_px / w.sx, r_px / w.sy, 40);
+    look25::put_all(d, vec![look25::poly(id, "glow", wid, &pts, color, 1.0, st)])?;
+    Ok(())
+}

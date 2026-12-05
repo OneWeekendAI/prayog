@@ -94,7 +94,7 @@ fn lin_grad(angle: f64, stops: &[String]) -> Value {
 }
 
 /// A filled polygon object with no outline.
-fn poly(id: &str, label: &str, on: &str, p: &[(f64, f64)], fill: &str, opacity: f64, style: Value) -> Value {
+pub fn poly(id: &str, label: &str, on: &str, p: &[(f64, f64)], fill: &str, opacity: f64, style: Value) -> Value {
     let mut v = json!({"id": id, "label": label, "type": "polygon", "on": on, "closed": true, "color": fill, "width": 0, "fill": fill, "fill_opacity": opacity, "points": pts(p)});
     if !style.is_null() {
         v["style"] = style;
@@ -102,7 +102,7 @@ fn poly(id: &str, label: &str, on: &str, p: &[(f64, f64)], fill: &str, opacity: 
     v
 }
 
-fn ellipse_pts(cx: f64, cy: f64, rx: f64, ry: f64, k: usize) -> Vec<(f64, f64)> {
+pub fn ellipse_pts(cx: f64, cy: f64, rx: f64, ry: f64, k: usize) -> Vec<(f64, f64)> {
     (0..k).map(|i| TAU * i as f64 / k as f64).map(|t| (cx + rx * t.cos(), cy + ry * t.sin())).collect()
 }
 

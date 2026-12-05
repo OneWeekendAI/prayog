@@ -3,7 +3,9 @@
 //! `crate::physics::lever`. Motion is driven by trackers: `<id>_ang` (beam angle, radians) and `<id>_h`
 //! (0 to 1 progress of the lift / slide).
 use super::build::n;
+use super::look25;
 use super::physics::*;
+use super::physics_look::{is_25d, P_SHADOW};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::lever as m;
 use crate::registry::ToolDef;
@@ -57,6 +59,8 @@ pub struct LeverArgs {
     pub rect: Option<[f64; 4]>,
     /// Drawing area `[width, height]` in metres, centred in the world (instead of `rect`).
     pub size: Option<[f64; 2]>,
+    /// Look: `2.5d` (default; inherits the world's `style`) draws the beam as an extruded plank on a solid shaded fulcrum wedge with a ground shadow, the loads as shaded blocks, and gradient-lit pulleys and ramps; `flat` draws plain lines and outlines.
+    pub style: Option<String>,
     /// Seconds the motion lasts (default 2.5).
     pub duration: Option<f64>,
     /// Fade every object this tool created out over 0.45 s, ending when the motion ends (default false).
@@ -78,6 +82,7 @@ struct Ctx {
     wid: String,
     start: f64,
     created: Vec<String>,
+    look: bool,
 }
 
 impl Ctx {
@@ -103,6 +108,14 @@ impl Ctx {
         if let Some(o) = fill {
             v["fill"] = json!(color);
             v["fill_opacity"] = json!(o);
+            if self.look {
+                // lit solid: opaque gradient, bright edge, soft shadow
+                v["fill_opacity"] = json!(1.0);
+                v["color"] = json!(look25::shade(color, 0.35));
+                v["width"] = json!(1.5);
+                v["style"] = json!({"gradient": {"kind": "linear", "angle": 90, "stops": [look25::shade(color, 0.3), look25::shade(color, -0.3)]},
+                    "shadow": {"dx": 2, "dy": 6, "blur": 9, "color": P_SHADOW, "opacity": 0.5}});
+            }
         }
         self.add(d, v, false)
     }
@@ -193,6 +206,7 @@ fn phys_lever(s: &mut Session, a: LeverArgs) -> Result<Outcome> {
     let mut summary = String::new();
     s.edit(|d| {
         let w = get_world(d, &wid)?;
+        let look = is_25d(&w, &a.style)?;
         let (xw, yh) = (w.x[1] - w.x[0], w.y[1] - w.y[0]);
         let start = default_start(d, a.start);
         let t0 = start + 0.8;
@@ -220,7 +234,7 @@ fn phys_lever(s: &mut Session, a: LeverArgs) -> Result<Outcome> {
         let (rw, rh) = (x1 - x0, y1 - y0);
         let xc = (x0 + x1) / 2.0;
         let px = |p: f64| p / w.sy;
-        let mut c = Ctx { id: id.clone(), wid: wid.clone(), start, created: vec![] };
+        let mut c = Ctx { id: id.clone(), wid: wid.clone(), start, created: vec![], look };
         let mut fade_end = t_end;
         match mode.as_str() {
             "lever" => {
@@ -252,10 +266,41 @@ fn phys_lever(s: &mut Session, a: LeverArgs) -> Result<Outcome> {
                 };
                 // pivot support: a triangle
                 let (tw, th) = (0.05 * rw, 0.14 * rh);
-                c.poly(d, "pivot", "pivot", vec![p2(pv[0], pv[1] - 0.02 * rh), p2(pv[0] - tw, pv[1] - th), p2(pv[0] + tw, pv[1] - th)], C_GROUND, Some(0.5))?;
-                c.seg(d, "beam", pt(-half), pt(half), C_BODY, 8.0, false)?;
-                let fmax = fl.max(fr);
-                let alen = |f: f64| (0.08 + 0.17 * f / fmax) * rh;
+                let tri = vec![p2(pv[0], pv[1] - 0.02 * rh), p2(pv[0] - tw, pv[1] - th), p2(pv[0] + tw, pv[1] - th)];
+                if look {
+                    // ground shadow, then the wedge's side face (depth) behind its lit front
+                    let (ox, oy) = (px(look25::OBL_DX * 22.0) * w.sy / w.sx, px(look25::OBL_DY * 22.0));
+                    let sh = look25::ellipse_pts(pv[0] + 0.5 * ox, pv[1] - th, tw + ox, px(9.0), 32);
+                    let shadow = look25::poly(&format!("{id}_pivot_shadow"), "fulcrum shadow", &wid, &sh, P_SHADOW, 0.5, json!({"shadow": {"dx": 0, "dy": 0, "blur": 12, "color": P_SHADOW, "opacity": 0.5}}));
+                    c.add(d, shadow, true)?;
+                    let side = [p2(pv[0], pv[1] - 0.02 * rh), p2(pv[0] + tw, pv[1] - th), p2(pv[0] + tw + ox, pv[1] - th + oy), p2(pv[0] + ox, pv[1] - 0.02 * rh + oy)];
+                    let sd = look25::poly(&format!("{id}_pivot_side"), "fulcrum side", &wid, &side.iter().map(|p| (p[0].parse().unwrap_or(0.0), p[1].parse().unwrap_or(0.0))).collect::<Vec<_>>(), &look25::shade(C_GROUND, -0.5), 1.0, Value::Null);
+                    c.add(d, sd, true)?;
+                }
+                c.poly(d, "pivot", "pivot", tri, C_GROUND, Some(0.5))?;
+                let alen = |f: f64| (0.08 + 0.17 * f / fl.max(fr)) * rh;
+                // block sizes (world units) of the two loads: height grows with the force
+                let bsz = |f: f64| (0.05 + 0.05 * f / fl.max(fr)) * rh;
+                let bw = 16.0 / w.sx;
+                if look {
+                    // the beam as an extruded plank: lit top face behind, front face with thickness, soft shadow
+                    let thick = px(11.0);
+                    let (ox, oy) = (px(look25::OBL_DX * 14.0) * w.sy / w.sx, px(look25::OBL_DY * 14.0));
+                    let sh = |p: [String; 2], dx: f64, dy: f64| -> [String; 2] { [format!("{}+({})", p[0], n(dx)), format!("{}+({})", p[1], n(dy))] };
+                    let top = json!({"id": format!("{id}_beam_top"), "label": "beam top", "type": "polygon", "on": wid, "closed": true, "color": look25::shade(C_BODY, 0.45), "width": 0,
+                        "fill": look25::shade(C_BODY, 0.4), "fill_opacity": 1.0, "points": [pt(-half), pt(half), sh(pt(half), ox, oy), sh(pt(-half), ox, oy)]});
+                    c.add(d, top, false)?;
+                    let end = json!({"id": format!("{id}_beam_end"), "label": "beam end", "type": "polygon", "on": wid, "closed": true, "color": look25::shade(C_BODY, -0.5), "width": 0,
+                        "fill": look25::shade(C_BODY, -0.5), "fill_opacity": 1.0, "points": [sh(pt(half), 0.0, 0.0), sh(pt(half), ox, oy), sh(pt(half), ox, oy - thick), sh(pt(half), 0.0, -thick)]});
+                    c.add(d, end, false)?;
+                    let front = json!({"id": format!("{id}_beam"), "label": "beam", "type": "polygon", "on": wid, "closed": true, "color": look25::shade(C_BODY, 0.5), "width": 1.2,
+                        "fill": C_BODY, "fill_opacity": 1.0, "points": [pt(-half), pt(half), sh(pt(half), 0.0, -thick), sh(pt(-half), 0.0, -thick)],
+                        "style": {"gradient": {"kind": "linear", "angle": 90, "stops": [look25::shade(C_BODY, 0.25), look25::shade(C_BODY, -0.32)]}, "highlight": {"color": "#ffffff", "opacity": 0.35, "width": 1.5},
+                            "shadow": {"dx": 3, "dy": 8, "blur": 10, "color": P_SHADOW, "opacity": 0.5}}});
+                    c.add(d, front, false)?;
+                } else {
+                    c.seg(d, "beam", pt(-half), pt(half), C_BODY, 8.0, false)?;
+                }
                 let sides = [("load", -1.0, fl, al, ml, "left"), ("effort", 1.0, fr, ar, mr, "right")];
                 for (nm, sg, f, arm, _mo, _side) in sides {
                     let dist = sg * arm * k;
@@ -263,6 +308,32 @@ fn phys_lever(s: &mut Session, a: LeverArgs) -> Result<Outcome> {
                     let top = |extra: f64| -> [String; 2] {
                         [format!("({})+({})*cos({ang})", n(pv[0]), n(dist)), format!("({})+({})*sin({ang})+({})", n(pv[1]), n(dist), n(extra))]
                     };
+                    if look {
+                        // the load sits on the beam as a shaded block that rides with it; the arrow presses on its top
+                        let hb = bsz(f);
+                        let cs = if nm == "load" { C_BODY } else { C_ACC };
+                        let base = top(-px(3.0));
+                        let up = |dx: f64, dy: f64| -> [String; 2] { [format!("{}+({})", base[0], n(dx)), format!("{}+({})", base[1], n(dy))] };
+                        let (ox, oy) = (px(look25::OBL_DX * 12.0) * w.sy / w.sx, px(look25::OBL_DY * 12.0));
+                        let (fc, tc, sc) = (look25::shade(cs, 0.0), look25::shade(cs, 0.35), look25::shade(cs, -0.45));
+                        let sdid = format!("{id}_{nm}_block_side");
+                        let side = json!({"id": sdid, "label": "load side", "type": "polygon", "on": wid, "closed": true, "color": sc, "width": 0, "fill": sc, "fill_opacity": 1.0,
+                            "points": [up(bw, 0.0), up(bw + ox, oy), up(bw + ox, hb + oy), up(bw, hb)]});
+                        c.add(d, side, false)?;
+                        let fid = format!("{id}_{nm}_block");
+                        let front = json!({"id": fid, "label": "load block", "type": "polygon", "on": wid, "closed": true, "color": look25::shade(cs, 0.5), "width": 1.2, "fill": fc, "fill_opacity": 1.0,
+                            "points": [up(-bw, 0.0), up(bw, 0.0), up(bw, hb), up(-bw, hb)],
+                            "style": {"gradient": {"kind": "linear", "angle": 90, "stops": [look25::shade(cs, 0.3), look25::shade(cs, -0.3)]}, "highlight": {"color": "#ffffff", "opacity": 0.3, "width": 1.5}}});
+                        c.add(d, front, false)?;
+                        let tpid = format!("{id}_{nm}_block_top");
+                        let topf = json!({"id": tpid, "label": "load top", "type": "polygon", "on": wid, "closed": true, "color": tc, "width": 0, "fill": tc, "fill_opacity": 1.0,
+                            "points": [up(-bw, hb), up(bw, hb), up(bw + ox, hb + oy), up(-bw + ox, hb + oy)]});
+                        c.add(d, topf, false)?;
+                        let shift = |p: [String; 2]| -> [String; 2] { [p[0].clone(), format!("{}+({})", p[1], n(hb + oy))] };
+                        c.seg(d, &format!("{nm}_arrow"), shift(top(l)), shift(top(0.0)), C_FORCE, 5.0, true)?;
+                        c.text(d, &format!("{nm}_arrow_lbl"), &format!("{} N", f3(f)), shift(top(l + px(26.0))), C_FORCE, "center")?;
+                        continue;
+                    }
                     c.seg(d, &format!("{nm}_arrow"), top(l), top(0.0), C_FORCE, 5.0, true)?;
                     c.text(d, &format!("{nm}_arrow_lbl"), &format!("{} N", f3(f)), top(l + px(26.0)), C_FORCE, "center")?;
                 }
