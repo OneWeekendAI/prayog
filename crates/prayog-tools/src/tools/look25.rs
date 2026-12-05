@@ -351,8 +351,8 @@ pub fn spring_coil(id: &str, on: &str, px: Px, xa: &str, xb: &str, y: f64, coils
         v
     };
     let mut out = vec![
-        line(id.to_string(), "spring", full.clone(), "#2a364d", 9.5, 1.0, json!({"shadow": {"dx": 5, "dy": 9, "blur": 10, "color": SHADOW, "opacity": 0.55}})),
-        line(format!("{id}_core"), "spring far strands", full, "#5d6f92", 5.5, 1.0, Value::Null),
+        line(id.to_string(), "spring", full.clone(), "#2a364d", 15.0, 1.0, json!({"shadow": {"dx": 5, "dy": 9, "blur": 10, "color": SHADOW, "opacity": 0.55}})),
+        line(format!("{id}_core"), "spring far strands", full, "#5d6f92", 9.0, 1.0, Value::Null),
     ];
     // near strands: samples with cos(theta) >= 0, i.e. the half of each loop turned to the viewer (one run per loop)
     for k in 0..=coils {
@@ -365,8 +365,8 @@ pub fn spring_coil(id: &str, on: &str, px: Px, xa: &str, xb: &str, y: f64, coils
             near.push(end.clone());
         }
         let hid = if k == 0 { format!("{id}_hi") } else { format!("{id}_hi{k}") };
-        out.push(line(format!("{id}_f{k}"), "spring near strand", near.clone(), "#c3d3ee", 6.5, 1.0, Value::Null));
-        out.push(line(hid, "spring highlight", lift(&near, px.y(1.7)), "#f7faff", 1.8, 0.95, Value::Null));
+        out.push(line(format!("{id}_f{k}"), "spring near strand", near.clone(), "#c3d3ee", 10.5, 1.0, Value::Null));
+        out.push(line(hid, "spring highlight", lift(&near, px.y(2.6)), "#f7faff", 2.6, 0.95, Value::Null));
     }
     out
 }

@@ -54,9 +54,9 @@ fn ohms_law_in_data_readout_and_dot_speed() {
         let o = run(&mut s, json!({"id": "circ", "layout": "single", "v": v, "resistors": [r], "start": 0}));
         valid(&s);
         let want = v / r;
-        assert!((f(&o, "i_total") - want).abs() < 1e-9, "data I for {v} V, {r} Ohm");
-        assert!((number_in(&shown(&s, "circ_i")) - want).abs() < 1e-9, "readout I for {v} V, {r} Ohm");
-        assert!((tracker_current(&s, "circ_q") - want).abs() < 1e-9, "dot speed tracker for {v} V, {r} Ohm");
+        assert!((f(&o, "i_total") - want).abs() < 1e-9, "data I for {v} V, {r} Ω");
+        assert!((number_in(&shown(&s, "circ_i")) - want).abs() < 1e-9, "readout I for {v} V, {r} Ω");
+        assert!((tracker_current(&s, "circ_q") - want).abs() < 1e-9, "dot speed tracker for {v} V, {r} Ω");
         assert!((number_in(&shown(&s, "circ_v")) - v).abs() < 1e-9);
     }
     // awkward ratio: data and tracker to 1e-9, the readout rounded to 3 decimals
@@ -76,7 +76,7 @@ fn series_and_parallel_totals() {
     assert!((f(&o, "r_total") - 9.0).abs() < 1e-9);
     assert!((f(&o, "i_total") - 2.0).abs() < 1e-9);
     assert!(o.data["branch_currents"].as_array().unwrap().iter().all(|i| (i.as_f64().unwrap() - 2.0).abs() < 1e-9), "same current through both");
-    assert_eq!(shown(&s, "ser_r"), "R = 9 Ohm");
+    assert_eq!(shown(&s, "ser_r"), "R = 9 Ω");
     let mut s = session();
     let o = run(&mut s, json!({"id": "par", "layout": "parallel", "v": 18, "resistors": [6, 3], "start": 0}));
     valid(&s);
