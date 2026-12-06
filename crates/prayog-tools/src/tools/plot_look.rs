@@ -14,10 +14,12 @@ use crate::session::Doc;
 use serde_json::{json, Value};
 
 /// The tools that get the plot look (called at the top level; see `registry::call`).
-pub const TOOLS: [&str; 21] = [
+pub const TOOLS: [&str; 28] = [
     "graph_function", "graph_parametric", "graph_derivative", "graph_point_on", "graph_tangent", "graph_trace", "graph_polar", "graph_secant", "graph_vline",
     "graph_hline", "graph_asymptote", "graph_area", "graph_riemann", "graph_slope_triangle", "graph_tangent_triangle", "graph_intersections",
     "graph_slope_field", "graph_contour", "graph_implicit", "vector_field", "phase_portrait",
+    // M2: tools that draw on axes, charts in their pixel frame, the Venn diagram
+    "conic", "inequality_region", "argand", "chart", "scatter_fit", "distribution", "venn",
 ];
 
 /// Does a call to `tool` with `args` want the 2.5D plot look? True for the plot tools unless `style` is `"flat"`
@@ -85,7 +87,9 @@ fn rng(o: &Value, k: &str) -> Option<[f64; 2]> {
 fn ensure_plate(d: &mut Doc, axes: &str) {
     let pid = format!("{axes}_plate");
     let Some(ax) = find_object(&d.scene, axes).cloned() else { return };
-    if find_object(&d.scene, &pid).is_some() || ax.get("show").and_then(Value::as_bool) == Some(false) || ax.get("phys_style").is_some() {
+    // the hidden pixel frame of a chart (`<id>_frame`, one unit = one pixel) is the plot area: it gets the panel too, except pies
+    let chart_frame = axes.ends_with("_frame") && !arr(&d.scene, "objects").iter().any(|o| obj_id(o).starts_with(&format!("{}_wedge", axes.trim_end_matches("_frame"))));
+    if find_object(&d.scene, &pid).is_some() || (ax.get("show").and_then(Value::as_bool) == Some(false) && !chart_frame) || ax.get("phys_style").is_some() {
         return;
     }
     let (Some(xr), Some(yr)) = (rng(&ax, "x_range"), rng(&ax, "y_range")) else { return };
@@ -114,6 +118,12 @@ fn ensure_plate(d: &mut Doc, axes: &str) {
             let at = ch.iter().position(|c| c.as_str() == Some(axes)).unwrap_or(0);
             ch.insert(at, json!(pid));
         }
+    } else if chart_frame {
+        // the chart's marks are the children of group `<id>` (the frame is not): the panel goes first among them, so it appears with the chart
+        let g = axes.trim_end_matches("_frame");
+        if let Some(ch) = d.objects_mut().iter_mut().find(|o| obj_id(o) == g && kind_of(o) == "group").and_then(|o| o.get_mut("children")).and_then(Value::as_array_mut) {
+            ch.insert(0, json!(pid));
+        }
     }
 }
 
@@ -132,9 +142,28 @@ pub fn decorate(d: &mut Doc, created: &[String]) {
     if find_object(&d.scene, &axes).is_some_and(|a| a.get("phys_style").is_some()) {
         return;
     }
-    ensure_plate(d, &axes);
+    // the canvas is no plot: diagrams drawn straight on it (Venn) get their own panel from `decorate_for`
+    if axes != "canvas" {
+        ensure_plate(d, &axes);
+    }
+    let chart = axes.ends_with("_frame");
     for o in d.objects_mut().iter_mut() {
-        if !ids.iter().any(|i| i == obj_id(o)) || o.get("style").is_some() || o.get("helper").and_then(Value::as_bool) == Some(true) {
+        if !ids.iter().any(|i| i == obj_id(o)) || o.get("helper").and_then(Value::as_bool) == Some(true) {
+            continue;
+        }
+        if o.get("style").is_some() {
+            // chart marks come with the soft preset: add the light-to-dark gradient and lit beads on top of it, keep what the caller chose
+            let soft = o["style"].get("preset").and_then(Value::as_str) == Some("soft");
+            let extra = match kind_of(o) {
+                "polygon" if chart && soft => Some(fill_style()),
+                "point" if chart && soft => Some(dot_style()),
+                _ => None,
+            };
+            if let (Some(Value::Object(e)), Some(st)) = (extra, o.get_mut("style").and_then(Value::as_object_mut)) {
+                for (k, v) in e {
+                    st.entry(k).or_insert(v);
+                }
+            }
             continue;
         }
         let wd = o.get("width").and_then(Value::as_f64).unwrap_or(3.0);
@@ -151,6 +180,43 @@ pub fn decorate(d: &mut Doc, created: &[String]) {
         if let Some(st) = st {
             o["style"] = st;
         }
+    }
+}
+
+/// The look of a tool call: `decorate` for the objects it made, plus the panel of diagrams that sit on the canvas rather than on axes.
+pub fn decorate_for(d: &mut Doc, tool: &str, args: &Value, created: &[String]) {
+    decorate(d, created);
+    if tool == "venn" {
+        venn_plate(d, args, created);
+    }
+}
+
+/// A raised panel under a Venn diagram: the diagram's `rect` (default [240, 100, 800, 540]) in canvas pixels, first in the diagram's group.
+fn venn_plate(d: &mut Doc, args: &Value, created: &[String]) {
+    let Some(group) = created.iter().find(|i| find_object(&d.scene, i).is_some_and(|o| kind_of(o) == "group")).cloned() else { return };
+    let pid = format!("{group}_plate");
+    if find_object(&d.scene, &pid).is_some() || find_object(&d.scene, "canvas").is_none() {
+        return;
+    }
+    let r: Vec<f64> = args.get("rect").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_f64).collect()).filter(|v: &Vec<f64>| v.len() == 4).unwrap_or(vec![240.0, 100.0, 800.0, 540.0]);
+    let bg = d.scene.get("background").and_then(Value::as_str).unwrap_or("#0f1115").to_string();
+    let dark = luma(&bg) < 0.5;
+    let base = if dark { "#1b2744".to_string() } else { look25::shade(&bg, -0.07) };
+    let ang = (look25::OBL_DY / look25::OBL_DX).atan().to_degrees();
+    let style = json!({"gradient": {"kind": "linear", "angle": 90, "stops": [look25::shade(&base, if dark { 0.14 } else { 0.5 }), look25::shade(&base, if dark { -0.1 } else { -0.03 })]},
+        "corner_radius": 8, "extrude": {"depth": 7, "angle": ang, "side_shade": 0.45},
+        "border": {"color": look25::shade(&base, if dark { 0.35 } else { -0.25 }), "width": 1.0},
+        "shadow": {"dx": 4, "dy": 9, "blur": 16, "color": "#000000", "opacity": if dark { 0.5 } else { 0.25 }}});
+    // canvas pixels: x right, y up from the top-left corner means y = -screen y
+    // with a title and no universe box, the title sits on the rectangle's top edge: the panel reaches 24 px higher then
+    let up = if args.get("title").is_some_and(|t| !t.is_null()) && args.get("universe").is_none_or(Value::is_null) { 24.0 } else { 0.0 };
+    let (x0, y0, x1, y1) = (r[0], -(r[1] + r[3]), r[0] + r[2], -(r[1] - up));
+    let plate = look25::poly(&pid, "diagram panel", "canvas", &[(x0, y0), (x1, y0), (x1, y1), (x0, y1)], &base, 1.0, style);
+    let objs = d.objects_mut();
+    let at = objs.iter().position(|o| obj_id(o) == group).unwrap_or(0);
+    objs.insert(at, plate);
+    if let Some(ch) = d.objects_mut().iter_mut().find(|o| obj_id(o) == group).and_then(|o| o.get_mut("children")).and_then(Value::as_array_mut) {
+        ch.insert(0, json!(pid));
     }
 }
 

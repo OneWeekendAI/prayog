@@ -387,6 +387,120 @@ fn maths_scenes() -> Vec<(&'static str, Build)> {
     vec![("graph_trig", graph_trig), ("graph_calculus", graph_calculus), ("graph_area_polar", graph_area_polar), ("graph_slope_field", slope_field), ("graph_contour", contour), ("graph_implicit", implicit), ("vector_field", vector_field), ("phase_portrait", phase_portrait)]
 }
 
+// ---------------------------------------------------------------- maths (M2): charts, stats, conic, inequality, argand, venn
+
+fn chart_bar(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "chart", pl(style, json!({"kind": "bar", "labels": ["Mon", "Tue", "Wed", "Thu", "Fri"], "values": [3, 5, 2, 6, 4], "title": "Sales per day", "x_label": "day", "y_label": "units", "id": "ch"}))).unwrap();
+    s
+}
+
+fn chart_hist(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "chart", pl(style, json!({"kind": "histogram", "values": [1, 2, 2, 3, 3, 3, 4, 4, 5, 5, 5, 5, 6, 7, 8, 9], "bins": 5, "title": "Marks", "id": "ch"}))).unwrap();
+    s
+}
+
+fn chart_pie(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "chart", pl(style, json!({"kind": "pie", "labels": ["A", "B", "C", "D"], "values": [40, 30, 20, 10], "title": "Share", "id": "ch"}))).unwrap();
+    s
+}
+
+fn chart_box(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "chart", pl(style, json!({"kind": "box", "series": [{"name": "A", "values": [1, 2, 3, 4, 5, 6, 7, 30]}, {"name": "B", "values": [3, 4, 4, 5, 6, 6, 8]}], "title": "Spread", "id": "ch"}))).unwrap();
+    s
+}
+
+fn chart_scatter(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "chart", pl(style, json!({"kind": "scatter", "points": [[1, 2], [2, 3], [3, 5], [4, 4], [5, 7]], "title": "Points", "x_label": "x", "y_label": "y", "id": "ch"}))).unwrap();
+    s
+}
+
+fn scatter_fit(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "scatter_fit", pl(style, json!({"points": [[1, 2], [2, 3], [3, 5], [4, 4], [5, 6], [6, 8]], "residuals": true, "id": "fit", "title": "Study time vs score"}))).unwrap();
+    s
+}
+
+fn dist_normal(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "distribution", pl(style, json!({"kind": "normal", "mu": 0, "sigma": 1, "a": -1, "b": 1, "id": "dist"}))).unwrap();
+    s
+}
+
+fn dist_binomial(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "distribution", pl(style, json!({"kind": "binomial", "n": 10, "p": 0.4, "a": 3, "b": 5, "id": "dist"}))).unwrap();
+    s
+}
+
+fn conic_ellipse(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-7.0, 7.0, 1.0], [-4.0, 4.0, 1.0]);
+    call(&mut s, "conic", pl(style, json!({"axes": "ax", "kind": "ellipse", "a": 5, "b": 3, "t": 1, "id": "cn"}))).unwrap();
+    s
+}
+
+fn conic_hyperbola(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-8.0, 8.0, 2.0], [-5.0, 5.0, 1.0]);
+    call(&mut s, "conic", pl(style, json!({"axes": "ax", "kind": "hyperbola", "a": 3, "b": 2, "t": 1, "id": "cn"}))).unwrap();
+    s
+}
+
+fn conic_ecc(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-6.0, 6.0, 1.0], [-4.0, 4.0, 1.0]);
+    call(&mut s, "conic", pl(style, json!({"mode": "eccentricity", "axes": "ax", "e0": 0.5, "e1": 0.5, "id": "cn"}))).unwrap();
+    s
+}
+
+fn inequality_plane(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-1.0, 8.0, 1.0], [-1.0, 8.0, 1.0]);
+    call(&mut s, "inequality_region", pl(style, json!({"mode": "plane", "axes": "ax", "constraints": ["x+y<=7", "x>=1", "y>=1", "y<=2*x+1"], "objective": "3*x+2*y", "goal": "max", "id": "iq"}))).unwrap();
+    s
+}
+
+fn inequality_line(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "inequality_region", pl(style, json!({"mode": "line", "constraints": ["x>3", "-2<=x", "x<7"], "id": "iq"}))).unwrap();
+    s
+}
+
+fn argand_roots(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-3.0, 3.0, 1.0], [-2.0, 2.0, 1.0]);
+    call(&mut s, "argand", pl(style, json!({"mode": "roots", "axes": "ax", "n": 6, "id": "ag"}))).unwrap();
+    s
+}
+
+fn argand_mul(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-4.0, 4.0, 1.0], [-1.0, 5.0, 1.0]);
+    call(&mut s, "argand", pl(style, json!({"mode": "multiply", "axes": "ax", "a": "2+i", "b": "1+i", "id": "ag"}))).unwrap();
+    s
+}
+
+fn venn3(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "venn", pl(style, json!({"sets": {"A": [1, 2, 3, 4, 5], "B": [4, 5, 6, 7], "C": [5, 7, 8, 9]}, "shade": "(A|B)-C", "title": "Sets", "id": "vn"}))).unwrap();
+    s
+}
+
+fn venn2(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "venn", pl(style, json!({"sets": {"A": [1, 2, 3, 4], "B": [3, 4, 5]}, "universe": [1, 2, 3, 4, 5, 6, 7], "shade": "A&B", "id": "vn"}))).unwrap();
+    s
+}
+
+fn maths_scenes2() -> Vec<(&'static str, Build)> {
+    vec![("chart_bar", chart_bar), ("chart_hist", chart_hist), ("chart_pie", chart_pie), ("chart_box", chart_box), ("chart_scatter", chart_scatter), ("scatter_fit_25", scatter_fit), ("dist_normal", dist_normal), ("dist_binomial", dist_binomial), ("conic_ellipse", conic_ellipse), ("conic_hyperbola", conic_hyperbola), ("conic_ecc", conic_ecc), ("inequality_plane", inequality_plane), ("inequality_line", inequality_line), ("argand_roots", argand_roots), ("argand_mul", argand_mul), ("venn3", venn3), ("venn2", venn2)]
+}
+
 fn scenes() -> Vec<(&'static str, Build)> {
     vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror)]
 }
@@ -440,7 +554,7 @@ fn render_showcase() {
     // maths plots: projects/maths/showcase/<name>.png (2.5D, the default) and <name>-flat.png (style "flat"), one large frame each
     let mdir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/maths/showcase");
     std::fs::create_dir_all(&mdir).unwrap();
-    for (name, build) in maths_scenes() {
+    for (name, build) in maths_scenes().into_iter().chain(maths_scenes2()) {
         if only.as_ref().is_some_and(|o| !o.split(',').any(|x| x == name)) {
             continue;
         }
