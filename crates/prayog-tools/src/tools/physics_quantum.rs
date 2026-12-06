@@ -9,6 +9,7 @@
 //! time tracker `<id>_t` (femtoseconds); the hydrogen electron dot jumps along the arrow with `<id>_j`.
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{auto_look, is_25d, put_plate_rect};
 use super::physics_rays::p2;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::quantum::*;
@@ -75,6 +76,8 @@ pub struct QuantumArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the animation starts 0.8 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the picture, glowing curves and walls, lit electron. `flat` is the plain lines and dots.
+    pub style: Option<String>,
 }
 
 const C_PROB: &str = "#58c4dd";
@@ -197,6 +200,10 @@ fn phys_quantum(s: &mut Session, a: QuantumArgs) -> Result<Outcome> {
         }
         let ph = pt - pb;
         let mut cr: Vec<String> = vec![];
+        let look = is_25d(&w, &a.style)?;
+        if look {
+            put_plate_rect(d, &format!("plate_{id}"), &wid, &w, [(reg[0] - pxx(12.0)).max(w.x[0]), (reg[1] - px(10.0)).max(w.y[0]), (reg[2] + pxx(12.0)).min(w.x[1]), (reg[3] + px(14.0)).min(w.y[1])], start, &mut cr)?;
+        }
         let tr_b = format!("{id}_b");
         let info_at = p2(reg[0] + 0.01 * rw, reg[3] - px(18.0));
         let read_at = p2(reg[0] + 0.01 * rw, reg[3] - px(50.0));
@@ -496,6 +503,9 @@ fn phys_quantum(s: &mut Session, a: QuantumArgs) -> Result<Outcome> {
                 data = json!({"mode": "hydrogen", "levels_ev": es.iter().map(|v| r6(*v)).collect::<Vec<_>>(), "n_from": nf, "n_to": nt, "photon_ev": r6(de),
                     "wavelength_nm": r6(lam), "emission": emit, "region": reg, "start": start, "end": r3(t_end)});
             }
+        }
+        if look {
+            auto_look(d, &cr, &[]);
         }
         created = cr;
         if a.fade_out.unwrap_or(false) {

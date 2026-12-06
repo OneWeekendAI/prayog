@@ -382,7 +382,14 @@ fn phys_field(s: &mut Session, a: FieldArgs) -> Result<Outcome> {
             for sd in &seeds {
                 let sinks: Vec<[f64; 2]> = pole_w.iter().enumerate().filter(|(i, _)| *i != sd.group).map(|(_, c)| *c).collect();
                 let stop_r = (1.2 * r0).max(1.5 * ds);
-                let raw = trace_line(&dir, sd.from, sd.sign, ds, 1200, reg, &sinks, stop_r, sd.closed);
+                let mut raw = trace_line(&dir, sd.from, sd.sign, ds, 1200, reg, &sinks, stop_r, sd.closed);
+                if a.probe.is_some() {
+                    // keep the lines out of the probe readout at the top-left
+                    let (rx, ry) = (w.x[0] + 440.0 * px, w.y[1] - 62.0 / w.sy);
+                    if let Some(cut) = raw.iter().position(|p| p[0] < rx && p[1] > ry) {
+                        raw.truncate(cut);
+                    }
+                }
                 if raw.len() < 3 {
                     continue;
                 }

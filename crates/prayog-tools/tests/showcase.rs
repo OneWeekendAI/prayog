@@ -196,8 +196,106 @@ fn particles(style: &str) -> Session {
     s
 }
 
+fn quantum_box(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_quantum", json!({"id": "q", "mode": "box", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn quantum_barrier(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_quantum", json!({"id": "q", "mode": "barrier", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn quantum_packet(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_quantum", json!({"id": "q", "mode": "packet", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn quantum_hydrogen(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_quantum", json!({"id": "q", "mode": "hydrogen", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn spacetime_frame(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_spacetime", json!({"id": "st", "mode": "frame", "beta": 0.6, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn spacetime_dilation(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_spacetime", json!({"id": "st", "mode": "dilation", "beta": 0.6, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn sky_day_night(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_sky", json!({"id": "sky", "mode": "day_night", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn sky_seasons(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_sky", json!({"id": "sky", "mode": "seasons", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn sky_phases(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_sky", json!({"id": "sky", "mode": "phases", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn rays_refraction(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_min": -8, "x_max": 8, "y_min": -4.5, "y_max": 4.5, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_rays", json!({"id": "rays", "mode": "refraction", "n1": 1, "n2": 1.5, "angle": 40, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn rays_mirror(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_min": -8, "x_max": 8, "y_min": -4.5, "y_max": 4.5, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_rays", json!({"id": "rays", "mode": "mirror", "angle": 35, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn rays_shadow(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_min": -8, "x_max": 8, "y_min": -4.5, "y_max": 4.5, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_rays", json!({"id": "rays", "mode": "shadow", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn lens_convex(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_min": -40, "x_max": 40, "y_min": -22.5, "y_max": 22.5, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_lens", json!({"id": "lens", "kind": "lens", "f": 10, "u": -30, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn lens_mirror(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_min": -40, "x_max": 40, "y_min": -22.5, "y_max": 22.5, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_lens", json!({"id": "lens", "kind": "mirror", "f": 10, "u": -30, "style": style, "start": 0})).unwrap();
+    s
+}
+
 fn scenes() -> Vec<(&'static str, Build)> {
-    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles)]
+    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror)]
 }
 
 fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {

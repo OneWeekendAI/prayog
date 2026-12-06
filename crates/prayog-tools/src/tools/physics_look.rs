@@ -204,10 +204,15 @@ pub fn solid_block(d: &mut Doc, id: &str, wid: &str, w: &World, bw: f64, ym: f64
 /// A dark raised panel (rounded plate with side thickness and a soft drop shadow) behind a whole world, for the picture tools
 /// (waves, Fourier, wave fields) that fill the world's rectangle. Id `{id}`, revealed at `start`; pushed to `created`.
 pub fn put_plate(d: &mut Doc, id: &str, wid: &str, w: &World, start: f64, created: &mut Vec<String>) -> Result<()> {
+    put_plate_rect(d, id, wid, w, [w.x[0], w.y[0], w.x[1], w.y[1]], start, created)
+}
+
+/// Same panel under a picture rectangle `[x0, y0, x1, y1]` (world units) instead of the whole world.
+pub fn put_plate_rect(d: &mut Doc, id: &str, wid: &str, w: &World, r: [f64; 4], start: f64, created: &mut Vec<String>) -> Result<()> {
     fresh_check(d, id)?;
     let px = look25::Px { sx: w.sx, sy: w.sy };
-    let (wpx, hpx) = ((w.x[1] - w.x[0]) * w.sx, (w.y[1] - w.y[0]) * w.sy);
-    let ids = look25::put_all(d, look25::card(id, wid, px, w.x[0], w.y[0], wpx, hpx, 12.0, "#1b2744", false))?;
+    let (wpx, hpx) = ((r[2] - r[0]) * w.sx, (r[3] - r[1]) * w.sy);
+    let ids = look25::put_all(d, look25::card(id, wid, px, r[0], r[1], wpx, hpx, 12.0, "#1b2744", false))?;
     // under the axes: the tick labels at the plate's edges stay readable on top
     let objs = d.objects_mut();
     let moved: Vec<Value> = ids.iter().filter_map(|i| objs.iter().position(|o| o["id"] == i.as_str()).map(|p| objs.remove(p))).collect();
@@ -220,6 +225,33 @@ pub fn put_plate(d: &mut Doc, id: &str, wid: &str, w: &World, start: f64, create
         created.push(i);
     }
     Ok(())
+}
+
+/// The 2.5D look of a finished picture, applied to the objects `ids` that are still unstyled: bold curves, lines, arrows and outlines
+/// (width 4 or more) get a soft glow in their own colour, points become lit beads, filled discs become shaded spheres when
+/// their id is in `spheres`.
+pub fn auto_look(d: &mut Doc, ids: &[String], spheres: &[&str]) {
+    for o in d.objects_mut().iter_mut() {
+        let Some(oid) = o["id"].as_str().map(str::to_string) else { continue };
+        if !ids.contains(&oid) || o.get("style").is_some() {
+            continue;
+        }
+        let Some(col) = o["color"].as_str().map(str::to_string) else { continue };
+        let wd = o["width"].as_f64().unwrap_or(0.0);
+        match o["type"].as_str().unwrap_or("") {
+            "point" => {
+                o["style"] = json!({"gradient": {"kind": "radial", "stops": [look25::shade(&col, 0.6), col, look25::shade(&col, -0.45)]},
+                    "shadow": {"dx": 0, "dy": 0, "blur": 14, "color": col, "opacity": 0.8}});
+            }
+            "graph" | "parametric" | "polyline" | "segment" if wd >= 4.0 => o["style"] = glow_style(&col, 8.0, 0.7),
+            "polygon" if spheres.iter().any(|s| oid.ends_with(s)) => {
+                o["style"] = json!({"gradient": {"kind": "radial", "stops": [look25::shade(&col, 0.55), col, look25::shade(&col, -0.5)]},
+                    "shadow": {"dx": 0, "dy": 0, "blur": 16, "color": col, "opacity": 0.45}});
+                o["fill_opacity"] = json!(1.0);
+            }
+            _ => {}
+        }
+    }
 }
 
 /// Put a glow (wide, faint copy) and a drop shadow (dark copy shifted down by `dy_px`) under the graph or parametric curve `main`

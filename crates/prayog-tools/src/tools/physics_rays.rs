@@ -4,6 +4,7 @@
 //! as segments whose end points follow trackers, so the incident ray travels in and the outgoing rays follow.
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{auto_look, is_25d, put_plate};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::rays::{critical_angle, mirror_image, reflect_angle, shadow_span, snell};
 use crate::registry::ToolDef;
@@ -66,6 +67,8 @@ pub struct RaysArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the rays start 0.8 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the figure, glowing rays, boundary and mirror, lit points. `flat` is the plain lines and dots.
+    pub style: Option<String>,
 }
 
 pub(crate) fn p2(x: f64, y: f64) -> [String; 2] {
@@ -160,6 +163,10 @@ fn phys_rays(s: &mut Session, a: RaysArgs) -> Result<Outcome> {
         let start = default_start(d, a.start);
         let t0 = start + 0.8;
         let mut c = Common { id: id.clone(), wid: wid.clone(), w, start, t0, dur, created: vec![] };
+        let look = is_25d(&c.w, &a.style)?;
+        if look {
+            put_plate(d, &format!("plate_{id}"), &wid, &c.w.clone(), start, &mut c.created)?;
+        }
         let (col_in, col_out, col_ref, col_sh) = (color_of(&a.ray_color, d, C_BODY)?, color_of(&a.refracted_color, d, C_ACC)?, color_of(&a.reflected_color, d, C_VEL)?, color_of(&a.shadow_color, d, C_NET)?);
         let labels = a.labels.unwrap_or(true);
         match mode.as_str() {
@@ -175,6 +182,9 @@ fn phys_rays(s: &mut Session, a: RaysArgs) -> Result<Outcome> {
         data["motion_starts"] = json!(r3(c.t0));
         data["motion_end"] = json!(r3(t_end));
         data["end"] = json!(r3(t_end));
+        if look {
+            auto_look(d, &c.created, &[]);
+        }
         created = c.created.clone();
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, t_end);

@@ -3,6 +3,7 @@
 //! radians) and, for the seasons, `<id>_yr` (year angle past the March equinox).
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{auto_look, is_25d, put_plate};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::sky as m;
 use crate::registry::ToolDef;
@@ -47,6 +48,8 @@ pub struct SkyArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the picture, a shaded glowing Sun, Earth and Moon, glowing rays, lit observer. `flat` is the plain lines and dots.
+    pub style: Option<String>,
 }
 
 fn p2(x: f64, y: f64) -> [String; 2] {
@@ -161,6 +164,10 @@ fn phys_sky(s: &mut Session, a: SkyArgs) -> Result<Outcome> {
         let mm = rw.min(rh);
         let px = |p: f64| p / w.sy;
         let mut c = Ctx { id: id.clone(), wid: wid.clone(), start, created: vec![] };
+        let look = is_25d(&w, &a.style)?;
+        if look {
+            put_plate(d, &format!("plate_{id}"), &wid, &w, start, &mut c.created)?;
+        }
         let ang = format!("{id}_ang");
         match mode.as_str() {
             "day_night" => {
@@ -318,6 +325,9 @@ fn phys_sky(s: &mut Session, a: SkyArgs) -> Result<Outcome> {
         data["motion_starts"] = json!(r3(t0));
         data["motion_end"] = json!(r3(t_end));
         data["end"] = json!(r3(t_end));
+        if look {
+            auto_look(d, &c.created, &["sun", "earth", "moon"]);
+        }
         created = c.created.clone();
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, t_end);

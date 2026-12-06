@@ -7,6 +7,7 @@
 //! expressions evaluated at the starting `u`, so what the tool reports is exactly what it draws.
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{auto_look, is_25d, put_plate};
 use super::physics_rays::{dashed, f1, need_inside, p2};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::lens::{is_real, lens_image, mirror_image};
@@ -49,6 +50,8 @@ pub struct LensArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the rays start 0.8 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the figure, glowing rays, lens and mirror, lit points. `flat` is the plain lines and dots.
+    pub style: Option<String>,
 }
 
 type Pe = [String; 2];
@@ -193,6 +196,10 @@ fn phys_lens(s: &mut Session, a: LensArgs) -> Result<Outcome> {
         need_inside(&w, &[[cx, cy + hh], [cx, cy - hh]], "the lens / mirror")?;
         // ---- scenery: principal axis, the lens / mirror, F and 2F
         let mut cr = vec![];
+        let look = is_25d(&w, &a.style)?;
+        if look {
+            put_plate(d, &format!("plate_{id}"), &wid, &w, start, &mut cr)?;
+        }
         add(d, &mut cr, dashed(seg_obj(&format!("{id}_axis"), &wid, p2(w.x[0], cy), p2(w.x[1], cy), C_MUTED, 2.0, false)), start, 0.8, false)?;
         let elem = format!("{id}_elem");
         add(d, &mut cr, seg_obj(&elem, &wid, p2(cx, cy - hh), p2(cx, cy + hh), if mirror { C_TEXT } else { C_VEL }, if mirror { 6.0 } else { 5.0 }, false), start, 0.8, false)?;
@@ -307,6 +314,9 @@ fn phys_lens(s: &mut Session, a: LensArgs) -> Result<Outcome> {
         if let Some(sw) = a.sweep {
             data["v_end"] = json!(r6(image_of(sw[1]).0));
             data["m_end"] = json!(r6(image_of(sw[1]).1));
+        }
+        if look {
+            auto_look(d, &cr, &[]);
         }
         created = cr;
         if a.fade_out.unwrap_or(false) {

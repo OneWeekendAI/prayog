@@ -7,6 +7,7 @@
 //! moves along its worldline with the tracker `<id>_j`.
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{auto_look, is_25d, put_plate_rect};
 use super::physics_rays::p2;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::relativity::*;
@@ -69,6 +70,8 @@ pub struct SpacetimeArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the lines draw in over the next 1.5 s.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the diagram, glowing axes, light cone and worldlines, lit events. `flat` is the plain lines and dots.
+    pub style: Option<String>,
 }
 
 const C_FRAME: &str = "#58c4dd";
@@ -229,6 +232,10 @@ fn phys_spacetime(s: &mut Session, a: SpacetimeArgs) -> Result<Outcome> {
         let mp = |x: f64, c: f64| p2(mx(x), my(c));
         let panel_x = x0 + pxx(side) + pxx(56.0);
         let mut cr: Vec<String> = vec![];
+        let look = is_25d(&w, &a.style)?;
+        if look {
+            put_plate_rect(d, &format!("plate_{id}"), &wid, &w, [(reg[0] - pxx(12.0)).max(w.x[0]), (reg[1] - px(10.0)).max(w.y[0]), (reg[2] + pxx(12.0)).min(w.x[1]), (reg[3] + px(14.0)).min(w.y[1])], start, &mut cr)?;
+        }
         let (t1, t2, t3) = if start <= 1e-9 { (start, start, start) } else { (start, start + 0.5, start + 1.0) };
         let info_at = p2(reg[0] + 0.01 * (reg[2] - reg[0]), reg[3] - px(18.0));
         let read_at = p2(reg[0] + 0.01 * (reg[2] - reg[0]), reg[3] - px(52.0));
@@ -397,6 +404,9 @@ fn phys_spacetime(s: &mut Session, a: SpacetimeArgs) -> Result<Outcome> {
                 dot_info = json!({"proper_length": r6(l0), "contracted_length": r6(l_con), "unit": unit});
             }
             _ => {}
+        }
+        if look {
+            auto_look(d, &cr, &[]);
         }
         created = cr;
         data = json!({"mode": mode, "beta": r6(beta), "gamma": r6(g), "tilt_deg": r6(tilt), "unit": unit, "extent": ext, "grid_step": step,
