@@ -390,6 +390,89 @@ fn finish(s: &mut Session, mk: Maker, c: &Common, base: &str, summary: String, d
 
 // ---------------------------------------------------------------- vector_field
 
+/// Cuts a trajectory where it first reaches the outer 0.5% band of the axes (last point interpolated onto the band's
+/// edge) so the stroke and arrowhead stay inside the panel instead of sitting on its border.
+fn inset_trajectory(pts: Vec<[f64; 2]>, xr: [f64; 2], yr: [f64; 2]) -> Vec<[f64; 2]> {
+    let (mx, my) = ((xr[1] - xr[0]) * 0.005, (yr[1] - yr[0]) * 0.005);
+    let (bx, by) = ([xr[0] + mx, xr[1] - mx], [yr[0] + my, yr[1] - my]);
+    let mut out: Vec<[f64; 2]> = vec![];
+    for q in pts {
+        if let Some(p) = out.last().copied() {
+            if !inside(q, bx, by) {
+                let mut t = 1.0f64;
+                for (k, r) in [(0, bx), (1, by)] {
+                    let d = q[k] - p[k];
+                    if d != 0.0 && q[k] < r[0] {
+                        t = t.min((r[0] - p[k]) / d);
+                    }
+                    if d != 0.0 && q[k] > r[1] {
+                        t = t.min((r[1] - p[k]) / d);
+                    }
+                }
+                out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+                break;
+            }
+        } else if !inside(q, bx, by) {
+            break;
+        }
+        out.push(q);
+    }
+    out
+}
+
+/// Label position for a probe: tries above, below, right, left of the probe (then farther out) and takes the first
+/// whose estimated text box stays inside the axes and touches no streamline; else the one with fewest samples hit.
+fn label_spot(text: &str, p: [f64; 2], lines: &[Value], xr: [f64; 2], yr: [f64; 2], rect: [f64; 2]) -> ([f64; 2], &'static str) {
+    let (ux, uy) = ((xr[1] - xr[0]) / rect[0], (yr[1] - yr[0]) / rect[1]);
+    let (w, h) = (text.chars().count() as f64 * 0.6 * 22.0 * ux, 22.0 * uy);
+    let pts: Vec<Vec<[f64; 2]>> = lines.iter().map(|l| l.as_array().map(|a| a.iter().filter_map(|q| Some([q[0].as_f64()?, q[1].as_f64()?])).collect()).unwrap_or_default()).collect();
+    let hits = |x0: f64, x1: f64, y0: f64, y1: f64| -> usize {
+        let mut n = 0;
+        for l in &pts {
+            for s in l.windows(2) {
+                for k in 0..=20 {
+                    let u = k as f64 / 20.0;
+                    let (px, py) = (s[0][0] + u * (s[1][0] - s[0][0]), s[0][1] + u * (s[1][1] - s[0][1]));
+                    if px >= x0 - ux * 4.0 && px <= x1 + ux * 4.0 && py >= y0 - uy * 4.0 && py <= y1 + uy * 4.0 {
+                        n += 1;
+                    }
+                }
+            }
+        }
+        n
+    };
+    let gap = 14.0;
+    let mut best: Option<(usize, [f64; 2], &'static str)> = None;
+    for far in [1.0, 2.0, 3.0] {
+        let (gx, gy) = (gap * far * ux, gap * far * uy);
+        let cands: [([f64; 2], &'static str); 4] = [
+            ([p[0], p[1] + gy + h / 2.0], "center"),
+            ([p[0], p[1] - gy - h / 2.0], "center"),
+            ([p[0] + gx, p[1]], "left"),
+            ([p[0] - gx, p[1]], "right"),
+        ];
+        for (at, al) in cands {
+            let (x0, x1) = match al {
+                "left" => (at[0], at[0] + w),
+                "right" => (at[0] - w, at[0]),
+                _ => (at[0] - w / 2.0, at[0] + w / 2.0),
+            };
+            let (y0, y1) = (at[1] - h / 2.0, at[1] + h / 2.0);
+            if x0 < xr[0] || x1 > xr[1] || y0 < yr[0] || y1 > yr[1] {
+                continue;
+            }
+            let n = hits(x0, x1, y0, y1);
+            if n == 0 {
+                return (at, al);
+            }
+            if best.is_none_or(|b| n < b.0) {
+                best = Some((n, at, al));
+            }
+        }
+    }
+    best.map(|b| (b.1, b.2)).unwrap_or(([p[0], p[1] + (yr[1] - yr[0]) * 0.06], "center"))
+}
+
 fn vector_field(s: &mut Session, a: VectorFieldArgs) -> Result<Outcome> {
     let cols = a.density.unwrap_or(12);
     if cols > 30 {
@@ -436,15 +519,19 @@ fn vector_field(s: &mut Session, a: VectorFieldArgs) -> Result<Outcome> {
             emit_arrows(s, &mut mk, &base, &a.axes, &segs, m, mag, &user, ("muted", 2.0, 0.9))?;
         }
         let mut lines = vec![];
+        let mut drawn_lines = vec![];
         for (k, sd) in a.seeds.iter().flatten().enumerate() {
             let pts = trajectory(&f, *sd, a.backward == Some(true), step, steps as usize, xr, yr);
             if pts.len() < 2 {
                 continue;
             }
+            // `data` keeps the full clipped streamline; the drawn stroke stops just inside the panel edge
+            let drawn = inset_trajectory(pts.clone(), xr, yr);
+            drawn_lines.push(json!(drawn));
             let mut st = Map::new();
             st.insert("color".into(), json!("accent"));
             st.insert("width".into(), json!(3));
-            mk.make(s, "shape_polyline", format!("{base}_s{}", k + 1), json!({"points": pts.iter().map(|p| json!([p[0], p[1]])).collect::<Vec<_>>(), "arrow": "end", "space": a.axes, "style": st}))?;
+            mk.make(s, "shape_polyline", format!("{base}_s{}", k + 1), json!({"points": drawn.iter().map(|p| json!([p[0], p[1]])).collect::<Vec<_>>(), "arrow": "end", "space": a.axes, "style": st}))?;
             lines.push(json!(pts));
         }
         let mut probes = vec![];
@@ -461,8 +548,9 @@ fn vector_field(s: &mut Session, a: VectorFieldArgs) -> Result<Outcome> {
                 if hints.iter().any(|h| h == "curl") {
                     parts.push(format!("curl = {}", n(cu)));
                 }
-                let off = (yr[1] - yr[0]) * 0.06;
-                mk.make(s, "text_add", format!("{base}_h{}", k + 1), json!({"text": parts.join(", "), "at": [n(p[0]).parse::<f64>().unwrap_or(0.0), p[1] + off], "space": a.axes, "size": 22, "align": "center", "style": {"color": "warn"}}))?;
+                let text = parts.join(", ");
+                let (at, align) = label_spot(&text, *p, &drawn_lines, xr, yr, rect);
+                mk.make(s, "text_add", format!("{base}_h{}", k + 1), json!({"text": text, "at": at, "space": a.axes, "size": 22, "align": align, "style": {"color": "warn"}}))?;
             }
         }
         let summary = format!("vector field F = ({pe}, {qe}): {n_arrows} arrow(s), {} streamline(s), {} probe(s)", lines.len(), probes.len());

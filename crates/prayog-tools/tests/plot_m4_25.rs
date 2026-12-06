@@ -238,3 +238,47 @@ fn algebra_tiles_panel_fits_the_drawing() {
     let w = xs.iter().cloned().fold(f64::MIN, f64::max) - xs.iter().cloned().fold(f64::MAX, f64::min);
     assert!(w < 800.0, "the tiles panel is {w} px wide: it should fit the drawing, not the whole default rect");
 }
+
+/// Screen-pixel bounding box [x0, y0, x1, y1] of a frame item's `points` (or its centre `c` and size when it has no points).
+fn item_box(it: &Value) -> Option<[f64; 4]> {
+    let pts = it.get("points")?.as_array()?;
+    let (mut b, mut any) = ([f64::MAX, f64::MAX, f64::MIN, f64::MIN], false);
+    for p in pts {
+        let (x, y) = (p[0].as_f64()?, p[1].as_f64()?);
+        b = [b[0].min(x), b[1].min(y), b[2].max(x), b[3].max(y)];
+        any = true;
+    }
+    any.then_some(b)
+}
+
+#[test]
+fn algebra_tiles_start_inside_the_panel_and_canvas() {
+    for (b, c) in [(5, 6), (-1, -6), (3, -4)] {
+        let mut s = session();
+        let o = call(&mut s, "algebra_tiles", json!({"mode": "factor", "b": b, "c": c, "id": "at"})).unwrap();
+        let sc: prayog_core::Scene = serde_json::from_value(s.scene().clone()).unwrap();
+        let plate = obj(&s, "at_plate").unwrap()["points"].as_array().unwrap().clone();
+        let xs: Vec<f64> = plate.iter().map(|q| num_of(&q[0])).collect();
+        let ys: Vec<f64> = plate.iter().map(|q| -num_of(&q[1])).collect();
+        let pb = [xs.iter().cloned().fold(f64::MAX, f64::min), ys.iter().cloned().fold(f64::MAX, f64::min), xs.iter().cloned().fold(f64::MIN, f64::max), ys.iter().cloned().fold(f64::MIN, f64::max)];
+        let (t0, t1) = (o.data["start"].as_f64().unwrap(), o.data["end"].as_f64().unwrap());
+        let mut seen = 0;
+        let mut t = t0;
+        while t <= t1 {
+            for it in prayog_core::frame(&sc, t).into_iter().map(|i| serde_json::to_value(i).unwrap()) {
+                let id = it["id"].as_str().unwrap_or("");
+                let is_tile = id == "at_s" || id.starts_with("at_x") || id.starts_with("at_u");
+                if !is_tile || it["opacity"].as_f64().unwrap_or(0.0) < 0.01 {
+                    continue;
+                }
+                let Some(bx) = item_box(&it) else { continue };
+                seen += 1;
+                let eps = 1.0;
+                assert!(bx[0] >= pb[0] - eps && bx[1] >= pb[1] - eps && bx[2] <= pb[2] + eps && bx[3] <= pb[3] + eps, "b {b} c {c} t {t:.2}: tile {id} box {bx:?} is outside the panel {pb:?}");
+                assert!(bx[0] >= 0.0 && bx[1] >= 0.0 && bx[2] <= 1280.0 && bx[3] <= 720.0, "tile {id} {bx:?} outside the canvas");
+            }
+            t += 0.1;
+        }
+        assert!(seen > 10, "b {b} c {c}: only {seen} visible tile samples");
+    }
+}

@@ -244,7 +244,7 @@ fn num(v: Option<&Value>) -> Option<f64> {
 
 /// Screen-pixel extent [x0, y0, x1, y1] of the objects with plain numbers on the canvas (text by an estimate of its width). Objects
 /// that move (a `transform`) or are given by expressions are left out: the tool's `rect` covers where they go.
-fn extent(d: &Doc, ids: &[String]) -> Option<[f64; 4]> {
+fn extent(d: &Doc, ids: &[String], moved: bool) -> Option<[f64; 4]> {
     let mut e: Option<[f64; 4]> = None;
     let mut add = |x: f64, y: f64, pad: f64| {
         let b = e.get_or_insert([x, y, x, y]);
@@ -255,7 +255,7 @@ fn extent(d: &Doc, ids: &[String]) -> Option<[f64; 4]> {
     };
     for id in ids {
         let Some(o) = find_object(&d.scene, id) else { continue };
-        if o.get("transform").is_some() {
+        if o.get("transform").is_some() && !moved {
             continue;
         }
         match kind_of(o) {
@@ -316,7 +316,8 @@ fn canvas_plate(d: &mut Doc, tool: &str, args: &Value, created: &[String]) {
     let dflt = if tool == "function_map" { vec![90.0, 150.0, 1100.0, 400.0] } else { vec![40.0, 130.0, 1200.0, 540.0] };
     let r: Vec<f64> = args.get("rect").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_f64).collect()).filter(|v: &Vec<f64>| v.len() == 4).unwrap_or(dflt);
     let mut b = [r[0], r[1], r[0] + r[2], r[1] + r[3]];
-    match extent(d, &ids) {
+    // algebra tiles start in a loose tray and slide into the box: the panel must hold where they start too
+    match extent(d, &ids, tool == "algebra_tiles") {
         // everything is where it is drawn: hug it
         Some(e) if matches!(tool, "number_theory" | "combinatorics" | "function_map" | "diagram_tree" | "layout_columns_addition" | "grid_of_squares" | "algebra_tiles") => b = e,
         // parts move (boxes swap): the whole `rect`, and anything beyond it

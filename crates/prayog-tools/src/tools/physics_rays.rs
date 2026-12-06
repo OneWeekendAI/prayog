@@ -410,7 +410,7 @@ fn shadow(d: &mut Doc, c: &mut Common, a: &RaysArgs, cols: [&str; 2]) -> Result<
     put(d, seg_obj(&scr, &wid, p2(scx, w.y[0]), p2(scx, w.y[1]), C_TEXT, 5.0, false));
     put(d, json!({"id": sid, "label": "source", "type": "point", "on": wid, "x": n(src[0]), "y": n(src[1]), "radius": 11, "color": C_BODY}));
     put(d, text_obj(&slab, &wid, "source", p2(src[0], src[1] + 30.0 / w.sy), 22.0, C_BODY, "center"));
-    put(d, text_obj(&blab, &wid, &format!("block, h = {} m", n(blk[2] - blk[1])), p2(blk[0] + bw / 2.0, blk[2] + 28.0 / w.sy), 22.0, C_TEXT, "center"));
+    put(d, text_obj(&blab, &wid, &format!("block, h = {} m", n(blk[2] - blk[1])), p2(blk[0], blk[2] + 28.0 / w.sy), 22.0, C_TEXT, "right"));
     put(d, text_obj(&scl, &wid, "screen", p2(scx, w.y[0] + 0.05 * yh), 22.0, C_TEXT, "center"));
     for i in [&blk_id, &scr, &sid, &slab, &blab, &scl] {
         reveal(d, i, c.start, 0.8, i == &blk_id || i == &sid);

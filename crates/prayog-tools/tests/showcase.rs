@@ -149,8 +149,9 @@ fn doppler(style: &str) -> Session {
 
 fn bfield(style: &str) -> Session {
     let mut s = all_on();
-    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
-    call(&mut s, "phys_bfield", json!({"id": "bf", "b_dir": "out", "periods": 2, "style": style, "start": 0})).unwrap();
+    // a proton's radius is 0.104 m, so the world is 0.64 m by 0.36 m and the scale is 1: the axes, the circle and the readout are all in metres
+    call(&mut s, "phys_world", json!({"x_max": 0.64, "y_max": 0.36, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_bfield", json!({"id": "bf", "b_dir": "out", "periods": 2, "scale": 1, "style": style, "start": 0})).unwrap();
     s
 }
 
@@ -291,6 +292,13 @@ fn lens_mirror(style: &str) -> Session {
     let mut s = all_on();
     call(&mut s, "phys_world", json!({"x_min": -40, "x_max": 40, "y_min": -22.5, "y_max": 22.5, "ground": false, "style": style, "start": 0})).unwrap();
     call(&mut s, "phys_lens", json!({"id": "lens", "kind": "mirror", "f": 10, "u": -30, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn lens_diverging(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_min": -40, "x_max": 40, "y_min": -22.5, "y_max": 22.5, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_lens", json!({"id": "lens", "kind": "lens", "f": -10, "u": -30, "object_height": 2.5, "style": style, "start": 0})).unwrap();
     s
 }
 
@@ -730,7 +738,7 @@ fn maths_scenes5() -> Vec<(&'static str, Build)> {
 }
 
 fn scenes() -> Vec<(&'static str, Build)> {
-    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror)]
+    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror), ("lens-diverging", lens_diverging)]
 }
 
 fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {
@@ -774,7 +782,9 @@ fn render_showcase() {
         // the hero frame: one large picture at the best moment (the end of the scene, everything shown)
         let s = build("2.5d");
         let dur = Compiled::new(s.typed().unwrap()).scene.duration;
-        hero(&s, dur * 0.62, 1600, &dir.join(format!("{name}-hero.png")));
+        // the lens figures build slowly (rays, then the image): their picture is complete only at the very end
+        let at = if name.starts_with("lens-") { dur } else { dur * 0.62 };
+        hero(&s, at, 1600, &dir.join(format!("{name}-hero.png")));
         if name == "spring" {
             hero(&s, dur * 0.62, 1600, &dir.join("shm-hero.png"));
         }
@@ -793,5 +803,61 @@ fn render_showcase() {
             let at = if name.starts_with("rc_") { dur * 0.6 } else { dur };
             hero(&s, at, 1600, &mdir.join(format!("{name}{suffix}.png")));
         }
+    }
+}
+
+/// Depth-first search of the scene JSON for the object with this id.
+fn find_obj<'a>(v: &'a serde_json::Value, id: &str) -> Option<&'a serde_json::Value> {
+    match v {
+        serde_json::Value::Object(m) => {
+            if m.get("id").and_then(|x| x.as_str()) == Some(id) {
+                return Some(v);
+            }
+            m.values().find_map(|c| find_obj(c, id))
+        }
+        serde_json::Value::Array(a) => a.iter().find_map(|c| find_obj(c, id)),
+        _ => None,
+    }
+}
+
+/// A scene number, which may be stored as a string.
+fn num(v: &serde_json::Value) -> f64 {
+    v.as_f64().or_else(|| v.as_str().and_then(|t| t.parse().ok())).unwrap()
+}
+
+/// Parse the tool's `sci` text ("0.104" or "1.04 x 10^-7").
+fn parse_sci(t: &str) -> f64 {
+    match t.split_once(" x 10^") {
+        Some((m, e)) => m.trim().parse::<f64>().unwrap() * 10f64.powf(e.trim().parse::<f64>().unwrap()),
+        None => t.trim().parse().unwrap(),
+    }
+}
+
+/// The B-field hero: the circle drawn on the (metre) axes has the radius the readout states, r = m v / (q B).
+#[test]
+fn bfield_hero_drawn_radius_matches_readout_and_closed_form() {
+    for style in ["2.5d", "flat"] {
+        let s = bfield(style);
+        let sc = s.scene();
+        // closed form from the scene parameters: proton, v = 1e6 m/s, B = 0.1 T
+        let want = 1.67262192e-27 * 1.0e6 / (1.602176634e-19 * 0.1);
+        let pts = find_obj(sc, "bf_trail").expect("trail")["points"].as_array().unwrap().clone();
+        let (mut lo, mut hi) = ([f64::MAX; 2], [f64::MIN; 2]);
+        for p in &pts {
+            for k in 0..2 {
+                let v = num(&p[k]);
+                lo[k] = lo[k].min(v);
+                hi[k] = hi[k].max(v);
+            }
+        }
+        let drawn = ((hi[0] - lo[0]) + (hi[1] - lo[1])) / 4.0; // axis units (the world axes are in metres)
+        assert!((drawn - want).abs() / want < 0.02, "{style}: drawn radius {drawn} axis units vs m v/(qB) = {want} m");
+        let txt = find_obj(sc, "bf_r").expect("readout")["text"].as_str().unwrap().to_string();
+        let shown = parse_sci(txt.strip_prefix("r = m v / (q B) = ").unwrap().strip_suffix(" m").unwrap());
+        assert!((shown - drawn).abs() / drawn < 0.02, "{style}: readout {shown} m vs drawn {drawn}");
+        // the world axes span the path: the x axis runs in metres, so the circle is not tiny or huge against it
+        let xr = find_obj(sc, "world").expect("world")["x_range"].as_array().unwrap().clone();
+        let span = num(&xr[1]) - num(&xr[0]);
+        assert!(span < 12.0 * want && span > 3.0 * want, "{style}: axis span {span} m for a circle of r = {want} m");
     }
 }

@@ -491,8 +491,10 @@ fn phys_quantum(s: &mut Session, a: QuantumArgs) -> Result<Outcome> {
                     let (ya, yb2) = (yof(e_from), yof(e_to));
                     let mut o = seg_obj(&format!("{id}_arrow"), &wid, p2(xa, ya), p2(xa, yb2), pcol.as_str(), 6.0, true);
                     o["label"] = json!("transition");
+                    // a short arrow (crowded levels) cannot hold its label between the two lines: put it just under both
+                    let y_arrow_lbl = if (ya - yb2).abs() < px(40.0) { ya.min(yb2) - px(24.0) } else { (ya + yb2) / 2.0 };
                     add(d, &mut cr, o, start, 0.8, true)?;
-                    add(d, &mut cr, text_obj(&format!("{id}_arrow_lbl"), &wid, &format!("{:.0} nm", lam), p2(xa + pxx(16.0), (ya + yb2) / 2.0), 22.0, pcol.as_str(), "left"), start, 0.8, false)?;
+                    add(d, &mut cr, text_obj(&format!("{id}_arrow_lbl"), &wid, &format!("{:.0} nm", lam), p2(xa + pxx(16.0), y_arrow_lbl), 22.0, pcol.as_str(), "left"), start, 0.8, false)?;
                     let tj = format!("{id}_j");
                     ensure_tracker(d, &tj, 0.0)?;
                     let xd = x0w + 0.7 * (x1w - x0w);
