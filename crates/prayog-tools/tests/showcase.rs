@@ -294,6 +294,99 @@ fn lens_mirror(style: &str) -> Session {
     s
 }
 
+// ---------------------------------------------------------------- maths (M1): plots. `style` is "flat" or "2.5d" (the default look: no style given)
+
+/// `args` with the plot look switched off for `flat` (the colour etc. is kept).
+fn pl(style: &str, mut args: serde_json::Value) -> serde_json::Value {
+    if style == "flat" {
+        let mut st = match args.get("style") {
+            Some(serde_json::Value::Object(m)) => m.clone(),
+            _ => Default::default(),
+        };
+        st.insert("preset".into(), json!("flat"));
+        args["style"] = serde_json::Value::Object(st);
+    }
+    args["reveal"] = json!(true);
+    args
+}
+
+fn m_axes(s: &mut Session, x: [f64; 3], y: [f64; 3]) {
+    call(s, "layout_axes", json!({"id": "ax", "x_range": x, "y_range": y, "rect": [190, 80, 900, 540], "reveal": true})).unwrap();
+}
+
+fn graph_trig(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-6.0, 6.0, 2.0], [-2.0, 2.0, 1.0]);
+    call(&mut s, "graph_function", pl(style, json!({"on": "ax", "expr": "sin(x)", "id": "f", "style": {"color": "primary", "width": 5}}))).unwrap();
+    call(&mut s, "graph_function", pl(style, json!({"on": "ax", "expr": "cos(x)/2", "id": "g", "style": {"color": "warn", "width": 5}}))).unwrap();
+    call(&mut s, "graph_derivative", pl(style, json!({"of": "f", "id": "df", "style": {"color": "accent", "dash": "dashed"}}))).unwrap();
+    call(&mut s, "graph_point_on", pl(style, json!({"graph": "f", "x": 1.0, "id": "p"}))).unwrap();
+    call(&mut s, "graph_tangent", pl(style, json!({"graph": "f", "x": 1.0, "id": "t", "length": 260, "style": {"color": "good"}}))).unwrap();
+    s
+}
+
+fn graph_calculus(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-1.0, 5.0, 1.0], [-1.0, 4.0, 1.0]);
+    call(&mut s, "graph_function", pl(style, json!({"on": "ax", "expr": "x^2/4 + 0.5", "id": "f", "style": {"color": "primary", "width": 5}}))).unwrap();
+    call(&mut s, "graph_riemann", pl(style, json!({"graph": "f", "from": 0, "to": 4, "n": 8, "id": "rs"}))).unwrap();
+    call(&mut s, "graph_secant", pl(style, json!({"graph": "f", "x1": 1, "x2": 3, "id": "sec", "style": {"color": "warn", "width": 4}}))).unwrap();
+    call(&mut s, "graph_vline", pl(style, json!({"on": "ax", "x": 4, "id": "vl"}))).unwrap();
+    call(&mut s, "graph_slope_triangle", pl(style, json!({"graph": "f", "x": 1, "dx": 1, "id": "tri"}))).unwrap();
+    s
+}
+
+fn graph_area_polar(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-3.0, 3.0, 1.0], [-2.0, 2.0, 1.0]);
+    call(&mut s, "graph_function", pl(style, json!({"on": "ax", "expr": "x/2", "id": "l", "style": {"color": "warn", "width": 4}}))).unwrap();
+    call(&mut s, "graph_function", pl(style, json!({"on": "ax", "expr": "sin(x)", "id": "f", "style": {"color": "primary", "width": 5}}))).unwrap();
+    call(&mut s, "graph_area", pl(style, json!({"graph": "f", "other": "l", "from": 0, "to": 1.9, "id": "ar", "style": {"color": "accent"}}))).unwrap();
+    call(&mut s, "graph_polar", pl(style, json!({"on": "ax", "r": "1 + cos(theta)", "id": "pc", "style": {"color": "good", "width": 4}}))).unwrap();
+    call(&mut s, "graph_intersections", pl(style, json!({"a": "f", "b": "l", "id": "ix"}))).unwrap();
+    s
+}
+
+fn slope_field(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-4.0, 4.0, 1.0], [-3.0, 3.0, 1.0]);
+    call(&mut s, "graph_slope_field", pl(style, json!({"axes": "ax", "dy": "x - y", "id": "sf", "solution": {"x0": -3, "y0": 2}, "style": {"color": "primary"}}))).unwrap();
+    s
+}
+
+fn contour(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-3.0, 3.0, 1.0], [-3.0, 3.0, 1.0]);
+    call(&mut s, "graph_contour", pl(style, json!({"axes": "ax", "f": "x^2 + y^2/2", "levels": [1, 2, 4, 6, 8], "labels": true, "gradient_arrows": {"at": [[1, 1], [-2, 0.5]]}, "id": "ct", "style": {"color": "accent"}}))).unwrap();
+    s
+}
+
+fn implicit(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-4.0, 4.0, 1.0], [-3.0, 3.0, 1.0]);
+    call(&mut s, "graph_implicit", pl(style, json!({"axes": "ax", "eq": "x^2/4 + y^2 = 1", "id": "e1", "style": {"color": "primary", "width": 5}}))).unwrap();
+    call(&mut s, "graph_implicit", pl(style, json!({"axes": "ax", "eq": "x^2 + y^2 = 4", "id": "e2", "style": {"color": "warn", "width": 5}}))).unwrap();
+    s
+}
+
+fn vector_field(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-3.0, 3.0, 1.0], [-3.0, 3.0, 1.0]);
+    call(&mut s, "vector_field", pl(style, json!({"axes": "ax", "p": "-y", "q": "x + 0.3*y", "id": "vf", "density": 11, "color_by_magnitude": true, "seeds": [[1, 0], [0, -2]], "probe": [[1.5, 1.5]], "hints": ["div", "curl"]}))).unwrap();
+    s
+}
+
+fn phase_portrait(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-3.0, 3.0, 1.0], [-3.0, 3.0, 1.0]);
+    call(&mut s, "phase_portrait", pl(style, json!({"axes": "ax", "f": "y", "g": "x - x^3 - 0.4*y", "id": "pp", "seeds": [[0.4, 0.2], [-0.5, 1.5], [2, 0], [-2, -1.5]], "backward": true, "arrows": 12}))).unwrap();
+    s
+}
+
+fn maths_scenes() -> Vec<(&'static str, Build)> {
+    vec![("graph_trig", graph_trig), ("graph_calculus", graph_calculus), ("graph_area_polar", graph_area_polar), ("graph_slope_field", slope_field), ("graph_contour", contour), ("graph_implicit", implicit), ("vector_field", vector_field), ("phase_portrait", phase_portrait)]
+}
+
 fn scenes() -> Vec<(&'static str, Build)> {
     vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror)]
 }
@@ -342,6 +435,19 @@ fn render_showcase() {
         hero(&s, dur * 0.62, 1600, &dir.join(format!("{name}-hero.png")));
         if name == "spring" {
             hero(&s, dur * 0.62, 1600, &dir.join("shm-hero.png"));
+        }
+    }
+    // maths plots: projects/maths/showcase/<name>.png (2.5D, the default) and <name>-flat.png (style "flat"), one large frame each
+    let mdir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/maths/showcase");
+    std::fs::create_dir_all(&mdir).unwrap();
+    for (name, build) in maths_scenes() {
+        if only.as_ref().is_some_and(|o| !o.split(',').any(|x| x == name)) {
+            continue;
+        }
+        for (suffix, style) in [("", "2.5d"), ("-flat", "flat")] {
+            let s = build(style);
+            let dur = Compiled::new(s.typed().unwrap()).scene.duration;
+            hero(&s, dur, 1600, &mdir.join(format!("{name}{suffix}.png")));
         }
     }
 }

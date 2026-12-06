@@ -346,11 +346,30 @@ fn phys_spacetime(s: &mut Session, a: SpacetimeArgs) -> Result<Outcome> {
             }
         }
         if has("readout") {
-            let nl = lines.len() as f64;
-            let lh = (34.0f64).min((side - 20.0) / nl.max(1.0));
+            // the longest line must end inside the panel (the plate's right edge, less a margin): shrink the text (never below the audience
+            // minimum, 20 px after scaling) and wrap what still does not fit onto a second row
+            let avail = (reg[2] - panel_x) * w.sx - 18.0;
+            let width = |t: &str, f: f64| prayog_core::text::text_width(t, (f * LABEL_SCALE).round() as f32) as f64;
+            let mut fsz = 22.0f64;
+            while fsz > 17.0 && lines.iter().any(|(t, _)| width(t, fsz) > avail) {
+                fsz -= 1.0;
+            }
+            let mut rows: Vec<(String, String, String)> = vec![];
             for (i, (t, c)) in lines.iter().enumerate() {
+                if width(t, fsz) <= avail {
+                    rows.push((format!("{id}_p{i}"), t.clone(), c.clone()));
+                    continue;
+                }
+                // break at the last space where the first part still fits, never right after a number (its unit must stay with it)
+                let spaces: Vec<usize> = t.char_indices().filter(|(_, ch)| *ch == ' ').map(|(k, _)| k).filter(|k| *k > 0 && t[..*k].rsplit(' ').next().is_some_and(|w| w.parse::<f64>().is_err())).collect();
+                let cut = spaces.iter().rev().find(|k| width(t[..**k].trim_end(), fsz) <= avail).or(spaces.first()).copied().unwrap_or(t.len() / 2);
+                rows.push((format!("{id}_p{i}"), t[..cut].trim_end().to_string(), c.clone()));
+                rows.push((format!("{id}_p{i}b"), format!("  {}", t[cut..].trim_start()), c.clone()));
+            }
+            let lh = (34.0f64).min((side - 20.0) / (rows.len() as f64).max(1.0));
+            for (i, (rid, t, c)) in rows.iter().enumerate() {
                 let y = pt - px(14.0 + lh * i as f64);
-                add(d, &mut cr, text_obj(&format!("{id}_p{i}"), &wid, t, p2(panel_x, y), 22.0, c.as_str(), "left"), t3, 0.8, false)?;
+                add(d, &mut cr, text_obj(rid, &wid, t, p2(panel_x, y), fsz, c.as_str(), "left"), t3, 0.8, false)?;
             }
         }
         // mode drawing on the diagram

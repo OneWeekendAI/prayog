@@ -203,11 +203,11 @@ fn phys_sky(s: &mut Session, a: SkyArgs) -> Result<Outcome> {
                 let yr = format!("{id}_yr");
                 ensure_tracker(d, &yr, 0.0)?;
                 tween(d, &yr, 0.0, std::f64::consts::TAU * speed, t0, dur)?;
-                let (rx, ry) = (0.32 * rw, 0.27 * rh);
+                let (rx, ry) = (0.36 * rw, 0.22 * rh);
                 let re = 0.06 * mm;
                 c.poly(d, "orbit", "Earth's orbit", arc([xc, yc], [rx, ry], 0.0, 360.0, 72), C_ORBIT, None)?;
                 c.poly(d, "sun", "Sun", arc([xc, yc], [0.07 * mm, 0.07 * mm], 0.0, 360.0, 36), C_SUN, Some(0.9))?;
-                c.text(d, "sun_lbl", "Sun", p2(xc, yc - 0.07 * mm - px(30.0)), C_SUN, "center")?;
+                c.text(d, "sun_lbl", "Sun", p2(xc - 0.07 * mm - 16.0 / w.sx, yc), C_SUN, "right")?;
                 let tilt_dir = (90.0 - m::TILT_DEG).to_radians();
                 let stations = [("March equinox", 0.0), ("June solstice", 90.0), ("September equinox", 180.0), ("December solstice", 270.0)];
                 let mut lats = vec![];
@@ -224,11 +224,14 @@ fn phys_sky(s: &mut Session, a: SkyArgs) -> Result<Outcome> {
                     c.seg(d, &format!("{key}_axis"), p2(ex - ax, ey - ay), p2(ex + ax, ey + ay), C_FORCE, 3.0, false)?;
                     let dec = m::subsolar_lat_deg(*lam);
                     let dl = m::daylight_hours(lat, dec);
-                    // three lines: below the Earth, or above it for the bottom one
-                    let (yn, yi, yd) = if k == 2 {
-                        (ey + re + px(94.0), ey + re + px(62.0), ey + re + px(30.0))
+                    // three lines on the outer side of the orbit: above the top Earth, below the others (never toward the Sun)
+                    let (yn, yi, yd) = if k == 0 {
+                        (ey + re + px(90.0), ey + re + px(60.0), ey + re + px(30.0))
+                    } else if k == 1 || k == 3 {
+                        // beside the Earth, above it: clear of the bottom Earth's labels (it sits at the centre column)
+                        (ey + re + px(90.0), ey + re + px(60.0), ey + re + px(30.0))
                     } else {
-                        (ey - re - px(34.0), ey - re - px(66.0), ey - re - px(98.0))
+                        (ey - re - px(30.0), ey - re - px(60.0), ey - re - px(90.0))
                     };
                     c.text(d, &format!("{key}_name"), name, p2(ex, yn), C_TEXT, "center")?;
                     c.text(d, &format!("{key}_info"), &format!("sun over {:.1} deg latitude", dec), p2(ex, yi), C_VEL, "center")?;
@@ -241,8 +244,8 @@ fn phys_sky(s: &mut Session, a: SkyArgs) -> Result<Outcome> {
                     "x": format!("({})+({})*cos({yr}+{PI}/2)", n(xc), n(rx)), "y": format!("({})+({})*sin({yr}+{PI}/2)", n(yc), n(ry)), "radius": 8, "color": C_BODY});
                 c.add(d, dot, true)?;
                 let read = format!("subsolar latitude = {{({}*sin({yr})):.1f}} deg", n(m::TILT_DEG));
-                c.text(d, "lat_readout", &read, p2(xc, y0 + px(10.0)), C_TEXT, "center")?;
-                c.text(d, "tilt_lbl", &format!("axis tilt {} deg, fixed direction", n(m::TILT_DEG)), p2(xc, yc - 0.1 * mm), C_FORCE, "center")?;
+                c.text(d, "lat_readout", &read, p2(xc, w.y[0] + px(22.0)), C_TEXT, "center")?;
+                c.text(d, "tilt_lbl", &format!("tilt {} deg", n(m::TILT_DEG)), p2(xc + 0.07 * mm + 16.0 / w.sx, yc), C_FORCE, "left")?;
                 data = json!({"mode": "seasons", "phase_names": [], "illuminated_fraction": [], "subsolar_lat_deg": lats,
                     "season_names": names, "daylight_hours": hours, "lat_deg": lat, "tilt_deg": m::TILT_DEG, "tracker": yr});
                 summary = format!("seasons `{id}`: subsolar latitude {:.2} to {:.2} deg", lats[3], lats[1]);

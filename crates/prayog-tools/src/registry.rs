@@ -159,6 +159,28 @@ pub fn call(session: &mut Session, name: &str, args: Value) -> Result<Outcome> {
     }
     let run = def.run.ok_or_else(|| ToolError(format!("`{name}` is run by the host application, not the session")))?;
     session.current_tool = name.to_string();
+    let look = crate::tools::plot_look::wanted(name, &args);
+    let has_plates = session.scene()["objects"].as_array().is_some_and(|o| o.iter().any(|x| x.get("plate_of").is_some()));
+    if look || has_plates {
+        // the 2.5D plot look (panel under the axes, shadows) and the panels' reveals following their axes: one undo step with the tool's own edits
+        return session.batch(name, |s| {
+            let out = run(s, args)?;
+            // a failing decoration never fails the tool
+            if look {
+                let _ = s.edit(|d| {
+                    crate::tools::plot_look::decorate(d, &out.created);
+                    Ok(())
+                });
+            }
+            if crate::tools::plot_look::plates_need_sync(s.doc()) {
+                let _ = s.edit(|d| {
+                    crate::tools::plot_look::sync_plates(d);
+                    Ok(())
+                });
+            }
+            Ok(out)
+        });
+    }
     run(session, args)
 }
 

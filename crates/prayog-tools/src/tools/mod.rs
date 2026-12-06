@@ -23,6 +23,7 @@ pub mod text_plus;
 pub mod anim;
 pub mod anim_plus;
 pub mod graph;
+pub mod plot_look;
 pub mod graph_plus;
 pub mod graph_field;
 pub mod linear;

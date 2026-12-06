@@ -233,9 +233,10 @@ fn phys_lens(s: &mut Session, a: LensArgs) -> Result<Outcome> {
                 }
                 let pid = format!("{id}_f{k}_{j}");
                 add(d, &mut cr, json!({"id": pid, "label": if j == 0 { "focal point" } else { "twice the focal length" }, "type": "point", "on": wid, "x": n(x), "y": n(cy), "radius": 6, "color": C_MUTED}), start, 0.8, true)?;
+                // the axis tick labels sit just below the axis: F / 2F go below them on the object side (left), above the axis on the right, where the rays run underneath
                 // `{2}F` is a template that renders as `2F`: a bare "2F" would trip the missing-units lint
                 let txt = if j == 0 { "F".to_string() } else { "{2}F".to_string() };
-                add(d, &mut cr, text_obj(&format!("{id}_f{k}_{j}_lbl"), &wid, &txt, p2(x, cy - 26.0 / w.sy), 22.0, C_MUTED, "center"), start, 0.8, false)?;
+                add(d, &mut cr, text_obj(&format!("{id}_f{k}_{j}_lbl"), &wid, &txt, p2(x, cy + if *fx < 0.0 { -74.0 } else { 26.0 } / w.sy), 22.0, C_MUTED, "center"), start, 0.8, false)?;
             }
         }
         // ---- the object arrow and its label
