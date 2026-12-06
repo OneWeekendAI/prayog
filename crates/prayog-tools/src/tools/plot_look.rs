@@ -14,12 +14,14 @@ use crate::session::Doc;
 use serde_json::{json, Value};
 
 /// The tools that get the plot look (called at the top level; see `registry::call`).
-pub const TOOLS: [&str; 28] = [
+pub const TOOLS: [&str; 35] = [
     "graph_function", "graph_parametric", "graph_derivative", "graph_point_on", "graph_tangent", "graph_trace", "graph_polar", "graph_secant", "graph_vline",
     "graph_hline", "graph_asymptote", "graph_area", "graph_riemann", "graph_slope_triangle", "graph_tangent_triangle", "graph_intersections",
     "graph_slope_field", "graph_contour", "graph_implicit", "vector_field", "phase_portrait",
     // M2: tools that draw on axes, charts in their pixel frame, the Venn diagram
     "conic", "inequality_region", "argand", "chart", "scatter_fit", "distribution", "venn",
+    // M3: on axes (sequence, grid_transform) and on the canvas (counting, traces, mappings, tiles: a panel behind the drawing)
+    "sequence", "grid_transform", "number_theory", "combinatorics", "algo_trace", "function_map", "algebra_tiles",
 ];
 
 /// Does a call to `tool` with `args` want the 2.5D plot look? True for the plot tools unless `style` is `"flat"`
@@ -167,7 +169,9 @@ pub fn decorate(d: &mut Doc, created: &[String]) {
             continue;
         }
         let wd = o.get("width").and_then(Value::as_f64).unwrap_or(3.0);
-        let dashed = o.get("dash").is_some();
+        // dashed guides and faint or hairline grids (grid_transform's) stay as they are
+        let faint = wd < 2.0 || num(o.get("opacity")).is_some_and(|v| v < 0.6);
+        let dashed = o.get("dash").is_some() || faint;
         let st = match kind_of(o) {
             "graph" | "derivative_graph" | "parametric" | "trace" | "tangent" if !dashed => Some(curve_style()),
             "point" => Some(dot_style()),
@@ -188,7 +192,128 @@ pub fn decorate_for(d: &mut Doc, tool: &str, args: &Value, created: &[String]) {
     decorate(d, created);
     if tool == "venn" {
         venn_plate(d, args, created);
+    } else if CANVAS_TOOLS.contains(&tool) {
+        canvas_plate(d, tool, args, created);
     }
+}
+
+/// Tools whose drawing sits on the canvas (no axes): their panel is the tool's `rect` joined with what they drew.
+const CANVAS_TOOLS: [&str; 5] = ["number_theory", "combinatorics", "algo_trace", "function_map", "algebra_tiles"];
+
+fn num(v: Option<&Value>) -> Option<f64> {
+    match v? {
+        Value::Number(n) => n.as_f64(),
+        Value::String(t) => t.trim().parse().ok(),
+        _ => None,
+    }
+}
+
+/// Screen-pixel extent [x0, y0, x1, y1] of the objects with plain numbers on the canvas (text by an estimate of its width). Objects
+/// that move (a `transform`) or are given by expressions are left out: the tool's `rect` covers where they go.
+fn extent(d: &Doc, ids: &[String]) -> Option<[f64; 4]> {
+    let mut e: Option<[f64; 4]> = None;
+    let mut add = |x: f64, y: f64, pad: f64| {
+        let b = e.get_or_insert([x, y, x, y]);
+        b[0] = b[0].min(x - pad);
+        b[1] = b[1].min(y - pad);
+        b[2] = b[2].max(x + pad);
+        b[3] = b[3].max(y + pad);
+    };
+    for id in ids {
+        let Some(o) = find_object(&d.scene, id) else { continue };
+        if o.get("transform").is_some() {
+            continue;
+        }
+        match kind_of(o) {
+            "text" => {
+                let (Some(p), Some(sz)) = (o.get("pos").and_then(Value::as_array), o.get("size").and_then(Value::as_f64)) else { continue };
+                let (Some(x), Some(y)) = (num(p.first()), num(p.get(1))) else { continue };
+                let w = 0.6 * sz * o.get("text").and_then(Value::as_str).map_or(1, |t| t.chars().count()) as f64;
+                let (l, r) = match o.get("align").and_then(Value::as_str) {
+                    Some("left") => (x, x + w),
+                    Some("right") => (x - w, x),
+                    _ => (x - w / 2.0, x + w / 2.0),
+                };
+                add(l, y - sz / 2.0, 0.0);
+                add(r, y + sz / 2.0, 0.0);
+            }
+            "point" => {
+                if let (Some(x), Some(y)) = (num(o.get("x")), num(o.get("y"))) {
+                    add(x, -y, o.get("radius").and_then(Value::as_f64).unwrap_or(6.0));
+                }
+            }
+            "segment" => {
+                for k in ["from", "to"] {
+                    if let Some(p) = o.get(k).and_then(Value::as_array) {
+                        if let (Some(x), Some(y)) = (num(p.first()), num(p.get(1))) {
+                            add(x, -y, 0.0);
+                        }
+                    }
+                }
+            }
+            "polygon" | "polyline" => {
+                for p in arr(o, "points").iter().filter_map(Value::as_array) {
+                    if let (Some(x), Some(y)) = (num(p.first()), num(p.get(1))) {
+                        add(x, -y, 0.0);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    e
+}
+
+/// A raised panel behind a canvas drawing: the tool's `rect` (or its default) joined with the extent of what it drew, a margin around
+/// it, kept inside the viewport; first in the tool's group so it appears with the drawing.
+fn canvas_plate(d: &mut Doc, tool: &str, args: &Value, created: &[String]) {
+    let Some(group) = created.iter().find(|i| find_object(&d.scene, i).is_some_and(|o| kind_of(o) == "group")).cloned() else { return };
+    let pid = format!("{group}_plate");
+    if find_object(&d.scene, &pid).is_some() || find_object(&d.scene, "canvas").is_none() {
+        return;
+    }
+    let ids = expand(d, created);
+    // drawings on real axes (function_map's inverse) get the axes panel instead
+    if ids.iter().any(|i| find_object(&d.scene, i).and_then(|o| axes_of_obj(d, o)).is_some_and(|a| a != "canvas")) {
+        return;
+    }
+    let dflt = if tool == "function_map" { vec![90.0, 150.0, 1100.0, 400.0] } else { vec![40.0, 130.0, 1200.0, 540.0] };
+    let r: Vec<f64> = args.get("rect").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_f64).collect()).filter(|v: &Vec<f64>| v.len() == 4).unwrap_or(dflt);
+    let mut b = [r[0], r[1], r[0] + r[2], r[1] + r[3]];
+    match extent(d, &ids) {
+        // everything is where it is drawn: hug it
+        Some(e) if matches!(tool, "number_theory" | "combinatorics" | "function_map") => b = e,
+        // parts move (boxes swap, tiles slide): the whole `rect`, and anything beyond it
+        Some(e) => b = [b[0].min(e[0]), b[1].min(e[1]), b[2].max(e[2]), b[3].max(e[3])],
+        None => {}
+    }
+    let vp = d.scene.get("viewport");
+    let (vw, vh) = (vp.and_then(|v| v.get("w")).and_then(Value::as_f64).unwrap_or(1280.0), vp.and_then(|v| v.get("h")).and_then(Value::as_f64).unwrap_or(720.0));
+    let m = 30.0;
+    let (x0, y0, x1, y1) = ((b[0] - m).max(8.0), (b[1] - m).max(8.0), (b[2] + m).min(vw - 8.0), (b[3] + m).min(vh - 8.0));
+    if x1 - x0 < 100.0 || y1 - y0 < 60.0 {
+        return;
+    }
+    let plate = panel(d, &pid, "diagram panel", &[(x0, -y1), (x1, -y1), (x1, -y0), (x0, -y0)]);
+    let objs = d.objects_mut();
+    let at = objs.iter().position(|o| obj_id(o) == group).unwrap_or(0);
+    objs.insert(at, plate);
+    if let Some(ch) = d.objects_mut().iter_mut().find(|o| obj_id(o) == group).and_then(|o| o.get_mut("children")).and_then(Value::as_array_mut) {
+        ch.insert(0, json!(pid));
+    }
+}
+
+/// The raised panel object on the canvas (same look as the plate under axes).
+fn panel(d: &Doc, pid: &str, label: &str, pts: &[(f64, f64)]) -> Value {
+    let bg = d.scene.get("background").and_then(Value::as_str).unwrap_or("#0f1115");
+    let dark = luma(bg) < 0.5;
+    let base = if dark { "#1b2744".to_string() } else { look25::shade(bg, -0.07) };
+    let ang = (look25::OBL_DY / look25::OBL_DX).atan().to_degrees();
+    let style = json!({"gradient": {"kind": "linear", "angle": 90, "stops": [look25::shade(&base, if dark { 0.14 } else { 0.5 }), look25::shade(&base, if dark { -0.1 } else { -0.03 })]},
+        "corner_radius": 8, "extrude": {"depth": 7, "angle": ang, "side_shade": 0.45},
+        "border": {"color": look25::shade(&base, if dark { 0.35 } else { -0.25 }), "width": 1.0},
+        "shadow": {"dx": 4, "dy": 9, "blur": 16, "color": "#000000", "opacity": if dark { 0.5 } else { 0.25 }}});
+    look25::poly(pid, label, "canvas", pts, &base, 1.0, style)
 }
 
 /// A raised panel under a Venn diagram: the diagram's `rect` (default [240, 100, 800, 540]) in canvas pixels, first in the diagram's group.

@@ -501,6 +501,69 @@ fn maths_scenes2() -> Vec<(&'static str, Build)> {
     vec![("chart_bar", chart_bar), ("chart_hist", chart_hist), ("chart_pie", chart_pie), ("chart_box", chart_box), ("chart_scatter", chart_scatter), ("scatter_fit_25", scatter_fit), ("dist_normal", dist_normal), ("dist_binomial", dist_binomial), ("conic_ellipse", conic_ellipse), ("conic_hyperbola", conic_hyperbola), ("conic_ecc", conic_ecc), ("inequality_plane", inequality_plane), ("inequality_line", inequality_line), ("argand_roots", argand_roots), ("argand_mul", argand_mul), ("venn3", venn3), ("venn2", venn2)]
 }
 
+// ---------------------------------------------------------------- maths (M3): counting, traces, mappings, tiles, sequences, grid maps
+
+fn sieve(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "number_theory", pl(style, json!({"mode": "sieve", "n": 60, "cols": 10, "id": "nt"}))).unwrap();
+    s
+}
+
+fn comb_tree(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "combinatorics", pl(style, json!({"mode": "tree", "levels": [3, 2, 2], "id": "cb"}))).unwrap();
+    s
+}
+
+fn algo_sort(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "algo_trace", pl(style, json!({"algorithm": "bubble_sort", "array": [5, 2, 8, 1, 9, 3], "id": "al"}))).unwrap();
+    s
+}
+
+fn algo_search(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "algo_trace", pl(style, json!({"algorithm": "binary_search", "array": [1, 3, 5, 7, 9, 11, 13], "target": 9, "id": "al"}))).unwrap();
+    s
+}
+
+fn seq_cobweb(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [0.0, 1.5, 0.5], [0.0, 1.5, 0.5]);
+    call(&mut s, "sequence", pl(style, json!({"mode": "cobweb", "axes": "ax", "f": "cos(x)", "x0": 0.3, "steps": 8, "id": "sq"}))).unwrap();
+    s
+}
+
+fn seq_partial(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [0.0, 10.0, 1.0], [0.0, 2.0, 0.5]);
+    call(&mut s, "sequence", pl(style, json!({"mode": "partial_sums", "axes": "ax", "formula": "1/2^n", "terms": 8, "limit": 1.0, "id": "sq"}))).unwrap();
+    s
+}
+
+fn fn_map(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "function_map", pl(style, json!({"mode": "composition", "f": "2*x+1", "g": "x^2", "values": [1, 2, 3], "id": "fm"}))).unwrap();
+    s
+}
+
+fn tiles(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "algebra_tiles", pl(style, json!({"mode": "factor", "b": 5, "c": 6, "id": "at"}))).unwrap();
+    s
+}
+
+fn grid_map(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-4.0, 4.0, 1.0], [-3.0, 3.0, 1.0]);
+    call(&mut s, "grid_transform", pl(style, json!({"axes": "ax", "matrix": [[1, 1], [0, 1]], "id": "gt"}))).unwrap();
+    s
+}
+
+fn maths_scenes3() -> Vec<(&'static str, Build)> {
+    vec![("sieve", sieve), ("comb_tree", comb_tree), ("algo_sort", algo_sort), ("algo_search", algo_search), ("seq_cobweb", seq_cobweb), ("seq_partial", seq_partial), ("fn_map", fn_map), ("tiles_25", tiles), ("grid_map", grid_map)]
+}
+
 fn scenes() -> Vec<(&'static str, Build)> {
     vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror)]
 }
@@ -554,7 +617,7 @@ fn render_showcase() {
     // maths plots: projects/maths/showcase/<name>.png (2.5D, the default) and <name>-flat.png (style "flat"), one large frame each
     let mdir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/maths/showcase");
     std::fs::create_dir_all(&mdir).unwrap();
-    for (name, build) in maths_scenes().into_iter().chain(maths_scenes2()) {
+    for (name, build) in maths_scenes().into_iter().chain(maths_scenes2()).chain(maths_scenes3()) {
         if only.as_ref().is_some_and(|o| !o.split(',').any(|x| x == name)) {
             continue;
         }
