@@ -6,6 +6,7 @@
 //! The maths lives in `crate::physics::particles`.
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{glow_style, is_25d, put_plate, set_style};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::particles::*;
 use crate::registry::ToolDef;
@@ -50,6 +51,8 @@ pub struct ParticlesArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the motion starts then.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the box, a glowing box and shaded beads that keep their temperature colour. `flat` is the plain dots.
+    pub style: Option<String>,
 }
 
 /// Wiggle amplitude (fraction of the liquid lattice spacing), lattice spread and gas weight of a phase.
@@ -214,6 +217,10 @@ fn phys_particles(s: &mut Session, a: ParticlesArgs) -> Result<Outcome> {
         }
         let t_end = t0 + dur;
         // ---- the box
+        let look = is_25d(&w, &a.style)?;
+        if look {
+            put_plate(d, &format!("{id}_plate"), &wid, &w, start, &mut created)?;
+        }
         let mut add = |d: &mut Doc, v: Value, at: f64, fade: bool| -> Result<()> {
             let oid = v["id"].as_str().unwrap_or_default().to_string();
             fresh_check(d, &oid)?;
@@ -224,6 +231,9 @@ fn phys_particles(s: &mut Session, a: ParticlesArgs) -> Result<Outcome> {
         };
         let corners = |x0: f64, y0: f64, x1: f64, y1: f64| json!([[n(x0), n(y0)], [n(x1), n(y0)], [n(x1), n(y1)], [n(x0), n(y1)]]);
         add(d, json!({"id": format!("{id}_box"), "label": "box", "type": "polygon", "on": wid, "closed": true, "color": C_MUTED, "width": 4, "points": corners(bx0, by0, bx1, by1)}), start, false)?;
+        if look {
+            set_style(d, &format!("{id}_box"), glow_style(C_MUTED, 10.0, 0.5));
+        }
         // ---- the dots: pure expressions of the trackers
         let (s_, m_, a_, sp_) = (tk_s.as_str(), tk_m.as_str(), tk_a.as_str(), tk_sp.as_str());
         let c0 = temp_colour(temps[0], t_lo, t_hi);
@@ -244,6 +254,10 @@ fn phys_particles(s: &mut Session, a: ParticlesArgs) -> Result<Outcome> {
             let ey = format!("(1-{m_})*({}+{})+{m_}*({})", site(1), wig(1), gas(1, gy0, gy1));
             let pid = format!("{id}_p{k}");
             add(d, json!({"id": pid, "label": "particle", "type": "point", "on": wid, "x": ex, "y": ey, "radius": rad, "color": c0}), start, true)?;
+            if look {
+                // relative stops: the bead stays shaded when its colour follows the temperature
+                set_style(d, &pid, json!({"gradient": {"kind": "radial", "stops": ["lighter:0.6", "darker:0.4"]}, "shadow": {"dx": 1, "dy": 2, "blur": 4, "color": "#000000", "opacity": 0.5}}));
+            }
             for kk in 1..kn {
                 let (ca, cb) = (temp_colour(temps[kk - 1], t_lo, t_hi), temp_colour(temps[kk], t_lo, t_hi));
                 if ca != cb {

@@ -6,6 +6,8 @@
 //! `crate::physics::fluid`.
 use super::build::n;
 use super::physics::*;
+use super::look25::shade;
+use super::physics_look::{box_style, glow_style, is_25d, lit_point, put_plate, set_style, slab_style};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::fluid::*;
 use crate::registry::ToolDef;
@@ -63,6 +65,8 @@ pub struct FluidArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the tank, water with a depth gradient and a lit surface, a glowing tank, shaded blocks and lit depth marks. `flat` is the plain outlines.
+    pub style: Option<String>,
 }
 
 fn kpa(v: f64) -> String {
@@ -155,6 +159,11 @@ fn phys_fluid(s: &mut Session, a: FluidArgs) -> Result<Outcome> {
         ensure_tracker(d, &u, 0.0)?;
         tween(d, &u, 0.0, 1.0, t0, dur)?;
         let t_end = t0 + dur;
+        let look = is_25d(&w, &a.style)?;
+        let mut plate_ids: Vec<String> = vec![];
+        if look {
+            put_plate(d, &format!("{id}_plate"), &wid, &w, start, &mut plate_ids)?;
+        }
         let mut add = |d: &mut Doc, v: Value, at: f64, fade: bool| -> Result<()> {
             let oid = v["id"].as_str().unwrap_or_default().to_string();
             fresh_check(d, &oid)?;
@@ -171,6 +180,13 @@ fn phys_fluid(s: &mut Session, a: FluidArgs) -> Result<Outcome> {
             "points": [[n(x0), n(y0)], [n(x1), n(y0)], [n(x1), top_e.clone()], [n(x0), top_e.clone()]]}), start, true)?;
         add(d, json!({"id": format!("{id}_tank"), "label": "tank", "type": "polyline", "on": wid, "closed": false, "color": C_MUTED, "width": 5,
             "points": [[n(x0), n(y1)], [n(x0), n(y0)], [n(x1), n(y0)], [n(x1), n(y1)]]}), start, false)?;
+        if look {
+            set_style(d, &format!("{id}_water"), slab_style(&shade(C_VEL, 0.3), &shade(C_VEL, -0.55), None, Some("#e6f7ff")));
+            if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == format!("{id}_water").as_str()) {
+                o["fill_opacity"] = json!(0.8);
+            }
+            set_style(d, &format!("{id}_tank"), glow_style(C_MUTED, 10.0, 0.5));
+        }
         let mut blocks_out: Vec<Value> = vec![];
         if !buoy {
             // ---- depth markers on the left wall and pressure arrows pushing on the right wall
@@ -178,7 +194,10 @@ fn phys_fluid(s: &mut Session, a: FluidArgs) -> Result<Outcome> {
             let lmax = 0.55 * tw;
             for (j, h) in depths.iter().enumerate() {
                 let y = surf0 - h * k;
-                add(d, json!({"id": format!("{id}_mark{j}"), "type": "point", "on": wid, "x": n(x0), "y": n(y), "radius": 6, "color": C_BODY}), start, true)?;
+                add(d, json!({"id": format!("{id}_mark{j}"), "type": "point", "on": wid, "x": n(x0), "y": n(y), "radius": if look { 8 } else { 6 }, "color": C_BODY}), start, true)?;
+                if look {
+                    lit_point(d, &format!("{id}_mark{j}"), C_BODY);
+                }
                 let hv = text_obj(&format!("{id}_h{j}"), &wid, &format!("h = {} m", n((h * 1000.0).round() / 1000.0)), [n(x0 - 14.0 / w.sx), n(y - px(7.0))], 20.0, C_BODY, "right");
                 add(d, hv, start, false)?;
                 let len = shown[j] / pmax * lmax;
@@ -228,6 +247,12 @@ fn phys_fluid(s: &mut Session, a: FluidArgs) -> Result<Outcome> {
                 let col = if rs.floats { C_BODY } else { C_GROUND };
                 put(d, json!({"id": kid, "type": "polygon", "on": wid, "closed": true, "color": col, "width": 3, "fill": col, "fill_opacity": 0.45,
                     "points": [[n(-hs), n(-hs)], [n(hs), n(-hs)], [n(hs), n(hs)], [n(-hs), n(hs)]]}));
+                if look {
+                    set_style(d, &kid, box_style());
+                    if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == kid.as_str()) {
+                        o["fill_opacity"] = json!(0.95);
+                    }
+                }
                 let tr = translate(&w, &n(xc), &ye);
                 add(d, json!({"id": format!("{id}_block{i}"), "label": format!("block {}", i + 1), "type": "group", "children": [kid], "transform": {"translate": tr, "origin": ["0", "0"]}}), start, true)?;
                 // density label above the tank, forces after the block has settled
@@ -244,7 +269,7 @@ fn phys_fluid(s: &mut Session, a: FluidArgs) -> Result<Outcome> {
                     "submerged_volume_m3": rs.v_sub, "floats": rs.floats, "side": r6(sd), "centre_end": [r6(xc), r6(yc)]}));
             }
             let c = (x0 + x1) / 2.0;
-            let line = format!("F_b = rho_fluid g V_sub, rho_fluid = {} kg/m^3, g = {} m/s^2", n(rho), n(g));
+            let line = format!("F_b = rho g V_sub, rho = {} kg/m^3, g = {} m/s^2", n(rho), n(g));
             add(d, text_obj(&format!("{id}_info"), &wid, &line, [n(c), n(y0 - px(44.0))], 20.0, C_TEXT, "center"), start, false)?;
             if dh > 0.0 {
                 add(d, text_obj(&format!("{id}_rise"), &wid, &format!("level rises by {:.2} mm", dh * 1000.0), [n(c), n(y0 - px(72.0))], 20.0, C_MUTED, "center"), t_settle, true)?;
@@ -260,6 +285,7 @@ fn phys_fluid(s: &mut Session, a: FluidArgs) -> Result<Outcome> {
             "floats": if buoy { first["floats"].clone() } else { Value::Null },
             "blocks": blocks_out, "level_rise_m": dh, "tank_area_m2": area, "tank": [r6(x0), r6(y0), r6(x1), r6(y1)], "scale_world_per_m": r6(k),
             "tracker": u, "start": start, "motion_starts": r3(t0), "motion_end": r3(t_end), "end": r3(t_end)});
+        created.extend(plate_ids);
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, t_end);
             data["fade_out_at"] = json!(f);

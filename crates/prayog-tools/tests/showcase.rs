@@ -147,8 +147,57 @@ fn doppler(style: &str) -> Session {
     s
 }
 
+fn bfield(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_bfield", json!({"id": "bf", "b_dir": "out", "periods": 2, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn induction(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_induction", json!({"id": "ind", "mode": "loop", "motion": "pull_out", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn field(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_min": -5, "x_max": 5, "y_min": -5, "y_max": 5, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_field", json!({"id": "fld", "charges": [{"x": -2, "y": 0, "q": 2}, {"x": 2, "y": 0, "q": -2}], "lines": true, "lines_per_charge": 6, "arrows": false, "probe": [0, 2], "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn maxwell(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_maxwell", json!({"id": "mb", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn gas(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_gas", json!({"id": "gas", "process": "isothermal", "v1": 10, "v2": 20, "n": 2, "t": 300, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn fluid(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_fluid", json!({"id": "fl", "mode": "buoyancy", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn particles(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_particles", json!({"id": "part", "state": "liquid", "style": style, "start": 0})).unwrap();
+    s
+}
+
 fn scenes() -> Vec<(&'static str, Build)> {
-    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler)]
+    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles)]
 }
 
 fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {
@@ -181,7 +230,11 @@ fn render_showcase() {
     }
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/physics/showcase");
     std::fs::create_dir_all(&dir).unwrap();
+    let only = std::env::var("SHOWCASE_ONLY").ok();
     for (name, build) in scenes() {
+        if only.as_ref().is_some_and(|o| !o.split(',').any(|x| x == name)) {
+            continue;
+        }
         for (suffix, style) in [("before", "flat"), ("after", "2.5d")] {
             std::fs::write(dir.join(format!("{name}-{suffix}.png")), sheet(&build(style), 6, 1500)).unwrap();
         }

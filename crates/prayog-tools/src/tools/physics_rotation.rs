@@ -588,7 +588,13 @@ fn rolling_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f6
     // contact point: v = 0
     let contact = [format!("{}+{}", q_e(&cx), q(-rk * nx)), format!("{}+{}", q_e(&cy), q(-ay * rk * ny))];
     c.dot(d, "contact", "contact point", contact.clone(), 7.0, C_FORCE, c.start)?;
-    c.text(d, "contact_lbl", "contact point: v = 0", [format!("{}+{}", q_e(&contact[0]), q(0.02 * wdt)), format!("{}-{}", q_e(&contact[1]), q(30.0 / sp.w.sy))], 20.0, C_FORCE, "left")?;
+    // on an incline the label stands clear of the slope, beyond its foot; flat, it sits under the wheel
+    let clbl = if p.flat {
+        [format!("{}+{}", q_e(&contact[0]), q(0.02 * wdt)), format!("{}-{}", q_e(&contact[1]), q(30.0 / sp.w.sy))]
+    } else {
+        [q(s0x + p.len * k * tx + 0.03 * wdt), q(s0y + ay * p.len * k * ty + 14.0 / sp.w.sy)]
+    };
+    c.text(d, "contact_lbl", "contact point: v = 0", clbl, 20.0, C_FORCE, "left")?;
     // centre-velocity arrow
     let frac = if p.flat { String::from("0") } else { format!("{}*{tr}", q(1.0 / p.t_phys)) };
     let lv = if p.flat { q(2.2 * rk) } else { format!("{}+{}*({frac})", q(0.6 * rk), q(1.6 * rk)) };

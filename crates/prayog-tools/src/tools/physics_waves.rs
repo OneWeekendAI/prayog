@@ -241,7 +241,9 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                     let xb = x0 + 0.3 * lam;
                     let xc = format!("(({})+mod({}+({})*{tr}-({}),{}))", n(xb), n(lam / 4.0), n(w1.dir * w1.f * lam), n(xb), n(lam));
                     let (ml, mll, ma, mal) = (format!("{id}_lam"), format!("{id}_lam_lbl"), format!("{id}_amp"), format!("{id}_amp_lbl"));
-                    let ya = amax * 1.4;
+                    // roomy world: the lambda line stands well above the amplitude label; a cramped one keeps the compact layout
+                    let roomy = w.y[1] - 0.1 * (w.y[1] - w.y[0]) >= amax + 112.0 / w.sy; // clear of the info line
+                    let ya = if roomy { amax + 60.0 / w.sy } else { amax * 1.4 };
                     if x1 >= xb + 2.0 * lam {
                         for i in [&ml, &mll] {
                             fresh_check(d, i)?;
@@ -258,7 +260,7 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                         fresh_check(d, i)?;
                     }
                     put(d, seg_obj(&ma, &wid, [xc.clone(), "0".into()], [xc.clone(), n(w1.a)], C_ACC, 3.0, true));
-                    put(d, text_obj(&mal, &wid, &format!("A = {} m", r4(w1.a)), [format!("({xc})-{}", n(10.0 / w.sx)), n(w1.a + 17.0 / w.sy)], 20.0, C_ACC, "right"));
+                    put(d, text_obj(&mal, &wid, &format!("A = {} m", r4(w1.a)), if roomy { [xc.clone(), n(w1.a + 20.0 / w.sy)] } else { [format!("({xc})-{}", n(10.0 / w.sx)), n(w1.a + 17.0 / w.sy)] }, 20.0, C_ACC, if roomy { "center" } else { "right" }));
                     reveal(d, &ma, start + 0.6, 0.5, false);
                     reveal(d, &mal, start + 0.6, 0.5, false);
                     created.extend([ma, mal]);

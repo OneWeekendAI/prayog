@@ -208,6 +208,13 @@ pub fn put_plate(d: &mut Doc, id: &str, wid: &str, w: &World, start: f64, create
     let px = look25::Px { sx: w.sx, sy: w.sy };
     let (wpx, hpx) = ((w.x[1] - w.x[0]) * w.sx, (w.y[1] - w.y[0]) * w.sy);
     let ids = look25::put_all(d, look25::card(id, wid, px, w.x[0], w.y[0], wpx, hpx, 12.0, "#1b2744", false))?;
+    // under the axes: the tick labels at the plate's edges stay readable on top
+    let objs = d.objects_mut();
+    let moved: Vec<Value> = ids.iter().filter_map(|i| objs.iter().position(|o| o["id"] == i.as_str()).map(|p| objs.remove(p))).collect();
+    let at = objs.iter().position(|o| o["id"] == wid).unwrap_or(0);
+    for (k, o) in moved.into_iter().enumerate() {
+        objs.insert(at + k, o);
+    }
     for i in ids {
         reveal(d, &i, start, 0.6, false);
         created.push(i);
@@ -252,4 +259,9 @@ pub fn put_curve_fx(d: &mut Doc, main: &Value, w: &World, shadow_dy_px: f64, sta
 pub fn lit_point(d: &mut Doc, id: &str, color: &str) {
     set_style(d, id, json!({"gradient": {"kind": "radial", "stops": [look25::shade(color, 0.6), color, look25::shade(color, -0.45)]},
         "shadow": {"dx": 0, "dy": 0, "blur": 14, "color": color, "opacity": 0.8}}));
+}
+
+/// A soft coloured glow around a line or outline: the `style` of a trail, a field line or a wire in the 2.5D look.
+pub fn glow_style(color: &str, blur: f64, opacity: f64) -> Value {
+    json!({"shadow": {"dx": 0, "dy": 0, "blur": blur, "color": color, "opacity": opacity}})
 }
