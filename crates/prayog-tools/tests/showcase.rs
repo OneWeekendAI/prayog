@@ -564,6 +564,171 @@ fn maths_scenes3() -> Vec<(&'static str, Build)> {
     vec![("sieve", sieve), ("comb_tree", comb_tree), ("algo_sort", algo_sort), ("algo_search", algo_search), ("seq_cobweb", seq_cobweb), ("seq_partial", seq_partial), ("fn_map", fn_map), ("tiles_25", tiles), ("grid_map", grid_map)]
 }
 
+// ---------------------------------------------------------------- maths (M4): geometry constructions
+
+fn geo_axes(s: &mut Session) {
+    m_axes(s, [-1.0, 9.0, 1.0], [-1.0, 7.0, 1.0]);
+}
+
+fn geo_circles(style: &str) -> Session {
+    let mut s = all_on();
+    geo_axes(&mut s);
+    let t = json!({"a": [1, 1], "b": [8, 1], "c": [3, 6], "space": "ax"});
+    call(&mut s, "shape_polygon", pl(style, json!({"points": [[1, 1], [8, 1], [3, 6]], "space": "ax", "id": "tri", "style": {"color": "primary", "width": 4}}))).unwrap();
+    let mut a = t.clone();
+    a["id"] = json!("cc");
+    call(&mut s, "geo_circumcircle", pl(style, a)).unwrap();
+    let mut b = t;
+    b["id"] = json!("ic");
+    call(&mut s, "geo_incircle", pl(style, b)).unwrap();
+    s
+}
+
+fn geo_pythagoras(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-5.0, 9.0, 1.0], [-1.0, 11.0, 1.0]);
+    call(&mut s, "geo_squares_on_sides", pl(style, json!({"a": [0, 3], "b": [4, 3], "c": [0, 6], "space": "ax", "id": "sq"}))).unwrap();
+    s
+}
+
+fn geo_construct(style: &str) -> Session {
+    let mut s = all_on();
+    geo_axes(&mut s);
+    call(&mut s, "shape_segment", pl(style, json!({"from": [1, 1], "to": [8, 3], "space": "ax", "id": "ab", "style": {"color": "primary", "width": 4}}))).unwrap();
+    call(&mut s, "geo_perp_bisector", pl(style, json!({"a": [1, 1], "b": [8, 3], "length": 5, "space": "ax", "id": "pb"}))).unwrap();
+    call(&mut s, "geo_foot", pl(style, json!({"point": [3, 6], "to": [[1, 1], [8, 3]], "space": "ax", "id": "ft"}))).unwrap();
+    call(&mut s, "geo_parallel", pl(style, json!({"through": [5, 6], "to": [[1, 1], [8, 3]], "length": 5, "space": "ax", "id": "pl"}))).unwrap();
+    call(&mut s, "geo_angle_bisector", pl(style, json!({"vertex": [1, 1], "a": [8, 3], "b": [3, 6], "space": "ax", "id": "ab2"}))).unwrap();
+    s
+}
+
+fn geo_moves(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-6.0, 6.0, 1.0], [-1.0, 7.0, 1.0]);
+    call(&mut s, "shape_polygon", pl(style, json!({"points": [[1, 1], [4, 1], [2, 4]], "space": "ax", "id": "tri", "style": {"color": "primary", "width": 4}}))).unwrap();
+    call(&mut s, "geo_reflect", pl(style, json!({"points": [[1, 1], [4, 1], [2, 4]], "line": [[0, 0], [0, 1]], "polygon": true, "space": "ax", "id": "rf"}))).unwrap();
+    call(&mut s, "geo_rotate", pl(style, json!({"points": [[1, 1], [4, 1], [2, 4]], "about": [0, 0], "angle": 90, "polygon": true, "space": "ax", "id": "rt"}))).unwrap();
+    s
+}
+
+fn maths_scenes4() -> Vec<(&'static str, Build)> {
+    vec![("geo_circles", geo_circles), ("geo_pythagoras", geo_pythagoras), ("geo_construct", geo_construct), ("geo_moves", geo_moves)]
+}
+
+fn diag_tree(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "diagram_tree", pl(style, json!({"root_label": "Start", "branches": [{"label": "Rain", "prob": "0.3", "children": [{"label": "Late", "prob": "0.6"}, {"label": "On time", "prob": "0.4"}]}, {"label": "Dry", "prob": "0.7", "children": [{"label": "Late", "prob": "0.1"}, {"label": "On time", "prob": "0.9"}]}], "at": [160, 140], "width": 760, "height": 440, "id": "tr"}))).unwrap();
+    s
+}
+
+fn diag_jump(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "layout_number_line", json!({"id": "nl", "range": [30, 90, 10], "at": [640, 420], "length": 1000, "reveal": true})).unwrap();
+    call(&mut s, "number_line_jump", pl(style, json!({"line": "nl", "from": 38, "to": 58, "label": "+20", "id": "j1"}))).unwrap();
+    call(&mut s, "number_line_jump", pl(style, json!({"line": "nl", "from": 58, "to": 73, "label": "+15", "id": "j2"}))).unwrap();
+    s
+}
+
+fn diag_columns(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "layout_columns_addition", pl(style, json!({"a": 478, "b": 256, "op": "+", "at": [640, 360], "id": "col"}))).unwrap();
+    s
+}
+
+fn prim_grid(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "grid_of_squares", pl(style, json!({"rows": 3, "cols": 5, "at": [640, 360], "highlight": {"row": 0, "col": 0, "rows": 3, "cols": 2}, "row_labels": ["3"], "col_labels": ["5"], "id": "gr"}))).unwrap();
+    s
+}
+
+fn prim_scale(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "balance_scale", pl(style, json!({"left": ["x", 2], "right": [7], "id": "sc"}))).unwrap();
+    s
+}
+
+fn prim_box(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "function_box", pl(style, json!({"expression": "2*x+1", "inputs": ["3", "5"], "id": "fb"}))).unwrap();
+    s
+}
+
+fn math_roots_marks(style: &str) -> Session {
+    let mut s = all_on();
+    m_axes(&mut s, [-4.0, 4.0, 1.0], [-3.0, 6.0, 1.0]);
+    call(&mut s, "graph_function", pl(style, json!({"on": "ax", "expr": "x^3-3*x", "id": "f", "style": {"color": "primary", "width": 5}}))).unwrap();
+    call(&mut s, "math_roots", pl(style, json!({"of": "f", "mark": true, "x_range": [-3, 3]}))).unwrap();
+    call(&mut s, "math_extrema", pl(style, json!({"of": "f", "mark": true, "x_range": [-3, 3]}))).unwrap();
+    s
+}
+
+/// Like `pl` for recipes, which have no `reveal` (they script their own timeline).
+fn plr(style: &str, args: serde_json::Value) -> serde_json::Value {
+    let mut a = pl(style, args);
+    a.as_object_mut().unwrap().remove("reveal");
+    a
+}
+
+fn rc_derivative(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "recipe_derivative_slope", plr(style, json!({"f": "sin(x)", "x_range": [-6.3, 6.3]}))).unwrap();
+    s
+}
+fn rc_pythagoras(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "recipe_pythagoras", plr(style, json!({"a": 3, "b": 4}))).unwrap();
+    s
+}
+fn rc_unit_circle(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "recipe_unit_circle", plr(style, json!({"pause_at": 45}))).unwrap();
+    s
+}
+fn rc_riemann(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "recipe_riemann_convergence", plr(style, json!({"f": "0.5*x^2+1", "interval": [0, 3]}))).unwrap();
+    s
+}
+fn rc_transform(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "recipe_function_transform", plr(style, json!({"f": "x^2", "x_range": [-4, 4], "c": 2, "d": 1}))).unwrap();
+    s
+}
+fn rc_vector(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "recipe_vector_addition", plr(style, json!({"u": [3, 1], "v": [1, 3]}))).unwrap();
+    s
+}
+fn rc_numline(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "recipe_number_line_arithmetic", plr(style, json!({"a": 3, "b": 4, "op": "+"}))).unwrap();
+    s
+}
+fn rc_fraction(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "recipe_fraction_compare", plr(style, json!({"fractions": [[3, 4], [2, 3]], "kind": "bars"}))).unwrap();
+    s
+}
+fn rc_angle(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "recipe_angle_sum_triangle", plr(style, json!({"alpha": 50, "beta": 60}))).unwrap();
+    s
+}
+fn rc_limit(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "recipe_limit_approach", plr(style, json!({"f": "(x^2-1)/(x-1)", "a": 1}))).unwrap();
+    s
+}
+fn rc_circle(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "recipe_area_of_circle", plr(style, json!({"slices": 16}))).unwrap();
+    s
+}
+
+fn maths_scenes5() -> Vec<(&'static str, Build)> {
+    vec![("diag_tree", diag_tree), ("diag_jump", diag_jump), ("diag_columns", diag_columns), ("prim_grid", prim_grid), ("prim_scale", prim_scale), ("prim_box", prim_box), ("math_marks", math_roots_marks), ("rc_derivative", rc_derivative), ("rc_pythagoras", rc_pythagoras), ("rc_unit_circle", rc_unit_circle), ("rc_riemann", rc_riemann), ("rc_transform", rc_transform), ("rc_vector", rc_vector), ("rc_numline", rc_numline), ("rc_fraction", rc_fraction), ("rc_angle", rc_angle), ("rc_limit", rc_limit), ("rc_circle", rc_circle)]
+}
+
 fn scenes() -> Vec<(&'static str, Build)> {
     vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror)]
 }
@@ -617,14 +782,16 @@ fn render_showcase() {
     // maths plots: projects/maths/showcase/<name>.png (2.5D, the default) and <name>-flat.png (style "flat"), one large frame each
     let mdir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../projects/maths/showcase");
     std::fs::create_dir_all(&mdir).unwrap();
-    for (name, build) in maths_scenes().into_iter().chain(maths_scenes2()).chain(maths_scenes3()) {
+    for (name, build) in maths_scenes().into_iter().chain(maths_scenes2()).chain(maths_scenes3()).chain(maths_scenes4()).chain(maths_scenes5()) {
         if only.as_ref().is_some_and(|o| !o.split(',').any(|x| x == name)) {
             continue;
         }
         for (suffix, style) in [("", "2.5d"), ("-flat", "flat")] {
             let s = build(style);
             let dur = Compiled::new(s.typed().unwrap()).scene.duration;
-            hero(&s, dur, 1600, &mdir.join(format!("{name}{suffix}.png")));
+            // recipes fade out at the end: look at the middle of their story
+            let at = if name.starts_with("rc_") { dur * 0.6 } else { dur };
+            hero(&s, at, 1600, &mdir.join(format!("{name}{suffix}.png")));
         }
     }
 }

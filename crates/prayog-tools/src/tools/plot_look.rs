@@ -14,7 +14,7 @@ use crate::session::Doc;
 use serde_json::{json, Value};
 
 /// The tools that get the plot look (called at the top level; see `registry::call`).
-pub const TOOLS: [&str; 35] = [
+pub const TOOLS: [&str; 68] = [
     "graph_function", "graph_parametric", "graph_derivative", "graph_point_on", "graph_tangent", "graph_trace", "graph_polar", "graph_secant", "graph_vline",
     "graph_hline", "graph_asymptote", "graph_area", "graph_riemann", "graph_slope_triangle", "graph_tangent_triangle", "graph_intersections",
     "graph_slope_field", "graph_contour", "graph_implicit", "vector_field", "phase_portrait",
@@ -22,7 +22,18 @@ pub const TOOLS: [&str; 35] = [
     "conic", "inequality_region", "argand", "chart", "scatter_fit", "distribution", "venn",
     // M3: on axes (sequence, grid_transform) and on the canvas (counting, traces, mappings, tiles: a panel behind the drawing)
     "sequence", "grid_transform", "number_theory", "combinatorics", "algo_trace", "function_map", "algebra_tiles",
+    // M4: geometry constructions on axes
+    "geo_midpoint", "geo_perpendicular", "geo_parallel", "geo_perp_bisector", "geo_angle_bisector", "geo_foot", "geo_circumcircle", "geo_incircle",
+    "geo_squares_on_sides", "geo_reflect", "geo_rotate", "geo_translate", "geo_dilate", "geo_measure",
+    // M4: diagrams on the canvas, maths marks on axes
+    "diagram_tree", "number_line_jump", "layout_columns_addition", "math_roots", "math_extrema",
+    "grid_of_squares", "balance_scale", "function_box",
+    // M4: maths recipes (their parts are nested calls, which get no look of their own)
+    "recipe_derivative_slope", "recipe_pythagoras", "recipe_unit_circle", "recipe_riemann_convergence", "recipe_function_transform", "recipe_vector_addition", "recipe_number_line_arithmetic", "recipe_fraction_compare", "recipe_angle_sum_triangle", "recipe_limit_approach", "recipe_area_of_circle",
 ];
+
+/// Canvas tools (no axes) whose lines and dots also get the soft shadows and lit beads.
+const CANVAS_STYLED: [&str; 17] = ["recipe_derivative_slope", "recipe_pythagoras", "recipe_unit_circle", "recipe_riemann_convergence", "recipe_function_transform", "recipe_vector_addition", "recipe_number_line_arithmetic", "recipe_fraction_compare", "recipe_angle_sum_triangle", "recipe_limit_approach", "recipe_area_of_circle", "diagram_tree", "number_line_jump", "grid_of_squares", "balance_scale", "function_box", "layout_columns_addition"];
 
 /// Does a call to `tool` with `args` want the 2.5D plot look? True for the plot tools unless `style` is `"flat"`
 /// (or an object with `preset: "flat"`).
@@ -110,8 +121,18 @@ fn ensure_plate(d: &mut Doc, axes: &str) {
     let mut plate = look25::poly(&pid, "plot panel", axes, &[(xr[0], yr[0]), (xr[1], yr[0]), (xr[1], yr[1]), (xr[0], yr[1])], &base, 1.0, style);
     plate["plate_of"] = json!(axes);
     // under the axes: ticks and labels stay on top of it
+    // (recipes may draw their curves before the axes: the panel goes below the first object that uses the axes, not just the axes)
+    // (a group draws at its own place in the list, so its top-level group counts too)
+    let top = |id: &str| -> String {
+        let mut cur = id.to_string();
+        while let Some(g) = arr(&d.scene, "objects").iter().find(|o| kind_of(o) == "group" && arr(o, "children").iter().any(|c| c.as_str() == Some(cur.as_str()))) {
+            cur = obj_id(g).to_string();
+        }
+        cur
+    };
+    let on_axes: Vec<String> = arr(&d.scene, "objects").iter().filter(|o| obj_id(o) == axes || axes_of_obj(d, o).as_deref() == Some(axes)).map(|o| top(obj_id(o))).collect();
     let objs = d.objects_mut();
-    let at = objs.iter().position(|o| obj_id(o) == axes).unwrap_or(0);
+    let at = objs.iter().position(|o| on_axes.iter().any(|i| i == obj_id(o))).unwrap_or(0);
     objs.insert(at, plate);
     // it appears with the axes: `sync_plates` keeps its reveal actions equal to the axes' (after every tool call)
     let gid = arr(&d.scene, "objects").iter().find(|o| kind_of(o) == "group" && arr(o, "children").iter().any(|c| c.as_str() == Some(axes))).map(|o| obj_id(o).to_string());
@@ -132,23 +153,32 @@ fn ensure_plate(d: &mut Doc, axes: &str) {
 /// Give the objects a plot tool just made the plot look: the panel under their axes, shadows and gradients on the objects that
 /// have no style yet (helpers, dashed guides and thin lines are left alone).
 pub fn decorate(d: &mut Doc, created: &[String]) {
+    decorate_with(d, created, false)
+}
+
+fn decorate_with(d: &mut Doc, created: &[String], canvas_styled: bool) {
     let ids = expand(d, created);
-    let mut axes: Option<String> = None;
+    // every axes the tool drew on (recipes use two), in the order they are first used
+    let mut all_axes: Vec<String> = vec![];
     for id in &ids {
         if let Some(a) = find_object(&d.scene, id).and_then(|o| axes_of_obj(d, o)) {
-            axes = Some(a);
-            break;
+            if !all_axes.contains(&a) {
+                all_axes.push(a);
+            }
         }
     }
-    let Some(axes) = axes else { return };
-    if find_object(&d.scene, &axes).is_some_and(|a| a.get("phys_style").is_some()) {
+    let axes: Option<String> = all_axes.iter().find(|a| *a != "canvas").or(all_axes.first()).cloned();
+    if axes.is_none() && !canvas_styled {
+        return;
+    }
+    if axes.as_ref().is_some_and(|a| find_object(&d.scene, a).is_some_and(|a| a.get("phys_style").is_some())) {
         return;
     }
     // the canvas is no plot: diagrams drawn straight on it (Venn) get their own panel from `decorate_for`
-    if axes != "canvas" {
-        ensure_plate(d, &axes);
+    for a in all_axes.iter().filter(|a| *a != "canvas") {
+        ensure_plate(d, a);
     }
-    let chart = axes.ends_with("_frame");
+    let chart = axes.as_ref().is_some_and(|a| a.ends_with("_frame"));
     for o in d.objects_mut().iter_mut() {
         if !ids.iter().any(|i| i == obj_id(o)) || o.get("helper").and_then(Value::as_bool) == Some(true) {
             continue;
@@ -173,9 +203,13 @@ pub fn decorate(d: &mut Doc, created: &[String]) {
         let faint = wd < 2.0 || num(o.get("opacity")).is_some_and(|v| v < 0.6);
         let dashed = o.get("dash").is_some() || faint;
         let st = match kind_of(o) {
+            // the transformed grid lines of grid_transform are thin (width 2): a light line, no shadow
+            "parametric" if !dashed && wd <= 2.0 => None,
             "graph" | "derivative_graph" | "parametric" | "trace" | "tangent" if !dashed => Some(curve_style()),
             "point" => Some(dot_style()),
             "polygon" if o.get("fill").is_some() && o.get("fill_opacity").and_then(Value::as_f64).unwrap_or(1.0) > 0.0 => Some(fill_style()),
+            // an unfilled outline (a reflected or rotated polygon) casts the same soft shadow as a curve
+            "polygon" if !dashed && wd >= 3.0 => Some(curve_style()),
             "segment" | "polyline" if !dashed && wd >= 3.0 => Some(curve_style()),
             "segment" | "polyline" if !dashed && wd >= 2.0 && o.get("arrow").is_some() => Some(arrow_style()),
             "field" => Some(if o.get("mode").and_then(Value::as_str) == Some("slope") { arrow_style() } else { curve_style() }),
@@ -189,7 +223,7 @@ pub fn decorate(d: &mut Doc, created: &[String]) {
 
 /// The look of a tool call: `decorate` for the objects it made, plus the panel of diagrams that sit on the canvas rather than on axes.
 pub fn decorate_for(d: &mut Doc, tool: &str, args: &Value, created: &[String]) {
-    decorate(d, created);
+    decorate_with(d, created, CANVAS_STYLED.contains(&tool));
     if tool == "venn" {
         venn_plate(d, args, created);
     } else if CANVAS_TOOLS.contains(&tool) {
@@ -198,7 +232,7 @@ pub fn decorate_for(d: &mut Doc, tool: &str, args: &Value, created: &[String]) {
 }
 
 /// Tools whose drawing sits on the canvas (no axes): their panel is the tool's `rect` joined with what they drew.
-const CANVAS_TOOLS: [&str; 5] = ["number_theory", "combinatorics", "algo_trace", "function_map", "algebra_tiles"];
+const CANVAS_TOOLS: [&str; 8] = ["grid_of_squares", "number_theory", "combinatorics", "algo_trace", "function_map", "algebra_tiles", "diagram_tree", "layout_columns_addition"];
 
 fn num(v: Option<&Value>) -> Option<f64> {
     match v? {
@@ -267,7 +301,9 @@ fn extent(d: &Doc, ids: &[String]) -> Option<[f64; 4]> {
 /// A raised panel behind a canvas drawing: the tool's `rect` (or its default) joined with the extent of what it drew, a margin around
 /// it, kept inside the viewport; first in the tool's group so it appears with the drawing.
 fn canvas_plate(d: &mut Doc, tool: &str, args: &Value, created: &[String]) {
-    let Some(group) = created.iter().find(|i| find_object(&d.scene, i).is_some_and(|o| kind_of(o) == "group")).cloned() else { return };
+    // the outermost group the tool made (a grid's rows are groups too)
+    let nested = |i: &String| arr(&d.scene, "objects").iter().any(|o| kind_of(o) == "group" && arr(o, "children").iter().any(|c| c.as_str() == Some(i)));
+    let Some(group) = created.iter().find(|i| find_object(&d.scene, i).is_some_and(|o| kind_of(o) == "group") && !nested(i)).cloned() else { return };
     let pid = format!("{group}_plate");
     if find_object(&d.scene, &pid).is_some() || find_object(&d.scene, "canvas").is_none() {
         return;
@@ -282,9 +318,10 @@ fn canvas_plate(d: &mut Doc, tool: &str, args: &Value, created: &[String]) {
     let mut b = [r[0], r[1], r[0] + r[2], r[1] + r[3]];
     match extent(d, &ids) {
         // everything is where it is drawn: hug it
-        Some(e) if matches!(tool, "number_theory" | "combinatorics" | "function_map") => b = e,
-        // parts move (boxes swap, tiles slide): the whole `rect`, and anything beyond it
+        Some(e) if matches!(tool, "number_theory" | "combinatorics" | "function_map" | "diagram_tree" | "layout_columns_addition" | "grid_of_squares" | "algebra_tiles") => b = e,
+        // parts move (boxes swap): the whole `rect`, and anything beyond it
         Some(e) => b = [b[0].min(e[0]), b[1].min(e[1]), b[2].max(e[2]), b[3].max(e[3])],
+        None if matches!(tool, "diagram_tree" | "layout_columns_addition" | "grid_of_squares") => return,
         None => {}
     }
     let vp = d.scene.get("viewport");
@@ -318,7 +355,9 @@ fn panel(d: &Doc, pid: &str, label: &str, pts: &[(f64, f64)]) -> Value {
 
 /// A raised panel under a Venn diagram: the diagram's `rect` (default [240, 100, 800, 540]) in canvas pixels, first in the diagram's group.
 fn venn_plate(d: &mut Doc, args: &Value, created: &[String]) {
-    let Some(group) = created.iter().find(|i| find_object(&d.scene, i).is_some_and(|o| kind_of(o) == "group")).cloned() else { return };
+    // the outermost group the tool made (a grid's rows are groups too)
+    let nested = |i: &String| arr(&d.scene, "objects").iter().any(|o| kind_of(o) == "group" && arr(o, "children").iter().any(|c| c.as_str() == Some(i)));
+    let Some(group) = created.iter().find(|i| find_object(&d.scene, i).is_some_and(|o| kind_of(o) == "group") && !nested(i)).cloned() else { return };
     let pid = format!("{group}_plate");
     if find_object(&d.scene, &pid).is_some() || find_object(&d.scene, "canvas").is_none() {
         return;

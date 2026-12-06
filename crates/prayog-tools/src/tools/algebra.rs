@@ -1059,6 +1059,45 @@ fn plane_mode(s: &mut Session, a: InequalityRegionArgs) -> Result<Outcome> {
             }
             let id = format!("{base}_obj");
             let txt = format!("{} {} = {}", goal, pretty_expr(src.trim()), n(bv));
+            // keep the label off every boundary and the iso-line: try the usual places and take the one that crosses the fewest lines
+            let mut segs: Vec<([f64; 2], [f64; 2])> = cons.iter().filter_map(|k| k.half.as_ref().and_then(|h| line_in_rect(h, xr, yr))).collect();
+            if let Some([oa, ob, _]) = affine_form(&of) {
+                if let Some(q) = line_in_rect(&Half { a: oa, b: ob, c: -(oa * bp[0] + ob * bp[1]), strict: false }, xr, yr) {
+                    segs.push(q);
+                }
+            }
+            let rect_px = crate::scene::find_object(&s.doc().scene, &axes).map(|o| arr(o, "rect").iter().filter_map(Value::as_f64).collect::<Vec<_>>()).filter(|r| r.len() == 4);
+            let (ux, uy) = rect_px.map(|r| (xs / r[2].max(1.0), ys / r[3].max(1.0))).unwrap_or((xs / 700.0, ys / 450.0));
+            let (tw, th) = (0.6 * 24.0 * txt.chars().count() as f64 * ux, 30.0 * uy);
+            let crossings = |at: [f64; 2], al: &str| -> usize {
+                let (l, r) = if al == "right" { (at[0] - tw, at[0]) } else { (at[0], at[0] + tw) };
+                let inside = |p: [f64; 2]| p[0] >= l && p[0] <= r && (p[1] - at[1]).abs() <= th / 2.0;
+                let off = l < xr[0] || r > xr[1] || at[1] + th / 2.0 > yr[1] || at[1] - th / 2.0 < yr[0];
+                let hits = segs.iter().filter(|(p, q)| (0..=80).any(|i| { let t = i as f64 / 80.0; inside([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]) })).count();
+                hits + if off { 100 } else { 0 }
+            };
+            let cands: Vec<([f64; 2], &str)> = vec![
+                (anchor.0, anchor.1),
+                ([xr[0] + xs * 0.03, yr[1] - ys * 0.07], "left"),
+                ([xr[1] - xs * 0.03, yr[1] - ys * 0.07], "right"),
+                ([xr[1] - xs * 0.03, yr[0] + ys * 0.07], "right"),
+                ([xr[0] + xs * 0.03, yr[0] + ys * 0.07], "left"),
+                ([xr[0] + xs * 0.35, yr[1] - ys * 0.07], "left"),
+                ([xr[0] + xs * 0.35, yr[0] + ys * 0.07], "left"),
+            ];
+            let mut best_c = cands[0];
+            let mut best_n = crossings(cands[0].0, cands[0].1);
+            for c in cands.iter().skip(1) {
+                if best_n == 0 {
+                    break;
+                }
+                let k = crossings(c.0, c.1);
+                if k < best_n {
+                    best_n = k;
+                    best_c = *c;
+                }
+            }
+            anchor = (best_c.0, best_c.1);
             mk.make(s, "text_add", id.clone(), json!({"text": txt, "at": anchor.0, "space": axes, "size": 24, "align": anchor.1, "style": {"color": "warn"}}))?;
             mk.anim(s, "anim_fade_in", &id, when + 0.3, 0.5)?;
             when += 0.8;
