@@ -32,7 +32,7 @@ Prayog is an MCP server. Add it to your assistant and ask for a lesson ("make a 
 
 **Claude Desktop extension (.mcpb).** When a release has `prayog-mcp-<version>-<platform>-<arch>.mcpb` files attached, download the one for your machine and open it (or drag it into Claude Desktop, Settings, Extensions). It asks for a workspace folder (default `~/Prayog`) and optional OpenAI / ElevenLabs keys for cloud narration.
 
-**Direct download.** Each [GitHub release](https://github.com/OneWeekendAI/prayog/releases/latest) has `prayog-mcp-<target>.tar.gz` (`.zip` on Windows) for macOS (arm64, x64), Linux (x64, arm64) and Windows (x64), each with a `.sha256`. Unpack it, keep the `web/` folder next to the binary (the live preview and editor serve it), and point your client at the `prayog-mcp` path. macOS archives are being moved to Developer ID signing and notarization; until that lands you may need to allow the binary in System Settings, Privacy and Security.
+**Direct download.** Each [GitHub release](https://github.com/OneWeekendAI/prayog/releases/latest) has `prayog-mcp-<target>.tar.gz` (`.zip` on Windows) for macOS (arm64, x64), Linux (x64, arm64) and Windows (x64), each with a `.sha256`. Unpack it, keep the `web/` folder next to the binary (the live preview and editor serve it), and point your client at the `prayog-mcp` path. macOS archives are not yet signed or notarized, so you may need to allow the binary in System Settings, Privacy and Security.
 
 **cargo.** `cargo install prayog-mcp` installs the server. It does not include the web app, so the live preview and the editor need the `web/` build (see [Building from source](#building-from-source)) and `PRAYOG_WEB_DIST` pointing at its `dist` folder.
 
@@ -51,7 +51,7 @@ Scenes and exports are saved under `PRAYOG_ROOT` (default `~/Prayog` for an inst
   - *3D:* `world3d`, `solid3d`, `surface3d`, `revolve3d`, `vector3d`, `net3d`, `double_integral3d` (projected to 2D objects, so they play in the editor and export like any scene).
   Sample lessons live in `projects/maths/`.
 - **Physics (available, growing).** A general fixed-step solver (`phys_solve`: damped and driven springs, double pendulum, coupled masses, drag, or your own bodies and force formulas) plus 34 `phys_*` tools: projectile, free fall, kinematics, SHM, pendulum, free-body diagrams, energy bars, waves and 2D wave fields, collisions, circular motion, rotation, orbits, gases and PV cycles, particles, fluids, levers, rays and lenses, circuits, induction, electric and magnetic fields, Doppler, Fourier synthesis, coupled oscillators, sky, spacetime and quantum scenes, plus 12 physics recipes. Sample scenes are in `projects/physics/`. Topic coverage is still thinner than maths.
-- **2.5D look.** Shapes can carry a depth look (shadow, extrusion, gradient, rounded corners; presets `flat`, `soft`, `raised`, `extruded`, `glass`). It is in preview on `phys_projectile`, `phys_shm` and `phys_circuit` (`style: "flat"` keeps the old flat look) and is not yet rolled out to the other physics tools.
+- **2.5D look.** Shapes can carry a depth look (shadow, extrusion, gradient, rounded corners; presets `flat`, `soft`, `raised`, `extruded`, `glass`). It is the default for the physics and maths tool groups (a few are skipped: `rearrange`, `math_check_steps`, `math_table_of_values`, `recipe_linear_equation`, and `geo_*` on a bare canvas). Pass `style: "flat"` to get the old flat look.
 - **Chemistry (planned).** Not started.
 
 Export is native: MP4 (H.264, no ffmpeg needed), GIF, PNG frames, contact sheets and WebVTT captions.
