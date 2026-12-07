@@ -8,6 +8,7 @@
 use super::build::n;
 use super::physics::*;
 use super::physics_field::sci;
+use super::physics_look::{box_style, glow_style, is_25d, lit_point, put_curve_fx, put_plate, set_style};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
 use crate::session::{Doc, Session};
@@ -142,6 +143,8 @@ pub struct InductionArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the picture, glowing graph curves with lit dots, a glowing loop and coil, shaded magnet poles and level bars. `flat` is the plain shapes.
+    pub style: Option<String>,
 }
 
 // ---------------------------------------------------------------- helpers
@@ -182,13 +185,19 @@ pub(crate) struct Ctx {
     pub wid: String,
     pub start: f64,
     pub created: Vec<String>,
+    /// The 2.5D look is on.
+    pub look: bool,
 }
 
 impl Ctx {
     pub fn add_at(&mut self, d: &mut Doc, v: Value, at: f64, fade: bool) -> Result<()> {
         let oid = v["id"].as_str().unwrap_or_default().to_string();
         fresh_check(d, &oid)?;
+        let st = if self.look { look_style(&v) } else { None };
         put(d, v);
+        if let Some(st) = st {
+            set_style(d, &oid, st);
+        }
         reveal(d, &oid, at, 0.8, fade);
         self.created.push(oid);
         Ok(())
@@ -197,6 +206,19 @@ impl Ctx {
         let at = self.start;
         self.add_at(d, v, at, fade)
     }
+}
+
+/// The 2.5D `style` of a tool object by what it is: solid filled shapes are shaded, loops and coils glow.
+fn look_style(v: &Value) -> Option<Value> {
+    let id = v["id"].as_str().unwrap_or_default();
+    let col = v["color"].as_str().unwrap_or(C_BODY);
+    if v["type"] == "polygon" && v.get("dash").is_none() && v["fill_opacity"].as_f64().unwrap_or(0.0) >= 0.5 {
+        return Some(box_style());
+    }
+    if id.ends_with("_loop") || id.ends_with("_loop2") || id.ends_with("_res") || id.ends_with("_coil") {
+        return Some(glow_style(col, 10.0, 0.7));
+    }
+    None
 }
 
 /// Where things go: the world, the picture area (world units) and the graph column (pixels).
@@ -259,17 +281,25 @@ fn add_graph(d: &mut Doc, cx: &mut Ctx, id: &str, tr: &str, t0: f64, g: GraphSpe
     let span = hi - lo;
     let ystep = nice_step(span / 4.0);
     let xstep = nice_step(g.xmax / 4.0);
-    cx.add(d, json!({"id": gid, "label": format!("{} graph", g.name), "type": "axes", "x_range": [0, r6(g.xmax), xstep], "y_range": [r6(lo), r6(hi), ystep], "rect": g.rect, "show": true, "tick_format": "decimal", "tick_label_size": 18}), false)?;
+    cx.add(d, json!({"id": gid, "label": format!("{} graph", g.name), "type": "axes", "x_range": [0, r6(g.xmax), xstep], "y_range": [r6(lo), r6(hi), ystep], "rect": g.rect, "show": true, "tick_format": "decimal", "tick_label_size": 20}), false)?;
     for c in &g.curves {
         let (cur, dot) = (format!("{id}_{}_{}", g.name, c.name), format!("{id}_{}_{}_dot", g.name, c.name));
         fresh_check(d, &cur)?;
-        put(d, json!({"id": cur, "label": c.label, "type": "graph", "on": gid, "expr": (c.expr)("x"), "x_range": [0, tr], "color": c.color, "width": 3}));
-        put(d, json!({"id": dot, "type": "point", "on": gid, "x": tr, "y": (c.expr)(tr), "radius": 6, "color": c.color}));
+        let cv = json!({"id": cur, "label": c.label, "type": "graph", "on": gid, "expr": (c.expr)("x"), "x_range": [0, tr], "color": c.color, "width": 3});
+        if cx.look {
+            let gw = World { id: gid.clone(), x: [0.0, g.xmax], y: [lo, hi], rect: g.rect, sx: g.rect[2] / g.xmax, sy: g.rect[3] / span, style25: true };
+            put_curve_fx(d, &cv, &gw, 4.0, t0, &mut cx.created)?;
+        }
+        put(d, cv);
+        put(d, json!({"id": dot, "type": "point", "on": gid, "x": tr, "y": (c.expr)(tr), "radius": if cx.look { 8 } else { 6 }, "color": c.color}));
+        if cx.look {
+            lit_point(d, &dot, c.color);
+        }
         reveal(d, &cur, t0, 0.2, true);
         reveal(d, &dot, t0, 0.2, true);
         cx.created.extend([cur, dot]);
     }
-    let xl = text_obj(&format!("{id}_{}_xlab", g.name), &cx.wid, &g.xlab, [n(g.xmax), n(lo - 0.2 * span)], 20.0, C_MUTED, "right");
+    let xl = text_obj(&format!("{id}_{}_xlab", g.name), &cx.wid, &g.xlab, [n(g.xmax), n(lo - 0.2 * span - 28.0 * span / g.rect[3])], 20.0, C_MUTED, "right");
     let mut xl = xl;
     xl["on"] = json!(gid);
     cx.add(d, xl, false)?;
@@ -354,7 +384,11 @@ fn phys_induction(s: &mut Session, a: InductionArgs) -> Result<Outcome> {
         let lay = Lay::new(&w, a.graphs.unwrap_or(true), a.size)?;
         let tr = format!("{id}_t");
         fresh_tracker_check(d, &tr)?;
-        let mut cx = Ctx { wid: wid.clone(), start, created: vec![] };
+        let look = is_25d(&w, &a.style)?;
+        let mut cx = Ctx { wid: wid.clone(), start, created: vec![], look };
+        if look {
+            put_plate(d, &format!("plate_{id}"), &wid, &w, start, &mut cx.created)?;
+        }
         data = match mode.as_str() {
             "loop" => loop_mode(d, &mut cx, &lay, &a, &id, &tr, t0, dur)?,
             "rc" => rc_mode(d, &mut cx, &lay, &a, &id, &tr, t0, dur)?,

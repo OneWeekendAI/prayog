@@ -7,6 +7,7 @@
 //! expressions evaluated at the starting `u`, so what the tool reports is exactly what it draws.
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{auto_look, is_25d, put_plate};
 use super::physics_rays::{dashed, f1, need_inside, p2};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::lens::{is_real, lens_image, mirror_image};
@@ -49,6 +50,8 @@ pub struct LensArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the rays start 0.8 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the figure, glowing rays, lens and mirror, lit points. `flat` is the plain lines and dots.
+    pub style: Option<String>,
 }
 
 type Pe = [String; 2];
@@ -193,6 +196,10 @@ fn phys_lens(s: &mut Session, a: LensArgs) -> Result<Outcome> {
         need_inside(&w, &[[cx, cy + hh], [cx, cy - hh]], "the lens / mirror")?;
         // ---- scenery: principal axis, the lens / mirror, F and 2F
         let mut cr = vec![];
+        let look = is_25d(&w, &a.style)?;
+        if look {
+            put_plate(d, &format!("plate_{id}"), &wid, &w, start, &mut cr)?;
+        }
         add(d, &mut cr, dashed(seg_obj(&format!("{id}_axis"), &wid, p2(w.x[0], cy), p2(w.x[1], cy), C_MUTED, 2.0, false)), start, 0.8, false)?;
         let elem = format!("{id}_elem");
         add(d, &mut cr, seg_obj(&elem, &wid, p2(cx, cy - hh), p2(cx, cy + hh), if mirror { C_TEXT } else { C_VEL }, if mirror { 6.0 } else { 5.0 }, false), start, 0.8, false)?;
@@ -215,7 +222,33 @@ fn phys_lens(s: &mut Session, a: LensArgs) -> Result<Outcome> {
             (true, true) => "concave mirror",
             (true, false) => "convex mirror",
         };
-        add(d, &mut cr, text_obj(&format!("{id}_name"), &wid, &format!("{name}, f = {} cm", n(f)), p2(cx, cy + hh + 26.0 / w.sy), 22.0, C_TEXT, "center"), start, 0.8, false)?;
+        add(d, &mut cr, text_obj(&format!("{id}_name"), &wid, &format!("{name}, f = {} cm", n(f)), p2(cx + 18.0 / w.sx, cy + hh + 26.0 / w.sy), 22.0, C_TEXT, "left"), start, 0.8, false)?;
+        // the title starts just right of the element: centred on it, it ran into the y axis' top tick label
+        // x tick labels move to the bottom edge of the figure: under the axis they sat on the rays that run below it
+        let xstep = d.objects_mut().iter().find(|o| o["id"] == wid.as_str()).and_then(|o| o["x_range"][2].as_f64()).filter(|s| *s > 0.0);
+        if let Some(st) = xstep {
+            if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == wid.as_str() && o["show_x_axis"] != false) {
+                o["show_x_axis"] = json!(false);
+                o["phys_ticks"] = json!("floor");
+                let mut ticks = vec![];
+                let mut v = (w.x[0] / st).ceil() * st;
+                while v <= w.x[1] + 1e-9 {
+                    // none at the element itself: its label would sit on the element and the y axis
+                    if (v - cx).abs() > 1e-6 {
+                        ticks.push((v, n(v)));
+                    }
+                    v += st;
+                }
+                let px = crate::tools::look25::Px { sx: w.sx, sy: w.sy };
+                for o in crate::tools::look25::floor_ticks(&format!("{id}_xt"), &wid, px, w.y[0], &ticks) {
+                    let oid = o["id"].as_str().unwrap_or_default().to_string();
+                    fresh_check(d, &oid)?;
+                    put(d, o);
+                    reveal(d, &oid, start + 0.2, 0.6, false);
+                    cr.push(oid);
+                }
+            }
+        }
         // focal points: a lens has F on both sides, a mirror one F (and its centre of curvature 2F) on one side
         let side: Vec<f64> = if mirror { vec![-f] } else { vec![f, -f] };
         for (k, fx) in side.iter().enumerate() {
@@ -226,9 +259,10 @@ fn phys_lens(s: &mut Session, a: LensArgs) -> Result<Outcome> {
                 }
                 let pid = format!("{id}_f{k}_{j}");
                 add(d, &mut cr, json!({"id": pid, "label": if j == 0 { "focal point" } else { "twice the focal length" }, "type": "point", "on": wid, "x": n(x), "y": n(cy), "radius": 6, "color": C_MUTED}), start, 0.8, true)?;
+                // the axis tick labels sit just below the axis: F / 2F go below them on the object side (left), above the axis on the right, where the rays run underneath
                 // `{2}F` is a template that renders as `2F`: a bare "2F" would trip the missing-units lint
                 let txt = if j == 0 { "F".to_string() } else { "{2}F".to_string() };
-                add(d, &mut cr, text_obj(&format!("{id}_f{k}_{j}_lbl"), &wid, &txt, p2(x, cy - 26.0 / w.sy), 22.0, C_MUTED, "center"), start, 0.8, false)?;
+                add(d, &mut cr, text_obj(&format!("{id}_f{k}_{j}_lbl"), &wid, &txt, p2(x, cy + if *fx < 0.0 { -74.0 } else { 26.0 } / w.sy), 22.0, C_MUTED, "center"), start, 0.8, false)?;
             }
         }
         // ---- the object arrow and its label
@@ -255,7 +289,61 @@ fn phys_lens(s: &mut Session, a: LensArgs) -> Result<Outcome> {
         }
         add(d, &mut cr, img, ti, 0.5, true)?;
         let ilabel = format!("{} image", if real { "real" } else { "virtual" });
-        add(d, &mut cr, text_obj(&format!("{id}_image_lbl"), &wid, &ilabel, [ix.clone(), format!("{}+{}*{}+{}", q(cy), m_e, q(h), q(sgn * 26.0 / w.sy))], 22.0, C_NET, "center"), ti, 0.5, true)?;
+        // where the label goes: the first spot (at the final picture) clear of every ray, the image arrow and the other labels; the
+        // default is just beyond the image tip, but the rays converge there and the F / 2F labels sit below the axis
+        let (lsz, lw) = ((22.0 * LABEL_SCALE).round(), prayog_core::text::text_width(&ilabel, (22.0 * LABEL_SCALE).round() as f32) as f64);
+        let (tipx, tipy) = (ev(&ix, &ut, u1)?, ev(&iy, &ut, u1)?);
+        // the image arrow, the object arrow, the principal axis and the element
+        let mut segs: Vec<[f64; 4]> = vec![[tipx, cy, tipx, tipy], [ev(&px, &ut, u1)?, cy, ev(&px, &ut, u1)?, cy + h], [w.x[0], cy, w.x[1], cy], [cx, cy - hh, cx, cy + hh]];
+        for r in &rays {
+            for l in &r.2 {
+                segs.push([ev(&l.a[0], &ut, u1)?, ev(&l.a[1], &ut, u1)?, ev(&l.b[0], &ut, u1)?, ev(&l.b[1], &ut, u1)?]);
+            }
+        }
+        // text boxes [x0, y0, x1, y1] in world units for a label anchored at (x, y)
+        let tbox = |x: f64, y: f64, wpx: f64, al: &str| -> [f64; 4] {
+            let (x0, x1) = match al {
+                "left" => (x, x + wpx / w.sx),
+                "right" => (x - wpx / w.sx, x),
+                _ => (x - wpx / 2.0 / w.sx, x + wpx / 2.0 / w.sx),
+            };
+            [x0 - 6.0 / w.sx, y - (0.2 * lsz + 6.0) / w.sy, x1 + 6.0 / w.sx, y + (0.9 * lsz + 6.0) / w.sy]
+        };
+        let mut others: Vec<[f64; 4]> = vec![
+            tbox(ev(&px, &ut, u1)?, cy + h + 26.0 / w.sy, prayog_core::text::text_width("object", lsz as f32) as f64, "center"),
+            // readouts (top left) and the title (top, right of the element)
+            [w.x[0], w.y[1] - 140.0 / w.sy, w.x[0] + 340.0 / w.sx, w.y[1]],
+            [cx, w.y[1] - 44.0 / w.sy, w.x[1], w.y[1]],
+            // tick labels along the bottom edge
+            [w.x[0], w.y[0], w.x[1], w.y[0] + 40.0 / w.sy],
+        ];
+        for fx in &side {
+            for mult in [1.0, 2.0] {
+                let x = cx + fx * mult;
+                others.push(tbox(x, cy + if *fx < 0.0 { -74.0 } else { 26.0 } / w.sy, 2.0 * lsz, "center"));
+                others.push([x - 9.0 / w.sx, cy - 9.0 / w.sy, x + 9.0 / w.sx, cy + 9.0 / w.sy]);
+            }
+        }
+        let hits = |b: [f64; 4]| -> bool {
+            others.iter().any(|o| b[0] < o[2] && o[0] < b[2] && b[1] < o[3] && o[1] < b[3])
+                || segs.iter().any(|g| (0..=120).any(|k| {
+                    let t = k as f64 / 120.0;
+                    let (x, y) = (g[0] + (g[2] - g[0]) * t, g[1] + (g[3] - g[1]) * t);
+                    x > b[0] && x < b[2] && y > b[1] && y < b[3]
+                }))
+                || b[0] < w.x[0] || b[2] > w.x[1] || b[1] < w.y[0] || b[3] > w.y[1]
+        };
+        let dflt = sgn * if mirror { 26.0 } else { 44.0 };
+        let mut spot = ("center", 0.0, dflt);
+        'find: for dy in [dflt, -dflt, 2.0 * dflt, -2.0 * dflt, 3.0 * dflt, -3.0 * dflt, 4.5 * dflt, -4.5 * dflt] {
+            for (al, dx) in [("center", 0.0), ("left", 16.0), ("right", -16.0), ("left", 60.0), ("right", -60.0)] {
+                if !hits(tbox(tipx + dx / w.sx, tipy + dy / w.sy, lw, al)) {
+                    spot = (al, dx, dy);
+                    break 'find;
+                }
+            }
+        }
+        add(d, &mut cr, text_obj(&format!("{id}_image_lbl"), &wid, &ilabel, [format!("{}+{}", ix, n(spot.1 / w.sx)), format!("{}+{m_e}*{}+{}", q(cy), q(h), n(spot.2 / w.sy))], 22.0, C_NET, spot.0), ti, 0.5, true)?;
         // ---- readouts (live: they read the tracker)
         let (rx, mut ry) = (w.x[0] + 12.0 / w.sx, w.y[1] - 22.0 / w.sy);
         let lines: Vec<(&str, String, &str)> = vec![
@@ -307,6 +395,9 @@ fn phys_lens(s: &mut Session, a: LensArgs) -> Result<Outcome> {
         if let Some(sw) = a.sweep {
             data["v_end"] = json!(r6(image_of(sw[1]).0));
             data["m_end"] = json!(r6(image_of(sw[1]).1));
+        }
+        if look {
+            auto_look(d, &cr, &[]);
         }
         created = cr;
         if a.fade_out.unwrap_or(false) {

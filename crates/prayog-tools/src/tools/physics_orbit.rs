@@ -3,7 +3,9 @@
 //! `a (cos E - e), b sin E` from the focus, and the tracker E follows keyframes read off the RK4 trace, so the
 //! timing (fast at perihelion, slow at aphelion) is the simulation's, the path is the exact ellipse.
 use super::build::n;
+use super::look25;
 use super::physics::*;
+use super::physics_look::{is_25d, put_halo, sphere_body};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::{integrate, interp};
 use crate::registry::ToolDef;
@@ -61,6 +63,13 @@ pub struct OrbitArgs {
     pub marks: Option<bool>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a glowing sun, a shaded sphere planet, a glowing orbit path and trail over a faint orbital-plane disc. `flat` is the plain dots and lines.
+    pub style: Option<String>,
+}
+
+/// Gradient and glow of the sun disc.
+fn set_sun_look(d: &mut crate::session::Doc, id: &str) {
+    super::physics_look::set_style(d, id, json!({"gradient": {"kind": "radial", "stops": ["#fff6c8", "#ffcf4a", "#e8801a"]}, "shadow": {"dx": 0, "dy": 0, "blur": 26, "color": "#ffb347", "opacity": 0.9}}));
 }
 
 fn shoelace(p: &[[f64; 2]]) -> f64 {
@@ -152,6 +161,7 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
         if a.hide_axes.unwrap_or(false) {
             d.objects_mut().iter_mut().filter(|o| o["id"] == wid.as_str()).for_each(|o| o["show"] = json!(false));
         }
+        let look = is_25d(&w, &a.style)?;
         let start = default_start(d, a.start);
         let t0 = start + 0.8;
         // an orbit that starts with the scene (t = 0) shows its whole picture on the first frame
@@ -165,10 +175,32 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
         for i in [&sid, &sl, &pid] {
             fresh_check(d, i)?;
         }
-        put(d, json!({"id": sid, "label": "sun", "type": "point", "on": wid, "x": fx, "y": fy, "radius": 14, "color": C_BODY}));
+        let mut glow_ids = vec![];
+        if look {
+            // behind everything: the orbital plane as a faint lit disc, a halo around the sun and a glow along the path
+            let (pl, hl, gl) = (format!("{id}_plane"), format!("{id}_sun_glow"), format!("{id}_path_glow"));
+            fresh_check(d, &gl)?;
+            let pts: Vec<(f64, f64)> = (0..64).map(|i| std::f64::consts::TAU * i as f64 / 64.0).map(|t| (sun[0] + sa * (t.cos() - se), sun[1] + sb * t.sin())).collect();
+            let st = json!({"gradient": {"kind": "radial", "stops": [look25::rgba("#ffcf4a", 0.16), look25::rgba(look25::COOL_ACC, 0.07), look25::rgba(look25::COOL_ACC, 0.0)]}});
+            fresh_check(d, &pl)?;
+            look25::put_all(d, vec![look25::poly(&pl, "orbital plane", &wid, &pts, look25::COOL_ACC, 1.0, st)])?;
+            put_halo(d, &hl, &wid, &w, sun[0], sun[1], 70.0, "#ffb347", 0.55)?;
+            put(d, json!({"id": gl, "label": "orbit glow", "type": "parametric", "on": wid, "x": format!("({fx})+({})*(cos(s)-({}))", n(sa), n(se)), "y": format!("({fy})+({})*sin(s)", n(sb)),
+                "s_range": [0, std::f64::consts::TAU], "color": look25::COOL_ACC, "width": 9, "opacity": "0.16"}));
+            glow_ids = vec![pl, hl, gl];
+        }
+        let sun_col = if look { "#ffcf4a" } else { C_BODY };
+        put(d, json!({"id": sid, "label": "sun", "type": "point", "on": wid, "x": fx, "y": fy, "radius": if look { 17 } else { 14 }, "color": sun_col}));
+        if look {
+            set_sun_look(d, &sid);
+        }
         put(d, text_obj(&sl, &wid, "Sun", [fx.clone(), n(sun[1] + 24.0 / w.sy)], 20.0, C_MUTED, "center"));
         put(d, json!({"id": pid, "label": "orbit", "type": "parametric", "on": wid, "x": format!("({fx})+({})*(cos(s)-({}))", n(sa), n(se)), "y": format!("({fy})+({})*sin(s)", n(sb)),
             "s_range": [0, std::f64::consts::TAU], "color": C_MUTED, "width": 2, "dash": [8, 6]}));
+        for g in &glow_ids {
+            reveal(d, g, start, 0.6, g != &glow_ids[2]);
+        }
+        created.extend(glow_ids.clone());
         reveal(d, &sid, start, 0.5, true);
         reveal(d, &sl, start, 0.5, false);
         reveal(d, &pid, start + ro(0.2), 0.8, false);
@@ -177,12 +209,24 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
             let tid = format!("{id}_trail");
             fresh_check(d, &tid)?;
             put(d, json!({"id": tid, "label": "trail", "type": "parametric", "on": wid, "x": format!("({fx})+({})*(cos(s)-({}))", n(sa), n(se)), "y": format!("({fy})+({})*sin(s)", n(sb)),
-                "s_range": [0, et], "color": C_MUTED, "width": 3}));
+                "s_range": [0, et], "color": if look { look25::COOL_ACC } else { C_MUTED }, "width": 3}));
             reveal(d, &tid, start + ro(0.6), 0.3, true);
+            if look {
+                let tg = format!("{id}_trail_glow");
+                fresh_check(d, &tg)?;
+                put(d, json!({"id": tg, "label": "trail glow", "type": "parametric", "on": wid, "x": format!("({fx})+({})*(cos(s)-({}))", n(sa), n(se)), "y": format!("({fy})+({})*sin(s)", n(sb)),
+                    "s_range": [0, et], "color": look25::COOL_ACC, "width": 9, "opacity": "0.28"}));
+                reveal(d, &tg, start + ro(0.6), 0.3, true);
+                created.push(tg);
+            }
             created.push(tid);
         }
-        let size = a.size.unwrap_or(0.028 * (w.x[1] - w.x[0]));
-        super::physics::make_body(d, &super::physics::BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: Some(C_TEXT.into()), start: Some(start + ro(0.3)), reveal: Some(true), style: None })?;
+        let size = a.size.unwrap_or(if look { 0.045 } else { 0.028 } * (w.x[1] - w.x[0]));
+        let body_col = if look { "#4aa3ff" } else { C_TEXT };
+        super::physics::make_body(d, &super::physics::BodyArgs { id: id.clone(), kind: Some("ball".into()), world: Some(wid.clone()), x: Some(Coord::Expr(xe.clone())), y: Some(Coord::Expr(ye.clone())), size: Some(size), label: None, color: Some(body_col.into()), start: Some(start + ro(0.3)), reveal: Some(true), style: look.then(|| "none".to_string()) })?;
+        if look {
+            sphere_body(d, &id, &wid, &w, (size * w.sx / 2.0).clamp(5.0, 60.0), body_col)?;
+        }
         created.push(id.clone());
         // velocity arrow (length proportional to speed) and static speed marks at perihelion / aphelion
         let nmean = (gm / (sa * sa * sa)).sqrt();

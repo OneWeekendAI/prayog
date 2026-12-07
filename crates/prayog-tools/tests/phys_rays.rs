@@ -195,3 +195,15 @@ fn fade_out_and_two_tools_side_by_side() {
     assert!(o.data["fade_out_at"].is_number() && o.data["end"].is_number());
     valid(&s);
 }
+
+/// The block label must not sit on the upper ray, which climbs to the right of the block's top-left corner:
+/// it is right-aligned and ends at the block's left edge (the ray is lower there).
+#[test]
+fn shadow_block_label_clear_of_upper_ray() {
+    let mut s = session();
+    run(&mut s, json!({"id": "rays", "mode": "shadow", "source": [-4, 0], "block": [-1, -0.5, 0.5], "screen_x": 3, "start": 0}));
+    let l = obj(&s, "rays_block_lbl").expect("block label");
+    assert_eq!(l["align"], "right", "label must extend leftwards, away from the rising ray");
+    let x = |e: &Value| Expr::parse(&e.as_str().map(str::to_string).unwrap_or_else(|| e.to_string())).unwrap().eval(&[]).unwrap();
+    assert!(x(&l["at"][0]) <= -1.0 + 1e-9, "label ends at or left of the block's left edge");
+}

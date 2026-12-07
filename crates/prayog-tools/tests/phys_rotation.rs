@@ -220,3 +220,65 @@ fn rolling_readouts_false_drops_only_the_header_texts() {
     }
     assert_eq!(ia.len(), ib.len() + 3);
 }
+
+fn has(s: &Session, id: &str) -> bool {
+    s.scene()["objects"].as_array().unwrap().iter().any(|o| o["id"] == id)
+}
+
+fn lint_ok(s: &mut Session) {
+    let lint = call(s, "lint_scene", json!({})).unwrap();
+    let iss = lint.data.get("issues").and_then(Value::as_array).cloned().unwrap_or_default();
+    assert!(iss.is_empty(), "{iss:#?}");
+}
+
+#[test]
+fn rotation_is_25d_by_default_and_flat_on_request() {
+    // torque: extruded rod, hub, angular arrow
+    let mut s = session();
+    let o = run(&mut s, json!({"id": "t", "mode": "torque", "start": 0}));
+    for id in ["t_rod_d1", "t_rod_d4", "t_rod_hi", "t_hub_lit", "t_turn", "t_turn_head", "t_pivot_shadow"] {
+        assert!(has(&s, id), "{id}");
+    }
+    assert!(obj(&s, "t_pivot")["style"]["gradient"].is_object());
+    assert!((f(&o, "tau") - 12.0).abs() < 1e-9, "numerics unchanged");
+    valid(&s);
+    lint_ok(&mut s);
+    // rolling on an incline: thickness, contact shadow, lit body
+    let mut r = session();
+    run(&mut r, json!({"id": "r", "mode": "rolling", "shape": "cylinder", "angle": 25, "start": 0}));
+    for id in ["r_body_d1", "r_body_d5", "r_shadow", "r_incline_d1", "r_omega_arc"] {
+        assert!(has(&r, id), "{id}");
+    }
+    assert!(obj(&r, "r_body")["style"]["gradient"].is_object());
+    valid(&r);
+    lint_ok(&mut r);
+    // banked
+    let mut b = session();
+    run(&mut b, json!({"id": "b", "mode": "banked", "angle": 20, "start": 0}));
+    assert!(has(&b, "b_car_d1") && has(&b, "b_road_d1") && has(&b, "b_track_edge"));
+    valid(&b);
+    // flat: none of it, on a 2.5D world
+    for args in [json!({"id": "t", "mode": "torque"}), json!({"id": "t", "mode": "rolling", "angle": 25}), json!({"id": "t", "mode": "banked"})] {
+        let mut f = session();
+        let mut a = args.clone();
+        a["style"] = json!("flat");
+        a["start"] = json!(0);
+        run(&mut f, a);
+        let all = f.scene()["objects"].as_array().unwrap().iter().map(|o| o["id"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+        for id in all.iter().filter(|i| i.starts_with("t_")) {
+            assert!(!id.contains("_d1") && !id.contains("_hub") && !id.contains("_turn") && !id.contains("_shadow") && !id.contains("_hi") && !id.contains("_arc") && !id.contains("_edge"), "{id}");
+        }
+        for o in f.scene()["objects"].as_array().unwrap() {
+            if o["id"].as_str().unwrap().starts_with("t_") {
+                assert!(o.get("style").is_none(), "{}", o["id"]);
+            }
+        }
+    }
+    // flat inherited from a flat world
+    let mut w = Session::default();
+    w.enabled = prayog_tools::toolsets().iter().map(|t| t.0.to_string()).collect();
+    call(&mut w, "scene_new", json!({})).unwrap();
+    call(&mut w, "phys_world", json!({"x_min": 0, "x_max": 16, "y_min": 0, "y_max": 9, "style": "flat", "start": 0})).unwrap();
+    run(&mut w, json!({"id": "t", "mode": "torque", "start": 0}));
+    assert!(!has(&w, "t_rod_d1"));
+}

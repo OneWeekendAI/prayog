@@ -38,6 +38,8 @@ macro_rules! recipe_args {
             pub accent: Option<String>,
             /// Start time in seconds of the recipe's first beat (default: right after everything built so far). A storyboard uses it to overlap the next beat with the previous one's fade-out.
             pub start: Option<f64>,
+            /// `"flat"` (or `{"preset": "flat"}`) turns the 2.5D look off: no panels, shadows or gradients. Default: the restrained 2.5D look.
+            pub style: Option<serde_json::Value>,
             $($body)*
         }
         impl $name {

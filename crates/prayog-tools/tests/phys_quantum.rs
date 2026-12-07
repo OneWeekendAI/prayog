@@ -254,3 +254,16 @@ fn tool_reports_numbers_and_bad_input_errors() {
         assert!(call(&mut session(), "phys_quantum", bad.clone()).is_err(), "{bad}");
     }
 }
+
+/// The transition label of a short arrow (3 -> 2, the Balmer red line) used to sit at the arrow's midpoint, between two
+/// crowded level lines, so a line struck through the text. It now sits below both levels.
+#[test]
+fn short_transition_label_is_not_struck_by_a_level_line() {
+    let mut s = session();
+    run(&mut s, json!({"id": "q", "mode": "hydrogen", "n_from": 3, "n_to": 2, "start": 0}));
+    let num = |v: &Value| -> f64 { prayog_core::expr::Expr::parse(&v.as_str().map(str::to_string).unwrap_or_else(|| v.to_string())).unwrap().eval(&[]).unwrap() };
+    let find = |id: &str| s.scene()["objects"].as_array().unwrap().iter().find(|o| o["id"] == id).unwrap_or_else(|| panic!("no {id}")).clone();
+    let lbl_y = num(&find("q_arrow_lbl")["at"][1]);
+    let (y3, y2) = (num(&find("q_lv3")["from"][1]), num(&find("q_lv2")["from"][1]));
+    assert!(lbl_y < y3.min(y2), "label y {lbl_y} must be below both levels ({y3}, {y2}), not between them");
+}

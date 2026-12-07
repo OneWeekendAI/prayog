@@ -8,7 +8,9 @@
 //! negative colour (opacity 0) through grey to the positive colour (opacity 1) exactly as the displacement does, with
 //! playback exact and scrubbable. `intensity: true` instead gives a static map of the time-averaged intensity.
 use super::build::n;
+use super::look25;
 use super::physics::*;
+use super::physics_look::{is_25d, lit_point, put_halo, set_style};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::wavefield::*;
 use crate::registry::ToolDef;
@@ -79,6 +81,8 @@ pub struct WavefieldArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the animation starts 0.8 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): the picture is a thick raised slab with a soft shadow, the barrier is an extruded wall and the sources are glowing lit beads. `flat` is the plain grid.
+    pub style: Option<String>,
 }
 
 const MAX_CELLS: usize = 4800;
@@ -147,6 +151,7 @@ fn phys_wavefield(s: &mut Session, a: WavefieldArgs) -> Result<Outcome> {
     let mut t_end = 0.0;
     s.edit(|d| {
         let w = get_world(d, &wid)?;
+        let look = is_25d(&w, &a.style)?;
         let start = default_start(d, a.start);
         t_end = start + dur;
         let (xw, yh) = (w.x[1] - w.x[0], w.y[1] - w.y[0]);
@@ -293,13 +298,33 @@ fn phys_wavefield(s: &mut Session, a: WavefieldArgs) -> Result<Outcome> {
             push(d, o, &mut created)?;
             cell_ids.push(cid);
         }
+        if look {
+            let ang = (look25::OBL_DY / look25::OBL_DX).atan().to_degrees();
+            set_style(d, &format!("{id}_base"), json!({"extrude": {"depth": 14, "angle": ang, "side_shade": 0.5}, "border": {"color": "#9db0e0", "width": 1.2},
+                "shadow": {"dx": 6, "dy": 12, "blur": 20, "color": "#000000", "opacity": 0.55}}));
+        }
         let gid = format!("{id}_cells");
         push(d, json!({"id": gid, "label": "wave field", "type": "group", "children": cell_ids}), &mut created)?;
         for (b, bl) in barrier.iter().enumerate() {
-            push(d, json!({"id": format!("{id}_bar{b}"), "label": "barrier", "type": "polygon", "on": wid, "closed": true, "color": "#dfe6ee", "width": 2, "fill": "#2b3440", "fill_opacity": 1.0, "points": quad(bl[0], bl[1], bl[2], bl[3])}), &mut created)?;
+            let bid = format!("{id}_bar{b}");
+            push(d, json!({"id": bid, "label": "barrier", "type": "polygon", "on": wid, "closed": true, "color": "#dfe6ee", "width": 2, "fill": "#2b3440", "fill_opacity": 1.0, "points": quad(bl[0], bl[1], bl[2], bl[3])}), &mut created)?;
+            if look {
+                let ang = (look25::OBL_DY / look25::OBL_DX).atan().to_degrees();
+                set_style(d, &bid, json!({"gradient": {"kind": "linear", "angle": 0, "stops": ["#6b7889", "#2b3440"]}, "extrude": {"depth": 18, "angle": ang, "side_shade": 0.5},
+                    "shadow": {"dx": 5, "dy": 8, "blur": 12, "color": "#000000", "opacity": 0.6}}));
+            }
         }
         for (k, m) in markers.iter().enumerate() {
-            push(d, json!({"id": format!("{id}_s{k}"), "label": "wave source", "type": "point", "on": wid, "x": n(m[0]), "y": n(m[1]), "radius": 8, "color": "#ffffff"}), &mut created)?;
+            let sid = format!("{id}_s{k}");
+            if look {
+                let hid = format!("{id}_s{k}_halo");
+                put_halo(d, &hid, &wid, &w, m[0], m[1], 26.0, "#ffffff", 0.5)?;
+                created.push(hid);
+            }
+            push(d, json!({"id": sid, "label": "wave source", "type": "point", "on": wid, "x": n(m[0]), "y": n(m[1]), "radius": if look { 10 } else { 8 }, "color": "#ffffff"}), &mut created)?;
+            if look {
+                lit_point(d, &sid, "#ffffff");
+            }
         }
         // cells are hidden by the group, so only top-level objects are revealed
         let tops: Vec<String> = created.iter().filter(|c| !c.starts_with(&format!("{id}_c")) || **c == gid).cloned().collect();

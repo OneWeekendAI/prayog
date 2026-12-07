@@ -16,7 +16,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 pub fn defs() -> Vec<ToolDef> {
-    vec![tool!("phys_circuit", "physics", 2, "A DC circuit in a world: rectangular loop with a battery (V volts) on the left, resistors drawn as zig-zags (ohm), an optional bulb (glow scales with its power I^2 R) and a switch on the bottom (closed, open, or closing at time `switch_at`). Layouts: `single` (one load), `series` (2 to 4 resistors), `parallel` (two branches between two junctions). Current is shown as dots moving along the wires, speed proportional to the current, none where no current flows and none at all with the switch open. Labels show V, I (A), R (Ohm) and each branch current. Returns v, r_total, i_total, branch_currents[], junctions[{in,out}] (currents into and out of each junction), powers, bulb brightness and the charge trackers (tracker end value / duration = current).", CircuitArgs, r#"{"id":"circ","layout":"parallel","v":9,"resistors":[6,3]}"#, phys_circuit)]
+    vec![tool!("phys_circuit", "physics", 2, "A DC circuit in a world: rectangular loop with a battery (V volts) on the left, resistors drawn as zig-zags (ohm), an optional bulb (glow scales with its power I^2 R) and a switch on the bottom (closed, open, or closing at time `switch_at`). Layouts: `single` (one load), `series` (2 to 4 resistors), `parallel` (two branches between two junctions). Current is shown as dots moving along the wires, speed proportional to the current, none where no current flows and none at all with the switch open. Labels show V, I (A), R (Ω) and each branch current. Returns v, r_total, i_total, branch_currents[], junctions[{in,out}] (currents into and out of each junction), powers, bulb brightness and the charge trackers (tracker end value / duration = current).", CircuitArgs, r#"{"id":"circ","layout":"parallel","v":9,"resistors":[6,3]}"#, phys_circuit)]
 }
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
@@ -368,7 +368,7 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
                 let v = json!({"id": zid, "label": "resistor", "type": "polyline", "on": wid, "points": pts, "closed": false, "color": col, "width": 4});
                 c.add(d, v, start, false)?;
             }
-            let rtext = format!("R{} = {} Ohm", k + 1, f3(rs[k]));
+            let rtext = format!("R{} = {} Ω", k + 1, f3(rs[k]));
             let (up, down) = if look { (px(if is_bulb { 30.0 } else { 40.0 }), px(34.0)) } else { (px(30.0), px(30.0)) };
             c.text(d, &format!("{rname}_lbl"), &rtext, [cx, cy + half_h + up], col, "center")?;
             if parallel || is_bulb {
@@ -423,7 +423,7 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
         }
         // ---- total readouts under the loop
         let (ry, iy) = if look { (px(82.0), px(122.0)) } else { (px(44.0), px(82.0)) };
-        c.text(d, "r", &format!("R = {} Ohm", f3(sol.r_total)), [xm, y0 - ry], C_TEXT, "center")?;
+        c.text(d, "r", &format!("R = {} Ω", f3(sol.r_total)), [xm, y0 - ry], C_TEXT, "center")?;
         c.readout(d, "i", &format!("I = {} A", f3(sol.i_total)), "I = 0 A", [xm, y0 - iy], C_ACC)?;
         // ---- current dots: charge trackers q = I t, speed proportional to the current
         let n_br = if parallel { 3 } else { 1 };
@@ -496,7 +496,7 @@ fn phys_circuit(s: &mut Session, a: CircuitArgs) -> Result<Outcome> {
         }
         Ok(())
     })?;
-    let summary = format!("circuit `{id}`: {layout}, V = {} V, R = {} Ohm, I = {} A", f3(v), f3(sol.r_total), f3(sol.i_total));
+    let summary = format!("circuit `{id}`: {layout}, V = {} V, R = {} Ω, I = {} A", f3(v), f3(sol.r_total), f3(sol.i_total));
     Ok(Outcome::new(summary).created(created).data(data))
 }
 

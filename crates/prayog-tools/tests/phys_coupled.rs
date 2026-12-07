@@ -166,3 +166,40 @@ fn bad_input_is_rejected() {
         assert!(call(&mut session(), "phys_coupled", bad.clone()).is_err(), "{bad}");
     }
 }
+
+fn has(s: &Session, id: &str) -> bool {
+    s.scene()["objects"].as_array().unwrap().iter().any(|o| o["id"] == id)
+}
+
+#[test]
+fn coupled_is_25d_by_default_and_flat_on_request() {
+    for (args, only25) in [
+        (json!({"id": "cm", "mode": "modes", "show_graph": false, "start": 0}), vec!["cm_floor_box_top", "cm_wall_l_slab_front", "cm_wall_r_slab_shadow", "cm_spring1_core", "cm_m1_box_front", "cm_m2_shadow"]),
+        (json!({"id": "cp", "mode": "double_pendulum", "show_graph": false, "start": 0}), vec!["cp_a1_lit", "cp_b2_spec", "cp_hub_lit"]),
+    ] {
+        let mut s = session();
+        let o = run(&mut s, args.clone());
+        for id in &only25 {
+            assert!(has(&s, id), "{id}");
+        }
+        let _ = items(&s, 0.0);
+        let lint = call(&mut s, "lint_scene", json!({})).unwrap();
+        let iss = lint.data.get("issues").and_then(Value::as_array).cloned().unwrap_or_default();
+        assert!(iss.is_empty(), "{iss:#?}");
+        let mut a = args.clone();
+        a["style"] = json!("flat");
+        let mut f = session();
+        let of = run(&mut f, a);
+        for id in &only25 {
+            assert!(!has(&f, id), "{id} in flat");
+        }
+        assert_eq!(o.data["end"], of.data["end"], "timing unchanged");
+        // flat inherited from a flat world
+        let mut w = Session::default();
+        w.enabled = prayog_tools::toolsets().iter().map(|t| t.0.to_string()).collect();
+        call(&mut w, "scene_new", json!({})).unwrap();
+        call(&mut w, "phys_world", json!({"x_min": 0, "x_max": 16, "y_min": 0, "y_max": 9, "ground": false, "style": "flat", "start": 0})).unwrap();
+        run(&mut w, args);
+        assert!(!has(&w, only25[0]));
+    }
+}

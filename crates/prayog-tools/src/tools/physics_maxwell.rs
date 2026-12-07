@@ -4,6 +4,7 @@
 //! (three Gaussian components of variance kT/m), so the dots' own speeds follow the curve. The maths lives in `crate::physics::maxwell`.
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{glow_style, is_25d, lit_point, put_curve_fx, put_plate, set_style};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::maxwell::*;
 use crate::physics::particles::{temp_colour, Rng};
@@ -41,6 +42,8 @@ pub struct MaxwellArgs {
     pub start: Option<f64>,
     /// Size of the box-and-curve picture: a scale 0.3 to 2.5 of the default area or `[width, height]` in world units (centred; default unchanged).
     pub size: Option<crate::tools::physics::SizeArg>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the box and the curve, lit speed-coloured dots, a glowing box and a glowing curve with a soft shadow. `flat` is the plain dots and lines.
+    pub style: Option<String>,
 }
 
 fn f9(v: f64) -> String {
@@ -116,6 +119,10 @@ fn phys_maxwell(s: &mut Session, a: MaxwellArgs) -> Result<Outcome> {
         let sample_rms = (ps.iter().map(|p| p.speed * p.speed).sum::<f64>() / np as f64).sqrt();
         ensure_tracker(d, &tk, 0.0)?;
         tween(d, &tk, 0.0, dur, start, dur)?;
+        let look = is_25d(&w, &a.style)?;
+        if look {
+            put_plate(d, &format!("plate_{id}"), &wid, &w, start, &mut created)?;
+        }
         let mut add = |d: &mut Doc, v: Value, at: f64, fade: bool| -> Result<()> {
             let oid = v["id"].as_str().unwrap_or_default().to_string();
             fresh_check(d, &oid)?;
@@ -126,6 +133,9 @@ fn phys_maxwell(s: &mut Session, a: MaxwellArgs) -> Result<Outcome> {
         };
         let corners = json!([[n(bx0), n(by0)], [n(bx1), n(by0)], [n(bx1), n(by1)], [n(bx0), n(by1)]]);
         add(d, json!({"id": format!("{id}_box"), "label": "box", "type": "polygon", "on": wid, "closed": true, "color": C_MUTED, "width": 4, "points": corners}), start, false)?;
+        if look {
+            set_style(d, &format!("{id}_box"), glow_style(C_MUTED, 10.0, 0.5));
+        }
         let fold_e = |x0: f64, v: f64, lo: f64, hi: f64| {
             let l = hi - lo;
             format!("{}-abs(mod({}+({})*{tk},{})-{})", n(hi), f9(x0 - lo), f9(v), f9(2.0 * l), f9(l))
@@ -133,6 +143,9 @@ fn phys_maxwell(s: &mut Session, a: MaxwellArgs) -> Result<Outcome> {
         for (k, p) in ps.iter().enumerate() {
             let col = temp_colour(p.speed, 0.0, vmax_col);
             add(d, json!({"id": format!("{id}_p{k}"), "label": "particle", "type": "point", "on": wid, "x": fold_e(p.x0[0], p.v[0], gx0, gx1), "y": fold_e(p.x0[1], p.v[1], gy0, gy1), "radius": rad, "color": col}), start, true)?;
+            if look {
+                lit_point(d, &format!("{id}_p{k}"), &col);
+            }
         }
         // colour legend under the box
         let py = |p: f64| p / w.sy;
@@ -152,11 +165,17 @@ fn phys_maxwell(s: &mut Session, a: MaxwellArgs) -> Result<Outcome> {
         let rect = [w.rect[0] + (cx0 - w.x[0]) * w.sx, w.rect[1] + (w.y[1] - cy1) * w.sy, (cx1 - cx0) * w.sx, (cy1 - cy0) * w.sy];
         let gid = format!("{id}_axes");
         let ymax = 2.2;
-        add(d, json!({"id": gid, "label": "speed distribution axes", "type": "axes", "x_range": [0, r6(vmax), nice_step(vmax / 5.0)], "y_range": [0, ymax, 0.5],
+        add(d, json!({"id": gid, "label": "speed distribution axes", "type": "axes", "x_range": [0, r6(vmax), nice_step(vmax / 3.0)], "y_range": [0, ymax, 0.5],
             "rect": rect, "show": true, "tick_format": "decimal", "tick_label_size": 20, "show_y_axis": false}), start, false)?;
         // f(v) / f(v_p) = (v / v_p)^2 exp(1 - (v / v_p)^2): the curve is drawn relative to its peak (the y axis is hidden)
         let ex = format!("(x/{vpn})^2*exp(1-(x/{vpn})^2)", vpn = f9(vp));
-        add(d, json!({"id": format!("{id}_curve"), "label": "f(v)", "type": "graph", "on": gid, "expr": ex, "x_range": [0, r6(vmax)], "color": C_VEL, "width": 4}), start, true)?;
+        let curve = json!({"id": format!("{id}_curve"), "label": "f(v)", "type": "graph", "on": gid, "expr": ex, "x_range": [0, r6(vmax)], "color": C_VEL, "width": 4});
+        let mut fx: Vec<String> = vec![];
+        if look {
+            let gw = World { id: gid.clone(), x: [0.0, vmax], y: [0.0, ymax], rect, sx: rect[2] / vmax, sy: rect[3] / ymax, style25: true };
+            put_curve_fx(d, &curve, &gw, 6.0, start, &mut fx)?;
+        }
+        add(d, curve, start, true)?;
         let marks = [("vp", vp, C_ACC, "v_p", "most probable"), ("mean", vmean, C_BODY, "mean", "mean"), ("rms", vrms, C_FORCE, "v_rms", "rms")];
         let gpx = |p: f64| p / w.sy;
         let mut row = 0.0;
@@ -177,6 +196,7 @@ fn phys_maxwell(s: &mut Session, a: MaxwellArgs) -> Result<Outcome> {
         info["role"] = json!("caption");
         add(d, info, start, false)?;
         add(d, text_obj(&format!("{id}_xlbl"), &wid, "speed v (m/s)", [n(cx1), n(cy0 - py(62.0))], 20.0, C_MUTED, "right"), start, false)?;
+        created.extend(fx);
         let t_end = start + dur;
         data = json!({"id": id, "n": np, "seed": seed, "temperature_k": t, "mass_u": m,
             "v_rms": r6(vrms), "v_p": r6(vp), "v_mean": r6(vmean), "f_peak": fmax,

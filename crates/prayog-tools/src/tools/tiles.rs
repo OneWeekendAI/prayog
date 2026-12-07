@@ -336,7 +336,23 @@ fn factor(s: &mut Session, a: AlgebraTilesArgs) -> Result<Outcome> {
         return Err(ToolError(format!("{} tiles are too many to draw", tiles_drawn.len())));
     }
     // shrink the unit when the tray overflows its panel
-    let pile = tray(&tiles_drawn, r[0], r[1] + 20.0, pw);
+    // the loose tray sits just left of the box, inside the panel the look draws around the drawing (the tiles start there, so
+    // they never slide in from outside it): as narrow as fits the region, hugging the box
+    let mut pile = tray(&tiles_drawn, r[0], r[1] + 20.0, pw);
+    if factors.is_some() {
+        for frac in [0.25, 0.33] {
+            pile = tray(&tiles_drawn, r[0], r[1] + 20.0, r[2] * frac);
+            let bottom = pile.iter().zip(&tiles_drawn).map(|(c, t)| c[1] + t.h / 2.0).fold(0.0, f64::max);
+            if bottom <= r[1] + r[3] {
+                break;
+            }
+        }
+        let used = pile.iter().zip(&tiles_drawn).map(|(c, t)| c[0] + t.w / 2.0).fold(r[0], f64::max) - r[0];
+        let dx = (bx - 70.0 - used - r[0]).max(0.0);
+        for c in pile.iter_mut() {
+            c[0] += dx;
+        }
+    }
     let overflow = pile.iter().zip(&tiles_drawn).map(|(c, t)| c[1] + t.h / 2.0).fold(0.0, f64::max) - (r[1] + r[3]);
     let mut warns = vec![];
     if overflow > 0.0 {

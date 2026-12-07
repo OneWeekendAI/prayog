@@ -7,7 +7,9 @@
 //! factor is reported as `slow` (physical s per scene s). Rolling uses x = R phi exactly: the centre moves s metres
 //! while the marker turns through s / R radians.
 use super::build::n;
+use super::look25;
 use super::physics::*;
+use super::physics_look::{is_25d, set_style, P_SHADOW};
 use super::physics_rays::p2;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::rotation as m;
@@ -74,6 +76,8 @@ pub struct RotationArgs {
     pub at: Option<[f64; 2]>,
     /// rolling: draw the three header readouts (shape, a, live v and omega) (default true). Set false when several bodies share a world and you place your own labels.
     pub readouts: Option<bool>,
+    /// Look: `2.5d` (default; inherits the world's `style`) draws a lit, extruded rod or wheel with thickness (shaded face, darker depth, ringed hub, rim marker with glow), contact shadows, glowing trails, a lit road or incline with depth and curved angular arrows; `flat` draws plain lines and outlines (no extra objects).
+    pub style: Option<String>,
 }
 
 fn q(x: f64) -> String {
@@ -88,6 +92,7 @@ struct Cx {
     wid: String,
     start: f64,
     created: Vec<String>,
+    look: bool,
 }
 
 impl Cx {
@@ -270,7 +275,7 @@ fn phys_rotation(s: &mut Session, a: RotationArgs) -> Result<Outcome> {
         let t_end = t0 + dur;
         let tr = format!("{id}_t");
         ensure_tracker(d, &tr, 0.0)?;
-        let mut c = Cx { id: id.clone(), wid: wid.clone(), start, created: vec![] };
+        let mut c = Cx { id: id.clone(), wid: wid.clone(), start, created: vec![], look: is_25d(&w, &a.style)? };
         match mode.as_str() {
             "torque" => data = torque_scene(d, &mut c, &sp, &p, &tr, sz)?,
             "rolling" => data = rolling_scene(d, &mut c, &sp, &p, &tr, sz, &a, t0, slow)?,
@@ -328,6 +333,53 @@ struct Plan {
     v_ideal: f64,
 }
 
+/// Offset an expression point by (`dx`, `dy`) world units.
+fn off(p: &[String; 2], dx: f64, dy: f64) -> [String; 2] {
+    [format!("({})+{}", p[0], q(dx)), format!("({})+{}", p[1], q(dy))]
+}
+
+/// Depth of an extruded body in pixels, as world offsets (right, up) along the shared oblique camera.
+fn depth_off(sp: &Space, dep_px: f64) -> (f64, f64) {
+    let px = look25::Px { sx: sp.w.sx, sy: sp.w.sy };
+    (px.x(look25::OBL_DX * dep_px), px.y(look25::OBL_DY * dep_px))
+}
+
+/// Extrusion of a closed outline: `steps` copies shifted up to (`dx`, `dy`), farthest and darkest first, so the stack reads as
+/// the thickness of the body. Ids `{nm}_d{k}`.
+#[allow(clippy::too_many_arguments)]
+fn extrude(d: &mut Doc, c: &mut Cx, nm: &str, label: &str, pts: &[[String; 2]], color: &str, dx: f64, dy: f64, steps: usize, fill: bool, width: f64) -> Result<()> {
+    for k in (1..=steps).rev() {
+        let u = k as f64 / steps as f64;
+        let col = look25::shade(color, -0.22 - 0.3 * u);
+        let moved: Vec<[String; 2]> = pts.iter().map(|p| off(p, dx * u, dy * u)).collect();
+        c.poly(d, &format!("{nm}_d{k}"), label, moved, &col, if fill { Some(1.0) } else { None }, width)?;
+    }
+    Ok(())
+}
+
+/// A curved arrow (open arc with a head) about (`cx`, `cy`) from angle `a0` to `a1` (rad, either direction) of radius `r` world x-units.
+#[allow(clippy::too_many_arguments)]
+fn arc_arrow(d: &mut Doc, c: &mut Cx, nm: &str, lbl: &str, lpx: (f64, f64), ay: f64, cx: &str, cy: &str, r: f64, a0: f64, a1: f64, color: &str) -> Result<()> {
+    let k = 24;
+    let at = |a: f64| -> [String; 2] { [format!("({cx})+{}", q(r * a.cos())), format!("({cy})+{}", q(ay * r * a.sin()))] };
+    let pts: Vec<[String; 2]> = (0..=k).map(|i| at(a0 + (a1 - a0) * i as f64 / k as f64)).collect();
+    let v = json!({"id": format!("{}_{nm}", c.id), "label": "angular arrow", "type": "polyline", "on": c.wid, "points": pts, "closed": false, "color": color, "width": 4, "opacity": "0.9"});
+    let s = c.start;
+    c.add(d, v, s, false)?;
+    let sgn = if a1 >= a0 { 1.0 } else { -1.0 };
+    c.seg(d, &format!("{nm}_head"), at(a1 - sgn * 0.22), at(a1), color, 4.0, true, false)?;
+    // the label sits just outside the arrow head
+    let tip = at(a1);
+    let (sx, sy) = c_s(d, &c.wid);
+    let out = [format!("({})+{}", tip[0], q(lpx.0 / sx)), format!("({})+{}", tip[1], q(lpx.1 / sy))];
+    c.text(d, &format!("{nm}_head_lbl"), lbl, out, 20.0, color, "center")
+}
+
+/// Pixels per metre of the world `wid` (for label offsets).
+fn c_s(d: &Doc, wid: &str) -> (f64, f64) {
+    get_world(d, wid).map_or((100.0, 100.0), |w| (w.sx, w.sy))
+}
+
 /// `size` is a promise: when the world cannot hold the drawing at the asked size it is reduced and the tool warns.
 fn check_fit(sz: f64, wanted: f64, got: f64) -> Result<()> {
     if got < 0.98 * wanted {
@@ -354,10 +406,44 @@ fn torque_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f64
     let ex = n(th);
     // pivot support
     let (tw, thh) = (0.03 * ld, 0.09 * ld);
+    let pxs = look25::Px { sx: sp.w.sx, sy: sp.w.sy };
+    let (ddx, ddy) = depth_off(sp, 16.0);
+    if c.look {
+        // soft shadow on the ground under the stand, then the stand itself
+        let base = (ox + 0.5 * ddx, oy - ay * thh);
+        let sh = look25::ellipse_pts(base.0, base.1, 2.2 * tw + ddx, pxs.y(9.0), 32);
+        let shadow = look25::poly(&format!("{}_pivot_shadow", c.id), "stand shadow", &c.wid, &sh, P_SHADOW, 0.5, json!({"shadow": {"dx": 0, "dy": 0, "blur": 12, "color": P_SHADOW, "opacity": 0.5}}));
+        let st = c.start;
+        c.add(d, shadow, st, false)?;
+    }
     c.poly(d, "pivot", "pivot", vec![p2(ox, oy), p2(ox - tw, oy - ay * thh), p2(ox + tw, oy - ay * thh)], C_GROUND, Some(0.5), 4.0)?;
+    if c.look {
+        set_style(d, &format!("{}_pivot", c.id), json!({"gradient": {"kind": "linear", "angle": 90, "stops": [look25::shade(C_GROUND, 0.35), look25::shade(C_GROUND, -0.4)]}, "shadow": {"dx": 3, "dy": 5, "blur": 8, "color": P_SHADOW, "opacity": 0.5}}));
+        // the rod has thickness: copies shifted along the depth direction, farthest and darkest first
+        let tip = at(ld, "0");
+        for k in (1..=4).rev() {
+            let u = k as f64 / 4.0;
+            let col = look25::shade(C_BODY, -0.25 - 0.3 * u);
+            c.seg(d, &format!("rod_d{k}"), off(&p2(ox, oy), ddx * u, ddy * u), off(&tip, ddx * u, ddy * u), &col, 10.0, false, false)?;
+        }
+    }
     c.seg(d, "rod", p2(ox, oy), at(ld, "0"), C_BODY, 10.0, false, false)?;
+    if c.look {
+        let hi = look25::shade(C_BODY, 0.65);
+        let lift = pxs.y(3.0);
+        c.seg(d, "rod_hi", off(&p2(ox, oy), 0.0, lift), off(&at(ld, "0"), 0.0, lift), &hi, 2.5, false, false)?;
+    }
     let pt = at(p.arm * k, "0");
     c.dot(d, "point", "point of application", pt.clone(), 8.0, C_FORCE, c.start)?;
+    if c.look {
+        // hub on the pivot: a lit steel sphere, and the curved arrow of the turning sense
+        let hub = look25::sphere(&format!("{}_hub", c.id), &c.wid, pxs, ox, oy, 14.0, "#9fb3d1");
+        let st = c.start;
+        for o in hub {
+            c.add(d, o, st, false)?;
+        }
+        arc_arrow(d, c, "turn", "alpha", (46.0, 6.0), ay, &q(ox), &q(oy), 1.1 * ld, 0.05, (phi_end + 0.1).clamp(0.5, 1.45), C_ACC)?;
+    }
     // force arrow along the direction phi + theta
     let fl = 0.35 * ld;
     let tip = [format!("({})+{}*cos({phi}+{ex})", pt[0], q(fl)), format!("({})+{}*{}*sin({phi}+{ex})", pt[1], q(ay), q(fl))];
@@ -371,7 +457,7 @@ fn torque_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f64
             c.seg(d, "line_of_action", foot.clone(), pt.clone(), C_MUTED, 3.0, false, true)?;
         }
         c.seg(d, "lever_arm", p2(ox, oy), foot.clone(), C_VEL, 5.0, false, false)?;
-        c.text(d, "lever_arm_lbl", &format!("d = r sin(theta) = {} m", f3(p.arm * sin_t)), [format!("({})", foot[0]), format!("({})-{}", foot[1], q(26.0 / sp.w.sy))], 20.0, C_VEL, "center")?;
+        c.text(d, "lever_arm_lbl", &format!("d = r sin(theta) = {} m", f3(p.arm * sin_t)), [format!("({})+{}", foot[0], q(-6.0 / sp.w.sx)), format!("({})-{}", foot[1], q(26.0 / sp.w.sy))], 20.0, C_VEL, "left")?;
     }
     c.text(d, "info", &format!("r = {} m, F = {} N, theta = {} deg, m = {} kg, L = {} m", f3(p.arm), f3(p.force), f3(p.th), f3(p.mass), f3(p.len)), sp.head(0), 22.0, C_TEXT, "left")?;
     c.text(d, "tau", &format!("tau = r F sin(theta) = {} N m", f3(p.tau)), sp.head(1), 24.0, C_ACC, "left")?;
@@ -415,11 +501,34 @@ fn rolling_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f6
     let psi = format!("({s_m})/{}", q(r));
     let rk = r * k;
     // ground or incline
+    let (ddx, ddy) = depth_off(sp, 22.0);
+    let pxs = look25::Px { sx: sp.w.sx, sy: sp.w.sy };
+    let lit = |col: &str| json!({"gradient": {"kind": "linear", "angle": 90, "stops": [look25::shade(col, 0.4), look25::shade(col, -0.25)]}, "shadow": {"dx": 3, "dy": 6, "blur": 10, "color": P_SHADOW, "opacity": 0.45}});
     if p.flat {
+        if c.look {
+            // a road slab: lit top plane receding up-right, dark front face
+            let (yt, th_f) = (s0y, pxs.y(16.0));
+            let top = vec![p2(sp.x0, yt), p2(sp.x1, yt), p2(sp.x1 + ddx, yt + ddy), p2(sp.x0 + ddx, yt + ddy)];
+            c.poly(d, "ground_top", "ground top", top, &look25::shade(C_GROUND, 0.2), Some(1.0), 0.0)?;
+            c.poly(d, "ground_front", "ground front", vec![p2(sp.x0, yt), p2(sp.x1, yt), p2(sp.x1, yt - th_f), p2(sp.x0, yt - th_f)], &look25::shade(C_GROUND, -0.35), Some(1.0), 0.0)?;
+            set_style(d, &format!("{}_ground_top", c.id), json!({"gradient": {"kind": "linear", "angle": 90, "stops": [look25::shade(C_GROUND, 0.1), look25::shade(C_GROUND, 0.45)]}, "highlight": {"opacity": 0.4, "width": 1.5}}));
+            set_style(d, &format!("{}_ground_front", c.id), json!({"gradient": {"kind": "linear", "angle": 90, "stops": [look25::shade(C_GROUND, -0.2), look25::shade(C_GROUND, -0.6)]}, "shadow": {"dx": 3, "dy": 7, "blur": 10, "color": P_SHADOW, "opacity": 0.5}}));
+        }
         c.seg(d, "ground", p2(sp.x0, s0y), p2(sp.x1, s0y), C_GROUND, 6.0, false, false)?;
     } else {
         let (xb, yb) = (s0x + p.len * k * tx, s0y + ay * p.len * k * ty);
+        if c.look {
+            let tri: Vec<[String; 2]> = vec![p2(s0x, s0y), p2(xb, yb), p2(s0x, yb)];
+            extrude(d, c, "incline", "incline thickness", &tri, C_GROUND, ddx, ddy, 3, true, 1.0)?;
+        }
         c.poly(d, "incline", "incline", vec![p2(s0x, s0y), p2(xb, yb), p2(s0x, yb)], C_GROUND, Some(0.35), 4.0)?;
+        if c.look {
+            let id = format!("{}_incline", c.id);
+            set_style(d, &id, lit(C_GROUND));
+            if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == id.as_str()) {
+                o["fill_opacity"] = json!(1.0);
+            }
+        }
     }
     // body: outline, four spokes and the marker dot on the rim of spoke 0
     let pts: Vec<[String; 2]> = (0..32).map(|i| {
@@ -431,7 +540,34 @@ fn rolling_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f6
         m::Shape::Cylinder => Some(0.3),
         m::Shape::Sphere => Some(0.5),
     };
+    if c.look {
+        // contact shadow along the surface under the rolling point, then the thickness of the wheel
+        let sh: Vec<[String; 2]> = (0..28)
+            .map(|i| {
+                let aa = TAU * i as f64 / 28.0;
+                let (u, v) = (1.7 * rk * aa.cos(), 0.26 * rk * aa.sin());
+                [format!("{}+{}", q_e(&contact_x(&cx, rk, nx)), q(u * tx + v * nx + 0.5 * ddx)), format!("{}+{}", q_e(&contact_y(&cy, rk, ay, ny)), q(ay * (u * ty + v * ny) + 0.5 * ddy))]
+            })
+            .collect();
+        c.poly(d, "shadow", "contact shadow", sh, P_SHADOW, Some(0.5), 0.0)?;
+        set_style(d, &format!("{}_shadow", c.id), json!({"shadow": {"dx": 0, "dy": 0, "blur": 14, "color": P_SHADOW, "opacity": 0.4}}));
+        extrude(d, c, "body", shape.name(), &pts, C_BODY, ddx, ddy, 5, !matches!(shape, m::Shape::Hoop), 3.0)?;
+    }
     c.poly(d, "body", shape.name(), pts, C_BODY, fill, 5.0)?;
+    if c.look {
+        let id = format!("{}_body", c.id);
+        let st = match shape {
+            m::Shape::Hoop => json!({"shadow": {"dx": 2, "dy": 4, "blur": 6, "color": P_SHADOW, "opacity": 0.4}}),
+            _ => json!({"gradient": {"kind": "radial", "stops": [look25::shade(C_BODY, 0.65), look25::shade(C_BODY, 0.1), look25::shade(C_BODY, -0.35)]},
+                "highlight": {"opacity": 0.6, "width": 2.5}, "shadow": {"dx": 0, "dy": 0, "blur": 6, "color": P_SHADOW, "opacity": 0.3}}),
+        };
+        set_style(d, &id, st);
+        if !matches!(shape, m::Shape::Hoop) {
+            if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == id.as_str()) {
+                o["fill_opacity"] = json!(1.0);
+            }
+        }
+    }
     let rim = |j: usize| -> [String; 2] {
         let off = j as f64 * PI / 2.0;
         let arg = format!("{psi}+{}", q(off));
@@ -442,10 +578,23 @@ fn rolling_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f6
     }
     c.dot(d, "marker", "marker dot on the rim", rim(0), 9.0, C_NET, c.start)?;
     c.dot(d, "centre", "centre", [cx.clone(), cy.clone()], 6.0, C_TEXT, c.start)?;
+    if c.look {
+        for id in ["marker", "centre"] {
+            set_style(d, &format!("{}_{id}", c.id), json!({"shadow": {"dx": 0, "dy": 0, "blur": if id == "marker" { 14 } else { 6 }, "color": if id == "marker" { C_NET } else { P_SHADOW }, "opacity": 0.9}}));
+        }
+        // angular velocity: a curved arrow turning with the rolling sense (clockwise), inside the rim
+        arc_arrow(d, c, "omega_arc", "omega", (0.0, 34.0), ay, &q_e(&cx), &q_e(&cy), 0.62 * rk, 3.0, 1.3, C_ACC)?;
+    }
     // contact point: v = 0
     let contact = [format!("{}+{}", q_e(&cx), q(-rk * nx)), format!("{}+{}", q_e(&cy), q(-ay * rk * ny))];
     c.dot(d, "contact", "contact point", contact.clone(), 7.0, C_FORCE, c.start)?;
-    c.text(d, "contact_lbl", "contact point: v = 0", [format!("{}+{}", q_e(&contact[0]), q(0.02 * wdt)), format!("{}-{}", q_e(&contact[1]), q(30.0 / sp.w.sy))], 20.0, C_FORCE, "left")?;
+    // on an incline the label stands clear of the slope, beyond its foot; flat, it sits under the wheel
+    let clbl = if p.flat {
+        [format!("{}+{}", q_e(&contact[0]), q(0.02 * wdt)), format!("{}-{}", q_e(&contact[1]), q(30.0 / sp.w.sy))]
+    } else {
+        [q(s0x + p.len * k * tx + 0.03 * wdt), q(s0y + ay * p.len * k * ty + 14.0 / sp.w.sy)]
+    };
+    c.text(d, "contact_lbl", "contact point: v = 0", clbl, 20.0, C_FORCE, "left")?;
     // centre-velocity arrow
     let frac = if p.flat { String::from("0") } else { format!("{}*{tr}", q(1.0 / p.t_phys)) };
     let lv = if p.flat { q(2.2 * rk) } else { format!("{}+{}*({frac})", q(0.6 * rk), q(1.6 * rk)) };
@@ -464,6 +613,9 @@ fn rolling_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f6
             let (mx, my) = (-nx * ps.cos() - tx * ps.sin(), -ny * ps.cos() - ty * ps.sin());
             let tp = if p.flat { sm / p.v } else { (2.0 * sm / p.acc).sqrt() };
             c.dot(d, &format!("trail{i}"), "marker trail", p2(ccx + rk * mx, ccy + ay * rk * my), 3.0, C_NET, t0 + tp / slow)?;
+            if c.look {
+                set_style(d, &format!("{}_trail{i}", c.id), json!({"shadow": {"dx": 0, "dy": 0, "blur": 8, "color": C_NET, "opacity": 0.85}}));
+            }
         }
     }
     // readouts
@@ -499,6 +651,14 @@ fn rolling_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f6
         "marker": format!("{}_marker", c.id), "rolling_residual": m::rolling_residual(v_end, v_end / r, r)}))
 }
 
+/// x / y expressions of the contact point of a wheel with centre expressions `cx`, `cy`.
+fn contact_x(cx: &str, rk: f64, nx: f64) -> String {
+    format!("{}+{}", q_e(cx), q(-rk * nx))
+}
+fn contact_y(cy: &str, rk: f64, ay: f64, ny: f64) -> String {
+    format!("{}+{}", q_e(cy), q(-ay * rk * ny))
+}
+
 /// Wrap an expression in parentheses (always).
 fn q_e(e: &str) -> String {
     format!("({e})")
@@ -515,13 +675,36 @@ fn banked_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f64
     check_fit(sz, wc_want, wc)?;
     let (ax, aya) = (xl0 + 0.08 * (xl1 - xl0), sp.yb + 0.04 * sp.hd);
     let (bx, by) = (ax + wc, aya + ay * wc * th.tan());
+    let (ddx, ddy) = depth_off(sp, 22.0);
+    if c.look {
+        let tri: Vec<[String; 2]> = vec![p2(ax, aya), p2(bx, by), p2(bx, aya)];
+        extrude(d, c, "road", "road thickness", &tri, C_GROUND, ddx, ddy, 3, true, 1.0)?;
+    }
     c.poly(d, "road", "banked road cross-section", vec![p2(ax, aya), p2(bx, by), p2(bx, aya)], C_GROUND, Some(0.35), 4.0)?;
+    if c.look {
+        let id = format!("{}_road", c.id);
+        set_style(d, &id, json!({"gradient": {"kind": "linear", "angle": 90, "stops": [look25::shade(C_GROUND, 0.4), look25::shade(C_GROUND, -0.25)]}, "shadow": {"dx": 3, "dy": 6, "blur": 10, "color": P_SHADOW, "opacity": 0.45}}));
+        if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == id.as_str()) {
+            o["fill_opacity"] = json!(1.0);
+        }
+    }
     // car: a box lying on the slope
     let (tx, ty, nx, ny) = (th.cos(), th.sin(), -th.sin(), th.cos());
     let (mx, my) = (ax + 0.5 * wc, aya + ay * 0.5 * wc * th.tan());
     let (wb, hb) = (0.2 * wc / th.cos(), 0.1 * wc / th.cos());
     let corner = |u: f64, v: f64| p2(mx + u * tx + v * nx, my + ay * (u * ty + v * ny));
-    c.poly(d, "car", "car", vec![corner(-wb / 2.0, 0.0), corner(wb / 2.0, 0.0), corner(wb / 2.0, hb), corner(-wb / 2.0, hb)], C_BODY, Some(0.6), 4.0)?;
+    let car_pts = vec![corner(-wb / 2.0, 0.0), corner(wb / 2.0, 0.0), corner(wb / 2.0, hb), corner(-wb / 2.0, hb)];
+    if c.look {
+        extrude(d, c, "car", "car thickness", &car_pts, C_BODY, 0.6 * ddx, 0.6 * ddy, 3, true, 1.0)?;
+    }
+    c.poly(d, "car", "car", car_pts, C_BODY, Some(0.6), 4.0)?;
+    if c.look {
+        let id = format!("{}_car", c.id);
+        set_style(d, &id, json!({"gradient": {"kind": "linear", "angle": 90, "stops": [look25::shade(C_BODY, 0.45), look25::shade(C_BODY, -0.25)]}, "highlight": {"opacity": 0.5, "width": 2}, "shadow": {"dx": 2, "dy": 5, "blur": 8, "color": P_SHADOW, "opacity": 0.5}}));
+        if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == id.as_str()) {
+            o["fill_opacity"] = json!(1.0);
+        }
+    }
     let (cmx, cmy) = (mx + hb / 2.0 * nx, my + ay * hb / 2.0 * ny);
     let lm = 0.25 * sp.hiso() * sz / 0.9;
     let mg = p.mass * g;
@@ -549,11 +732,22 @@ fn banked_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f64
         let rt = 0.4 * (0.44 * (sp.x1 - sp.x0)).min(sp.hiso());
         let (ctx, cty) = (sp.x1 - 0.5 * 0.46 * (sp.x1 - sp.x0), sp.yb + 0.5 * sp.hd);
         let ring: Vec<[String; 2]> = (0..48).map(|i| { let aa = TAU * i as f64 / 48.0; p2(ctx + rt * aa.cos(), cty + ay * rt * aa.sin()) }).collect();
+        if c.look {
+            let low = look25::shade(C_GROUND, -0.45);
+            let ring_dn: Vec<[String; 2]> = ring.iter().map(|p| off(p, 0.0, -7.0 / sp.w.sy)).collect();
+            c.poly(d, "track_edge", "track thickness", ring_dn, &low, None, 6.0)?;
+        }
         c.poly(d, "track", "circular track, top view", ring, C_GROUND, None, 4.0)?;
+        if c.look {
+            set_style(d, &format!("{}_track", c.id), json!({"shadow": {"dx": 0, "dy": 0, "blur": 10, "color": C_GROUND, "opacity": 0.6}}));
+        }
         c.dot(d, "axis", "centre of the circle", p2(ctx, cty), 5.0, C_TEXT, c.start)?;
         let psi = format!("{}*{tr}", n(p.v / p.r));
         let car = [format!("{}+{}*cos({psi})", q(ctx), q(rt)), format!("{}+{}*{}*sin({psi})", q(cty), q(ay), q(rt))];
         c.dot(d, "car_top", "car, top view", car.clone(), 10.0, C_BODY, c.start)?;
+        if c.look {
+            set_style(d, &format!("{}_car_top", c.id), json!({"shadow": {"dx": 0, "dy": 0, "blur": 14, "color": C_BODY, "opacity": 0.9}}));
+        }
         let inw = [format!("({})-{}*cos({psi})", car[0], q(0.3 * rt)), format!("({})-{}*{}*sin({psi})", car[1], q(ay), q(0.3 * rt))];
         c.seg(d, "centripetal", car.clone(), inw.clone(), C_NET, 5.0, true, false)?;
         c.text(d, "centripetal_lbl", "F_net", [format!("({})-{}*cos({psi})", inw[0], q(0.22 * rt)), format!("({})-{}*{}*sin({psi})", inw[1], q(ay), q(0.22 * rt))], 18.0, C_NET, "center")?;

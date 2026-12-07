@@ -4,6 +4,7 @@
 //! as segments whose end points follow trackers, so the incident ray travels in and the outgoing rays follow.
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{auto_look, is_25d, put_plate};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::rays::{critical_angle, mirror_image, reflect_angle, shadow_span, snell};
 use crate::registry::ToolDef;
@@ -66,6 +67,8 @@ pub struct RaysArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the rays start 0.8 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the figure, glowing rays, boundary and mirror, lit points. `flat` is the plain lines and dots.
+    pub style: Option<String>,
 }
 
 pub(crate) fn p2(x: f64, y: f64) -> [String; 2] {
@@ -160,6 +163,10 @@ fn phys_rays(s: &mut Session, a: RaysArgs) -> Result<Outcome> {
         let start = default_start(d, a.start);
         let t0 = start + 0.8;
         let mut c = Common { id: id.clone(), wid: wid.clone(), w, start, t0, dur, created: vec![] };
+        let look = is_25d(&c.w, &a.style)?;
+        if look {
+            put_plate(d, &format!("plate_{id}"), &wid, &c.w.clone(), start, &mut c.created)?;
+        }
         let (col_in, col_out, col_ref, col_sh) = (color_of(&a.ray_color, d, C_BODY)?, color_of(&a.refracted_color, d, C_ACC)?, color_of(&a.reflected_color, d, C_VEL)?, color_of(&a.shadow_color, d, C_NET)?);
         let labels = a.labels.unwrap_or(true);
         match mode.as_str() {
@@ -175,6 +182,9 @@ fn phys_rays(s: &mut Session, a: RaysArgs) -> Result<Outcome> {
         data["motion_starts"] = json!(r3(c.t0));
         data["motion_end"] = json!(r3(t_end));
         data["end"] = json!(r3(t_end));
+        if look {
+            auto_look(d, &c.created, &[]);
+        }
         created = c.created.clone();
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, t_end);
@@ -400,7 +410,7 @@ fn shadow(d: &mut Doc, c: &mut Common, a: &RaysArgs, cols: [&str; 2]) -> Result<
     put(d, seg_obj(&scr, &wid, p2(scx, w.y[0]), p2(scx, w.y[1]), C_TEXT, 5.0, false));
     put(d, json!({"id": sid, "label": "source", "type": "point", "on": wid, "x": n(src[0]), "y": n(src[1]), "radius": 11, "color": C_BODY}));
     put(d, text_obj(&slab, &wid, "source", p2(src[0], src[1] + 30.0 / w.sy), 22.0, C_BODY, "center"));
-    put(d, text_obj(&blab, &wid, &format!("block, h = {} m", n(blk[2] - blk[1])), p2(blk[0] + bw / 2.0, blk[2] + 28.0 / w.sy), 22.0, C_TEXT, "center"));
+    put(d, text_obj(&blab, &wid, &format!("block, h = {} m", n(blk[2] - blk[1])), p2(blk[0], blk[2] + 28.0 / w.sy), 22.0, C_TEXT, "right"));
     put(d, text_obj(&scl, &wid, "screen", p2(scx, w.y[0] + 0.05 * yh), 22.0, C_TEXT, "center"));
     for i in [&blk_id, &scr, &sid, &slab, &blab, &scl] {
         reveal(d, i, c.start, 0.8, i == &blk_id || i == &sid);

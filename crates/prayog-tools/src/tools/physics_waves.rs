@@ -3,6 +3,7 @@
 //! whose expressions use a physical-time tracker, so playback is exact and scrubbable.
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{is_25d, lit_point, put_curve_fx, put_plate};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
 use crate::session::Session;
@@ -64,6 +65,8 @@ pub struct WaveArgs {
     pub info: Option<bool>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel behind the wave, glowing curves with a soft drop shadow and lit beads for the particle, nodes and antinodes. `flat` is the plain curves and dots.
+    pub style: Option<String>,
 }
 
 struct Wv {
@@ -173,8 +176,12 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
         if x1 - x0 < min_w - 1e-9 {
             return Err(ToolError(if mode == "standing" { "the world is narrower than half a wavelength".into() } else { "the world is narrower than one wavelength".into() }));
         }
+        let look = is_25d(&w, &a.style)?;
         let start = default_start(d, a.start);
         let t0 = start + 0.8;
+        if look {
+            put_plate(d, &format!("{id}_plate"), &wid, &w, start, &mut created)?;
+        }
         let tr = format!("{id}_t");
         ensure_tracker(d, &tr, 0.0)?;
         // a fixed string (harmonic `n`) has its nodes at both ends: it runs from the left edge for its length
@@ -199,7 +206,11 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                 y_expr = w1.expr("x", &tr);
                 let cid = format!("{id}_w1");
                 fresh_check(d, &cid)?;
-                put(d, curve(&cid, "travelling wave", y_expr.clone(), C_VEL, 4.0, false));
+                let cv = curve(&cid, "travelling wave", y_expr.clone(), C_VEL, 4.0, false);
+                if look {
+                    put_curve_fx(d, &cv, &w, 7.0, start, &mut created)?;
+                }
+                put(d, cv);
                 reveal(d, &cid, start, 0.8, false);
                 created.push(cid);
                 if a.particle.as_ref().is_none_or(|v| v != &json!(false)) {
@@ -213,7 +224,10 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                     let mut g = seg_obj(&gd, &wid, [n(xp), n(-1.12 * w1.a)], [n(xp), n(1.12 * w1.a)], C_MUTED, 2.0, false);
                     g["dash"] = json!([6, 6]);
                     put(d, g);
-                    put(d, json!({"id": pt, "label": "tracked particle", "type": "point", "on": wid, "x": n(xp), "y": w1.expr(&n(xp), &tr), "radius": 9, "color": C_FORCE}));
+                    put(d, json!({"id": pt, "label": "tracked particle", "type": "point", "on": wid, "x": n(xp), "y": w1.expr(&n(xp), &tr), "radius": if look { 11 } else { 9 }, "color": C_FORCE}));
+                    if look {
+                        lit_point(d, &pt, C_FORCE);
+                    }
                     reveal(d, &gd, start + 0.4, 0.4, false);
                     reveal(d, &pt, start + 0.4, 0.4, true);
                     created.extend([gd, pt]);
@@ -227,7 +241,9 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                     let xb = x0 + 0.3 * lam;
                     let xc = format!("(({})+mod({}+({})*{tr}-({}),{}))", n(xb), n(lam / 4.0), n(w1.dir * w1.f * lam), n(xb), n(lam));
                     let (ml, mll, ma, mal) = (format!("{id}_lam"), format!("{id}_lam_lbl"), format!("{id}_amp"), format!("{id}_amp_lbl"));
-                    let ya = amax * 1.4;
+                    // roomy world: the lambda line stands well above the amplitude label; a cramped one keeps the compact layout
+                    let roomy = w.y[1] - 0.1 * (w.y[1] - w.y[0]) >= amax + 112.0 / w.sy; // clear of the info line
+                    let ya = if roomy { amax + 60.0 / w.sy } else { amax * 1.4 };
                     if x1 >= xb + 2.0 * lam {
                         for i in [&ml, &mll] {
                             fresh_check(d, i)?;
@@ -244,7 +260,7 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                         fresh_check(d, i)?;
                     }
                     put(d, seg_obj(&ma, &wid, [xc.clone(), "0".into()], [xc.clone(), n(w1.a)], C_ACC, 3.0, true));
-                    put(d, text_obj(&mal, &wid, &format!("A = {} m", r4(w1.a)), [xc.clone(), n(w1.a + 22.0 / w.sy)], 20.0, C_ACC, "center"));
+                    put(d, text_obj(&mal, &wid, &format!("A = {} m", r4(w1.a)), if roomy { [xc.clone(), n(w1.a + 20.0 / w.sy)] } else { [format!("({xc})-{}", n(10.0 / w.sx)), n(w1.a + 17.0 / w.sy)] }, 20.0, C_ACC, if roomy { "center" } else { "right" }));
                     reveal(d, &ma, start + 0.6, 0.5, false);
                     reveal(d, &mal, start + 0.6, 0.5, false);
                     created.extend([ma, mal]);
@@ -256,7 +272,11 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                 y_expr = format!("({})*sin({}*{xs})*cos({}*{tr})", n(2.0 * w1.a), n(k), n(om));
                 let cid = format!("{id}_w1");
                 fresh_check(d, &cid)?;
-                put(d, curve(&cid, "standing wave", y_expr.clone(), C_BODY, 4.0, false));
+                let cv = curve(&cid, "standing wave", y_expr.clone(), C_BODY, 4.0, false);
+                if look {
+                    put_curve_fx(d, &cv, &w, 7.0, start, &mut created)?;
+                }
+                put(d, cv);
                 reveal(d, &cid, start, 0.8, false);
                 created.push(cid);
                 if a.components.unwrap_or(true) {
@@ -293,6 +313,9 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                     let pid = format!("{id}_n{}", i + 1);
                     fresh_check(d, &pid)?;
                     put(d, json!({"id": pid, "label": "node", "type": "point", "on": wid, "x": n(*x), "y": "0", "radius": 8, "color": C_FORCE}));
+                    if look {
+                        lit_point(d, &pid, C_FORCE);
+                    }
                     reveal(d, &pid, start + 0.6, 0.4, true);
                     created.push(pid);
                 }
@@ -301,6 +324,9 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                     fresh_check(d, &pid)?;
                     let sg = (k * (x - xo)).sin().signum();
                     put(d, json!({"id": pid, "label": "antinode", "type": "point", "on": wid, "x": n(*x), "y": format!("({})*cos({}*{tr})", n(2.0 * w1.a * sg), n(om)), "radius": 7, "color": C_ACC}));
+                    if look {
+                        lit_point(d, &pid, C_ACC);
+                    }
                     reveal(d, &pid, start + 0.6, 0.4, true);
                     created.push(pid);
                 }
@@ -324,7 +350,7 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                     let lam = w1.lam;
                     let crest = anti.iter().copied().find(|x| (k * (x - xo)).sin() > 0.0 && anti.iter().any(|y| (y - x - lam).abs() < 1e-6));
                     let (ml, mll, ma, mal) = (format!("{id}_lam"), format!("{id}_lam_lbl"), format!("{id}_amp"), format!("{id}_amp_lbl"));
-                    let ya = amax * 1.35;
+                    let ya = amax * 1.5;
                     if let Some(xa) = crest {
                         for i in [&ml, &mll] {
                             fresh_check(d, i)?;
@@ -360,7 +386,11 @@ fn phys_wave(s: &mut Session, a: WaveArgs) -> Result<Outcome> {
                 for (suffix, label, expr, col, wd, dash) in [("w1", "wave 1", e1.clone(), C_VEL, 2.5, true), ("w2", "wave 2", e2.clone(), C_FORCE, 2.5, true), ("sum", "sum of the waves", y_expr.clone(), C_BODY, 5.0, false)] {
                     let cid = format!("{id}_{suffix}");
                     fresh_check(d, &cid)?;
-                    put(d, curve(&cid, label, expr, col, wd, dash));
+                    let cv = curve(&cid, label, expr, col, wd, dash);
+                    if look && suffix == "sum" {
+                        put_curve_fx(d, &cv, &w, 7.0, start, &mut created)?;
+                    }
+                    put(d, cv);
                     reveal(d, &cid, start, 0.8, false);
                     created.push(cid);
                 }

@@ -307,7 +307,7 @@ fn fbd_clear_of_mass_label(args: Value) {
     let (m, op) = rect_of(&p, "fbd_mass").expect("mass label not placed");
     assert!(op > 0.5);
     for id in &o.created {
-        if id.ends_with("_mass") || id.ends_with("_plane") || id.ends_with("_block") || id.ends_with("_angle") {
+        if id.ends_with("_mass") || id.ends_with("_plane") || id.ends_with("_block") || id.contains("_block_") || id.ends_with("_angle") {
             continue;
         }
         let Some((r, op)) = rect_of(&p, id) else { continue };

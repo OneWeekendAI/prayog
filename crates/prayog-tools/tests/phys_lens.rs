@@ -206,3 +206,110 @@ fn fade_out_reports_times() {
     assert!(o.data["fade_out_at"].is_number() && o.data["end"].is_number());
     valid(&s);
 }
+
+// ---- the picture itself: layout of the final frame (hero defects: title on a y tick, tick labels on a ray, image arrow)
+type Bx = [f64; 4]; // x0, y0, x1, y1 in scene px
+fn final_items(s: &Session, t: f64) -> Vec<Value> {
+    let sc: Scene = serde_json::from_value(s.scene().clone()).unwrap();
+    prayog_core::frame(&sc, t).into_iter().map(|i| serde_json::to_value(i).unwrap()).collect()
+}
+fn text_box(i: &Value) -> Bx {
+    let (x, y, sz) = (i["pos"][0].as_f64().unwrap(), i["pos"][1].as_f64().unwrap(), i["size"].as_f64().unwrap());
+    let w = prayog_core::text::text_width(i["text"].as_str().unwrap(), sz as f32) as f64;
+    let (x0, x1) = match i["align"].as_str().unwrap() {
+        "left" => (x, x + w),
+        "right" => (x - w, x),
+        _ => (x - w / 2.0, x + w / 2.0),
+    };
+    [x0, y - 0.9 * sz, x1, y + 0.2 * sz]
+}
+fn overlap(a: Bx, b: Bx) -> bool {
+    a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
+}
+fn seg_hits(p: [f64; 2], q: [f64; 2], b: Bx) -> bool {
+    (0..=200).any(|k| {
+        let t = k as f64 / 200.0;
+        let (x, y) = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t);
+        x > b[0] && x < b[2] && y > b[1] && y < b[3]
+    })
+}
+fn hero_session(kind: &str, f: f64) -> (Session, Outcome) {
+    let mut s = Session::default();
+    s.enabled = prayog_tools::toolsets().iter().map(|t| t.0.to_string()).collect();
+    call(&mut s, "scene_new", json!({})).unwrap();
+    call(&mut s, "phys_world", json!({"x_min": -40, "x_max": 40, "y_min": -22.5, "y_max": 22.5, "ground": false, "start": 0})).unwrap();
+    // the showcase scene uses the default object height; a diverging lens / convex mirror needs a smaller one to fit
+    let mut args = json!({"id": "lens", "kind": kind, "f": f, "u": -30, "start": 0});
+    if f < 0.0 {
+        args["object_height"] = json!(2.5);
+    }
+    let o = run(&mut s, args);
+    (s, o)
+}
+
+#[test]
+fn hero_image_arrow_is_drawn_at_v_with_height_m_times_h() {
+    let (s, o) = hero_session("lens", 10.0);
+    let (h, m, v) = (o.data["object_height"].as_f64().unwrap(), o.data["m"].as_f64().unwrap(), o.data["v"].as_f64().unwrap());
+    assert_eq!((v, m), (15.0, -0.5));
+    let img = obj(&s, "lens_image").expect("image arrow object");
+    let at = |k: &str, i: usize| eval(&img[k][i], "lens_u", -30.0);
+    assert!((at("from", 0) - v).abs() < 1e-9 && at("from", 1).abs() < 1e-9);
+    assert!((at("to", 0) - v).abs() < 1e-9 && (at("to", 1) - m * h).abs() < 1e-9, "tip ({}, {}) want ({v}, {})", at("to", 0), at("to", 1), m * h);
+    // and it is really on screen in the final frame: a path with this id that spans m*h in height
+    let items = final_items(&s, o.data["end"].as_f64().unwrap() + 1.0);
+    let paths: Vec<&Value> = items.iter().filter(|i| i["id"].as_str().is_some_and(|d| d.starts_with("lens_image") && !d.ends_with("_lbl"))).collect();
+    assert!(!paths.is_empty(), "no drawn image arrow in the last frame");
+    assert!(paths.iter().all(|p| p["opacity"].as_f64().unwrap_or(1.0) > 0.99));
+}
+
+#[test]
+fn hero_title_and_axis_labels_do_not_collide() {
+    for (kind, f) in [("lens", 10.0), ("lens", -10.0), ("mirror", 10.0), ("mirror", -10.0)] {
+        let (s, o) = hero_session(kind, f);
+        let items = final_items(&s, o.data["end"].as_f64().unwrap() + 1.0);
+        let texts: Vec<&Value> = items.iter().filter(|i| i["type"] == "text").collect();
+        let title = texts.iter().find(|t| t["id"] == "lens_name").expect("title");
+        let tb = text_box(title);
+        for t in &texts {
+            if t["id"] == "lens_name" {
+                continue;
+            }
+            assert!(!overlap(tb, text_box(t)), "{kind} f {f}: title overlaps text {:?} {:?}", t["text"], t["id"]);
+        }
+        // tick labels (numbers) must stay clear of every ray
+        let nums: Vec<Bx> = texts.iter().filter(|t| t["text"].as_str().unwrap().trim_start_matches('-').chars().all(|c| c.is_ascii_digit())).map(|t| text_box(t)).collect();
+        assert!(nums.len() >= 6, "{kind}: tick labels found: {}", nums.len());
+        for p in items.iter().filter(|i| i["type"] == "path" && i["id"].as_str().is_some_and(|d| d.starts_with("lens_ray"))) {
+            let pts: Vec<[f64; 2]> = p["points"].as_array().unwrap().iter().map(|q| [q[0].as_f64().unwrap(), q[1].as_f64().unwrap()]).collect();
+            for w in pts.windows(2) {
+                for b in &nums {
+                    assert!(!seg_hits(w[0], w[1], *b), "{kind} f {f}: ray {} runs through a tick label {b:?}", p["id"]);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn hero_image_label_is_clear_of_other_labels_and_rays() {
+    for (kind, f) in [("lens", 10.0), ("lens", -10.0), ("mirror", 10.0), ("mirror", -10.0)] {
+        let (s, o) = hero_session(kind, f);
+        let items = final_items(&s, o.data["end"].as_f64().unwrap() + 1.0);
+        let texts: Vec<&Value> = items.iter().filter(|i| i["type"] == "text").collect();
+        let lbl = texts.iter().find(|t| t["id"] == "lens_image_lbl").expect("image label");
+        let lb = text_box(lbl);
+        for t in &texts {
+            if t["id"] == "lens_image_lbl" {
+                continue;
+            }
+            assert!(!overlap(lb, text_box(t)), "{kind} f {f}: the image label {lb:?} overlaps text {:?} ({:?})", t["text"], t["id"]);
+        }
+        for p in items.iter().filter(|i| i["type"] == "path" && i["id"].as_str().is_some_and(|d| d.starts_with("lens_ray") || d == "lens_image")) {
+            let pts: Vec<[f64; 2]> = p["points"].as_array().unwrap().iter().map(|q| [q[0].as_f64().unwrap(), q[1].as_f64().unwrap()]).collect();
+            for w in pts.windows(2) {
+                assert!(!seg_hits(w[0], w[1], lb), "{kind} f {f}: {} runs through the image label {lb:?}", p["id"]);
+            }
+        }
+    }
+}

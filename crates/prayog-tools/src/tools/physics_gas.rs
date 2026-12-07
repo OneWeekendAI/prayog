@@ -9,6 +9,7 @@ use super::build::n;
 use super::physics::*;
 use super::physics_field::sci;
 use super::physics_induction::{f9, Ctx};
+use super::physics_look::{glow_style, is_25d, lit_point, put_plate, set_style};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::particles::{speed_factor, Rng, KELVIN_0C};
 use crate::registry::ToolDef;
@@ -241,6 +242,8 @@ pub struct GasArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the cylinder and the PV diagram, lit gas particles, a glowing piston and PV path. `flat` is the plain dots and lines.
+    pub style: Option<String>,
 }
 
 /// Piecewise expression over the progress `u` in [0, 1]: segment k covers [k/m, (k+1)/m].
@@ -381,7 +384,11 @@ fn phys_gas(s: &mut Session, a: GasArgs) -> Result<Outcome> {
                 return Err(ToolError(format!("tracker `{tk}` already exists (use another id)")));
             }
         }
-        let mut cx = Ctx { wid: wid.clone(), start, created: vec![] };
+        let look = is_25d(&w, &a.style)?;
+        let mut cx = Ctx { wid: wid.clone(), start, created: vec![], look };
+        if look {
+            put_plate(d, &format!("{id}_plate"), &wid, &w, start, &mut cx.created)?;
+        }
         let (px, py) = (1.0 / w.sx, 1.0 / w.sy);
         let show_pv = a.pv.unwrap_or(true);
         // ---- cylinder geometry (world units): fixed wall on the left, the piston at x = bx0 + wmax * V / vtop
@@ -405,9 +412,12 @@ fn phys_gas(s: &mut Session, a: GasArgs) -> Result<Outcome> {
         cx.add(d, seg_obj(&format!("{id}_wall"), &wid, [n(bx0), n(by0)], [n(bx0), n(by1)], C_MUTED, 6.0, false), false)?;
         // the piston: a plate and a rod, both riding the volume tracker
         cx.add(d, seg_obj(&format!("{id}_piston"), &wid, [xp.clone(), n(by0)], [xp.clone(), n(by1)], C_BODY, 10.0, false), false)?;
+        if look {
+            set_style(d, &format!("{id}_piston"), glow_style(C_BODY, 12.0, 0.8));
+        }
         cx.add(d, seg_obj(&format!("{id}_rod"), &wid, [xp.clone(), n(ym)], [format!("{xp}+{}", n(rod)), n(ym)], C_BODY, 6.0, false), false)?;
         // gas region size at the largest volume, for the label
-        cx.add(d, text_obj(&format!("{id}_cyl_l"), &wid, "gas", [n(bx0 + 0.02 * wmax), n(by1 + 14.0 * py)], 18.0, dim, "left"), true)?;
+        cx.add(d, text_obj(&format!("{id}_cyl_l"), &wid, "gas", [n(bx0 + 0.02 * wmax), n(by0 - 24.0 * py)], 20.0, dim, "left"), true)?;
         // ---- the particles: positions are expressions of two clock trackers, so nothing is random per frame
         let vref = 0.55 * wmax; // world units per second at the reference temperature
         let (wg, hg) = (format!("({}*{vl}-{})", f9(k_w), n(2.0 * padx)), by1 - by0 - 2.0 * pady);
@@ -419,6 +429,9 @@ fn phys_gas(s: &mut Session, a: GasArgs) -> Result<Outcome> {
             let ex = format!("{}+{wg}*(1-abs(mod({}+({})*{id}_sx,2)-1))", n(bx0 + padx), f9(fx), f9(cxv));
             let ey = format!("{}+{}*(1-abs(mod({}+({})*{id}_sy,2)-1))", n(by0 + pady), n(hg), f9(fy), f9(cyv));
             cx.add(d, json!({"id": format!("{id}_p{k}"), "label": "gas particle", "type": "point", "on": wid, "x": ex, "y": ey, "radius": rad, "color": col}), true)?;
+            if look {
+                lit_point(d, &format!("{id}_p{k}"), col);
+            }
         }
         // ---- trackers: progress u, volume (linear per process) and the two particle clocks (sampled)
         let seg_t = dur / m as f64;
@@ -481,8 +494,8 @@ fn phys_gas(s: &mut Session, a: GasArgs) -> Result<Outcome> {
             let r = w.rect;
             let rect = [r[0] + 0.62 * r[2], r[1] + 0.14 * r[3], 0.36 * r[2], 0.62 * r[3]];
             let gid = format!("{id}_pv_axes");
-            cx.add(d, json!({"id": gid, "label": "PV diagram", "type": "axes", "x_range": [0, r6(vax), nice_step(vax / 4.0)], "y_range": [0, r6(pax), nice_step(pax / 4.0)], "rect": rect, "show": true, "tick_format": "decimal", "tick_label_size": 18}), false)?;
-            for (nmk, text, at, al) in [("xlab", "V (L)".to_string(), [n(vax), n(-0.16 * pax)], "right"), ("ylab", format!("P ({p_unit})"), [n(0.02 * vax), n(1.1 * pax)], "left")] {
+            cx.add(d, json!({"id": gid, "label": "PV diagram", "type": "axes", "x_range": [0, r6(vax), nice_step(vax / 4.0)], "y_range": [0, r6(pax), nice_step(pax / 4.0)], "rect": rect, "show": true, "tick_format": "decimal", "tick_label_size": 20}), false)?;
+            for (nmk, text, at, al) in [("xlab", "V (L)".to_string(), [n(vax), n(-0.16 * pax - 26.0 * pax / rect[3])], "right"), ("ylab", format!("P ({p_unit})"), [n(0.02 * vax), n(1.1 * pax)], "left")] {
                 let mut t = text_obj(&format!("{id}_pv_{nmk}"), &wid, &text, at, 20.0, C_MUTED, al);
                 t["on"] = json!(gid);
                 cx.add(d, t, false)?;
@@ -501,6 +514,9 @@ fn phys_gas(s: &mut Session, a: GasArgs) -> Result<Outcome> {
                 let e = sg.exprs("s");
                 let loc = format!("clamp(({u})*{m}-{k},0,1)");
                 put(d, json!({"id": sid, "label": format!("{} path", sg.kind.name()), "type": "parametric", "on": gid, "x": e.0, "y": format!("({})*{}", e.2, f9(pf)), "s_range": [0, loc], "color": C_BODY, "width": 4}));
+                if look {
+                    set_style(d, &sid, glow_style(C_BODY, 10.0, 0.8));
+                }
                 reveal(d, &sid, t0, 0.2, true);
                 cx.created.push(sid);
                 if is_cycle {
@@ -513,6 +529,9 @@ fn phys_gas(s: &mut Session, a: GasArgs) -> Result<Outcome> {
             let dot = format!("{id}_pv_dot");
             fresh_check(d, &dot)?;
             put(d, json!({"id": dot, "label": "state of the gas", "type": "point", "on": gid, "x": vl, "y": format!("({p_e})*{}", f9(pf)), "radius": 7, "color": C_FORCE}));
+            if look {
+                lit_point(d, &dot, C_FORCE);
+            }
             reveal(d, &dot, start, 0.8, true);
             cx.created.push(dot);
         }

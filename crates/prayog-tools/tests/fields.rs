@@ -127,3 +127,50 @@ fn spiral_and_unstable_classification() {
     let (e, _, _) = eqs("x", "y", json!({}));
     assert_eq!(find(&e, 0.0, 0.0)["type"], "unstable node");
 }
+
+#[test]
+fn showcase_vector_field_label_clear_and_trajectory_inside_panel() {
+    let mut s = Session::default();
+    s.enabled = prayog_tools::toolsets().iter().map(|t| t.0.to_string()).collect();
+    run(&mut s, "scene_new", json!({}));
+    run(&mut s, "layout_axes", json!({"id": "ax", "x_range": [-3, 3, 1], "y_range": [-3, 3, 1], "rect": [240, 100, 1120, 675]}));
+    let o = run(&mut s, "vector_field", json!({"axes": "ax", "p": "-y", "q": "x + 0.3*y", "id": "vf", "density": 11, "seeds": [[1, 0], [0, -2]], "probe": [[1.5, 1.5]], "hints": ["div", "curl"]}));
+    assert!(!o.data["streamlines"].as_array().unwrap().is_empty());
+    // the drawn polylines (scene objects), not the clipped data
+    let lines: Vec<Vec<[f64; 2]>> = s.scene()["objects"].as_array().unwrap().iter().filter(|o| o["id"].as_str().is_some_and(|i| i.starts_with("vf_s"))).map(|o| o["points"].as_array().unwrap().iter().map(|p| [numv(&p[0]), numv(&p[1])]).collect()).collect();
+    assert!(!lines.is_empty());
+    // (a) strictly inside the panel: a stroke and arrowhead on the border would poke out of it
+    let m = 0.005 * 6.0;
+    for l in &lines {
+        for p in l {
+            assert!(p[0] >= -3.0 + m - 1e-9 && p[0] <= 3.0 - m + 1e-9 && p[1] >= -3.0 + m - 1e-9 && p[1] <= 3.0 - m + 1e-9, "trajectory point {p:?} touches/leaves the panel");
+        }
+    }
+    // (b) label bbox (data units; 22px text, ~0.6em per char, 1120x675 px over 6x6 units) vs the polyline
+    let t = s.scene()["objects"].as_array().unwrap().iter().find(|o| o["id"] == "vf_h1").expect("label").clone();
+    let at = t.get("at").or_else(|| t.get("pos")).and_then(Value::as_array).expect("label position");
+    let (ax, ay) = (numv(&at[0]), numv(&at[1]));
+    let txt = t["text"].as_str().unwrap();
+    let align = t.get("align").and_then(Value::as_str).unwrap_or("center");
+    let (ux, uy) = (6.0 / 1120.0, 6.0 / 675.0);
+    let (w, h) = (txt.chars().count() as f64 * 0.6 * 22.0 * ux, 22.0 * uy);
+    let (x0, x1) = match align {
+        "left" => (ax, ax + w),
+        "right" => (ax - w, ax),
+        _ => (ax - w / 2.0, ax + w / 2.0),
+    };
+    let (y0, y1) = (ay - h / 2.0, ay + h / 2.0);
+    for l in &lines {
+        for w2 in l.windows(2) {
+            for k in 0..=20 {
+                let u = k as f64 / 20.0;
+                let (px, py) = (w2[0][0] + u * (w2[1][0] - w2[0][0]), w2[0][1] + u * (w2[1][1] - w2[0][1]));
+                assert!(!(px >= x0 && px <= x1 && py >= y0 && py <= y1), "label bbox [{x0},{x1}]x[{y0},{y1}] crosses the trajectory at ({px},{py})");
+            }
+        }
+    }
+}
+
+fn numv(v: &Value) -> f64 {
+    v.as_f64().or_else(|| v.as_str().and_then(|s| s.parse().ok())).unwrap_or_else(|| panic!("not a number: {v}"))
+}

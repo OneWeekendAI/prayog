@@ -1,7 +1,9 @@
 //! Physics toolset, part 3: `phys_free_body` (block on a flat or inclined plane with labelled forces and
 //! a net-force arrow) and `phys_energy_bars` (KE / PE / total bars driven by expressions of the motion).
 use super::build::n;
+use super::look25;
 use super::physics::*;
+use super::physics_look::{parse_style, slab_style, P_SHADOW};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
 use crate::scene::var_names;
@@ -59,6 +61,8 @@ pub struct EnergySpec {
     pub extra: Vec<(String, String, String)>,
     /// Draw the total bar (KE + PE + extras).
     pub total: bool,
+    /// 2.5D look: extruded, shaded bars with a base shadow.
+    pub look: bool,
 }
 
 /// Axes plus three bars. Returns the ids created.
@@ -98,8 +102,34 @@ pub fn build_energy_bars(d: &mut Doc, e: &EnergySpec) -> Result<Vec<String>> {
         fresh_check(d, &lid)?;
         let (x0, x1) = (i as f64 + 0.15, i as f64 + 0.85);
         let top = if e.e_min < 0.0 { format!("max({},{top})", n(e.e_min)) } else { format!("max(0,{top})") };
-        put(d, json!({"id": bid, "label": format!("{lab} bar"), "type": "polygon", "on": id, "closed": true, "color": col, "width": 2, "fill": col, "fill_opacity": 0.55,
-            "points": [[n(x0), "0"], [n(x1), "0"], [n(x1), top], [n(x0), top]]}));
+        if e.look {
+            // an extruded bar: base shadow and side face behind, a lit gradient front, a bright cap on top (not for signed bars)
+            let (sxp, syp) = (rect[2] / nb as f64, rect[3] / span);
+            let (dx, dy) = (look25::OBL_DX * 16.0 / sxp, look25::OBL_DY * 16.0 / syp);
+            let (shid, sdid, cpid) = (format!("{bid}_shadow"), format!("{bid}_side"), format!("{bid}_cap"));
+            for i2 in [&shid, &sdid, &cpid] {
+                fresh_check(d, i2)?;
+            }
+            let ell = look25::ellipse_pts(i as f64 + 0.5 + 0.6 * dx, 0.5 * dy, 0.5 * (x1 - x0) + dx, 7.0 / syp, 32);
+            put(d, look25::poly(&shid, "bar shadow", id, &ell, P_SHADOW, 0.5, json!({"shadow": {"dx": 0, "dy": 0, "blur": 10, "color": P_SHADOW, "opacity": 0.5}})));
+            let side = vec![[n(x1), "0".into()], [n(x1 + dx), n(dy)], [n(x1 + dx), format!("({top})+{}", n(dy))], [n(x1), top.clone()]];
+            put(d, json!({"id": sdid, "label": format!("{lab} bar side"), "type": "polygon", "on": id, "closed": true, "color": look25::shade(col, -0.45), "width": 0, "fill": look25::shade(col, -0.45), "fill_opacity": 1.0, "points": side}));
+            put(d, json!({"id": bid, "label": format!("{lab} bar"), "type": "polygon", "on": id, "closed": true, "color": look25::shade(col, 0.35), "width": 1.2, "fill": col, "fill_opacity": 1.0,
+                "points": [[n(x0), "0"], [n(x1), "0"], [n(x1), top.clone()], [n(x0), top.clone()]],
+                "style": {"gradient": {"kind": "linear", "angle": 90, "stops": [look25::shade(col, 0.28), look25::shade(col, -0.22)]}, "highlight": {"color": "#ffffff", "opacity": 0.3, "width": 1.5}}}));
+            created.extend([shid.clone(), sdid.clone()]);
+            reveal(d, &shid, e.start + 0.3, 0.4, true);
+            reveal(d, &sdid, e.start + 0.3, 0.4, true);
+            if e.e_min >= 0.0 {
+                let cap = vec![[n(x0), top.clone()], [n(x1), top.clone()], [n(x1 + dx), format!("({top})+{}", n(dy))], [n(x0 + dx), format!("({top})+{}", n(dy))]];
+                put(d, json!({"id": cpid, "label": format!("{lab} bar top"), "type": "polygon", "on": id, "closed": true, "color": look25::shade(col, 0.5), "width": 0, "fill": look25::shade(col, 0.45), "fill_opacity": 1.0, "points": cap}));
+                reveal(d, &cpid, e.start + 0.3, 0.4, true);
+                created.push(cpid);
+            }
+        } else {
+            put(d, json!({"id": bid, "label": format!("{lab} bar"), "type": "polygon", "on": id, "closed": true, "color": col, "width": 2, "fill": col, "fill_opacity": 0.55,
+                "points": [[n(x0), "0"], [n(x1), "0"], [n(x1), top], [n(x0), top]]}));
+        }
         put(d, text_obj(&lid, id, lab, [n(i as f64 + 0.5), n(e.e_min - 0.07 * span)], 20.0, col, "center"));
         reveal(d, &bid, e.start + 0.3, 0.4, true);
         reveal(d, &lid, e.start + 0.3, 0.4, false);
@@ -162,6 +192,8 @@ pub struct EnergyBarsArgs {
     pub allow_negative: Option<bool>,
     /// `[x, y, w, h]` of the axes (default: right side of the viewport).
     pub rect: Option<[f64; 4]>,
+    /// Look: `2.5d` (default; inherits the world's `style`) draws extruded, shaded bars (gradient front, side face, bright cap) with a shadow at their base; `flat` draws plain translucent bars.
+    pub style: Option<String>,
     /// Reveal time (default: end of the timeline).
     pub start: Option<f64>,
 }
@@ -201,7 +233,8 @@ fn phys_energy_bars(s: &mut Session, a: EnergyBarsArgs) -> Result<Outcome> {
             _ => return Err(ToolError("e_max (full-scale energy in joules) is needed: the energy at the starting values could not be computed".into())),
         };
         let start = default_start(d, a.start);
-        let created = build_energy_bars(d, &EnergySpec { id: id.clone(), ke: ke.clone(), pe: pe.clone(), e_max, e_min: if signed { a.e_min.unwrap_or(-e_max) } else { a.e_min.unwrap_or(0.0) }, rect: a.rect, start, extra, total: a.total.unwrap_or(true) })?;
+        let look = parse_style(&a.style)?.unwrap_or_else(|| get_world(d, "world").map_or(true, |w| w.style25));
+        let created = build_energy_bars(d, &EnergySpec { id: id.clone(), ke: ke.clone(), pe: pe.clone(), e_max, e_min: if signed { a.e_min.unwrap_or(-e_max) } else { a.e_min.unwrap_or(0.0) }, rect: a.rect, start, extra, total: a.total.unwrap_or(true), look })?;
         data = json!({"ke_expr": ke, "pe_expr": pe, "e_max": r6(e_max), "ke0": k0.map(r6), "pe0": p0.map(r6), "total0": k0.zip(p0).map(|(k, p)| r6(k + p + x0))});
         Ok(created)
     })?;
@@ -233,6 +266,8 @@ pub struct FreeBodyArgs {
     pub scale: Option<f64>,
     /// Also draw the dashed components of the weight along and across the plane (default false).
     pub components: Option<bool>,
+    /// Look: `2.5d` (default; inherits the world's `style`) draws a lit gradient block with a contact shadow, depth faces, a lit surface and glowing, shadowed force arrows; `flat` draws the plain outlines.
+    pub style: Option<String>,
     /// Reveal time (default: end of the timeline); each force follows 0.5 s after the previous one.
     pub start: Option<f64>,
     /// Seconds of sliding to animate once the forces are drawn (only if the block does slide). The block and its arrows move down (or up) the slope with s = a t^2 / 2, so friction visibly shortens the run; the tracker `<id>_t` counts physical seconds. Default: no sliding.
@@ -243,6 +278,13 @@ pub struct FreeBodyArgs {
     pub fade_out: Option<bool>,
     /// Show the whole diagram (ground, block, every force) at `start` in one 0.05 s fade instead of building it up piece by piece (default false). Use it to start a lesson on a full picture, or to cross-fade into the next diagram without an empty frame.
     pub instant: Option<bool>,
+}
+
+/// Wide, faint copy of an arrow drawn behind it: a soft glow.
+fn glow_arrow(id: &str, ax: &str, from: [String; 2], to: [String; 2], col: &str) -> Value {
+    let mut o = seg_obj(id, ax, from, to, col, 12.0, false);
+    o["opacity"] = json!("0.22");
+    o
 }
 
 fn fmt_n(v: f64) -> String {
@@ -281,6 +323,7 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
     s.edit(|d| {
         let g = gval(d, a.g);
         check_pos(g, "g")?;
+        let look = parse_style(&a.style)?.unwrap_or_else(|| get_world(d, "world").map_or(true, |w| w.style25));
         let al = ang.to_radians();
         let m = a.mass;
         let weight = m * g;
@@ -345,6 +388,15 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         let pts: Vec<[f64; 2]> = if ang < 0.5 { vec![p1, p2, [p2[0], p2[1] - 26.0], [p1[0], p1[1] - 26.0]] } else { vec![p1, p2, [p2[0], p1[1]]] };
         put(d, json!({"id": plane, "label": if ang < 0.5 { "ground" } else { "incline" }, "type": "polygon", "on": ax, "closed": true, "color": C_GROUND, "width": 4,
             "fill": C_GROUND, "fill_opacity": 0.25, "points": pts.iter().map(|p| json!([n(p[0]), n(p[1])])).collect::<Vec<_>>()}));
+        if look {
+            // a lit surface: opaque gradient (light on the walking face, dark below), bright edge and a soft shadow on the backdrop
+            if let Some(o) = d.objects_mut().last_mut() {
+                o["fill_opacity"] = json!(1.0);
+                o["color"] = json!(look25::shade(C_GROUND, 0.35));
+                o["width"] = json!(2);
+                o["style"] = slab_style(&look25::shade(C_GROUND, 0.12), &look25::shade(C_GROUND, -0.55), Some((10.0, 16.0, 0.55)), Some(look25::FLOOR_EDGE));
+            }
+        }
         reveal(d, &plane, start, rv(0.6), false);
         created.push(plane);
         if ang >= 0.5 {
@@ -359,14 +411,66 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
         let corners: Vec<[f64; 2]> = [[-h, -h], [h, -h], [h, h], [-h, h]].iter().map(|c| [c[0] * u[0] + c[1] * nn[0], c[0] * u[1] + c[1] * nn[1]]).collect();
         let blk = format!("{id}_block");
         fresh_check(d, &blk)?;
+        let mut depth_ids: Vec<String> = vec![];
+        if look {
+            // contact shadow on the plane (to the lower right, along the surface), then the block's depth faces behind its front
+            let dpt = 0.3 * sz;
+            let off = [look25::OBL_DX * dpt, look25::OBL_DY * dpt];
+            let sh = format!("{id}_block_shadow");
+            fresh_check(d, &sh)?;
+            let c0 = [-nn[0] * h + u[0] * 0.18 * sz + off[0] * 0.8, -nn[1] * h + u[1] * 0.18 * sz + off[1] * 0.3];
+            let sp: Vec<Value> = (0..28)
+                .map(|i| {
+                    let t = std::f64::consts::TAU * i as f64 / 28.0;
+                    let (a1, a2) = (0.78 * sz * t.cos(), 0.16 * sz * t.sin());
+                    json!(mv([c0[0] + u[0] * a1 + nn[0] * a2, c0[1] + u[1] * a1 + nn[1] * a2]))
+                })
+                .collect();
+            put(d, json!({"id": sh, "label": "block shadow", "type": "polygon", "on": ax, "closed": true, "color": P_SHADOW, "width": 0, "fill": P_SHADOW, "fill_opacity": 0.55, "points": sp,
+                "style": {"shadow": {"dx": 0, "dy": 0, "blur": 12, "color": P_SHADOW, "opacity": 0.5}}}));
+            depth_ids.push(sh);
+            let back = format!("{id}_block_back");
+            fresh_check(d, &back)?;
+            let shifted: Vec<Value> = corners.iter().map(|p| json!(mv([p[0] + off[0], p[1] + off[1]]))).collect();
+            put(d, json!({"id": back, "label": "block back", "type": "polygon", "on": ax, "closed": true, "color": look25::shade(C_BODY, -0.5), "width": 0, "fill": look25::shade(C_BODY, -0.5), "fill_opacity": 1.0, "points": shifted}));
+            depth_ids.push(back);
+            for k in 0..4 {
+                let (p, q) = (corners[k], corners[(k + 1) % 4]);
+                let e = [q[0] - p[0], q[1] - p[1]];
+                // outward normal of the edge (corners run counter-clockwise in the block's own frame)
+                let nrm = [e[1] / e[0].hypot(e[1]).max(1e-9), -e[0] / e[0].hypot(e[1]).max(1e-9)];
+                // faces that look toward the offset direction are the visible ones
+                if nrm[0] * off[0] + nrm[1] * off[1] <= 0.0 {
+                    continue;
+                }
+                let fid = format!("{id}_block_face{k}");
+                fresh_check(d, &fid)?;
+                let col = look25::shade(C_BODY, 0.2 * nrm[1] - 0.35 * nrm[0].abs());
+                put(d, json!({"id": fid, "label": "block face", "type": "polygon", "on": ax, "closed": true, "color": col, "width": 0, "fill": col, "fill_opacity": 1.0,
+                    "points": [mv(p), mv(q), mv([q[0] + off[0], q[1] + off[1]]), mv([p[0] + off[0], p[1] + off[1]])]}));
+                depth_ids.push(fid);
+            }
+        }
         put(d, json!({"id": blk, "label": "block", "type": "polygon", "on": ax, "closed": true, "color": C_BODY, "width": 3, "fill": C_BODY, "fill_opacity": 0.35,
             "points": corners.iter().map(|p| json!(mv(*p))).collect::<Vec<_>>()}));
+        if look {
+            if let Some(o) = d.objects_mut().last_mut() {
+                o["fill_opacity"] = json!(1.0);
+                o["color"] = json!(look25::shade(C_BODY, 0.5));
+                o["width"] = json!(1.5);
+                o["style"] = json!({"gradient": {"kind": "linear", "angle": 90, "stops": [look25::shade(C_BODY, 0.3), look25::shade(C_BODY, -0.28)]}, "highlight": {"color": "#ffffff", "opacity": 0.35, "width": 2}});
+            }
+        }
         let ml = format!("{id}_mass");
         fresh_check(d, &ml)?;
         put(d, text_obj(&ml, &ax, &format!("{} kg", fmt_n(m)), mv([0.0, -7.0 * f]), 20.0 * f.sqrt(), C_TEXT, "center"));
         let bs = if inst { start } else { start + 0.3 };
+        for di in &depth_ids {
+            reveal(d, di, bs, rv(0.5), true);
+        }
         reveal(d, &blk, bs, rv(0.5), true);
         reveal(d, &ml, bs, rv(0.5), false);
+        created.extend(depth_ids);
         created.extend([blk, ml]);
         // forces: (suffix, label, vector in newtons (x, y up), colour)
         let mut forces: Vec<(&str, String, [f64; 2], &str)> = vec![
@@ -389,7 +493,18 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             let tip0 = [v[0] * k, v[1] * k];
             let e0 = edge(tip0);
             let tip = [tip0[0] + e0[0], tip0[1] + e0[1]];
-            put(d, seg_obj(&aid, &ax, mv(e0), mv(tip), col, 5.0, true));
+            if look {
+                let gl = glow_arrow(&format!("{aid}_glow"), &ax, mv(e0), mv(tip), col);
+                fresh_check(d, &format!("{aid}_glow"))?;
+                put(d, gl);
+                reveal(d, &format!("{aid}_glow"), t, rv(0.5), false);
+                created.push(format!("{aid}_glow"));
+            }
+            let mut ao = seg_obj(&aid, &ax, mv(e0), mv(tip), col, 5.0, true);
+            if look {
+                ao["style"] = json!({"shadow": {"dx": 2, "dy": 4, "blur": 6, "color": P_SHADOW, "opacity": 0.55}});
+            }
+            put(d, ao);
             let mag = (tip[0] * tip[0] + tip[1] * tip[1]).sqrt().max(1e-9);
             // short arrows: the label still starts outside the block (its corners reach 45 px from the centre)
             let reach = mag.max(0.75 * sz);
@@ -434,6 +549,14 @@ fn phys_free_body(s: &mut Session, a: FreeBodyArgs) -> Result<Outcome> {
             let tip = [tip0[0] + e0[0], tip0[1] + e0[1]];
             let mut o = seg_obj(&nid, &ax, mv(e0), mv(tip), C_NET, 7.0, true);
             o["opacity"] = json!("0.95");
+            if look {
+                o["style"] = json!({"shadow": {"dx": 2, "dy": 4, "blur": 7, "color": P_SHADOW, "opacity": 0.55}});
+                let gid = format!("{nid}_glow");
+                fresh_check(d, &gid)?;
+                put(d, glow_arrow(&gid, &ax, mv(e0), mv(tip), C_NET));
+                reveal(d, &gid, if inst { t } else { t + 0.2 }, rv(0.6), false);
+                created.push(gid);
+            }
             put(d, o);
             // beside the arrow's tip, on the side away from the plane, and at least outside the block
             let mag = (tip[0] * tip[0] + tip[1] * tip[1]).sqrt().max(1e-9);

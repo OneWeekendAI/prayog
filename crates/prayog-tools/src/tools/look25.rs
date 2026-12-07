@@ -94,7 +94,7 @@ fn lin_grad(angle: f64, stops: &[String]) -> Value {
 }
 
 /// A filled polygon object with no outline.
-fn poly(id: &str, label: &str, on: &str, p: &[(f64, f64)], fill: &str, opacity: f64, style: Value) -> Value {
+pub fn poly(id: &str, label: &str, on: &str, p: &[(f64, f64)], fill: &str, opacity: f64, style: Value) -> Value {
     let mut v = json!({"id": id, "label": label, "type": "polygon", "on": on, "closed": true, "color": fill, "width": 0, "fill": fill, "fill_opacity": opacity, "points": pts(p)});
     if !style.is_null() {
         v["style"] = style;
@@ -102,7 +102,7 @@ fn poly(id: &str, label: &str, on: &str, p: &[(f64, f64)], fill: &str, opacity: 
     v
 }
 
-fn ellipse_pts(cx: f64, cy: f64, rx: f64, ry: f64, k: usize) -> Vec<(f64, f64)> {
+pub fn ellipse_pts(cx: f64, cy: f64, rx: f64, ry: f64, k: usize) -> Vec<(f64, f64)> {
     (0..k).map(|i| TAU * i as f64 / k as f64).map(|t| (cx + rx * t.cos(), cy + ry * t.sin())).collect()
 }
 
@@ -351,8 +351,8 @@ pub fn spring_coil(id: &str, on: &str, px: Px, xa: &str, xb: &str, y: f64, coils
         v
     };
     let mut out = vec![
-        line(id.to_string(), "spring", full.clone(), "#2a364d", 9.5, 1.0, json!({"shadow": {"dx": 5, "dy": 9, "blur": 10, "color": SHADOW, "opacity": 0.55}})),
-        line(format!("{id}_core"), "spring far strands", full, "#5d6f92", 5.5, 1.0, Value::Null),
+        line(id.to_string(), "spring", full.clone(), "#2a364d", 15.0, 1.0, json!({"shadow": {"dx": 5, "dy": 9, "blur": 10, "color": SHADOW, "opacity": 0.55}})),
+        line(format!("{id}_core"), "spring far strands", full, "#5d6f92", 9.0, 1.0, Value::Null),
     ];
     // near strands: samples with cos(theta) >= 0, i.e. the half of each loop turned to the viewer (one run per loop)
     for k in 0..=coils {
@@ -365,8 +365,8 @@ pub fn spring_coil(id: &str, on: &str, px: Px, xa: &str, xb: &str, y: f64, coils
             near.push(end.clone());
         }
         let hid = if k == 0 { format!("{id}_hi") } else { format!("{id}_hi{k}") };
-        out.push(line(format!("{id}_f{k}"), "spring near strand", near.clone(), "#c3d3ee", 6.5, 1.0, Value::Null));
-        out.push(line(hid, "spring highlight", lift(&near, px.y(1.7)), "#f7faff", 1.8, 0.95, Value::Null));
+        out.push(line(format!("{id}_f{k}"), "spring near strand", near.clone(), "#c3d3ee", 10.5, 1.0, Value::Null));
+        out.push(line(hid, "spring highlight", lift(&near, px.y(2.6)), "#f7faff", 2.6, 0.95, Value::Null));
     }
     out
 }

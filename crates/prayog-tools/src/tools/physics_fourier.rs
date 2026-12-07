@@ -4,6 +4,7 @@
 //! The maths (coefficients, partial sums, exact waves) lives in `crate::physics::fourier`.
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{is_25d, put_curve_fx, put_plate};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::fourier::*;
 use crate::registry::ToolDef;
@@ -39,6 +40,8 @@ pub struct FourierArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline).
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel behind both plots, glowing curves with a soft drop shadow. `flat` is the plain curves.
+    pub style: Option<String>,
 }
 
 const COMP_COLOURS: [&str; 6] = [C_FORCE, C_ACC, C_BODY, C_NET, "#4dd0e1", "#f06292"];
@@ -93,7 +96,11 @@ fn phys_fourier(s: &mut Session, a: FourierArgs) -> Result<Outcome> {
         if d.scene.get("trackers").and_then(Value::as_object).is_some_and(|m| m.contains_key(&kt)) {
             return Err(ToolError(format!("tracker `{kt}` already exists (use another id)")));
         }
+        let look = is_25d(&w, &a.style)?;
         let start = default_start(d, a.start);
+        if look {
+            put_plate(d, &format!("{id}_plate"), &wid, &w, start, &mut created)?;
+        }
         let (xw, yh) = (w.x[1] - w.x[0], w.y[1] - w.y[0]);
         let (px0, px1) = (w.x[0] + 0.05 * xw, w.x[1] - 0.05 * xw);
         let period = (px1 - px0) / periods as f64;
@@ -120,6 +127,9 @@ fn phys_fourier(s: &mut Session, a: FourierArgs) -> Result<Outcome> {
         let mut add = |d: &mut Doc, v: Value, at: f64, fade: bool| -> Result<()> {
             let oid = v["id"].as_str().unwrap_or_default().to_string();
             fresh_check(d, &oid)?;
+            if look && v["type"] == "graph" && v.get("dash").is_none() {
+                put_curve_fx(d, &v, &w, 6.0, at, &mut created)?;
+            }
             put(d, v);
             reveal(d, &oid, at, 0.8, fade);
             created.push(oid);

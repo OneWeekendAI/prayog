@@ -6,6 +6,7 @@
 use super::build::n;
 use super::physics::*;
 use super::physics_field::sci;
+use super::physics_look::{glow_style, is_25d, lit_point, put_plate, set_style};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::magnetic::*;
 use crate::registry::ToolDef;
@@ -68,6 +69,8 @@ pub struct BfieldArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the motion starts 0.8 s later.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the field, a lit glowing particle and a glowing trail. `flat` is the plain dots and lines.
+    pub style: Option<String>,
 }
 
 fn pt(p: [f64; 2]) -> Value {
@@ -147,16 +150,19 @@ fn phys_bfield(s: &mut Session, a: BfieldArgs) -> Result<Outcome> {
         t_end = t0 + dur + 0.5;
         let (xw, yh) = (w.x[1] - w.x[0], w.y[1] - w.y[0]);
         let px = 1.0 / w.sx;
+        let look = is_25d(&w, &a.style)?;
+        // in the 2.5D look the readouts keep the top of the panel: the auto-fitted path sits lower and a little smaller
+        let (fit_y, drop_y) = if look && a.readouts.unwrap_or(true) { (0.64, 0.095 * yh) } else { (0.7, 0.0) };
         let sc = match a.scale {
             Some(sc) => {
                 check_pos(sc, "scale")?;
                 sc
             }
-            None => (0.7 * xw / bw.max(1e-30)).min(0.7 * yh / bh.max(1e-30)),
+            None => (0.7 * xw / bw.max(1e-30)).min(fit_y * yh / bh.max(1e-30)),
         };
         let o0 = match a.pos {
             Some(p) => [p[0] - sc * pathm[0][0], p[1] - sc * pathm[0][1]], // world position of the metres origin
-            None => [(w.x[0] + w.x[1]) / 2.0 - sc * (lo[0] + hi[0]) / 2.0, (w.y[0] + w.y[1]) / 2.0 - sc * (lo[1] + hi[1]) / 2.0],
+            None => [(w.x[0] + w.x[1]) / 2.0 - sc * (lo[0] + hi[0]) / 2.0, (w.y[0] + w.y[1]) / 2.0 - drop_y - sc * (lo[1] + hi[1]) / 2.0],
         };
         let (wlo, whi) = ([o0[0] + sc * lo[0], o0[1] + sc * lo[1]], [o0[0] + sc * hi[0], o0[1] + sc * hi[1]]);
         let m_ = 0.02 * xw.min(yh);
@@ -171,6 +177,9 @@ fn phys_bfield(s: &mut Session, a: BfieldArgs) -> Result<Outcome> {
         let tk = format!("{id}_u");
         fresh_tracker_check(d, &tk)?;
         let mut extra: Vec<String> = vec![];
+        if look {
+            put_plate(d, &format!("{id}_plate"), &wid, &w, start, &mut created)?;
+        }
         let mut add = |d: &mut crate::session::Doc, v: Value, fade: bool| -> Result<()> {
             let oid = v["id"].as_str().unwrap_or_default().to_string();
             fresh_check(d, &oid)?;
@@ -219,6 +228,9 @@ fn phys_bfield(s: &mut Session, a: BfieldArgs) -> Result<Outcome> {
             let tid = format!("{id}_trail");
             fresh_check(d, &tid)?;
             put(d, json!({"id": tid, "label": "trail", "type": "polyline", "on": wid, "closed": false, "color": C_MUTED, "width": 3, "points": pts.iter().map(|p| pt(*p)).collect::<Vec<_>>()}));
+            if look {
+                set_style(d, &tid, glow_style(C_MUTED, 10.0, 0.9));
+            }
             let aid = action_id(d, &format!("create_{tid}"));
             d.timeline_mut().push(json!({"id": aid, "action": "create", "target": tid, "start": r3(t0), "duration": r3(dur), "ease": "linear"}));
             extra.push(tid);
@@ -248,7 +260,10 @@ fn phys_bfield(s: &mut Session, a: BfieldArgs) -> Result<Outcome> {
         let (fsx, fsy) = if helix { ("0".to_string(), format!("({})*{vy_sim}", n(fk))) } else { (format!("({})*{vy_sim}", n(fk)), format!("({})*{vx_sim}", n(-fk))) };
         let (lv, lf) = (0.11 * xw.min(yh), 0.08 * xw.min(yh));
         let col = if q > 0.0 { "#ff6b6b" } else { "#58c4dd" };
-        add(d, json!({"id": format!("{id}_p"), "label": if q > 0.0 { "positive particle" } else { "negative particle" }, "type": "point", "on": wid, "x": pxe, "y": pye, "radius": 9, "color": col}), true)?;
+        add(d, json!({"id": format!("{id}_p"), "label": if q > 0.0 { "positive particle" } else { "negative particle" }, "type": "point", "on": wid, "x": pxe, "y": pye, "radius": if look { 11 } else { 9 }, "color": col}), true)?;
+        if look {
+            lit_point(d, &format!("{id}_p"), col);
+        }
         let arrow = |nm: &str, label: &str, dx: &str, dy: &str, len: f64, colr: &str| {
             let mut ob = seg_obj(&format!("{id}_{nm}"), &wid, [pxe.clone(), pye.clone()], [format!("{pxe}+({})*({dx})", n(len)), format!("{pye}+({})*({dy})", n(len))], colr, 4.0, true);
             ob["label"] = json!(label);

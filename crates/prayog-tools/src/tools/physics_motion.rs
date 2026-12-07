@@ -117,7 +117,7 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
         if look && a.size.is_none() {
             // the subject fills the frame: a ball is about 5-6% of the frame width across
             let vw = d.scene.pointer("/viewport/w").and_then(Value::as_f64).unwrap_or(1280.0);
-            size = size.max(0.085 * vw / w.sx);
+            size = size.max(0.11 * vw / w.sx);
         }
         let g = gval(d, a.g);
         check_pos(g, "g")?;
@@ -145,14 +145,13 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
         let bk = body_kind(&a.body, "ball", &["ball", "block", "cart"])?;
         let fs = if look { 25.0 } else { 22.0 };
         let px = super::look25::Px { sx: w.sx, sy: w.sy };
-        let floor = super::look25::Floor::default();
         let ball_r = (size * w.sx / 2.0).clamp(5.0, 60.0);
         if look {
             // behind the body: a soft shadow on the floor thrown away from the key light, and an occlusion halo at contact
             let (sid, aid) = (format!("{id}_shadow"), format!("{id}_ao"));
             fresh_check(d, &aid)?;
             let rx = if bk == "ball" { ball_r * 1.5 } else { body_left_reach(&bk, size) * w.sx };
-            put(d, super::look25::contact_shadow(&sid, &wid, px, &xe, &ye, rx, rx * 0.3, peak.max(h).max(1.0), floor.far_px));
+            put(d, super::look25::contact_shadow(&sid, &wid, px, &xe, &ye, rx, rx * 0.3, peak.max(h).max(1.0), 0.0));
             put(d, super::look25::ao_halo(&aid, &wid, px, &xe, &ye, rx * 0.8, rx * 0.22, (size * 2.0).max(1.0)));
             for i in [&sid, &aid] {
                 reveal(d, i, start, 0.5, true);
@@ -187,10 +186,9 @@ fn phys_projectile(s: &mut Session, a: ProjectileArgs) -> Result<Outcome> {
                     fresh_check(d, i)?;
                 }
                 let hexp = |s: &str| format!("{}+({})*{s}-{}*{s}^2", n(h), n(vy0), n(0.5 * g));
-                let k = (floor.far_px * 0.7 / w.sy) / peak.max(h).max(1.0);
                 put(d, json!({"id": sh, "label": "trail shadow", "type": "parametric", "on": wid,
                     "x": format!("{}+{}*max(0,{})", lin(x0, vx, "s"), n(super::look25::OBL_DY), hexp("s")),
-                    "y": format!("min({},{}*max(0,{}))", n(floor.far_px * 0.7 / w.sy), n(k), hexp("s")), "s_range": [0, tr], "color": super::look25::SHADOW, "width": 7, "opacity": "0.3"}));
+                    "y": "0", "s_range": [0, tr], "color": super::look25::SHADOW, "width": 7, "opacity": "0.3"}));
                 put(d, json!({"id": gl, "label": "trail glow", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
                     "y": hexp("s"), "s_range": [0, tr], "color": run_col, "width": 16, "opacity": "0.2"}));
                 put(d, json!({"id": hi, "label": "trail highlight", "type": "parametric", "on": wid, "x": lin(x0, vx, "s"),
@@ -476,7 +474,7 @@ fn phys_shm(s: &mut Session, a: ShmArgs) -> Result<Outcome> {
         fresh_check(d, &sp)?;
         if look {
             // a 3D steel coil: loops that lean along the depth direction, steel core, bright highlight, soft shadow
-            let r_px = (bh * w.sy * 0.34).clamp(14.0, 44.0);
+            let r_px = (bh * w.sy * 0.44).clamp(18.0, 56.0);
             let parts = super::look25::spring_coil(&sp, &wid, px, &n(wall), &xl, ym, 9, r_px);
             for p in super::look25::put_all(d, parts)? {
                 reveal(d, &p, start, 0.5, false);
@@ -794,7 +792,7 @@ fn phys_pendulum(s: &mut Session, a: PendulumArgs) -> Result<Outcome> {
         let e0 = mass * g * l * (1.0 - th0.cos());
         if a.energy_bars.unwrap_or(false) {
             let rect = a.bars_rect;
-            let bars = build_energy_bars(d, &EnergySpec { id: format!("{id}_bars"), ke: ke.clone(), pe: pe.clone(), e_max: e0 * 1.15, e_min: 0.0, rect, start, extra: vec![], total: true })?;
+            let bars = build_energy_bars(d, &EnergySpec { id: format!("{id}_bars"), ke: ke.clone(), pe: pe.clone(), e_max: e0 * 1.15, e_min: 0.0, rect, start, extra: vec![], total: true, look: get_world(d, &wid).map_or(true, |w| w.style25) })?;
             created.extend(bars);
         }
         data = json!({"id": id, "mode": if rk { "rk4" } else { "small" }, "period": r6(period), "period_small_angle": r6(t_small), "omega_small": r6(omega0),

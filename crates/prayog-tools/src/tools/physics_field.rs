@@ -4,6 +4,7 @@
 //! converts world units to metres. The scene is static: everything is on screen from `start`.
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{box_style, glow_style, is_25d, lit_point, put_plate, set_style};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::field::*;
 use crate::registry::ToolDef;
@@ -91,6 +92,8 @@ pub struct FieldArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline).
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the field, glowing field lines, lit charges, wires and probe, shaded magnet poles. `flat` is the plain dots and lines.
+    pub style: Option<String>,
 }
 
 /// 3 significant digits, `a x 10^k` outside 0.01 to 10000.
@@ -276,6 +279,11 @@ fn phys_field(s: &mut Session, a: FieldArgs) -> Result<Outcome> {
             }
         };
         let px = 1.0 / w.sx; // world units per pixel
+        let look = is_25d(&w, &a.style)?;
+        let mut plate_ids: Vec<String> = vec![];
+        if look {
+            put_plate(d, &format!("{id}_plate"), &wid, &w, start, &mut plate_ids)?;
+        }
         let mut add = |d: &mut crate::session::Doc, v: Value, fade: bool| -> Result<()> {
             let oid = v["id"].as_str().unwrap_or_default().to_string();
             fresh_check(d, &oid)?;
@@ -374,7 +382,14 @@ fn phys_field(s: &mut Session, a: FieldArgs) -> Result<Outcome> {
             for sd in &seeds {
                 let sinks: Vec<[f64; 2]> = pole_w.iter().enumerate().filter(|(i, _)| *i != sd.group).map(|(_, c)| *c).collect();
                 let stop_r = (1.2 * r0).max(1.5 * ds);
-                let raw = trace_line(&dir, sd.from, sd.sign, ds, 1200, reg, &sinks, stop_r, sd.closed);
+                let mut raw = trace_line(&dir, sd.from, sd.sign, ds, 1200, reg, &sinks, stop_r, sd.closed);
+                if a.probe.is_some() {
+                    // keep the lines out of the probe readout at the top-left
+                    let (rx, ry) = (w.x[0] + 440.0 * px, w.y[1] - 62.0 / w.sy);
+                    if let Some(cut) = raw.iter().position(|p| p[0] < rx && p[1] > ry) {
+                        raw.truncate(cut);
+                    }
+                }
                 if raw.len() < 3 {
                     continue;
                 }
@@ -385,6 +400,9 @@ fn phys_field(s: &mut Session, a: FieldArgs) -> Result<Outcome> {
                 let col = if sd.sign > 0.0 { C_FORCE } else { C_VEL };
                 let pts = thin(&raw, 90);
                 add(d, json!({"id": lid, "label": "field line", "type": "polyline", "on": wid, "closed": false, "color": col, "width": 2, "points": pts.iter().map(|p| pt(*p)).collect::<Vec<_>>()}), false)?;
+                if look {
+                    set_style(d, &lid, glow_style(col, 8.0, 0.75));
+                }
                 let (mid, u) = point_at(&raw, 0.5 * path_len(&raw));
                 let la = 0.045 * span;
                 let ud = [sd.sign * u[0], sd.sign * u[1]];
@@ -462,8 +480,11 @@ fn phys_field(s: &mut Session, a: FieldArgs) -> Result<Outcome> {
             let pos = poles[g].q > 0.0;
             let col = if pos { "#ff6b6b" } else { "#58c4dd" };
             add(d, json!({"id": format!("{id}_c{g}"), "label": if pos { "positive charge" } else { "negative charge" }, "type": "point", "on": wid, "x": n(c[0]), "y": n(c[1]), "radius": 15, "color": col}), true)?;
+            if look {
+                lit_point(d, &format!("{id}_c{g}"), col);
+            }
             add(d, text_obj(&format!("{id}_cs{g}"), &wid, if pos { "+" } else { "-" }, [n(c[0]), n(c[1] - 9.0 * px)], 28.0, "#0b0f14", "center"), true)?;
-            add(d, text_obj(&format!("{id}_cq{g}"), &wid, &format!("{}{} nC", if pos { "+" } else { "" }, sci(ch[g].q)), [n(c[0]), n(c[1] - 30.0 * px)], 18.0, C_TEXT, "center"), true)?;
+            add(d, text_obj(&format!("{id}_cq{g}"), &wid, &format!("{}{} nC", if pos { "+" } else { "" }, sci(ch[g].q)), [n(c[0]), n(c[1] + 30.0 * px)], 20.0, C_TEXT, "center"), true)?;
         }
         if mode_b {
             for (mi, m) in magnets.iter().enumerate() {
@@ -475,6 +496,11 @@ fn phys_field(s: &mut Session, a: FieldArgs) -> Result<Outcome> {
                     "points": [pt(corner(u0, -hw)), pt(corner(u1, -hw)), pt(corner(u1, hw)), pt(corner(u0, hw))]});
                 add(d, half("n", 0.0, len / 2.0, "#ef4444"), true)?;
                 add(d, half("s", -len / 2.0, 0.0, "#3b82f6"), true)?;
+                if look {
+                    for nm in ["n", "s"] {
+                        set_style(d, &format!("{id}_m{mi}{nm}"), box_style());
+                    }
+                }
                 let np = corner(0.25 * len, 0.0);
                 let spt = corner(-0.25 * len, 0.0);
                 add(d, text_obj(&format!("{id}_mn{mi}"), &wid, "N", [n(np[0]), n(np[1] - 9.0 * px)], 24.0, "#ffffff", "center"), true)?;
@@ -482,6 +508,9 @@ fn phys_field(s: &mut Session, a: FieldArgs) -> Result<Outcome> {
             }
             for (gi, wr) in wires.iter().enumerate() {
                 add(d, json!({"id": format!("{id}_w{gi}"), "label": "wire", "type": "point", "on": wid, "x": n(wr.x), "y": n(wr.y), "radius": 12, "color": C_BODY}), true)?;
+                if look {
+                    lit_point(d, &format!("{id}_w{gi}"), C_BODY);
+                }
                 add(d, text_obj(&format!("{id}_wt{gi}"), &wid, &format!("I = {} A ({})", sci(wr.i.abs()), if wr.i > 0.0 { "out of screen" } else { "into screen" }), [n(wr.x), n(wr.y - 30.0 * px)], 18.0, C_TEXT, "center"), true)?;
             }
         }
@@ -497,6 +526,9 @@ fn phys_field(s: &mut Session, a: FieldArgs) -> Result<Outcome> {
             let f = field_si(pp);
             let m = mag(f);
             add(d, json!({"id": format!("{id}_probe"), "label": "probe", "type": "point", "on": wid, "x": n(pp[0]), "y": n(pp[1]), "radius": 7, "color": C_BODY}), true)?;
+            if look {
+                lit_point(d, &format!("{id}_probe"), C_BODY);
+            }
             let top = w.y[1] - 24.0 * px;
             let lx = w.x[0] + 12.0 * px;
             if mode_b {
@@ -514,6 +546,7 @@ fn phys_field(s: &mut Session, a: FieldArgs) -> Result<Outcome> {
         }
         data = json!({"id": id, "field": if mode_b { "B" } else { "E" }, "scale_m_per_unit": scale, "n_charges": ch.len(), "n_arrows": narrows, "n_cells": ncells, "n_rings": nrings,
             "lines_per_source": line_counts, "n_objects": created.len(), "probe": probe_data, "region": reg, "start": start, "end": r3(t_end)});
+        created.extend(plate_ids);
         if a.fade_out.unwrap_or(false) {
             let f = fade_created(d, &created, &wid, t_end);
             data["fade_out_at"] = json!(f);

@@ -7,6 +7,7 @@
 //! moves along its worldline with the tracker `<id>_j`.
 use super::build::n;
 use super::physics::*;
+use super::physics_look::{auto_look, is_25d, put_plate_rect};
 use super::physics_rays::p2;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::relativity::*;
@@ -69,6 +70,8 @@ pub struct SpacetimeArgs {
     pub fade_out: Option<bool>,
     /// Reveal time (default: end of the timeline); the lines draw in over the next 1.5 s.
     pub start: Option<f64>,
+    /// `2.5d` (default, inherits the world's `style`): a raised dark panel under the diagram, glowing axes, light cone and worldlines, lit events. `flat` is the plain lines and dots.
+    pub style: Option<String>,
 }
 
 const C_FRAME: &str = "#58c4dd";
@@ -229,6 +232,10 @@ fn phys_spacetime(s: &mut Session, a: SpacetimeArgs) -> Result<Outcome> {
         let mp = |x: f64, c: f64| p2(mx(x), my(c));
         let panel_x = x0 + pxx(side) + pxx(56.0);
         let mut cr: Vec<String> = vec![];
+        let look = is_25d(&w, &a.style)?;
+        if look {
+            put_plate_rect(d, &format!("plate_{id}"), &wid, &w, [(reg[0] - pxx(12.0)).max(w.x[0]), (reg[1] - px(10.0)).max(w.y[0]), (reg[2] + pxx(12.0)).min(w.x[1]), (reg[3] + px(14.0)).min(w.y[1])], start, &mut cr)?;
+        }
         let (t1, t2, t3) = if start <= 1e-9 { (start, start, start) } else { (start, start + 0.5, start + 1.0) };
         let info_at = p2(reg[0] + 0.01 * (reg[2] - reg[0]), reg[3] - px(18.0));
         let read_at = p2(reg[0] + 0.01 * (reg[2] - reg[0]), reg[3] - px(52.0));
@@ -339,11 +346,30 @@ fn phys_spacetime(s: &mut Session, a: SpacetimeArgs) -> Result<Outcome> {
             }
         }
         if has("readout") {
-            let nl = lines.len() as f64;
-            let lh = (34.0f64).min((side - 20.0) / nl.max(1.0));
+            // the longest line must end inside the panel (the plate's right edge, less a margin): shrink the text (never below the audience
+            // minimum, 20 px after scaling) and wrap what still does not fit onto a second row
+            let avail = (reg[2] - panel_x) * w.sx - 18.0;
+            let width = |t: &str, f: f64| prayog_core::text::text_width(t, (f * LABEL_SCALE).round() as f32) as f64;
+            let mut fsz = 22.0f64;
+            while fsz > 17.0 && lines.iter().any(|(t, _)| width(t, fsz) > avail) {
+                fsz -= 1.0;
+            }
+            let mut rows: Vec<(String, String, String)> = vec![];
             for (i, (t, c)) in lines.iter().enumerate() {
+                if width(t, fsz) <= avail {
+                    rows.push((format!("{id}_p{i}"), t.clone(), c.clone()));
+                    continue;
+                }
+                // break at the last space where the first part still fits, never right after a number (its unit must stay with it)
+                let spaces: Vec<usize> = t.char_indices().filter(|(_, ch)| *ch == ' ').map(|(k, _)| k).filter(|k| *k > 0 && t[..*k].rsplit(' ').next().is_some_and(|w| w.parse::<f64>().is_err())).collect();
+                let cut = spaces.iter().rev().find(|k| width(t[..**k].trim_end(), fsz) <= avail).or(spaces.first()).copied().unwrap_or(t.len() / 2);
+                rows.push((format!("{id}_p{i}"), t[..cut].trim_end().to_string(), c.clone()));
+                rows.push((format!("{id}_p{i}b"), format!("  {}", t[cut..].trim_start()), c.clone()));
+            }
+            let lh = (34.0f64).min((side - 20.0) / (rows.len() as f64).max(1.0));
+            for (i, (rid, t, c)) in rows.iter().enumerate() {
                 let y = pt - px(14.0 + lh * i as f64);
-                add(d, &mut cr, text_obj(&format!("{id}_p{i}"), &wid, t, p2(panel_x, y), 22.0, c.as_str(), "left"), t3, 0.8, false)?;
+                add(d, &mut cr, text_obj(rid, &wid, t, p2(panel_x, y), fsz, c.as_str(), "left"), t3, 0.8, false)?;
             }
         }
         // mode drawing on the diagram
@@ -397,6 +423,9 @@ fn phys_spacetime(s: &mut Session, a: SpacetimeArgs) -> Result<Outcome> {
                 dot_info = json!({"proper_length": r6(l0), "contracted_length": r6(l_con), "unit": unit});
             }
             _ => {}
+        }
+        if look {
+            auto_look(d, &cr, &[]);
         }
         created = cr;
         data = json!({"mode": mode, "beta": r6(beta), "gamma": r6(g), "tilt_deg": r6(tilt), "unit": unit, "extent": ext, "grid_step": step,
