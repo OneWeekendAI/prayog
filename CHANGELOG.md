@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Physics: new `phys_electrostatics` tool: point charges as field lines (arrows, count proportional to |q|) plus equipotential lines (red V > 0, blue V < 0, dashed V = 0), `config` `dipole`, `like` or `three` (or your own `charges`, 1 to 4, in nC), and a probe point that reads V = sum k q_i / r_i term by term and the field vector E. 2.5D card layout by default, `style: "flat"` opts out. Showcase scenes `estatics-dipole`, `estatics-like`, `estatics-three`. The registry now holds 265 tools.
 - Physics: new `phys_bernoulli` tool: `venturi` (continuity and Bernoulli, two manometer columns whose height difference is dP/(rho g)), `torricelli` (efflux v = sqrt(2 g d) and the jet range), `stokes` (drag 6 pi eta r v, terminal velocity v_t = 2 r^2 (rho_s - rho_f) g / (9 eta), v-t graph).
 - Physics: new `phys_heatengine` tool: `cycle` (Carnot, Otto, rectangle on a P-V diagram; Qh, Qc and W summed leg by leg, eta checked against the closed form), `carnot` (eta = 1 - Tc/Th), `refrigerator` (COP = Tc/(Th - Tc), heat-pump COP).
 - Physics: new `phys_kinetic` tool: molecules in a piston cylinder with v_rms, v_avg, v_mp (1 : 1.128 : 1.225), mean KE = 3/2 kT, P = 1/3 rho v_rms^2 = N k T / V, a speed histogram with the Maxwell curve, and optional isothermal compression.

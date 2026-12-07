@@ -287,6 +287,27 @@ fn heat_calorimetry(style: &str) -> Session {
     s
 }
 
+fn estatics_dipole(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_electrostatics", json!({"id": "es", "config": "dipole", "probe": [0, 1.6], "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn estatics_like(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_electrostatics", json!({"id": "es", "config": "like", "probe": [1, 1.6], "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn estatics_three(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_electrostatics", json!({"id": "es", "config": "three", "style": style, "start": 0})).unwrap();
+    s
+}
+
 fn beats(style: &str) -> Session {
     let mut s = all_on();
     call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
@@ -1039,7 +1060,7 @@ fn maths_scenes5() -> Vec<(&'static str, Build)> {
 }
 
 fn scenes() -> Vec<(&'static str, Build)> {
-    vec![("projectile", projectile), ("waveoptics-ydse", waveoptics_ydse), ("waveoptics-slit", waveoptics_slit), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("orbit-escape", orbit_escape), ("orbit-twobody", orbit_twobody), ("orbit-eccentric", orbit_eccentric), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("relative", relative), ("relative-rain", relative_rain), ("pulley", pulley), ("pulley-table", pulley_table), ("vcircle", vcircle), ("vcircle-slack", vcircle_slack), ("work", work_spring), ("work-power", work_power), ("cm", cm_hero), ("cm-explosion", cm_explosion), ("collision2d", collision2d), ("collision2d-elastic", collision2d_elastic), ("angmom", angmom), ("angmom-inertia", angmom_inertia), ("bernoulli-venturi", bernoulli_venturi), ("bernoulli-torricelli", bernoulli_torricelli), ("bernoulli-stokes", bernoulli_stokes), ("heatengine-cycle", heatengine_cycle), ("heatengine-carnot", heatengine_carnot), ("heatengine-fridge", heatengine_fridge), ("kinetic", kinetic_hero), ("kinetic-compress", kinetic_compress_hero), ("entropy-isothermal", entropy_isothermal), ("entropy-mixing", entropy_mixing), ("entropy-cycle", entropy_cycle), ("heat-conduction", heat_conduction), ("heat-slabs", heat_slabs), ("heat-calorimetry", heat_calorimetry), ("beats", beats), ("beats-close", beats_close), ("sound-pipe", sound_pipe), ("sound-closed", sound_closed), ("sound-db", sound_db), ("prism", prism), ("prism-single", prism_single), ("prism-dispersion", prism_dispersion), ("polarisation", polarisation), ("polarisation-three", polarisation_three), ("polarisation-brewster", polarisation_brewster), ("rotation", rotation), ("rotation-torque", rotation_torque), ("rolling", rolling), ("rolling-slip", rolling_slip), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror), ("lens-diverging", lens_diverging)]
+    vec![("projectile", projectile), ("waveoptics-ydse", waveoptics_ydse), ("waveoptics-slit", waveoptics_slit), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("orbit-escape", orbit_escape), ("orbit-twobody", orbit_twobody), ("orbit-eccentric", orbit_eccentric), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("relative", relative), ("relative-rain", relative_rain), ("pulley", pulley), ("pulley-table", pulley_table), ("vcircle", vcircle), ("vcircle-slack", vcircle_slack), ("work", work_spring), ("work-power", work_power), ("cm", cm_hero), ("cm-explosion", cm_explosion), ("collision2d", collision2d), ("collision2d-elastic", collision2d_elastic), ("angmom", angmom), ("angmom-inertia", angmom_inertia), ("bernoulli-venturi", bernoulli_venturi), ("bernoulli-torricelli", bernoulli_torricelli), ("bernoulli-stokes", bernoulli_stokes), ("heatengine-cycle", heatengine_cycle), ("heatengine-carnot", heatengine_carnot), ("heatengine-fridge", heatengine_fridge), ("kinetic", kinetic_hero), ("kinetic-compress", kinetic_compress_hero), ("entropy-isothermal", entropy_isothermal), ("entropy-mixing", entropy_mixing), ("entropy-cycle", entropy_cycle), ("heat-conduction", heat_conduction), ("heat-slabs", heat_slabs), ("heat-calorimetry", heat_calorimetry), ("estatics-dipole", estatics_dipole), ("estatics-like", estatics_like), ("estatics-three", estatics_three), ("beats", beats), ("beats-close", beats_close), ("sound-pipe", sound_pipe), ("sound-closed", sound_closed), ("sound-db", sound_db), ("prism", prism), ("prism-single", prism_single), ("prism-dispersion", prism_dispersion), ("polarisation", polarisation), ("polarisation-three", polarisation_three), ("polarisation-brewster", polarisation_brewster), ("rotation", rotation), ("rotation-torque", rotation_torque), ("rolling", rolling), ("rolling-slip", rolling_slip), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror), ("lens-diverging", lens_diverging)]
 }
 
 fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {
@@ -1105,7 +1126,7 @@ fn render_showcase() {
         let s = build("2.5d");
         let dur = Compiled::new(s.typed().unwrap()).scene.duration;
         // the lens figures build slowly (rays, then the image): their picture is complete only at the very end
-        let at = if name.starts_with("lens-") || name.starts_with("cm") || name.starts_with("collision2d") || name.starts_with("angmom") || name.starts_with("waveoptics") || name.starts_with("sound") || name.starts_with("bernoulli") || name.starts_with("heatengine") || name.starts_with("heat-") || name.starts_with("kinetic") || name.starts_with("entropy") || name.starts_with("prism") || name.starts_with("polarisation") { dur } else { dur * 0.62 };
+        let at = if name.starts_with("lens-") || name.starts_with("cm") || name.starts_with("collision2d") || name.starts_with("angmom") || name.starts_with("waveoptics") || name.starts_with("sound") || name.starts_with("bernoulli") || name.starts_with("heatengine") || name.starts_with("heat-") || name.starts_with("estatics") || name.starts_with("kinetic") || name.starts_with("entropy") || name.starts_with("prism") || name.starts_with("polarisation") { dur } else { dur * 0.62 };
         hero(&s, at, 1600, &dir.join(format!("{name}-hero.png")));
         if name == "spring" {
             hero(&s, dur * 0.62, 1600, &dir.join("shm-hero.png"));
