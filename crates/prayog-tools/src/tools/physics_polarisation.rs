@@ -4,7 +4,7 @@
 //! refracted rays are 90 degrees apart, Rp = 0). Closed forms in `crate::physics::polarisation`. Static pictures on cards.
 use super::build::n;
 use super::physics::*;
-use super::physics_look::{auto_look, hide_world_scale, is_25d, put_plate_rect, set_style};
+use super::physics_look::{CARD_TITLE_DROP, auto_look, hide_world_scale, is_25d, put_plate_rect, set_style};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::polarisation as po;
 use crate::registry::ToolDef;
@@ -427,10 +427,10 @@ fn phys_polarisation(s: &mut Session, a: PolArgs) -> Result<Outcome> {
         if !brew {
             let names: Vec<&str> = if axes.len() == 2 { vec!["polariser", "analyser"] } else { vec!["polariser", "middle", "analyser"] };
             let title = if mode == "malus" { "Malus's law: polariser and analyser" } else { "Polarisers in a row" };
-            c.title(dd, "fig_title", title, fig.pt(12.0, fig.h() - 18.0), start)?;
+            c.title(dd, "fig_title", title, fig.pt(12.0, fig.h() - CARD_TITLE_DROP), start)?;
             draw_beam(&mut c, dd, &fig, &axes, &inten, &names, look, start)?;
             // readouts
-            c.title(dd, "rd_title", "Readouts", rd.pt(12.0, rd.h() - 18.0), start)?;
+            c.title(dd, "rd_title", "Readouts", rd.pt(12.0, rd.h() - CARD_TITLE_DROP), start)?;
             lines.push(("unpolarised light I0 → polariser".into(), C_TEXT.into()));
             lines.push(("I1 = I0/2".into(), C_BEAM.into()));
             for k in 1..axes.len() {
@@ -448,7 +448,7 @@ fn phys_polarisation(s: &mut Session, a: PolArgs) -> Result<Outcome> {
             }
             // graph: final intensity against the swept polariser's angle
             let gtitle = if mode == "malus" { "I2 / I0 against analyser angle θ" } else if axes.len() == 3 { "I3 / I0 against middle axis" } else { "I2 / I0 against analyser axis" };
-            c.title(dd, "g_title", gtitle, gr.pt(12.0, gr.h() - 18.0), start)?;
+            c.title(dd, "g_title", gtitle, gr.pt(12.0, gr.h() - CARD_TITLE_DROP), start)?;
             let xlab = if mode == "malus" { "analyser angle θ (°)" } else { "angle of the swept polariser (°)" };
             let (gx0, gx1, gy0, gy1) = frame(&mut c, dd, &gr, &[0.0, 45.0, 90.0, 135.0, 180.0], &[(0.0, "0".into()), (0.25, "0.25".into()), (0.5, "0.5".into())], 180.0, 0.5, xlab, start)?;
             let (px, py) = (|x: f64| gx0 + (gx1 - gx0) * x / 180.0, |y: f64| gy0 + (gy1 - gy0) * y / 0.5);
@@ -465,7 +465,7 @@ fn phys_polarisation(s: &mut Session, a: PolArgs) -> Result<Outcome> {
             gmap = json!({"x0": gr.r[0] + gx0 / w.sx, "x1": gr.r[0] + gx1 / w.sx, "y0": gr.r[1] + gy0 / w.sy, "y1": gr.r[1] + gy1 / w.sy, "x_hi_deg": 180, "y_hi": 0.5});
         } else {
             draw_brewster(&mut c, dd, &fig, n1, n2, tb, tr, start)?;
-            c.title(dd, "rd_title", "Readouts", rd.pt(12.0, rd.h() - 18.0), start)?;
+            c.title(dd, "rd_title", "Readouts", rd.pt(12.0, rd.h() - CARD_TITLE_DROP), start)?;
             lines.push((format!("n = {} into n = {}", f2(n1), f2(n2)), C_TEXT.into()));
             lines.push(("tan θB = n2 / n1".into(), C_MUTED.into()));
             lines.push((format!("θB = {}°", f2(tb.to_degrees())), C_BEAM.into()));
@@ -473,7 +473,7 @@ fn phys_polarisation(s: &mut Session, a: PolArgs) -> Result<Outcome> {
             lines.push((format!("θB + θr = {}°", f2((tb + tr).to_degrees())), C_TEXT.into()));
             lines.push((format!("Rp = {} % at θB", f2(rp_b * 100.0)), C_POL.into()));
             lines.push((format!("Rs = {} % at θB", f2(rs_b * 100.0)), C_I.into()));
-            c.title(dd, "g_title", "Reflectance Rs and Rp (%)", gr.pt(12.0, gr.h() - 18.0), start)?;
+            c.title(dd, "g_title", "Reflectance Rs and Rp (%)", gr.pt(12.0, gr.h() - CARD_TITLE_DROP), start)?;
             let (gx0, gx1, gy0, gy1) = frame(&mut c, dd, &gr, &[0.0, 30.0, 60.0, 90.0], &[(0.0, "0".into()), (0.5, "50".into()), (1.0, "100".into())], 90.0, 1.0, "angle of incidence (°)", start)?;
             let (px, py) = (|x: f64| gx0 + (gx1 - gx0) * x / 90.0, |y: f64| gy0 + (gy1 - gy0) * y);
             let rs_pts: Vec<[String; 2]> = (0..=90).map(|j| 89.9 * j as f64 / 90.0).map(|x| gr.pt(px(x), py(po::reflectance(n1, n2, x.to_radians()).0))).collect();
@@ -526,7 +526,7 @@ fn draw_brewster(c: &mut Ctx, d: &mut Doc, fc: &Card, n1: f64, n2: f64, tb: f64,
     let o = (w / 2.0, h * 0.50);
     let l = (0.24 * h).min(0.30 * w);
     let (thb, thr) = (tb.to_degrees(), tr.to_degrees());
-    c.title(d, "fig_title", "Brewster's angle", fc.pt(12.0, h - 18.0), start)?;
+    c.title(d, "fig_title", "Brewster's angle", fc.pt(12.0, h - CARD_TITLE_DROP), start)?;
     // glass below the interface
     let bot = 62.0;
     c.poly(d, "glass", "second medium", vec![fc.pt(18.0, o.1), fc.pt(w - 18.0, o.1), fc.pt(w - 18.0, bot), fc.pt(18.0, bot)], C_GLASS, 2.0, Some(0.2), start)?;

@@ -4,7 +4,7 @@
 //! `crate::physics::beats`. An optional cursor sweeps time with live values (one tracker `<id>_t`, physical seconds).
 use super::build::n;
 use super::physics::*;
-use super::physics_look::{auto_look, hide_world_scale, is_25d, put_plate_rect};
+use super::physics_look::{CARD_TITLE_DROP, auto_look, hide_world_scale, is_25d, put_plate_rect};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::beats as bt;
 use crate::registry::ToolDef;
@@ -238,7 +238,7 @@ fn phys_beats(s: &mut Session, a: BeatsArgs) -> Result<Outcome> {
         let c3 = top3 - 28.0 - 2.0 * ap;
         let ax = c3 - 2.0 * ap - 14.0;
         let tc = &tr_card;
-        c.text(d, "title", "Two close frequencies make beats", tc.pt(16.0, ch - 30.0), C_TEXT, "left", start)?;
+        c.text(d, "title", "Two close frequencies make beats", tc.pt(16.0, ch - CARD_TITLE_DROP), C_TEXT, "left", start)?;
         let amp_lbl = format!("A = {} m", f2(amp));
         let rows = [
             ("w1", top1, c1, format!("y1 = A cos(2π f1 t), f1 = {} Hz", trim(f1)), C_Y1),
@@ -281,7 +281,7 @@ fn phys_beats(s: &mut Session, a: BeatsArgs) -> Result<Outcome> {
         // readout card
         let rr = &rd_card;
         let rh_px = rr.h();
-        c.text(d, "rd_title", "Readouts", rr.pt(16.0, rh_px - 30.0), C_MUTED, "left", start)?;
+        c.text(d, "rd_title", "Readouts", rr.pt(16.0, rh_px - CARD_TITLE_DROP), C_MUTED, "left", start)?;
         let lines = [
             (format!("f1 = {} Hz", trim(f1)), C_Y1),
             (format!("f2 = {} Hz", trim(f2v)), C_Y2),

@@ -4,7 +4,7 @@
 //! intensity-vs-position graph with the orders labelled, and a readout card. Closed forms in `crate::physics::waveoptics`.
 use super::build::n;
 use super::physics::*;
-use super::physics_look::{auto_look, hide_world_scale, is_25d, put_plate_rect};
+use super::physics_look::{CARD_TITLE_DROP, auto_look, hide_world_scale, is_25d, put_plate_rect};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::waveoptics as wo;
 use crate::registry::ToolDef;
@@ -295,7 +295,7 @@ fn phys_waveoptics(s: &mut Session, a: WaveOpticsArgs) -> Result<Outcome> {
         let sc = &sc_card;
         let (cw, ch) = (sc.w(), sc.h());
         let title = if ydse { "Double slit (not to scale)" } else { "Single slit (not to scale)" };
-        c.text(dd, "sc_title", title, sc.pt(12.0, ch - 20.0), C_TEXT, "left", false, start)?;
+        c.text(dd, "sc_title", title, sc.pt(16.0, ch - CARD_TITLE_DROP), C_TEXT, "left", false, start)?;
         let yc = ch * 0.44;
         let (bx, xs) = (cw * 0.46, cw - 72.0);
         let sep = 50.0; // pixel distance between the two ray sources (drawn large)
@@ -320,7 +320,7 @@ fn phys_waveoptics(s: &mut Session, a: WaveOpticsArgs) -> Result<Outcome> {
             v["label"] = json!("incident light");
             c.add(dd, v, false, start)?;
         }
-        c.text(dd, "inc4_lbl", &format!("plane wave, λ = {} nm", trim(lam_nm)), sc.pt(12.0, yc + span + 24.0), &col, "left", false, start)?;
+        c.text(dd, "inc4_lbl", &format!("plane wave, λ = {} nm", trim(lam_nm)), sc.pt(16.0, ch - CARD_TITLE_DROP - 28.0), &col, "left", false, start)?;
         // rays to the first fringe / first minimum
         let (px, py) = (xs, yc + 40.0);
         c.line(dd, "ray1", "ray from the upper slit edge", vec![sc.pt(bx, s1y), sc.pt(px, py)], &col, 3.0, false, start)?;
@@ -357,7 +357,7 @@ fn phys_waveoptics(s: &mut Session, a: WaveOpticsArgs) -> Result<Outcome> {
         let (gw, gh) = (gc.w(), gc.h());
         let (gx0, gx1) = (58.0, gw - 18.0);
         let xp = |y: f64| gx0 + (y + half) / (2.0 * half) * (gx1 - gx0);
-        c.text(dd, "gr_title", "Pattern on the screen", gc.pt(12.0, gh - 20.0), C_TEXT, "left", false, start)?;
+        c.text(dd, "gr_title", "Pattern on the screen", gc.pt(16.0, gh - CARD_TITLE_DROP), C_TEXT, "left", false, start)?;
         // fringe strip
         let (st_top, st_bot) = (gh - 44.0, gh - 92.0);
         let cwid = (gx1 - gx0) / COLS as f64;
@@ -369,7 +369,7 @@ fn phys_waveoptics(s: &mut Session, a: WaveOpticsArgs) -> Result<Outcome> {
         }
         c.rect(dd, gc, "strip_frame", "fringe strip frame", [gx0, st_bot, gx1, st_top], C_AXIS, false, start)?;
         // graph
-        let (gb, gtop) = (if ydse { 66.0 } else { 88.0 }, gh - 128.0);
+        let (gb, gtop) = (if ydse { 74.0 } else { 96.0 }, gh - 128.0);
         let ph = gtop - gb;
         c.seg(dd, "g_axis", gc.pt(gx0, gb), gc.pt(gx1, gb), C_AXIS, 2.0, false, "position axis", start)?;
         c.seg(dd, "i_axis", gc.pt(gx0, gb), gc.pt(gx0, gtop + 8.0), C_AXIS, 2.0, false, "intensity axis", start)?;
@@ -404,16 +404,16 @@ fn phys_waveoptics(s: &mut Session, a: WaveOpticsArgs) -> Result<Outcome> {
             // keep the centre label and every stride-th order
             let keep = (m.unsigned_abs() as usize).is_multiple_of(stride);
             if keep {
-                c.text(dd, &format!("g_tick{k}_lbl"), &trim2(y * 1e3), gc.pt(x, gb - 17.0), C_MUTED, "center", true, start)?;
+                c.text(dd, &format!("g_tick{k}_lbl"), &trim2(y * 1e3), gc.pt(x, gb - 26.0), C_MUTED, "center", true, start)?;
                 let lab = signed(*m);
                 if ydse {
                     c.text(dd, &format!("g_ord{k}"), &lab, gc.pt(x, gb + ph * inten(*y) + 16.0), &col, "center", true, start)?;
                 } else {
-                    c.text(dd, &format!("g_ord{k}"), &lab, gc.pt(x, gb - 39.0), &col, "center", true, start)?;
+                    c.text(dd, &format!("g_ord{k}"), &lab, gc.pt(x, gb - 48.0), &col, "center", true, start)?;
                 }
             }
         }
-        c.text(dd, "g_title", "screen position y (mm)", gc.pt((gx0 + gx1) / 2.0, gb - if ydse { 42.0 } else { 62.0 }), C_TEXT, "center", false, start)?;
+        c.text(dd, "g_title", "screen position y (mm)", gc.pt((gx0 + gx1) / 2.0, gb - if ydse { 52.0 } else { 72.0 }), C_TEXT, "center", false, start)?;
 
         // ================= readout card =================
         let rr = &rd_card;

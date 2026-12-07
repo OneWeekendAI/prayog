@@ -6,7 +6,7 @@
 //! B + C / lambda^2`, a fan on a screen and a table). Closed forms in `crate::physics::prism`. Static pictures.
 use super::build::n;
 use super::physics::*;
-use super::physics_look::{auto_look, hide_world_scale, is_25d, put_plate_rect};
+use super::physics_look::{CARD_TITLE_DROP, auto_look, hide_world_scale, is_25d, put_plate_rect};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::prism as pr;
 use crate::physics::waveoptics as wo;
@@ -607,7 +607,7 @@ fn phys_prism(s: &mut Session, a: PrismArgs) -> Result<Outcome> {
             "min_deviation" => "Minimum deviation",
             _ => "White light splits",
         };
-        c.title(dd, "ray_title", title, rcd.pt(14.0, ch - 20.0), start)?;
+        c.title(dd, "ray_title", title, rcd.pt(14.0, ch - CARD_TITLE_DROP), start)?;
         draw_prism(&mut c, dd, rcd, &geo, start)?;
         c.text(dd, "apex_lbl", &format!("A = {}°", f1(a_deg)), rcd.p(add(geo.apex, (0.0, 20.0))), C_TEXT, "center", start)?;
         let mut fig = json!({});
@@ -790,7 +790,7 @@ fn phys_prism(s: &mut Session, a: PrismArgs) -> Result<Outcome> {
         let mut gmap = Value::Null;
         if let (Some(gc), Some((dm, im))) = (&bot_card, min_dev) {
             let (gw, gh) = (gc.w(), gc.h());
-            c.title(dd, "g_title", "Deviation δ (°)", gc.pt(14.0, gh - 20.0), start)?;
+            c.title(dd, "g_title", "Deviation δ (°)", gc.pt(14.0, gh - CARD_TITLE_DROP), start)?;
             let gi = g_i.unwrap_or(0.0).to_degrees().max(0.0);
             let xlo = (gi / 20.0).floor() * 20.0;
             let xhi = 90.0;

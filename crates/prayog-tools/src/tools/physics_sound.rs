@@ -5,7 +5,7 @@
 //! `crate::physics::sound`. Static pictures (no tracker).
 use super::build::n;
 use super::physics::*;
-use super::physics_look::{auto_look, hide_world_scale, is_25d, put_plate_rect};
+use super::physics_look::{CARD_TITLE_DROP, auto_look, hide_world_scale, is_25d, put_plate_rect};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::sound as sd;
 use crate::registry::ToolDef;
@@ -294,7 +294,7 @@ fn pipe(s: &mut Session, a: SoundArgs) -> Result<Outcome> {
         let (cw, ch) = (card.w(), card.h());
         let name = if closed { "Closed pipe" } else { "Open pipe" };
         let formula = if closed { "f_n = n v / 4L, odd n only" } else { "f_n = n v / 2L, any whole n" };
-        c.title(d, "title", &format!("{name}: {formula}"), card.pt(16.0, ch - 24.0), start)?;
+        c.title(d, "title", &format!("{name}: {formula}"), card.pt(16.0, ch - CARD_TITLE_DROP), start)?;
         let (tx0, tx1) = (84.0, cw - 330.0);
         let tl = tx1 - tx0;
         let k = hs.len();
@@ -450,7 +450,7 @@ fn intensity(s: &mut Session, a: SoundArgs) -> Result<Outcome> {
         // ---- source and rings
         let rc_ = &ring_card;
         let (cw, ch) = (rc_.w(), rc_.h());
-        c.title(d, "ring_title", "Source and rings: I ∝ 1/r²", rc_.pt(16.0, ch - 24.0), start)?;
+        c.title(d, "ring_title", "Source and rings: I ∝ 1/r²", rc_.pt(16.0, ch - CARD_TITLE_DROP), start)?;
         let rad = (cw / 2.0 - 26.0).min((ch - 66.0) / 2.0);
         let (cx, cy) = (cw / 2.0, 12.0 + rad);
         let rhi = r1.max(r2) * 1.2;
@@ -489,7 +489,7 @@ fn intensity(s: &mut Session, a: SoundArgs) -> Result<Outcome> {
         // ---- level versus distance
         let gc = &graph_card;
         let (gw, gh) = (gc.w(), gc.h());
-        c.title(d, "g_title", "Level versus distance", gc.pt(16.0, gh - 24.0), start)?;
+        c.title(d, "g_title", "Level versus distance", gc.pt(16.0, gh - CARD_TITLE_DROP), start)?;
         let (xlo, xhi) = (r1.min(r2) * 0.5, rhi);
         let lvl = |r: f64| b1 - 20.0 * (r / r1).log10();
         let (ymin, ymax) = (lvl(xhi), lvl(xlo));
@@ -540,7 +540,7 @@ fn intensity(s: &mut Session, a: SoundArgs) -> Result<Outcome> {
         // ---- meter bars and readouts
         let lc = &low_card;
         let (lw, lh) = (lc.w(), lc.h());
-        c.title(d, "m_title", "Sound level meter", lc.pt(16.0, lh - 24.0), start)?;
+        c.title(d, "m_title", "Sound level meter", lc.pt(16.0, lh - CARD_TITLE_DROP), start)?;
         let bmax = (((b1.max(b2) + 10.0) / 20.0).ceil() * 20.0).max(100.0);
         let (bx0, bx1) = (64.0, lw * 0.5 - 86.0);
         let bk = (bx1 - bx0) / bmax;
@@ -562,7 +562,7 @@ fn intensity(s: &mut Session, a: SoundArgs) -> Result<Outcome> {
             c.text_s(d, &format!("m_{nm}_val"), &format!("{} dB", f1(b)), lc.pt(bx0 + len.max(2.0) + 12.0, y), col, "left", 14.0, start)?;
         }
         let rx = lw * 0.5 - 14.0;
-        c.text_s(d, "rd_title", "Readouts", lc.pt(rx, lh - 24.0), C_MUTED, "left", 15.0, start)?;
+        c.text_s(d, "rd_title", "Readouts", lc.pt(rx, lh - CARD_TITLE_DROP), C_MUTED, "left", 15.0, start)?;
         let lines = [
             (format!("{} = {}: I = {} W/m², {} dB", "r1", rlab(r1), sci(i1), f1(b1)), C_R1),
             (format!("{} = {}: I = {} W/m², {} dB", "r2", rlab(r2), sci(i2), f1(b2)), C_R2),

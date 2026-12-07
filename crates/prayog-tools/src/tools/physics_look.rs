@@ -313,3 +313,6 @@ pub fn hide_world_scale(d: &mut Doc, wid: &str) {
         }
     }
 }
+
+/// Distance in px from a card's top edge to its title's anchor (the text's vertical centre), so titles never sit tight on the edge.
+pub const CARD_TITLE_DROP: f64 = 34.0;
