@@ -2,6 +2,9 @@
 //! a simulated trace into keyframes within a point budget. Pure functions, no scene access.
 
 pub mod angmom;
+pub mod beats;
+pub mod sound;
+pub mod waveoptics;
 pub mod circuit;
 pub mod cm;
 pub mod collision2d;
@@ -12,6 +15,8 @@ pub mod doppler;
 pub mod fluid;
 pub mod lens;
 pub mod lever;
+pub mod polarisation;
+pub mod prism;
 pub mod pulley;
 pub mod vcircle;
 pub mod work;

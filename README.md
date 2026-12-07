@@ -89,7 +89,7 @@ flowchart LR
     end
 
     subgraph Native["Local / native"]
-        MCP["prayog-mcp<br/>stdio MCP server, 254 tools"]
+        MCP["prayog-mcp<br/>stdio MCP server, 259 tools"]
         RASTER["prayog-raster<br/>display list → PNG (tiny-skia)"]
         MCP --> RASTER
     end
@@ -107,7 +107,7 @@ An LLM authors scenes through the MCP tools (there is no separate generation ste
 
 `prayog-mcp` is a local stdio MCP server. An LLM can author a scene with small editing tools, validate and lint it, check the algebra with the CAS, look at rendered frames and contact sheets, and export video.
 
-Only the `core` toolset (21 tools) is listed at start. `toolsets_enable({"names": [...]})` adds more and sends `tools/list_changed`, or start the server with `--all`. In total there are 254 tools (checked by the registry test in `crates/prayog-tools/tests/tools.rs`); run `toolsets_list` for the current toolsets and counts. They include core, object, style, number, shape, text, layout, group, anim, timeline, graph, geometry, linear, primitives, math, check, icon, recipes, physics, physics recipes, lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`) and output (`open_preview`, `preview_status`, `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`, `narrate`, `narration_set`).
+Only the `core` toolset (21 tools) is listed at start. `toolsets_enable({"names": [...]})` adds more and sends `tools/list_changed`, or start the server with `--all`. In total there are 259 tools (checked by the registry test in `crates/prayog-tools/tests/tools.rs`); run `toolsets_list` for the current toolsets and counts. They include core, object, style, number, shape, text, layout, group, anim, timeline, graph, geometry, linear, primitives, math, check, icon, recipes, physics, physics recipes, lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`) and output (`open_preview`, `preview_status`, `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`, `narrate`, `narration_set`).
 
 Every tool that takes `scene_json` also accepts `scene_name` (a file in `web/src/scenes`). `node scripts/mcp-smoke.mjs` smoke-tests a release build.
 

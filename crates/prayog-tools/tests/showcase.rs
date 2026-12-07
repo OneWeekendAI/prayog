@@ -189,6 +189,76 @@ fn angmom_inertia(style: &str) -> Session {
     s
 }
 
+fn beats(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_beats", json!({"id": "bt", "f1": 10, "f2": 12, "amp": 1, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn beats_close(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_beats", json!({"id": "bt", "f1": 10, "f2": 11, "amp": 1, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn sound_pipe(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_sound", json!({"id": "snd", "mode": "pipe", "kind": "open", "l": 0.5, "show": [1, 2, 3], "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn sound_closed(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_sound", json!({"id": "snd", "mode": "pipe", "kind": "closed", "l": 0.5, "show": [1, 3, 5], "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn prism(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_prism", json!({"id": "pr", "mode": "min_deviation", "apex_deg": 60, "n": 1.5, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn prism_single(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_prism", json!({"id": "pr", "mode": "single", "apex_deg": 60, "n": 1.5, "incidence_deg": 40, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn prism_dispersion(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_prism", json!({"id": "pr", "mode": "dispersion", "apex_deg": 60, "glass": "flint", "incidence_deg": 55, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn sound_db(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_sound", json!({"id": "snd", "mode": "intensity", "intensity_w_m2": 1e-6, "r": 1, "r2": 4, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn waveoptics_ydse(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_waveoptics", json!({"id": "wo", "mode": "ydse", "wavelength_nm": 550, "slit_separation_mm": 0.5, "screen_distance_m": 2, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn waveoptics_slit(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_waveoptics", json!({"id": "wo", "mode": "single_slit", "wavelength_nm": 633, "slit_width_mm": 0.1, "screen_distance_m": 2, "style": style, "start": 0})).unwrap();
+    s
+}
+
 fn vcircle_slack(style: &str) -> Session {
     let mut s = all_on();
     call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
@@ -213,7 +283,7 @@ fn rotation(style: &str) -> Session {
 fn rolling(style: &str) -> Session {
     let mut s = all_on();
     call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
-    call(&mut s, "phys_rotation", json!({"mode": "rolling", "shapes": ["sphere", "disc", "hoop"], "angle": 25, "length": 5, "radius": 0.5, "friction": true, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_rotation", json!({"mode": "rolling", "shapes": ["sphere", "disc", "hoop"], "angle": 40, "length": 3, "radius": 0.45, "size": 1.3, "friction": true, "style": style, "start": 0})).unwrap();
     s
 }
 
@@ -871,7 +941,7 @@ fn maths_scenes5() -> Vec<(&'static str, Build)> {
 }
 
 fn scenes() -> Vec<(&'static str, Build)> {
-    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("orbit-escape", orbit_escape), ("orbit-twobody", orbit_twobody), ("orbit-eccentric", orbit_eccentric), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("relative", relative), ("relative-rain", relative_rain), ("pulley", pulley), ("pulley-table", pulley_table), ("vcircle", vcircle), ("vcircle-slack", vcircle_slack), ("work", work_spring), ("work-power", work_power), ("cm", cm_hero), ("cm-explosion", cm_explosion), ("collision2d", collision2d), ("collision2d-elastic", collision2d_elastic), ("angmom", angmom), ("angmom-inertia", angmom_inertia), ("rotation", rotation), ("rotation-torque", rotation_torque), ("rolling", rolling), ("rolling-slip", rolling_slip), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror), ("lens-diverging", lens_diverging)]
+    vec![("projectile", projectile), ("waveoptics-ydse", waveoptics_ydse), ("waveoptics-slit", waveoptics_slit), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("orbit-escape", orbit_escape), ("orbit-twobody", orbit_twobody), ("orbit-eccentric", orbit_eccentric), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("relative", relative), ("relative-rain", relative_rain), ("pulley", pulley), ("pulley-table", pulley_table), ("vcircle", vcircle), ("vcircle-slack", vcircle_slack), ("work", work_spring), ("work-power", work_power), ("cm", cm_hero), ("cm-explosion", cm_explosion), ("collision2d", collision2d), ("collision2d-elastic", collision2d_elastic), ("angmom", angmom), ("angmom-inertia", angmom_inertia), ("beats", beats), ("beats-close", beats_close), ("sound-pipe", sound_pipe), ("sound-closed", sound_closed), ("sound-db", sound_db), ("prism", prism), ("prism-single", prism_single), ("prism-dispersion", prism_dispersion), ("polarisation", polarisation), ("polarisation-three", polarisation_three), ("polarisation-brewster", polarisation_brewster), ("rotation", rotation), ("rotation-torque", rotation_torque), ("rolling", rolling), ("rolling-slip", rolling_slip), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror), ("lens-diverging", lens_diverging)]
 }
 
 fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {
@@ -886,6 +956,27 @@ fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {
         })
         .collect();
     prayog_raster::encode_png(&prayog_raster::contact_sheet(&tiles, cols, &cp.scene.background).unwrap()).unwrap()
+}
+
+fn polarisation(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_polarisation", json!({"id": "pl", "mode": "malus", "theta_deg": 30, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn polarisation_three(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_polarisation", json!({"id": "pl", "mode": "third", "angles": [0, 45, 90], "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn polarisation_brewster(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_polarisation", json!({"id": "pl", "mode": "brewster", "n2": 1.5, "style": style, "start": 0})).unwrap();
+    s
 }
 
 /// One large frame of `s` at time `t` (seconds), `width` px wide, written to `out` as PNG. Reusable for any tool's scene.
@@ -916,7 +1007,7 @@ fn render_showcase() {
         let s = build("2.5d");
         let dur = Compiled::new(s.typed().unwrap()).scene.duration;
         // the lens figures build slowly (rays, then the image): their picture is complete only at the very end
-        let at = if name.starts_with("lens-") || name.starts_with("cm") || name.starts_with("collision2d") || name.starts_with("angmom") { dur } else { dur * 0.62 };
+        let at = if name.starts_with("lens-") || name.starts_with("cm") || name.starts_with("collision2d") || name.starts_with("angmom") || name.starts_with("waveoptics") || name.starts_with("sound") || name.starts_with("prism") || name.starts_with("polarisation") { dur } else { dur * 0.62 };
         hero(&s, at, 1600, &dir.join(format!("{name}-hero.png")));
         if name == "spring" {
             hero(&s, dur * 0.62, 1600, &dir.join("shm-hero.png"));

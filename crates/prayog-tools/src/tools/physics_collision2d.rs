@@ -83,6 +83,9 @@ fn d2(v: f64) -> String {
         s
     }
 }
+/// Distance (px) from a card's top edge down to its title / first readout line.
+const CARD_PAD: f64 = 30.0;
+
 fn p2(x: f64, y: f64) -> [String; 2] {
     [n(x), n(y)]
 }
@@ -313,10 +316,10 @@ fn phys_collision2d(s: &mut Session, a: Collision2dArgs) -> Result<Outcome> {
         };
         let (xy1, xy2) = (disc_xy(s1, v1, u1), disc_xy(s2, v2, u2));
         // caption, legend, slow-motion note
-        c.text(d, "caption", &format!("Oblique collision of two discs, e = {}", f2(e)), p2(ap[0] + pxx(16.0), ap[3] - px(20.0)), 17.0, C_TEXT, "left", start, 0.8)?;
+        c.text(d, "caption", &format!("Oblique collision of two discs, e = {}", f2(e)), p2(ap[0] + pxx(16.0), ap[3] - px(CARD_PAD)), 17.0, C_TEXT, "left", start, 0.8)?;
         let slow = dur / t_end;
         if slow > 1.2 {
-            c.text(d, "slowmo", &format!("{} s of motion in {} s", f2(t_end), f2(dur)), p2(ap[2] - pxx(16.0), ap[3] - px(20.0)), 17.0, C_MUTED, "right", start, 0.8)?;
+            c.text(d, "slowmo", &format!("{} s of motion in {} s", f2(t_end), f2(dur)), p2(ap[2] - pxx(16.0), ap[3] - px(CARD_PAD)), 17.0, C_MUTED, "right", start, 0.8)?;
         }
         c.text(d, "legend_impact", "dashed: line of impact (normal)", p2(ap[0] + pxx(16.0), ap[1] + px(36.0)), 17.0, C_IMPACT, "left", start, 0.8)?;
         c.text(d, "legend_tangent", "dashed: tangent", p2(ap[0] + pxx(16.0), ap[1] + px(14.0)), 17.0, C_TANGENT, "left", start, 0.8)?;
@@ -390,15 +393,15 @@ fn phys_collision2d(s: &mut Session, a: Collision2dArgs) -> Result<Outcome> {
         }
         let (qw, qh) = ((qxmax - qxmin).max(0.3 * pmax), (qymax - qymin).max(0.3 * pmax));
         let (cwp, chp) = (cw * w.sx, card_h * w.sy);
-        let (cml, cmr, cmb, cmt) = (34.0, 34.0, 32.0, 76.0);
+        let (cml, cmr, cmb, cmt) = (40.0, 44.0, 32.0, 96.0);
         let kp = ((cwp - cml - cmr) / qw).min((chp - cmb - cmt) / qh);
         let (qox, qoy) = (cml + ((cwp - cml - cmr) - qw * kp) / 2.0 - qxmin * kp, cmb + ((chp - cmb - cmt) - qh * kp) / 2.0 - qymin * kp);
         for (ci, (nm, vecs)) in sets.iter().enumerate() {
             let cr = cards[ci];
             let wpt = |v: V2| -> [String; 2] { p2(cr[0] + pxx(qox + kp * v[0]), cr[1] + px(qoy + kp * v[1])) };
             let (title, sub) = if ci == 0 { ("Before", "P = p1 + p2") } else { ("After", "P' = p1' + p2' = P") };
-            c.text(d, &format!("{nm}_title"), title, p2(cr[0] + pxx(12.0), cr[3] - px(16.0)), 17.0, C_TEXT, "left", start, 0.8)?;
-            c.text(d, &format!("{nm}_sub"), sub, p2(cr[0] + pxx(12.0), cr[3] - px(38.0)), 17.0, C_MUTED, "left", start, 0.8)?;
+            c.text(d, &format!("{nm}_title"), title, p2(cr[0] + pxx(12.0), cr[3] - px(CARD_PAD)), 17.0, C_TEXT, "left", start, 0.8)?;
+            c.text(d, &format!("{nm}_sub"), sub, p2(cr[0] + pxx(12.0), cr[3] - px(CARD_PAD + 22.0)), 17.0, C_MUTED, "left", start, 0.8)?;
             let pr = |s: &str| if ci == 0 { s.to_string() } else { format!("{s}'") };
             let items = [(pr("p1"), vecs[0], C1, 4.0), (pr("p2"), vecs[1], C2, 4.0), ("P".to_string(), vecs[2], C_P, 5.0)];
             // dashed parallelogram sides from the tips of p1 and p2 to the tip of P
@@ -428,12 +431,21 @@ fn phys_collision2d(s: &mut Session, a: Collision2dArgs) -> Result<Outcome> {
                 }
                 let (ux, uy) = (v[0] / c2::norm(*v), v[1] / c2::norm(*v));
                 let merged = j == 2 && (0..2).any(|i| c2::norm(vecs[i]) * kp >= 3.0 && tips_close(vecs[i], vecs[2]));
+                // keep the label inside the card: centre at least half its width + 10 px from the side edges
+                let hw = 4.5 * lab.len() as f64 + 10.0;
+                let clampx = |xpx: f64| xpx.clamp(hw, (cwp - hw).max(hw));
                 let at = if merged {
-                    p2(cr[0] + pxx(qox + 0.5 * kp * v[0] - 18.0 * uy), cr[1] + px(qoy + 0.5 * kp * v[1] + 18.0 * ux))
+                    p2(cr[0] + pxx(clampx(qox + 0.5 * kp * v[0] - 18.0 * uy)), cr[1] + px(qoy + 0.5 * kp * v[1] + 18.0 * ux))
                 } else {
-                    p2(cr[0] + pxx(qox + kp * v[0] + (14.0 + 4.5 * lab.len() as f64) * ux), cr[1] + px(qoy + kp * v[1] + 13.0 * uy))
+                    p2(cr[0] + pxx(clampx(qox + kp * v[0] + (14.0 + 4.5 * lab.len() as f64) * ux)), cr[1] + px(qoy + kp * v[1] + 13.0 * uy))
                 };
                 c.text(d, &format!("{nm}_arrow{}_lbl", j + 1), lab, at, 17.0, col, "center", start, 0.8)?;
+            }
+            // a body at rest has no arrow: say so (p2 = 0) beside the origin
+            for (j, (lab, v, col, _)) in items.iter().enumerate().take(2) {
+                if c2::norm(*v) < 1e-9 {
+                    c.text(d, &format!("{nm}_p{}zero", j + 1), &format!("{lab} = 0"), p2(cr[0] + pxx(qox), cr[1] + px(qoy - 22.0)), 17.0, col, "center", start, 0.8)?;
+                }
             }
             c.add(d, json!({"id": format!("{id}_{nm}_origin"), "label": "origin", "type": "point", "on": wid, "x": n(cr[0] + pxx(qox)), "y": n(cr[1] + px(qoy)), "radius": 3, "color": C_MUTED}), false, start, 0.8)?;
         }
@@ -450,9 +462,9 @@ fn phys_collision2d(s: &mut Session, a: Collision2dArgs) -> Result<Outcome> {
         ];
         let rr = cards[2];
         let nl = lines.len() as f64;
-        let step = (((rr[3] - rr[1]) / px(1.0) - 36.0) / nl).min(26.0);
+        let step = (((rr[3] - rr[1]) / px(1.0) - CARD_PAD - 20.0) / nl).min(26.0);
         for (i, (text, col)) in lines.iter().enumerate() {
-            c.text(d, &format!("readout{}", i + 1), text, [n(rr[0] + pxx(14.0)), n(rr[3] - px(16.0 + step * i as f64))], 17.0, col, "left", start, 0.8)?;
+            c.text(d, &format!("readout{}", i + 1), text, [n(rr[0] + pxx(14.0)), n(rr[3] - px(CARD_PAD + step * i as f64))], 17.0, col, "left", start, 0.8)?;
         }
         let disc_json: Vec<Value> = [(1, m1, r1, s1, v1, u1), (2, m2, r2, s2, v2, u2)].iter().map(|(j, m, r, s0, v, u)| json!({"object": format!("{id}_d{j}"), "m": m, "r": r, "start": s0, "v": v, "v_after": u})).collect();
         data = json!({"m1": m1, "m2": m2, "r1": r1, "r2": r2, "e": e, "b": b_signed, "mu": mu,
@@ -463,6 +475,7 @@ fn phys_collision2d(s: &mut Session, a: Collision2dArgs) -> Result<Outcome> {
             "ke_before": ke0, "ke_after": ke1, "ke_lost": ke0 - ke1, "ke_lost_closed": lost_closed});
         let more2 = json!({"theta1_deg": th1, "theta2_deg": th2, "angle_between_after_deg": between,
             "discs": disc_json, "tracker": tt, "map": {"ox": ox, "oy": oy, "kx": kx, "ky": ky}, "slow_motion": slow,
+            "cards": {"before": cards[0], "after": cards[1], "readout": cards[2]}, "card_sx": w.sx, "card_sy": w.sy,
             "duration": dur, "start": start, "motion_starts": r3(t0), "motion_end": r3(t_end_s), "end": r3(t_end_s)});
         for extra in [more, more2] {
             for (kk, vv) in extra.as_object().cloned().unwrap_or_default() {

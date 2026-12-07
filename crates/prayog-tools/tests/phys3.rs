@@ -459,7 +459,8 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     assert!(names.contains(&"phys_fourier") && names.contains(&"phys_maxwell"));
     // plus F1: phys_relative, phys_pulley, phys_vcircle, phys_work, phys_cm
     // plus phys_collision2d, phys_angmom
-    assert_eq!(names.len(), 41);
+    // plus F3: phys_beats, phys_waveoptics, phys_sound, phys_prism, phys_polarisation
+    assert_eq!(names.len(), 46);
 }
 
 // ---------------------------------------------------------------- 3f recipes

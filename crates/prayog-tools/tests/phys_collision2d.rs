@@ -292,3 +292,33 @@ fn cas_agrees_with_the_readouts() {
     let r = cas(json!({"op": "equivalent", "expr": "(1-e^2)*m1*m2/(m1+m2)*v^2/2", "other": "(1-e^2)*(m1*m2*v^2)/(2*(m1+m2))"}));
     assert_eq!(r.data["equivalent"], json!(true));
 }
+
+fn obj<'a>(s: &'a Session, id: &str) -> &'a Value {
+    s.scene()["objects"].as_array().unwrap().iter().find(|o| o["id"] == id).unwrap_or_else(|| panic!("object {id} missing"))
+}
+fn numv(v: &Value) -> f64 {
+    v.as_f64().or_else(|| v.as_str().and_then(|t| t.parse().ok())).unwrap()
+}
+
+#[test]
+fn card_titles_and_first_readout_have_top_padding_and_p2_zero_shows() {
+    let mut s = session("2.5d");
+    let o = run(&mut s, json!({"m1": 2, "m2": 1, "v1": [3, 0.4], "b": 0.45, "e": 0.6, "start": 0}));
+    let sy = f(&o, "card_sy");
+    let cards = &o.data["cards"];
+    for (card, text) in [("before", "before_title"), ("after", "after_title"), ("readout", "readout1")] {
+        let top = cards[card][3].as_f64().unwrap();
+        let y = numv(&obj(&s, &format!("c2d_{text}"))["at"][1]);
+        assert!((top - y) * sy >= 24.0, "{text}: only {} px below the card top", (top - y) * sy);
+    }
+    // labels stay inside their card (label centre at least 20 px from the side edges)
+    let sx = f(&o, "card_sx");
+    for (card, lab) in [("before", "before_arrow1_lbl"), ("before", "before_arrow3_lbl"), ("after", "after_arrow1_lbl"), ("after", "after_arrow2_lbl")] {
+        let (x0, x1) = (cards[card][0].as_f64().unwrap(), cards[card][2].as_f64().unwrap());
+        let x = numv(&obj(&s, &format!("c2d_{lab}"))["at"][0]);
+        assert!((x - x0) * sx >= 20.0 && (x1 - x) * sx >= 20.0, "{lab} too close to the card edge");
+    }
+    // disc 2 starts at rest: its momentum is shown as zero
+    let t = obj(&s, "c2d_before_p2zero")["text"].as_str().unwrap().to_string();
+    assert!(t.contains("p2 = 0"), "{t}");
+}

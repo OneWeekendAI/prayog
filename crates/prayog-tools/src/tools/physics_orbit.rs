@@ -280,15 +280,34 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
                 reveal(d, &pt, start + ro(0.8), 0.5, true);
                 created.push(pt);
             }
-            // centred below the curve under each label (clear of the velocity arrow, which points up at perihelion) the apsis point, clamped so the whole label stays inside the world
-            let (tp, ta) = (format!("perihelion: v = {} m/s", fmtv(v_peri)), format!("aphelion: v = {} m/s", fmtv(v_aph)));
-            // bottom corners, on the side of their apsis, clear of the (small) velocity arrow: aphelion bottom-left, perihelion bottom-right
-            let yb = w.y[0] + 0.5;
-            put(d, text_obj(&pl, &wid, &tp, [n(w.x[1] - 0.15), n(yb)], 22.0, C_FORCE, "right"));
-            put(d, text_obj(&al, &wid, &ta, [n(w.x[0] + 0.15), n(yb)], 22.0, C_FORCE, "left"));
-            reveal(d, &pl, start + ro(0.8), 0.5, false);
-            reveal(d, &al, start + ro(0.8), 0.5, false);
-            created.extend([pl, al]);
+            // two-line labels beside their apsis point, outside the ellipse: aphelion to the left of its point, perihelion to the right
+            let (tp, ta) = (format!("{} m/s", fmtv(v_peri)), format!("{} m/s", fmtv(v_aph)));
+            // the velocity arrow leaves each apsis point along the orbit, so the labels sit just below the point's level; when the world has no room
+            // beside the point (very eccentric orbits) they move below / above it, pushed in from the world edge
+            let (gx, gy) = (22.0 / w.sx, 15.0 / w.sy);
+            let wide = |t: &str| t.chars().count() as f64 * 0.6 * (22.0 * LABEL_SCALE).round() / 100.0;
+            let (plv, alv) = (format!("{id}_peri_v"), format!("{id}_aph_v"));
+            fresh_check(d, &plv)?;
+            fresh_check(d, &alv)?;
+            let mut place = |lid: &str, t: &str, x: f64, right_side: bool, tv: &str| {
+                let room = if right_side { w.x[1] - x } else { x - w.x[0] };
+                let (ax_, ay_, al_) = if room - gx >= wide(t).max(wide(tv)).max(wide("perihelion")) {
+                    (x + if right_side { gx } else { -gx }, sun[1] + if right_side { -150.0 } else { 45.0 } / w.sy, if right_side { "left" } else { "right" })
+                } else {
+                    // no room beside: below (perihelion) or above (aphelion) the point, inside the world
+                    (if right_side { w.x[1] - 0.1 } else { w.x[0] + 0.1 }, sun[1] + if right_side { -70.0 } else { 70.0 } / w.sy, if right_side { "right" } else { "left" })
+                };
+                let dy = if lid.ends_with("_v") { -gy } else { gy };
+                put(d, text_obj(lid, &wid, t, [n(ax_), n(ay_ + dy)], 22.0, C_FORCE, al_));
+            };
+            place(&pl, "perihelion", px, true, &tp);
+            place(&plv, &tp, px, true, &tp);
+            place(&al, "aphelion", ax, false, &ta);
+            place(&alv, &ta, ax, false, &ta);
+            for i in [&pl, &al, &plv, &alv] {
+                reveal(d, i, start + ro(0.8), 0.5, false);
+            }
+            created.extend([pl, al, plv, alv]);
         }
         // keyframes: uniform in E, times from the RK4 trace
         let nk = ((orbits * kpo as f64).round() as usize).max(1);
