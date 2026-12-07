@@ -84,6 +84,76 @@ fn lever(style: &str) -> Session {
     s
 }
 
+fn relative(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_relative", json!({"id": "rel", "v_boat": 4, "v_river": 3, "width": 100, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn pulley(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_pulley", json!({"id": "pul", "m1": 3, "m2": 1, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn pulley_table(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_pulley", json!({"id": "pul", "mode": "table", "m1": 3, "m2": 2, "mu": 0.2, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn vcircle(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_vcircle", json!({"id": "vc", "m": 0.5, "R": 1, "v_bottom": 8, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn work_spring(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_work", json!({"id": "wk", "mode": "force_path", "m": 2, "k": 6, "distance": 4, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn work_power(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_work", json!({"id": "wk", "mode": "power", "m": 2, "F": 6, "t_end": 5, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn cm_hero(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_cm", json!({"id": "cm", "masses": [{"m": 1, "x": 0, "y": 0, "vx": 2, "vy": 1.5}, {"m": 2, "x": 6, "y": 0.5, "vx": -1, "vy": 2}, {"m": 3, "x": 3, "y": 4.5, "vx": 1, "vy": -1}], "t_end": 3, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn cm_explosion(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_cm", json!({"id": "cm", "masses": [{"m": 4, "x": 0, "y": 0, "vx": 3, "vy": 9}, {"m": 2, "x": 9, "y": 0, "vx": -2, "vy": 7}], "g_on": true, "t_end": 2.4, "explode_at": 1.0, "explode_body": 0, "explode_speed": 7, "explode_angle": 0, "explode_frac": 0.5, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn vcircle_slack(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_vcircle", json!({"id": "vc", "m": 0.5, "R": 1, "v_bottom": 6.5, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn relative_rain(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_relative", json!({"id": "rel", "mode": "rain", "v_rain": 4, "v_walker": 3, "style": style, "start": 0})).unwrap();
+    s
+}
+
 fn rotation(style: &str) -> Session {
     let mut s = all_on();
     call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
@@ -738,7 +808,7 @@ fn maths_scenes5() -> Vec<(&'static str, Build)> {
 }
 
 fn scenes() -> Vec<(&'static str, Build)> {
-    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror), ("lens-diverging", lens_diverging)]
+    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("relative", relative), ("relative-rain", relative_rain), ("pulley", pulley), ("pulley-table", pulley_table), ("vcircle", vcircle), ("vcircle-slack", vcircle_slack), ("work", work_spring), ("work-power", work_power), ("cm", cm_hero), ("cm-explosion", cm_explosion), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror), ("lens-diverging", lens_diverging)]
 }
 
 fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {
@@ -783,7 +853,7 @@ fn render_showcase() {
         let s = build("2.5d");
         let dur = Compiled::new(s.typed().unwrap()).scene.duration;
         // the lens figures build slowly (rays, then the image): their picture is complete only at the very end
-        let at = if name.starts_with("lens-") { dur } else { dur * 0.62 };
+        let at = if name.starts_with("lens-") || name.starts_with("cm") { dur } else { dur * 0.62 };
         hero(&s, at, 1600, &dir.join(format!("{name}-hero.png")));
         if name == "spring" {
             hero(&s, dur * 0.62, 1600, &dir.join("shm-hero.png"));

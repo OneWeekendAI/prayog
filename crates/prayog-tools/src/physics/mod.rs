@@ -2,12 +2,17 @@
 //! a simulated trace into keyframes within a point budget. Pure functions, no scene access.
 
 pub mod circuit;
+pub mod cm;
 pub mod field;
 pub mod fourier;
 pub mod doppler;
 pub mod fluid;
 pub mod lens;
 pub mod lever;
+pub mod pulley;
+pub mod vcircle;
+pub mod work;
+pub mod relative;
 pub mod magnetic;
 pub mod maxwell;
 pub mod particles;
