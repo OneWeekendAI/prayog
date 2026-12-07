@@ -4,7 +4,7 @@
 //! `crate::physics::work`; the path is played as a chain of linear tweens on `<id>_x`, `<id>_W`, `<id>_t` (force_path) or `<id>_t` (power).
 use super::build::n;
 use super::physics::*;
-use super::physics_look::{auto_look, is_25d, put_plate_rect};
+use super::physics_look::{auto_look, hide_world_scale, is_25d, put_plate_rect};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::work as m;
 use crate::registry::ToolDef;
@@ -379,6 +379,7 @@ fn phys_work(s: &mut Session, a: WorkArgs) -> Result<Outcome> {
         let sp = [rc[0], rc[3] - scene_h, split - gap / 2.0, rc[3]];
         let rp = [rc[0], rc[1], split - gap / 2.0, sp[1] - gapy];
         let gp = [split + gap / 2.0, rc[1], rc[2], rc[3]];
+        hide_world_scale(d, &wid);
         for (k, p) in [sp, rp, gp].iter().enumerate() {
             let pid = format!("plate_{id}_{}", ["scene", "readout", "graph"][k]);
             if look {

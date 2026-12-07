@@ -49,6 +49,8 @@ pub fn defs() -> Vec<ToolDef> {
     v.extend(super::physics_vcircle::defs());
     v.extend(super::physics_work::defs());
     v.extend(super::physics_cm::defs());
+    v.extend(super::physics_collision2d::defs());
+    v.extend(super::physics_angmom::defs());
     v.extend(super::physics_particles::defs());
     v.extend(super::physics_fluid::defs());
     v.extend(super::physics_field::defs());

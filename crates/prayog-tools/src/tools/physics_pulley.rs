@@ -3,7 +3,7 @@
 //! Motion is driven by one tracker, `<id>_u`, which runs in simulated seconds: every position is `0.5 a u^2`.
 use super::build::n;
 use super::physics::*;
-use super::physics_look::{auto_look, is_25d, put_plate_rect};
+use super::physics_look::{auto_look, hide_world_scale, is_25d, put_plate_rect};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::pulley as m;
 use crate::registry::ToolDef;
@@ -186,6 +186,7 @@ fn phys_pulley(s: &mut Session, a: PulleyArgs) -> Result<Outcome> {
         if ph < px(160.0) {
             return Err(ToolError("the drawing area is too short for the pulley and the readouts: enlarge `rect` or `size`".into()));
         }
+        hide_world_scale(d, &wid);
         for (k, p) in [[px0, py0, px1, py1], [r[0], r[1], r[2], r[1] + lines_h]].iter().enumerate() {
             let pid = format!("plate_{id}_{}", ["p", "readout"][k]);
             if look {

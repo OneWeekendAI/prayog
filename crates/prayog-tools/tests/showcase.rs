@@ -63,6 +63,27 @@ fn orbit(style: &str) -> Session {
     s
 }
 
+fn orbit_escape(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_orbit", json!({"mode": "escape", "r0": 2, "f": 1.0, "ghosts": true, "style": style, "start": 0, "hide_axes": true})).unwrap();
+    s
+}
+
+fn orbit_twobody(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_orbit", json!({"mode": "two_body", "a": 4, "e": 0.6, "m1": 3, "m2": 1, "style": style, "start": 0, "hide_axes": true})).unwrap();
+    s
+}
+
+fn orbit_eccentric(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_orbit", json!({"a": 6, "e": 0.95, "orbits": 1, "marks": true, "style": style, "start": 0, "hide_axes": true})).unwrap();
+    s
+}
+
 fn free_body(style: &str) -> Session {
     let mut s = all_on();
     call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
@@ -140,6 +161,34 @@ fn cm_explosion(style: &str) -> Session {
     s
 }
 
+fn collision2d(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_collision2d", json!({"id": "c2d", "m1": 2, "m2": 1, "v1": [3, 0.4], "b": 0.45, "e": 0.6, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn collision2d_elastic(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_collision2d", json!({"id": "c2d", "m1": 1, "m2": 1, "r1": 0.5, "r2": 0.5, "v1": [4, 0], "b": 0.5, "e": 1, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn angmom(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_angmom", json!({"id": "am", "mode": "skater", "m": 2, "i0": 1, "r1": 0.8, "r2": 0.2, "w1": 2, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn angmom_inertia(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_angmom", json!({"id": "am", "mode": "inertia", "shape": "rod", "m": 3, "length": 2, "d": 0.5, "style": style, "start": 0})).unwrap();
+    s
+}
+
 fn vcircle_slack(style: &str) -> Session {
     let mut s = all_on();
     call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
@@ -158,6 +207,20 @@ fn rotation(style: &str) -> Session {
     let mut s = all_on();
     call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
     call(&mut s, "phys_rotation", json!({"mode": "rolling", "shape": "cylinder", "angle": 22, "length": 5, "radius": 0.6, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn rolling(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_rotation", json!({"mode": "rolling", "shapes": ["sphere", "disc", "hoop"], "angle": 25, "length": 5, "radius": 0.5, "friction": true, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn rolling_slip(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_rotation", json!({"mode": "rolling", "shape": "cylinder", "angle": 30, "length": 5, "radius": 0.5, "mu": 0.1, "style": style, "start": 0})).unwrap();
     s
 }
 
@@ -808,7 +871,7 @@ fn maths_scenes5() -> Vec<(&'static str, Build)> {
 }
 
 fn scenes() -> Vec<(&'static str, Build)> {
-    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("relative", relative), ("relative-rain", relative_rain), ("pulley", pulley), ("pulley-table", pulley_table), ("vcircle", vcircle), ("vcircle-slack", vcircle_slack), ("work", work_spring), ("work-power", work_power), ("cm", cm_hero), ("cm-explosion", cm_explosion), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror), ("lens-diverging", lens_diverging)]
+    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("orbit-escape", orbit_escape), ("orbit-twobody", orbit_twobody), ("orbit-eccentric", orbit_eccentric), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("relative", relative), ("relative-rain", relative_rain), ("pulley", pulley), ("pulley-table", pulley_table), ("vcircle", vcircle), ("vcircle-slack", vcircle_slack), ("work", work_spring), ("work-power", work_power), ("cm", cm_hero), ("cm-explosion", cm_explosion), ("collision2d", collision2d), ("collision2d-elastic", collision2d_elastic), ("angmom", angmom), ("angmom-inertia", angmom_inertia), ("rotation", rotation), ("rotation-torque", rotation_torque), ("rolling", rolling), ("rolling-slip", rolling_slip), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror), ("lens-diverging", lens_diverging)]
 }
 
 fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {
@@ -853,7 +916,7 @@ fn render_showcase() {
         let s = build("2.5d");
         let dur = Compiled::new(s.typed().unwrap()).scene.duration;
         // the lens figures build slowly (rays, then the image): their picture is complete only at the very end
-        let at = if name.starts_with("lens-") || name.starts_with("cm") { dur } else { dur * 0.62 };
+        let at = if name.starts_with("lens-") || name.starts_with("cm") || name.starts_with("collision2d") || name.starts_with("angmom") { dur } else { dur * 0.62 };
         hero(&s, at, 1600, &dir.join(format!("{name}-hero.png")));
         if name == "spring" {
             hero(&s, dur * 0.62, 1600, &dir.join("shm-hero.png"));

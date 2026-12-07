@@ -3,7 +3,7 @@
 //! The maths lives in `crate::physics::relative`. Motion is driven by one tracker, `<id>_u` (0 to 1 progress of the run).
 use super::build::n;
 use super::physics::*;
-use super::physics_look::{auto_look, is_25d, put_plate_rect};
+use super::physics_look::{auto_look, hide_world_scale, is_25d, put_plate_rect};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::relative as m;
 use crate::registry::ToolDef;
@@ -222,6 +222,7 @@ fn phys_relative(s: &mut Session, a: RelativeArgs) -> Result<Outcome> {
             return Err(ToolError("the drawing area is too short for two frames and the readouts: enlarge `rect` or `size`".into()));
         }
         let card = Panel { x0: r[0], y0: r[1], x1: r[2], y1: r[1] + lines_h };
+        hide_world_scale(d, &wid);
         for (k, p) in [pa, pb, card].iter().enumerate() {
             let pid = format!("plate_{id}_{}", ["g", "w", "readout"][k]);
             if look {

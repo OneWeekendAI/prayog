@@ -297,3 +297,19 @@ pub fn lit_point(d: &mut Doc, id: &str, color: &str) {
 pub fn glow_style(color: &str, blur: f64, opacity: f64) -> Value {
     json!({"shadow": {"dx": 0, "dy": 0, "blur": blur, "color": color, "opacity": opacity}})
 }
+
+/// For card-laid figures (panels of drawn pictures and readouts, nothing placed in world metres): drop the world's axes, tick
+/// labels, axis titles and scale bar, which would otherwise show an unrelated metre scale behind the cards. The floor slab stays.
+pub fn hide_world_scale(d: &mut Doc, wid: &str) {
+    let gone = |id: &str| id.starts_with(&format!("{wid}_ft_")) || id.starts_with(&format!("{wid}_scale")) || id == format!("{wid}_xlab") || id == format!("{wid}_ylab");
+    let ids: Vec<String> = d.objects_mut().iter().filter_map(|o| o["id"].as_str().filter(|i| gone(i)).map(str::to_string)).collect();
+    d.objects_mut().retain(|o| !o["id"].as_str().is_some_and(&gone));
+    d.timeline_mut().retain(|a| !a["target"].as_str().is_some_and(|t| ids.iter().any(|i| i == t)));
+    if let Some(o) = d.objects_mut().iter_mut().find(|o| o["id"] == wid) {
+        o["show_x_axis"] = json!(false);
+        o["show_y_axis"] = json!(false);
+        if let Some(m) = o.as_object_mut() {
+            m.remove("phys_ticks");
+        }
+    }
+}

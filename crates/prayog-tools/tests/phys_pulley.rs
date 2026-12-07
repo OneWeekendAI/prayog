@@ -159,3 +159,16 @@ fn cas_agrees_with_the_readouts() {
     let r = cas(json!({"op": "equivalent", "expr": "2*m1*m2*g/(m1+m2)", "other": "m1*(g-(m1-m2)*g/(m1+m2))"}));
     assert_eq!(r.data["equivalent"], json!(true));
 }
+
+#[test]
+fn card_laid_figure_shows_no_world_axes_or_scale_bar() {
+    for style in ["2.5d", "flat"] {
+        let mut s = session(style);
+        run(&mut s, json!({"m1": 3, "m2": 1, "start": 0}));
+        let objs = s.scene()["objects"].as_array().unwrap().clone();
+        assert!(!objs.iter().any(|o| o["id"].as_str().is_some_and(|i| i.starts_with("world_scale") || i == "world_xlab" || i == "world_ylab")), "{style}: scale bar or axis titles remain");
+        let w = objs.iter().find(|o| o["id"] == "world").unwrap();
+        assert_eq!(w["show_x_axis"], json!(false));
+        assert_eq!(w["show_y_axis"], json!(false));
+    }
+}

@@ -282,3 +282,172 @@ fn rotation_is_25d_by_default_and_flat_on_request() {
     run(&mut w, json!({"id": "t", "mode": "torque", "start": 0}));
     assert!(!has(&w, "t_rod_d1"));
 }
+
+// ---------- friction readout, slipping and the race ----------
+use prayog_tools::physics::rotation::{mu_min, race_time, roll_friction, slip_accel, slip_alpha};
+
+const SHAPES: [(&str, Shape); 4] = [("cylinder", Shape::Cylinder), ("disc", Shape::Cylinder), ("hoop", Shape::Hoop), ("sphere", Shape::Sphere)];
+
+#[test]
+fn static_friction_and_mu_min_closed_form() {
+    let (m, g, th) = (2.0, 9.81, 30f64);
+    for (name, sh) in SHAPES {
+        let k = sh.k();
+        let want = m * g * th.to_radians().sin() * k / (1.0 + k);
+        assert!((roll_friction(sh, m, th, g) - want).abs() < 1e-12, "{name}");
+        assert!((mu_min(sh, th) - k / (1.0 + k) * th.to_radians().tan()).abs() < 1e-12);
+        let mut s = session();
+        let o = run(&mut s, json!({"id": "rl", "mode": "rolling", "shape": name, "angle": th, "mass": m, "g": g, "start": 0, "friction": true}));
+        valid(&s);
+        assert!((f(&o, "friction") - want).abs() < 1e-9, "{name}: f = m g sin k/(1+k)");
+        assert!((f(&o, "mu_min") - k / (1.0 + k) * th.to_radians().tan()).abs() < 1e-9);
+        // a = g sin/(1+k) and f = m (g sin - a): the net force down the slope is m a
+        assert!((m * (g * th.to_radians().sin() - f(&o, "a")) - f(&o, "friction")).abs() < 1e-9);
+        assert_eq!(o.data["slips"], json!(false));
+        // the arrow is labelled at its tip: label x/y expressions are built from the arrow tip
+        let arrow = obj(&s, "rl_friction_arrow");
+        assert_eq!(arrow["arrow"], json!("end"));
+        assert!(s.scene()["objects"].as_array().unwrap().iter().any(|o| o["id"] == "rl_friction_arrow_lbl"));
+    }
+}
+
+#[test]
+fn friction_label_sits_at_the_arrow_tip_clear_of_the_header() {
+    let mut s = session();
+    run(&mut s, json!({"id": "rl", "mode": "rolling", "angle": 30, "mu": 0.5, "start": 0}));
+    for t in [0.0, 0.4, 0.8] {
+        let arrow = obj(&s, "rl_friction_arrow");
+        let tip = (ev(&s, &arrow["to"][0], "rl_t", t * 0.3), ev(&s, &arrow["to"][1], "rl_t", t * 0.3));
+        let lbl = obj(&s, "rl_friction_arrow_lbl");
+        let lp = (ev(&s, &lbl["at"][0], "rl_t", t * 0.3), ev(&s, &lbl["at"][1], "rl_t", t * 0.3));
+        assert!((lp.0 - tip.0).abs() < 0.5 && (lp.1 - tip.1).abs() < 0.8 && lp.1 > tip.1, "label {lp:?} vs tip {tip:?}");
+        let up = arrow["from"].clone();
+        // up the slope: the tip is left of (and above) the contact point
+        assert!(tip.0 < ev(&s, &up[0], "rl_t", t * 0.3) && tip.1 > ev(&s, &up[1], "rl_t", t * 0.3));
+    }
+}
+
+#[test]
+fn mu_above_mu_min_rolls_and_below_slips() {
+    let (th, g, m) = (30f64, 9.81, 2.0);
+    let sh = Shape::Cylinder;
+    let mm = mu_min(sh, th);
+    assert!((mm - 1.0 / 3.0 * 30f64.to_radians().tan()).abs() < 1e-12);
+    let mut s = session();
+    let o = run(&mut s, json!({"id": "rl", "mode": "rolling", "shape": "cylinder", "angle": th, "mu": mm + 0.05, "mass": m, "g": g, "start": 0}));
+    valid(&s);
+    assert_eq!(o.data["slips"], json!(false));
+    assert!((f(&o, "a") - roll_accel(sh, th, g)).abs() < 1e-9);
+    assert!(f(&o, "friction") <= f(&o, "friction_max") + 1e-12, "static f <= mu N");
+    // exactly at mu_min it still rolls
+    let mut s = session();
+    let o = run(&mut s, json!({"id": "rl", "mode": "rolling", "shape": "cylinder", "angle": th, "mu": mm, "start": 0}));
+    assert_eq!(o.data["slips"], json!(false));
+    // slipping
+    let mu = 0.1;
+    let mut s = session();
+    let o = run(&mut s, json!({"id": "rl", "mode": "rolling", "shape": "cylinder", "angle": th, "mu": mu, "mass": m, "g": g, "radius": 0.3, "start": 0}));
+    valid(&s);
+    assert_eq!(o.data["slips"], json!(true));
+    let t = th.to_radians();
+    assert!((f(&o, "a") - g * (t.sin() - mu * t.cos())).abs() < 1e-9, "a = g (sin - mu cos)");
+    assert!((slip_accel(mu, th, g) - f(&o, "a")).abs() < 1e-12);
+    let alpha = mu * m * g * t.cos() * 0.3 / (0.5 * m * 0.3 * 0.3);
+    assert!((f(&o, "alpha") - alpha).abs() < 1e-9 && (slip_alpha(sh, mu, m, th, g, 0.3) - alpha).abs() < 1e-9, "alpha = mu m g cos R / I");
+    assert!((f(&o, "friction") - mu * m * g * t.cos()).abs() < 1e-9, "kinetic friction mu N");
+    assert!(f(&o, "omega_end") * 0.3 < f(&o, "v_end"), "omega R < v while slipping");
+    assert!(f(&o, "rolling_residual") > 0.1);
+    let txt = format!("{}", s.scene());
+    assert!(txt.contains("slips") && obj(&s, "rl_slip_arrow")["arrow"] == json!("end"));
+}
+
+#[test]
+fn race_order_and_times_closed_form() {
+    let (th, g, len, r) = (30f64, 9.81, 3.0, 0.3);
+    let dist = len - 2.2 * r;
+    let mut s = session();
+    let o = run(&mut s, json!({"id": "rc", "mode": "rolling", "shapes": ["hoop", "sphere", "disc", "cylinder"], "angle": th, "g": g, "length": len, "radius": r, "start": 0}));
+    valid(&s);
+    let rows = o.data["race"].as_array().unwrap();
+    assert_eq!(rows.len(), 4);
+    for (row, name) in rows.iter().zip(["hoop", "sphere", "disc", "cylinder"]) {
+        let sh = SHAPES.iter().find(|x| x.0 == name).unwrap().1;
+        let a = g * th.to_radians().sin() / (1.0 + sh.k());
+        assert!((row["a"].as_f64().unwrap() - a).abs() < 1e-9);
+        assert!((row["t"].as_f64().unwrap() - (2.0 * dist / a).sqrt()).abs() < 1e-9, "t = sqrt(2 s / a)");
+        assert!((race_time(dist, a) - row["t"].as_f64().unwrap()).abs() < 1e-12);
+    }
+    let t: Vec<f64> = rows.iter().map(|r| r["t"].as_f64().unwrap()).collect();
+    assert!(t[1] < t[2] && (t[2] - t[3]).abs() < 1e-12 && t[3] < t[0], "sphere < disc = cylinder < hoop");
+    assert_eq!(o.data["order"][0], json!(1), "the sphere wins");
+    assert_eq!(o.data["winner_shape"], json!("solid sphere"));
+    assert!((f(&o, "physical_time") - t[0]).abs() < 1e-5, "the scene lasts until the slowest (the hoop) finishes");
+    // each lane has its own tracker and every object stays in the panel (lint below)
+    for i in 0..4 {
+        assert!(s.scene()["trackers"].get(format!("rc_t{i}")).is_some());
+    }
+}
+
+#[test]
+fn race_times_do_not_depend_on_mass_or_radius() {
+    let run_t = |m: f64, r: f64| {
+        let mut s = session();
+        let o = run(&mut s, json!({"id": "rc", "mode": "rolling", "shapes": ["sphere", "hoop"], "angle": 25, "length": 4, "mass": m, "radius": r, "start": 0}));
+        let rows = o.data["race"].as_array().unwrap().clone();
+        // distance is length - 2.2 R: compare a only, and t against the closed form for that distance
+        (rows[0]["a"].as_f64().unwrap(), rows[1]["a"].as_f64().unwrap(), rows[0]["t"].as_f64().unwrap(), f(&o, "distance"))
+    };
+    let (a1, b1, _, _) = run_t(1.0, 0.1);
+    let (a2, b2, t2, d2) = run_t(50.0, 0.4);
+    assert!((a1 - a2).abs() < 1e-12 && (b1 - b2).abs() < 1e-12, "a is independent of m and R");
+    assert!((t2 - (2.0 * d2 / a2).sqrt()).abs() < 1e-9);
+    // same distance (give R so that length - 2.2R matches): the time is the same for any m
+    let t_of = |m: f64| {
+        let mut s = session();
+        run(&mut s, json!({"id": "rc", "mode": "rolling", "shapes": ["sphere", "hoop"], "angle": 25, "length": 4, "mass": m, "radius": 0.3, "start": 0})).data["race"][0]["t"].as_f64().unwrap()
+    };
+    assert!((t_of(1.0) - t_of(80.0)).abs() < 1e-12);
+}
+
+#[test]
+fn friction_and_race_errors() {
+    let mut s = session();
+    for args in [
+        json!({"mode": "rolling", "mu": -0.1}),
+        json!({"mode": "rolling", "mu": 0.3, "angle": 0}),
+        json!({"mode": "rolling", "shapes": []}),
+        json!({"mode": "rolling", "shapes": ["hoop"]}),
+        json!({"mode": "rolling", "shapes": ["hoop", "cube"]}),
+        json!({"mode": "rolling", "shapes": ["hoop", "disc", "sphere", "hoop", "disc"]}),
+        json!({"mode": "rolling", "shapes": ["hoop", "disc"], "angle": 0}),
+        json!({"mode": "rolling", "shapes": ["hoop", "disc"], "mu": 0.3}),
+    ] {
+        assert!(call(&mut s, "phys_rotation", args.clone()).is_err(), "{args}");
+    }
+}
+
+#[test]
+fn friction_slip_and_race_lint_clean_in_both_looks() {
+    for style in ["2.5d", "flat"] {
+        for args in [
+            json!({"mode": "rolling", "angle": 30, "mu": 0.6, "shape": "hoop"}),
+            json!({"mode": "rolling", "angle": 30, "mu": 0.08, "shape": "sphere"}),
+            json!({"mode": "rolling", "angle": 30, "friction": true, "energy": true}),
+            json!({"mode": "rolling", "angle": 30, "shapes": ["sphere", "disc", "hoop"], "friction": true}),
+            json!({"mode": "rolling", "angle": 20, "shapes": ["sphere", "hoop"], "length": 4}),
+            json!({"mode": "rolling", "shapes": ["sphere", "disc", "hoop"], "angle": 25, "length": 5, "radius": 0.5, "friction": true}),
+            json!({"mode": "rolling", "shape": "cylinder", "angle": 30, "length": 5, "radius": 0.5, "mu": 0.1}),
+            json!({"mode": "rolling", "angle": 35, "shapes": ["sphere", "disc", "cylinder", "hoop"], "friction": true}),
+        ] {
+            let mut s = session();
+            let mut a = args.clone();
+            a["style"] = json!(style);
+            a["start"] = json!(0);
+            call(&mut s, "phys_rotation", a).unwrap();
+            valid(&s);
+            let l = call(&mut s, "lint_scene", json!({})).unwrap();
+            let iss = l.data.get("issues").and_then(Value::as_array).cloned().unwrap_or_default();
+            assert!(iss.is_empty(), "{style} {args}: {iss:#?}");
+        }
+    }
+}

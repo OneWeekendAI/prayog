@@ -3,7 +3,7 @@
 //! from an RK4 table played as a chain of linear tweens on `<id>_th`, the free flight is driven by `<id>_tau`.
 use super::build::n;
 use super::physics::*;
-use super::physics_look::{auto_look, is_25d, put_plate_rect};
+use super::physics_look::{auto_look, hide_world_scale, is_25d, put_plate_rect};
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::physics::vcircle::{self as m, Regime};
 use crate::registry::ToolDef;
@@ -218,6 +218,7 @@ fn phys_vcircle(s: &mut Session, a: VCircleArgs) -> Result<Outcome> {
             return Err(ToolError("the drawing area is too small for the circle and the readouts: enlarge `rect` or `size`".into()));
         }
         let col = [split + gap / 2.0, rc[1], rc[2], rc[3]];
+        hide_world_scale(d, &wid);
         for (k, p) in [[px0, py0, px1, py1], col].iter().enumerate() {
             let pid = format!("plate_{id}_{}", ["p", "readout"][k]);
             if look {
@@ -269,8 +270,10 @@ fn phys_vcircle(s: &mut Session, a: VCircleArgs) -> Result<Outcome> {
         let w_from = [mx.clone(), format!("({my})-({})", n(r0))];
         let w_to = [mx.clone(), format!("({my})-({})", n(r0 + wlen))];
         c.seg(d, "weight", w_from, w_to, C_ACC, 5.0, true)?;
-        c.text(d, "tension_lbl", "T", [format!("({})-({})*sin({th})", t_to[0], n(px(24.0))), format!("({})+({})*cos({th})", t_to[1], n(px(24.0)))], 20.0, C_FORCE, "center")?;
-        c.text(d, "weight_lbl", "mg", [format!("({mx})+({})*clamp(sin({th})*1000000+0.9,-1,1)", n(px(46.0))), format!("({my})-({})", n(r0 + wlen + px(14.0)))], 20.0, C_ACC, "center")?;
+        // labels at the arrow tips, beside (never on) the string: T off the side of the tip, mg just under the weight's tip
+        let sg = format!("clamp(sin({th})*1000000+0.9,-1,1)");
+        c.text(d, "tension_lbl", "T", [format!("({})+({sg})*({})*cos({th})-({})*sin({th})", t_to[0], n(px(20.0)), n(px(6.0))), format!("({})+({sg})*({})*sin({th})+({})*cos({th})", t_to[1], n(px(20.0)), n(px(6.0)))], 20.0, C_FORCE, "center")?;
+        c.text(d, "weight_lbl", "mg", [format!("({mx})+({})*clamp(sin({th})*1000000+0.9,-1,1)", n(px(26.0))), format!("({my})-({})", n(r0 + wlen + px(12.0)))], 20.0, C_ACC, "center")?;
         if reg == Regime::Slack {
             let fo = 0.25;
             for nm in ["string", "tension", "tension_lbl"] {

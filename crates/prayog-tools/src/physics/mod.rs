@@ -1,10 +1,13 @@
 //! Simulation helpers for the `physics` toolset: a fixed-step RK4 integrator and a sampler that turns
 //! a simulated trace into keyframes within a point budget. Pure functions, no scene access.
 
+pub mod angmom;
 pub mod circuit;
 pub mod cm;
+pub mod collision2d;
 pub mod field;
 pub mod fourier;
+pub mod gravity;
 pub mod doppler;
 pub mod fluid;
 pub mod lens;

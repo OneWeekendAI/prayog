@@ -29,10 +29,26 @@ pub struct OrbitArgs {
     pub id: Option<String>,
     /// World id (default `world`).
     pub world: Option<String>,
-    /// Semi-major axis in metres.
-    pub a: f64,
-    /// Eccentricity, 0 (circle) to 0.9.
-    pub e: f64,
+    /// Semi-major axis in metres (`kepler` and `two_body`; for `two_body` the relative orbit's).
+    pub a: Option<f64>,
+    /// Eccentricity: 0 (circle) to 0.97 for `kepler`, below 1 for `two_body`.
+    pub e: Option<f64>,
+    /// `kepler` (default: one body about a fixed sun), `escape` (tangential launch from r0 at speed f * v_esc: ellipse, parabola or hyperbola) or `two_body` (masses m1, m2 about their common centre of mass).
+    pub mode: Option<String>,
+    /// `escape`: launch speed as a fraction of the escape speed (give `f` or `v`).
+    pub f: Option<f64>,
+    /// `escape`: launch speed in m/s.
+    pub v: Option<f64>,
+    /// `escape`: launch radius in metres (default 2).
+    pub r0: Option<f64>,
+    /// `escape`: also draw faint ghost orbits at 0.8 and 1.2 times the escape speed, for comparison (default false).
+    pub ghosts: Option<bool>,
+    /// `two_body`: mass of body 1 (the id body).
+    pub m1: Option<f64>,
+    /// `two_body`: mass of body 2.
+    pub m2: Option<f64>,
+    /// `two_body`: gravitational constant (default 4*pi^2 / (m1 + m2), so T = a^1.5).
+    pub g: Option<f64>,
     /// GM of the central mass in m^3/s^2 (default 4*pi^2, so the period in seconds is a^1.5).
     pub gm: Option<f64>,
     /// Orbits to play (default 2).
@@ -82,11 +98,19 @@ fn shoelace(p: &[[f64; 2]]) -> f64 {
 }
 
 fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
+    match a.mode.as_deref().unwrap_or("kepler") {
+        "kepler" => {}
+        "escape" => return super::physics_gravity::escape(s, a),
+        "two_body" => return super::physics_gravity::two_body(s, a),
+        o => return Err(ToolError(format!("mode `{o}` is not one of kepler, escape, two_body"))),
+    }
     let id = a.id.clone().unwrap_or_else(|| "orbit".into());
     let wid = a.world.clone().unwrap_or_else(|| "world".into());
-    check_pos(a.a, "a")?;
-    if !(0.0..=0.9).contains(&a.e) || !a.e.is_finite() {
-        return Err(ToolError("e (eccentricity) must be between 0 and 0.9".into()));
+    let a_in = a.a.ok_or_else(|| ToolError("a (semi-major axis) is required".into()))?;
+    let e_in = a.e.ok_or_else(|| ToolError("e (eccentricity) is required".into()))?;
+    check_pos(a_in, "a")?;
+    if !(0.0..=0.97).contains(&e_in) || !e_in.is_finite() {
+        return Err(ToolError("e (eccentricity) must be between 0 and 0.97 (below 1: a bound orbit)".into()));
     }
     let gm = a.gm.unwrap_or(4.0 * PI * PI);
     check_pos(gm, "gm")?;
@@ -96,9 +120,11 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
     if nw > 4 {
         return Err(ToolError("wedges is 0 to 4".into()));
     }
-    let spo = a.steps_per_orbit.unwrap_or(6000).clamp(200, 200_000);
+    let (sa, se) = (a_in, e_in);
+    // finer RK4 steps for very eccentric orbits (the pass through perihelion is fast); unchanged for e <= 0.9
+    let refine = if se > 0.9 { (0.1 / (1.0 - se)).powf(1.5) } else { 1.0 };
+    let spo = ((a.steps_per_orbit.unwrap_or(6000).clamp(200, 200_000) as f64) * refine).ceil() as usize;
     let kpo = a.keyframes.unwrap_or(120).clamp(24, 600);
-    let (sa, se) = (a.a, a.e);
     let sb = sa * (1.0 - se * se).sqrt();
     let t_kepler = 2.0 * PI * (sa * sa * sa / gm).sqrt();
     check_duration(a.duration, a.time_scale)?;
@@ -194,7 +220,9 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
         if look {
             set_sun_look(d, &sid);
         }
-        put(d, text_obj(&sl, &wid, "Sun", [fx.clone(), n(sun[1] + 24.0 / w.sy)], 20.0, C_MUTED, "center"));
+        // a very eccentric ellipse is thin at the focus: lift the label clear of the curve (semi-latus rectum) instead of sitting on it
+        let lift = if se > 0.8 { sa * (1.0 - se * se) } else { 0.0 };
+        put(d, text_obj(&sl, &wid, "Sun", [fx.clone(), n(sun[1] + lift + 24.0 / w.sy)], 20.0, C_MUTED, "center"));
         put(d, json!({"id": pid, "label": "orbit", "type": "parametric", "on": wid, "x": format!("({fx})+({})*(cos(s)-({}))", n(sa), n(se)), "y": format!("({fy})+({})*sin(s)", n(sb)),
             "s_range": [0, std::f64::consts::TAU], "color": C_MUTED, "width": 2, "dash": [8, 6]}));
         for g in &glow_ids {
@@ -246,8 +274,18 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
             fresh_check(d, &pl)?;
             fresh_check(d, &al)?;
             let (px, ax) = (sun[0] + sa * (1.0 - se), sun[0] - sa * (1.0 + se));
-            put(d, text_obj(&pl, &wid, &format!("perihelion: v = {} m/s", fmtv(v_peri)), [n(px + 70.0 / w.sx), n(sun[1])], 22.0, C_FORCE, "left"));
-            put(d, text_obj(&al, &wid, &format!("aphelion: v = {} m/s", fmtv(v_aph)), [n(ax - 70.0 / w.sx), n(sun[1])], 22.0, C_FORCE, "right"));
+            for (pt, x) in [(format!("{id}_peri_pt"), px), (format!("{id}_aph_pt"), ax)] {
+                fresh_check(d, &pt)?;
+                put(d, json!({"id": pt, "label": "apsis", "type": "point", "on": wid, "x": n(x), "y": n(sun[1]), "radius": 4, "color": C_FORCE}));
+                reveal(d, &pt, start + ro(0.8), 0.5, true);
+                created.push(pt);
+            }
+            // centred below the curve under each label (clear of the velocity arrow, which points up at perihelion) the apsis point, clamped so the whole label stays inside the world
+            let (tp, ta) = (format!("perihelion: v = {} m/s", fmtv(v_peri)), format!("aphelion: v = {} m/s", fmtv(v_aph)));
+            // bottom corners, on the side of their apsis, clear of the (small) velocity arrow: aphelion bottom-left, perihelion bottom-right
+            let yb = w.y[0] + 0.5;
+            put(d, text_obj(&pl, &wid, &tp, [n(w.x[1] - 0.15), n(yb)], 22.0, C_FORCE, "right"));
+            put(d, text_obj(&al, &wid, &ta, [n(w.x[0] + 0.15), n(yb)], 22.0, C_FORCE, "left"));
             reveal(d, &pl, start + ro(0.8), 0.5, false);
             reveal(d, &al, start + ro(0.8), 0.5, false);
             created.extend([pl, al]);
@@ -290,6 +328,7 @@ fn phys_orbit(s: &mut Session, a: OrbitArgs) -> Result<Outcome> {
         data = json!({"id": id, "e_tracker": et, "a": sa, "b": r6(sb), "eccentricity": se, "gm": gm, "period": r6(period), "period_kepler": r6(t_kepler),
             "t2_over_a3": r6(period * period / (sa * sa * sa)), "kepler_constant": r6(4.0 * PI * PI / gm), "energy_drift": drift, "angular_momentum_drift": l_drift,
             "max_ellipse_error": ellipse_err, "perihelion": r6(rp), "aphelion": r6(sa * (1.0 + se)), "speed_perihelion": r6(vp), "speed_aphelion": r6((gm * (1.0 - se) / (sa * (1.0 + se))).sqrt()),
+            "l_peri": r6(rp * vp), "l_aph": r6(sa * (1.0 + se) * v_aph), "mode": "kepler",
             "total_energy": r6(e0), "wedge_areas": areas, "wedge_duration": r6(dt_w), "keyframes": nk, "x_expr": xe, "y_expr": ye,
             "start": start, "motion_starts": r3(t0), "motion_end": r3(t_end), "end": r3(t_end), "time_scale": r6(slow)});
         if a.fade_out.unwrap_or(false) {
