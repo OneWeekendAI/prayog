@@ -2,7 +2,12 @@
 //! a simulated trace into keyframes within a point budget. Pure functions, no scene access.
 
 pub mod angmom;
+pub mod bernoulli;
 pub mod beats;
+pub mod entropy;
+pub mod heat;
+pub mod heatengine;
+pub mod kinetic;
 pub mod sound;
 pub mod waveoptics;
 pub mod circuit;

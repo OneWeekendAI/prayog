@@ -267,7 +267,7 @@ fn frame(c: &mut Ctx, d: &mut Doc, gc: &Card, xticks: &[f64], yticks: &[(f64, St
 fn draw_beam(c: &mut Ctx, d: &mut Doc, bc: &Card, axes: &[f64], inten: &[f64], names: &[&str], look: bool, start: f64) -> Result<()> {
     let (w, h) = (bc.w(), bc.h());
     let np = axes.len();
-    let yb = h - 96.0;
+    let yb = h - 96.0 - (CARD_TITLE_DROP - 24.0);
     let rad = 34.0;
     let xp: Vec<f64> = (0..np).map(|k| 76.0 + (w - 136.0) * (k + 1) as f64 / (np + 1) as f64).collect();
     let mut edge = vec![76.0];
@@ -492,7 +492,7 @@ fn phys_polarisation(s: &mut Session, a: PolArgs) -> Result<Outcome> {
             gmap = json!({"x0": gr.r[0] + gx0 / w.sx, "x1": gr.r[0] + gx1 / w.sx, "y0": gr.r[1] + gy0 / w.sy, "y1": gr.r[1] + gy1 / w.sy, "x_hi_deg": 90, "y_hi": 1.0});
         }
         for (i, (t, cl)) in lines.iter().enumerate() {
-            c.caption(dd, &format!("rd{}", i + 1), t, rd.pt(12.0, rd.h() - 46.0 - 22.0 * i as f64), cl, "left", start)?;
+            c.caption(dd, &format!("rd{}", i + 1), t, rd.pt(12.0, rd.h() - CARD_TITLE_DROP - 26.0 - 22.0 * i as f64), cl, "left", start)?;
         }
         data = json!({"mode": mode, "axes_deg": axes, "intensities_over_i0": inten, "theta_deg": if mode == "malus" { json!(theta) } else { Value::Null },
             "i1_over_i0": inten.first().copied(), "i_last_over_i0": inten.last().copied(),

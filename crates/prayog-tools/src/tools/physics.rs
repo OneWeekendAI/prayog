@@ -52,6 +52,11 @@ pub fn defs() -> Vec<ToolDef> {
     v.extend(super::physics_collision2d::defs());
     v.extend(super::physics_angmom::defs());
     v.extend(super::physics_beats::defs());
+    v.extend(super::physics_entropy::defs());
+    v.extend(super::physics_bernoulli::defs());
+    v.extend(super::physics_heat::defs());
+    v.extend(super::physics_heatengine::defs());
+    v.extend(super::physics_kinetic::defs());
     v.extend(super::physics_sound::defs());
     v.extend(super::physics_waveoptics::defs());
     v.extend(super::physics_polarisation::defs());

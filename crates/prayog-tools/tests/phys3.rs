@@ -460,7 +460,8 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     // plus F1: phys_relative, phys_pulley, phys_vcircle, phys_work, phys_cm
     // plus phys_collision2d, phys_angmom
     // plus F3: phys_beats, phys_waveoptics, phys_sound, phys_prism, phys_polarisation
-    assert_eq!(names.len(), 46);
+    // plus F4: phys_bernoulli, phys_heatengine, phys_kinetic, phys_entropy, phys_heat
+    assert_eq!(names.len(), 51);
 }
 
 // ---------------------------------------------------------------- 3f recipes

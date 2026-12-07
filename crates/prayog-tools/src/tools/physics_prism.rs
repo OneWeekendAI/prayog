@@ -800,7 +800,7 @@ fn phys_prism(s: &mut Session, a: PrismArgs) -> Result<Outcome> {
             let yhi = (dmax / 10.0).ceil() * 10.0;
             let ystep = if yhi - ylo > 50.0 { 20.0 } else { 10.0 };
             let yhi = ylo + ((yhi - ylo) / ystep).ceil() * ystep;
-            let (gx0, gx1, gy0, gy1) = (58.0, gw - 18.0, 54.0, gh - 48.0);
+            let (gx0, gx1, gy0, gy1) = (58.0, gw - 18.0, 54.0, gh - CARD_TITLE_DROP - 34.0);
             let px = |x: f64| gx0 + (gx1 - gx0) * (x - xlo) / (xhi - xlo);
             let py = |y: f64| gy0 + (gy1 - gy0) * (y - ylo) / (yhi - ylo);
             c.seg(dd, "g_x", gc.pt(gx0, gy0), gc.pt(gx1, gy0), C_MUTED, 2.0, false, false, "incidence axis", start)?;
