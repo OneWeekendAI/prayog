@@ -5,6 +5,8 @@ pub mod angmom;
 pub mod bernoulli;
 pub mod beats;
 pub mod electrostatics;
+pub mod gauss;
+pub mod capacitor;
 pub mod entropy;
 pub mod heat;
 pub mod heatengine;

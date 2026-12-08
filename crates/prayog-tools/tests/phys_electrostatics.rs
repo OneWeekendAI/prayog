@@ -223,3 +223,20 @@ fn flat_has_no_plate_and_the_tool_is_in_the_physics_toolset() {
     assert!(prayog_tools::toolsets().iter().any(|t| t.0 == "physics"));
     assert!(prayog_tools::find_tool("phys_electrostatics").is_some());
 }
+
+#[test]
+fn charge_and_probe_labels_clear_of_field_lines_and_the_zero_line() {
+    // the probe in the dipole sits on the dashed V = 0 line: its label must not be centred on that line (x of the probe)
+    let mut s = session("2.5d");
+    let o = run(&mut s, json!({"config": "dipole", "probe": [0, 1.6]}));
+    let v = &o.data["map"]["view"];
+    let (x0, x1) = (v["x0"].as_f64().unwrap(), v["x1"].as_f64().unwrap());
+    let xr = o.data["map"]["view"]["xr"].as_array().unwrap();
+    let (xa, xb) = (xr[0].as_f64().unwrap(), xr[1].as_f64().unwrap());
+    let probe_x = x0 + (0.0 - xa) / (xb - xa) * (x1 - x0);
+    let lbl = obj(&s, "es_p_lbl");
+    let lx = num(&lbl["at"][0]);
+    let sx = o.data["map"]["sx"].as_f64().unwrap();
+    // the zero line is vertical at the probe's x: at least 10 px (a text half-width) away
+    assert!((lx - probe_x).abs() * sx >= 10.0, "P label {} px from the V = 0 line", (lx - probe_x).abs() * sx);
+}

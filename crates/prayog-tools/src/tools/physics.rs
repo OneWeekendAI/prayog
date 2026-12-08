@@ -53,6 +53,8 @@ pub fn defs() -> Vec<ToolDef> {
     v.extend(super::physics_angmom::defs());
     v.extend(super::physics_beats::defs());
     v.extend(super::physics_electrostatics::defs());
+    v.extend(super::physics_gauss::defs());
+    v.extend(super::physics_capacitor::defs());
     v.extend(super::physics_entropy::defs());
     v.extend(super::physics_bernoulli::defs());
     v.extend(super::physics_heat::defs());

@@ -190,6 +190,25 @@ impl View {
     }
 }
 
+/// Points every few px along a pixel polyline (obstacles for label placement).
+fn sample_px(pts: &[(f64, f64)], out: &mut Vec<(f64, f64)>) {
+    for w in pts.windows(2) {
+        let l = (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1);
+        let k = (l / 5.0).ceil().max(1.0) as usize;
+        for i in 0..k {
+            let t = i as f64 / k as f64;
+            out.push((w[0].0 + t * (w[1].0 - w[0].0), w[0].1 + t * (w[1].1 - w[0].1)));
+        }
+    }
+    if let Some(l) = pts.last() {
+        out.push(*l);
+    }
+}
+/// How many obstacle points fall inside the box (centre, half sizes).
+fn hits(obst: &[(f64, f64)], cx: f64, cy: f64, hw: f64, hh: f64) -> usize {
+    obst.iter().filter(|p| (p.0 - cx).abs() < hw && (p.1 - cy).abs() < hh).count()
+}
+
 fn dedupe(pts: &[[f64; 2]]) -> Vec<[f64; 2]> {
     let mut v: Vec<[f64; 2]> = vec![];
     for p in pts {
@@ -353,11 +372,16 @@ fn phys_electrostatics(s: &mut Session, a: ElectroArgs) -> Result<Outcome> {
         // ---- equipotentials
         let levels = es::levels(&charges, hx, ncont);
         let mut n_eq = 0usize;
+        let mut obst: Vec<(f64, f64)> = vec![];
+        let mut obst_eq: Vec<(f64, f64)> = vec![];
+        let mut obst_hard: Vec<(f64, f64)> = vec![];
         let ny = (150.0 * aspect).round().max(20.0) as usize;
         for (li, lv) in levels.iter().enumerate() {
             let (col, dash) = if lv.abs() < 1e-9 { ("#f5f5f5", true) } else if *lv > 0.0 { ("#ff8a65", false) } else { ("#64b5f6", false) };
             for (k, ct) in es::contours(&charges, b, *lv, 150, ny).iter().enumerate() {
                 let pts: Vec<[String; 2]> = thin(&ct.pts, 140).iter().map(|q| view.at(*q)).collect();
+                let pp: Vec<(f64, f64)> = thin(&ct.pts, 140).iter().map(|q| view.px(*q)).collect();
+                sample_px(&pp, if dash { &mut obst } else { &mut obst_eq });
                 c.line(d, &format!("eq{li}_{k}"), "equipotential line", pts, ct.closed, col, 2.0, dash, start)?;
                 n_eq += 1;
             }
@@ -384,6 +408,8 @@ fn phys_electrostatics(s: &mut Session, a: ElectroArgs) -> Result<Outcome> {
                     continue;
                 }
                 let pts: Vec<[String; 2]> = thin(&raw, 90).iter().map(|q| view.at(*q)).collect();
+                let pp: Vec<(f64, f64)> = thin(&raw, 90).iter().map(|q| view.px(*q)).collect();
+                sample_px(&pp, &mut obst);
                 let lid = c.line(d, &format!("fl{ci}_{k}"), "field line", pts, false, C_LINE, 2.0, false, start)?;
                 if look {
                     set_style(d, &lid, glow_style(C_LINE, 8.0, 0.7));
@@ -400,6 +426,21 @@ fn phys_electrostatics(s: &mut Session, a: ElectroArgs) -> Result<Outcome> {
             }
         }
         // ---- charges
+        let bar_px0 = nice_step(hx / 4.0) / (2.0 * hx) * (vx1 - vx0);
+        // the probe and its E arrow are obstacles for the charge labels too
+        {
+            let (qpx, qpy) = view.px(probe);
+            let e0 = es::field(&charges, probe);
+            let m0 = e0[0].hypot(e0[1]);
+            let u0 = if m0 > 0.0 { [e0[0] / m0, e0[1] / m0] } else { [0.0, 0.0] };
+            for t in 0..=18 {
+                obst_hard.push((qpx + 5.0 * t as f64 * u0[0], qpy + 5.0 * t as f64 * u0[1]));
+            }
+            for (ox, oy) in [(0.0, 0.0), (8.0, 0.0), (-8.0, 0.0), (0.0, 8.0), (0.0, -8.0)] {
+                obst_hard.push((qpx + ox, qpy + oy));
+            }
+        }
+        let mut lbl_boxes: Vec<(f64, f64, f64, f64)> = vec![(vx0 + 22.0 + bar_px0 / 2.0, vy0 + 42.0, bar_px0 / 2.0 + 24.0, 30.0)];
         for (i, q) in charges.iter().enumerate() {
             let pos = q.q > 0.0;
             let col = if pos { C_POS } else { C_NEG };
@@ -412,14 +453,50 @@ fn phys_electrostatics(s: &mut Session, a: ElectroArgs) -> Result<Outcome> {
             let sg_id = format!("q{}_sign", i + 1);
             let sv = text_obj(&format!("{id}_{sg_id}"), &wid, if pos { "+" } else { "-" }, view.off([q.x, q.y], 0.0, 0.0), 22.0, "#ffffff", "center");
             c.add(d, sv, false, start)?;
-            let (_, py) = view.px([q.x, q.y]);
-            let up = py + 46.0 < vy1;
             let ltxt = format!("q{} = {} nC", i + 1, signed(q.q * 1e9));
-            let ly = if up { 28.0 } else { -44.0 };
-            let hw = 6.5 * 1.2 * ltxt.chars().count() as f64 / 2.0 + 6.0;
+            let hw = 12.0 * ltxt/*chars*/.chars().count() as f64 / 2.0 + 6.0;
             let (qx, qy) = view.px([q.x, q.y]);
-            c.rect(d, &format!("q{}_lbl_bg", i + 1), "label background", &pc, [qx - hw, qy + ly - 4.0, qx + hw, qy + ly + 26.0], "#0b1224", 0.95, "#00000000", 1.0, start)?;
-            c.text(d, &format!("q{}_lbl", i + 1), &ltxt, view.off([q.x, q.y], 0.0, ly), col, "center", start)?;
+            // the label goes where the fewest field lines / dashed V = 0 pass: the best of 8 spots around the charge
+            let side = hw + 22.0;
+            let mut cands: Vec<(f64, f64)> = vec![];
+            for e in [0.0, 30.0] {
+                cands.extend([(0.0, 28.0 + e), (0.0, -44.0 - e), (side + e, -8.0), (-side - e, -8.0), (side - 6.0 + e, 28.0 + e), (-side + 6.0 - e, 28.0 + e), (side - 6.0 + e, -44.0 - e), (-side + 6.0 - e, -44.0 - e)]);
+            }
+            let mut best = (f64::MAX, cands[0]);
+            for (ci, (ox, ly)) in cands.iter().enumerate() {
+                let ci = ci % 8 + if ci >= 8 { 8 } else { 0 };
+                let (bx, by) = (qx + ox, qy + ly + 11.0);
+                let mut sc = hits(&obst, bx, by, hw + 3.0, 17.0) as f64 * 10.0 + ci as f64 * 0.5;
+                if bx - hw < vx0 + 4.0 || bx + hw > vx1 - 4.0 || by - 15.0 < vy0 + 4.0 || by + 15.0 > vy1 - 4.0 {
+                    sc += 1000.0;
+                }
+                for b in &lbl_boxes {
+                    if (b.0 - bx).abs() < b.2 + hw && (b.1 - by).abs() < b.3 + 15.0 {
+                        sc += 500.0;
+                    }
+                }
+                sc += 400.0 * (hits(&obst_hard, bx, by, hw + 6.0, 20.0) > 0) as u8 as f64;
+                sc += hits(&obst_eq, bx, by, hw + 3.0, 17.0) as f64 * 0.25;
+                for (j, o) in charges.iter().enumerate() {
+                    if j != i {
+                        let (ox2, oy2) = view.px([o.x, o.y]);
+                        // a label nearer to another charge than to its own reads as that charge's
+                        if (ox2 - bx).hypot(oy2 - by) < (qx - bx).hypot(qy - by) + 25.0 {
+                            sc += 300.0;
+                        }
+                        if (ox2 - bx).abs() < hw + 18.0 && (oy2 - by).abs() < 32.0 {
+                            sc += 500.0;
+                        }
+                    }
+                }
+                if sc < best.0 {
+                    best = (sc, (*ox, *ly));
+                }
+            }
+            let (ox, ly) = best.1;
+            lbl_boxes.push((qx + ox, qy + ly + 11.0, hw, 15.0));
+            c.rect(d, &format!("q{}_lbl_bg", i + 1), "label background", &pc, [qx + ox - hw, qy + ly - 4.0, qx + ox + hw, qy + ly + 26.0], "#0b1224", 0.95, "#00000000", 1.0, start)?;
+            c.text(d, &format!("q{}_lbl", i + 1), &ltxt, view.off([q.x, q.y], ox, ly), col, "center", start)?;
         }
         // ---- probe and E arrow
         let vtot = es::potential(&charges, probe);
@@ -446,9 +523,7 @@ fn phys_electrostatics(s: &mut Session, a: ElectroArgs) -> Result<Outcome> {
         let mut boxes: Vec<(f64, f64, f64, f64)> = vec![]; // centre x, y, half width, half height (px)
         for (i, q) in charges.iter().enumerate() {
             let (qx, qy) = view.px([q.x, q.y]);
-            let up = qy + 46.0 < vy1;
-            let tl = format!("q{} = {} nC", i + 1, signed(q.q * 1e9)).chars().count() as f64;
-            boxes.push((qx, qy + if up { 28.0 } else { -44.0 }, 6.0 * 1.2 * tl, 13.0));
+            boxes.push(lbl_boxes[i + 1]);
             boxes.push((qx, qy, 14.0, 14.0));
         }
         if emag > 0.0 {
@@ -456,14 +531,15 @@ fn phys_electrostatics(s: &mut Session, a: ElectroArgs) -> Result<Outcome> {
         }
         let gap = |cx: f64, cy: f64| boxes.iter().map(|b| ((cx - b.0).abs() - b.2 - 8.0).max((cy - b.1).abs() - b.3 - 13.0)).fold(f64::MAX, f64::min);
         let (mut best, mut best_gap) = ((0.0, 0.0), f64::MIN);
-        for k in 0..12 {
-            let th = k as f64 * std::f64::consts::TAU / 12.0;
-            let (ox, oy) = (22.0 * th.cos(), 22.0 * th.sin());
+        for k in 0..24 {
+            let th = (k % 12) as f64 * std::f64::consts::TAU / 12.0;
+            let rr = if k < 12 { 22.0 } else { 32.0 };
+            let (ox, oy) = (rr * th.cos(), rr * th.sin());
             // keep clear of the E arrow itself
             if emag > 0.0 && (th.cos() * ue[0] + th.sin() * ue[1]) > 0.8 {
                 continue;
             }
-            let g = gap(ppx + ox, ppy + oy);
+            let g = gap(ppx + ox, ppy + oy).min(20.0) - 8.0 * hits(&obst, ppx + ox, ppy + oy, 10.0, 13.0) as f64;
             if g > best_gap {
                 best_gap = g;
                 best = (ox, oy);
