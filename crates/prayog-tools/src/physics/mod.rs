@@ -10,6 +10,7 @@ pub mod capacitor;
 pub mod lc;
 pub mod rl;
 pub mod bohr;
+pub mod nuclear;
 pub mod debroglie;
 pub mod uncertainty;
 pub mod photoelectric;

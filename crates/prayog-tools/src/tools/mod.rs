@@ -75,6 +75,7 @@ pub mod physics_capacitor;
 pub mod physics_lc;
 pub mod physics_rl;
 pub mod physics_bohr;
+pub mod physics_nuclear;
 pub mod physics_debroglie;
 pub mod physics_uncertainty;
 pub mod physics_photoelectric;

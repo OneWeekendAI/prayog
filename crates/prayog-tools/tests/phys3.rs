@@ -462,12 +462,13 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     // plus F3: phys_beats, phys_waveoptics, phys_sound, phys_prism, phys_polarisation
     // plus F4: phys_bernoulli, phys_heatengine, phys_kinetic, phys_entropy, phys_heat
     // plus F5: phys_electrostatics, phys_gauss, phys_capacitor, phys_rl, phys_lc
-    // plus F6: phys_photoelectric, phys_bohr, phys_debroglie, phys_uncertainty
+    // plus F6: phys_photoelectric, phys_bohr, phys_debroglie, phys_uncertainty, phys_nuclear
     assert!(names.contains(&"phys_photoelectric"));
     assert!(names.contains(&"phys_bohr"));
     assert!(names.contains(&"phys_debroglie"));
     assert!(names.contains(&"phys_uncertainty"));
-    assert_eq!(names.len(), 60);
+    assert!(names.contains(&"phys_nuclear"));
+    assert_eq!(names.len(), 61);
 }
 
 // ---------------------------------------------------------------- 3f recipes
