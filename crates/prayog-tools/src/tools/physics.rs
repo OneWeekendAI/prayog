@@ -57,6 +57,10 @@ pub fn defs() -> Vec<ToolDef> {
     v.extend(super::physics_capacitor::defs());
     v.extend(super::physics_lc::defs());
     v.extend(super::physics_rl::defs());
+    v.extend(super::physics_photoelectric::defs());
+    v.extend(super::physics_bohr::defs());
+    v.extend(super::physics_debroglie::defs());
+    v.extend(super::physics_uncertainty::defs());
     v.extend(super::physics_entropy::defs());
     v.extend(super::physics_bernoulli::defs());
     v.extend(super::physics_heat::defs());
