@@ -7,6 +7,8 @@ pub mod beats;
 pub mod electrostatics;
 pub mod gauss;
 pub mod capacitor;
+pub mod lc;
+pub mod rl;
 pub mod entropy;
 pub mod heat;
 pub mod heatengine;
