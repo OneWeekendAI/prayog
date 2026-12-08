@@ -73,6 +73,8 @@ pub mod physics_electrostatics;
 pub mod physics_gauss;
 pub mod physics_capacitor;
 pub mod physics_bohr;
+pub mod physics_debroglie;
+pub mod physics_uncertainty;
 pub mod physics_photoelectric;
 pub mod physics_entropy;
 pub mod physics_orbit;

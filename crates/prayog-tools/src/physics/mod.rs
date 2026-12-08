@@ -8,6 +8,8 @@ pub mod electrostatics;
 pub mod gauss;
 pub mod capacitor;
 pub mod bohr;
+pub mod debroglie;
+pub mod uncertainty;
 pub mod photoelectric;
 pub mod entropy;
 pub mod heat;
