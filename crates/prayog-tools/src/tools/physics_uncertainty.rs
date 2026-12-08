@@ -275,7 +275,7 @@ fn phys_uncertainty(s: &mut Session, a: UncertaintyArgs) -> Result<Outcome> {
                 c.arrow(d, &format!("{nm}_l{k}"), &pc, (cx, hy), (cx - sp, hy), col, start)?;
                 seg(&mut c, d, &pc, &format!("{nm}_dl{k}"), &[(cx - sp, hy), (cx - sp, ybase - 10.0)], col, 1.5, true, start)?;
                 seg(&mut c, d, &pc, &format!("{nm}_dr{k}"), &[(cx + sp, hy), (cx + sp, ybase - 10.0)], col, 1.5, true, start)?;
-                let text = if *is_p { if p2.is_some() { format!("Dp{}", k + 1) } else { "Dp".to_string() } } else { if p2.is_some() { format!("Dx{} = {}", k + 1, len(if k == 0 { p1.dx } else { p2.as_ref().unwrap().dx })) } else { format!("Dx = {}", len(p1.dx)) } };
+                let text = if *is_p { if p2.is_some() { format!("Dp{}", k + 1) } else { "Dp".to_string() } } else { if let Some(q2) = p2.as_ref() { format!("Dx{} = {}", k + 1, len(if k == 0 { p1.dx } else { q2.dx })) } else { format!("Dx = {}", len(p1.dx)) } };
                 // one chip per packet below the axis: the first left of the centre, the second right of it
                 let (x, al) = (cx, "center");
                 let yy = ybase - 30.0 - 30.0 * k as f64;
