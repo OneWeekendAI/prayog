@@ -61,6 +61,7 @@ pub fn defs() -> Vec<ToolDef> {
     v.extend(super::physics_bohr::defs());
     v.extend(super::physics_nuclear::defs());
     v.extend(super::physics_emwave::defs());
+    v.extend(super::physics_biot::defs());
     v.extend(super::physics_debroglie::defs());
     v.extend(super::physics_uncertainty::defs());
     v.extend(super::physics_entropy::defs());

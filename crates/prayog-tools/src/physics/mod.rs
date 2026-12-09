@@ -12,6 +12,7 @@ pub mod rl;
 pub mod bohr;
 pub mod nuclear;
 pub mod emwave;
+pub mod biot;
 pub mod debroglie;
 pub mod uncertainty;
 pub mod photoelectric;
