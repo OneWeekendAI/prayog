@@ -1,16 +1,23 @@
 name: CI
 
-# Docs-only pushes (markdown, the landing page, LICENSE) skip CI.
-# Pull requests always run every check: main requires them to pass before merge.
+# One run per change, not two: dev commits are tested by their pull request
+# (a separate dev push run tested the same commit twice). main runs on push so
+# the README badge reflects main. Docs-only pushes skip CI. A newer run on the
+# same PR or branch cancels the older one. Run by hand from the Actions tab.
 on:
   push:
-    branches: [dev, main]
+    branches: [main]
     paths-ignore:
       - "**/*.md"
       - "site/**"
       - "LICENSE"
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: always
