@@ -78,35 +78,35 @@ pub struct SemiArgs {
 type Dc = crate::session::Doc;
 
 /// A graph box in card px with value ranges.
-struct Gr {
-    x0: f64,
-    x1: f64,
-    y0: f64,
-    y1: f64,
-    a: f64,
-    b: f64,
-    ya: f64,
-    yb: f64,
+pub(super) struct Gr {
+    pub(super) x0: f64,
+    pub(super) x1: f64,
+    pub(super) y0: f64,
+    pub(super) y1: f64,
+    pub(super) a: f64,
+    pub(super) b: f64,
+    pub(super) ya: f64,
+    pub(super) yb: f64,
 }
 impl Gr {
-    fn fx(&self, v: f64) -> f64 {
+    pub(super) fn fx(&self, v: f64) -> f64 {
         self.x0 + (self.x1 - self.x0) * (v - self.a) / (self.b - self.a)
     }
-    fn fy(&self, v: f64) -> f64 {
+    pub(super) fn fy(&self, v: f64) -> f64 {
         self.y0 + (self.y1 - self.y0) * (v - self.ya) / (self.yb - self.ya)
     }
 }
 
 #[allow(clippy::too_many_arguments)]
-fn fillpoly(c: &mut Ctx, d: &mut Dc, cd: &Card, name: &str, pts: &[P], col: &str, op: f64, w: f64, start: f64) -> Result<()> {
+pub(super) fn fillpoly(c: &mut Ctx, d: &mut Dc, cd: &Card, name: &str, pts: &[P], col: &str, op: f64, w: f64, start: f64) -> Result<()> {
     let pts: Vec<[String; 2]> = pts.iter().map(|p| cd.pt(p.0, p.1)).collect();
     c.add(d, json!({"id": format!("{}_{name}", c.id), "label": "region", "type": "polygon", "on": c.wid, "closed": true, "color": col, "width": w, "fill": col, "fill_opacity": op, "points": pts}), false, start)
         .map(|_| ())
 }
-fn rectp(x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<P> {
+pub(super) fn rectp(x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<P> {
     vec![(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 }
-fn tick(c: &mut Ctx, d: &mut Dc, name: &str, text: &str, at: [String; 2], align: &str, start: f64) -> Result<()> {
+pub(super) fn tick(c: &mut Ctx, d: &mut Dc, name: &str, text: &str, at: [String; 2], align: &str, start: f64) -> Result<()> {
     let mut v = text_obj(&format!("{}_{name}", c.id), &c.wid.clone(), text, at, 17.0, C_MUTED, align);
     v["label"] = json!("tick label");
     c.add(d, v, false, start).map(|_| ())
@@ -117,7 +117,7 @@ fn cell(c: &mut Ctx, d: &mut Dc, name: &str, text: &str, at: [String; 2], col: &
     v["label"] = json!("tick label");
     c.add(d, v, false, start).map(|_| ())
 }
-fn circle(cx: f64, cy: f64, r: f64) -> Vec<P> {
+pub(super) fn circle(cx: f64, cy: f64, r: f64) -> Vec<P> {
     (0..28).map(|i| (cx + r * (2.0 * PI * i as f64 / 28.0).cos(), cy + r * (2.0 * PI * i as f64 / 28.0).sin())).collect()
 }
 #[allow(clippy::too_many_arguments)]
@@ -140,7 +140,7 @@ fn axes(c: &mut Ctx, d: &mut Dc, cd: &Card, g: &Gr, tag: &str, xt: &[f64], yt: &
 }
 /// A curve clipped to the graph's y range (runs split where it leaves).
 #[allow(clippy::too_many_arguments)]
-fn curve(c: &mut Ctx, d: &mut Dc, cd: &Card, g: &Gr, name: &str, f: &dyn Fn(f64) -> f64, col: &str, w: f64, start: f64) -> Result<()> {
+pub(super) fn curve(c: &mut Ctx, d: &mut Dc, cd: &Card, g: &Gr, name: &str, f: &dyn Fn(f64) -> f64, col: &str, w: f64, start: f64) -> Result<()> {
     let nn = 900;
     let (mut run, mut k): (Vec<P>, usize) = (vec![], 0);
     for i in 0..=nn {
