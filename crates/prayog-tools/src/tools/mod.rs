@@ -79,6 +79,7 @@ pub mod physics_nuclear;
 pub mod physics_emwave;
 pub mod physics_ac;
 pub mod physics_relativity;
+pub mod physics_semiconductor;
 pub mod physics_biot;
 pub mod physics_debroglie;
 pub mod physics_uncertainty;

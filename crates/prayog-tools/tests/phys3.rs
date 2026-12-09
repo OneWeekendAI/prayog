@@ -474,7 +474,9 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     assert!(names.contains(&"phys_ac"));
     // plus special relativity: phys_relativity
     assert!(names.contains(&"phys_relativity"));
-    assert_eq!(names.len(), 65);
+    // plus semiconductors and logic: phys_semiconductor
+    assert!(names.contains(&"phys_semiconductor"));
+    assert_eq!(names.len(), 66);
 }
 
 // ---------------------------------------------------------------- 3f recipes

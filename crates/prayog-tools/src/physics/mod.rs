@@ -45,6 +45,7 @@ pub mod particles;
 pub mod quantum;
 pub mod rays;
 pub mod relativity;
+pub mod semiconductor;
 pub mod rotation;
 pub mod sky;
 pub mod solver;
