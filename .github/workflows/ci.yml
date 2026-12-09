@@ -23,9 +23,11 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # Decides whether the build jobs run. Docs-only changes (markdown, the
-  # landing page, LICENSE) skip them; GitHub reports a skipped required check
-  # as passed, so docs PRs stay mergeable without building Rust.
+  # Decides whether the build jobs run. Changes only to docs, the landing
+  # page, LICENSE or .github/ (CI config) skip them; run the workflow by hand
+  # (Actions > CI > Run workflow) to test a CI change against a full build; GitHub reports a skipped required check
+  # as passed, so docs PRs stay mergeable without building Rust. (Matrix jobs
+  # cannot be gated this way; see launcher.)
   changes:
     runs-on: ubuntu-latest
     outputs:
@@ -43,7 +45,7 @@ jobs:
           fi
           files=$(git diff --name-only "$BASE" "$GITHUB_SHA")
           echo "$files"
-          n=$(grep -c -v -E '(\.md$|^site/|^LICENSE$)' <<<"$files" || true)
+          n=$(grep -c -v -E '(\.md$|^site/|^LICENSE$|^\.github/)' <<<"$files" || true)
           if [ "$n" -gt 0 ]; then
             echo "code=true" >> "$GITHUB_OUTPUT"
           else
@@ -124,8 +126,8 @@ jobs:
   #     - run: npx playwright test
 
   launcher:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
+    # Not gated on `changes`: a skipped matrix job reports as plain "launcher",
+    # so the required "launcher (<os>)" checks would never report. It is quick.
     # npm launcher: platform -> asset resolution (incl. prayog-mcp.exe on win32), run on both OS families.
     strategy:
       matrix:
