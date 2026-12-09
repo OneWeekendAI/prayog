@@ -82,6 +82,9 @@ pub(super) fn num(v: f64) -> String {
 }
 /// `2.998e8` style.
 pub(super) fn sci4(v: f64) -> String {
+    if v == 0.0 || !v.is_finite() {
+        return sig(v, 4);
+    }
     let e = v.abs().log10().floor();
     let m = v / 10f64.powf(e);
     format!("{}e{}", sig(m, 4), e as i32)
@@ -89,7 +92,11 @@ pub(super) fn sci4(v: f64) -> String {
 /// A value with an SI prefix: `333.6 nT`, `99.93 MHz`, `600 nm`.
 pub(super) fn eng(v: f64, unit: &str) -> String {
     const P: [(i32, &str); 12] = [(-15, "f"), (-12, "p"), (-9, "n"), (-6, "µ"), (-3, "m"), (0, ""), (3, "k"), (6, "M"), (9, "G"), (12, "T"), (15, "P"), (18, "E")];
-    let e = (v.abs().log10().floor() / 3.0).floor() as i32 * 3;
+    if v == 0.0 || !v.is_finite() {
+        return format!("{} {unit}", sig(v, 4));
+    }
+    // Clamp before the integer multiply: debug builds panic on overflow.
+    let e = ((v.abs().log10().floor() / 3.0).floor().clamp(-5.0, 6.0) as i32) * 3;
     let (pe, pf) = P.iter().copied().find(|p| p.0 == e.clamp(-15, 18)).unwrap_or((0, ""));
     format!("{} {pf}{unit}", sig(v / 10f64.powi(pe), 4))
 }
