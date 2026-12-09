@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Physics: new `phys_emwave` tool for a plane electromagnetic wave in 3D: E (orange, along y) and B (blue, along z) as in-phase sinusoids at right angles to each other and to the direction of travel, with translucent sheets and field stems, animated as the phase runs; linear or circular polarisation; readouts c = E0/B0, B0 = E0/c, lambda, f, c = f lambda, the intensity I = 1/2 c eps0 E0^2 and the band of the spectrum; a TeX card with Maxwell's four equations.
 - Physics: new `phys_nuclear` tool, `mode` decay | chain | grid: radioactive decay N = N0 2^(-t/T) with half-life ticks, parent-daughter chains (Bateman equation, daughter peak) and a random-decay grid of nuclei against the smooth curve; chain labels are laid out so N1, N2 and the peak never collide.
 - Physics: new `phys_lc` tool, `mode` lc | lcr: LC oscillations (q = q0 cos(w0 t), w0 = 1/sqrt(LC)) and damped LCR in the underdamped, critically damped and overdamped regimes (chosen from R against 2 sqrt(L/C)); circuit card, q(t) graph (optional i(t)) with a t marker, energy bars U_C, U_L and total, and readouts w0, f, T and regime.
 - Physics: new `phys_rl` tool, `mode` growth | decay: RL circuit with a battery, switch, resistor and inductor card, an i(t) graph with the tau = L/R marker (63.2% rise, 36.8% fall) and a t marker, and readouts for i(t), V_L = L di/dt, V_R and the energy U = 1/2 L i^2. 2.5D by default, `style: "flat"` supported. The physics lint now knows mA, uH/mH and kΩ style units and tau.
