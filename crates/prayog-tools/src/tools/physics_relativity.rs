@@ -344,7 +344,7 @@ fn phys_relativity(s: &mut Session, a: RelArgs) -> Result<Outcome> {
                 let yr = format!("{}+({})*{}", n(pc.r[1] + ybot / pc.sy), n(l / pc.sy), tri(&u_r));
                 c.add(d, json!({"id": format!("{id}_ph_rest"), "label": "photon", "type": "point", "on": wid, "x": n(pc.r[0] + xr / pc.sx), "y": yr, "radius": 9, "color": C_LIGHT}), false, start)?;
                 c.chip(d, "r_cap", &pc, "At rest", vx0 + 10.0, vy1 - 22.0, "left", C_REST, start)?;
-                c.chip(d, "r_ticks", &pc, &format!("γ = {} ticks", sig3(gm)), vx0 + 10.0, ybot - 52.0, "left", C_REST, start)?;
+                c.chip(d, "r_ticks", &pc, &format!("moving clock: one tick per {} ns", sig3(gm * tick)), vx0 + 10.0, vy1 - 66.0, "left", C_REST, start)?;
                 // moving clock: ghosts at the start and the end of one tick, the triangle, the zig-zag, the live clock
                 for (k, x) in [("g0", xm0), ("g1", xm0 + run)] {
                     for (nm, y) in [("b", ybot), ("t", ytop)] {

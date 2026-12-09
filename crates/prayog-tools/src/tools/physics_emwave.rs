@@ -28,7 +28,7 @@ const TEX: [(&str, &str, &str); 4] = [
 /// Drawn wavelength and amplitude in picture units (the real wave is only the readouts: the picture is schematic).
 const LAM_D: f64 = 4.0;
 const LEN_D: f64 = 10.0;
-const AMP_D: f64 = 1.25;
+const AMP_D: f64 = 1.7;
 /// Phase at which the picture starts (so the first frame already shows crests and troughs).
 const PHASE0: f64 = 0.9;
 
@@ -227,15 +227,12 @@ fn phys_emwave(s: &mut Session, a: EmwaveArgs) -> Result<Outcome> {
         };
         let (xa, ya) = (LEN_D + 0.9, 1.5 * AMP_D);
         let mut bb = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
-        for x in [0.0, xa] {
-            for uy in [-ya, ya] {
-                for uz in [-ya, ya] {
-                    let p = raw(x, uy, uz);
-                    bb = [bb[0].min(p.0), bb[1].min(p.1), bb[2].max(p.0), bb[3].max(p.1)];
-                }
-            }
+        // what is drawn: the field axes at x = 0 (to `ya`), the wave itself (amplitude AMP_D) along the whole length and the arrow of k
+        for (x, uy, uz) in [(0.0, -ya, 0.0), (0.0, ya, 0.0), (0.0, 0.0, -ya), (0.0, 0.0, ya), (xa, 0.0, 0.0), (LEN_D, -AMP_D, 0.0), (LEN_D, AMP_D, 0.0), (LEN_D, 0.0, -AMP_D), (LEN_D, 0.0, AMP_D), (LEN_D / 2.0, -AMP_D, 0.0), (LEN_D / 2.0, AMP_D, 0.0), (LEN_D / 2.0, 0.0, -AMP_D), (LEN_D / 2.0, 0.0, AMP_D)] {
+            let p = raw(x, uy, uz);
+            bb = [bb[0].min(p.0), bb[1].min(p.1), bb[2].max(p.0), bb[3].max(p.1)];
         }
-        let (ax0, ax1, ay0, ay1) = (vx0 + 40.0, vx1 - 56.0, vy0 + 64.0, vy1 - 14.0);
+        let (ax0, ax1, ay0, ay1) = (vx0 + 34.0, vx1 - 46.0, vy0 + 56.0, vy1 - 10.0);
         let sc = ((ax1 - ax0) / (bb[2] - bb[0])).min((ay1 - ay0) / (bb[3] - bb[1]));
         let (ox, oy) = (ax0 + ((ax1 - ax0) - sc * (bb[2] - bb[0])) / 2.0 - sc * bb[0], ay0 + ((ay1 - ay0) - sc * (bb[3] - bb[1])) / 2.0 - sc * bb[1]);
         let scr = |x: f64, uy: f64, uz: f64| {

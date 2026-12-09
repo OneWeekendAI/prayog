@@ -190,17 +190,40 @@ fn phasors_anim(c: &mut Ctx, d: &mut crate::session::Doc, cd: &Card, b: [f64; 4]
     let o = ((b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0);
     let half = ((b[2] - b[0]).min(b[3] - b[1])) / 2.0;
     let tt = format!("({}+{tr})", n(wt0));
-    let loc = [(0.0, 0.0), (v.0, 0.0), (v.0, v.1), (v.0, v.1 - v.2)];
+    let loc0 = [(0.0, 0.0), (v.0, 0.0), (v.0, v.1), (v.0, v.1 - v.2)];
+    // turn the diagram about the middle of its farthest pair of points, so that it fills the card instead of one half of it
+    let mut c0 = (0.0, 0.0);
+    let mut far = -1.0;
+    for p in &loc0 {
+        for q in &loc0 {
+            let dd = (p.0 - q.0).hypot(p.1 - q.1);
+            if dd > far {
+                far = dd;
+                c0 = ((p.0 + q.0) / 2.0, (p.1 + q.1) / 2.0);
+            }
+        }
+    }
+    let loc: Vec<(f64, f64)> = loc0.iter().map(|p| (p.0 - c0.0, p.1 - c0.1)).collect();
     let ends = [(0usize, 1usize), (1, 2), (2, 3), (0, 3)];
     let rt = loc.iter().map(|p| p.0.hypot(p.1)).fold(1e-12, f64::max);
     let rm = ends.iter().map(|e| ((loc[e.0].0 + loc[e.1].0) / 2.0).hypot((loc[e.0].1 + loc[e.1].1) / 2.0)).fold(1e-12, f64::max);
     let sc = ((half - 10.0) / rt).min((half - 40.0) / rm).max(1e-9);
     let pp: Vec<P> = loc.iter().map(|p| (p.0 * sc, p.1 * sc)).collect();
+    let org = pp[0]; // the true origin of the phasors (the phase arc is drawn there)
     let names = ["V_R", "V_L", "V_C", "V"];
     let cols = [C_VR, C_VL, C_VC, C_V];
     let shift = [(0.0, 0.0), (0.0, 0.0), (14.0, 0.0), (0.0, 0.0)];
     let mut placed: Vec<(f64, f64, f64)> = vec![];
     let mut first_sign = 1.0;
+    // every arrow as a segment: a label keeps clear of all of them, not only of the other labels
+    let arrows: Vec<(P, P)> = ends.iter().enumerate().map(|(i, e)| ((pp[e.0].0 + shift[i].0, pp[e.0].1 + shift[i].1), (pp[e.1].0 + shift[i].0, pp[e.1].1 + shift[i].1))).collect();
+    let arrow_gap = |q: P| -> f64 {
+        arrows.iter().map(|(a, b)| {
+            let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+            let t = (((q.0 - a.0) * dx + (q.1 - a.1) * dy) / (dx * dx + dy * dy).max(1e-12)).clamp(0.0, 1.0);
+            (q.0 - a.0 - t * dx).hypot(q.1 - a.1 - t * dy)
+        }).fold(f64::MAX, f64::min)
+    };
     for (i, e) in ends.iter().enumerate() {
         let (a, bb) = ((pp[e.0].0 + shift[i].0, pp[e.0].1 + shift[i].1), (pp[e.1].0 + shift[i].0, pp[e.1].1 + shift[i].1));
         let (dx, dy) = (bb.0 - a.0, bb.1 - a.1);
@@ -230,7 +253,7 @@ fn phasors_anim(c: &mut Ctx, d: &mut crate::session::Doc, cd: &Card, b: [f64; 4]
                 let reach = q.0.hypot(q.1);
                 let inside = reach + w / 2.0 < (b[2] - b[0]) / 2.0 - 4.0 && reach + 17.0 < (b[3] - b[1]) / 2.0 - 2.0;
                 // the chips turn about the origin, so keep their centres further apart than the worst-case box overlap
-                let m = placed.iter().map(|p: &(f64, f64, f64)| (q.0 - p.0).hypot(q.1 - p.1) - (((w + p.2) / 2.0 + 6.0).powi(2) + 38.0f64.powi(2)).sqrt()).fold(f64::MAX, f64::min) - if inside { 0.0 } else { 1000.0 };
+                let m = placed.iter().map(|p: &(f64, f64, f64)| (q.0 - p.0).hypot(q.1 - p.1) - (((w + p.2) / 2.0 + 6.0).powi(2) + 38.0f64.powi(2)).sqrt()).fold(f64::MAX, f64::min).min(arrow_gap(q) - 24.0) - if inside { 0.0 } else { 1000.0 };
                 if m > best_m {
                     best_m = m;
                     spot = q;
@@ -250,18 +273,19 @@ fn phasors_anim(c: &mut Ctx, d: &mut crate::session::Doc, cd: &Card, b: [f64; 4]
     let tot = pp[3].0.hypot(pp[3].1);
     if phi.abs() > 1e-3 && tot > 40.0 {
         let rad = (0.35 * tot).clamp(20.0, 50.0);
-        let arc: Vec<[String; 2]> = (0..=16).map(|k| { let a = phi * k as f64 / 16.0; rot(cd, o, (rad * a.cos(), rad * a.sin()), &tt) }).collect();
+        let arc: Vec<[String; 2]> = (0..=16).map(|k| { let a = phi * k as f64 / 16.0; rot(cd, o, (org.0 + rad * a.cos(), org.1 + rad * a.sin()), &tt) }).collect();
         c.line(d, "ph_phi_arc", "phase angle", arc, C_ACC, 3.0, false, None, start)?;
         let text = format!("φ = {:+.1}°", phi.to_degrees());
         let w = CW * text.chars().count() as f64 + 12.0;
         // the spot around the arc with the most room to the other chips (inside the panel when possible)
-        let mut best = ((rad + 40.0) * (phi / 2.0).cos(), (rad + 40.0) * (phi / 2.0).sin());
+        let mut best = (org.0 + (rad + 40.0) * (phi / 2.0).cos(), org.1 + (rad + 40.0) * (phi / 2.0).sin());
         let mut best_m = f64::MIN;
         for rr in [rad + 40.0, rad + 64.0, rad + 88.0] {
             for da in [0.0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.0, -2.0, 2.4, -2.4, PI] {
-                let q = (rr * (phi / 2.0 + da).cos(), rr * (phi / 2.0 + da).sin());
-                let inside = rr + w / 2.0 < (b[2] - b[0]) / 2.0 - 4.0 && rr + 17.0 < (b[3] - b[1]) / 2.0 - 2.0;
-                let m = placed.iter().map(|p| (q.0 - p.0).hypot(q.1 - p.1) - (((w + p.2) / 2.0 + 6.0).powi(2) + 38.0f64.powi(2)).sqrt()).fold(f64::MAX, f64::min) - if inside { 0.0 } else { 1000.0 };
+                let q = (org.0 + rr * (phi / 2.0 + da).cos(), org.1 + rr * (phi / 2.0 + da).sin());
+                let reach = q.0.hypot(q.1);
+                let inside = reach + w / 2.0 < (b[2] - b[0]) / 2.0 - 4.0 && reach + 17.0 < (b[3] - b[1]) / 2.0 - 2.0;
+                let m = placed.iter().map(|p| (q.0 - p.0).hypot(q.1 - p.1) - (((w + p.2) / 2.0 + 6.0).powi(2) + 38.0f64.powi(2)).sqrt()).fold(f64::MAX, f64::min).min(arrow_gap(q) - 24.0) - if inside { 0.0 } else { 1000.0 };
                 if m > best_m {
                     best_m = m;
                     best = q;
@@ -305,6 +329,11 @@ fn tip_to_tail(c: &mut Ctx, d: &mut crate::session::Doc, cd: &Card, b: [f64; 4],
         ("vt", pts[0], pts[3], C_V, (0.0, 0.0)),
     ];
     let mut placed: Vec<(f64, f64, f64)> = vec![];
+    // sample points along every drawn arrow: a label chip must not cover any of them
+    let on_arrows: Vec<P> = segs.iter().flat_map(|(_, a, bb, _, off)| {
+        let (pa, pb) = (m(*a), m(*bb));
+        (0..=24).map(move |k| { let t = k as f64 / 24.0; (pa.0 + off.0 + (pb.0 - pa.0) * t, pa.1 + off.1 + (pb.1 - pa.1) * t) })
+    }).collect();
     for (i, (nm, a, bb, col, off)) in segs.iter().enumerate() {
         let (pa, pb) = (m(*a), m(*bb));
         let (pa, pb) = ((pa.0 + off.0, pa.1 + off.1), (pb.0 + off.0, pb.1 + off.1));
@@ -321,6 +350,14 @@ fn tip_to_tail(c: &mut Ctx, d: &mut crate::session::Doc, cd: &Card, b: [f64; 4],
             nx = -nx;
             ny = -ny;
         }
+        if i == 0 {
+            // R goes on the side away from the resultant, clear of the phase arc that sits between them
+            let t = m(pts[3]);
+            if (t.0 - mid.0) * nx + (t.1 - mid.1) * ny > 0.0 {
+                nx = -nx;
+                ny = -ny;
+            }
+        }
         if i == 3 {
             // the resultant sits on the other side of the path
             nx = -nx;
@@ -330,11 +367,12 @@ fn tip_to_tail(c: &mut Ctx, d: &mut crate::session::Doc, cd: &Card, b: [f64; 4],
         // preferred side first, then the other; each a little further out until the chip clears the others (and the panel)
         let mut spot = (mid.0 + nx * (30.0 + w / 3.0 * nx.abs()), mid.1 + ny * 30.0);
         'pick: for need_inside in [true, false] {
-            for dist in [30.0, 56.0, 84.0] {
+            for dist in if i == 0 { [24.0, 30.0, 56.0, 84.0] } else { [30.0, 30.0, 56.0, 84.0] } {
                 for sg in [1.0, -1.0] {
                     let q = (mid.0 + sg * nx * (dist + w / 3.0 * nx.abs()), mid.1 + sg * ny * dist);
                     let inside = q.0 - w / 2.0 > b[0] + 4.0 && q.0 + w / 2.0 < b[2] - 4.0 && q.1 - 17.0 > b[1] + 2.0 && q.1 + 17.0 < b[3] - 2.0;
-                    let clear = placed.iter().all(|p| (q.0 - p.0).abs() > (w + p.2) / 2.0 + 4.0 || (q.1 - p.1).abs() > 34.0);
+                    let clear = placed.iter().all(|p| (q.0 - p.0).abs() > (w + p.2) / 2.0 + 4.0 || (q.1 - p.1).abs() > 34.0)
+                        && on_arrows.iter().all(|p| (q.0 - p.0).abs() > w / 2.0 + 4.0 || (q.1 - p.1).abs() > 21.0);
                     if clear && (inside || !need_inside) {
                         spot = q;
                         break 'pick;
@@ -358,11 +396,20 @@ fn tip_to_tail(c: &mut Ctx, d: &mut crate::session::Doc, cd: &Card, b: [f64; 4],
         let w = CW * text.chars().count() as f64 + 12.0;
         // the first spot around the arc that clears the other labels and stays inside the panel
         let mut best = (o.0 + (rad + 52.0) * am.cos(), o.1 + (rad + 52.0) * am.sin());
-        'find: for rr in [rad + 46.0, rad + 78.0, rad + 110.0] {
+        let mut cands: Vec<P> = vec![];
+        for rr in [rad + 46.0, rad + 78.0, rad + 110.0] {
             for da in [0.0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05] {
-                let q = (o.0 + rr * (am + da).cos(), o.1 + rr * (am + da).sin());
+                cands.push((o.0 + rr * (am + da).cos(), o.1 + rr * (am + da).sin()));
+            }
+        }
+        // last resorts: left of the origin, where nothing is drawn
+        cands.push((o.0 - w / 2.0 - 14.0, o.1 + 24.0));
+        cands.push((o.0 - w / 2.0 - 14.0, o.1 - 24.0));
+        'find: {
+            for q in cands {
                 let inside = q.0 - w / 2.0 > b[0] + 4.0 && q.0 + w / 2.0 < b[2] - 4.0 && q.1 - 17.0 > b[1] + 2.0 && q.1 + 17.0 < b[3] - 2.0;
-                let clear = placed.iter().all(|p| (q.0 - p.0).abs() > (w + p.2) / 2.0 + 4.0 || (q.1 - p.1).abs() > 34.0);
+                let clear = placed.iter().all(|p| (q.0 - p.0).abs() > (w + p.2) / 2.0 + 4.0 || (q.1 - p.1).abs() > 34.0)
+                    && on_arrows.iter().all(|p| (q.0 - p.0).abs() > w / 2.0 + 4.0 || (q.1 - p.1).abs() > 21.0);
                 if inside && clear {
                     best = q;
                     break 'find;

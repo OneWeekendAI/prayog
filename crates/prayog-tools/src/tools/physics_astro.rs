@@ -522,7 +522,7 @@ fn hr(c: &mut Ctx, d: &mut Dc, pc: &Card, gc: &Card, e: &Env, tk: f64, ls: f64, 
     let q = pt(9000.0, 2e5);
     c.chip(d, "sg_l", pc, "Supergiants", q.0, q.1 + 34.0, "left", C_RUN, st)?;
     let q = pt(27000.0, 1e-4 * (27000.0f64 / ast::T_SUN).powi(4));
-    c.chip(d, "wd_l", pc, "White dwarf", g.x0 + 6.0, q.1 + 34.0, "left", C_N, st)?;
+    c.chip(d, "wd_l", pc, "White dwarf", g.x0 + 2.0, q.1 + 48.0, "left", C_N, st)?;
     let sun = pt(ast::T_SUN, 1.0);
     dot(c, d, pc, "sun", sun, C_MOVE, st)?;
     c.chip(d, "sun_l", pc, "Sun", sun.0 - 18.0, sun.1 - 44.0, "right", C_MOVE, st)?;

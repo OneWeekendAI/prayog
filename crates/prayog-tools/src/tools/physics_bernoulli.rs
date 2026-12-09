@@ -584,7 +584,7 @@ fn draw_torricelli(d: &mut Doc, c: &mut Ctx, fg: &Card, p: &Phys, t: f64, map: &
 #[allow(clippy::too_many_arguments)]
 fn draw_stokes(d: &mut Doc, c: &mut Ctx, fg: &Card, p: &Phys, a: &BernoulliArgs, t: f64, map: &mut Value, extra: &mut Value, end: &mut f64, rd: &Card) -> Result<Lines> {
     let (cw, ch) = (fg.w(), fg.h());
-    c.text(d, "title", "Stokes drag: sinking to terminal speed", fg.pt(16.0, ch - CARD_TITLE_DROP), C_TEXT, "left", t)?;
+    c.text(d, "title", "Stokes drag, not to scale", fg.pt(16.0, ch - CARD_TITLE_DROP), C_TEXT, "left", t)?;
     let animate = a.animate.unwrap_or(true);
     let sweep = fin(a.sweep_time.unwrap_or(8.0), "sweep_time")?;
     check_pos(sweep, "sweep_time")?;

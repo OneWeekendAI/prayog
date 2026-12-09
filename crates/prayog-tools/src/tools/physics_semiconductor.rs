@@ -778,16 +778,16 @@ fn phys_semiconductor(s: &mut Session, a: SemiArgs) -> Result<Outcome> {
                     let two = g != "not";
                     let cols: Vec<(&str, f64)> = if two { vec![("A", -cw), ("B", 0.0), ("Y", cw)] } else { vec![("A", -cw / 2.0), ("Y", cw / 2.0)] };
                     for (nm, off) in &cols {
-                        c_.text(d, &format!("{tag}_h{nm}"), nm, pc.pt(cxm + off, ty - 4.0), C_MUTED, "center", start)?;
+                        c_.text(d, &format!("{tag}_h{nm}"), nm, pc.pt(cxm + off, ty + 2.0), C_MUTED, "center", start)?;
                     }
                     let half = if two { cw * 1.5 } else { cw };
-                    seg(c_, d, &pc, &format!("{tag}_hl"), &[(cxm - half + 4.0, ty - rowh * 0.5), (cxm + half - 4.0, ty - rowh * 0.5)], C_WIRE, 2.0, start)?;
+                    seg(c_, d, &pc, &format!("{tag}_hl"), &[(cxm - half + 4.0, ty - rowh * 0.4), (cxm + half - 4.0, ty - rowh * 0.4)], C_WIRE, 2.0, start)?;
                     let nrows = if two { 4 } else { 2 };
                     for r in 0..nrows {
                         let (aa, bb) = if two { bits_of(r) } else { (r == 1, false) };
                         let y = sc::gate(g, aa, bb).unwrap_or(false);
                         let col = if y { C_GREEN } else { C_LIGHT };
-                        let yy = ty - rowh * (r as f64 + 1.0);
+                        let yy = ty - rowh * (r as f64 + 1.0) - 6.0;
                         let vals: Vec<&str> = if two { vec![bit(aa), bit(bb), bit(y)] } else { vec![bit(aa), bit(y)] };
                         for (k, ((_, off), v)) in cols.iter().zip(vals).enumerate() {
                             cell(c_, d, &format!("{tag}_r{r}{k}"), v, pc.pt(cxm + off, yy - 4.0), col, start)?;
