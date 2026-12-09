@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- CI skips the Rust, wasm, web and launcher builds when a change touches only docs (markdown, `site/`, LICENSE). The skipped required checks count as passed, so docs pull requests stay mergeable.
+- CI skips the Rust, wasm, web and launcher builds when a change touches only docs or CI config (markdown, `site/`, LICENSE, `.github/`); the launcher tests always run. The skipped required checks count as passed, so docs pull requests stay mergeable.
 
 ## 0.4.0
 
