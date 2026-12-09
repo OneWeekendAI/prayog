@@ -39,6 +39,22 @@ pub fn contracted_length(l0: f64, beta: f64) -> f64 {
     l0 / lorentz_gamma(beta)
 }
 
+/// Horizontal distance a light clock moving at `beta` covers in one of its own ticks `dt` (coordinate time), in units where
+/// the clock is `l` long and light-time `c dt0 = 2 l`: `beta * gamma * 2 l`.
+pub fn light_clock_run(l: f64, beta: f64) -> f64 {
+    2.0 * beta * lorentz_gamma(beta) * l
+}
+
+/// Kinetic energy `(gamma - 1) m c^2` as a multiple of `m c^2`.
+pub fn kinetic_rel(beta: f64) -> f64 {
+    lorentz_gamma(beta) - 1.0
+}
+
+/// The Newtonian kinetic energy `1/2 m v^2` as a multiple of `m c^2`.
+pub fn kinetic_classical(beta: f64) -> f64 {
+    0.5 * beta * beta
+}
+
 /// Tilt of the S' axes from the S axes in degrees: `atan(beta)`.
 pub fn tilt_deg(beta: f64) -> f64 {
     beta.atan() * 180.0 / PI

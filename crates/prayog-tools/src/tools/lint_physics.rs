@@ -13,7 +13,7 @@ use prayog_core::Compiled;
 use serde_json::Value;
 
 /// Units that may follow a number (the run of letters right after it, spaces allowed in between).
-const UNITS: &[&str] = &["m", "cm", "mm", "km", "s", "ms", "min", "h", "kg", "g", "N", "kN", "J", "kJ", "W", "kW", "Hz", "kHz", "MHz", "dB", "rad", "deg", "°", "K", "Pa", "kPa", "V", "A", "C", "Ohm", "Ω", "%", "x", "nC", "uC", "µC", "μC", "T", "F", "H", "turns", "kohm", "eV", "nm", "fs", "c", "ls", "ly", "mN", "µN", "µs", "µm", "MPa", "mPa", "ns", "L", "mol", "molecules", "kT", "RT", "°C", "kV", "pF", "nF", "µF", "μF", "mF", "µJ", "μJ", "mJ", "nJ", "pJ", "mV", "MV", "kC", "mC", "pC", "kF", "mA", "µA", "μA", "kA", "mH", "µH", "μH", "nH", "mΩ", "kΩ", "MΩ", "τ", "µV", "μV", "nV", "nA", "pA", "µW", "mW", "pm", "fm", "angstrom", "nT", "µT", "μT", "mT", "pT", "GHz", "THz", "PHz", "EHz"];
+const UNITS: &[&str] = &["m", "cm", "mm", "km", "s", "ms", "min", "h", "kg", "g", "N", "kN", "J", "kJ", "W", "kW", "Hz", "kHz", "MHz", "dB", "rad", "deg", "°", "K", "Pa", "kPa", "V", "A", "C", "Ohm", "Ω", "%", "x", "nC", "uC", "µC", "μC", "T", "F", "H", "turns", "kohm", "eV", "keV", "MeV", "GeV", "nm", "fs", "c", "ls", "ly", "mN", "µN", "µs", "µm", "MPa", "mPa", "ns", "L", "mol", "molecules", "kT", "RT", "°C", "kV", "pF", "nF", "µF", "μF", "mF", "µJ", "μJ", "mJ", "nJ", "pJ", "mV", "MV", "kC", "mC", "pC", "kF", "mA", "µA", "μA", "kA", "mH", "µH", "μH", "nH", "mΩ", "kΩ", "MΩ", "τ", "µV", "μV", "nV", "nA", "pA", "µW", "mW", "pm", "fm", "angstrom", "nT", "µT", "μT", "mT", "pT", "GHz", "THz", "PHz", "EHz"];
 
 fn is_phys_world(o: &Value) -> bool {
     kind_of(o) == "axes" && o.get("label").and_then(Value::as_str) == Some("Physics world")

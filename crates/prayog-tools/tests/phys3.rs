@@ -472,7 +472,9 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     assert!(names.contains(&"phys_emwave"));
     assert!(names.contains(&"phys_biot"));
     assert!(names.contains(&"phys_ac"));
-    assert_eq!(names.len(), 64);
+    // plus special relativity: phys_relativity
+    assert!(names.contains(&"phys_relativity"));
+    assert_eq!(names.len(), 65);
 }
 
 // ---------------------------------------------------------------- 3f recipes
