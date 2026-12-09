@@ -65,7 +65,7 @@ pub struct LcArgs {
     pub hold: Option<f64>,
 }
 
-fn sig3(x: f64) -> String {
+pub(super) fn sig3(x: f64) -> String {
     if x == 0.0 {
         return "0".into();
     }
@@ -74,7 +74,7 @@ fn sig3(x: f64) -> String {
     if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.').to_string() } else { s }
 }
 /// Value with an SI prefix and a unit, e.g. `50 ms`.
-fn si(v: f64, unit: &str) -> String {
+pub(super) fn si(v: f64, unit: &str) -> String {
     if v == 0.0 {
         return format!("0 {unit}");
     }
@@ -88,18 +88,18 @@ fn si(v: f64, unit: &str) -> String {
     format!("{} {}{unit}", sig3(v / pick.0), pick.1)
 }
 
-type P = (f64, f64);
+pub(super) type P = (f64, f64);
 #[allow(clippy::too_many_arguments)]
-fn seg(c: &mut Ctx, d: &mut crate::session::Doc, pc: &Card, name: &str, pts: &[P], color: &str, w: f64, t: f64) -> Result<()> {
+pub(super) fn seg(c: &mut Ctx, d: &mut crate::session::Doc, pc: &Card, name: &str, pts: &[P], color: &str, w: f64, t: f64) -> Result<()> {
     c.line(d, name, "wire", pts.iter().map(|p| pc.pt(p.0, p.1)).collect(), color, w, false, None, t)?;
     Ok(())
 }
 #[allow(clippy::too_many_arguments)]
-fn dashed(c: &mut Ctx, d: &mut crate::session::Doc, pc: &Card, name: &str, pts: &[P], color: &str, t: f64) -> Result<()> {
+pub(super) fn dashed(c: &mut Ctx, d: &mut crate::session::Doc, pc: &Card, name: &str, pts: &[P], color: &str, t: f64) -> Result<()> {
     c.line(d, name, "marker line", pts.iter().map(|p| pc.pt(p.0, p.1)).collect(), color, 2.0, true, None, t)?;
     Ok(())
 }
-fn dot(c: &mut Ctx, d: &mut crate::session::Doc, pc: &Card, name: &str, at: P, color: &str, t: f64) -> Result<()> {
+pub(super) fn dot(c: &mut Ctx, d: &mut crate::session::Doc, pc: &Card, name: &str, at: P, color: &str, t: f64) -> Result<()> {
     let p = pc.pt(at.0, at.1);
     let v = json!({"id": format!("{}_{name}", c.id), "label": "marker dot", "type": "point", "on": c.wid, "x": p[0], "y": p[1], "radius": 8, "color": color});
     c.add(d, v, false, t)?;
@@ -413,6 +413,6 @@ fn phys_lc(s: &mut Session, a: LcArgs) -> Result<Outcome> {
 }
 
 /// A rate in rad/s without an SI prefix (the lint knows `rad`, not `krad`).
-fn rps(x: f64) -> String {
+pub(super) fn rps(x: f64) -> String {
     format!("{} rad/s", sig3(x))
 }

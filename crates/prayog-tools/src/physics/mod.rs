@@ -7,6 +7,7 @@ pub mod beats;
 pub mod electrostatics;
 pub mod gauss;
 pub mod capacitor;
+pub mod ac;
 pub mod lc;
 pub mod rl;
 pub mod bohr;
