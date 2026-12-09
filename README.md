@@ -32,7 +32,7 @@ Prayog is an MCP server. Add it to your assistant and ask for a lesson ("make a 
 
 **Claude Desktop extension (.mcpb).** When a release has `prayog-mcp-<version>-<platform>-<arch>.mcpb` files attached, download the one for your machine and open it (or drag it into Claude Desktop, Settings, Extensions). It asks for a workspace folder (default `~/Prayog`) and optional OpenAI / ElevenLabs keys for cloud narration.
 
-**Direct download.** Each [GitHub release](https://github.com/OneWeekendAI/prayog/releases/latest) has `prayog-mcp-<target>.tar.gz` (`.zip` on Windows) for macOS (arm64, x64), Linux (x64, arm64) and Windows (x64), each with a `.sha256`. Unpack it, keep the `web/` folder next to the binary (the live preview and editor serve it), and point your client at the `prayog-mcp` path. macOS archives are not yet signed or notarized, so you may need to allow the binary in System Settings, Privacy and Security.
+**Direct download.** Each [GitHub release](https://github.com/OneWeekendAI/prayog/releases/latest) has `prayog-mcp-<target>.tar.gz` (`.zip` on Windows) for macOS (arm64, x64), Linux (x64, arm64) and Windows (x64), each with a `.sha256`. Unpack it, keep the `web/` folder next to the binary (the live preview and editor serve it), and point your client at the `prayog-mcp` path. macOS binaries are signed with a Developer ID and notarized by Apple.
 
 **cargo.** `cargo install prayog-mcp` installs the server. It does not include the web app, so the live preview and the editor need the `web/` build (see [Building from source](#building-from-source)) and `PRAYOG_WEB_DIST` pointing at its `dist` folder.
 
@@ -89,7 +89,7 @@ flowchart LR
     end
 
     subgraph Native["Local / native"]
-        MCP["prayog-mcp<br/>stdio MCP server, 267 tools"]
+        MCP["prayog-mcp<br/>stdio MCP server, 280 tools"]
         RASTER["prayog-raster<br/>display list → PNG (tiny-skia)"]
         MCP --> RASTER
     end
