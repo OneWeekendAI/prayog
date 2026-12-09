@@ -68,6 +68,35 @@ pub fn roll_accel(shape: Shape, theta_deg: f64, g: f64) -> f64 {
     g * theta_deg.to_radians().sin() / (1.0 + shape.k())
 }
 
+/// Static friction on a body rolling without slipping down an incline of `theta_deg`:
+/// `f = m g sin(theta) k / (1 + k)` (newtons, up the slope).
+pub fn roll_friction(shape: Shape, mass: f64, theta_deg: f64, g: f64) -> f64 {
+    let k = shape.k();
+    mass * g * theta_deg.to_radians().sin() * k / (1.0 + k)
+}
+
+/// Least coefficient of friction that keeps the body rolling without slipping: `mu_min = k / (1 + k) tan(theta)`.
+pub fn mu_min(shape: Shape, theta_deg: f64) -> f64 {
+    let k = shape.k();
+    k / (1.0 + k) * theta_deg.to_radians().tan()
+}
+
+/// Acceleration of a slipping body (kinetic friction `mu N`): `a = g (sin(theta) - mu cos(theta))`.
+pub fn slip_accel(mu: f64, theta_deg: f64, g: f64) -> f64 {
+    let t = theta_deg.to_radians();
+    g * (t.sin() - mu * t.cos())
+}
+
+/// Angular acceleration of a slipping body: `alpha = mu m g cos(theta) R / I`, with `I = k m R^2`.
+pub fn slip_alpha(shape: Shape, mu: f64, mass: f64, theta_deg: f64, g: f64, r: f64) -> f64 {
+    mu * mass * g * theta_deg.to_radians().cos() * r / (shape.k() * mass * r * r)
+}
+
+/// Time from rest to cover `s` metres at constant acceleration `a`: `t = sqrt(2 s / a)`.
+pub fn race_time(s: f64, a: f64) -> f64 {
+    (2.0 * s / a).sqrt()
+}
+
 /// How far `v = omega R` is from holding: `v - omega R` (m/s). Zero when the body rolls without slipping.
 pub fn rolling_residual(v: f64, omega: f64, r: f64) -> f64 {
     v - omega * r

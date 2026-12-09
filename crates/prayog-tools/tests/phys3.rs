@@ -457,7 +457,27 @@ fn p3e_orbit_lint_clean_and_input_checks() {
     assert!(names.contains(&"phys_coupled"));
     // plus phys_fourier and phys_maxwell
     assert!(names.contains(&"phys_fourier") && names.contains(&"phys_maxwell"));
-    assert_eq!(names.len(), 34);
+    // plus F1: phys_relative, phys_pulley, phys_vcircle, phys_work, phys_cm
+    // plus phys_collision2d, phys_angmom
+    // plus F3: phys_beats, phys_waveoptics, phys_sound, phys_prism, phys_polarisation
+    // plus F4: phys_bernoulli, phys_heatengine, phys_kinetic, phys_entropy, phys_heat
+    // plus F5: phys_electrostatics, phys_gauss, phys_capacitor, phys_rl, phys_lc
+    // plus F6: phys_photoelectric, phys_bohr, phys_debroglie, phys_uncertainty, phys_nuclear
+    // plus F5 (EM waves): phys_emwave, phys_biot, phys_ac
+    assert!(names.contains(&"phys_photoelectric"));
+    assert!(names.contains(&"phys_bohr"));
+    assert!(names.contains(&"phys_debroglie"));
+    assert!(names.contains(&"phys_uncertainty"));
+    assert!(names.contains(&"phys_nuclear"));
+    assert!(names.contains(&"phys_emwave"));
+    assert!(names.contains(&"phys_biot"));
+    assert!(names.contains(&"phys_ac"));
+    // plus special relativity: phys_relativity
+    assert!(names.contains(&"phys_relativity"));
+    // plus astronomy: phys_astro; semiconductors and logic: phys_semiconductor
+    assert!(names.contains(&"phys_semiconductor"));
+    assert!(names.contains(&"phys_astro"));
+    assert_eq!(names.len(), 67);
 }
 
 // ---------------------------------------------------------------- 3f recipes

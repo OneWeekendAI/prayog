@@ -22,7 +22,7 @@ use serde_json::{json, Value};
 use std::f64::consts::{PI, TAU};
 
 pub fn defs() -> Vec<ToolDef> {
-    vec![tool!("phys_rotation", "physics", 2, "Rotation in a world (metres). mode `torque` (default): a rod of length `length` m and mass `mass` kg on an end pivot, force `force` N at `arm` m from the pivot, angle `angle` deg between rod and force; tau = r F sin(theta) N m, alpha = tau / I rad/s^2 (I = m L^2/3 unless `inertia`), the rod turns through alpha t^2 / 2 (live angle and omega readouts, lever-arm line r sin(theta) drawn). mode `rolling`: `shape` cylinder|disc|hoop|sphere rolls without slipping down an incline of `angle` deg (0 = flat at `speed` m/s for `revolutions` turns); a = g sin(theta)/(1+k), k = I/(m R^2) (1/2, 1, 2/5); spokes, marker dot (cycloid trail), centre-velocity arrow, contact point with v = 0, live v = omega R, optional `energy` bars. mode `banked`: a car on a friction-free banked curve of `radius` m, N / mg / net force, v = sqrt(r g tan(theta)) and tan(theta) = v^2/(r g); give `angle` or `speed` (or both), optional top view. Runs in slow motion (`slow`). Returns tau, alpha, k, a, v_ideal, theta_deg, scale and the readout values.", RotationArgs, r#"{"id":"rot","mode":"torque","force":20,"arm":0.6,"angle":90}"#, phys_rotation)]
+    vec![tool!("phys_rotation", "physics", 2, "Rotation in a world (metres). mode `torque` (default): a rod of length `length` m and mass `mass` kg on an end pivot, force `force` N at `arm` m from the pivot, angle `angle` deg between rod and force; tau = r F sin(theta) N m, alpha = tau / I rad/s^2 (I = m L^2/3 unless `inertia`), the rod turns through alpha t^2 / 2 (live angle and omega readouts, lever-arm line r sin(theta) drawn). mode `rolling`: `shape` cylinder|disc|hoop|sphere rolls without slipping down an incline of `angle` deg (0 = flat at `speed` m/s for `revolutions` turns); a = g sin(theta)/(1+k), k = I/(m R^2) (1/2, 1, 2/5); spokes, marker dot (cycloid trail), centre-velocity arrow, contact point with v = 0, live v = omega R, optional `energy` bars. Friction readout (`friction`, on by default with `mu`): static friction f = m g sin(theta) k/(1+k) up the slope, an arrow at the contact point labelled at its tip, and the least coefficient mu_min = k/(1+k) tan(theta). Give `mu`: if mu >= mu_min it still rolls without slipping (f <= mu N), otherwise it slips: a = g (sin(theta) - mu cos(theta)), alpha = mu m g cos(theta) R / I, kinetic friction mu N, omega R < v and the contact point visibly slides. `shapes` (2 to 4 of cylinder|disc|hoop|sphere) races them side by side from rest down the same incline: sphere > disc/cylinder > hoop, each with a = g sin(theta)/(1+k) and finish time t = sqrt(2 s/a) (independent of mass and radius), friction arrow on the winner. mode `banked`: a car on a friction-free banked curve of `radius` m, N / mg / net force, v = sqrt(r g tan(theta)) and tan(theta) = v^2/(r g); give `angle` or `speed` (or both), optional top view. Runs in slow motion (`slow`). Returns tau, alpha, k, a, v_ideal, theta_deg, scale and the readout values.", RotationArgs, r#"{"id":"rot","mode":"torque","force":20,"arm":0.6,"angle":90}"#, phys_rotation)]
 }
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
@@ -74,6 +74,12 @@ pub struct RotationArgs {
     pub start: Option<f64>,
     /// Optional placement offset [dx, dy] in world units for the whole drawing, readouts included (default [0, 0] = unchanged). Lets several drawings share one world, e.g. stacked lanes.
     pub at: Option<[f64; 2]>,
+    /// rolling on an incline: coefficient of friction (>= 0). At or above mu_min = k/(1+k) tan(theta) the body rolls without slipping; below it, it slips with kinetic friction mu N (a = g (sin - mu cos), alpha = mu m g cos R / I). Default: enough friction to roll.
+    pub mu: Option<f64>,
+    /// rolling: race 2 to 4 shapes (cylinder|disc|hoop|sphere) side by side down the same incline from rest. Reports a and t = sqrt(2 s / a) per shape.
+    pub shapes: Option<Vec<String>>,
+    /// rolling on an incline: draw the friction arrow at the contact point (label at its tip) and the f / mu_min readout (default true when `mu` is given or in a race; else false). In a race only the winner gets the arrow.
+    pub friction: Option<bool>,
     /// rolling: draw the three header readouts (shape, a, live v and omega) (default true). Set false when several bodies share a world and you place your own labels.
     pub readouts: Option<bool>,
     /// Look: `2.5d` (default; inherits the world's `style`) draws a lit, extruded rod or wheel with thickness (shaded face, darker depth, ringed hub, rim marker with glow), contact shadows, glowing trails, a lit road or incline with depth and curved angular arrows; `flat` draws plain lines and outlines (no extra objects).
@@ -208,7 +214,7 @@ fn phys_rotation(s: &mut Session, a: RotationArgs) -> Result<Outcome> {
             };
             Plan { arm, force, th, mass, len, inertia, tau, alpha, t_phys, ..Plan::default() }
         }
-        "rolling" => {
+        "rolling" => 'plan: {
             let shape_s = a.shape.clone().unwrap_or_else(|| "cylinder".into());
             let shape = m::Shape::from_name(&shape_s).ok_or_else(|| ToolError(format!("unknown shape `{shape_s}` (cylinder, disc, hoop or sphere)")))?;
             let th = a.angle.unwrap_or(30.0);
@@ -220,7 +226,44 @@ fn phys_rotation(s: &mut Session, a: RotationArgs) -> Result<Outcome> {
             check_pos(mass, "mass")?;
             let flat = th < 1e-9;
             let (v, revs, len) = (a.speed.unwrap_or(2.0), a.revolutions.unwrap_or(2.0), a.length.unwrap_or(3.0));
-            let (acc, dist, t_phys);
+            let (mut acc, dist, t_phys);
+            let mut alpha_s = 0.0;
+            let mut slip = false;
+            let g_ = g;
+            if let Some(mu) = a.mu {
+                if !mu.is_finite() || mu < 0.0 {
+                    return Err(ToolError("mu is a coefficient of friction, 0 or more".into()));
+                }
+                if flat {
+                    return Err(ToolError("mu needs an incline (angle above 0)".into()));
+                }
+            }
+            if let Some(list) = &a.shapes {
+                if flat {
+                    return Err(ToolError("a race needs an incline (angle above 0)".into()));
+                }
+                if a.mu.is_some() {
+                    return Err(ToolError("a race rolls without slipping: drop mu".into()));
+                }
+                if list.is_empty() || list.len() < 2 || list.len() > 4 {
+                    return Err(ToolError("shapes is a list of 2 to 4 shapes (cylinder, disc, hoop, sphere)".into()));
+                }
+                let mut sh = vec![];
+                for x in list {
+                    sh.push(m::Shape::from_name(x).ok_or_else(|| ToolError(format!("unknown shape `{x}` in shapes (cylinder, disc, hoop or sphere)")))?);
+                }
+                check_pos(len, "length")?;
+                if len < 5.0 * r {
+                    return Err(ToolError(format!("the incline ({} m) must be at least 5 body radii ({} m)", n(len), n(5.0 * r))));
+                }
+                let dist = len - 2.2 * r;
+                let lanes: Vec<(m::Shape, f64, f64)> = sh.iter().map(|&x| { let ac = m::roll_accel(x, th, g_); (x, ac, m::race_time(dist, ac)) }).collect();
+                let (wi, _) = lanes.iter().enumerate().fold((0, f64::MAX), |b, (i, l)| if l.2 < b.1 - 1e-12 { (i, l.2) } else { b });
+                let tmax = lanes.iter().map(|l| l.2).fold(0.0, f64::max);
+                let (ws, wa, _) = lanes[wi];
+                let fr = m::roll_friction(ws, mass, th, g_);
+                break 'plan Plan { th, mass, r, shape: Some(ws), v, acc: wa, dist, t_phys: tmax, len, fric: a.friction.unwrap_or(true), f: fr, mu_min: m::mu_min(ws, th), lanes, lane: wi, ratio: 1.0 / r, ..Plan::default() };
+            }
             if flat {
                 check_pos(v, "speed")?;
                 if !revs.is_finite() || !(0.25..=10.0).contains(&revs) {
@@ -235,10 +278,20 @@ fn phys_rotation(s: &mut Session, a: RotationArgs) -> Result<Outcome> {
                     return Err(ToolError(format!("the incline ({} m) must be at least 5 body radii ({} m)", n(len), n(5.0 * r))));
                 }
                 acc = m::roll_accel(shape, th, g);
+                if let Some(mu) = a.mu {
+                    if mu < m::mu_min(shape, th) - 1e-12 {
+                        slip = true;
+                        acc = m::slip_accel(mu, th, g);
+                        alpha_s = m::slip_alpha(shape, mu, mass, th, g, r);
+                    }
+                }
                 dist = len - 2.2 * r;
                 t_phys = (2.0 * dist / acc).sqrt();
             }
-            Plan { th, mass, r, shape: Some(shape), flat, v, acc, dist, t_phys, len, ..Plan::default() }
+            let mu_m = if flat { 0.0 } else { m::mu_min(shape, th) };
+            let f = if flat { 0.0 } else if slip { a.mu.unwrap_or(0.0) * mass * g * th.to_radians().cos() } else { m::roll_friction(shape, mass, th, g) };
+            let ratio = if slip { alpha_s / acc } else { 1.0 / r };
+            Plan { th, mass, r, shape: Some(shape), flat, v, acc, dist, t_phys, len, mu: a.mu, slip, alpha_s, ratio, fric: !flat && a.friction.unwrap_or(a.mu.is_some()), f, mu_min: mu_m, ..Plan::default() }
         }
         _ => {
             let r = a.radius.unwrap_or(100.0);
@@ -278,6 +331,7 @@ fn phys_rotation(s: &mut Session, a: RotationArgs) -> Result<Outcome> {
         let mut c = Cx { id: id.clone(), wid: wid.clone(), start, created: vec![], look: is_25d(&w, &a.style)? };
         match mode.as_str() {
             "torque" => data = torque_scene(d, &mut c, &sp, &p, &tr, sz)?,
+            "rolling" if !p.lanes.is_empty() => data = race_scene(d, &mut c, &sp, &p, &id, sz, &a, t0, slow, dur)?,
             "rolling" => data = rolling_scene(d, &mut c, &sp, &p, &tr, sz, &a, t0, slow)?,
             _ => data = banked_scene(d, &mut c, &sp, &p, &tr, sz, &a, g)?,
         }
@@ -287,6 +341,12 @@ fn phys_rotation(s: &mut Session, a: RotationArgs) -> Result<Outcome> {
         data["physical_time"] = json!(r6(p.t_phys));
         data["t_tracker"] = json!(tr);
         data["g"] = json!(g);
+        if mode == "rolling" && !p.flat {
+            if let Some(u) = a.mu {
+                data["friction_max"] = json!(u * p.mass * g * p.th.to_radians().cos());
+            }
+            data["normal"] = json!(p.mass * g * p.th.to_radians().cos());
+        }
         data["start"] = json!(start);
         data["motion_starts"] = json!(r3(t0));
         data["motion_end"] = json!(r3(t_end));
@@ -331,6 +391,15 @@ struct Plan {
     acc: f64,
     dist: f64,
     v_ideal: f64,
+    mu: Option<f64>,
+    slip: bool,
+    alpha_s: f64,
+    ratio: f64,
+    fric: bool,
+    f: f64,
+    mu_min: f64,
+    lanes: Vec<(m::Shape, f64, f64)>,
+    lane: usize,
 }
 
 /// Offset an expression point by (`dx`, `dy`) world units.
@@ -498,7 +567,8 @@ fn rolling_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f6
     let s_m = if p.flat { format!("{}*{tr}", q(p.v)) } else { format!("{}*{tr}*{tr}", q(0.5 * p.acc)) };
     let cx = format!("{}+{}*({}+{s_m})+{}", q(s0x), q(k * tx), q(d0), q(r * k * nx));
     let cy = format!("{}+{}*({}*({}+{s_m})+{})", q(s0y), q(ay), q(k * ty), q(d0), q(r * k * ny));
-    let psi = format!("({s_m})/{}", q(r));
+    let psi = format!("({s_m})*{}", q(p.ratio));
+    let race = !p.lanes.is_empty();
     let rk = r * k;
     // ground or incline
     let (ddx, ddy) = depth_off(sp, 22.0);
@@ -594,21 +664,39 @@ fn rolling_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f6
     } else {
         [q(s0x + p.len * k * tx + 0.03 * wdt), q(s0y + ay * p.len * k * ty + 14.0 / sp.w.sy)]
     };
-    c.text(d, "contact_lbl", "contact point: v = 0", clbl, 20.0, C_FORCE, "left")?;
+    if !race {
+        let ctxt = if p.slip { "contact point slides: v > omega R" } else { "contact point: v = 0" };
+        c.text(d, "contact_lbl", ctxt, clbl, 20.0, C_FORCE, "left")?;
+    }
     // centre-velocity arrow
     let frac = if p.flat { String::from("0") } else { format!("{}*{tr}", q(1.0 / p.t_phys)) };
     let lv = if p.flat { q(2.2 * rk) } else { format!("{}+{}*({frac})", q(0.6 * rk), q(1.6 * rk)) };
     let tip = [format!("{}+({lv})*{}", q_e(&cx), q(tx)), format!("{}+{}*({lv})*{}", q_e(&cy), q(ay), q(ty))];
     c.seg(d, "v_arrow", [cx.clone(), cy.clone()], tip.clone(), C_VEL, 6.0, true, false)?;
     c.text(d, "v_arrow_lbl", "v", [format!("{}+{}", q_e(&tip[0]), q(0.01 * wdt)), format!("{}+{}", q_e(&tip[1]), q(24.0 / sp.w.sy))], 22.0, C_VEL, "left")?;
+    // friction at the contact point: up the slope, label at the arrow tip
+    if p.fric && !p.flat {
+        let lf = 1.7 * rk;
+        let ftip = [format!("{}+{}", q_e(&contact[0]), q(-lf * tx)), format!("{}+{}", q_e(&contact[1]), q(-ay * lf * ty))];
+        c.seg(d, "friction_arrow", contact.clone(), ftip.clone(), C_FORCE, 6.0, true, false)?;
+        c.text(d, "friction_arrow_lbl", "f", [format!("{}+{}", q_e(&ftip[0]), q(-0.008 * wdt)), format!("{}+{}", q_e(&ftip[1]), q(24.0 / sp.w.sy))], 20.0, C_FORCE, "right")?;
+    }
+    if p.slip {
+        // the contact point slides down the slope: v - omega R = (a - alpha R) t grows from zero
+        let fr = format!("{}*{tr}", q(1.0 / p.t_phys));
+        let ls = format!("{}+{}*({fr})", q(0.4 * rk), q(1.4 * rk));
+        let stip = [format!("{}+({ls})*{}", q_e(&contact[0]), q(tx)), format!("{}+{}*({ls})*{}", q_e(&contact[1]), q(ay), q(ty))];
+        c.seg(d, "slip_arrow", contact.clone(), stip.clone(), C_ACC, 5.0, true, false)?;
+        c.text(d, "slip_arrow_lbl", "slips", [format!("{}+{}", q_e(&stip[0]), q(0.008 * wdt)), format!("{}-{}", q_e(&stip[1]), q(30.0 / sp.w.sy))], 20.0, C_ACC, "left")?;
+    }
     // trail: the marker's cycloid, dots revealed as the marker passes
-    let psi_end = p.dist / r;
+    let psi_end = p.dist * p.ratio;
     let mut ndots = 0;
     if a.trail.unwrap_or(true) {
         ndots = ((psi_end / TAU * 36.0).ceil() as usize).clamp(12, 120);
         for i in 0..=ndots {
             let sm = p.dist * i as f64 / ndots as f64;
-            let ps = sm / r;
+            let ps = sm * p.ratio;
             let (ccx, ccy) = (s0x + k * tx * (d0 + sm) + rk * nx, s0y + ay * (k * ty * (d0 + sm) + rk * ny));
             let (mx, my) = (-nx * ps.cos() - tx * ps.sin(), -ny * ps.cos() - ty * ps.sin());
             let tp = if p.flat { sm / p.v } else { (2.0 * sm / p.acc).sqrt() };
@@ -619,14 +707,21 @@ fn rolling_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f6
         }
     }
     // readouts
-    let (vexp, wexp) = if p.flat { (n(p.v), format!("{}/{}", n(p.v), n(r))) } else { (format!("{}*{tr}", n(p.acc)), format!("{}*{tr}/{}", n(p.acc), n(r))) };
+    let (vexp, wexp) = if p.flat { (n(p.v), format!("{}/{}", n(p.v), n(r))) } else if p.slip { (format!("{}*{tr}", n(p.acc)), format!("{}*{tr}", n(p.alpha_s))) } else { (format!("{}*{tr}", n(p.acc)), format!("{}*{tr}/{}", n(p.acc), n(r))) };
     if a.readouts.unwrap_or(true) {
         c.text(d, "info", &format!("{}: I = {}, R = {} m, m = {} kg", shape.name(), shape.k_text(), f3(r), f3(p.mass)), sp.head(0), 22.0, C_TEXT, "left")?;
-        let acc_txt = if p.flat { format!("flat: v = {} m/s constant, a = 0 m/s^2", f3(p.v)) } else { format!("a = g sin(theta) m R^2/(I + m R^2) = {} m/s^2", f3(p.acc)) };
+        let acc_txt = if p.slip { format!("slips: a = g (sin(theta) - mu cos(theta)) = {} m/s^2", f3(p.acc)) } else if p.flat { format!("flat: v = {} m/s constant, a = 0 m/s^2", f3(p.v)) } else { format!("a = g sin(theta) m R^2/(I + m R^2) = {} m/s^2", f3(p.acc)) };
         c.text(d, "accel", &acc_txt, sp.head(1), 24.0, C_ACC, "left")?;
-        let live = format!("v = omega R = {{{vexp}:.2f}} m/s, omega = {{{wexp}:.2f}} rad/s");
+        let live = if p.slip { format!("v = {{{vexp}:.2f}} m/s > omega R = {{{r}*({wexp}):.2f}} m/s", r = n(r)) } else { format!("v = omega R = {{{vexp}:.2f}} m/s, omega = {{{wexp}:.2f}} rad/s") };
         crate::tools::text::check_template(d, &live).map_err(|e| ToolError(format!("internal readout template: {}", e.0)))?;
         c.text(d, "live", &live, sp.head(2), 24.0, C_BODY, "left")?;
+    }
+    if p.fric && !p.flat && race {
+        c.text(d, "friction_info", &format!("f = {} N", f3(p.f)), sp.head(3), 22.0, C_FORCE, "left")?;
+    }
+    if p.fric && !p.flat && !race && a.readouts.unwrap_or(true) {
+        let ft = if p.slip { format!("kinetic f = mu N = {} N, alpha = {} rad/s^2", f3(p.f), f3(p.alpha_s)) } else { format!("static f = {} N, μ_min = {}", f3(p.f), f3(p.mu_min)) };
+        c.text(d, "friction_info", &ft, sp.head(3), 22.0, C_FORCE, "left")?;
     }
     if a.energy.unwrap_or(false) {
         let (bx0, bx1) = (sp.x1 - 0.34 * wdt, sp.x1);
@@ -645,10 +740,44 @@ fn rolling_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, tr: &str, sz: f6
         c.text(d, "ke_rot_lbl", &t2, p2(bx1, by - bh - 60.0 / sp.w.sy), 20.0, C_FORCE, "right")?;
     }
     let v_end = if p.flat { p.v } else { p.acc * p.t_phys };
-    Ok(json!({"mode": "rolling", "shape": shape.name(), "k": kk, "radius": r, "incline_deg": p.th, "flat": p.flat, "a": p.acc, "v": if p.flat { json!(p.v) } else { Value::Null },
-        "v_end": v_end, "omega_end": v_end / r, "distance": p.dist, "revolution_time": if p.flat { json!(TAU * r / p.v) } else { Value::Null },
+    let om_end = if p.slip { p.alpha_s * p.t_phys } else { v_end / r };
+    Ok(json!({"mode": "rolling", "mu": p.mu, "slips": p.slip, "regime": if p.slip { "slipping" } else { "rolling" }, "friction": p.f, "mu_min": p.mu_min, "alpha": if p.slip { json!(p.alpha_s) } else { json!(p.acc / r) }, "shape": shape.name(), "k": kk, "radius": r, "incline_deg": p.th, "flat": p.flat, "a": p.acc, "v": if p.flat { json!(p.v) } else { Value::Null },
+        "v_end": v_end, "omega_end": om_end, "distance": p.dist, "revolution_time": if p.flat { json!(TAU * r / p.v) } else { Value::Null },
         "ke_trans_fraction": 1.0 / (1.0 + kk), "ke_rot_fraction": kk / (1.0 + kk), "scale": k, "trail_dots": ndots, "units": "m, s, m/s, rad/s, m/s^2",
-        "marker": format!("{}_marker", c.id), "rolling_residual": m::rolling_residual(v_end, v_end / r, r)}))
+        "marker": format!("{}_marker", c.id), "rolling_residual": m::rolling_residual(v_end, om_end, r)}))
+}
+
+/// `shapes`: several bodies race down identical inclines side by side, each lane with its own header and finish time.
+#[allow(clippy::too_many_arguments)]
+fn race_scene(d: &mut Doc, c: &mut Cx, sp: &Space, p: &Plan, id: &str, sz: f64, a: &RotationArgs, t0: f64, slow: f64, _dur: f64) -> Result<Value> {
+    let n_l = p.lanes.len();
+    let lane_w = (sp.x1 - sp.x0) / n_l as f64;
+    let mut rows = vec![];
+    let mut scale = 0.0;
+    for (i, &(shape, acc, t_i)) in p.lanes.iter().enumerate() {
+        let lsp = Space { x0: sp.x0 + i as f64 * lane_w, x1: sp.x0 + (i as f64 + 0.97) * lane_w, yb: sp.yb, hd: sp.hd, ay: sp.ay, w: sp.w.clone(), yh: sp.yh, oy: sp.oy };
+        let mut lc = Cx { id: format!("{id}_l{i}"), wid: c.wid.clone(), start: c.start, created: vec![], look: c.look };
+        let ltr = format!("{id}_t{i}");
+        ensure_tracker(d, &ltr, 0.0)?;
+        let lp = Plan { shape: Some(shape), acc, t_phys: t_i, fric: p.fric && i == p.lane, ..p.clone() };
+        let mut la = a.clone();
+        la.readouts = Some(false);
+        la.trail = Some(false);
+        la.energy = Some(false);
+        let o = rolling_scene(d, &mut lc, &lsp, &lp, &ltr, sz, &la, t0, slow)?;
+        scale = o["scale"].as_f64().unwrap_or(0.0);
+        lc.text(d, "info", shape.name().trim_start_matches("solid "), lsp.head(0), 22.0, C_TEXT, "left")?;
+        lc.text(d, "accel", &format!("a = {} m/s^2", f3(acc)), lsp.head(1), 22.0, C_ACC, "left")?;
+        lc.text(d, "time", &format!("t = {} s", f3(t_i)), lsp.head(2), 22.0, C_BODY, "left")?;
+        tween(d, &ltr, 0.0, t_i, t0, t_i / slow)?;
+        c.created.extend(lc.created.iter().cloned());
+        rows.push(json!({"shape": shape.name(), "k": shape.k(), "a": acc, "t": t_i, "v_end": acc * t_i, "lane": i}));
+    }
+    let mut order: Vec<usize> = (0..n_l).collect();
+    order.sort_by(|&x, &y| p.lanes[x].2.partial_cmp(&p.lanes[y].2).unwrap());
+    let sh = p.shape.unwrap_or(m::Shape::Cylinder);
+    Ok(json!({"mode": "rolling", "race": rows, "order": order, "winner": p.lane, "winner_shape": sh.name(), "incline_deg": p.th, "distance": p.dist, "a": p.acc,
+        "friction": p.f, "mu_min": p.mu_min, "scale": scale, "flat": false, "mass": p.mass, "radius": p.r, "units": "m, s, m/s, m/s^2, N"}))
 }
 
 /// x / y expressions of the contact point of a wheel with centre expressions `cx`, `cy`.

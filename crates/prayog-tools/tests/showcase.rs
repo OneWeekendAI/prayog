@@ -63,6 +63,27 @@ fn orbit(style: &str) -> Session {
     s
 }
 
+fn orbit_escape(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_orbit", json!({"mode": "escape", "r0": 2, "f": 1.0, "ghosts": true, "style": style, "start": 0, "hide_axes": true})).unwrap();
+    s
+}
+
+fn orbit_twobody(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_orbit", json!({"mode": "two_body", "a": 4, "e": 0.6, "m1": 3, "m2": 1, "style": style, "start": 0, "hide_axes": true})).unwrap();
+    s
+}
+
+fn orbit_eccentric(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "ground": false, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_orbit", json!({"a": 6, "e": 0.95, "orbits": 1, "marks": true, "style": style, "start": 0, "hide_axes": true})).unwrap();
+    s
+}
+
 fn free_body(style: &str) -> Session {
     let mut s = all_on();
     call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
@@ -84,10 +105,658 @@ fn lever(style: &str) -> Session {
     s
 }
 
+fn relative(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_relative", json!({"id": "rel", "v_boat": 4, "v_river": 3, "width": 100, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn pulley(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_pulley", json!({"id": "pul", "m1": 3, "m2": 1, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn pulley_table(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_pulley", json!({"id": "pul", "mode": "table", "m1": 3, "m2": 2, "mu": 0.2, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn vcircle(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_vcircle", json!({"id": "vc", "m": 0.5, "R": 1, "v_bottom": 8, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn work_spring(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_work", json!({"id": "wk", "mode": "force_path", "m": 2, "k": 6, "distance": 4, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn work_power(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_work", json!({"id": "wk", "mode": "power", "m": 2, "F": 6, "t_end": 5, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn cm_hero(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_cm", json!({"id": "cm", "masses": [{"m": 1, "x": 0, "y": 0, "vx": 2, "vy": 1.5}, {"m": 2, "x": 6, "y": 0.5, "vx": -1, "vy": 2}, {"m": 3, "x": 3, "y": 4.5, "vx": 1, "vy": -1}], "t_end": 3, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn cm_explosion(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_cm", json!({"id": "cm", "masses": [{"m": 4, "x": 0, "y": 0, "vx": 3, "vy": 9}, {"m": 2, "x": 9, "y": 0, "vx": -2, "vy": 7}], "g_on": true, "t_end": 2.4, "explode_at": 1.0, "explode_body": 0, "explode_speed": 7, "explode_angle": 0, "explode_frac": 0.5, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn collision2d(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_collision2d", json!({"id": "c2d", "m1": 2, "m2": 1, "v1": [3, 0.4], "b": 0.45, "e": 0.6, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn collision2d_elastic(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_collision2d", json!({"id": "c2d", "m1": 1, "m2": 1, "r1": 0.5, "r2": 0.5, "v1": [4, 0], "b": 0.5, "e": 1, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn angmom(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_angmom", json!({"id": "am", "mode": "skater", "m": 2, "i0": 1, "r1": 0.8, "r2": 0.2, "w1": 2, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn angmom_inertia(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_angmom", json!({"id": "am", "mode": "inertia", "shape": "rod", "m": 3, "length": 2, "d": 0.5, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn bernoulli_venturi(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_bernoulli", json!({"id": "bn", "mode": "venturi", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn bernoulli_torricelli(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_bernoulli", json!({"id": "bn", "mode": "torricelli", "water_height": 1.0, "hole_height": 0.3, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn bernoulli_stokes(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_bernoulli", json!({"id": "bn", "mode": "stokes", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn heatengine_cycle(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_heatengine", json!({"id": "he", "mode": "cycle", "kind": "carnot", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn heatengine_carnot(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_heatengine", json!({"id": "he", "mode": "carnot", "th": 600, "tc": 300, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn heatengine_fridge(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_heatengine", json!({"id": "he", "mode": "refrigerator", "th": 300, "tc": 250, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn kinetic_hero(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_kinetic", json!({"id": "kt", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn kinetic_compress_hero(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_kinetic", json!({"id": "kt", "gas": "N2", "piston_compress": 3, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn entropy_isothermal(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_entropy", json!({"id": "en", "mode": "process", "kind": "isothermal", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn entropy_mixing(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_entropy", json!({"id": "en", "mode": "process", "kind": "mixing", "m1": 1, "t1": 350, "m2": 2, "t2": 290, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn entropy_cycle(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_entropy", json!({"id": "en", "mode": "cycle", "kind": "carnot", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn heat_conduction(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_heat", json!({"id": "ht", "mode": "conduction", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn heat_slabs(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_heat", json!({"id": "ht", "mode": "conduction", "area": 10, "slabs": [{"k": 400, "l": 0.4}, {"k": 0.8, "l": 0.3}, {"k": 100, "l": 0.3}], "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn heat_calorimetry(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_heat", json!({"id": "ht", "mode": "calorimetry", "m1": 0.4, "t1": 250, "m2": 0.25, "t2": 20, "ice_g": 100, "t_ice": -10, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn estatics_dipole(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_electrostatics", json!({"id": "es", "config": "dipole", "probe": [0, 1.6], "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn estatics_like(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_electrostatics", json!({"id": "es", "config": "like", "probe": [1, 1.6], "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn estatics_three(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_electrostatics", json!({"id": "es", "config": "three", "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn cap_scene(style: &str, args: serde_json::Value) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    let mut a = args;
+    a["id"] = json!("cp");
+    a["style"] = json!(style);
+    a["start"] = json!(0);
+    call(&mut s, "phys_capacitor", a).unwrap();
+    s
+}
+fn cap_series(style: &str) -> Session {
+    cap_scene(style, json!({"mode": "series", "c": [2, 3, 6], "v": 12}))
+}
+fn cap_parallel(style: &str) -> Session {
+    cap_scene(style, json!({"mode": "parallel", "c": [2, 3, 6], "v": 12}))
+}
+fn cap_dielectric(style: &str) -> Session {
+    cap_scene(style, json!({"mode": "dielectric", "k": 4, "inserted": 0.5, "fixed": "v"}))
+}
+fn cap_sharing(style: &str) -> Session {
+    cap_scene(style, json!({"mode": "sharing", "c": [4, 2], "v": 12, "v2": 0}))
+}
+
+fn rl_scene(style: &str, args: serde_json::Value) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    let mut a = args;
+    a["id"] = json!("rl");
+    a["style"] = json!(style);
+    a["start"] = json!(0);
+    call(&mut s, "phys_rl", a).unwrap();
+    s
+}
+fn rl_growth(style: &str) -> Session {
+    rl_scene(style, json!({"mode": "growth", "v": 12, "r": 10, "l": 0.5}))
+}
+fn rl_decay(style: &str) -> Session {
+    rl_scene(style, json!({"mode": "decay", "v": 12, "r": 10, "l": 0.5}))
+}
+
+fn lc_scene(style: &str, args: serde_json::Value) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    let mut a = args;
+    a["id"] = json!("lc");
+    a["style"] = json!(style);
+    a["start"] = json!(0);
+    call(&mut s, "phys_lc", a).unwrap();
+    s
+}
+fn lc_undamped(style: &str) -> Session {
+    lc_scene(style, json!({"mode": "lc", "l": 0.1, "c": 1e-4, "v0": 10, "show_i": true}))
+}
+fn lc_damped(style: &str) -> Session {
+    lc_scene(style, json!({"mode": "lcr", "l": 0.1, "c": 1e-4, "v0": 10, "r": 20, "t": 0.008}))
+}
+fn lc_over(style: &str) -> Session {
+    lc_scene(style, json!({"mode": "lcr", "l": 0.1, "c": 1e-4, "v0": 10, "r": 150}))
+}
+
+fn pe_scene(style: &str, args: serde_json::Value) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    let mut a = args;
+    a["id"] = json!("pe");
+    a["style"] = json!(style);
+    a["start"] = json!(0);
+    call(&mut s, "phys_photoelectric", a).unwrap();
+    s
+}
+fn pe_ke(style: &str) -> Session {
+    pe_scene(style, json!({"mode": "ke", "wavelength_nm": 400, "phi_ev": 2.3}))
+}
+fn pe_below(style: &str) -> Session {
+    pe_scene(style, json!({"mode": "ke", "wavelength_nm": 600, "metal": "na"}))
+}
+fn pe_graph(style: &str) -> Session {
+    pe_scene(style, json!({"mode": "graph", "wavelength_nm": 400, "metal": "na", "metal2": "zn"}))
+}
+fn pe_iv(style: &str) -> Session {
+    pe_scene(style, json!({"mode": "iv", "wavelength_nm": 400, "phi_ev": 2.3, "intensity": 2}))
+}
+
+fn bh_scene(style: &str, args: serde_json::Value) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    let mut a = args;
+    a["id"] = json!("bh");
+    a["style"] = json!(style);
+    a["start"] = json!(0);
+    call(&mut s, "phys_bohr", a).unwrap();
+    s
+}
+fn bohr_orbits(style: &str) -> Session {
+    bh_scene(style, json!({"mode": "orbits", "n": 2}))
+}
+fn bohr_levels(style: &str) -> Session {
+    bh_scene(style, json!({"mode": "levels", "from": 3, "to": 2}))
+}
+fn bohr_absorb(style: &str) -> Session {
+    bh_scene(style, json!({"mode": "levels", "from": 1, "to": 3}))
+}
+fn bohr_balmer(style: &str) -> Session {
+    bh_scene(style, json!({"mode": "series", "series": "balmer"}))
+}
+fn bohr_lyman(style: &str) -> Session {
+    bh_scene(style, json!({"mode": "series", "series": "lyman"}))
+}
+fn nu_scene(style: &str, args: serde_json::Value) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    let mut a = args;
+    a["id"] = json!("nu");
+    a["style"] = json!(style);
+    a["start"] = json!(0);
+    call(&mut s, "phys_nuclear", a).unwrap();
+    s
+}
+fn nuc_decay(style: &str) -> Session {
+    nu_scene(style, json!({"mode": "decay", "half_life": 10, "n0": 1000}))
+}
+fn nuc_chain(style: &str) -> Session {
+    nu_scene(style, json!({"mode": "chain", "half_life": 10, "half_life2": 4}))
+}
+fn nuc_grid(style: &str) -> Session {
+    nu_scene(style, json!({"mode": "grid", "n0": 200, "half_life": 10, "t": 10}))
+}
+fn em_scene(style: &str, args: serde_json::Value) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 20, "y_max": 9, "style": style, "start": 0})).unwrap();
+    let mut a = args;
+    a["id"] = json!("em");
+    a["style"] = json!(style);
+    a["start"] = json!(0);
+    call(&mut s, "phys_emwave", a).unwrap();
+    s
+}
+fn emwave_linear(style: &str) -> Session {
+    em_scene(style, json!({"frequency": 1e8, "e0": 100}))
+}
+fn emwave_circular(style: &str) -> Session {
+    em_scene(style, json!({"wavelength": 0.122, "e0": 20, "polarisation": "circular"}))
+}
+fn emwave_light(style: &str) -> Session {
+    em_scene(style, json!({"wavelength": 550e-9, "e0": 1000}))
+}
+fn bs_scene(style: &str, args: serde_json::Value) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 20, "y_max": 9, "style": style, "start": 0})).unwrap();
+    let mut a = args;
+    a["id"] = json!("bs");
+    a["style"] = json!(style);
+    a["start"] = json!(0);
+    call(&mut s, "phys_biot", a).unwrap();
+    s
+}
+fn biot_wire(style: &str) -> Session {
+    bs_scene(style, json!({"mode": "wire", "current": 10, "r": 0.05}))
+}
+fn biot_element(style: &str) -> Session {
+    bs_scene(style, json!({"mode": "element"}))
+}
+fn biot_loop(style: &str) -> Session {
+    bs_scene(style, json!({"mode": "loop", "current": 5, "radius": 0.05}))
+}
+fn biot_solenoid(style: &str) -> Session {
+    bs_scene(style, json!({"mode": "solenoid"}))
+}
+fn biot_force(style: &str) -> Session {
+    bs_scene(style, json!({"mode": "force"}))
+}
+fn ac_scene(style: &str, args: serde_json::Value) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    let mut a = args;
+    a["id"] = json!("ac");
+    a["style"] = json!(style);
+    a["start"] = json!(0);
+    call(&mut s, "phys_ac", a).unwrap();
+    s
+}
+fn ac_phasor(style: &str) -> Session {
+    ac_scene(style, json!({"mode": "phasor"}))
+}
+fn ac_impedance(style: &str) -> Session {
+    ac_scene(style, json!({"mode": "impedance"}))
+}
+fn ac_resonance(style: &str) -> Session {
+    ac_scene(style, json!({"mode": "resonance"}))
+}
+fn ac_transformer(style: &str) -> Session {
+    ac_scene(style, json!({"mode": "transformer"}))
+}
+fn rel_scene(style: &str, args: serde_json::Value) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    let mut a = args;
+    a["id"] = json!("rel");
+    a["style"] = json!(style);
+    a["start"] = json!(0);
+    call(&mut s, "phys_relativity", a).unwrap();
+    s
+}
+fn rel_lightclock(style: &str) -> Session {
+    rel_scene(style, json!({"mode": "light_clock", "beta": 0.6}))
+}
+fn rel_contraction(style: &str) -> Session {
+    rel_scene(style, json!({"mode": "contraction", "beta": 0.6}))
+}
+fn rel_gamma(style: &str) -> Session {
+    rel_scene(style, json!({"mode": "gamma", "beta": 0.8}))
+}
+fn rel_addition(style: &str) -> Session {
+    rel_scene(style, json!({"mode": "addition", "u": 0.8, "beta": 0.6}))
+}
+fn rel_energy(style: &str) -> Session {
+    rel_scene(style, json!({"mode": "energy", "beta": 0.8}))
+}
+fn semi_scene(style: &str, args: serde_json::Value) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    let mut a = args;
+    a["id"] = json!("semi");
+    a["style"] = json!(style);
+    a["start"] = json!(0);
+    call(&mut s, "phys_semiconductor", a).unwrap();
+    s
+}
+fn astro_scene(style: &str, args: serde_json::Value) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    let mut a = args;
+    a["id"] = json!("astro");
+    a["style"] = json!(style);
+    a["start"] = json!(0);
+    call(&mut s, "phys_astro", a).unwrap();
+    s
+}
+fn astro_kepler(style: &str) -> Session {
+    astro_scene(style, json!({"mode": "kepler3", "planet": "mars"}))
+}
+fn astro_parallax(style: &str) -> Session {
+    astro_scene(style, json!({"mode": "parallax", "parallax": 0.25}))
+}
+fn astro_hr(style: &str) -> Session {
+    astro_scene(style, json!({"mode": "hr"}))
+}
+fn astro_hubble(style: &str) -> Session {
+    astro_scene(style, json!({"mode": "hubble", "distance": 300}))
+}
+fn astro_blackbody(style: &str) -> Session {
+    astro_scene(style, json!({"mode": "blackbody"}))
+}
+fn semi_pn(style: &str) -> Session {
+    semi_scene(style, json!({"mode": "pn", "bias": 0.4}))
+}
+fn semi_pn_reverse(style: &str) -> Session {
+    semi_scene(style, json!({"mode": "pn", "bias": -5}))
+}
+fn semi_diode(style: &str) -> Session {
+    semi_scene(style, json!({"mode": "diode_iv", "voltage": 0.7}))
+}
+fn semi_diode_zener(style: &str) -> Session {
+    semi_scene(style, json!({"mode": "diode_iv", "breakdown": 5, "voltage": -5.03}))
+}
+fn semi_rect_half(style: &str) -> Session {
+    semi_scene(style, json!({"mode": "rectifier", "kind": "half"}))
+}
+fn semi_rect_full(style: &str) -> Session {
+    semi_scene(style, json!({"mode": "rectifier", "kind": "full"}))
+}
+fn semi_gate_xor(style: &str) -> Session {
+    semi_scene(style, json!({"mode": "gates", "gate": "xor"}))
+}
+fn semi_gate_nand(style: &str) -> Session {
+    semi_scene(style, json!({"mode": "gates", "gate": "nand"}))
+}
+fn semi_gates_all(style: &str) -> Session {
+    semi_scene(style, json!({"mode": "gates", "gate": "all"}))
+}
+fn db_scene(style: &str, args: serde_json::Value) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    let mut a = args;
+    a["id"] = json!("db");
+    a["style"] = json!(style);
+    a["start"] = json!(0);
+    call(&mut s, "phys_debroglie", a).unwrap();
+    s
+}
+fn debroglie_electron(style: &str) -> Session {
+    db_scene(style, json!({"particle": "electron", "voltage_v": 100}))
+}
+fn debroglie_ball(style: &str) -> Session {
+    db_scene(style, json!({"particle": "ball", "mass_kg": 0.15, "v_m_s": 40}))
+}
+fn debroglie_orbit(style: &str) -> Session {
+    db_scene(style, json!({"mode": "orbit", "n": 3}))
+}
+fn un_scene(style: &str, args: serde_json::Value) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    let mut a = args;
+    a["id"] = json!("un");
+    a["style"] = json!(style);
+    a["start"] = json!(0);
+    call(&mut s, "phys_uncertainty", a).unwrap();
+    s
+}
+fn uncertainty_electron(style: &str) -> Session {
+    un_scene(style, json!({"particle": "electron", "dx": 1}))
+}
+fn uncertainty_tradeoff(style: &str) -> Session {
+    un_scene(style, json!({"particle": "electron", "dx": 1, "dx2": 2}))
+}
+fn uncertainty_chirped(style: &str) -> Session {
+    un_scene(style, json!({"particle": "electron", "dx": 1, "factor": 1.6}))
+}
+
+fn gauss_point(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_gauss", json!({"id": "gs", "mode": "point", "q": 2, "r": 1.5, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn gauss_line(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_gauss", json!({"id": "gs", "mode": "line", "lambda": 1, "r": 1.2, "length": 2, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn gauss_sheet(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_gauss", json!({"id": "gs", "mode": "sheet", "sigma": 1, "area": 0.5, "thickness": 1.6, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn gauss_outside(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_gauss", json!({"id": "gs", "mode": "point", "q": 2, "r": 1.2, "offset": 2.6, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn beats(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_beats", json!({"id": "bt", "f1": 10, "f2": 12, "amp": 1, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn beats_close(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_beats", json!({"id": "bt", "f1": 10, "f2": 11, "amp": 1, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn sound_pipe(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_sound", json!({"id": "snd", "mode": "pipe", "kind": "open", "l": 0.5, "show": [1, 2, 3], "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn sound_closed(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_sound", json!({"id": "snd", "mode": "pipe", "kind": "closed", "l": 0.5, "show": [1, 3, 5], "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn prism(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_prism", json!({"id": "pr", "mode": "min_deviation", "apex_deg": 60, "n": 1.5, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn prism_single(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_prism", json!({"id": "pr", "mode": "single", "apex_deg": 60, "n": 1.5, "incidence_deg": 40, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn prism_dispersion(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_prism", json!({"id": "pr", "mode": "dispersion", "apex_deg": 60, "glass": "flint", "incidence_deg": 55, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn sound_db(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_sound", json!({"id": "snd", "mode": "intensity", "intensity_w_m2": 1e-6, "r": 1, "r2": 4, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn waveoptics_ydse(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_waveoptics", json!({"id": "wo", "mode": "ydse", "wavelength_nm": 550, "slit_separation_mm": 0.5, "screen_distance_m": 2, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn waveoptics_slit(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_waveoptics", json!({"id": "wo", "mode": "single_slit", "wavelength_nm": 633, "slit_width_mm": 0.1, "screen_distance_m": 2, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn vcircle_slack(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_vcircle", json!({"id": "vc", "m": 0.5, "R": 1, "v_bottom": 6.5, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn relative_rain(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_relative", json!({"id": "rel", "mode": "rain", "v_rain": 4, "v_walker": 3, "style": style, "start": 0})).unwrap();
+    s
+}
+
 fn rotation(style: &str) -> Session {
     let mut s = all_on();
     call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
     call(&mut s, "phys_rotation", json!({"mode": "rolling", "shape": "cylinder", "angle": 22, "length": 5, "radius": 0.6, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn rolling(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_rotation", json!({"mode": "rolling", "shapes": ["sphere", "disc", "hoop"], "angle": 40, "length": 3, "radius": 0.45, "size": 1.3, "friction": true, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn rolling_slip(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_rotation", json!({"mode": "rolling", "shape": "cylinder", "angle": 30, "length": 5, "radius": 0.5, "mu": 0.1, "style": style, "start": 0})).unwrap();
     s
 }
 
@@ -738,7 +1407,7 @@ fn maths_scenes5() -> Vec<(&'static str, Build)> {
 }
 
 fn scenes() -> Vec<(&'static str, Build)> {
-    vec![("projectile", projectile), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("rotation", rotation), ("rotation-torque", rotation_torque), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror), ("lens-diverging", lens_diverging)]
+    vec![("projectile", projectile), ("waveoptics-ydse", waveoptics_ydse), ("waveoptics-slit", waveoptics_slit), ("spring", spring), ("circuit", circuit), ("circuit-bulb", circuit_bulb), ("collision", collision), ("circular", circular), ("orbit", orbit), ("orbit-escape", orbit_escape), ("orbit-twobody", orbit_twobody), ("orbit-eccentric", orbit_eccentric), ("free-body", free_body), ("energy-bars", energy_bars), ("lever", lever), ("relative", relative), ("relative-rain", relative_rain), ("pulley", pulley), ("pulley-table", pulley_table), ("vcircle", vcircle), ("vcircle-slack", vcircle_slack), ("work", work_spring), ("work-power", work_power), ("cm", cm_hero), ("cm-explosion", cm_explosion), ("collision2d", collision2d), ("collision2d-elastic", collision2d_elastic), ("angmom", angmom), ("angmom-inertia", angmom_inertia), ("bernoulli-venturi", bernoulli_venturi), ("bernoulli-torricelli", bernoulli_torricelli), ("bernoulli-stokes", bernoulli_stokes), ("heatengine-cycle", heatengine_cycle), ("heatengine-carnot", heatengine_carnot), ("heatengine-fridge", heatengine_fridge), ("kinetic", kinetic_hero), ("kinetic-compress", kinetic_compress_hero), ("entropy-isothermal", entropy_isothermal), ("entropy-mixing", entropy_mixing), ("entropy-cycle", entropy_cycle), ("heat-conduction", heat_conduction), ("heat-slabs", heat_slabs), ("heat-calorimetry", heat_calorimetry), ("estatics-dipole", estatics_dipole), ("estatics-like", estatics_like), ("estatics-three", estatics_three), ("cap-series", cap_series), ("cap-parallel", cap_parallel), ("cap-dielectric", cap_dielectric), ("cap-sharing", cap_sharing), ("rl-growth", rl_growth), ("rl-decay", rl_decay), ("lc-undamped", lc_undamped), ("lc-damped", lc_damped), ("lc-over", lc_over), ("gauss-point", gauss_point), ("gauss-line", gauss_line), ("gauss-sheet", gauss_sheet), ("gauss-outside", gauss_outside), ("beats", beats), ("beats-close", beats_close), ("sound-pipe", sound_pipe), ("sound-closed", sound_closed), ("sound-db", sound_db), ("prism", prism), ("prism-single", prism_single), ("prism-dispersion", prism_dispersion), ("polarisation", polarisation), ("polarisation-three", polarisation_three), ("polarisation-brewster", polarisation_brewster), ("rotation", rotation), ("rotation-torque", rotation_torque), ("rolling", rolling), ("rolling-slip", rolling_slip), ("solve", solve), ("coupled", coupled), ("wave", wave), ("wave-standing", wave_standing), ("wavefield", wavefield), ("fourier", fourier), ("doppler", doppler), ("bfield", bfield), ("induction", induction), ("field", field), ("maxwell", maxwell), ("gas", gas), ("fluid", fluid), ("particles", particles), ("quantum-box", quantum_box), ("quantum-barrier", quantum_barrier), ("quantum-packet", quantum_packet), ("quantum-hydrogen", quantum_hydrogen), ("spacetime-frame", spacetime_frame), ("spacetime-dilation", spacetime_dilation), ("sky-day-night", sky_day_night), ("sky-seasons", sky_seasons), ("sky-phases", sky_phases), ("rays-refraction", rays_refraction), ("rays-mirror", rays_mirror), ("rays-shadow", rays_shadow), ("lens-convex", lens_convex), ("lens-mirror", lens_mirror), ("lens-diverging", lens_diverging), ("pe-ke", pe_ke), ("pe-below", pe_below), ("pe-graph", pe_graph), ("pe-iv", pe_iv), ("bohr-orbits", bohr_orbits), ("bohr-levels", bohr_levels), ("bohr-absorb", bohr_absorb), ("bohr-balmer", bohr_balmer), ("bohr-lyman", bohr_lyman), ("nuc-decay", nuc_decay), ("nuc-chain", nuc_chain), ("nuc-grid", nuc_grid), ("emwave-linear", emwave_linear), ("emwave-circular", emwave_circular), ("emwave-light", emwave_light), ("biot-wire", biot_wire), ("biot-element", biot_element), ("biot-loop", biot_loop), ("biot-solenoid", biot_solenoid), ("biot-force", biot_force), ("ac-phasor", ac_phasor), ("ac-impedance", ac_impedance), ("ac-resonance", ac_resonance), ("ac-transformer", ac_transformer), ("rel-lightclock", rel_lightclock), ("rel-contraction", rel_contraction), ("rel-gamma", rel_gamma), ("rel-addition", rel_addition), ("rel-energy", rel_energy), ("semi-pn", semi_pn), ("semi-pn-reverse", semi_pn_reverse), ("semi-diode", semi_diode), ("semi-diode-zener", semi_diode_zener), ("semi-rect-half", semi_rect_half), ("semi-rect-full", semi_rect_full), ("semi-gate-xor", semi_gate_xor), ("semi-gate-nand", semi_gate_nand), ("semi-gates-all", semi_gates_all), ("debroglie-electron", debroglie_electron), ("debroglie-ball", debroglie_ball), ("debroglie-orbit", debroglie_orbit), ("uncertainty-electron", uncertainty_electron), ("uncertainty-tradeoff", uncertainty_tradeoff), ("uncertainty-chirped", uncertainty_chirped), ("astro-kepler", astro_kepler), ("astro-parallax", astro_parallax), ("astro-hr", astro_hr), ("astro-hubble", astro_hubble), ("astro-blackbody", astro_blackbody)]
 }
 
 fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {
@@ -753,6 +1422,27 @@ fn sheet(s: &Session, frames: u32, width: u32) -> Vec<u8> {
         })
         .collect();
     prayog_raster::encode_png(&prayog_raster::contact_sheet(&tiles, cols, &cp.scene.background).unwrap()).unwrap()
+}
+
+fn polarisation(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_polarisation", json!({"id": "pl", "mode": "malus", "theta_deg": 30, "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn polarisation_three(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_polarisation", json!({"id": "pl", "mode": "third", "angles": [0, 45, 90], "style": style, "start": 0})).unwrap();
+    s
+}
+
+fn polarisation_brewster(style: &str) -> Session {
+    let mut s = all_on();
+    call(&mut s, "phys_world", json!({"x_max": 16, "y_max": 9, "style": style, "start": 0})).unwrap();
+    call(&mut s, "phys_polarisation", json!({"id": "pl", "mode": "brewster", "n2": 1.5, "style": style, "start": 0})).unwrap();
+    s
 }
 
 /// One large frame of `s` at time `t` (seconds), `width` px wide, written to `out` as PNG. Reusable for any tool's scene.
@@ -783,7 +1473,7 @@ fn render_showcase() {
         let s = build("2.5d");
         let dur = Compiled::new(s.typed().unwrap()).scene.duration;
         // the lens figures build slowly (rays, then the image): their picture is complete only at the very end
-        let at = if name.starts_with("lens-") { dur } else { dur * 0.62 };
+        let at = if name.starts_with("lens-") || name.starts_with("cm") || name.starts_with("collision2d") || name.starts_with("angmom") || name.starts_with("waveoptics") || name.starts_with("sound") || name.starts_with("bernoulli") || name.starts_with("heatengine") || name.starts_with("heat-") || name.starts_with("estatics") || name.starts_with("gauss") || name.starts_with("cap-") || name.starts_with("lc-") || name.starts_with("kinetic") || name.starts_with("entropy") || name.starts_with("prism") || name.starts_with("polarisation") || name.starts_with("pe-") || name.starts_with("bohr") || name.starts_with("nuc") || name.starts_with("debroglie") || name.starts_with("uncertainty") { dur } else { dur * 0.62 };
         hero(&s, at, 1600, &dir.join(format!("{name}-hero.png")));
         if name == "spring" {
             hero(&s, dur * 0.62, 1600, &dir.join("shm-hero.png"));
