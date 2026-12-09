@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
+
+Released 2026-12-09.
+
+- CI runs once per change: pull requests and pushes to `main` only (no duplicate `dev` push run), newer runs cancel older ones on the same branch, and it can be started by hand.
 
 - Physics reaches full topic coverage: 67 `phys_*` tools in the `physics` toolset and 280 tools in all (checked by the registry test). The entries below are new or extended in this release; the new tools share the 2.5D card look (`style: "flat"` opts out). Final polish: the AC phasor diagram fills its card with labels clear of the arrows and arcs (R no longer sits on the phase arc), the light-clock caption reads "moving clock: one tick per 1.25 ns", the EM wave fills its picture, the Stokes card says "not to scale", the logic-gate truth tables have a gap under the header rule and the HR diagram's White dwarf label sits clear of the Sun.
 - Physics: new `phys_astro` tool, `mode` kepler3 | parallax | hr | hubble | blackbody: Kepler's third law T² ∝ a³ for the eight real planets on a log-log plot with a table of T²/a³; stellar parallax with the Sun, the two Earth positions and the angle p plus d = 1/p; the Hertzsprung–Russell diagram with main sequence, giants, supergiants, white dwarfs, the Sun, the spectral classes and named stars; Hubble's law v = H0 d with the redshift z = Δλ/λ of a spectral line; Planck curves for up to three temperatures with Wien peaks and Stefan bars (σT⁴, L = 4πR²σT⁴). 2.5D card look by default and `style: "flat"`. The physics unit lint now knows AU, yr, pc, Mpc, Gyr, arcsec, solar and MW, and treats `redshift` as dimensionless.
