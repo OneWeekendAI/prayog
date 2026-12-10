@@ -1,6 +1,6 @@
 //! TeX-math subset parser producing a `PNode` tree (turned into a `MathAst` by the caller).
 
-use crate::ast::{Class, MatrixEnv, NodeKind, PNode};
+use crate::ast::{ArrowKind, Class, MatrixEnv, NodeKind, PNode};
 use crate::font::font;
 use crate::TypesetError;
 
@@ -472,6 +472,47 @@ impl Parser {
                     None => Ok(row(Vec::new())),
                 }
             }
+            "ce" => {
+                let start = self.i;
+                let raw = self.raw_braced("\\ce")?;
+                let tex = crate::chem::to_tex(&raw).map_err(|m| TypesetError { message: m, pos: start })?;
+                let mut sub = Parser { s: tex.chars().collect(), i: 0, style: FontStyle::Upright, in_left: 0, stop_bracket: false, depth: self.depth };
+                let remap = |e: TypesetError| TypesetError { message: format!("in \\ce: {}", e.message), pos: start };
+                let items = sub.parse_list().map_err(remap)?;
+                sub.skip_ws();
+                if sub.i < sub.s.len() {
+                    return self.err("unexpected input in \\ce", start);
+                }
+                Ok(PNode::new(NodeKind::Group, items))
+            }
+            "xrightarrow" | "xleftarrow" | "xleftrightarrow" | "xrightleftharpoons" => {
+                let kind = match n {
+                    "xrightarrow" => ArrowKind::Right,
+                    "xleftarrow" => ArrowKind::Left,
+                    "xleftrightarrow" => ArrowKind::Both,
+                    _ => ArrowKind::Harpoons,
+                };
+                self.skip_ws();
+                let mut below = None;
+                if self.peek() == Some('[') {
+                    let start = self.i;
+                    self.i += 1;
+                    let saved = self.stop_bracket;
+                    self.stop_bracket = true;
+                    let items = self.parse_list()?;
+                    self.stop_bracket = saved;
+                    self.skip_ws();
+                    if self.peek() != Some(']') {
+                        return self.err(format!("unclosed [ in \\{n}"), start);
+                    }
+                    self.i += 1;
+                    below = Some(row(items));
+                }
+                let mut kids = vec![self.parse_arg()?];
+                let has_below = below.is_some();
+                kids.extend(below);
+                Ok(PNode::new(NodeKind::XArrow { kind, has_below }, kids))
+            }
             "begin" => self.parse_env(at),
             "end" => self.err("\\end without a matching \\begin", at),
             "limits" | "nolimits" => self.err(format!("\\{n} must follow an operator"), at),
@@ -860,6 +901,7 @@ fn symbol(n: &str) -> Option<(char, Class)> {
         "Longleftarrow" | "impliedby" => ('\u{21D0}', Rel),
         "longleftarrow" => ('\u{2190}', Rel),
         "longleftrightarrow" => ('\u{2194}', Rel),
+        "rightleftharpoons" => ('\u{21CC}', Rel),
         "mapsto" => ('\u{21A6}', Rel),
         "longrightarrow" => ('\u{27F6}', Rel),
         "uparrow" => ('\u{2191}', Rel),

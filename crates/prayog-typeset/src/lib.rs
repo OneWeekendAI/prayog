@@ -18,16 +18,19 @@
 //! - Fonts `\mathrm \mathbf \mathbb \mathcal \mathfrak \mathsf \mathtt \boldsymbol`,
 //!   `\text{..}`, `\operatorname{..}`, spaces `\, \; \quad \qquad`
 //! - Environments `matrix pmatrix bmatrix Bmatrix vmatrix Vmatrix cases`
+//! - Chemistry: `\ce{..}` (mhchem subset: formulas, charges, state symbols, arrows, isotopes),
+//!   `\rightleftharpoons`, `\xrightarrow[below]{above}`, `\xleftarrow`
 //! - `\color{..}{..}` colouring; unsupported input yields a `TypesetError` with a position
 
 mod ast;
+mod chem;
 mod font;
 mod layout;
 mod parser;
 #[cfg(test)]
 mod font_coverage;
 
-pub use ast::{Class, MathAst, MatrixEnv, Node, NodeId, NodeKind};
+pub use ast::{ArrowKind, Class, MathAst, MatrixEnv, Node, NodeId, NodeKind};
 
 use std::fmt;
 
