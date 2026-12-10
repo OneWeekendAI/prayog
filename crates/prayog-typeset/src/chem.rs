@@ -29,6 +29,23 @@ fn starts(c: &[char], i: usize, pat: &str) -> bool {
     pat.chars().enumerate().all(|(k, p)| c.get(i + k) == Some(&p))
 }
 
+/// A `+`/`-` at `k` that ends a species (end, space or punctuation after it; not `->`, not an
+/// operator joining two species) is a charge.
+fn trailing_sign(c: &[char], k: usize) -> bool {
+    match c.get(k) {
+        Some('+') | Some('-') => {}
+        _ => return false,
+    }
+    if c[k] == '-' && c.get(k + 1) == Some(&'>') {
+        return false;
+    }
+    if c.get(k + 1) == Some(&'(') {
+        // `Ag+(aq)`: a state symbol after the sign; any other bracket starts a new species.
+        return STATES.iter().any(|s| starts(c, k + 1, s));
+    }
+    c.get(k + 1).is_none_or(|n| !(n.is_alphanumeric() || *n == '\\'))
+}
+
 fn tr(c: &[char], depth: usize) -> Result<String, String> {
     if depth > 16 {
         return Err("\\ce nested too deeply".into());
@@ -42,9 +59,12 @@ fn tr(c: &[char], depth: usize) -> Result<String, String> {
     let mut space = false;
     // Output is empty or ends in an operator/arrow, so no thin separating space is needed.
     let mut at_op = true;
+    // Element symbols so far in the current species: `Fe3+` (one) is a bare ion with a charge, `NO3-` (two) a subscript then a charge.
+    let mut elems = 0usize;
     while i < c.len() {
         let ch = c[i];
         if ch.is_whitespace() {
+            elems = 0;
             space = true;
             i += 1;
             continue;
@@ -53,6 +73,7 @@ fn tr(c: &[char], depth: usize) -> Result<String, String> {
         let arrow = [("<=>", "xrightleftharpoons"), ("<->", "xleftrightarrow"), ("->", "xrightarrow"), ("<-", "xleftarrow")].into_iter().find(|(p, _)| starts(c, i, p));
         if let Some((pat, cmd)) = arrow {
             i += pat.len();
+            elems = 0;
             let mut labels: Vec<String> = Vec::new();
             while labels.len() < 2 && c.get(i) == Some(&'[') {
                 let Some(end) = matching(c, i, '[', ']') else { return Err("unclosed [ after arrow".into()) };
@@ -78,6 +99,13 @@ fn tr(c: &[char], depth: usize) -> Result<String, String> {
             '+' | '-' | '=' => {
                 // A spaced operator (or `+` between two species) is a real operator.
                 let spaced = prev_ws && next_ws;
+                if ch != '=' && !prev_ws && atom && trailing_sign(c, i) {
+                    // mhchem: a sign glued to the end of a species is its charge (`H+`, `Cl-`, `e-`).
+                    out.push_str(&format!("^{{{ch}}}"));
+                    (can_sub, at_op) = (false, false);
+                    i += 1;
+                    continue;
+                }
                 let joins = ch == '+' && !prev_ws && next.is_some_and(|n| n.is_alphanumeric() || n == '(');
                 let sym = if ch == '-' { "-" } else if ch == '+' { "+" } else { "=" };
                 if spaced || joins {
@@ -87,7 +115,7 @@ fn tr(c: &[char], depth: usize) -> Result<String, String> {
                     out.push_str(&format!("{{{sym}}}"));
                     at_op = false;
                 }
-                (can_sub, atom) = (false, false);
+                (can_sub, atom, elems) = (false, false, 0);
                 i += 1;
             }
             '^' | '_' => {
@@ -194,7 +222,11 @@ fn tr(c: &[char], depth: usize) -> Result<String, String> {
                     }
                 }
                 let digits: String = c[i..j].iter().collect();
-                if can_sub && !prev_ws {
+                if can_sub && !prev_ws && trailing_sign(c, j) && (c[i - 1] == ']' || (elems == 1 && c[i - 1].is_ascii_alphabetic())) {
+                    // `Fe3+`, `[Cu(NH3)4]2+`: digits then a trailing sign are a charge.
+                    out.push_str(&format!("^{{{digits}{}}}", c[j]));
+                    j += 1;
+                } else if can_sub && !prev_ws {
                     out.push_str(&format!("_{{{digits}}}"));
                     atom = true;
                 } else {
@@ -215,6 +247,7 @@ fn tr(c: &[char], depth: usize) -> Result<String, String> {
                     j = i + 2;
                 }
                 let name: String = c[i..j].iter().collect();
+                elems += 1;
                 out.push_str(&format!("\\mathrm{{{name}}}"));
                 i = j;
                 (can_sub, atom, at_op) = (true, true, false);

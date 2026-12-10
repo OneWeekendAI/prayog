@@ -134,6 +134,7 @@ pub fn registry() -> &'static [ToolDef] {
         v.extend(crate::tools::chem_equilibrium::defs());
         v.extend(crate::tools::chem_acidbase::defs());
         v.extend(crate::tools::chem_solutions::defs());
+        v.extend(crate::tools::chem_cell::defs());
         v.extend(crate::tools::output::defs());
         v.extend(crate::tools::narration::defs());
         v

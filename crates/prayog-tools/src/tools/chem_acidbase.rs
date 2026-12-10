@@ -162,7 +162,7 @@ fn chem_acidbase(s: &mut Session, a: AcidBaseArgs) -> Result<Outcome> {
                 (format!("pOH = {}", sig(poh, 4)), C_UP),
                 (format!("[H+] = {} mol/L", sci(h)), C_DOWN),
                 (format!("[OH-] = {} mol/L", sci(oh)), C_UP),
-                ("pH + pOH = 14.00 at 25 C".into(), GREEN),
+                ("pH + pOH = 14.00 at 25 °C".into(), GREEN),
                 (format!("{what} solution"), if ph < 6.995 { RED } else if ph > 7.005 { C_UP } else { GREEN }),
                 ("each pH step: [H+] x 10".into(), C_DIM),
             ];

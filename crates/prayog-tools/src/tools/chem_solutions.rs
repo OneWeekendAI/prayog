@@ -134,7 +134,7 @@ fn chem_solutions(s: &mut Session, a: SolutionsArgs) -> Result<Outcome> {
             }
             let (t1, t2) = (fin(a.temperature.unwrap_or(80.0), "temperature")?, fin(a.cool_to.unwrap_or(20.0), "cool_to")?);
             if !(0.0..=100.0).contains(&t1) || !(0.0..=100.0).contains(&t2) {
-                return Err(ToolError("temperature and cool_to must be between 0 and 100 C".into()));
+                return Err(ToolError("temperature and cool_to must be between 0 and 100 °C".into()));
             }
             let (s1, s2) = (so::solubility(main, t1), so::solubility(main, t2));
             let mass = a.mass.map(|m| pos(m, "mass")).transpose()?.unwrap_or(s1);
@@ -148,15 +148,15 @@ fn chem_solutions(s: &mut Session, a: SolutionsArgs) -> Result<Outcome> {
             data["state"] = json!(state);
             let lines: Vec<(String, &str)> = vec![
                 (format!("{} in 100 g of water", main.name), TXT),
-                (format!("{} g at {} C: {}", sig(mass, 4), sig(t1, 3), state), C_DOWN),
-                (format!("solubility at {} C: {} g", sig(t1, 3), sig(s1, 4)), C_UP),
-                (format!("solubility at {} C: {} g", sig(t2, 3), sig(s2, 4)), C_UP),
-                (if cryst > 1e-9 { format!("cooling to {} C: {} g crystallise", sig(t2, 3), sig(cryst, 4)) } else { format!("cooling to {} C: nothing crystallises", sig(t2, 3)) }, if cryst > 1e-9 { GREEN } else { C_DIM }),
+                (format!("{} g at {} °C: {}", sig(mass, 4), sig(t1, 3), state), C_DOWN),
+                (format!("solubility at {} °C: {} g", sig(t1, 3), sig(s1, 4)), C_UP),
+                (format!("solubility at {} °C: {} g", sig(t2, 3), sig(s2, 4)), C_UP),
+                (if cryst > 1e-9 { format!("cooling to {} °C: {} g crystallise", sig(t2, 3), sig(cryst, 4)) } else { format!("cooling to {} °C: nothing crystallises", sig(t2, 3)) }, if cryst > 1e-9 { GREEN } else { C_DIM }),
                 ("on the curve: saturated".into(), C_DIM),
                 ("below: unsaturated".into(), C_DIM),
             ];
             created = draw(s, &cm, &id, &wid, "Solubility curves", &lines, fade, &mut data, |c, d, l, _r, t| solubility(c, d, l, t, &salts, main, (t1, t2), mass))?;
-            summary = format!("Solubility `{id}`: {} g of {} crystallise on cooling {} C to {} C", sig(cryst, 4), main.name, sig(t1, 3), sig(t2, 3));
+            summary = format!("Solubility `{id}`: {} g of {} crystallise on cooling {} °C to {} °C", sig(cryst, 4), main.name, sig(t1, 3), sig(t2, 3));
         }
         "concentration" => {
             let name = a.solute.clone().unwrap_or_else(|| "NaCl".into());
@@ -225,9 +225,9 @@ fn chem_solutions(s: &mut Session, a: SolutionsArgs) -> Result<Outcome> {
             data["osmotic_kpa"] = json!(pi * 101.325);
             let lines: Vec<(String, &str)> = vec![
                 (format!("{}: i = {}, m = {} mol/kg", name, sig(i, 3), sig(m, 4)), TXT),
-                (format!("boils {} K higher: {} C", sig(dtb, 4), sig(100.0 + dtb, 5)), RED),
-                (format!("freezes {} K lower: {} C", sig(dtf, 4), sig(-dtf, 4)), PAL[0]),
-                (format!("osmotic pressure ({} mol/L, {} C):", sig(mol, 3), sig(tc, 3)), TXT),
+                (format!("boils {} K higher: {} °C", sig(dtb, 4), sig(100.0 + dtb, 5)), RED),
+                (format!("freezes {} K lower: {} °C", sig(dtf, 4), sig(-dtf, 4)), PAL[0]),
+                (format!("osmotic pressure ({} mol/L, {} °C):", sig(mol, 3), sig(tc, 3)), TXT),
                 (format!("  {} atm = {} kPa", sig(pi, 4), sig(pi * 101.325, 4)), GREEN),
                 ("Kb = 0.512, Kf = 1.86 K kg/mol".into(), C_DIM),
                 ("depends on particle count, not kind".into(), C_DIM),
@@ -294,7 +294,7 @@ fn chem_solutions(s: &mut Session, a: SolutionsArgs) -> Result<Outcome> {
 fn solubility(c: &mut Ctx, d: &mut Doc, l: &Card, t: f64, salts: &[&so::Salt], main: &so::Salt, tt: (f64, f64), mass: f64) -> Result<()> {
     let ymax = salts.iter().map(|x| x.data.iter().cloned().fold(0.0, f64::max)).fold(0.0, f64::max).max(mass) * 1.06;
     let pl = Plot { x0: 96.0, y0: 96.0, x1: l.w() - 34.0, y1: l.h() - 112.0, xr: (0.0, 100.0), yr: (0.0, ymax) };
-    axes(c, d, l, "sa", &pl, "temperature (C)", "solubility (g per 100 g water)", &ticks_range(0.0, 100.0, 5.0), &ticks_range(0.0, ymax, 6.0), t)?;
+    axes(c, d, l, "sa", &pl, "temperature (°C)", "solubility (g per 100 g water)", &ticks_range(0.0, 100.0, 5.0), &ticks_range(0.0, ymax, 6.0), t)?;
     let under: Vec<(f64, f64)> = std::iter::once(pl.px(0.0, 0.0)).chain((0..=50).map(|k| pl.px(2.0 * k as f64, so::solubility(main, 2.0 * k as f64)))).chain(std::iter::once(pl.px(100.0, 0.0))).collect();
     area(c, d, l, "un", &under, PAL[0], 0.10, "#00000000", 0.0, t)?;
     let mut ci = 0;
@@ -370,7 +370,7 @@ fn colligative(c: &mut Ctx, d: &mut Doc, l: &Card, t: f64, i: f64, m: f64, mol: 
     let (xmin, xmax) = ((-dtf - 14.0).min(-18.0), (100.0 + dtb + 8.0).max(110.0));
     let pl = Plot { x0: 80.0, y0: 215.0, x1: l.w() - 34.0, y1: l.h() - 112.0, xr: (xmin, xmax), yr: (0.0, 1.4) };
     let yt: Vec<(f64, String)> = vec![(0.0, "0".into()), (0.5, "0.5".into()), (1.0, "1".into())];
-    axes(c, d, l, "ca", &pl, "temperature (C)", "pressure (atm)", &ticks_range(xmin.ceil(), xmax, 7.0), &yt, t)?;
+    axes(c, d, l, "ca", &pl, "temperature (°C)", "pressure (atm)", &ticks_range(xmin.ceil(), xmax, 7.0), &yt, t)?;
     line(c, d, l, "atm", &[pl.px(xmin, 1.0), pl.px(xmax, 1.0)], C_DIM, 1.5, true, t)?;
     for (k, (shift_f, shift_b, col)) in [(0.0, 0.0, PAL[0]), (dtf, dtb, PAL[2])].into_iter().enumerate() {
         let ts: Vec<f64> = (0..=80).map(|j| -shift_f + (xmax + 5.0 + shift_f) * j as f64 / 80.0).collect();

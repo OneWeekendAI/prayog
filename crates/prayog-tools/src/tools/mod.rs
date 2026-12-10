@@ -89,6 +89,7 @@ pub mod chem_energy;
 pub mod chem_kinetics;
 pub mod chem_equilibrium;
 pub mod chem_acidbase;
+pub mod chem_cell;
 pub mod chem_solutions;
 pub mod physics_astro;
 pub mod physics_biot;

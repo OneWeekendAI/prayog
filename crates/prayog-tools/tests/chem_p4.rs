@@ -230,8 +230,8 @@ fn cards_and_flat_style() {
 #[test]
 fn chem_count() {
     let names: Vec<&str> = prayog_tools::registry().iter().filter(|t| t.toolset == "chemistry").map(|t| t.name).collect();
-    assert_eq!(&names[6..], ["chem_acidbase", "chem_solutions"]);
-    assert_eq!(prayog_tools::toolsets().iter().find(|t| t.0 == "chemistry").map(|t| t.1), Some(8));
+    assert_eq!(&names[6..8], ["chem_acidbase", "chem_solutions"]);
+    assert_eq!(prayog_tools::toolsets().iter().find(|t| t.0 == "chemistry").map(|t| t.1), Some(names.len()));
 }
 
 #[test]
