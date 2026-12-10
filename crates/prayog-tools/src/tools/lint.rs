@@ -285,7 +285,9 @@ fn lint_scene(s: &mut Session, _: Empty) -> Result<Outcome> {
         let mut overlaps: BTreeMap<(String, String), f64> = BTreeMap::new();
         // (text id, axes id) -> first time a text overlaps that axes' tick labels
         let mut tick_overlaps: BTreeMap<(String, String), f64> = BTreeMap::new();
-        let is_axes = |id: &str| crate::scene::find_object(scene, id).is_some_and(|o| kind_of(o) == "axes");
+        // a set, not a scan of the scene per text pair: a 100-cell table has tens of thousands of pairs per sample
+        let axes_ids: HashSet<&str> = arr(scene, "objects").iter().filter(|o| kind_of(o) == "axes").map(obj_id).collect();
+        let is_axes = |id: &str| axes_ids.contains(id);
         for &tm in &times {
             let placed = placed_at(&cp, tm);
             for p in placed.iter().filter(|p| p.opacity > 0.05 && !p.id.is_empty()) {

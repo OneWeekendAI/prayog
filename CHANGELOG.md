@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Chemistry toolset, phase P2 (elements): built-in data for all 118 elements (PubChem, public domain; IUPAC 2021 layout with group 3 = Sc, Y, Lu, Lr) and two tools. `chem_periodic` (modes `table` coloured by block or category with a `highlight` list, `trend` heat map of van der Waals radius, first ionisation energy, Pauling electronegativity or atomic weight, `trend_graph` of a property against Z with the periods marked and the noble gases and alkali metals labelled, `element` card). `chem_config` (modes `config` full and noble-gas shorthand, `boxes` orbital box diagram following Hund and Pauli, `aufbau` diagonal filling order with the path up to an element, `energy` orbital energy levels filled with arrows, `quantum` n, l, ml, ms table); atoms and ions via `charge` (transition-metal cations lose ns before (n-1)d), ion labels typeset with `\ce`. Both have the 2.5D card look and `style: "flat"`. They need a drawing area of at least 900 by 520 px, so use a world that fills the canvas.
+- `lint_scene`: the text-overlap check looks up axes in a set instead of scanning the scene for every pair of texts (a 118-cell table took minutes to lint in a debug build).
+
 - CI skips the Rust, wasm, web and launcher builds when a change touches only docs or CI config (markdown, `site/`, LICENSE, `.github/`); the launcher tests always run. The skipped required checks count as passed, so docs pull requests stay mergeable.
 
 - Chemistry typesetting in `text_math` (typeset): `\ce{...}` (mhchem subset: upright formulas, subscript counts, charges, state symbols, `->` `<-` `<->` `<=>` arrows with labels, stacked isotope numbers, hydrate dots), `\rightleftharpoons`, `\xrightarrow[below]{above}` and `\xleftarrow`.
