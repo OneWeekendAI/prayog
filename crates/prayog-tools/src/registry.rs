@@ -128,6 +128,10 @@ pub fn registry() -> &'static [ToolDef] {
         v.extend(crate::tools::physics::defs());
         v.extend(crate::tools::chem_periodic::defs());
         v.extend(crate::tools::chem_config::defs());
+        v.extend(crate::tools::chem_reaction::defs());
+        v.extend(crate::tools::chem_energy::defs());
+        v.extend(crate::tools::chem_kinetics::defs());
+        v.extend(crate::tools::chem_equilibrium::defs());
         v.extend(crate::tools::output::defs());
         v.extend(crate::tools::narration::defs());
         v

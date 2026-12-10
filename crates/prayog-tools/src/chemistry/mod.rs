@@ -2,6 +2,7 @@
 //! and ions (`config`) and the periodic-table geometry. Pure functions, no scene access.
 pub mod config;
 pub mod elements;
+pub mod react;
 
 pub use elements::ELEMENTS;
 

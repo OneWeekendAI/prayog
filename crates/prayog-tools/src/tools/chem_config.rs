@@ -395,12 +395,12 @@ fn draw_aufbau(c: &mut Ctx, d: &mut Doc, cd: &Card, t: f64, sp: &Sp, plain: bool
         let pid = poly(c, d, cd, &format!("c{n}{l}"), x, y, x + cw, y + chh, if lit { col } else { "#16213c" }, if lit { 0.92 } else { 1.0 }, if lit { "#ffffff" } else { C_DIM }, if lit { 2.0 } else { 1.5 }, t)?;
         let _ = pid;
         let ink_c = if lit { ink(col) } else { C_DIM };
-        txt(c, d, cd, &format!("lb{n}{l}"), &format!("{n}{}", cf::letter(l)), x + cw * 0.34, y + chh / 2.0, 24.0, ink_c, "center", t)?;
-        txt(c, d, cd, &format!("od{n}{l}"), &(i + 1).to_string(), x + 8.0, y + chh - 13.0, 20.0, ink_c, "left", t)?;
+        txt(c, d, cd, &format!("lb{n}{l}"), &format!("{n}{}", cf::letter(l)), x + cw * 0.42, y + chh * 0.36, 24.0, ink_c, "center", t)?;
+        txt(c, d, cd, &format!("od{n}{l}"), &(i + 1).to_string(), x + 8.0, y + chh - 12.0, 20.0, ink_c, "left", t)?;
         let cap = 2 * (2 * l + 1);
         let note = if plain { format!("({cap})") } else if lit { format!("{occ}/{cap}") } else { String::new() };
         if !note.is_empty() {
-            txt(c, d, cd, &format!("nt{n}{l}"), &note, x + cw - 8.0, y + chh / 2.0, 20.0, ink_c, "right", t)?;
+            txt(c, d, cd, &format!("nt{n}{l}"), &note, x + cw - 8.0, y + chh * 0.36, 20.0, ink_c, "right", t)?;
         }
     }
     Ok(())
