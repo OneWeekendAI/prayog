@@ -29,6 +29,16 @@ pub enum MatrixEnv {
     Cases,
 }
 
+/// Shape of a stretchy labelled arrow (`\xrightarrow` and friends, and `\ce` arrows).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArrowKind {
+    Right,
+    Left,
+    Both,
+    /// Equilibrium harpoons (rightwards over leftwards).
+    Harpoons,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum NodeKind {
     /// Sequence of atoms (transparent wrapper, e.g. a command argument).
@@ -62,6 +72,9 @@ pub enum NodeKind {
     Text,
     /// Horizontal space in em (scaled by the current style size).
     Space(f32),
+    /// Stretchy arrow with a label above (first child, possibly empty) and, if `has_below`,
+    /// a label below (second child). The arrow grows to fit the wider label.
+    XArrow { kind: ArrowKind, has_below: bool },
     /// Children: cells, row-major, `rows * cols` of them.
     Matrix { env: MatrixEnv, rows: usize, cols: usize },
 }

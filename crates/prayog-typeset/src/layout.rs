@@ -1,7 +1,7 @@
 //! TeXbook Appendix G style layout driven by the OpenType MATH table.
 //! Boxes work in em with y up from the baseline; the final pass flips to y down.
 
-use crate::ast::{Class, MathAst, MatrixEnv, NodeId, NodeKind};
+use crate::ast::{ArrowKind, Class, MathAst, MatrixEnv, NodeId, NodeKind};
 use crate::font::{font, MathFont};
 use crate::{Layout, Shape, ShapeKind};
 use ttf_parser::GlyphId;
@@ -160,6 +160,7 @@ impl Lay<'_> {
             NodeKind::Delimited { .. } => Some(Class::Inner),
             NodeKind::Middle { .. } => Some(Class::Rel),
             NodeKind::BigDelim { class, .. } => Some(*class),
+            NodeKind::XArrow { .. } => Some(Class::Rel),
             NodeKind::Phantom { .. } => Some(Class::Ord),
             NodeKind::Space(_) => None,
             NodeKind::Row if n.children.len() == 1 => self.class_of(n.children[0]),
@@ -211,6 +212,7 @@ impl Lay<'_> {
             NodeKind::Overline => self.bar(id, true, st),
             NodeKind::Underline => self.bar(id, false, st),
             NodeKind::Space(e) => LBox { w: e * s, ..Default::default() },
+            NodeKind::XArrow { kind, has_below } => self.xarrow(id, *kind, *has_below, st),
             NodeKind::Matrix { env, rows, cols } => self.matrix(id, *env, *rows, *cols, st),
         }
     }
@@ -386,11 +388,15 @@ impl Lay<'_> {
         let kern = base.kern;
         out.push(base, 0.0, 0.0);
         let mut right = bw;
+        // Stacked scripts on an empty base (`{}^{14}_{6}C`) are right-aligned.
+        let stacked = bw == 0.0 && sub.is_some() && sup.is_some() && !prime_only;
+        let wmax = sub.as_ref().map_or(0.0, |b| b.w).max(sup.as_ref().map_or(0.0, |b| b.w));
         if let Some(q) = sub {
             let k = kern.map_or(0.0, |(g, sz, dy)| self.f.math_kern(g, false, (q.h - v - dy) / sz) * sz);
             out.d = out.d.max(v + q.d);
-            right = right.max(bw + ic_sub + k + q.w);
-            out.push(q, bw + ic_sub + k, -v);
+            let x = if stacked { wmax - q.w } else { bw + ic_sub + k };
+            right = right.max(x + q.w);
+            out.push(q, x, -v);
         }
         if let (Some(p), true) = (sup.as_ref(), prime_only) {
             out.h = out.h.max(p.h);
@@ -401,8 +407,9 @@ impl Lay<'_> {
         } else if let Some(p) = sup {
             let k = kern.map_or(0.0, |(g, sz, dy)| self.f.math_kern(g, true, (u - p.d - dy) / sz) * sz);
             out.h = out.h.max(u + p.h);
-            right = right.max(bw + ic_sup + k + p.w);
-            out.push(p, bw + ic_sup + k, u);
+            let x = if stacked { wmax - p.w } else { bw + ic_sup + k };
+            right = right.max(x + p.w);
+            out.push(p, x, u);
         }
         out.w = right + c.space_after_script * s;
         out
@@ -746,6 +753,108 @@ impl Lay<'_> {
             let y = -(base.d + gap + th);
             out.push(base, 0.0, 0.0);
             out.items.push(Item::Rule { node: id, x: 0.0, y, w, h: th });
+        }
+        out
+    }
+
+    /// Horizontally stretched glyph of width about `target` em (unscaled): the smallest size
+    /// variant that is long enough, else an assembly from parts. Returns items at origin x=0, y=`dy`, and the width.
+    fn stretch_h(&self, node: NodeId, ch: char, target: f32, s: f32, dy: f32) -> (Vec<Item>, f32) {
+        let f = self.f;
+        let Some(base) = f.glyph(ch) else { return (Vec::new(), 0.0) };
+        let con = f.construction(base, false);
+        let mut cands: Vec<(GlyphId, f32)> = vec![(base, f.advance(base))];
+        cands.extend(con.variants.iter().filter(|v| v.gid != base).map(|v| (v.gid, v.size)));
+        let one = |g: GlyphId| (vec![Item::Glyph { node, ch, gid: g, size: s, x: 0.0, y: dy }], f.advance(g) * s);
+        if let Some(&(g, _)) = cands.iter().find(|c| c.1 >= target) {
+            return one(g);
+        }
+        let parts = &con.parts;
+        if parts.is_empty() {
+            return one(cands.last().map(|c| c.0).unwrap_or(base));
+        }
+        let mo = f.min_overlap();
+        let mut seq: Vec<usize> = Vec::new();
+        let mut reps = 1;
+        loop {
+            seq.clear();
+            for (i, p) in parts.iter().enumerate() {
+                for _ in 0..(if p.extender { reps } else { 1 }) {
+                    seq.push(i);
+                }
+            }
+            let sum: f32 = seq.iter().map(|&i| parts[i].full).sum();
+            if sum - (seq.len() as f32 - 1.0) * mo >= target || reps >= 64 || !parts.iter().any(|p| p.extender) {
+                break;
+            }
+            reps += 1;
+        }
+        let sum: f32 = seq.iter().map(|&i| parts[i].full).sum();
+        let mut o = mo;
+        if seq.len() > 1 {
+            let max_o = seq.windows(2).map(|w| parts[w[0]].end_conn.min(parts[w[1]].start_conn)).fold(f32::MAX, f32::min).max(mo);
+            o = ((sum - target) / (seq.len() as f32 - 1.0)).clamp(mo, max_o);
+        }
+        let total = sum - (seq.len() as f32 - 1.0) * o;
+        let mut items = Vec::new();
+        let mut pos = 0.0;
+        for &i in &seq {
+            let p = parts[i];
+            items.push(Item::Glyph { node, ch, gid: p.gid, size: s, x: pos * s, y: dy });
+            pos += p.full - o;
+        }
+        (items, total * s)
+    }
+
+    fn xarrow(&self, id: NodeId, kind: ArrowKind, has_below: bool, st: Style) -> LBox {
+        let n = self.ast.node(id);
+        let s = self.size(st);
+        let above = self.node(n.children[0], st.sup(), None);
+        let below = if has_below { Some(self.node(n.children[1], st.sub(), None)) } else { None };
+        let label_w = above.w.max(below.as_ref().map_or(0.0, |b| b.w));
+        let width = (label_w + 0.8 * s).max(1.5 * s);
+        let shafts: Vec<(char, f32)> = match kind {
+            ArrowKind::Right => vec![('\u{2192}', 0.0)],
+            ArrowKind::Left => vec![('\u{2190}', 0.0)],
+            ArrowKind::Both => vec![('\u{2194}', 0.0)],
+            ArrowKind::Harpoons => vec![('\u{21C0}', 0.075 * s), ('\u{21BD}', -0.075 * s)],
+        };
+        let mut out = LBox::default();
+        let (mut top, mut bot) = (0.0f32, 0.0f32);
+        let mut width = width;
+        let mut built = Vec::new();
+        for (ch, dy) in shafts {
+            let (items, w) = self.stretch_h(id, ch, width / s, s, dy);
+            // An assembly cannot be shorter than its parts allow: the box follows the real length.
+            width = width.max(w);
+            built.push(items);
+        }
+        out.w = width;
+        for items in built {
+            for it in &items {
+                if let Item::Glyph { gid, x, y, .. } = *it {
+                    let b = self.f.bbox(gid);
+                    top = top.max(b[3] * s + y);
+                    bot = bot.max(-(b[1] * s) - y);
+                    let _ = x;
+                }
+            }
+            out.items.extend(items);
+        }
+        out.h = top;
+        out.d = bot;
+        let gap = 0.12 * s;
+        let aw = above.w;
+        let (ad, ah) = (above.d, above.h);
+        if ah + ad > 0.0 {
+            out.h = top + gap + ad + ah;
+            out.push(above, (width - aw) / 2.0, top + gap + ad);
+        }
+        if let Some(b) = below {
+            let bw = b.w;
+            let (bh, bd) = (b.h, b.d);
+            out.d = bot + gap + bh + bd;
+            out.push(b, (width - bw) / 2.0, -(bot + gap + bh));
         }
         out
     }

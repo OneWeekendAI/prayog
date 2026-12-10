@@ -4,6 +4,8 @@
 
 - CI skips the Rust, wasm, web and launcher builds when a change touches only docs or CI config (markdown, `site/`, LICENSE, `.github/`); the launcher tests always run. The skipped required checks count as passed, so docs pull requests stay mergeable.
 
+- Chemistry typesetting in `text_math` (typeset): `\ce{...}` (mhchem subset: upright formulas, subscript counts, charges, state symbols, `->` `<-` `<->` `<=>` arrows with labels, stacked isotope numbers, hydrate dots), `\rightleftharpoons`, `\xrightarrow[below]{above}` and `\xleftarrow`.
+
 ## 0.4.0
 
 Released 2026-12-09.
