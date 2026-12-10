@@ -242,8 +242,8 @@ fn profile(c: &mut Ctx, d: &mut Doc, l: &Card, t: f64, dh: f64, ea: f64, cat: Op
         curve(c, d, l, "cat", &pl, &pts, GREEN, 4.0, true, t)?;
         let cx = ce[2].0;
         arrow(c, d, l, "eac", ph(cx, 0.0), ph(cx, cv), GREEN, t)?;
-        line(c, d, l, "lgc", &[(pl.x1 - 300.0, pl.y1 - 14.0), (pl.x1 - 270.0, pl.y1 - 14.0)], GREEN, 4.0, true, t)?;
-        txt(c, d, l, "lgct", &format!("catalyst: Ea = {} kJ/mol", sig(cv, 4)), pl.x1 - 260.0, pl.y1 - 14.0, 20.0, GREEN, "left", t)?;
+        line(c, d, l, "lgc", &[(pl.x1 - 300.0, pl.y1 + 30.0), (pl.x1 - 270.0, pl.y1 + 30.0)], GREEN, 4.0, true, t)?;
+        txt(c, d, l, "lgct", &format!("catalyst: Ea = {} kJ/mol", sig(cv, 4)), pl.x1 - 260.0, pl.y1 + 30.0, 20.0, GREEN, "left", t)?;
     }
     curve(c, d, l, "path", &pl, &ease_path(&ext, 40), C_DOWN, 5.0, false, t)?;
     // Ea arrow at the end of the reactants plateau
@@ -265,7 +265,7 @@ fn profile(c: &mut Ctx, d: &mut Doc, l: &Card, t: f64, dh: f64, ea: f64, cat: Op
     if inter {
         txt(c, d, l, "ts1", "TS1", ph(ext[2].0, 0.0).0, ph(0.0, ext[2].1).1 + 24.0, 20.0, TXT, "center", t)?;
         txt(c, d, l, "ts2", "TS2", ph(ext[4].0, 0.0).0, ph(0.0, ext[4].1).1 + 24.0, 20.0, TXT, "center", t)?;
-        txt(c, d, l, "im", "intermediate", ph(ext[3].0, 0.0).0, ph(0.0, ext[3].1).1 - 26.0, 20.0, TXT, "center", t)?;
+        txt(c, d, l, "im", "intermediate", ph(ext[3].0, 0.0).0, ph(0.0, cat.map_or(ext[3].1, |cv| ext[3].1.min(extremes(cv, dh, inter)[3].1))).1 - 26.0, 20.0, TXT, "center", t)?;
     } else {
         txt(c, d, l, "ts", "Transition state", ph(0.5, 0.0).0, ph(0.0, ea).1 + 26.0, 20.0, TXT, "center", t)?;
     }

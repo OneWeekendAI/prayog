@@ -3,6 +3,7 @@
 pub mod config;
 pub mod elements;
 pub mod react;
+pub mod solution;
 
 pub use elements::ELEMENTS;
 
