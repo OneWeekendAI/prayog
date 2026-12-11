@@ -3,6 +3,7 @@
 pub mod config;
 pub mod electro;
 pub mod elements;
+pub mod molecule;
 pub mod react;
 pub mod solution;
 

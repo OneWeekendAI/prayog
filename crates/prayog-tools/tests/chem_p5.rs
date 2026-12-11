@@ -239,8 +239,8 @@ fn cards_flat_style_and_formulas() {
 #[test]
 fn chem_count() {
     let names: Vec<&str> = prayog_tools::registry().iter().filter(|t| t.toolset == "chemistry").map(|t| t.name).collect();
-    assert_eq!(&names[8..], ["chem_cell"]);
-    assert_eq!(prayog_tools::toolsets().iter().find(|t| t.0 == "chemistry").map(|t| t.1), Some(9));
+    assert_eq!(&names[8..9], ["chem_cell"]);
+    assert_eq!(prayog_tools::toolsets().iter().find(|t| t.0 == "chemistry").map(|t| t.1), Some(names.len()));
 }
 
 #[test]
