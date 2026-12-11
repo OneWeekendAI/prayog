@@ -91,6 +91,8 @@ pub mod chem_equilibrium;
 pub mod chem_acidbase;
 pub mod chem_cell;
 pub mod chem_molecule;
+pub mod chem_orbital;
+pub mod chem_lattice;
 pub mod chem_solutions;
 pub mod physics_astro;
 pub mod physics_biot;

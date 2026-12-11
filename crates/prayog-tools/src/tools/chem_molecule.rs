@@ -4,6 +4,7 @@
 use super::chem_acidbase::pos;
 use super::chem_card::*;
 use super::chem_plot::*;
+use super::physics::{action_id, ensure_tracker};
 use super::physics_gauss::{fin, Card, Ctx};
 use super::physics_look::{auto_look, set_style};
 use crate::chemistry::molecule as mo;
@@ -64,9 +65,13 @@ pub struct MolArgs {
     pub structural: Option<bool>,
     /// Show the five electron geometries (vsepr only; leave `molecule` out).
     pub gallery: Option<bool>,
-    /// Turn about the vertical axis in degrees (vsepr, hybrid, polarity; default 25).
+    /// Slow spin about the vertical axis (vsepr and hybrid, one molecule): one turn every `period` seconds.
+    pub spin: Option<bool>,
+    /// Seconds per turn when `spin` is on (default 8; the picture holds at least one period).
+    pub period: Option<f64>,
+    /// Turn about the vertical axis in degrees (vsepr, hybrid, polarity; default 25, or the shape's own).
     pub yaw: Option<f64>,
-    /// Tilt in degrees, looking down from above (vsepr, hybrid, polarity; default 20, or 62 for flat molecules).
+    /// Tilt in degrees, looking down from above (vsepr, hybrid, polarity; the default shows each shape's 3D form: about 12 for bent, 14 for pyramidal, 20 to 36 for the others, 55 for flat molecules).
     pub pitch: Option<f64>,
     /// Drawing area `[x_min, y_min, x_max, y_max]` in world metres (default: inset in the world).
     pub rect: Option<[f64; 4]>,
@@ -84,7 +89,7 @@ pub struct MolArgs {
 
 // ------------------------------------------------------------------ colours and small helpers
 
-fn cpk(sym: &str) -> &'static str {
+pub(super) fn cpk(sym: &str) -> &'static str {
     match sym {
         "H" => "#f4f4f4",
         "C" => "#6b7078",
@@ -145,65 +150,73 @@ fn ell(rx: f64, ry: f64, deg: f64) -> f64 {
     1.0 / ((c / rx).powi(2) + (s / ry).powi(2)).sqrt()
 }
 
-/// The molecule's formula as TeX for titles and readouts: plain text with the charge.
-fn plain(m: &Mol) -> String {
-    m.key.replace('^', "")
+/// A card title with the formula typeset: `\text{Lewis structure: }\ce{NO3-}`.
+fn ttl(prefix: &str, m: &Mol) -> String {
+    format!("\\text{{{prefix}: }}{}", m.tex)
+}
+
+/// The formula row (typeset) and the name row of the readouts.
+fn head(m: &Mol, extra: &str) -> Vec<(String, &'static str)> {
+    vec![(m.tex.clone(), TXT), (format!("{}{extra}", m.name), TXT)]
 }
 
 /// A pen on one card: unique ids, the reveal time and the look.
-struct Pen<'a> {
-    c: &'a mut Ctx,
-    d: &'a mut Doc,
-    cd: Card,
-    t: f64,
-    k: usize,
-    look: bool,
+pub(super) struct Pen<'a> {
+    pub(super) c: &'a mut Ctx,
+    pub(super) d: &'a mut Doc,
+    pub(super) cd: Card,
+    pub(super) t: f64,
+    pub(super) k: usize,
+    pub(super) look: bool,
 }
 
 impl Pen<'_> {
-    fn nm(&mut self, tag: &str) -> String {
+    pub(super) fn nm(&mut self, tag: &str) -> String {
         self.k += 1;
         format!("{tag}{}", self.k)
     }
-    fn txt(&mut self, text: &str, x: f64, y: f64, size: f64, col: &str, align: &str) -> Result<()> {
+    pub(super) fn txt(&mut self, text: &str, x: f64, y: f64, size: f64, col: &str, align: &str) -> Result<()> {
         let n = self.nm("t");
         txt(self.c, self.d, &self.cd, &n, text, x, y, size, col, align, self.t)
     }
-    fn math(&mut self, tex: &str, x: f64, y: f64, size: f64, col: &str, align: &str) -> Result<f64> {
+    pub(super) fn math(&mut self, tex: &str, x: f64, y: f64, size: f64, col: &str, align: &str) -> Result<f64> {
         let n = self.nm("m");
         math(self.c, self.d, &self.cd, &n, tex, x, y, size, col, align, self.t)
     }
-    fn line(&mut self, pts: &[(f64, f64)], col: &str, w: f64) -> Result<()> {
+    pub(super) fn line(&mut self, pts: &[(f64, f64)], col: &str, w: f64) -> Result<()> {
         let n = self.nm("l");
         line(self.c, self.d, &self.cd, &n, pts, col, w, false, self.t)
     }
-    fn dot(&mut self, x: f64, y: f64, r: f64, col: &str) -> Result<()> {
+    pub(super) fn dot(&mut self, x: f64, y: f64, r: f64, col: &str) -> Result<()> {
         let n = self.nm("d");
         dot(self.c, self.d, &self.cd, &n, x, y, r, col, self.t)
     }
-    fn poly(&mut self, pts: &[(f64, f64)], fill: &str, op: f64, edge: &str, w: f64) -> Result<()> {
+    pub(super) fn poly(&mut self, pts: &[(f64, f64)], fill: &str, op: f64, edge: &str, w: f64) -> Result<()> {
         let n = self.nm("p");
         area(self.c, self.d, &self.cd, &n, pts, fill, op, edge, w, self.t)
     }
     #[allow(clippy::too_many_arguments)]
-    fn circle(&mut self, x: f64, y: f64, r: f64, fill: &str, op: f64, edge: &str, w: f64) -> Result<()> {
+    pub(super) fn circle(&mut self, x: f64, y: f64, r: f64, fill: &str, op: f64, edge: &str, w: f64) -> Result<()> {
         let pts: Vec<(f64, f64)> = (0..24).map(|i| (x + r * (i as f64 * std::f64::consts::TAU / 24.0).cos(), y + r * (i as f64 * std::f64::consts::TAU / 24.0).sin())).collect();
         self.poly(&pts, fill, op, edge, w)
     }
-    fn arrow(&mut self, a: (f64, f64), b: (f64, f64), col: &str) -> Result<()> {
+    pub(super) fn arrow(&mut self, a: (f64, f64), b: (f64, f64), col: &str) -> Result<()> {
         let n = self.nm("a");
         arrow(self.c, self.d, &self.cd, &n, a, b, col, self.t)
     }
     /// A shaded ball: a sphere in the 2.5D look, a plain disc when flat.
-    fn ball(&mut self, x: f64, y: f64, r: f64, sym: &str) -> Result<()> {
+    pub(super) fn ball(&mut self, x: f64, y: f64, r: f64, sym: &str) -> Result<()> {
+        self.ball_col(x, y, r, cpk(sym))
+    }
+    /// A shaded ball of any colour.
+    pub(super) fn ball_col(&mut self, x: f64, y: f64, r: f64, col: &str) -> Result<()> {
         let n = self.nm("a") + "_ball";
-        let col = cpk(sym);
         let pts: Vec<(f64, f64)> = (0..32).map(|i| (x + r * (i as f64 * std::f64::consts::TAU / 32.0).cos(), y + r * (i as f64 * std::f64::consts::TAU / 32.0).sin())).collect();
         let edge = if self.look { col } else { "#e8eaed" };
         area(self.c, self.d, &self.cd, &n, &pts, col, 1.0, edge, if self.look { 1.0 } else { 1.5 }, self.t)
     }
     /// A label on a dark chip, centre at `(x, y)`.
-    fn chip(&mut self, text: &str, x: f64, y: f64, size: f64, col: &str) -> Result<()> {
+    pub(super) fn chip(&mut self, text: &str, x: f64, y: f64, size: f64, col: &str) -> Result<()> {
         let w = tw(text, size) + 14.0;
         self.poly(&[(x - w / 2.0, y - 17.0), (x + w / 2.0, y - 17.0), (x + w / 2.0, y + 17.0), (x - w / 2.0, y + 17.0)], C_BG, 0.88, "#00000000", 0.0)?;
         self.txt(text, x, y, size, col, "center")
@@ -494,7 +507,7 @@ fn skeletal(p: &mut Pen, m: &Mol, rect: [f64; 4]) -> Result<()> {
 
 // ------------------------------------------------------------------ 3D view
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct View {
     cx: f64,
     cy: f64,
@@ -502,12 +515,23 @@ struct View {
     yaw: f64,
     pitch: f64,
     o: V3,
+    /// Rows of the rotation that stands the molecule up for its default view (identity for the plain view).
+    rot: [V3; 3],
+    /// Name of the tracker that turns the picture about the vertical axis (radians), when it spins.
+    spin: Option<String>,
 }
 
+const IDENT: [V3; 3] = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+
 impl View {
+    /// The point `v` rotated into the view frame (z up).
+    fn r(&self, v: V3) -> V3 {
+        let w = [v[0] - self.o[0], v[1] - self.o[1], v[2] - self.o[2]];
+        [mo::dot(self.rot[0], w), mo::dot(self.rot[1], w), mo::dot(self.rot[2], w)]
+    }
     /// Screen x, y (card px) and depth (larger is nearer the viewer).
     fn p(&self, v: V3) -> (f64, f64, f64) {
-        let (x, y, z) = (v[0] - self.o[0], v[1] - self.o[1], v[2] - self.o[2]);
+        let [x, y, z] = self.r(v);
         let (cy, sy) = (self.yaw.cos(), self.yaw.sin());
         let (x1, y1) = (x * cy - y * sy, x * sy + y * cy);
         let (cp, sp) = (self.pitch.cos(), self.pitch.sin());
@@ -516,8 +540,8 @@ impl View {
 }
 
 /// A view that fits the points `pts` (with their radii, angstrom) in `rect`.
-fn fit(pts: &[(V3, f64)], rect: [f64; 4], yaw: f64, pitch: f64) -> View {
-    let mut v = View { cx: 0.0, cy: 0.0, sc: 1.0, yaw: yaw.to_radians(), pitch: pitch.to_radians(), o: [0.0; 3] };
+fn fit(pts: &[(V3, f64)], rect: [f64; 4], yaw: f64, pitch: f64, rot: [V3; 3]) -> View {
+    let mut v = View { cx: 0.0, cy: 0.0, sc: 1.0, yaw: yaw.to_radians(), pitch: pitch.to_radians(), o: [0.0; 3], rot, spin: None };
     let (mut x0, mut x1, mut y0, mut y1) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
     for (q, r) in pts {
         let s = v.p(*q);
@@ -533,10 +557,37 @@ fn fit(pts: &[(V3, f64)], rect: [f64; 4], yaw: f64, pitch: f64) -> View {
     v
 }
 
+/// A point in the yaw-turned view frame: `(a, b, z)` so that the screen position at spin angle `th` is
+/// `x = cx + sc (a cos th - b sin th)`, `y = cy + sc (sin(pitch) (b cos th + a sin th) + cos(pitch) z)`.
+type M3 = (f64, f64, f64);
+
+impl View {
+    fn m(&self, v: V3) -> M3 {
+        let [x, y, z] = self.r(v);
+        let (c, s) = (self.yaw.cos(), self.yaw.sin());
+        (x * c - y * s, x * s + y * c, z)
+    }
+    /// World-coordinate expressions of the point `m` (plus a card pixel offset) as a function of the spin tracker `tr` (radians).
+    fn ex(&self, cd: &Card, m: M3, off: (f64, f64), tr: &str) -> [String; 2] {
+        let (sp, cp) = (self.pitch.sin(), self.pitch.cos());
+        let term = |a: f64, f: &str| -> String {
+            if a.abs() < 1e-12 {
+                String::new()
+            } else {
+                format!("+({:.7})*{f}({tr})", a)
+            }
+        };
+        let x = format!("{:.7}{}{}", cd.r[0] + (self.cx + off.0) / cd.sx, term(self.sc * m.0 / cd.sx, "cos"), term(-self.sc * m.1 / cd.sx, "sin"));
+        let y = format!("{:.7}{}{}", cd.r[1] + (self.cy + off.1 + self.sc * cp * m.2) / cd.sy, term(self.sc * sp * m.1 / cd.sy, "cos"), term(self.sc * sp * m.0 / cd.sy, "sin"));
+        [x, y]
+    }
+}
+
 enum Prim {
-    Ball { x: f64, y: f64, r: f64, sym: String },
-    Stick { a: (f64, f64), b: (f64, f64), ord: u8 },
-    Poly { pts: Vec<(f64, f64)>, fill: String, op: f64 },
+    Ball { x: f64, y: f64, r: f64, sym: String, m: M3 },
+    Stick { a: (f64, f64), b: (f64, f64), ord: u8, a3: V3, b3: V3 },
+    /// `m` holds the vertices as view-frame points when the picture spins (empty otherwise).
+    Poly { pts: Vec<(f64, f64)>, fill: String, op: f64, m: Vec<M3> },
 }
 
 struct Model {
@@ -551,23 +602,44 @@ impl Model {
     fn ball_stick(&mut self, m: &Mol, v: &View, rs: f64) {
         for a in &m.atoms {
             let s = v.p(a.pos);
-            self.prims.push((s.2, Prim::Ball { x: s.0, y: s.1, r: ball_r(&a.el) * rs * v.sc, sym: a.el.clone() }));
+            self.prims.push((s.2, Prim::Ball { x: s.0, y: s.1, r: ball_r(&a.el) * rs * v.sc, sym: a.el.clone(), m: v.m(a.pos) }));
         }
         for &(i, j, ord) in &m.bonds {
             let (pa, pb) = (m.atoms[i].pos, m.atoms[j].pos);
             let d = mo::unit(mo::sub(pb, pa));
-            let l = mo::len(mo::sub(pb, pa));
             let (ta, tb) = (0.8 * ball_r(&m.atoms[i].el) * rs, 0.8 * ball_r(&m.atoms[j].el) * rs);
             let q0 = [pa[0] + d[0] * ta, pa[1] + d[1] * ta, pa[2] + d[2] * ta];
             let q1 = [pb[0] - d[0] * tb, pb[1] - d[1] * tb, pb[2] - d[2] * tb];
-            let _ = l;
             let (s0, s1) = (v.p(q0), v.p(q1));
-            self.prims.push(((s0.2 + s1.2) / 2.0, Prim::Stick { a: (s0.0, s0.1), b: (s1.0, s1.1), ord }));
+            self.prims.push(((s0.2 + s1.2) / 2.0, Prim::Stick { a: (s0.0, s0.1), b: (s1.0, s1.1), ord, a3: q0, b3: q1 }));
         }
     }
-    /// A translucent teardrop lobe from `o` along `dir`.
+    /// A translucent teardrop lobe from `o` along `dir`. A spinning picture draws two crossed teardrops in 3D instead,
+    /// so that the lobe keeps its volume from every side.
     #[allow(clippy::too_many_arguments)]
     fn lobe(&mut self, v: &View, o: V3, dir: V3, length: f64, width: f64, fill: &str, op: f64) {
+        if v.spin.is_some() {
+            let r = if mo::cross(dir, [0.0, 0.0, 1.0]).iter().map(|x| x.abs()).fold(0.0, f64::max) > 0.2 { [0.0, 0.0, 1.0] } else { [1.0, 0.0, 0.0] };
+            let s1 = mo::unit(mo::cross(dir, r));
+            let s2 = mo::unit(mo::cross(dir, s1));
+            let steps = 12;
+            for side in [s1, s2] {
+                let (mut up, mut dn) = (vec![], vec![]);
+                for k in 0..=steps {
+                    let t = k as f64 / steps as f64;
+                    let w = width * (std::f64::consts::PI * t.powf(1.4)).sin();
+                    let c = [o[0] + dir[0] * length * t, o[1] + dir[1] * length * t, o[2] + dir[2] * length * t];
+                    up.push([c[0] + side[0] * w, c[1] + side[1] * w, c[2] + side[2] * w]);
+                    dn.push([c[0] - side[0] * w, c[1] - side[1] * w, c[2] - side[2] * w]);
+                }
+                dn.reverse();
+                up.extend(dn);
+                let pts: Vec<(f64, f64)> = up.iter().map(|q| (v.p(*q).0, v.p(*q).1)).collect();
+                let depth = v.p([o[0] + dir[0] * length / 2.0, o[1] + dir[1] * length / 2.0, o[2] + dir[2] * length / 2.0]).2;
+                self.prims.push((depth, Prim::Poly { pts, fill: fill.into(), op: op * 0.8, m: up.iter().map(|q| v.m(*q)).collect() }));
+            }
+            return;
+        }
         let b = v.p(o);
         let tip = v.p([o[0] + dir[0] * length, o[1] + dir[1] * length, o[2] + dir[2] * length]);
         let (mut ax, mut ay) = (tip.0 - b.0, tip.1 - b.1);
@@ -600,14 +672,30 @@ impl Model {
         dn.reverse();
         up.extend(dn);
         let depth = (b.2 + tip.2) / 2.0;
-        self.prims.push((depth, Prim::Poly { pts: up, fill: fill.into(), op }));
+        self.prims.push((depth, Prim::Poly { pts: up, fill: fill.into(), op, m: vec![] }));
     }
-    fn emit(mut self, p: &mut Pen) -> Result<()> {
+    fn emit(mut self, p: &mut Pen, v: &View) -> Result<()> {
         self.prims.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+        let tr = v.spin.clone();
         for (_, pr) in self.prims {
             match pr {
-                Prim::Ball { x, y, r, sym } => p.ball(x, y, r, &sym)?,
-                Prim::Stick { a, b, ord } => {
+                Prim::Ball { x, y, r, sym, m } => match &tr {
+                    None => p.ball(x, y, r, &sym)?,
+                    Some(t) => {
+                        let n = p.nm("a") + "_ball";
+                        let col = cpk(&sym);
+                        let pts: Vec<[String; 2]> = (0..32)
+                            .map(|i| {
+                                let a = i as f64 * std::f64::consts::TAU / 32.0;
+                                v.ex(&p.cd, m, (r * a.cos(), r * a.sin()), t)
+                            })
+                            .collect();
+                        let edge = if p.look { col } else { "#e8eaed" };
+                        let id = format!("{}_{n}", p.c.id);
+                        p.c.add(p.d, json!({"id": id, "label": "tile", "type": "polygon", "on": p.c.wid, "closed": true, "color": edge, "width": if p.look { 1.0 } else { 1.5 }, "fill": col, "fill_opacity": 1.0, "points": pts}), false, p.t)?;
+                    }
+                },
+                Prim::Stick { a, b, ord, a3, b3 } => {
                     let d = (b.0 - a.0).hypot(b.1 - a.1).max(1e-6);
                     let (ux, uy) = ((b.0 - a.0) / d, (b.1 - a.1) / d);
                     let (offs, w): (&[f64], f64) = match ord {
@@ -615,15 +703,33 @@ impl Model {
                         2 => (&[-6.0, 6.0], 5.0),
                         _ => (&[-9.0, 0.0, 9.0], 4.5),
                     };
+                    let bd = mo::unit(mo::sub(b3, a3));
+                    let r = if mo::cross(bd, [0.0, 0.0, 1.0]).iter().map(|x| x.abs()).fold(0.0, f64::max) > 0.2 { [0.0, 0.0, 1.0] } else { [1.0, 0.0, 0.0] };
+                    let side = mo::unit(mo::cross(bd, r));
                     for off in offs {
                         let n = p.nm("s");
-                        let id = p.c.line(p.d, &n, "bond", vec![p.cd.pt(a.0 - uy * off, a.1 + ux * off), p.cd.pt(b.0 - uy * off, b.1 + ux * off)], "#c9d0dc", w, false, None, p.t)?;
+                        let pts: Vec<[String; 2]> = match &tr {
+                            None => vec![p.cd.pt(a.0 - uy * off, a.1 + ux * off), p.cd.pt(b.0 - uy * off, b.1 + ux * off)],
+                            Some(t) => {
+                                let sh = |q: V3| v.ex(&p.cd, v.m([q[0] + side[0] * off / v.sc, q[1] + side[1] * off / v.sc, q[2] + side[2] * off / v.sc]), (0.0, 0.0), t);
+                                vec![sh(a3), sh(b3)]
+                            }
+                        };
+                        let id = p.c.line(p.d, &n, "bond", pts, "#c9d0dc", w, false, None, p.t)?;
                         if p.look {
                             set_style(p.d, &id, json!({"shadow": {"dx": 0, "dy": 2, "blur": 4, "color": "#000000", "opacity": 0.5}}));
                         }
                     }
                 }
-                Prim::Poly { pts, fill, op } => p.poly(&pts, &fill, op, &fill, 1.5)?,
+                Prim::Poly { pts, fill, op, m } => match &tr {
+                    Some(t) if !m.is_empty() => {
+                        let n = p.nm("p");
+                        let ex: Vec<[String; 2]> = m.iter().map(|q| v.ex(&p.cd, *q, (0.0, 0.0), t)).collect();
+                        let id = format!("{}_{n}", p.c.id);
+                        p.c.add(p.d, json!({"id": id, "label": "tile", "type": "polygon", "on": p.c.wid, "closed": true, "color": fill, "width": 1.5, "fill": fill, "fill_opacity": op, "points": ex}), false, p.t)?;
+                    }
+                    _ => p.poly(&pts, &fill, op, &fill, 1.5)?,
+                },
             }
         }
         Ok(())
@@ -685,7 +791,39 @@ fn angle_marks(p: &mut Pen, m: &Mol, v: &View, c: usize, max: usize) -> Result<(
     list.truncate(max);
     let o = m.atoms[c].pos;
     let mut labels: Vec<(f64, f64, String)> = vec![];
-    for (deg, i, j) in list {
+    let nb = mo::neighbours(m, c);
+    for (deg, i0, j0) in list {
+        // of the bond pairs with this angle, draw the one whose sector shows biggest on screen (not edge-on, not hidden)
+        let sector = |i: usize, j: usize| -> f64 {
+            let (a, b) = (mo::unit(mo::sub(m.atoms[i].pos, o)), mo::unit(mo::sub(m.atoms[j].pos, o)));
+            let w = deg.to_radians();
+            if w.sin().abs() < 1e-6 {
+                return 0.0;
+            }
+            let mut pts = vec![v.p(o)];
+            for k in 0..=8 {
+                let t = k as f64 / 8.0;
+                let (s1, s2) = (((1.0 - t) * w).sin() / w.sin(), (t * w).sin() / w.sin());
+                pts.push(v.p([o[0] + a[0] * s1 + b[0] * s2, o[1] + a[1] * s1 + b[1] * s2, o[2] + a[2] * s1 + b[2] * s2]));
+            }
+            let mut area = 0.0;
+            for k in 0..pts.len() {
+                let (p0, p1) = (pts[k], pts[(k + 1) % pts.len()]);
+                area += p0.0 * p1.1 - p1.0 * p0.1;
+            }
+            area.abs() / 2.0
+        };
+        let (mut i, mut j, mut best) = (i0, j0, sector(i0, j0));
+        for (x, &p) in nb.iter().enumerate() {
+            for &q in nb.iter().skip(x + 1) {
+                if (mo::angle(m, p, c, q) - deg).abs() < 0.3 {
+                    let sc = sector(p, q);
+                    if sc > best + 1e-9 {
+                        (i, j, best) = (p, q, sc);
+                    }
+                }
+            }
+        }
         let (a, b) = (mo::unit(mo::sub(m.atoms[i].pos, o)), mo::unit(mo::sub(m.atoms[j].pos, o)));
         let r = if deg > 170.0 { 0.0 } else { 0.62 };
         if r > 0.0 {
@@ -765,22 +903,58 @@ fn legend(p: &mut Pen, m: &Mol, x0: f64, y: f64) -> Result<()> {
     Ok(())
 }
 
-fn default_view(m: &Mol, yaw: Option<f64>, pitch: Option<f64>) -> (f64, f64) {
-    let pd = if linear_mol(m) {
-        15.0
-    } else if flat_mol(m) {
-        62.0
-    } else if m.atoms.len() >= 6 {
-        36.0
-    } else {
-        30.0
+/// The default look at a molecule: yaw, pitch (degrees) and the rotation that stands it up so that its 3D shape shows at a glance:
+/// bent molecules face the viewer with the apex up, pyramids stand on their base seen side-on, planar ones are tilted toward the viewer.
+fn default_view(m: &Mol, yaw: Option<f64>, pitch: Option<f64>) -> (f64, f64, [V3; 3]) {
+    let c = m.center;
+    let nb = mo::neighbours(m, c);
+    let dir = |j: usize| mo::unit(mo::sub(m.atoms[j].pos, m.atoms[c].pos));
+    let basis = |up: V3, face: V3| -> [V3; 3] {
+        let z = mo::unit(up);
+        let f = mo::sub(face, [z[0] * mo::dot(face, z), z[1] * mo::dot(face, z), z[2] * mo::dot(face, z)]);
+        let y = mo::unit([-f[0], -f[1], -f[2]]);
+        [mo::cross(y, z), y, z]
     };
-    (yaw.unwrap_or(25.0), pitch.unwrap_or(pd))
+    let (e, x) = (m.atoms[c].lp as usize, nb.len());
+    let (dy, dp, rot) = if linear_mol(m) {
+        (25.0, 15.0, IDENT)
+    } else if x == 2 && e > 0 && e < 3 {
+        let (b1, b2) = (dir(nb[0]), dir(nb[1]));
+        let n = mo::cross(b1, b2);
+        if mo::len(n) < 1e-6 {
+            (25.0, 20.0, IDENT)
+        } else {
+            let up = [-(b1[0] + b2[0]), -(b1[1] + b2[1]), -(b1[2] + b2[2])];
+            // two lone pairs stand out of the molecular plane: turn it to show them on both sides
+            if e == 2 {
+                (50.0, 18.0, basis(up, n))
+            } else {
+                (22.0, 12.0, basis(up, n))
+            }
+        }
+    } else if x == 3 && e == 1 {
+        let s = nb.iter().fold([0.0; 3], |a, &j| [a[0] + dir(j)[0], a[1] + dir(j)[1], a[2] + dir(j)[2]]);
+        (30.0, 14.0, basis([-s[0], -s[1], -s[2]], dir(nb[0])))
+    } else if matches!((x, e), (4, 1) | (3, 2) | (5, 1)) {
+        // the lone pairs lie in the equatorial plane: turn it so they point sideways, not at the viewer
+        (if (x, e) == (4, 1) { 75.0 } else { 55.0 }, 25.0, IDENT)
+    } else if (x, e) == (5, 0) {
+        // the axial atom behind an equatorial one hides it at the plain angle: turn the equator open
+        (50.0, 25.0, IDENT)
+    } else if flat_mol(m) {
+        (25.0, 55.0, IDENT)
+    } else if m.atoms.len() >= 6 {
+        (25.0, 36.0, IDENT)
+    } else {
+        (25.0, 30.0, IDENT)
+    };
+    (yaw.unwrap_or(dy), pitch.unwrap_or(dp), rot)
 }
 
-fn vsepr_pic(p: &mut Pen, m: &Mol, view: (f64, f64), w: f64, h: f64) -> Result<()> {
+fn vsepr_pic(p: &mut Pen, m: &Mol, view: (f64, f64, [V3; 3]), spin: Option<&str>, w: f64, h: f64) -> Result<()> {
     let rect = [50.0, 70.0, w - 50.0, h - 90.0];
-    let v = fit(&model_points(m, 0.85), rect, view.0, view.1);
+    let mut v = fit(&model_points(m, 0.85), rect, view.0, view.1, view.2);
+    v.spin = spin.map(String::from);
     let mut md = Model::new();
     let c = m.center;
     let o = m.atoms[c].pos;
@@ -788,12 +962,23 @@ fn vsepr_pic(p: &mut Pen, m: &Mol, view: (f64, f64), w: f64, h: f64) -> Result<(
         md.lobe(&v, o, d, 0.85, 0.27, "#ffd166", 0.5);
     }
     md.ball_stick(m, &v, 0.62);
-    md.emit(p)?;
-    angle_marks(p, m, &v, c, 2)?;
+    md.emit(p, &v)?;
+    if spin.is_none() {
+        angle_marks(p, m, &v, c, 2)?;
+    }
     legend(p, m, 28.0, 40.0)
 }
 
 // ------------------------------------------------------------------ the tool
+
+/// The spin clock: a tracker (radians) that turns once every `period` seconds from the reveal on, for the whole hold.
+fn spin_clock(d: &mut Doc, tr: &str, start: f64, hold: f64, period: f64) -> Result<()> {
+    ensure_tracker(d, tr, 0.0)?;
+    let dur = 0.8 + hold;
+    let aid = action_id(d, &format!("{tr}_turn"));
+    d.timeline_mut().push(json!({"id": aid, "action": "tween", "tracker": tr, "from": 0.0, "to": std::f64::consts::TAU * dur / period, "start": start, "duration": dur, "ease": "linear"}));
+    Ok(())
+}
 
 fn build_custom(a: &MolArgs) -> Result<Mol> {
     let atoms = a.atoms.as_ref().ok_or_else(|| ToolError("give `molecule` or `atoms` and `bonds`".into()))?;
@@ -871,7 +1056,7 @@ fn shape_of(m: &Mol) -> Result<mo::Shape> {
 
 /// Scaffold like `draw` with a chosen card split.
 #[allow(clippy::too_many_arguments)]
-fn draw2<F>(s: &mut Session, frac: f64, cm: &Common, id: &str, wid: &str, ttl: &str, lines: &[(String, &str)], fade: bool, data: &mut serde_json::Value, body: F) -> Result<Vec<String>>
+pub(super) fn draw2<F>(s: &mut Session, frac: f64, cm: &Common, id: &str, wid: &str, ttl: &str, lines: &[(String, &str)], fade: bool, data: &mut serde_json::Value, body: F) -> Result<Vec<String>>
 where
     F: FnOnce(&mut Ctx, &mut Doc, &Card, f64, bool) -> Result<()>,
 {
@@ -909,6 +1094,20 @@ fn chem_molecule(s: &mut Session, a: MolArgs) -> Result<Outcome> {
     only(a.condensed.is_some() || a.structural.is_some(), "condensed and structural", &["skeletal"])?;
     only(a.gallery.is_some(), "gallery", &["vsepr"])?;
     only(a.yaw.is_some() || a.pitch.is_some(), "yaw and pitch", &["vsepr", "hybrid", "polarity"])?;
+    only(a.spin.is_some() || a.period.is_some(), "spin and period", &["vsepr", "hybrid"])?;
+    let spin = a.spin.unwrap_or(false);
+    if a.period.is_some() && !spin {
+        return Err(ToolError("period is for `spin: true`".into()));
+    }
+    if spin && a.gallery.unwrap_or(false) {
+        return Err(ToolError("spin turns one molecule: leave `gallery` out".into()));
+    }
+    let period = fin(a.period.unwrap_or(8.0), "period")?;
+    if spin && !(0.5..=120.0).contains(&period) {
+        return Err(ToolError("period must be between 0.5 and 120 seconds".into()));
+    }
+    // a spinning picture holds for at least one full turn
+    let hold = if spin { hold.max(period) } else { hold };
     for (v, what) in [(a.yaw, "yaw"), (a.pitch, "pitch")] {
         if let Some(x) = v {
             fin(x, what)?;
@@ -923,6 +1122,11 @@ fn chem_molecule(s: &mut Session, a: MolArgs) -> Result<Outcome> {
     let fade = a.fade_out.unwrap_or(false);
     let _ = pos;
     let mut data = json!({"mode": mode});
+    let spin_tr: Option<String> = if spin { Some(format!("{id}_spin")) } else { None };
+    if spin {
+        data["spin_period"] = json!(period);
+        data["spin_tracker"] = json!(format!("{id}_spin"));
+    }
     let created;
     let summary;
 
@@ -948,10 +1152,10 @@ fn chem_molecule(s: &mut Session, a: MolArgs) -> Result<Outcome> {
                 let x0 = 14.0 + cx * cw;
                 let y0 = 14.0 + (1 - row) as f64 * ch;
                 let rect = [x0 + 10.0, y0 + 64.0, x0 + cw - 10.0, y0 + ch - 6.0];
-                let v = fit(&model_points(&m, 0.0), rect, yaw, pitch);
+                let v = fit(&model_points(&m, 0.0), rect, yaw, pitch, IDENT);
                 let mut md = Model::new();
                 md.ball_stick(&m, &v, 0.62);
-                md.emit(&mut p)?;
+                md.emit(&mut p, &v)?;
                 p.txt(names[k], x0 + cw / 2.0, y0 + 40.0, 22.0, "#e8eaed", "center")?;
                 p.txt(angs[k], x0 + cw / 2.0, y0 + 14.0, 20.0, C_DOWN, "center")?;
             }
@@ -984,13 +1188,13 @@ fn chem_molecule(s: &mut Session, a: MolArgs) -> Result<Outcome> {
             data["electrons_drawn"] = json!(vd);
             data["formal_charges"] = json!(fcs);
             data["octet_exceptions"] = json!(odd.iter().map(|&i| m.atoms[i].el.clone()).collect::<Vec<_>>());
-            let mut lines: Vec<(String, &str)> = vec![
-                (format!("{} ({})", plain(&m), m.name), TXT),
+            let mut lines: Vec<(String, &str)> = head(&m, "");
+            lines.extend([
                 (format!("valence electrons: {ve}"), C_DOWN),
                 (format!("bonding pairs: {bonding}"), C_UP),
                 (format!("lone pairs: {lone}"), C_DOWN),
                 (format!("{ve} = 2 x {bonding} + 2 x {lone}"), C_DIM),
-            ];
+            ]);
             let shown: Vec<String> = (0..m.atoms.len()).filter(|&i| fcs[i] != 0).map(|i| format!("{} {}", m.atoms[i].el, charge_text(fcs[i]))).collect();
             lines.push((if shown.is_empty() { "all formal charges 0".into() } else { format!("formal charges: {}", shown.join(", ")) }, GREEN));
             if odd.is_empty() {
@@ -1002,7 +1206,7 @@ fn chem_molecule(s: &mut Session, a: MolArgs) -> Result<Outcome> {
                 lines.push((format!("{} resonance forms", fm.len()), C_UP));
             }
             let size = if res { 30.0 } else { 38.0 };
-            created = draw2(s, if res { 0.24 } else { 0.30 }, &cm, &id, &wid, &format!("Lewis structure: {}", plain(&m)), &lines, fade, &mut data, |c, d, l, t, look| {
+            created = draw2(s, if res { 0.24 } else { 0.30 }, &cm, &id, &wid, &ttl("Lewis structure", &m), &lines, fade, &mut data, |c, d, l, t, look| {
                 let mut p = Pen { c, d, cd: *l, t, k: 0, look };
                 let (w, h) = (l.w(), l.h());
                 if res {
@@ -1038,15 +1242,15 @@ fn chem_molecule(s: &mut Session, a: MolArgs) -> Result<Outcome> {
             let hv = heavy(&m);
             data["heavy_atoms"] = json!(hv.len());
             data["hydrogens"] = json!(m.atoms.len() - hv.len());
-            let lines: Vec<(String, &str)> = vec![
-                (format!("{} ({})", plain(&m), m.name), TXT),
+            let mut lines: Vec<(String, &str)> = head(&m, "");
+            lines.extend([
                 (format!("{} heavy atoms, {} H", hv.len(), m.atoms.len() - hv.len()), C_DOWN),
                 ("each corner and end is a carbon".into(), C_UP),
                 ("hydrogens on carbon are implicit".into(), C_UP),
                 (format!("{} sigma bonds, {} pi", mo::sigma_bonds(&m), mo::pi_bonds(&m)), GREEN),
-            ];
+            ]);
             let cond_tex = m.condensed.clone();
-            created = draw2(s, 0.30, &cm, &id, &wid, &format!("Skeletal formula: {}", m.name), &lines, fade, &mut data, |c, d, l, t, look| {
+            created = draw2(s, 0.30, &cm, &id, &wid, &ttl("Skeletal formula", &m), &lines, fade, &mut data, |c, d, l, t, look| {
                 let mut p = Pen { c, d, cd: *l, t, k: 0, look };
                 let (w, h) = (l.w(), l.h());
                 let pw = (w - 28.0) / np as f64;
@@ -1072,7 +1276,8 @@ fn chem_molecule(s: &mut Session, a: MolArgs) -> Result<Outcome> {
         }
         "vsepr" | "hybrid" | "polarity" => {
             let sh = shape_of(&m)?;
-            let (yaw, pitch) = default_view(&m, a.yaw, a.pitch);
+            let view = default_view(&m, a.yaw, a.pitch);
+            let (yaw, pitch) = (view.0, view.1);
             let c = m.center;
             let angs = mo::angles(&m, c);
             let cel = m.atoms[c].el.clone();
@@ -1087,23 +1292,26 @@ fn chem_molecule(s: &mut Session, a: MolArgs) -> Result<Outcome> {
             data["yaw"] = json!(yaw);
             data["pitch"] = json!(pitch);
             if mode == "vsepr" {
-                let mut lines: Vec<(String, &str)> = vec![
-                    (format!("{} ({}), centre {cel}", plain(&m), m.name), TXT),
+                let mut lines: Vec<(String, &str)> = head(&m, &format!(", centre {cel}"));
+                lines.extend([
                     (format!("class {}", sh.class), C_DOWN),
                     (format!("{} bonding + {} lone: {} domains", sh.x, sh.e, sh.x + sh.e), TXT),
                     (format!("electron geometry: {}", sh.electron), C_UP),
                     (format!("molecular geometry: {}", sh.molecular), GREEN),
                     (format!("ideal angle: {}", sh.ideal), C_DIM),
-                ];
+                ]);
                 if let Some(r) = m.real_angle {
                     lines.push((format!("measured: {}°, lone pairs squeeze the bonds", num(r, 1)), C_DOWN));
                 } else if sh.e > 0 {
                     lines.push(("lone pairs squeeze the bonds closer".into(), C_DOWN));
                 }
-                created = draw2(s, 0.30, &cm, &id, &wid, &format!("VSEPR: {}", m.name), &lines, fade, &mut data, |c, d, l, t, look| {
+                created = draw2(s, 0.30, &cm, &id, &wid, &ttl("VSEPR", &m), &lines, fade, &mut data, |c, d, l, t, look| {
+                    if let Some(tr) = &spin_tr {
+                        spin_clock(d, tr, t, hold, period)?;
+                    }
                     let mut p = Pen { c, d, cd: *l, t, k: 0, look };
                     let (w, h) = (l.w(), l.h());
-                    vsepr_pic(&mut p, &m, (yaw, pitch), w, h)?;
+                    vsepr_pic(&mut p, &m, view, spin_tr.as_deref(), w, h)?;
                     p.txt(&sh.class, w - 28.0, h - 42.0, 34.0, C_DOWN, "right")?;
                     p.txt(sh.molecular, w - 28.0, h - 78.0, 22.0, "#e8eaed", "right")?;
                     Ok(())
@@ -1124,21 +1332,25 @@ fn chem_molecule(s: &mut Session, a: MolArgs) -> Result<Outcome> {
                     .map(|b| format!("{}{}{}: 1 sigma + {} pi", m.atoms[b.0].el, if b.2 == 2 { "=" } else { "#" }, m.atoms[b.1].el, b.2 - 1))
                     .collect();
                 data["multiple_bonds"] = json!(multi);
-                let mut lines: Vec<(String, &str)> = vec![
-                    (format!("{} ({}), centre {cel}", plain(&m), m.name), TXT),
-                    (format!("{} bonded atoms + {} lone pairs", sh.x, sh.e), TXT),
+                let mut lines: Vec<(String, &str)> = head(&m, &format!(", centre {cel}"));
+                lines.extend([
+                    (format!("{} bonded atoms + {} lone pair{}", sh.x, sh.e, if sh.e == 1 { "" } else { "s" }), TXT),
                     (format!("{} domains: {}", sh.x + sh.e, sh.hybrid), C_DOWN),
                     (format!("{} hybrid orbitals ({})", sh.x + sh.e, sh.electron), C_UP),
                     (format!("{sg} sigma, {pi} pi bonds"), GREEN),
-                ];
+                ]);
                 for t in &multi {
                     lines.push((t.clone(), C_DIM));
                 }
-                created = draw2(s, 0.30, &cm, &id, &wid, &format!("Hybridisation: {} on {cel}", sh.hybrid), &lines, fade, &mut data, |c, d, l, t, look| {
+                created = draw2(s, 0.30, &cm, &id, &wid, &format!("\\text{{Hybridisation {} on {cel}: }}{}", sh.hybrid, m.tex), &lines, fade, &mut data, |c, d, l, t, look| {
+                    if let Some(tr) = &spin_tr {
+                        spin_clock(d, tr, t, hold, period)?;
+                    }
                     let mut p = Pen { c, d, cd: *l, t, k: 0, look };
                     let (w, h) = (l.w(), l.h());
                     let rect = [50.0, 70.0, w - 50.0, h - 90.0];
-                    let v = fit(&model_points(&m, 1.15), rect, yaw, pitch);
+                    let mut v = fit(&model_points(&m, 1.15), rect, view.0, view.1, view.2);
+                    v.spin = spin_tr.clone();
                     let mut md = Model::new();
                     let mut atoms_lobed = vec![c_idx(&m)];
                     for b in &m.bonds {
@@ -1175,7 +1387,7 @@ fn chem_molecule(s: &mut Session, a: MolArgs) -> Result<Outcome> {
                         }
                     }
                     md.ball_stick(&m, &v, 0.55);
-                    md.emit(&mut p)?;
+                    md.emit(&mut p, &v)?;
                     // legend
                     let mut x = 28.0;
                     for (txt_, col) in [("sigma (sp lobes)", "#4dd0e1"), ("lone pair", "#ffd166"), ("pi (p lobes)", "#c77dff")] {
@@ -1201,7 +1413,7 @@ fn chem_molecule(s: &mut Session, a: MolArgs) -> Result<Outcome> {
                 data["net_dipole_en"] = json!(nl);
                 data["polar"] = json!(polar);
                 data["bond_dipoles"] = json!(dips.iter().map(|&(i, j, dl)| json!({"from": m.atoms[i].el, "to": m.atoms[j].el, "delta_en": (dl * 100.0).round() / 100.0})).collect::<Vec<_>>());
-                let mut lines: Vec<(String, &str)> = vec![(format!("{} ({}), {}", plain(&m), m.name, sh.molecular), TXT)];
+                let mut lines: Vec<(String, &str)> = head(&m, &format!(", {}", sh.molecular));
                 let mut seen: Vec<String> = vec![];
                 for &(i, j, dl) in &dips {
                     let key = format!("{}-{}", m.atoms[i].el, m.atoms[j].el);
@@ -1210,16 +1422,20 @@ fn chem_molecule(s: &mut Session, a: MolArgs) -> Result<Outcome> {
                         lines.push((format!("{key}: {} - {} = {}", num(mo::en(&m.atoms[j].el), 2), num(mo::en(&m.atoms[i].el), 2), num(dl, 2)), C_DOWN));
                     }
                 }
+                if polar && mo::len(mo::bond_dipoles(&m).iter().fold([0.0; 3], |s2, &(i, j, dl)| [s2[0] + mo::unit(mo::sub(m.atoms[j].pos, m.atoms[i].pos))[0] * dl, s2[1] + mo::unit(mo::sub(m.atoms[j].pos, m.atoms[i].pos))[1] * dl, s2[2] + mo::unit(mo::sub(m.atoms[j].pos, m.atoms[i].pos))[2] * dl])) < 0.05 {
+                    lines.push((format!("the bonds are non-polar, but the lone pair on {cel} makes the shape lopsided"), C_DOWN));
+                    data["dipole_from_lone_pair"] = json!(true);
+                }
                 lines.push((format!("net dipole {}", if polar { num(nl, 2) } else { "= 0".into() }), if polar { RED } else { GREEN }));
                 lines.push((if polar { format!("polar: the {} shape does not cancel", sh.molecular) } else { "non-polar: the dipoles cancel".into() }, if polar { RED } else { GREEN }));
-                created = draw2(s, 0.30, &cm, &id, &wid, &format!("Polarity: {}", m.name), &lines, fade, &mut data, |c, d, l, t, look| {
+                created = draw2(s, 0.30, &cm, &id, &wid, &ttl("Polarity", &m), &lines, fade, &mut data, |c, d, l, t, look| {
                     let mut p = Pen { c, d, cd: *l, t, k: 0, look };
                     let (w, h) = (l.w(), l.h());
                     let rect = [50.0, 70.0, w - 260.0, h - 90.0];
-                    let v = fit(&model_points(&m, 0.0), rect, yaw, pitch);
+                    let v = fit(&model_points(&m, 0.0), rect, view.0, view.1, view.2);
                     let mut md = Model::new();
                     md.ball_stick(&m, &v, 0.62);
-                    md.emit(&mut p)?;
+                    md.emit(&mut p, &v)?;
                     for &(i, j, _) in &dips {
                         let (a, b) = (v.p(m.atoms[i].pos), v.p(m.atoms[j].pos));
                         let dl = (b.0 - a.0).hypot(b.1 - a.1);
@@ -1249,7 +1465,7 @@ fn chem_molecule(s: &mut Session, a: MolArgs) -> Result<Outcome> {
                     let (ox, oy) = (w - 120.0, h / 2.0 - 10.0);
                     p.txt(if polar { "net dipole" } else { "net dipole = 0" }, ox, oy + 90.0, 22.0, if polar { RED } else { GREEN }, "center")?;
                     if polar {
-                        let vv = View { o: [0.0; 3], cx: 0.0, cy: 0.0, sc: 1.0, ..v };
+                        let vv = View { o: [0.0; 3], cx: 0.0, cy: 0.0, sc: 1.0, ..v.clone() };
                         let sv = vv.p(net);
                         let k = 90.0 / nl.max(1e-9);
                         let (dx, dy) = (sv.0 * k, sv.1 * k);

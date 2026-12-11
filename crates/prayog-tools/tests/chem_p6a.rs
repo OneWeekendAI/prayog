@@ -194,8 +194,8 @@ fn polarity_verdicts() {
         let d = data(json!({"mode": "polarity", "molecule": k}));
         assert_eq!(d["polar"], polar, "tool {k}");
     }
-    // the electronegativity model sees only unlike bonds: O3 (really slightly polar) has none
-    assert!(!mo::is_polar(&mol("O3")));
+    // ozone has no polar bonds by electronegativity, but the lone pair on the bent central atom makes it polar (0.53 D); see chem_p6b
+    assert!(mo::is_polar(&mol("O3")));
     // EN differences come from the element data (Pauling): O-H 3.44 - 2.20
     let dips = mo::bond_dipoles(&mol("H2O"));
     close(dips[0].2, 1.24, 1e-9, "O-H");
@@ -352,9 +352,8 @@ fn cards_flat_style_and_text_size() {
 #[test]
 fn chem_count() {
     let names: Vec<&str> = prayog_tools::registry().iter().filter(|t| t.toolset == "chemistry").map(|t| t.name).collect();
-    assert_eq!(&names[9..], ["chem_molecule"]);
-    assert_eq!(prayog_tools::toolsets().iter().find(|t| t.0 == "chemistry").map(|t| t.1), Some(10));
-    assert_eq!(prayog_tools::registry().len(), 290);
+    assert_eq!(names[9], "chem_molecule");
+    // the totals are checked in chem_p6b
 }
 
 #[test]

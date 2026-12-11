@@ -525,9 +525,38 @@ pub fn bond_dipoles(m: &Mol) -> Vec<(usize, usize, f64)> {
         .collect()
 }
 
-/// Vector sum of the bond dipoles (in electronegativity units).
+/// Is the shape of the central atom one of the symmetric ones (AX2, AX3, AX4, AX5, AX6, AX4E2, AX2E3, diatomic)? With identical
+/// outer atoms their bond dipoles cancel. The others (bent, trigonal pyramidal, see-saw, T-shaped, square pyramidal) never cancel.
+pub fn symmetric_shape(m: &Mol, c: usize) -> bool {
+    let x = neighbours(m, c).len();
+    let e = m.atoms[c].lp as usize;
+    matches!((x, e), (0 | 1, _) | (2, 0) | (3, 0) | (4, 0) | (5, 0) | (6, 0) | (4, 2) | (2, 3))
+}
+
+/// The shape-based part of the polarity: a lone pair on the central atom in a non-symmetric shape gives a dipole even when
+/// every bond is non-polar (ozone, about 0.5 D). Points from the centre toward the ligands, a fixed 0.3 in electronegativity
+/// units (a qualitative estimate); zero for the symmetric shapes and for a centre without a lone pair.
+fn lone_pair_dipole(m: &Mol) -> V3 {
+    let c = m.center;
+    if m.atoms[c].lp == 0 || symmetric_shape(m, c) {
+        return [0.0; 3];
+    }
+    let s = neighbours(m, c).iter().fold([0.0; 3], |a, &j| add(a, unit(sub(m.atoms[j].pos, m.atoms[c].pos))));
+    if len(s) < 1e-9 {
+        return [0.0; 3];
+    }
+    scale(unit(s), 0.3)
+}
+
+/// Vector sum of the bond dipoles (in electronegativity units). When the bond dipoles cancel (identical atoms, like ozone)
+/// the lone-pair term of the shape decides (see `lone_pair_dipole`).
 pub fn net_dipole(m: &Mol) -> V3 {
-    bond_dipoles(m).iter().fold([0.0; 3], |s, &(i, j, d)| add(s, scale(unit(sub(m.atoms[j].pos, m.atoms[i].pos)), d)))
+    let bonds = bond_dipoles(m).iter().fold([0.0; 3], |s, &(i, j, d)| add(s, scale(unit(sub(m.atoms[j].pos, m.atoms[i].pos)), d)));
+    if len(bonds) > 0.05 {
+        bonds
+    } else {
+        add(bonds, lone_pair_dipole(m))
+    }
 }
 
 pub fn is_polar(m: &Mol) -> bool {

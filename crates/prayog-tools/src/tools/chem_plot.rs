@@ -24,12 +24,22 @@ pub(super) fn frame(d: &mut Doc, cm: &Common, id: &str, wid: &str, ttl: &str, li
     card(&mut c, d, &su, "main", &l)?;
     card(&mut c, d, &su, "side", &r)?;
     let t = su.start;
-    title(&mut c, d, &l, "title", ttl, t)?;
+    if ttl.contains('\\') {
+        // a title with a formula: typeset (`\text{Lewis structure: }\ce{NO3-}`)
+        math(&mut c, d, &l, "title", ttl, 28.0, l.h() - 40.0, 26.0, "#e8eaed", "left", t)?;
+    } else {
+        title(&mut c, d, &l, "title", ttl, t)?;
+    }
     title(&mut c, d, &r, "rtitle", "Readouts", t)?;
     // wrap to the card width, keep what fits in the height
     let per = (((r.w() - 40.0) / tw("0", 20.0)).floor() as usize).max(12);
     let mut rows: Vec<(String, &str)> = vec![];
     for (text, col) in lines {
+        if text.starts_with('\\') {
+            // a typeset line (formula): kept whole
+            rows.push((text.clone(), col));
+            continue;
+        }
         let mut cur = String::new();
         for w in text.split(' ') {
             if !cur.is_empty() && cur.chars().count() + 1 + w.chars().count() > per {
@@ -44,7 +54,12 @@ pub(super) fn frame(d: &mut Doc, cm: &Common, id: &str, wid: &str, ttl: &str, li
     }
     let max_rows = (((r.h() - 96.0) / 34.0).floor() as usize).max(4);
     for (i, (text, col)) in rows.iter().take(max_rows).enumerate() {
-        txt(&mut c, d, &r, &format!("rd{}", i + 1), text, 24.0, r.h() - 96.0 - 34.0 * i as f64, 20.0, col, "left", t)?;
+        let y = r.h() - 96.0 - 34.0 * i as f64;
+        if text.starts_with('\\') {
+            math(&mut c, d, &r, &format!("rd{}", i + 1), text, 24.0, y, 22.0, col, "left", t)?;
+        } else {
+            txt(&mut c, d, &r, &format!("rd{}", i + 1), text, 24.0, y, 20.0, col, "left", t)?;
+        }
     }
     Ok((su, c, l, r))
 }
