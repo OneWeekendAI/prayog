@@ -583,6 +583,7 @@ impl View {
     }
 }
 
+#[derive(Clone)]
 enum Prim {
     Ball { x: f64, y: f64, r: f64, sym: String, m: M3 },
     Stick { a: (f64, f64), b: (f64, f64), ord: u8, a3: V3, b3: V3 },
@@ -675,9 +676,59 @@ impl Model {
         self.prims.push((depth, Prim::Poly { pts: up, fill: fill.into(), op, m: vec![] }));
     }
     fn emit(mut self, p: &mut Pen, v: &View) -> Result<()> {
-        self.prims.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
-        let tr = v.spin.clone();
-        for (_, pr) in self.prims {
+        let Some(t) = v.spin.clone() else {
+            self.prims.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+            for (_, pr) in self.prims {
+                emit_one(p, v, pr)?;
+            }
+            return Ok(());
+        };
+        // A spinning picture draws the whole model once per slice of the turn, each slice sorted back to front for its own
+        // middle angle and visible only while the spin angle is inside it, so the depth order is right all the way round.
+        let tau = std::f64::consts::TAU;
+        for seg in 0..SPIN_SLICES {
+            let (lo, hi) = (tau * seg as f64 / SPIN_SLICES as f64, tau * (seg + 1) as f64 / SPIN_SLICES as f64);
+            let mid = 0.5 * (lo + hi);
+            let mut order: Vec<(f64, usize)> = self.prims.iter().enumerate().map(|(i, (_, pr))| (pr.depth_at(v, mid), i)).collect();
+            order.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+            let opx = format!("step(mod({t},{tau:.7})-{lo:.7})*(1-step(mod({t},{tau:.7})-{hi:.7}))");
+            for (_, i) in order {
+                let before = p.c.created.len();
+                emit_one(p, v, self.prims[i].1.clone())?;
+                let ids: Vec<String> = p.c.created[before..].to_vec();
+                for id in ids {
+                    if let Some(o) = p.d.objects_mut().iter_mut().find(|o| o["id"] == id.as_str()) {
+                        o["opacity"] = json!(opx);
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Number of slices of a full spin turn, each with its own back-to-front order.
+pub(super) const SPIN_SLICES: usize = 12;
+
+impl Prim {
+    /// Depth (larger is nearer the viewer) when the picture is turned by `th` radians about the vertical axis.
+    fn depth_at(&self, v: &View, th: f64) -> f64 {
+        let (cp, sp) = (v.pitch.cos(), v.pitch.sin());
+        let d = |m: M3| -(m.0 * th.sin() + m.1 * th.cos()) * cp + m.2 * sp;
+        match self {
+            Prim::Ball { m, .. } => d(*m),
+            Prim::Stick { a3, b3, .. } => 0.5 * (d(v.m(*a3)) + d(v.m(*b3))),
+            Prim::Poly { m, .. } if !m.is_empty() => m.iter().map(|q| d(*q)).sum::<f64>() / m.len() as f64,
+            Prim::Poly { .. } => 0.0,
+        }
+    }
+}
+
+/// Draws one primitive (animated with the spin tracker when the view spins).
+fn emit_one(p: &mut Pen, v: &View, pr: Prim) -> Result<()> {
+    let tr = v.spin.clone();
+    {
+        {
             match pr {
                 Prim::Ball { x, y, r, sym, m } => match &tr {
                     None => p.ball(x, y, r, &sym)?,
@@ -732,8 +783,8 @@ impl Model {
                 },
             }
         }
-        Ok(())
     }
+    Ok(())
 }
 
 fn model_points(m: &Mol, extra: f64) -> Vec<(V3, f64)> {

@@ -6,6 +6,7 @@ pub mod elements;
 pub mod lattice;
 pub mod molecule;
 pub mod orbital;
+pub mod organic;
 pub mod react;
 pub mod solution;
 
