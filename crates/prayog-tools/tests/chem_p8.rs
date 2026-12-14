@@ -16,7 +16,7 @@ fn texts(s: &Session) -> Vec<String> {
 }
 
 /// Words that look like a formula to the lint but are not: reaction-type names and the like.
-const WORDS: [&str; 20] = ["SN1", "SN2", "E1", "E2", "E1cB", "3D", "2D", "1D", "AB2", "AB3", "AB4", "AB5", "AB6", "AX2E2", "V1", "V2", "R1", "R2", "R3", "Q0"];
+const WORDS: [&str; 19] = ["SN1", "SN2", "E1", "E2", "E1cB", "3D", "2D", "1D", "AB2", "AB3", "AB4", "AB5", "AB6", "AX2E2", "V1", "V2", "R1", "R2", "R3"];
 
 /// Why `text` holds a formula that should have been typeset with `\ce`, if it does: an element symbol directly followed by a
 /// digit (KNO3, CH2CH3), a mass number before a symbol (13C, 35Cl+), or a bare ion (H+, Na+).
@@ -47,6 +47,21 @@ fn bare_formula(text: &str) -> Option<String> {
     None
 }
 
+/// Maths written as plain text: a caret ("x^2") or a bare subscript-zero symbol ("Q0", "K0", "[A]0"); these are typeset instead.
+fn plain_maths(text: &str) -> Option<String> {
+    if text.contains('^') {
+        return Some(format!("caret in {text:?}"));
+    }
+    for raw in text.split(|c: char| c.is_whitespace() || c == '=' || c == ',' || c == ';' || c == ':') {
+        let w = raw.trim_matches(|c: char| "()".contains(c));
+        let ch: Vec<char> = w.chars().collect();
+        if (ch.len() == 2 && ch[0].is_ascii_uppercase() && ch[1] == '0') || w.ends_with("]0") {
+            return Some(format!("{w:?} in {text:?}"));
+        }
+    }
+    None
+}
+
 /// A temperature written with a bare "C" (25 C, 100 C) instead of "°C". Coulombs ("Q = 965 C") are allowed after "=".
 fn bare_celsius(text: &str) -> Option<String> {
     let w: Vec<&str> = text.split_whitespace().collect();
@@ -64,6 +79,10 @@ fn lint_catches_plain_formulas() {
     for bad in ["KNO3", "[N2O4] rises", "CH3+", "35Cl+ 37Cl+", "13C", "H+ adds", "CH2CH3"] {
         assert!(bare_formula(bad).is_some(), "{bad}");
     }
+    for bad in ["-46 x^2 + 100 x - 50 = 0", "Q0 = 0.5", "K0 = 3", "[A]0 - kt", "rate = k [A]^n"] {
+        assert!(plain_maths(bad).is_some(), "{bad}");
+    }
+    assert!(plain_maths("x = 0.5 M (quadratic)").is_none());
     for ok in ["SN2 step", "pH 7", "E° = 1.10 V", "3D model", "step 2: the base takes H", "boiling point (°C)", "25 °C", "n = 2"] {
         assert!(bare_formula(ok).is_none(), "{ok}: {:?}", bare_formula(ok));
     }
@@ -144,6 +163,10 @@ fn no_readout_in_any_chemistry_tool_has_a_plain_text_formula() {
             if let Some(w) = bare_formula(&t) {
                 bad.push(format!("{tool} {args}: {w}"));
             }
+            // maths typesetting is swept so far in the equilibrium, kinetics and mechanism tools
+            if let Some(w) = plain_maths(&t).filter(|_| ["chem_equilibrium", "chem_kinetics", "chem_mechanism"].contains(&tool)) {
+                bad.push(format!("{tool} {args}: {w}"));
+            }
             if let Some(w) = bare_celsius(&t) {
                 bad.push(format!("{tool} {args}: {w}"));
             }
@@ -222,9 +245,10 @@ fn showcase_images() {
         if only.as_ref().is_some_and(|o| !o.split(',').any(|x| name.contains(x))) {
             continue;
         }
-        let mut s = session("2.5d");
+        let style = std::env::var("SHOWCASE_STYLE").unwrap_or_else(|_| "2.5d".into());
+        let mut s = session(&style);
         let mut a = args.clone();
-        a["style"] = json!("2.5d");
+        a["style"] = json!(style);
         a["start"] = json!(0);
         if let Err(e) = call(&mut s, tool, a) {
             eprintln!("showcase {name}: {e}");
@@ -233,6 +257,6 @@ fn showcase_images() {
         let cp = prayog_core::Compiled::new(s.typed().unwrap());
         let dl = prayog_core::frame_compiled(&cp, cp.scene.duration);
         let img = prayog_raster::render(&dl, cp.scene.viewport.w, cp.scene.viewport.h, &cp.scene.background, 1800).unwrap();
-        std::fs::write(dir.join(format!("p8-{name}.png")), prayog_raster::encode_png(&img).unwrap()).unwrap();
+        std::fs::write(dir.join(format!("p8-{name}{}.png", if style == "2.5d" { String::new() } else { format!("-{style}") })), prayog_raster::encode_png(&img).unwrap()).unwrap();
     }
 }

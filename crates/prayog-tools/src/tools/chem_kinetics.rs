@@ -132,10 +132,10 @@ fn chem_kinetics(s: &mut Session, a: KineticsArgs) -> Result<Outcome> {
                     data["half_life"] = json!(th);
                     data["k"] = json!(ks);
                     let lines: Vec<(String, &str)> = vec![
-                        (format!("t1/2 = {} s, all three", sig(th, 4)), C_DOWN),
-                        (format!("k0 = {} M/s", sig(ks[0], 4)), PAL[0]),
-                        (format!("k1 = {} 1/s", sig(ks[1], 4)), PAL[1]),
-                        (format!("k2 = {} 1/(M s)", sig(ks[2], 4)), PAL[2]),
+                        (format!("$t_{{1/2}}$ = {} s, all three", sig(th, 4)), C_DOWN),
+                        (format!("$k_0$ = {} M/s", sig(ks[0], 4)), PAL[0]),
+                        (format!("$k_1$ = {} 1/s", sig(ks[1], 4)), PAL[1]),
+                        (format!("$k_2$ = {} 1/(M s)", sig(ks[2], 4)), PAL[2]),
                         ("zero: straight line down".into(), C_DIM),
                         ("first: constant half-life".into(), C_DIM),
                         ("second: half-life doubles".into(), C_DIM),
@@ -176,8 +176,8 @@ fn chem_kinetics(s: &mut Session, a: KineticsArgs) -> Result<Outcome> {
                     for w in 1..times.len() {
                         lines.push((format!("half-life {}: {} s", w + 1, sig(times[w] - times[w - 1], 4)), C_UP));
                     }
-                    lines.push((["[A] = [A]0 - kt", "[A] = [A]0 e^(-kt)", "1/[A] = 1/[A]0 + kt"][o as usize].into(), GREEN));
-                    lines.push((["t1/2 = [A]0 / 2k", "t1/2 = ln 2 / k", "t1/2 = 1 / (k [A]0)"][o as usize].into(), GREEN));
+                    lines.push((["$[A] = [A]_0 - kt$", "$[A] = [A]_0 e^{-kt}$", "$1/[A] = 1/[A]_0 + kt$"][o as usize].into(), GREEN));
+                    lines.push((["$t_{1/2} = [A]_0 / 2k$", "$t_{1/2} = \\ln 2 / k$", "$t_{1/2} = 1 / (k [A]_0)$"][o as usize].into(), GREEN));
                     lines.push((["half-life shrinks as [A] falls", "half-life does not depend on [A]", "half-life doubles each time"][o as usize].into(), C_DIM));
                     created = draw(s, &cm, &id, &wid, "Concentration against time", &lines, fade, &mut data, |c, d, l, _r, t| {
                         let y1 = l.h() - 130.0;
@@ -202,7 +202,7 @@ fn chem_kinetics(s: &mut Session, a: KineticsArgs) -> Result<Outcome> {
                         axes(c, d, l, "cb", &pb, "time t (s)", ["[A] (M)", "ln [A]", "1 / [A] (1/M)"][o as usize], &xt, &ticks_range(ya - pad, yb + pad, 4.0), t)?;
                         let tend = if o == 0 { a0 / k } else { tmax };
                         curve(c, d, l, "lin", &pb, &[(0.0, lin(a0)), (tend, lin(rx::conc_at(o, a0, k, tend).max(a0 * 1e-3)))], PAL[o as usize], 4.0, false, t)?;
-                        txt(c, d, l, "slope", ["slope = -k", "slope = -k", "slope = +k"][o as usize], pb.x1 - 4.0, pb.y1 - 18.0, 20.0, TXT, "right", t)?;
+                        txt(c, d, l, "slope", ["slope = $-k$", "slope = $-k$", "slope = $+k$"][o as usize], pb.x1 - 4.0, pb.y1 - 18.0, 20.0, TXT, "right", t)?;
                         txt(c, d, l, "straight", "a straight line", pb.x1 - 4.0, pb.y1 - 46.0, 20.0, C_DIM, "right", t)
                     })?;
                     summary = format!("Rate law `{id}`: order {o}, t1/2 = {} s", sig(th, 4));
@@ -214,7 +214,7 @@ fn chem_kinetics(s: &mut Session, a: KineticsArgs) -> Result<Outcome> {
             let r0 = pos(a.rate.unwrap_or(1.0), "rate")?;
             let names = ["zero order", "first order", "second order"];
             let rate = |o: u8, x: f64| r0 * (x / amax).powi(o as i32);
-            let mut lines: Vec<(String, &str)> = vec![("rate = k [A]^n".into(), C_DOWN), (format!("equal at [A] = {} M", sig(amax, 4)), C_DIM)];
+            let mut lines: Vec<(String, &str)> = vec![("$\\text{rate} = k[A]^n$".into(), C_DOWN), (format!("equal at [A] = {} M", sig(amax, 4)), C_DIM)];
             if let Some(o) = a.order {
                 data["order"] = json!(o);
                 data["rate_ratio"] = json!(2f64.powi(o as i32));
@@ -223,7 +223,7 @@ fn chem_kinetics(s: &mut Session, a: KineticsArgs) -> Result<Outcome> {
                 lines.push((["rate independent of [A]", "rate proportional to [A]", "rate proportional to [A] squared"][o as usize].into(), C_DIM));
             } else {
                 data["rate_ratio"] = json!([1, 2, 4]);
-                lines.push(("doubling [A] gives rate x1, x2, x4".into(), TXT));
+                lines.push(("doubling [A] gives rate $\\times 1$, $\\times 2$, $\\times 4$".into(), TXT));
                 lines.push(("zero: flat; first: line;".into(), C_DIM));
                 lines.push(("second: parabola".into(), C_DIM));
             }
@@ -245,7 +245,7 @@ fn chem_kinetics(s: &mut Session, a: KineticsArgs) -> Result<Outcome> {
                         dot(c, d, l, &format!("md{i}"), px, py, 7.0, C_DOWN, t)?;
                         txt(c, d, l, &format!("ml{i}"), &format!("[A] = {}: rate {}", sig(x, 3), sig(y, 3)), px + 12.0, (py - 22.0).max(pl.y0 + 24.0), 20.0, C_DOWN, "left", t)?;
                     }
-                    txt(c, d, l, "dbl", &format!("2 x [A]: rate x {}", 2i32.pow(o as u32)), pl.x0 + 14.0, pl.y1 - 10.0, 24.0, GREEN, "left", t)?;
+                    txt(c, d, l, "dbl", &format!("2 $\\times$ [A]: rate $\\times$ {}", 2i32.pow(o as u32)), pl.x0 + 14.0, pl.y1 - 10.0, 24.0, GREEN, "left", t)?;
                 } else {
                     legend(c, d, l, "lg", &[(names[0], PAL[0]), (names[1], PAL[1]), (names[2], PAL[2])], pl.x0 + 30.0, pl.y1 - 10.0, t)?;
                 }
@@ -287,14 +287,14 @@ fn chem_kinetics(s: &mut Session, a: KineticsArgs) -> Result<Outcome> {
             data["k_max"] = json!(kmax);
             data["slope"] = json!(slope);
             let lines: Vec<(String, &str)> = vec![
-                (format!("Ea = {} kJ/mol", sig(ea_j / 1000.0, 4)), C_DOWN),
+                (format!("$E_a$ = {} kJ/mol", sig(ea_j / 1000.0, 4)), C_DOWN),
                 (format!("A = {:.3e} 1/s", pre), C_UP),
                 (format!("k({}) = {:.3e}", sig(tlo, 4), kmin), TXT),
                 (format!("k({}) = {:.3e}", sig(thi, 4), kmax), TXT),
                 (format!("k rises x {} over the range", sig(kmax / kmin, 3)), GREEN),
-                ("ln k = ln A - (Ea/R)(1/T)".into(), GREEN),
-                (format!("slope = -Ea/R = {} K", sig(slope, 4)), GREEN),
-                ("steeper line: larger Ea".into(), C_DIM),
+                ("$\\ln k = \\ln A - (E_a/R)(1/T)$".into(), GREEN),
+                (format!("slope = $-E_a/R$ = {} K", sig(slope, 4)), GREEN),
+                ("steeper line: larger $E_a$".into(), C_DIM),
             ];
             created = draw(s, &cm, &id, &wid, "Arrhenius equation", &lines, fade, &mut data, |c, d, l, _r, t| {
                 let y1 = l.h() - 130.0;
@@ -315,7 +315,7 @@ fn chem_kinetics(s: &mut Session, a: KineticsArgs) -> Result<Outcome> {
                 let (p1, p2) = (pb.px(xa, ya), pb.px(xb, yb));
                 line(c, d, l, "run", &[p1, (p2.0, p1.1)], C_DIM, 1.5, true, t)?;
                 line(c, d, l, "rise", &[(p2.0, p1.1), p2], C_DIM, 1.5, true, t)?;
-                txt(c, d, l, "sl", &format!("slope = -Ea/R = {} K", sig(slope, 4)), pb.x0 + 14.0, pb.y0 + 30.0, 20.0, TXT, "left", t)
+                txt(c, d, l, "sl", &format!("slope = $-E_a/R$ = {} K", sig(slope, 4)), pb.x0 + 14.0, pb.y0 + 30.0, 20.0, TXT, "left", t)
             })?;
             summary = format!("Arrhenius `{id}`: Ea = {} kJ/mol", sig(ea_j / 1000.0, 4));
         }
@@ -332,11 +332,11 @@ fn chem_kinetics(s: &mut Session, a: KineticsArgs) -> Result<Outcome> {
             data["fraction_t2"] = json!(f2);
             data["ea_kj"] = json!(ea);
             let lines: Vec<(String, &str)> = vec![
-                (format!("Ea = {} kJ/mol", sig(ea, 4)), C_DOWN),
+                (format!("$E_a$ = {} kJ/mol", sig(ea, 4)), C_DOWN),
                 (format!("{} K: kT = {} kJ/mol", sig(t1, 4), sig(kt1, 3)), PAL[0]),
-                (format!("   above Ea: {} %", sig(f1 * 100.0, 3)), PAL[0]),
+                (format!("   above $E_a$: {} %", sig(f1 * 100.0, 3)), PAL[0]),
                 (format!("{} K: kT = {} kJ/mol", sig(t2, 4), sig(kt2, 3)), PAL[2]),
-                (format!("   above Ea: {} %", sig(f2 * 100.0, 3)), PAL[2]),
+                (format!("   above $E_a$: {} %", sig(f2 * 100.0, 3)), PAL[2]),
                 (format!("{} times more can react", sig(f2 / f1, 3)), GREEN),
                 ("area under each curve = 1".into(), C_DIM),
                 ("hotter: peak lower, tail longer".into(), C_DIM),
@@ -356,7 +356,7 @@ fn chem_kinetics(s: &mut Session, a: KineticsArgs) -> Result<Outcome> {
                 }
                 let (ex, _) = pl.px(ea, 0.0);
                 line(c, d, l, "ea", &[(ex, pl.y0), (ex, pl.y1)], C_DOWN, 3.0, true, t)?;
-                txt(c, d, l, "eat", &format!("Ea = {} kJ/mol", sig(ea, 4)), ex + 10.0, pl.y1 - 6.0, 20.0, C_DOWN, "left", t)?;
+                txt(c, d, l, "eat", &format!("$E_a$ = {} kJ/mol", sig(ea, 4)), ex + 10.0, pl.y1 - 6.0, 20.0, C_DOWN, "left", t)?;
                 legend(c, d, l, "lg", &[(&format!("{} K", sig(t1, 4)), PAL[0]), (&format!("{} K", sig(t2, 4)), PAL[2])], pl.x1 - 130.0, pl.y1 - 60.0, t)
             })?;
             summary = format!("Energy distribution `{id}`: {} % above Ea at {} K, {} % at {} K", sig(f1 * 100.0, 3), sig(t1, 4), sig(f2 * 100.0, 3), sig(t2, 4));
@@ -373,7 +373,7 @@ fn chem_kinetics(s: &mut Session, a: KineticsArgs) -> Result<Outcome> {
             data["fraction_ea"] = json!(fe);
             data["effective"] = json!(eff);
             let lines: Vec<(String, &str)> = vec![
-                (format!("Ea = {} kJ/mol at {} K", sig(ea, 4), sig(tk, 4)), C_DOWN),
+                (format!("$E_a$ = {} kJ/mol at {} K", sig(ea, 4), sig(tk, 4)), C_DOWN),
                 (format!("enough energy: {:.3e}", fe), C_UP),
                 (format!("right orientation: {}", sig(p, 3)), C_UP),
                 (format!("effective: {:.3e}", eff), GREEN),
@@ -404,7 +404,7 @@ fn half_marker(c: &mut Ctx, d: &mut Doc, l: &Card, pl: &Plot, n: &str, x: f64, y
 fn collision(c: &mut Ctx, d: &mut Doc, l: &Card, t: f64) -> Result<()> {
     let gap = 18.0;
     let pw = (l.w() - 56.0 - 2.0 * gap) / 3.0;
-    let cases = [("too little energy", "E below Ea", 1), ("wrong orientation", "Z hits X, not Y", 2), ("effective collision", "E above Ea, Z hits Y", 3)];
+    let cases = [("too little energy", "E below $E_a$", 1), ("wrong orientation", "Z hits X, not Y", 2), ("effective collision", "E above $E_a$, Z hits Y", 3)];
     let (yb, ya) = (l.h() - 250.0, l.h() - 420.0);
     for (i, (ttl, why, kind)) in cases.into_iter().enumerate() {
         let x0 = 28.0 + i as f64 * (pw + gap);

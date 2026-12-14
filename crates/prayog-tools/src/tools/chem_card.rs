@@ -210,7 +210,8 @@ fn plain_text(c: &mut Ctx, d: &mut Doc, cd: &Card, name: &str, text: &str, x: f6
 /// (plain numbers, counts and configurations need no unit, and the unit lint leaves tick labels alone).
 #[allow(clippy::too_many_arguments)]
 pub(super) fn txt(c: &mut Ctx, d: &mut Doc, cd: &Card, name: &str, text: &str, x: f64, y: f64, size: f64, color: &str, align: &str, t: f64) -> Result<()> {
-    if let Some(rs) = runs(text) {
+    let rs = if text.contains('$') { Some(text.split('$').enumerate().filter(|(i, p)| i % 2 == 1 || !p.is_empty()).map(|(i, p)| (i % 2 == 1, p.to_string())).collect::<Vec<_>>()) } else { runs(text) };
+    if let Some(rs) = rs {
         // the width of a run of words, spaces included
         let wd = |s: &str| tw(&format!("|{s}|"), size) - tw("||", size);
         let widths: Vec<f64> = rs.iter().map(|(f, s)| if *f { math_width(s, size) } else { wd(s) }).collect();

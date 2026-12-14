@@ -265,12 +265,12 @@ fn chem_equilibrium(s: &mut Session, a: EquilibriumArgs) -> Result<Outcome> {
             data["solved_balance"] = json!(r.solved);
             let mut lines: Vec<(String, &str)> = vec![
                 (format!("K = {}", sig(k, 4)), C_DOWN),
-                (format!("Q0 = {}", if q0.is_finite() { sig(q0, 4) } else { "infinite".to_string() }), TXT),
+                (format!("$Q_0$ = {}", if q0.is_finite() { sig(q0, 4) } else { "infinite".to_string() }), TXT),
                 (shift_text(sh).to_string(), if sh == "none" { GREEN } else { C_UP }),
                 (format!("x = {} M ({})", sig(sol.x, 5), sol.method), GREEN),
             ];
             if let Some([qa, qb, qc]) = sol.quad {
-                lines.push((format!("{} x^2 {} {} x {} {} = 0", sig(qa, 4), if qb < 0.0 { "-" } else { "+" }, sig(qb.abs(), 4), if qc < 0.0 { "-" } else { "+" }, sig(qc.abs(), 4)), C_DIM));
+                lines.push((format!("${} x^2 {} {} x {} {} = 0$", sig(qa, 4), if qb < 0.0 { "-" } else { "+" }, sig(qb.abs(), 4), if qc < 0.0 { "-" } else { "+" }, sig(qc.abs(), 4)), C_DIM));
             }
             for (n, v) in r.names.iter().zip(&sol.eq) {
                 lines.push((format!("[{n}] = {} M", sig(*v, 4)), PAL[1]));
@@ -290,10 +290,9 @@ fn chem_equilibrium(s: &mut Session, a: EquilibriumArgs) -> Result<Outcome> {
                 for i in 0..n {
                     heads.push(Cell::new(format!("\\ce{{{}}}", r.names[i]), TXT));
                     let cx = if r.coefs[i] == 1 { "x".to_string() } else { format!("{}x", r.coefs[i]) };
-                    let sign = if i < r.nl { "-" } else { "+" };
                     ini.push(Cell::new(sig(init[i], 3), TXT));
-                    chg.push(Cell::new(format!("{sign}{cx}"), C_UP));
-                    eqs.push(Cell::new(if init[i] == 0.0 { if i < r.nl { format!("-{cx}") } else { cx.clone() } } else { format!("{} {sign} {cx}", sig(init[i], 3)) }, TXT));
+                    chg.push(Cell::new(format!("{}{cx}", if i < r.nl { "\u{2212}" } else { "+" }), C_UP));
+                    eqs.push(Cell::new(if init[i] == 0.0 { if i < r.nl { format!("\u{2212}{cx}") } else { cx.clone() } } else { format!("{} {} {cx}", sig(init[i], 3), if i < r.nl { "\u{2212}" } else { "+" }) }, TXT));
                     val.push(Cell::new(sig(sol.eq[i], 4), PAL[1]));
                 }
                 let rh = 52.0;
@@ -303,7 +302,7 @@ fn chem_equilibrium(s: &mut Session, a: EquilibriumArgs) -> Result<Outcome> {
                 math(c, d, l, "kx", &k_tex(&r), 28.0, ky, 34.0, TXT, "left", t)?;
                 txt(c, d, l, "kv", &format!("= {}", sig(k, 4)), 28.0 + math_width(&k_tex(&r), 34.0) + 16.0, ky, 30.0, C_DOWN, "left", t)?;
                 txt(c, d, l, "xs", &format!("solving for x gives x = {} M", sig(sol.x, 5)), 28.0, ky - 76.0, 26.0, GREEN, "left", t)?;
-                txt(c, d, l, "qs", &format!("Q0 = {} {} K: {}", if q0.is_finite() { sig(q0, 3) } else { "inf".into() }, match sh { "right" => "<", "left" => ">", _ => "=" }, shift_text(sh)), 28.0, ky - 118.0, 22.0, C_UP, "left", t)
+                txt(c, d, l, "qs", &format!("$Q_0 = {} {} K$: {}", if q0.is_finite() { sig(q0, 3) } else { "\\infty".into() }, match sh { "right" => "<", "left" => ">", _ => "=" }, shift_text(sh)), 28.0, ky - 118.0, 22.0, C_UP, "left", t)
             })?;
             summary = format!("ICE table `{id}`: x = {} M ({}), shift {sh}", sig(sol.x, 5), sol.method);
         }

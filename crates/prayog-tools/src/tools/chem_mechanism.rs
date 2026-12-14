@@ -149,6 +149,8 @@ struct Arr {
     up: (f64, f64),
     /// Extra clearance (px) between the arrow head and the label it points at.
     gap: f64,
+    /// How far (px) the curve bulges; 0 picks it from the arrow length.
+    mag: f64,
 }
 
 struct Step {
@@ -158,12 +160,17 @@ struct Step {
 }
 
 fn ar(from: Pt, to: Pt, pair: bool, up: (f64, f64)) -> Arr {
-    Arr { from, to, pair, up, gap: 0.0 }
+    Arr { from, to, pair, up, gap: 0.0, mag: 0.0 }
 }
 
 /// An arrow whose head stops `gap` px further from the label it points at.
 fn arg(from: Pt, to: Pt, pair: bool, up: (f64, f64), gap: f64) -> Arr {
-    Arr { from, to, pair, up, gap }
+    Arr { from, to, pair, up, gap, mag: 0.0 }
+}
+
+/// An arrow with `gap` clearance at the head and a fixed bulge of `mag` px.
+fn argm(from: Pt, to: Pt, pair: bool, up: (f64, f64), gap: f64, mag: f64) -> Arr {
+    Arr { from, to, pair, up, gap, mag }
 }
 const UP: (f64, f64) = (0.0, 1.0);
 const DOWN: (f64, f64) = (0.0, -1.0);
@@ -438,10 +445,12 @@ fn esterification() -> Mech {
     let proton = mo(sk(&[("H", "H+", 0.0, 0.0)], &[]));
     // tetrahedral intermediates: 0 C, 1 CH3, 2 OH up, 3 OH down, 4 O+ right, 5 C2H5, 6 H
     let tet = mo(sk(&[("C", "", 0.0, 0.0), ("C", "CH3", -1.5, 0.0), ("O", "OH", 0.0, 1.1), ("O", "OH", 0.0, -1.1), ("O", "O+", 1.8, 0.0), ("C", "C2H5", 3.2, 0.7), ("H", "H", 3.0, -0.7)], &[(0, 1, 1), (0, 2, 1), (0, 3, 1), (0, 4, 1), (4, 5, 1), (4, 6, 1)]));
+    // the same intermediate drawn wide for step 3: the ethyl group up and the H low right, so the two arrows have clear space
+    let tet3 = mo(sk(&[("C", "", 0.0, 0.0), ("C", "CH3", -1.5, 0.0), ("O", "OH", 0.0, 1.1), ("O", "OH", 0.0, -1.3), ("O", "O+", 2.4, 0.0), ("C", "C2H5", 2.7, 1.6), ("H", "H", 3.9, -1.1)], &[(0, 1, 1), (0, 2, 1), (0, 3, 1), (0, 4, 1), (4, 5, 1), (4, 6, 1)]));
     // after the proton transfer: 0 C, 1 CH3, 2 OH up, 3 OH2+ down, 4 OC2H5 right
     let tet2 = mo(sk(&[("C", "", 0.0, 0.0), ("C", "CH3", -1.5, 0.0), ("O", "OH", 0.0, 1.1), ("O", "OH2+", 0.0, -1.1), ("O", "OC2H5", 2.1, 0.0)], &[(0, 1, 1), (0, 2, 1), (0, 3, 1), (0, 4, 1)]));
     // the same intermediate with the two O further from the carbon, so that the two arrows of step 4 have room
-    let tet2w = mo(sk(&[("C", "", 0.0, 0.0), ("C", "CH3", -1.5, 0.0), ("O", "OH", 0.0, 1.45), ("O", "OH2+", 0.0, -1.45), ("O", "OC2H5", 2.7, 0.0)], &[(0, 1, 1), (0, 2, 1), (0, 3, 1), (0, 4, 1)]));
+    let tet2w = mo(sk(&[("C", "", 0.0, 0.0), ("C", "CH3", -1.5, 0.0), ("O", "OH", 0.0, 1.6), ("O", "OH2+", 0.0, -1.6), ("O", "OC2H5", 3.4, 0.0)], &[(0, 1, 1), (0, 2, 1), (0, 3, 1), (0, 4, 1)]));
     let pester = mo(sk(&[("C", "", 0.0, 0.0), ("C", "CH3", -1.5, 0.0), ("O", "OH+", 0.0, 1.1), ("O", "OC2H5", 2.1, 0.0)], &[(0, 1, 1), (0, 2, 2), (0, 3, 1)]));
     let steps = vec![
         Step {
@@ -456,13 +465,13 @@ fn esterification() -> Mech {
         },
         Step {
             title: "proton transfer".into(),
-            items: vec![It::M(tet.lp(3, 0.0, 2)), It::Go(String::new()), It::M(tet2.clone())],
-            arrows: vec![ar(Pt::Lp(0, 0), Pt::Atom(0, 6), true, DOWN), ar(Pt::Bond(0, 4, 6), Pt::Atom(0, 4), true, (1.0, 0.0))],
+            items: vec![It::M(tet3.lp(3, 0.0, 2)), It::Go(String::new()), It::M(tet2.clone())],
+            arrows: vec![argm(Pt::Lp(0, 0), Pt::Atom(0, 6), true, DOWN, 6.0, 14.0), argm(Pt::Bond(0, 4, 6), Pt::Atom(0, 4), true, (1.0, 0.0), 14.0, 30.0)],
         },
         Step {
             title: "water leaves".into(),
             items: vec![It::M(tet2w.lp(2, 0.0, 2)), It::Go(String::new()), It::M(pester), It::Plus, It::M(water())],
-            arrows: vec![ar(Pt::Lp(0, 0), Pt::Atom(0, 0), true, (1.0, 0.0)), arg(Pt::Bond(0, 0, 3), Pt::Atom(0, 3), true, (-1.0, 0.0), 10.0)],
+            arrows: vec![argm(Pt::Lp(0, 0), Pt::Bond(0, 0, 2), true, (1.0, 0.0), 0.0, 26.0), argm(Pt::Bond(0, 0, 3), Pt::Atom(0, 3), true, (1.0, 0.0), 10.0, 24.0)],
         },
     ];
     Mech {
@@ -584,7 +593,7 @@ fn draw_arrow(p: &mut Pen, a: &Arr, items: &[Option<Placed>], mols: &[Option<&Mo
     let (dx, dy) = (end0.0 - from.0, end0.1 - from.1);
     let len = dx.hypot(dy).max(1.0);
     let nrm = (-dy / len, dx / len);
-    let mag = (0.3 * len).clamp(16.0, 56.0f64.min(0.9 * l));
+    let mag = if a.mag > 0.0 { a.mag } else { (0.3 * len).clamp(16.0, 56.0f64.min(0.9 * l)) };
     let sign = if nrm.0 * a.up.0 + nrm.1 * a.up.1 >= 0.0 { 1.0 } else { -1.0 };
     let off = (nrm.0 * mag * sign, nrm.1 * mag * sign);
     let c1 = (from.0 + dx * 0.25 + off.0, from.1 + dy * 0.25 + off.1);
@@ -843,10 +852,15 @@ fn chem_mechanism(s: &mut Session, a: MechArgs) -> Result<Outcome> {
         let (w, h) = (l.w(), l.h());
         let rows = shown.len();
         let area_h = h - 72.0 - 12.0;
-        let rh = area_h / rows as f64;
+        // the esterification steps differ a lot in height: the tall ones (3 and 4) get more of it
+        let wts: Vec<f64> = shown.iter().map(|&k| if mode == "esterification" && rows > 1 { [3.4, 3.9, 4.4, 4.6][k.min(3)] } else { 1.0 }).collect();
+        let wsum: f64 = wts.iter().sum();
         let mut extra = 0.0;
+        let mut ytop = h - 72.0;
         for (r, &k) in shown.iter().enumerate() {
-            let y1 = h - 72.0 - r as f64 * rh;
+            let rh = area_h * wts[r] / wsum;
+            let y1 = ytop;
+            ytop -= rh;
             let t0 = su.start + if anim { r as f64 * step_time } else { 0.0 };
             if r > 0 {
                 let ly = y1 + 2.0;

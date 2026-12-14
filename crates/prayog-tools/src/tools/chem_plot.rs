@@ -35,7 +35,7 @@ pub(super) fn frame(d: &mut Doc, cm: &Common, id: &str, wid: &str, ttl: &str, li
     let per = (((r.w() - 40.0) / tw("0", 20.0)).floor() as usize).max(12);
     let mut rows: Vec<(String, &str)> = vec![];
     for (text, col) in lines {
-        if text.starts_with('\\') {
+        if text.starts_with('\\') || text.contains('$') {
             // a typeset line (formula): kept whole
             rows.push((text.clone(), col));
             continue;
