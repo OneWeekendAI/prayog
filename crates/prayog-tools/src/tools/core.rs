@@ -394,10 +394,13 @@ fn toolsets_disable(s: &mut Session, a: ToolsetNames) -> Result<Outcome> {
     Ok(Outcome::new(format!("disabled {}", if off.is_empty() { "nothing".into() } else { off.join(", ") })).warnings(warnings))
 }
 
+/// The "watch it live" section of `help` (also pinned by a test).
+pub const LIVE_PREVIEW_HELP: &str = "Live preview: to let the user watch the scene being built, call toolsets_enable([\"output\"]) then open_preview once, before building. The browser tab it opens redraws itself after every edit, undo or redo (preview_status shows connected tabs). Never start a dev server (npm run dev, vite, python -m http.server) and never reload the page.";
+
 fn help(_: &mut Session, a: HelpArgs) -> Result<Outcome> {
     let Some(topic) = a.topic else {
         let sets: Vec<String> = toolsets().iter().map(|(n, c)| format!("{n} ({c})")).collect();
-        return Ok(Outcome::new(format!("toolsets: {}. help {{topic}} for a tool or toolset; toolsets_enable to turn one on", sets.join(", ")))
+        return Ok(Outcome::new(format!("toolsets: {}. help {{topic}} for a tool or toolset; toolsets_enable to turn one on. {LIVE_PREVIEW_HELP}", sets.join(", ")))
             .data(json!({"toolsets": sets})));
     };
     if let Some(t) = find_tool(&topic) {

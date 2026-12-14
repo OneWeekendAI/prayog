@@ -133,7 +133,7 @@ fn mime(p: &Path) -> &'static str {
     }
 }
 
-const MISSING: &str = "<!doctype html><meta charset=utf-8><title>Prayog preview</title><body style=\"font-family:sans-serif;padding:2rem\"><h1>The web app is not built</h1><p>Run <code>cd web &amp;&amp; npm run build</code>, then reload this page.</p></body>";
+const MISSING: &str = "<!doctype html><meta charset=utf-8><title>Prayog preview</title><body style=\"font-family:sans-serif;padding:2rem\"><h1>The web app is not built</h1><p>Release downloads and the .mcpb bundle include the web app. In a source checkout only (contributors): run <code>cd web &amp;&amp; npm run build</code>, then reload this page. With <code>cargo install</code>, set <code>PRAYOG_WEB_DIST</code> to a built <code>web/dist</code>.</p></body>";
 
 async fn static_file(State(st): State<AppState>, uri: Uri) -> Response {
     serve_static(&st.dist, &uri)

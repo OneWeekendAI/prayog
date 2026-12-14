@@ -120,6 +120,10 @@ export_video({"format":"gif","width":640,"fps":15,"from":2,"to":7})   // exports
 export_vtt({}) ; export_contact_sheet({"frames":12,"path":"exports/img/my-lesson.png"})
 ```
 
+### Watch it live
+
+Ask your assistant to "open the live preview" (or just "let me watch it live in the browser"). It enables the `output` toolset and calls `open_preview` once; a browser tab opens and redraws itself after every edit, undo or redo, so you watch the scene take shape. It is served on `127.0.0.1` only (nothing leaves your machine) and is read-only. No dev server is needed: `npm run dev` is a contributor tool, not the live preview.
+
 ### Live preview
 
 In an MCP session, enable `output`, make sure the web app is built (the release archives and `.mcpb` already include it), then call `open_preview`. A browser tab opens at `http://127.0.0.1:<port>/?live=1` and redraws after every edit, undo or redo. `preview_status` shows the URL and connected tabs. Set `PRAYOG_PREVIEW_PORT` to fix the port. The tab is read-only and never touches the editor autosave.
@@ -140,7 +144,7 @@ Needs Rust (the toolchain is pinned in `rust-toolchain.toml`), Node 18+, the `wa
 scripts/clean.sh                  # clear old build output first
 cargo build --release -p prayog-mcp
 scripts/build-wasm.sh             # builds prayog-wasm into web/src/wasm
-cd web && npm ci && npm run dev   # the editor, with hot reload
+cd web && npm ci && npm run dev   # contributors only: the editor with hot reload (NOT the live preview)
 cd web && npm run build           # type-check and build web/dist (used by the preview and `prayog-mcp editor`)
 ```
 

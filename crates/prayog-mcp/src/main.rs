@@ -345,11 +345,12 @@ impl Prayog {
     }
 }
 
+/// Server instructions shown to the assistant. Keep the live-preview sentence: assistants otherwise start a dev server.
+pub(crate) const INSTRUCTIONS: &str = "Author Prayog math-animation scenes. The server holds a session scene with undo. Start with help and toolsets_list; toolsets_enable([\"object\",\"style\",\"number\"]) adds tools (the list changes). Loop: scene_new or scene_open -> edit with tools -> lint_scene -> render_frame / render_contact_sheet to look -> scene_save. scene_schema describes the IR; cas checks the math. To let the user watch live, call toolsets_enable([\"output\"]) then open_preview once, before building: the open tab redraws itself after every edit, so never start a dev server (npm run dev, vite, python -m http.server) or reload the page.";
+
 impl ServerHandler for Prayog {
     fn get_info(&self) -> ServerConfig {
-        ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_tool_list_changed().enable_prompts().enable_resources().build()).with_server_info(rmcp::model::Implementation::new("prayog", env!("CARGO_PKG_VERSION")).with_title("Prayog")).with_instructions(
-            "Author Prayog math-animation scenes. The server holds a session scene with undo. Start with help and toolsets_list; toolsets_enable([\"object\",\"style\",\"number\"]) adds tools (the list changes). Loop: scene_new or scene_open -> edit with tools -> lint_scene -> render_frame / render_contact_sheet to look -> scene_save. scene_schema describes the IR; cas checks the math.",
-        )
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_tool_list_changed().enable_prompts().enable_resources().build()).with_server_info(rmcp::model::Implementation::new("prayog", env!("CARGO_PKG_VERSION")).with_title("Prayog")).with_instructions(INSTRUCTIONS)
     }
 
     async fn list_tools(&self, _: Option<PaginatedRequestParams>, _: RequestContext<RoleServer>) -> Result<ListToolsResult, ErrorData> {
@@ -400,4 +401,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let service = Prayog::new(all).serve(rmcp::transport::stdio()).await?;
     service.waiting().await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod instructions_tests {
+    use super::INSTRUCTIONS;
+
+    #[test]
+    fn instructions_point_at_the_live_preview_and_forbid_dev_servers() {
+        assert!(INSTRUCTIONS.contains("open_preview"), "instructions must name open_preview");
+        assert!(INSTRUCTIONS.contains("toolsets_enable([\"output\"])"));
+        assert!(INSTRUCTIONS.contains("never start a dev server"));
+        assert!(INSTRUCTIONS.contains("npm run dev"));
+    }
 }

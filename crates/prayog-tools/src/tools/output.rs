@@ -76,7 +76,7 @@ pub struct PreviewStatusArgs {}
 
 pub fn defs() -> Vec<ToolDef> {
     vec![
-        host_tool!("open_preview", "output", 5, "Start the local live-preview server (127.0.0.1) and open the browser on it. The page shows the session scene and updates after every edit, undo or redo. Returns the URL. Safe to call again.", OpenPreviewArgs, r#"{"open_browser":true}"#),
+        host_tool!("open_preview", "output", 5, "THE way to show the user live progress: starts the built-in local live-preview server (127.0.0.1, read-only) and opens the browser on it. Call it once, before building; the page redraws itself after every edit, undo or redo, so do not restart it per edit, reload the page or start a dev server (npm run dev, vite, python -m http.server). Returns the URL; safe to call again. preview_status says whether a tab is connected.", OpenPreviewArgs, r#"{"open_browser":true}"#),
         host_tool!("preview_status", "output", 5, "Is the live preview running? Returns its URL, how many browser tabs are connected, and the scene revision.", PreviewStatusArgs, r#"{}"#),
         host_tool!("export_png", "output", 5, "Render the session scene at time t to a PNG file (and show it). Default path exports/<title>-t<t>.png.", ExportPngArgs, r#"{"t":4,"width":1280}"#),
         host_tool!("export_contact_sheet", "output", 5, "Render N evenly spaced frames as one labelled PNG grid file (and show it). Default path exports/<title>-sheet.png.", ExportSheetArgs, r#"{"frames":8,"width":1600,"path":"exports/img/my-lesson.png"}"#),
