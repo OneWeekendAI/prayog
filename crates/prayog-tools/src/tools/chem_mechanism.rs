@@ -147,6 +147,8 @@ struct Arr {
     pair: bool,
     /// The curve bulges this way.
     up: (f64, f64),
+    /// Extra clearance (px) between the arrow head and the label it points at.
+    gap: f64,
 }
 
 struct Step {
@@ -156,7 +158,12 @@ struct Step {
 }
 
 fn ar(from: Pt, to: Pt, pair: bool, up: (f64, f64)) -> Arr {
-    Arr { from, to, pair, up }
+    Arr { from, to, pair, up, gap: 0.0 }
+}
+
+/// An arrow whose head stops `gap` px further from the label it points at.
+fn arg(from: Pt, to: Pt, pair: bool, up: (f64, f64), gap: f64) -> Arr {
+    Arr { from, to, pair, up, gap }
 }
 const UP: (f64, f64) = (0.0, 1.0);
 const DOWN: (f64, f64) = (0.0, -1.0);
@@ -356,7 +363,7 @@ fn electrophilic(alkene: &str) -> Result<Mech> {
     let step1 = Step {
         title: "the pi bond attacks H+ of HBr".into(),
         items: vec![It::M(hbr), It::Plus, It::M(alk), It::Go(String::new()), It::M(cat.clone()), It::Plus, It::M(bromide())],
-        arrows: vec![ar(Pt::Bond(2, 0, 1), Pt::Atom(0, 1), true, UP), ar(Pt::Bond(0, 0, 1), Pt::Atom(0, 0), true, UP)],
+        arrows: vec![ar(Pt::Bond(2, 0, 1), Pt::Atom(0, 1), true, UP), arg(Pt::Bond(0, 0, 1), Pt::Atom(0, 0), true, UP, 14.0)],
     };
     let step2 = Step {
         title: "bromide attacks the carbocation".into(),
@@ -433,6 +440,8 @@ fn esterification() -> Mech {
     let tet = mo(sk(&[("C", "", 0.0, 0.0), ("C", "CH3", -1.5, 0.0), ("O", "OH", 0.0, 1.1), ("O", "OH", 0.0, -1.1), ("O", "O+", 1.8, 0.0), ("C", "C2H5", 3.2, 0.7), ("H", "H", 3.0, -0.7)], &[(0, 1, 1), (0, 2, 1), (0, 3, 1), (0, 4, 1), (4, 5, 1), (4, 6, 1)]));
     // after the proton transfer: 0 C, 1 CH3, 2 OH up, 3 OH2+ down, 4 OC2H5 right
     let tet2 = mo(sk(&[("C", "", 0.0, 0.0), ("C", "CH3", -1.5, 0.0), ("O", "OH", 0.0, 1.1), ("O", "OH2+", 0.0, -1.1), ("O", "OC2H5", 2.1, 0.0)], &[(0, 1, 1), (0, 2, 1), (0, 3, 1), (0, 4, 1)]));
+    // the same intermediate with the two O further from the carbon, so that the two arrows of step 4 have room
+    let tet2w = mo(sk(&[("C", "", 0.0, 0.0), ("C", "CH3", -1.5, 0.0), ("O", "OH", 0.0, 1.45), ("O", "OH2+", 0.0, -1.45), ("O", "OC2H5", 2.7, 0.0)], &[(0, 1, 1), (0, 2, 1), (0, 3, 1), (0, 4, 1)]));
     let pester = mo(sk(&[("C", "", 0.0, 0.0), ("C", "CH3", -1.5, 0.0), ("O", "OH+", 0.0, 1.1), ("O", "OC2H5", 2.1, 0.0)], &[(0, 1, 1), (0, 2, 2), (0, 3, 1)]));
     let steps = vec![
         Step {
@@ -443,7 +452,7 @@ fn esterification() -> Mech {
         Step {
             title: "attack".into(),
             items: vec![It::M(ethanol), It::Plus, It::M(acid("OH+")), It::Go(String::new()), It::M(tet.clone())],
-            arrows: vec![ar(Pt::Lp(0, 0), Pt::Atom(2, 0), true, UP), ar(Pt::Bond(2, 0, 2), Pt::Atom(2, 2), true, (1.0, 0.0))],
+            arrows: vec![ar(Pt::Lp(0, 0), Pt::Atom(2, 0), true, UP), arg(Pt::Bond(2, 0, 2), Pt::Atom(2, 2), true, (1.0, 0.0), 8.0)],
         },
         Step {
             title: "proton transfer".into(),
@@ -452,8 +461,8 @@ fn esterification() -> Mech {
         },
         Step {
             title: "water leaves".into(),
-            items: vec![It::M(tet2.lp(2, 0.0, 2)), It::Go(String::new()), It::M(pester), It::Plus, It::M(water())],
-            arrows: vec![ar(Pt::Lp(0, 0), Pt::Atom(0, 0), true, (1.0, 0.0)), ar(Pt::Bond(0, 0, 3), Pt::Atom(0, 3), true, (1.0, 0.0))],
+            items: vec![It::M(tet2w.lp(2, 0.0, 2)), It::Go(String::new()), It::M(pester), It::Plus, It::M(water())],
+            arrows: vec![ar(Pt::Lp(0, 0), Pt::Atom(0, 0), true, (1.0, 0.0)), arg(Pt::Bond(0, 0, 3), Pt::Atom(0, 3), true, (-1.0, 0.0), 10.0)],
         },
     ];
     Mech {
@@ -587,7 +596,7 @@ fn draw_arrow(p: &mut Pen, a: &Arr, items: &[Option<Placed>], mols: &[Option<&Mo
             let l = vx.hypot(vy).max(1e-6);
             let (hw, hh) = get(i)?.dr.half[k];
             let r = if hw > 0.0 { ell(hw + 7.0, hh + 5.0, vy.atan2(vx).to_degrees()) } else { 9.0 };
-            (c.0 + vx / l * (r + 5.0), c.1 + vy / l * (r + 5.0))
+            (c.0 + vx / l * (r + 5.0 + a.gap), c.1 + vy / l * (r + 5.0 + a.gap))
         }
         None => end0,
     };

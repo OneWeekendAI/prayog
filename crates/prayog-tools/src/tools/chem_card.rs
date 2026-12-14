@@ -103,15 +103,138 @@ pub(super) fn raise(d: &mut Doc, id: &str, base: &str) {
     set_style(d, id, slab_style(&crate::tools::look25::shade(base, 0.22), &crate::tools::look25::shade(base, -0.22), Some((3.0, 5.0, 0.45)), Some("#ffffff")));
 }
 
-/// Text with its visual middle at `y` (card px). Anything with a digit is marked as a tick label (plain numbers, counts and
-/// configurations need no unit, and the unit lint leaves tick labels alone).
+/// Words that look like a formula but are names or variables: reaction types, VSEPR classes, numbered quantities.
+const PLAIN_WORDS: [&str; 22] = ["SN1", "SN2", "E1", "E2", "E1cB", "3D", "2D", "1D", "AB", "AB2", "AB3", "AB4", "AB5", "AB6", "AX2E2", "V1", "V2", "R1", "R2", "R3", "Q0", "T1"];
+
+fn is_sym_at(ch: &[char], i: usize) -> Option<usize> {
+    if ch[i].is_ascii_uppercase() {
+        Some(if i + 1 < ch.len() && ch[i + 1].is_ascii_lowercase() { 2 } else { 1 })
+    } else {
+        None
+    }
+}
+
+/// True when `w` (no spaces) holds a formula written as plain text: a symbol directly followed by a digit (KNO3), a mass number
+/// before a symbol (13C, 35Cl+) or a bare ion (H+, Na+).
+fn formula_like(w: &str) -> bool {
+    let w = w.trim_matches(|c: char| "[]".contains(c));
+    if w.is_empty() || PLAIN_WORDS.contains(&w) {
+        return false;
+    }
+    if w == "OH-" {
+        return true;
+    }
+    let ch: Vec<char> = w.chars().collect();
+    for i in 0..ch.len() {
+        if let Some(n) = is_sym_at(&ch, i) {
+            let j = i + n;
+            if j < ch.len() && (ch[j].is_ascii_digit() || (matches!(ch[j], '+' | '\u{2212}') && j + 1 == ch.len() && (i == 0 || !ch[i - 1].is_ascii_alphabetic()))) {
+                return true;
+            }
+            if i > 0 && ch[..i].iter().all(|c| c.is_ascii_digit()) && n <= 2 {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// The `\ce{..}` source for a plain-text formula token.
+fn ce_of(core: &str) -> String {
+    let c = core.replace('\u{2212}', "-");
+    let ch: Vec<char> = c.chars().collect();
+    let nd = ch.iter().take_while(|x| x.is_ascii_digit()).count();
+    if nd > 0 && nd < ch.len() {
+        // mass number before one symbol and an optional charge
+        let rest: String = ch[nd..].iter().collect();
+        let sym = rest.trim_end_matches(['+', '-']);
+        if !sym.is_empty() && sym.chars().next().is_some_and(|x| x.is_ascii_uppercase()) && sym.chars().skip(1).all(|x| x.is_ascii_lowercase()) && sym.len() <= 2 {
+            return format!("\\ce{{^{{{}}}{}}}", ch[..nd].iter().collect::<String>(), rest);
+        }
+    }
+    // one symbol, digits, then a sign: a charge (Mg2+, O2-)
+    if let Some(n) = is_sym_at(&ch, 0) {
+        let mid: String = ch[n..].iter().collect();
+        if let Some(d) = mid.strip_suffix(['+', '-']) {
+            if !d.is_empty() && d.chars().all(|x| x.is_ascii_digit()) {
+                let sign = mid.chars().last().unwrap();
+                return format!("\\ce{{{}^{d}{sign}}}", ch[..n].iter().collect::<String>());
+            }
+        }
+    }
+    format!("\\ce{{{c}}}")
+}
+
+/// `text` cut into runs: plain words (false) and plain-text formulas as `\ce{..}` TeX (true). None when it holds no formula.
+fn runs(text: &str) -> Option<Vec<(bool, String)>> {
+    let mut out: Vec<(bool, String)> = vec![];
+    let mut plain = String::new();
+    let mut any = false;
+    for (k, word) in text.split(' ').enumerate() {
+        let sp = if k > 0 { " " } else { "" };
+        let lead = word.len() - word.trim_start_matches(['(', '"', '\'', '-']).len();
+        let (a, rest) = word.split_at(lead);
+        let tail = rest.len() - rest.trim_end_matches([')', ',', '.', ':', ';', '"', '\'']).len();
+        let (core, z) = rest.split_at(rest.len() - tail);
+        if formula_like(core) {
+            any = true;
+            plain.push_str(sp);
+            plain.push_str(a);
+            if !plain.is_empty() {
+                out.push((false, std::mem::take(&mut plain)));
+            }
+            out.push((true, ce_of(core)));
+            plain.push_str(z);
+        } else {
+            plain.push_str(sp);
+            plain.push_str(word);
+        }
+    }
+    if !plain.is_empty() {
+        out.push((false, plain));
+    }
+    any.then_some(out)
+}
+
 #[allow(clippy::too_many_arguments)]
-pub(super) fn txt(c: &mut Ctx, d: &mut Doc, cd: &Card, name: &str, text: &str, x: f64, y: f64, size: f64, color: &str, align: &str, t: f64) -> Result<()> {
+fn plain_text(c: &mut Ctx, d: &mut Doc, cd: &Card, name: &str, text: &str, x: f64, y: f64, size: f64, color: &str, align: &str, t: f64) -> Result<()> {
     let mut v = json!({"id": format!("{}_{name}", c.id), "type": "text", "text": text, "pos": [0, 0], "size": size, "align": align, "on": c.wid, "at": cd.pt(x, y - 0.33 * size), "color": color});
     if text.chars().any(|ch| ch.is_ascii_digit()) {
         v["label"] = json!("tick label");
     }
     c.add(d, v, false, t).map(|_| ())
+}
+
+/// Text with its visual middle at `y` (card px). A text with a plain-text formula in it (KNO3, 13C, H+) is laid out as runs:
+/// the words as text and each formula typeset with `\ce`, side by side. Anything with a digit is marked as a tick label
+/// (plain numbers, counts and configurations need no unit, and the unit lint leaves tick labels alone).
+#[allow(clippy::too_many_arguments)]
+pub(super) fn txt(c: &mut Ctx, d: &mut Doc, cd: &Card, name: &str, text: &str, x: f64, y: f64, size: f64, color: &str, align: &str, t: f64) -> Result<()> {
+    if let Some(rs) = runs(text) {
+        // the width of a run of words, spaces included
+        let wd = |s: &str| tw(&format!("|{s}|"), size) - tw("||", size);
+        let widths: Vec<f64> = rs.iter().map(|(f, s)| if *f { math_width(s, size) } else { wd(s) }).collect();
+        if rs.iter().all(|(f, s)| !*f || prayog_core::math::layout(s, true).is_ok()) {
+            let total: f64 = widths.iter().sum();
+            let mut x0 = match align {
+                "center" => x - total / 2.0,
+                "right" => x - total,
+                _ => x,
+            };
+            for (i, ((f, s), w)) in rs.iter().zip(&widths).enumerate() {
+                let nm = format!("{name}_{i}");
+                if *f {
+                    math(c, d, cd, &nm, s, x0, y, size, color, "left", t)?;
+                } else {
+                    let lead = wd(&" ".repeat(s.len() - s.trim_start().len()));
+                    plain_text(c, d, cd, &nm, s.trim(), x0 + lead, y, size, color, "left", t)?;
+                }
+                x0 += w;
+            }
+            return Ok(());
+        }
+    }
+    plain_text(c, d, cd, name, text, x, y, size, color, align, t)
 }
 
 pub(super) fn tw(text: &str, size: f64) -> f64 {

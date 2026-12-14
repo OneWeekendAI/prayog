@@ -303,7 +303,7 @@ fn chem_spectra(s: &mut Session, a: SpecArgs) -> Result<Outcome> {
             }
             lines.push(("n + 1 rule: n neighbouring H split a signal into n + 1 lines".into(), C_DIM));
             lines.push(("TMS is the zero".into(), C_DIM));
-            created = draw2(s, 0.30, &cm, &id, &wid, &format!("\\text{{1H NMR spectrum: }}{}", m.tex), &lines, fade, &mut data, |c, d, l, t, look| {
+            created = draw2(s, 0.30, &cm, &id, &wid, &format!("\\ce{{^1H}}\\text{{ NMR spectrum: }}{}", m.tex), &lines, fade, &mut data, |c, d, l, t, look| {
                 let mut p = Pen { c, d, cd: *l, t, k: 0, look };
                 let (w, h) = (l.w(), l.h());
                 let pl = Plot { x0: 50.0, y0: 100.0, x1: w - 36.0, y1: h - 80.0, xr: (12.0, -0.6), yr: (0.0, 100.0) };

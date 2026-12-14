@@ -154,7 +154,8 @@ fn errors_are_clear() {
     assert!(fail(&mut s, "chem_cell", json!({"mode": "bogus"})).contains("unknown mode"));
     assert!(fail(&mut s, "chem_cell", json!({"anode": "Xx"})).contains("unknown anode"));
     assert!(fail(&mut s, "chem_cell", json!({"cathode": "Unobtainium"})).contains("unknown cathode"));
-    assert!(fail(&mut s, "chem_cell", json!({"anode": "Cu", "cathode": "Zn"})).contains("not spontaneous"));
+    // a cathode with the lower E° is swapped automatically (see chem_p8), not an error
+    assert_eq!(run(&mut s, "chem_cell", json!({"anode": "Cu", "cathode": "Zn"})).data["swapped"], true);
     assert!(fail(&mut s, "chem_cell", json!({"anode": "Cu", "cathode": "Cu"})).contains("not spontaneous"));
     assert!(fail(&mut s, "chem_cell", json!({"anode_m": -1})).contains("positive"));
     assert!(fail(&mut s, "chem_cell", json!({"mode": "electrolysis", "electrolyte": "XYZ"})).contains("unknown electrolyte"));

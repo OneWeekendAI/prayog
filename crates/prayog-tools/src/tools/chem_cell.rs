@@ -4,6 +4,8 @@
 use super::chem_acidbase::pos;
 use super::chem_card::*;
 use super::chem_plot::*;
+
+const AMBER: &str = "#ffd166";
 use super::chem_reaction::sig;
 use super::physics_gauss::{fin, Card, Ctx};
 use crate::chemistry::electro as el;
@@ -17,7 +19,7 @@ use serde::Deserialize;
 use serde_json::json;
 
 pub fn defs() -> Vec<ToolDef> {
-    vec![tool!("chem_cell", "chemistry", 2, "Electrochemistry, `mode` galvanic | series | nernst | electrolysis | concentration_cell. `galvanic` (default): two half-cells with electrodes and solutions, a salt bridge with the ion flow, the wire and a voltmeter with the electron-flow arrow, anode (-, oxidation) and cathode (+, reduction) labels, both half-equations and the overall equation (as \\ce), E°cell = E°cathode - E°anode from a table of standard reduction potentials (Li, K, Ca, Na, Mg, Al, Zn, Fe, Ni, Sn, Pb, H2, Cu, I2, Fe3 (Fe3+/Fe2+), Ag, Br2, Cl2, Au, F2; give `anode` and `cathode`, default Zn and Cu; the cathode must have the higher E°), n, ΔG° = -nFE°, log K = nFE°/(RT ln 10), and with `anode_m` and `cathode_m` mol/L (default 1) at `temp_k` (default 298.15) the reaction quotient Q and the Nernst EMF E = E° - (RT/nF) ln Q shown on the voltmeter. `series`: the electrochemical series as a ladder of reduction half-reactions sorted by E° (`couples`, up to 16, default 15 common ones) with the `anode` and `cathode` rows highlighted and the direction of spontaneity as an arrow from the reducing agent up to the oxidising agent. `nernst`: E against log Q as a straight line with slope -RT/(nF ln 10) per decade for the `anode`/`cathode` cell at `temp_k`, E° at Q = 1, the point for the given concentrations and the equilibrium point where E = 0 and log K = nFE°/(RT ln 10), with ΔG = -nFE. `electrolysis`: a cell with a power supply for `electrolyte` (default NaCl; NaCl, KBr, KI, MgCl2, PbBr2, CuCl2, CuSO4, AgNO3, ZnSO4, Na2SO4, H2SO4, Al2O3), `molten` (default false: aqueous) showing what forms at each electrode (molten NaCl gives Na and Cl2; aqueous NaCl gives H2 and Cl2; aqueous CuSO4 gives Cu and O2) with the half-equations, and Faraday's law m = (Q/F)(M/n) for `current` A (default 2) and `time` s (default 965): charge, moles of electrons, and the mass of metal or the volume of gas (25 °C, 1 atm) at each electrode. `concentration_cell`: two half-cells of the same `metal` (default Cu) at `dilute_m` (default 0.01) and `conc_m` (default 1) mol/L: E = (RT/nF) ln(c conc / c dilute) with the dilute side as the anode. Needs a big drawing area (at least 900 by 520 px): make the world fill the canvas with phys_world rect [0, 0, 1280, 720], ground false, axes false, scale_bar false, axis_labels false. Static layout, revealed over 0.8 s and held `hold` seconds (default 5); 2.5D card look by default, `style: \"flat\"` opts out. Refuses an unknown mode, couple or electrolyte, a cell that is not spontaneous (swap anode and cathode), non-positive concentrations, currents and times, a molten salt that decomposes, and an option used in a mode that does not take it. Returns the mode and per mode: e0_cell, e0_cathode, e0_anode, n, delta_g_kj, log10_k, q, e_cell, anode, cathode, equation (galvanic, nernst); order, e0_cell (series); e, e_per_decade, log10_k, log10_q (nernst); charge_c, mol_electrons, cathode, anode with product, mol and mass_g or volume_l (electrolysis); e, n, ratio (concentration_cell).", CellArgs, r#"{"id":"gc","mode":"galvanic","anode":"Zn","cathode":"Cu"}"#, chem_cell)]
+    vec![tool!("chem_cell", "chemistry", 2, "Electrochemistry, `mode` galvanic | series | nernst | electrolysis | concentration_cell. `galvanic` (default): two half-cells with electrodes and solutions, a salt bridge with the ion flow, the wire and a voltmeter with the electron-flow arrow, anode (-, oxidation) and cathode (+, reduction) labels, both half-equations and the overall equation (as \\ce), E°cell = E°cathode - E°anode from a table of standard reduction potentials (Li, K, Ca, Na, Mg, Al, Zn, Fe, Ni, Sn, Pb, H2, Cu, I2, Fe3 (Fe3+/Fe2+), Ag, Br2, Cl2, Au, F2; give `anode` and `cathode`, default Zn and Cu; the cathode should have the higher E°: otherwise the electrodes are swapped and the readout says so, `swapped` in the data), n, ΔG° = -nFE°, log K = nFE°/(RT ln 10), and with `anode_m` and `cathode_m` mol/L (default 1) at `temp_k` (default 298.15) the reaction quotient Q and the Nernst EMF E = E° - (RT/nF) ln Q shown on the voltmeter. `series`: the electrochemical series as a ladder of reduction half-reactions sorted by E° (`couples`, up to 16, default 15 common ones) with the `anode` and `cathode` rows highlighted and the direction of spontaneity as an arrow from the reducing agent up to the oxidising agent. `nernst`: E against log Q as a straight line with slope -RT/(nF ln 10) per decade for the `anode`/`cathode` cell at `temp_k`, E° at Q = 1, the point for the given concentrations and the equilibrium point where E = 0 and log K = nFE°/(RT ln 10), with ΔG = -nFE. `electrolysis`: a cell with a power supply for `electrolyte` (default NaCl; NaCl, KBr, KI, MgCl2, PbBr2, CuCl2, CuSO4, AgNO3, ZnSO4, Na2SO4, H2SO4, Al2O3), `molten` (default false: aqueous) showing what forms at each electrode (molten NaCl gives Na and Cl2; aqueous NaCl gives H2 and Cl2; aqueous CuSO4 gives Cu and O2) with the half-equations, and Faraday's law m = (Q/F)(M/n) for `current` A (default 2) and `time` s (default 965): charge, moles of electrons, and the mass of metal or the volume of gas (25 °C, 1 atm) at each electrode. `concentration_cell`: two half-cells of the same `metal` (default Cu) at `dilute_m` (default 0.01) and `conc_m` (default 1) mol/L: E = (RT/nF) ln(c conc / c dilute) with the dilute side as the anode. Needs a big drawing area (at least 900 by 520 px): make the world fill the canvas with phys_world rect [0, 0, 1280, 720], ground false, axes false, scale_bar false, axis_labels false. Static layout, revealed over 0.8 s and held `hold` seconds (default 5); 2.5D card look by default, `style: \"flat\"` opts out. Refuses an unknown mode, couple or electrolyte, a cell whose anode and cathode have the same E°, non-positive concentrations, currents and times, a molten salt that decomposes, and an option used in a mode that does not take it. Returns the mode and per mode: e0_cell, e0_cathode, e0_anode, n, delta_g_kj, log10_k, q, e_cell, anode, cathode, equation (galvanic, nernst); order, e0_cell (series); e, e_per_decade, log10_k, log10_q (nernst); charge_c, mol_electrons, cathode, anode with product, mol and mass_g or volume_l (electrolysis); e, n, ratio (concentration_cell).", CellArgs, r#"{"id":"gc","mode":"galvanic","anode":"Zn","cathode":"Cu"}"#, chem_cell)]
 }
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
@@ -137,18 +139,22 @@ fn chem_cell(s: &mut Session, a: CellArgs) -> Result<Outcome> {
     let created;
     let summary;
     // The cell of the modes that have an anode and a cathode.
-    let pair = |a: &CellArgs| -> Result<(&'static el::Couple, &'static el::Couple)> {
+    // When the chosen cathode has the lower E° the electrodes are swapped (and the third value is true).
+    let pair = |a: &CellArgs| -> Result<(&'static el::Couple, &'static el::Couple, bool)> {
         let an = couple(a.anode.as_deref().unwrap_or("Zn"), "anode")?;
         let ca = couple(a.cathode.as_deref().unwrap_or("Cu"), "cathode")?;
-        if ca.e0 <= an.e0 {
-            return Err(ToolError(format!("not spontaneous: the cathode {} (E° {} V) must have a higher E° than the anode {} ({} V): swap them", ca.key, volts(ca.e0), an.key, volts(an.e0))));
+        if (ca.e0 - an.e0).abs() < 1e-12 {
+            return Err(ToolError(format!("not spontaneous: anode and cathode {} and {} have the same E° ({} V): the cell has no EMF", an.key, ca.key, volts(an.e0))));
         }
-        Ok((an, ca))
+        Ok(if ca.e0 < an.e0 { (ca, an, true) } else { (an, ca, false) })
     };
     match mode.as_str() {
         "galvanic" | "nernst" => {
-            let (an, ca) = pair(&a)?;
+            let (an, ca, swapped) = pair(&a)?;
             let (ma, mc) = (pos(a.anode_m.unwrap_or(1.0), "anode_m")?, pos(a.cathode_m.unwrap_or(1.0), "cathode_m")?);
+            // the concentrations belong to the electrodes as the caller named them
+            let (ma, mc) = if swapped { (mc, ma) } else { (ma, mc) };
+            data["swapped"] = json!(swapped);
             let e0 = el::e_cell(ca, an);
             let n = el::n_total(ca, an);
             let q = el::quotient(ca, an, mc, ma);
@@ -187,6 +193,9 @@ fn chem_cell(s: &mut Session, a: CellArgs) -> Result<Outcome> {
                     lines.push((format!("Q = {} at {} K", sig(q, 3), sig(temp, 3)), TXT));
                     lines.push((format!("E = {} V (Nernst)", vfmt(e)), C_DOWN));
                 }
+                if swapped {
+                    lines.push(("swapped so E°cell > 0".into(), AMBER));
+                }
                 if an.reactive {
                     lines.push((format!("{} reacts with water: textbook value", an.key), C_DIM));
                 }
@@ -199,7 +208,7 @@ fn chem_cell(s: &mut Session, a: CellArgs) -> Result<Outcome> {
                 data["e_per_decade"] = json!(slope);
                 data["log10_q"] = json!(q.log10());
                 data["log10_k"] = json!(lk);
-                let lines: Vec<(String, &str)> = vec![
+                let mut lines: Vec<(String, &str)> = vec![
                     (format!("{} | {}, n = {n}", an.key, ca.key), TXT),
                     (format!("E°cell = {} V", vfmt(e0)), C_DOWN),
                     (format!("RT/nF = {} V", sig(el::rt_nf(n, temp), 4)), C_DIM),
@@ -210,13 +219,17 @@ fn chem_cell(s: &mut Session, a: CellArgs) -> Result<Outcome> {
                     (format!("E = 0 at log Q = {}", sig(lk, 3)), RED),
                     (format!("K = {}", k_text(lk)), RED),
                 ];
+                if swapped {
+                    lines.push(("swapped so E°cell > 0".into(), AMBER));
+                }
                 let lq = q.log10();
                 created = draw(s, &cm, &id, &wid, "Nernst equation", &lines, fade, &mut data, |c, d, l, _r, t| nernst_pic(c, d, l, t, (an, ca), e0, n, temp, lq, e, lk, dg))?;
                 summary = format!("Nernst `{id}`: E = {} V at Q = {}, E = 0 at log K = {}", vfmt(e), sig(q, 3), sig(lk, 3));
             }
         }
         "series" => {
-            let (an, ca) = pair(&a)?;
+            let (an, ca, swapped) = pair(&a)?;
+            data["swapped"] = json!(swapped);
             let mut list: Vec<&'static el::Couple> = vec![];
             match &a.couples {
                 Some(names) => {
@@ -245,7 +258,7 @@ fn chem_cell(s: &mut Session, a: CellArgs) -> Result<Outcome> {
             data["e0_cell"] = json!(e0);
             data["anode"] = json!(an.key);
             data["cathode"] = json!(ca.key);
-            let lines: Vec<(String, &str)> = vec![
+            let mut lines: Vec<(String, &str)> = vec![
                 ("higher on the ladder: stronger oxidising agent".into(), C_UP),
                 ("lower on the ladder: stronger reducing agent".into(), RED),
                 (format!("{} reduces the ion of {}", an.key, ca.key), GREEN),
@@ -253,6 +266,9 @@ fn chem_cell(s: &mut Session, a: CellArgs) -> Result<Outcome> {
                 ("E°cell > 0: spontaneous".into(), GREEN),
                 ("the reverse needs a power supply".into(), C_DIM),
             ];
+            if swapped {
+                lines.push(("swapped so E°cell > 0".into(), AMBER));
+            }
             let eq = el::overall_equation(ca, an);
             created = draw(s, &cm, &id, &wid, "Electrochemical series", &lines, fade, &mut data, |c, d, l, _r, t| series_pic(c, d, l, t, &list, an, ca, e0, &eq))?;
             summary = format!("Series `{id}`: {} couples, {} reduces {} (E°cell {} V)", list.len(), an.key, ca.key, vfmt(e0));
