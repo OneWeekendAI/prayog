@@ -102,12 +102,15 @@ pub(super) fn cpk(sym: &str) -> &'static str {
         "B" => "#ffb0c8",
         "Xe" => "#33d0e6",
         "Be" => "#b6f03c",
+        "H_ax" => "#4dd0e1",
+        "H_eq" => "#ffd166",
+        "H_x" => "#ff7eb6",
         _ => "#c77dff",
     }
 }
 
 /// Text colour of an element label on the dark panel.
-fn label_col(sym: &str) -> &'static str {
+pub(super) fn label_col(sym: &str) -> &'static str {
     match sym {
         "C" | "H" => "#e8eaed",
         "O" => "#ff6b61",
@@ -118,7 +121,7 @@ fn label_col(sym: &str) -> &'static str {
 
 fn ball_r(sym: &str) -> f64 {
     match sym {
-        "H" => 0.28,
+        "H" | "H_ax" | "H_eq" | "H_x" => 0.28,
         "C" => 0.40,
         "N" => 0.38,
         "O" => 0.36,
@@ -145,7 +148,7 @@ fn charge_text(ch: i32) -> String {
 }
 
 /// Radius of the ellipse of half sizes `(rx, ry)` in direction `deg`.
-fn ell(rx: f64, ry: f64, deg: f64) -> f64 {
+pub(super) fn ell(rx: f64, ry: f64, deg: f64) -> f64 {
     let (c, s) = (deg.to_radians().cos(), deg.to_radians().sin());
     1.0 / ((c / rx).powi(2) + (s / ry).powi(2)).sqrt()
 }
@@ -785,6 +788,43 @@ fn emit_one(p: &mut Pen, v: &View, pr: Prim) -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// One ball of a free-standing 3D picture (view frame: x right, y away from the viewer, z up; radius in angstrom).
+pub(super) struct Ball3 {
+    pub pos: V3,
+    pub sym: String,
+    pub r: f64,
+}
+
+/// Balls and sticks `(i, j, order)` plus an optional translucent plane (its corners), fitted into `rect` and drawn back to front.
+/// Returns the screen position of every ball and the scale (card px per angstrom).
+#[allow(clippy::too_many_arguments)]
+pub(super) fn draw3d(p: &mut Pen, balls: &[Ball3], sticks: &[(usize, usize, u8)], plane: &[V3], rect: [f64; 4], yaw: f64, pitch: f64) -> Result<(Vec<(f64, f64)>, f64)> {
+    let mut pts: Vec<(V3, f64)> = balls.iter().map(|b| (b.pos, b.r)).collect();
+    pts.extend(plane.iter().map(|q| (*q, 0.0)));
+    let v = fit(&pts, rect, yaw, pitch, IDENT);
+    let mut md = Model::new();
+    for b in balls {
+        let s = v.p(b.pos);
+        md.prims.push((s.2, Prim::Ball { x: s.0, y: s.1, r: b.r * v.sc, sym: b.sym.clone(), m: v.m(b.pos) }));
+    }
+    for &(i, j, ord) in sticks {
+        let (pa, pb) = (balls[i].pos, balls[j].pos);
+        let d = mo::unit(mo::sub(pb, pa));
+        let (ta, tb) = (0.8 * balls[i].r, 0.8 * balls[j].r);
+        let q0 = [pa[0] + d[0] * ta, pa[1] + d[1] * ta, pa[2] + d[2] * ta];
+        let q1 = [pb[0] - d[0] * tb, pb[1] - d[1] * tb, pb[2] - d[2] * tb];
+        let (s0, s1) = (v.p(q0), v.p(q1));
+        md.prims.push(((s0.2 + s1.2) / 2.0, Prim::Stick { a: (s0.0, s0.1), b: (s1.0, s1.1), ord, a3: q0, b3: q1 }));
+    }
+    if !plane.is_empty() {
+        let sp: Vec<(f64, f64, f64)> = plane.iter().map(|q| v.p(*q)).collect();
+        let depth = sp.iter().map(|q| q.2).sum::<f64>() / sp.len() as f64;
+        md.prims.push((depth, Prim::Poly { pts: sp.iter().map(|q| (q.0, q.1)).collect(), fill: "#9fb0c8".into(), op: 0.16, m: vec![] }));
+    }
+    md.emit(p, &v)?;
+    Ok((balls.iter().map(|b| { let s = v.p(b.pos); (s.0, s.1) }).collect(), v.sc))
 }
 
 fn model_points(m: &Mol, extra: f64) -> Vec<(V3, f64)> {
