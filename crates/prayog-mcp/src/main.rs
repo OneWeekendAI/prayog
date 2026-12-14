@@ -346,7 +346,7 @@ impl Prayog {
 }
 
 /// Server instructions shown to the assistant. Keep the live-preview sentence: assistants otherwise start a dev server.
-pub(crate) const INSTRUCTIONS: &str = "Author Prayog math-animation scenes. The server holds a session scene with undo. Start with help and toolsets_list; toolsets_enable([\"object\",\"style\",\"number\"]) adds tools (the list changes). Loop: scene_new or scene_open -> edit with tools -> lint_scene -> render_frame / render_contact_sheet to look -> scene_save. scene_schema describes the IR; cas checks the math. To let the user watch live, call toolsets_enable([\"output\"]) then open_preview once, before building: the open tab redraws itself after every edit, so never start a dev server (npm run dev, vite, python -m http.server) or reload the page.";
+pub(crate) const INSTRUCTIONS: &str = "Author Prayog animation scenes for maths, physics and chemistry. The server holds a session scene with undo. Start with help and toolsets_list; toolsets_enable([\"object\",\"style\",\"number\"]) adds tools (the list changes). Loop: scene_new or scene_open -> edit with tools -> lint_scene -> render_frame / render_contact_sheet to look -> scene_save. scene_schema describes the IR; cas checks the math. To let the user watch live, call toolsets_enable([\"output\"]) then open_preview once, before building: the open tab redraws itself after every edit, so never start a dev server (npm run dev, vite, python -m http.server) or reload the page.";
 
 impl ServerHandler for Prayog {
     fn get_info(&self) -> ServerConfig {
