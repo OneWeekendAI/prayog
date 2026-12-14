@@ -1,5 +1,6 @@
 //! Chemistry data and maths for the `chemistry` toolset: the 118 elements (`elements`), electron configurations of atoms
 //! and ions (`config`) and the periodic-table geometry. Pure functions, no scene access.
+pub mod bonding;
 pub mod config;
 pub mod electro;
 pub mod elements;
@@ -7,8 +8,10 @@ pub mod lattice;
 pub mod molecule;
 pub mod orbital;
 pub mod organic;
+pub mod phase;
 pub mod react;
 pub mod solution;
+pub mod spectra;
 
 pub use elements::ELEMENTS;
 

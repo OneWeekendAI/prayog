@@ -458,6 +458,6 @@ fn animation_reveals_steps_in_sequence() {
 
 #[test]
 fn counts() {
-    assert_eq!(prayog_tools::registry().len(), 295);
-    assert_eq!(prayog_tools::toolsets().iter().find(|t| t.0 == "chemistry").map(|t| t.1), Some(15));
+    assert_eq!(prayog_tools::registry().len(), 299);
+    assert_eq!(prayog_tools::toolsets().iter().find(|t| t.0 == "chemistry").map(|t| t.1), Some(19));
 }

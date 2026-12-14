@@ -61,9 +61,9 @@ const C_CORNER: &str = "#4dd0e1";
 const C_FACE: &str = "#ffd166";
 const C_EDGE: &str = "#ff7eb6";
 const C_BODY: &str = "#66bb6a";
-const C_NA: &str = "#c77dff";
-const C_CL: &str = "#27c93f";
-const EDGE_LINE: &str = "#9fb0c8";
+pub(super) const C_NA: &str = "#c77dff";
+pub(super) const C_CL: &str = "#27c93f";
+pub(super) const EDGE_LINE: &str = "#9fb0c8";
 
 fn site_col(s: Site) -> &'static str {
     match s {
@@ -131,7 +131,7 @@ fn cell_edges(hex: bool) -> Vec<([f64; 3], [f64; 3])> {
 }
 
 /// Atom position in view coordinates centred on the cell.
-fn centred(p: [f64; 3], hex: bool) -> [f64; 3] {
+pub(super) fn centred(p: [f64; 3], hex: bool) -> [f64; 3] {
     if hex {
         [p[0], p[1], (p[2] - 0.5) * 1.633]
     } else {
@@ -140,14 +140,14 @@ fn centred(p: [f64; 3], hex: bool) -> [f64; 3] {
 }
 
 /// A ball of the cell picture: centre, radius (in cell edges), colour.
-struct Atom3 {
-    pos: [f64; 3],
-    r: f64,
-    col: &'static str,
+pub(super) struct Atom3 {
+    pub(super) pos: [f64; 3],
+    pub(super) r: f64,
+    pub(super) col: &'static str,
 }
 
 /// The cell wireframe, the balls back to front and the extra lines (contact or coordination), fitted into `rect`.
-fn draw_cell(p: &mut Pen, rect: [f64; 4], hex: bool, atoms: &[Atom3], extra: &[([f64; 3], [f64; 3], &str)], yaw: f64, pitch: f64) -> Result<()> {
+pub(super) fn draw_cell(p: &mut Pen, rect: [f64; 4], hex: bool, atoms: &[Atom3], extra: &[([f64; 3], [f64; 3], &str)], yaw: f64, pitch: f64) -> Result<()> {
     let pr = Proj::new(rect, if hex { 1.6 } else { 1.0 }, yaw, pitch);
     for (a, b) in cell_edges(hex) {
         let (s, e) = (pr.p(a), pr.p(b));
@@ -168,7 +168,7 @@ fn draw_cell(p: &mut Pen, rect: [f64; 4], hex: bool, atoms: &[Atom3], extra: &[(
 }
 
 /// Extra lines of a cell picture: from, to, colour.
-type Lines = Vec<([f64; 3], [f64; 3], &'static str)>;
+pub(super) type Lines = Vec<([f64; 3], [f64; 3], &'static str)>;
 
 fn cell_atoms(k: Kind) -> (Vec<Atom3>, Lines) {
     let hex = k == Kind::Hcp;
