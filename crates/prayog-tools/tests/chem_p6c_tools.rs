@@ -1,4 +1,4 @@
-//! Chemistry P6c part 2: the `chem_isomer` and `chem_functional` tools. Isomer counts and names shown, E/Z labels, the chiral star
+//! Chemistry P6c parts 2 and 3 (`chem_mechanism` at the end): the `chem_isomer` and `chem_functional` tools. Isomer counts and names shown, E/Z labels, the chiral star
 //! and the R/S labels, staggered and eclipsed energies, the 14-row table, naming and the homologous series; errors, lint in both
 //! looks, scene validity, text size. `SHOWCASE=1` renders every mode in both looks to projects/chemistry/showcase/ (gitignored).
 use prayog_core::{frame_compiled, Compiled, Scene};
@@ -232,8 +232,15 @@ fn cases() -> Vec<(&'static str, Value)> {
     for k in ["alkane", "alkene", "alkyne", "alcohol"] {
         v.push(("chem_functional", json!({"mode": "homologous", "series": k})));
     }
+    for m in MODES {
+        v.push(("chem_mechanism", json!({"mode": m})));
+    }
+    v.push(("chem_mechanism", json!({"mode": "electrophilic_addition", "alkene": "propene"})));
+    v.push(("chem_mechanism", json!({"mode": "sn1", "step": 2})));
     v
 }
+
+const MODES: [&str; 8] = ["sn2", "sn1", "e1", "e2", "electrophilic_addition", "nucleophilic_addition", "esterification", "radical_substitution"];
 
 #[test]
 fn lint_clean_in_both_looks_scene_valid_and_text_size() {
@@ -284,7 +291,7 @@ fn showcase_images() {
     let only = std::env::var("SHOWCASE_ONLY").ok();
     for (k, (tool, args)) in cases().into_iter().enumerate() {
         let name = format!("{}-{}", tool.trim_start_matches("chem_"), args["mode"].as_str().unwrap());
-        let sub = args.as_object().unwrap().iter().filter(|(k, _)| *k != "mode").map(|(_, v)| v.as_str().unwrap_or("").replace([',', ' ', '(', ')'], "")).collect::<Vec<_>>().join("-");
+        let sub = args.as_object().unwrap().iter().filter(|(k, _)| *k != "mode").map(|(_, v)| v.as_str().map(String::from).unwrap_or_else(|| format!("step{v}")).replace([',', ' ', '(', ')'], "")).collect::<Vec<_>>().join("-");
         let name = if sub.is_empty() { name } else { format!("{name}-{sub}") };
         let _ = k;
         if only.as_ref().is_some_and(|o| !o.split(',').any(|x| name.contains(x))) {
@@ -302,4 +309,155 @@ fn showcase_images() {
             std::fs::write(dir.join(format!("p6c-{name}{suffix}.png")), prayog_raster::encode_png(&img).unwrap()).unwrap();
         }
     }
+}
+
+// ------------------------------------------------------------------ chem_mechanism
+
+fn per_step(d: &Value) -> Vec<usize> {
+    d["arrows_per_step"].as_array().unwrap().iter().map(|x| x.as_u64().unwrap() as usize).collect()
+}
+
+#[test]
+fn arrows_per_step() {
+    for (mode, want) in [("sn2", vec![2]), ("sn1", vec![1, 1]), ("e1", vec![1, 2]), ("e2", vec![3]), ("electrophilic_addition", vec![2, 1]), ("nucleophilic_addition", vec![2, 2]), ("esterification", vec![1, 2, 2, 2]), ("radical_substitution", vec![2, 2, 2, 2])] {
+        let (_, d) = go("chem_mechanism", json!({"mode": mode}));
+        assert_eq!(per_step(&d), want, "{mode}");
+        assert_eq!(d["step_count"], want.len(), "{mode}");
+    }
+    // one step at a time
+    let (_, d) = go("chem_mechanism", json!({"mode": "sn1", "step": 2}));
+    assert_eq!(per_step(&d), vec![1]);
+    assert_eq!(d["steps_shown"], json!([2]));
+}
+
+#[test]
+fn arrow_heads_double_for_pairs_and_fish_hook_for_radicals() {
+    let (_, d) = go("chem_mechanism", json!({"mode": "radical_substitution"}));
+    let arrows = d["arrows"].as_array().unwrap();
+    assert_eq!(arrows.len(), 8);
+    assert!(arrows.iter().all(|a| a["head"] == "fish_hook" && a["electrons"] == 1), "radical steps use fish-hook arrows only");
+    for m in ["sn2", "sn1", "e1", "e2", "electrophilic_addition", "nucleophilic_addition", "esterification"] {
+        let (_, d) = go("chem_mechanism", json!({"mode": m}));
+        assert!(d["arrows"].as_array().unwrap().iter().all(|a| a["head"] == "double"), "{m}");
+    }
+}
+
+#[test]
+fn markovnikov_product_and_carbocation() {
+    let (s, d) = go("chem_mechanism", json!({"mode": "electrophilic_addition", "alkene": "propene"}));
+    assert_eq!(d["product_name"], "2-bromopropane");
+    assert_eq!(d["markovnikov"], true);
+    assert_eq!(d["carbocation"], "secondary");
+    assert!(texts(&s).iter().any(|t| t.contains("2-bromopropane")));
+    let (_, d) = go("chem_mechanism", json!({"mode": "electrophilic_addition"}));
+    assert_eq!(d["product_name"], "bromoethane");
+}
+
+#[test]
+fn stereochemistry_is_noted() {
+    let (s, d) = go("chem_mechanism", json!({"mode": "sn2"}));
+    assert_eq!(d["inversion"], true);
+    assert!(d["stereochemistry"].as_str().unwrap().contains("inversion"));
+    assert!(texts(&s).iter().any(|t| t.contains("inverted")));
+    let (s, d) = go("chem_mechanism", json!({"mode": "sn1"}));
+    assert_eq!(d["racemic"], true);
+    assert!(d["stereochemistry"].as_str().unwrap().contains("racemic"));
+    assert!(texts(&s).iter().any(|t| t == "OH on wedge") && texts(&s).iter().any(|t| t == "OH on dash"));
+}
+
+/// Distance from `p` to the nearest point of any bond or dashed line (a polyline object named `<id>_l<n>`).
+fn near_line(s: &Session, id: &str, p: (f64, f64)) -> f64 {
+    let mut best = f64::MAX;
+    for o in objs(s) {
+        let oid = o["id"].as_str().unwrap_or("");
+        let rest = oid.strip_prefix(&format!("{id}_l")).unwrap_or("");
+        if rest.is_empty() || !rest.chars().all(|c| c.is_ascii_digit()) {
+            continue;
+        }
+        let pts: Vec<(f64, f64)> = o["points"].as_array().map(|a| a.iter().map(|q| (num(&q[0]), num(&q[1]))).collect()).unwrap_or_default();
+        for w in pts.windows(2) {
+            let (a, b) = (w[0], w[1]);
+            let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+            let l2 = (dx * dx + dy * dy).max(1e-12);
+            let t = (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / l2).clamp(0.0, 1.0);
+            best = best.min((p.0 - (a.0 + t * dx)).hypot(p.1 - (a.1 + t * dy)));
+        }
+    }
+    best
+}
+
+fn near_point(s: &Session, id: &str, prefix: &str, p: (f64, f64)) -> f64 {
+    objs(s).iter().filter(|o| o["id"].as_str().is_some_and(|i| i.starts_with(&format!("{id}_{prefix}")))).map(|o| (num(&o["x"]) - p.0).hypot(num(&o["y"]) - p.1)).fold(f64::MAX, f64::min)
+}
+
+fn near_label(s: &Session, p: (f64, f64)) -> f64 {
+    objs(s).iter().filter(|o| o["type"] == "math").map(|o| (num(&o["at"][0]) - p.0).hypot(num(&o["at"][1]) - p.1)).fold(f64::MAX, f64::min)
+}
+
+#[test]
+fn every_arrow_starts_on_a_lone_pair_or_bond_and_ends_on_an_atom_or_bond() {
+    let mut checked = 0;
+    for (mode, extra) in [("sn2", json!({})), ("sn1", json!({})), ("e1", json!({})), ("e2", json!({})), ("electrophilic_addition", json!({})), ("electrophilic_addition", json!({"alkene": "propene"})), ("nucleophilic_addition", json!({})), ("esterification", json!({})), ("radical_substitution", json!({}))] {
+        let mut a = json!({"mode": mode, "id": "m"});
+        for (k, v) in extra.as_object().unwrap() {
+            a[k] = v.clone();
+        }
+        let mut s = session("2.5d");
+        let d = run(&mut s, "chem_mechanism", a).data;
+        let curves: Vec<Value> = objs(&s).into_iter().filter(|o| o["id"].as_str().is_some_and(|i| i.starts_with("m_arrow") && !i.ends_with("_h"))).collect();
+        let arrows = d["arrows"].as_array().unwrap();
+        assert_eq!(curves.len(), arrows.len(), "{mode}: one curve per arrow");
+        for (c, a) in curves.iter().zip(arrows) {
+            let pts: Vec<(f64, f64)> = c["points"].as_array().unwrap().iter().map(|q| (num(&q[0]), num(&q[1]))).collect();
+            assert!(pts.len() > 20, "{mode}: a smooth curve, not a segment");
+            let (f, t) = ((num(&a["from"]["world"][0]), num(&a["from"]["world"][1])), (num(&a["to"]["world"][0]), num(&a["to"]["world"][1])));
+            assert!((pts[0].0 - f.0).hypot(pts[0].1 - f.1) < 0.01, "{mode}: curve starts at the recorded start");
+            let last = pts[pts.len() - 1];
+            assert!((last.0 - t.0).hypot(last.1 - t.1) < 0.01, "{mode}: curve ends at the recorded end");
+            // start: on a lone pair / electron marker, or on a bond (within 5 px = 0.07 m)
+            let ok_from = match a["from"]["kind"].as_str().unwrap() {
+                "lone_pair" => near_point(&s, "m", "lp", f) < 0.07,
+                "electron" => near_point(&s, "m", "e", f) < 0.07,
+                "bond" => near_line(&s, "m", f) < 0.07,
+                k => panic!("{mode}: arrow starts on {k}"),
+            };
+            assert!(ok_from, "{mode}: arrow start {f:?} is not on a lone pair or bond ({})", a["from"]["kind"]);
+            let ok_to = match a["to"]["kind"].as_str().unwrap() {
+                "bond" => near_line(&s, "m", t) < 0.07,
+                "atom" => near_label(&s, t) < 0.9 || near_line(&s, "m", t) < 0.9,
+                k => panic!("{mode}: arrow ends on {k}"),
+            };
+            assert!(ok_to, "{mode}: arrow end {t:?} is not on an atom or bond");
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 2 + 2 + 3 + 3 + 3 + 3 + 4 + 7 + 8);
+}
+
+#[test]
+fn mechanism_errors_and_options() {
+    let mut s = session("2.5d");
+    assert!(fail(&mut s, "chem_mechanism", json!({"mode": "bogus"})).contains("unknown mode"));
+    assert!(fail(&mut s, "chem_mechanism", json!({"mode": "sn2", "step": 2})).contains("step must be 1 to 1"));
+    assert!(fail(&mut s, "chem_mechanism", json!({"mode": "sn2", "alkene": "propene"})).contains("electrophilic_addition"));
+    assert!(fail(&mut s, "chem_mechanism", json!({"mode": "electrophilic_addition", "alkene": "x"})).contains("unknown alkene"));
+    assert!(fail(&mut s, "chem_mechanism", json!({"mode": "sn1", "step_time": 0})).contains("step_time"));
+}
+
+#[test]
+fn animation_reveals_steps_in_sequence() {
+    let (s1, d1) = go("chem_mechanism", json!({"mode": "esterification"}));
+    let (s2, d2) = go("chem_mechanism", json!({"mode": "esterification", "animate": true, "step_time": 4}));
+    let t1 = d1["end"].as_f64().unwrap();
+    let t2 = d2["end"].as_f64().unwrap();
+    assert!(t2 > t1 + 11.0, "three more steps of 4 s: {t1} {t2}");
+    let starts = |s: &Session| -> std::collections::BTreeSet<i64> { s.scene()["timeline"].as_array().unwrap().iter().filter(|a| a["target"].as_str().is_some_and(|t| t.contains("_arrow") && !t.ends_with("_h"))).map(|a| (a["start"].as_f64().unwrap() * 100.0).round() as i64).collect() };
+    assert_eq!(starts(&s1).len(), 1);
+    assert_eq!(starts(&s2).len(), 4, "the arrows of the four steps appear at four different times");
+}
+
+#[test]
+fn counts() {
+    assert_eq!(prayog_tools::registry().len(), 295);
+    assert_eq!(prayog_tools::toolsets().iter().find(|t| t.0 == "chemistry").map(|t| t.1), Some(15));
 }

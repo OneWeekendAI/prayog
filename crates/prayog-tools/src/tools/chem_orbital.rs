@@ -421,8 +421,11 @@ fn chem_orbital(s: &mut Session, a: OrbArgs) -> Result<Outcome> {
                     for (ni, r) in ob::radial_nodes(n, l).into_iter().enumerate() {
                         let q = pl.px(r, 0.0);
                         p.circle(q.0, q.1, 7.0, C_BG, 1.0, "#ffffff", 2.5)?;
-                        // neighbouring labels sit on two levels
-                        p.chip(&num(r, 1), q.0, q.1 + 30.0 + 36.0 * (ni % 2) as f64, 20.0, "#ffffff")?;
+                        // labels sit in a clear band at the top of the panel (two levels for neighbours), joined to the node by a thin leader
+                        let lx = q.0.max(pl.x0 + 36.0);
+                        let ly = pl.y1 - 16.0 - 36.0 * (ni % 2) as f64;
+                        p.line(&[(q.0, q.1 + 8.0), (q.0, ly - 17.0)], C_DIM, 1.5)?;
+                        p.chip(&num(r, 1), lx, ly, 20.0, "#ffffff")?;
                     }
                     let pk = ob::peaks(n, l);
                     for r in pk {

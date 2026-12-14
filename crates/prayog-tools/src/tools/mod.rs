@@ -96,6 +96,7 @@ pub mod chem_lattice;
 pub mod chem_skel;
 pub mod chem_isomer;
 pub mod chem_functional;
+pub mod chem_mechanism;
 pub mod chem_solutions;
 pub mod physics_astro;
 pub mod physics_biot;

@@ -500,9 +500,9 @@ fn cards_flat_style_and_text_size() {
 #[test]
 fn chem_count() {
     let names: Vec<&str> = prayog_tools::registry().iter().filter(|t| t.toolset == "chemistry").map(|t| t.name).collect();
-    assert_eq!(&names[9..], ["chem_molecule", "chem_orbital", "chem_lattice", "chem_isomer", "chem_functional"]);
-    assert_eq!(prayog_tools::toolsets().iter().find(|t| t.0 == "chemistry").map(|t| t.1), Some(14));
-    assert_eq!(prayog_tools::registry().len(), 294);
+    assert_eq!(&names[9..], ["chem_molecule", "chem_orbital", "chem_lattice", "chem_isomer", "chem_functional", "chem_mechanism"]);
+    assert_eq!(prayog_tools::toolsets().iter().find(|t| t.0 == "chemistry").map(|t| t.1), Some(15));
+    assert_eq!(prayog_tools::registry().len(), 295);
 }
 
 #[test]

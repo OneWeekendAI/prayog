@@ -54,6 +54,8 @@ pub struct IsoArgs {
 
 const AMBER: &str = "#ffd166";
 const CYAN: &str = "#4dd0e1";
+/// The carbon that carries the substituent: one of the two front carbons in the default view.
+const CHAIR_MARK: usize = 4;
 const PINK: &str = "#ff7eb6";
 
 fn chem_isomer(s: &mut Session, a: IsoArgs) -> Result<Outcome> {
@@ -202,7 +204,7 @@ fn geometric(s: &mut Session, a: &IsoArgs, id: &str, wid: &str, cm: &Common, fad
             // atoms: 0, 1 the carbons, 2 and 3 the groups of the left carbon (priority 1 up), 4 and 5 of the right carbon
             let up_b = if f.same { 1.0 } else { -1.0 };
             let xy = vec![(-0.6, 0.0), (0.6, 0.0), (-1.3, 0.85), (-1.3, -0.85), (1.3, 0.85 * up_b), (1.3, -0.85 * up_b)];
-            let mut sk = Skel { el: vec!["C".into(); 6], lab: vec![None; 6], h: vec![0; 6], xy, bonds: vec![(0, 1, 2), (0, 2, 1), (0, 3, 1), (1, 4, 1), (1, 5, 1)], wedge: vec![], hot: vec![] };
+            let mut sk = Skel { el: vec!["C".into(); 6], lab: vec![None; 6], h: vec![0; 6], xy, bonds: vec![(0, 1, 2), (0, 2, 1), (0, 3, 1), (1, 4, 1), (1, 5, 1)], wedge: vec![], hot: vec![], dash: vec![] };
             for (j, (end, slot)) in [(0, 2), (0, 3), (1, 4), (1, 5)].iter().map(|&(e, sl)| (e, sl)).enumerate() {
                 let (txt, _) = &f.ends[end][j % 2];
                 sk.lab[slot] = Some(format!("\\ce{{{txt}}}"));
@@ -347,7 +349,7 @@ fn optical(s: &mut Session, a: &IsoArgs, id: &str, wid: &str, cm: &Common, fade:
         for m in 0..2 {
             let sl = if m == 0 { &slots } else { &mir };
             let x0 = 14.0 + m as f64 * (w - 28.0) / 2.0;
-            let mut sk = Skel { el: vec!["C".into()], lab: vec![None], h: vec![0], xy: vec![(0.0, 0.0)], bonds: vec![], wedge: vec![], hot: vec![] };
+            let mut sk = Skel { el: vec!["C".into()], lab: vec![None], h: vec![0], xy: vec![(0.0, 0.0)], bonds: vec![], wedge: vec![], hot: vec![], dash: vec![] };
             for k in 0..4 {
                 sk.el.push(groups[k].1.clone());
                 sk.lab.push(Some(format!("\\ce{{{}}}", groups[k].0)));
@@ -468,6 +470,7 @@ fn conformers(s: &mut Session, a: &IsoArgs, id: &str, wid: &str, cm: &Common, fa
 /// Balls and sticks of one chair: the six carbons, 12 hydrogens and the sticks; `flip` turns the ring over. The marked hydrogen on
 /// the first carbon is the one that is axial before the flip.
 fn chair_model(flip: bool) -> Chair {
+    let mark = CHAIR_MARK;
     let (rho, dz) = (1.45, 0.26);
     let mut balls = vec![];
     let mut sticks = vec![];
@@ -489,7 +492,7 @@ fn chair_model(flip: bool) -> Chair {
         let n = (rd[0] * rd[0] + rd[1] * rd[1] + rd[2] * rd[2]).sqrt();
         let equat = [c[0] + rd[0] / n * 1.09, c[1] + rd[1] / n * 1.09, c[2] + rd[2] / n * 1.09];
         // the marked group: axial on C1 before the flip, equatorial after it
-        let (sa, se) = if k == 0 && !flip { ("H_x", "H_eq") } else if k == 0 { ("H_ax", "H_x") } else { ("H_ax", "H_eq") };
+        let (sa, se) = if k == mark && !flip { ("H_x", "H_eq") } else if k == mark { ("H_ax", "H_x") } else { ("H_ax", "H_eq") };
         for (pos, sym) in [(axial, sa), (equat, se)] {
             balls.push(Ball3 { pos, sym: sym.into(), r: 0.22 });
             sticks.push((k, balls.len() - 1, 1));
@@ -516,19 +519,21 @@ fn chair(s: &mut Session, a: &IsoArgs, id: &str, wid: &str, cm: &Common, fade: b
         ("ring flip: axial becomes equatorial and back".into(), PINK),
         ("bulky groups prefer equatorial (less crowding)".into(), GREEN),
     ];
-    let (yaw, pitch) = (a.yaw.unwrap_or(65.0), a.pitch.unwrap_or(14.0));
+    let (yaw, pitch) = (a.yaw.unwrap_or(78.0), a.pitch.unwrap_or(12.0));
     let created = draw2(s, 0.30, cm, id, wid, "Chair cyclohexane", &lines, fade, data, |c, d, l, t, look| {
         let mut p = Pen { c, d, cd: *l, t, k: 0, look };
         let (w, h) = (l.w(), l.h());
         let (b1, s1, _, _) = chair_model(true);
+        // two chairs side by side, each as large as the card allows; viewed from the side so the axial bonds are vertical and the
+        // equatorial ones lie roughly in the ring plane. The substituent is on a front carbon in both.
         let half = (w - 28.0) / 2.0;
-        draw3d(&mut p, &b0, &s0, &[], [14.0 + 10.0, 80.0, 14.0 + half - 50.0, h - 80.0], yaw, pitch)?;
-        draw3d(&mut p, &b1, &s1, &[], [14.0 + half + 50.0, 80.0, w - 24.0, h - 80.0], yaw, pitch)?;
-        p.arrow((14.0 + half - 38.0, h / 2.0 + 6.0), (14.0 + half + 38.0, h / 2.0 + 6.0), PINK)?;
-        p.arrow((14.0 + half + 38.0, h / 2.0 - 10.0), (14.0 + half - 38.0, h / 2.0 - 10.0), PINK)?;
-        p.txt("ring flip", 14.0 + half, h / 2.0 - 36.0, 20.0, PINK, "center")?;
-        p.txt("substituent axial (pink)", 14.0 + half / 2.0, 44.0, 22.0, PINK, "center")?;
-        p.txt("substituent equatorial (pink)", 14.0 + half * 1.5, 44.0, 22.0, PINK, "center")?;
+        draw3d(&mut p, &b0, &s0, &[], [18.0, 96.0, 14.0 + half - 6.0, h - 70.0], yaw, pitch)?;
+        draw3d(&mut p, &b1, &s1, &[], [14.0 + half + 6.0, 96.0, w - 18.0, h - 70.0], yaw, pitch)?;
+        p.arrow((14.0 + half - 18.0, 84.0), (14.0 + half + 18.0, 84.0), PINK)?;
+        p.arrow((14.0 + half + 18.0, 66.0), (14.0 + half - 18.0, 66.0), PINK)?;
+        p.txt("ring flip", 14.0 + half, 38.0, 20.0, PINK, "center")?;
+        p.txt("substituent axial (pink)", 14.0 + half / 2.0 - 20.0, 70.0, 22.0, PINK, "center")?;
+        p.txt("substituent equatorial (pink)", 14.0 + half * 1.5 + 20.0, 70.0, 22.0, PINK, "center")?;
         Ok(())
     })?;
     Ok((created, format!("Conformers `{id}`: cyclohexane chair")))

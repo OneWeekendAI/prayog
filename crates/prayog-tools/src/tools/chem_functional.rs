@@ -109,7 +109,7 @@ const SHORT_TEST: [&str; 14] = [
 fn example_skel(gr: &og::Group) -> Skel {
     if gr.smiles.is_empty() {
         let xy: Vec<(f64, f64)> = (0..6).map(|k| ((60.0 * k as f64 + 30.0).to_radians().cos(), (60.0 * k as f64 + 30.0).to_radians().sin())).collect();
-        return Skel { el: vec!["C".into(); 6], lab: vec![None; 6], h: vec![1; 6], xy, bonds: (0..6).map(|k| (k, (k + 1) % 6, if k % 2 == 0 { 2 } else { 1 })).collect(), wedge: vec![], hot: vec![] };
+        return Skel { el: vec!["C".into(); 6], lab: vec![None; 6], h: vec![1; 6], xy, bonds: (0..6).map(|k| (k, (k + 1) % 6, if k % 2 == 0 { 2 } else { 1 })).collect(), wedge: vec![], hot: vec![], dash: vec![] };
     }
     let g = og::parse(gr.smiles).expect("group smiles");
     Skel::from_g(&g, &layout(&g))

@@ -140,6 +140,7 @@ pub fn registry() -> &'static [ToolDef] {
         v.extend(crate::tools::chem_lattice::defs());
         v.extend(crate::tools::chem_isomer::defs());
         v.extend(crate::tools::chem_functional::defs());
+        v.extend(crate::tools::chem_mechanism::defs());
         v.extend(crate::tools::output::defs());
         v.extend(crate::tools::narration::defs());
         v

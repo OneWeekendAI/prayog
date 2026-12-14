@@ -90,11 +90,13 @@ pub(super) struct Skel {
     pub wedge: Vec<(usize, usize, i8)>,
     /// Bonds drawn in the highlight colour.
     pub hot: Vec<(usize, usize)>,
+    /// Dashed lines (partial bonds of a transition state, or the bond about to form): drawn between the two atoms.
+    pub dash: Vec<(usize, usize)>,
 }
 
 impl Skel {
     pub fn from_g(g: &og::G, pos: &[(f64, f64)]) -> Skel {
-        Skel { el: g.el.clone(), lab: vec![None; g.n()], h: (0..g.n()).map(|i| g.h(i)).collect(), xy: pos.to_vec(), bonds: g.bonds.clone(), wedge: vec![], hot: vec![] }
+        Skel { el: g.el.clone(), lab: vec![None; g.n()], h: (0..g.n()).map(|i| g.h(i)).collect(), xy: pos.to_vec(), bonds: g.bonds.clone(), wedge: vec![], hot: vec![], dash: vec![] }
     }
     fn nbs(&self, i: usize) -> usize {
         self.bonds.iter().filter(|b| b.0 == i || b.1 == i).count()
@@ -118,6 +120,10 @@ impl Skel {
 pub(super) struct Drawn {
     /// Screen position (card px) of every atom.
     pub pos: Vec<(f64, f64)>,
+    /// Middle of the visible part of every bond and dashed line `(i, j, point)`.
+    pub mids: Vec<(usize, usize, (f64, f64))>,
+    /// Half width and half height of the label of every atom (0 when it has none).
+    pub half: Vec<(f64, f64)>,
 }
 
 const INK: &str = "#e8eaed";
@@ -140,7 +146,9 @@ pub(super) fn draw_skel(p: &mut Pen, s: &Skel, rect: [f64; 4], size: f64, pad: f
     let lw = if size < 26.0 { 2.5 } else { 3.0 };
     let dbl = (0.16 * size).max(3.5);
     let labels: Vec<Option<String>> = (0..s.el.len()).map(|i| s.label(i)).collect();
-    for &(i, j, ord) in &s.bonds {
+    let mut mids = vec![];
+    let all: Vec<(usize, usize, u8)> = s.bonds.iter().copied().chain(s.dash.iter().map(|d| (d.0, d.1, 0u8))).collect();
+    for &(i, j, ord) in &all {
         let (a, b) = (sp[i], sp[j]);
         let d = (b.0 - a.0).hypot(b.1 - a.1).max(1e-6);
         let (ux, uy) = ((b.0 - a.0) / d, (b.1 - a.1) / d);
@@ -152,7 +160,13 @@ pub(super) fn draw_skel(p: &mut Pen, s: &Skel, rect: [f64; 4], size: f64, pad: f
         };
         let (g0, g1) = (gap(i, (ux, uy)), gap(j, (-ux, -uy)));
         let (p0, p1) = ((a.0 + ux * g0, a.1 + uy * g0), (b.0 - ux * g1, b.1 - uy * g1));
+        mids.push((i, j, ((p0.0 + p1.0) / 2.0, (p0.1 + p1.1) / 2.0)));
         let col = if s.hot.contains(&(i, j)) || s.hot.contains(&(j, i)) { HOT } else { INK };
+        if ord == 0 {
+            let n = p.nm("l");
+            line(p.c, p.d, &p.cd, &n, &[p0, p1], col, lw, true, p.t)?;
+            continue;
+        }
         if let Some(&(f, _, kind)) = s.wedge.iter().find(|w| (w.0 == i && w.1 == j) || (w.0 == j && w.1 == i)) {
             let (q0, q1) = if f == i { (p0, p1) } else { (p1, p0) };
             let (dx, dy) = (q1.0 - q0.0, q1.1 - q0.1);
@@ -184,5 +198,6 @@ pub(super) fn draw_skel(p: &mut Pen, s: &Skel, rect: [f64; 4], size: f64, pad: f
             p.math(t, sp[i].0, sp[i].1, size, label_col(&s.el[i]), "center")?;
         }
     }
-    Ok(Drawn { pos: sp })
+    let half: Vec<(f64, f64)> = labels.iter().map(|l| l.as_ref().map(|t| (math_width(t, size) / 2.0, 0.4 * size)).unwrap_or((0.0, 0.0))).collect();
+    Ok(Drawn { pos: sp, mids, half })
 }
