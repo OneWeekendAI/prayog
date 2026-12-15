@@ -756,3 +756,12 @@ fn riemann_rects_stay_inside_bounds_during_tween() {
     }
     assert!(seen_partial, "the tween should show a partly faded rectangle");
 }
+
+#[test]
+fn help_overview_and_open_preview_teach_the_live_preview() {
+    let mut s = Session::default();
+    let h = run(&mut s, "help", json!({}));
+    assert!(h.summary.contains("open_preview") && h.summary.contains("Never start a dev server"), "{}", h.summary);
+    let d = find_tool("open_preview").unwrap().description;
+    assert!(d.contains("once") && d.contains("preview_status") && d.contains("dev server"), "{d}");
+}

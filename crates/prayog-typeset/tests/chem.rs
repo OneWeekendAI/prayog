@@ -89,12 +89,57 @@ fn charges_are_superscripts() {
     assert!(cy(four) > cy(two) + 0.2, "4 below and 2 above");
 }
 
+/// mhchem: a sign glued to the end of a species is a superscript charge (the old behaviour,
+/// an unscripted `+` on the baseline, was reversed on purpose).
 #[test]
-fn trailing_sign_without_caret_is_not_a_charge() {
-    let l = lay("\\ce{Na+}");
-    let n = one(&l, 'N');
+fn trailing_sign_without_caret_is_a_charge() {
+    for (tex, base, sign) in [("\\ce{H+}", 'H', '+'), ("\\ce{Ag+}", 'A', '+'), ("\\ce{Cl-}", 'C', '\u{2212}'), ("\\ce{e-}", 'e', '\u{2212}')] {
+        let l = lay(tex);
+        let g = one(&l, base);
+        let s = one(&l, sign);
+        assert!(cy(s) < cy(g) - 0.1, "{tex}: sign must be raised above the base centre");
+    }
+}
+
+#[test]
+fn digit_then_trailing_sign_is_a_charge_not_a_subscript() {
+    let l = lay("\\ce{Fe3+}");
+    let fe = one(&l, 'F');
+    let three = one(&l, '3');
     let plus = one(&l, '+');
-    assert!((cy(plus) - cy(n)).abs() < 0.2, "unscripted + stays on the line");
+    assert!(cy(three) < cy(fe) - 0.1, "3 raised, not subscript");
+    assert!(three.bbox[2] <= plus.bbox[0] + 0.02, "3 before +");
+    // Still a subscript when no sign follows or an operator joins a species.
+    let l = lay("\\ce{H2+O2}");
+    let h = one(&l, 'H');
+    assert!(all(&l, '2').iter().all(|t| cy(t) > cy(h) + 0.1), "H2+O2 keeps subscripts");
+    let l = lay("\\ce{[Cu(NH3)4]2+}");
+    assert!(cy(one(&l, '+')) < cy(one(&l, 'C')) - 0.1);
+    // A molecular ion keeps its subscript and takes only the sign as a charge: NO3-, NH4+.
+    for (tex, base, digit, sign) in [("\\ce{NO3-}", 'N', '3', '\u{2212}'), ("\\ce{NH4+}", 'N', '4', '+')] {
+        let l = lay(tex);
+        let n = one(&l, base);
+        assert!(cy(one(&l, digit)) > cy(n) + 0.1, "{tex}: digit is a subscript");
+        assert!(cy(one(&l, sign)) < cy(n) - 0.1, "{tex}: sign is a charge");
+    }
+}
+
+#[test]
+fn charge_before_a_state_symbol() {
+    let l = lay("\\ce{Ag+(aq)}");
+    assert!(cy(one(&l, '+')) < cy(one(&l, 'A')) - 0.1, "Ag+(aq): + raised");
+    let l = lay("\\ce{OH-(aq)}");
+    assert!(cy(one(&l, '\u{2212}')) < cy(one(&l, 'O')) - 0.1, "OH-(aq): minus raised");
+}
+
+#[test]
+fn spaced_plus_stays_an_operator() {
+    let l = lay("\\ce{H+ + OH- -> H2O}");
+    let plus = all(&l, '+');
+    assert_eq!(plus.len(), 2);
+    let o_y = cy(all(&l, 'O')[0]);
+    let raised = plus.iter().filter(|p| cy(p) < o_y - 0.1).count();
+    assert_eq!((raised, plus.len() - raised), (1, 1), "one charge plus, one operator plus");
 }
 
 #[test]

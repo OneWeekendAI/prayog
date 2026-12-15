@@ -5,7 +5,7 @@
 [![npm](https://img.shields.io/npm/v/@prayog/mcp.svg)](https://www.npmjs.com/package/@prayog/mcp)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-**Prayog turns a chat with your AI assistant into an animated maths or physics explainer video.** It is an open-source engine: you (or an LLM) describe a scene as JSON, and a deterministic Rust engine renders it to frames, MP4 or GIF. It runs locally, with no server and no account.
+**Prayog turns a chat with your AI assistant into an animated maths, physics or chemistry explainer video.** It is an open-source engine: you (or an LLM) describe a scene as JSON, and a deterministic Rust engine renders it to frames, MP4 or GIF. It runs locally, with no server and no account.
 
 Website: **https://prayog.meetdev.in** (Prayog is Hindi for "experiment".)
 
@@ -52,7 +52,7 @@ Scenes and exports are saved under `PRAYOG_ROOT` (default `~/Prayog` for an inst
   Sample lessons live in `projects/maths/`.
 - **Physics.** A general fixed-step solver (`phys_solve`: damped and driven springs, double pendulum, coupled masses, drag, or your own bodies and force formulas) among 67 `phys_*` tools that cover the school and first-year syllabus: mechanics (projectile, free fall, kinematics, SHM, pendulum, free-body diagrams, energy, work, pulleys, collisions, centre of mass, circular and rotational motion, angular momentum, orbits, relative motion), fluids and Bernoulli, heat, kinetic theory, entropy and heat engines, waves, sound, beats and wave optics, rays, lenses, prisms and polarisation, electrostatics, Gauss's law, capacitors, circuits, RL and LC, induction, magnetic fields and Biot-Savart, AC circuits, electromagnetic waves, semiconductors and logic gates, special relativity, the photoelectric effect, Bohr, de Broglie, uncertainty and nuclear decay, and astronomy, plus 12 physics recipes. Sample scenes are in `projects/physics/`.
 - **2.5D look.** Shapes can carry a depth look (shadow, extrusion, gradient, rounded corners; presets `flat`, `soft`, `raised`, `extruded`, `glass`). It is the default for the physics and maths tool groups (a few are skipped: `rearrange`, `math_check_steps`, `math_table_of_values`, `recipe_linear_equation`, and `geo_*` on a bare canvas). Pass `style: "flat"` to get the old flat look.
-- **Chemistry (planned).** Not started.
+- **Chemistry (on `main`, ships in the next release; v0.4.0 has maths and physics).** 19 `chem_*` tools with checked data (118 elements, standard potentials, phase data) cover the school and first-year syllabus: the periodic table and trends, electron configurations and orbitals, atomic and molecular structure (Lewis, VSEPR, hybridisation, polarity, bonding types, intermolecular forces), crystal lattices, stoichiometry, energy profiles and Hess cycles, equilibrium, kinetics, acids, bases and titrations, solutions, electrochemistry, phase diagrams, spectra (emission, IR, mass, NMR), isomerism, functional groups and naming, and reaction mechanisms with curved arrows. Formulas are typeset with `\ce{..}`.
 
 Export is native: MP4 (H.264, no ffmpeg needed), GIF, PNG frames, contact sheets and WebVTT captions.
 
@@ -89,7 +89,7 @@ flowchart LR
     end
 
     subgraph Native["Local / native"]
-        MCP["prayog-mcp<br/>stdio MCP server, 280 tools"]
+        MCP["prayog-mcp<br/>stdio MCP server, 299 tools"]
         RASTER["prayog-raster<br/>display list → PNG (tiny-skia)"]
         MCP --> RASTER
     end
@@ -107,7 +107,7 @@ An LLM authors scenes through the MCP tools (there is no separate generation ste
 
 `prayog-mcp` is a local stdio MCP server. An LLM can author a scene with small editing tools, validate and lint it, check the algebra with the CAS, look at rendered frames and contact sheets, and export video.
 
-Only the `core` toolset (21 tools) is listed at start. `toolsets_enable({"names": [...]})` adds more and sends `tools/list_changed`, or start the server with `--all`. In total there are 280 tools (checked by the registry test in `crates/prayog-tools/tests/tools.rs`); run `toolsets_list` for the current toolsets and counts. They include core, object, style, number, shape, text, layout, group, anim, timeline, graph, geometry, linear, primitives, math, check, icon, recipes, physics, physics recipes, lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`) and output (`open_preview`, `preview_status`, `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`, `narrate`, `narration_set`).
+Only the `core` toolset (21 tools) is listed at start. `toolsets_enable({"names": [...]})` adds more and sends `tools/list_changed`, or start the server with `--all`. On `main` there are 299 tools (v0.4.0 has 280; checked by the registry test in `crates/prayog-tools/tests/tools.rs`); run `toolsets_list` for the current toolsets and counts. They include core, object, style, number, shape, text, layout, group, anim, timeline, graph, geometry, linear, primitives, math, check, icon, recipes, physics, physics recipes, chemistry (19 `chem_*` tools, next release), lesson (3: `lesson_storyboard`, `lesson_autofix`, `lesson_retime`) and output (`open_preview`, `preview_status`, `export_png`, `export_contact_sheet`, `export_vtt`, `export_video`, `narrate`, `narration_set`).
 
 Every tool that takes `scene_json` also accepts `scene_name` (a file in `web/src/scenes`). `node scripts/mcp-smoke.mjs` smoke-tests a release build.
 
@@ -120,9 +120,9 @@ export_video({"format":"gif","width":640,"fps":15,"from":2,"to":7})   // exports
 export_vtt({}) ; export_contact_sheet({"frames":12,"path":"exports/img/my-lesson.png"})
 ```
 
-### Live preview
+### Watch it live
 
-In an MCP session, enable `output`, make sure the web app is built (the release archives and `.mcpb` already include it), then call `open_preview`. A browser tab opens at `http://127.0.0.1:<port>/?live=1` and redraws after every edit, undo or redo. `preview_status` shows the URL and connected tabs. Set `PRAYOG_PREVIEW_PORT` to fix the port. The tab is read-only and never touches the editor autosave.
+Ask your assistant to "open the live preview" (or just "let me watch it live in the browser"). It enables the `output` toolset and calls `open_preview` once; a browser tab opens and redraws itself after every edit, undo or redo, so you watch the scene take shape. It is served on `127.0.0.1` only (nothing leaves your machine) and is read-only. No dev server is needed: `npm run dev` is a contributor tool, not the live preview. The web app must be built (the release archives and `.mcpb` already include it). `preview_status` shows the URL and connected tabs, and `PRAYOG_PREVIEW_PORT` fixes the port. The URL is `http://127.0.0.1:<port>/?live=1`; the tab never touches the editor autosave.
 
 ## Voice-over (narration)
 
@@ -140,7 +140,7 @@ Needs Rust (the toolchain is pinned in `rust-toolchain.toml`), Node 18+, the `wa
 scripts/clean.sh                  # clear old build output first
 cargo build --release -p prayog-mcp
 scripts/build-wasm.sh             # builds prayog-wasm into web/src/wasm
-cd web && npm ci && npm run dev   # the editor, with hot reload
+cd web && npm ci && npm run dev   # contributors only: the editor with hot reload (NOT the live preview)
 cd web && npm run build           # type-check and build web/dist (used by the preview and `prayog-mcp editor`)
 ```
 

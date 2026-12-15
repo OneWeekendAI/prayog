@@ -21,4 +21,5 @@ pub use io::{safe_name, MemIo, NullIo, SceneIo};
 pub use outcome::{Outcome, Result, ToolError};
 pub use registry::{call, find_tool, registry, toolsets, ToolDef};
 pub use session::{Doc, Session};
+pub mod chemistry;
 pub mod physics;
