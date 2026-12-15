@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
+
+Released 2026-12-15.
+
+Chemistry arrives: 19 `chem_*` tools in a new `chemistry` toolset (periodic table, structure and bonding, reactions, solutions, electrochemistry, spectra, isomers and mechanisms), with `\ce` formula typesetting; 299 tools in all. Assistants are now told how to open the live preview, and CI skips heavy builds for docs-only changes.
 
 - Live preview is now discoverable: the server instructions and `help` tell assistants to call `toolsets_enable(["output"])` then `open_preview` once and never start a dev server (npm run dev, vite) or reload the page; `open_preview` says it is the way to show live progress; README gets a "Watch it live" section and marks `npm run dev` as contributor-only; the missing-web-build page says it only applies to source checkouts and `cargo install`.
 - Chemistry P8 (polish): every plain-text formula in a chemistry label or readout (KNO3, [N2O4], CH3+, 35Cl+, 13C, H+ in step captions, CH3 in NMR labels, C2H6 on axes) is now typeset with `\ce`, side by side with the words around it, by one rule in the chemistry text helper; a lint test fails when a chemistry tool writes an element symbol straight before a digit in plain text. `chem_cell` swaps the electrodes when the chosen cathode has the lower E° (readout "swapped so E°cell > 0", `swapped` in the data, concentrations follow their electrodes) instead of refusing; the salt-bridge label is typeset. `chem_mechanism`: the HBr arrow keeps clear of the Br label and the esterification step 4 arrows have room. The site lists chemistry as available and the tool count is 299.
