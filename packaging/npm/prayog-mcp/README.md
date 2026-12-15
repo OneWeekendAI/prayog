@@ -1,6 +1,6 @@
 # @prayog/mcp
 
-[Prayog](https://prayog.meetdev.in) is an open-source engine that turns JSON scenes into animated explainer videos for maths and physics. This package launches its local MCP server, so an AI assistant (Claude Desktop, Claude Code or any MCP client) can author, check and render those videos.
+[Prayog](https://prayog.meetdev.in) is an open-source engine that turns JSON scenes into animated explainer videos for maths, physics and chemistry. This package launches its local MCP server, so an AI assistant (Claude Desktop, Claude Code or any MCP client) can author, check and render those videos.
 
 On first run it downloads the prebuilt `prayog-mcp` binary for your platform from the GitHub release matching this package's version, checks its SHA-256, caches it in `~/.cache/prayog-mcp` and starts it with stdio passed through. It needs Node 18 or newer. Nothing runs on a server and no account is needed.
 
