@@ -39,7 +39,7 @@ jobs:
         run: |
           echo "::error::Run Ship release from main (it ran on $GITHUB_REF)."
           exit 1
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Version, CHANGELOG and tag
         id: v
         run: |
@@ -79,7 +79,7 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TAG: ${{ needs.preflight.outputs.tag }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Release (dist build, tag, GitHub Release)
         run: .github/run-and-wait.sh release.yml -f tag="$TAG"
 
@@ -105,6 +105,6 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TAG: ${{ needs.preflight.outputs.tag }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Publish (.mcpb, crates.io, npm, smoke test)
         run: .github/run-and-wait.sh publish.yml -f tag="$TAG"

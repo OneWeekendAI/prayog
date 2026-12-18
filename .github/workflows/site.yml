@@ -31,7 +31,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Credentials present
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
@@ -47,7 +47,7 @@ jobs:
           v="${GITHUB_SHA::10}"
           sed -i -E "s/(style\.css|main\.js)\?v=[^\"']*/\1?v=$v/g" "$RUNNER_TEMP/site/index.html"
           grep -nE '(style\.css|main\.js)\?v=' "$RUNNER_TEMP/site/index.html"
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Deploy to Cloudflare Pages
