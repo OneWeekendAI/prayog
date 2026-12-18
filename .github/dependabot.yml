@@ -1,0 +1,13 @@
+# Keeps GitHub Actions versions current. PRs go to dev (all work lands on dev, then
+# main by the rolling dev -> main PR). Cargo and npm updates stay manual: a dependency
+# bump can change rendered frames (golden digests), so it is done deliberately.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
