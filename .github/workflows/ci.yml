@@ -33,7 +33,7 @@ jobs:
     outputs:
       code: ${{ steps.diff.outputs.code }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: diff
@@ -57,7 +57,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -68,7 +68,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       # The MCP server end to end over stdio (debug build, so overflow panics show).
       - run: cargo build -p prayog-mcp --locked
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: MCP smoke test
@@ -79,7 +79,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
@@ -89,7 +89,7 @@ jobs:
           v=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')
           cargo install --locked wasm-bindgen-cli --version "$v"
       - run: scripts/build-wasm.sh
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: wasm
           path: web/src/wasm
@@ -102,12 +102,12 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v7
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: wasm
           path: web/src/wasm # web/src/wasm is gitignored, so it comes from the wasm job
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -123,10 +123,10 @@ jobs:
   #   runs-on: ubuntu-latest
   #   defaults: { run: { working-directory: web } }
   #   steps:
-  #     - uses: actions/checkout@v5
-  #     - uses: actions/download-artifact@v7
+  #     - uses: actions/checkout@v7
+  #     - uses: actions/download-artifact@v8
   #       with: { name: wasm, path: web/src/wasm }
-  #     - uses: actions/setup-node@v5
+  #     - uses: actions/setup-node@v7
   #       with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
   #     - run: npm ci
   #     - run: npx playwright install --with-deps chromium
@@ -141,8 +141,8 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm test
@@ -154,7 +154,7 @@ jobs:
   release-config:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Install dist (version from dist-workspace.toml) and actionlint
         run: |
           v=$(sed -n 's/^cargo-dist-version = "\(.*\)"/\1/p' dist-workspace.toml)
