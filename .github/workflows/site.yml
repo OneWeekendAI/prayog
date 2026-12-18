@@ -1,0 +1,54 @@
+# Deploys site/ to prayog.meetdev.in (Cloudflare Pages project "prayog", direct upload)
+# on every push to main that changes site/, or by hand from the Actions tab.
+# Replaces the local `wrangler pages deploy`. Needs secret CLOUDFLARE_API_TOKEN
+# (Cloudflare Pages: Edit) and variable CLOUDFLARE_ACCOUNT_ID, both in the "site"
+# environment (deployments: main only). See RELEASING.md.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: site
+      url: https://prayog.meetdev.in
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Credentials present
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Set secret CLOUDFLARE_API_TOKEN and variable CLOUDFLARE_ACCOUNT_ID in the 'site' environment (RELEASING.md)."
+            exit 1
+          fi
+      - name: Stage the site
+        run: |
+          set -euo pipefail
+          cp -R site "$RUNNER_TEMP/site"
+          rm -f "$RUNNER_TEMP/site/TRACKER.md"
+          # Browsers cache style.css and main.js for 4 h: version them by commit on every deploy.
+          v="${GITHUB_SHA::10}"
+          sed -i -E "s/(style\.css|main\.js)\?v=[^\"']*/\1?v=$v/g" "$RUNNER_TEMP/site/index.html"
+          grep -nE '(style\.css|main\.js)\?v=' "$RUNNER_TEMP/site/index.html"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Deploy to Cloudflare Pages
+        run: npx -y wrangler@4 pages deploy "$RUNNER_TEMP/site" --project-name prayog --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true

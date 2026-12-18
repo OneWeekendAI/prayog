@@ -1,0 +1,216 @@
+# Publishes a released tag everywhere after the GitHub Release exists and macOS is
+# signed. Started by "Ship release"; run it by hand (Actions > Publish > Run workflow,
+# branch main) to retry. Every job skips what is already published, so reruns are safe.
+#   mcpb:   one Claude Desktop bundle per platform, built from the signed release
+#           archives and attached to the release
+#   crates: cargo publish of the 7 crates in dependency order (secret CARGO_REGISTRY_TOKEN)
+#   npm:    @prayog/mcp via npm trusted publishing (OIDC, no token or browser OTP);
+#           secret NPM_TOKEN is used instead when set
+#   smoke:  installs @prayog/mcp@<version> from npm on Linux and macOS and runs the MCP
+#           smoke test through it; checks the macOS downloads are notarized
+# Registry credentials live in the "release" environment (deployments: main only).
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (e.g. v0.6.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag }}
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Only from main (the release environment allows main only)
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run Publish from main."
+          exit 1
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+      - id: v
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null || { echo "::error::No GitHub Release $TAG"; exit 1; }
+          ver=$(python3 -c "import tomllib; print(tomllib.load(open('Cargo.toml','rb'))['workspace']['package']['version'])")
+          [ "v$ver" = "$TAG" ] || { echo "::error::Cargo.toml at $TAG says $ver"; exit 1; }
+          scripts/set-version.sh --check
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+
+  mcpb:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Validate the manifest
+        run: npx -y @anthropic-ai/mcpb validate packaging/mcpb/manifest.json
+      - name: Build one bundle per platform from the release archives
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/mcpb"; mkdir -p "$work"
+          # triple  mcpb-platform  arch
+          while read -r triple plat arch; do
+            ext=tar.gz; [ "$plat" = win32 ] && ext=zip
+            archive="prayog-mcp-$triple.$ext"
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$archive" -D "$work" --clobber
+            dir="$work/unpack-$triple"; mkdir -p "$dir"
+            if [ "$ext" = zip ]; then unzip -q "$work/$archive" -d "$dir"; else tar -xzf "$work/$archive" -C "$dir"; fi
+            exe=prayog-mcp; [ "$plat" = win32 ] && exe=prayog-mcp.exe
+            bin=$(find "$dir" -type f -name "$exe" | head -1)
+            [ -n "$bin" ] || { echo "::error::$exe not in $archive"; exit 1; }
+            MCPB_ARCH="$arch" scripts/build-mcpb.sh "$bin" "$plat" dist-mcpb "$(dirname "$bin")/web"
+          done <<'EOF'
+          aarch64-apple-darwin darwin arm64
+          x86_64-apple-darwin darwin x64
+          aarch64-unknown-linux-gnu linux arm64
+          x86_64-unknown-linux-gnu linux x64
+          x86_64-pc-windows-msvc win32 x64
+          EOF
+          ls -l dist-mcpb
+          [ "$(ls dist-mcpb/*.mcpb | wc -l)" = 5 ]
+      - name: Attach to the release
+        run: gh release upload "$TAG" dist-mcpb/*.mcpb -R "$GITHUB_REPOSITORY" --clobber
+
+  crates:
+    needs: check
+    runs-on: ubuntu-latest
+    environment: release
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+      - name: Token present
+        id: gate
+        run: |
+          if [ -z "$CARGO_REGISTRY_TOKEN" ]; then
+            echo "::error title=crates.io not published::Secret CARGO_REGISTRY_TOKEN is missing in the 'release' environment (RELEASING.md, one-time setup)."
+            exit 1
+          fi
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install nasm (openh264 assembly)
+        run: sudo apt-get update && sudo apt-get install -y nasm
+      - name: cargo publish in dependency order
+        run: |
+          set -euo pipefail
+          # core needs typeset; tools needs core and icons; mcp needs core, raster and tools.
+          for c in prayog-typeset prayog-icons prayog-core prayog-raster prayog-tools prayog-wasm prayog-mcp; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -A "prayog-release-ci (github.com/$GITHUB_REPOSITORY)" \
+                   "https://crates.io/api/v1/crates/$c/$VERSION")
+            if [ "$code" = 200 ]; then echo "$c $VERSION is already on crates.io"; continue; fi
+            # cargo waits until each crate is in the index before returning.
+            cargo publish -p "$c" --locked
+          done
+
+  npm:
+    needs: [check, mcpb]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing + provenance
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+    defaults:
+      run:
+        working-directory: packaging/npm/prayog-mcp
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: npm new enough for trusted publishing (>= 11.5.1)
+        run: npm install -g npm@latest && npm --version
+      - name: Publish @prayog/mcp
+        run: |
+          set -euo pipefail
+          [ "$(node -p 'require("./package.json").version')" = "$VERSION" ]
+          if [ "$(npm view "@prayog/mcp@$VERSION" version 2>/dev/null || true)" = "$VERSION" ]; then
+            echo "@prayog/mcp@$VERSION is already on npm"; exit 0
+          fi
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > "$HOME/.npmrc"
+          fi
+          npm publish --access public --provenance || {
+            echo "::error title=npm publish failed::Set up trusted publishing on npmjs.com for @prayog/mcp (repo OneWeekendAI/prayog, workflow publish.yml, environment release), or add secret NPM_TOKEN to the 'release' environment. See RELEASING.md."
+            exit 1
+          }
+
+  smoke:
+    needs: [check, npm]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Wait for npm to serve the new version
+        run: |
+          for _ in $(seq 1 30); do
+            [ "$(npm view "@prayog/mcp@$VERSION" version 2>/dev/null || true)" = "$VERSION" ] && exit 0
+            sleep 10
+          done
+          echo "::error::@prayog/mcp@$VERSION not visible on npm after 5 minutes"; exit 1
+      - name: MCP smoke test through the published launcher
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/npx" "@prayog/mcp@$VERSION"
+          PRAYOG_SMOKE_LAUNCHER="$RUNNER_TEMP/npx/node_modules/@prayog/mcp/bin/prayog-mcp.js" \
+          PRAYOG_MCP_CACHE="$RUNNER_TEMP/cache" \
+          PRAYOG_ROOT="$RUNNER_TEMP/root" \
+            node scripts/mcp-smoke.mjs
+      - name: macOS downloads are notarized
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mac" && cd "$RUNNER_TEMP/mac"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*-apple-darwin.tar.gz'
+          for a in *.tar.gz; do
+            d="${a%.tar.gz}"; mkdir -p "x-$d"; tar -xzf "$a" -C "x-$d"
+            bin=$(find "x-$d" -type f -name prayog-mcp | head -1)
+            codesign -dv --verbose=2 "$bin" 2>&1 | grep -E 'Authority=Developer ID Application|TeamIdentifier'
+            spctl -a -vvv -t install "$bin" 2>&1 | tee /dev/stderr | grep -q 'Notarized Developer ID'
+          done

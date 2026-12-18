@@ -1,0 +1,41 @@
+# Regenerates crates/prayog-core/tests/golden_frames.txt on the Linux runner (the
+# reference: some scenes digest differently on macOS, so never refresh them locally),
+# commits it to the chosen branch and starts CI on the new commit so the pull
+# request's required checks report. Run from the Actions tab on dev, never main.
+name: Refresh goldens
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  refresh:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Regenerate the digests
+        run: GOLDEN_UPDATE=1 cargo test -p prayog-core --test golden_frames --locked
+      - name: Commit, push and start CI
+        run: |
+          set -euo pipefail
+          f=crates/prayog-core/tests/golden_frames.txt
+          if git diff --quiet -- "$f"; then
+            echo "Golden digests unchanged." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          git diff --stat -- "$f" | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh golden frame digests (Linux CI)" -- "$f"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          # A push made with GITHUB_TOKEN starts no workflows; start CI by hand so the
+          # pull request gets its required checks on the new commit.
+          gh workflow run ci.yml -R "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"

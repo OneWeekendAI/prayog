@@ -1,0 +1,110 @@
+# The one button for a release (RELEASING.md). Run it from the Actions tab on `main`
+# once the version-bump PR is merged. Nothing runs on a laptop:
+#   1. preflight: version from Cargo.toml, versions agree and CHANGELOG has the section
+#      (scripts/set-version.sh --check),
+#      the tag is free, CI is green on this commit
+#   2. build:     starts the dist "Release" workflow (release.yml) with the tag and waits;
+#                 dist builds 5 targets, creates the tag and the GitHub Release
+#   3. sign:      Sign macOS (Developer ID + notarization) on the two macOS archives
+#   4. publish:   .mcpb bundles, crates.io, npm, smoke test (publish.yml)
+# "dry run" builds every target without creating a tag or publishing anything.
+# A failed step can be rerun on its own: Actions > Sign macOS / Publish > Run workflow.
+name: Ship release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Dry run (build every target, publish nothing)
+        type: boolean
+        default: false
+
+concurrency:
+  group: ship-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run Ship release from main (it ran on $GITHUB_REF)."
+          exit 1
+      - uses: actions/checkout@v5
+      - name: Version, CHANGELOG and tag
+        id: v
+        run: |
+          set -euo pipefail
+          scripts/set-version.sh --check
+          ver=$(python3 -c "import tomllib; print(tomllib.load(open('Cargo.toml','rb'))['workspace']['package']['version'])")
+          tag="v$ver"
+          if [ "${{ inputs.dry_run }}" = true ]; then
+            echo "tag=dry-run" >> "$GITHUB_OUTPUT"
+            echo "Dry run for $tag"
+            exit 0
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "::error::Tag $tag already exists. Bump the version with scripts/set-version.sh (on dev, by PR) first. To redo a step of $tag, run Sign macOS or Publish by hand."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Releasing $tag from $GITHUB_SHA"
+      - name: CI is green on this commit
+        if: ${{ !inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          c=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --json conclusion,status \
+                --jq '[.[] | select(.status == "completed")] | map(.conclusion) | if any(. == "success") then "success" else "none" end')
+          if [ "$c" != success ]; then
+            echo "::error::No green CI run on $GITHUB_SHA. Start one (Actions > CI > Run workflow, branch main), wait for it, then run Ship release again."
+            exit 1
+          fi
+
+  build:
+    needs: preflight
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ needs.preflight.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Release (dist build, tag, GitHub Release)
+        run: .github/run-and-wait.sh release.yml -f tag="$TAG"
+
+  sign:
+    needs: [preflight, build]
+    if: needs.preflight.outputs.tag != 'dry-run'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/sign-macos.yml
+    with:
+      tag: ${{ needs.preflight.outputs.tag }}
+    secrets: inherit
+
+  # Dispatched, not called: npm trusted publishing is tied to the workflow file that
+  # runs `npm publish`, so Publish always runs as its own top-level run.
+  publish:
+    needs: [preflight, sign]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ needs.preflight.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Publish (.mcpb, crates.io, npm, smoke test)
+        run: .github/run-and-wait.sh publish.yml -f tag="$TAG"

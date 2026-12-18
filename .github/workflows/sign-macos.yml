@@ -1,17 +1,18 @@
-# Runs after the dist-generated "Release" workflow finishes on a tag (workflow_run), so
-# release.yml stays untouched and `dist generate --check` stays clean (dist 0.34's
-# post-announce-jobs template emits an invalid `uses: $/...`, so it is not used).
+# Signs and notarizes the macOS release archives. Called by "Ship release" right after
+# the dist-generated "Release" workflow builds a tag (release.yml stays untouched, so
+# `dist generate --check` stays clean). Can also be run by hand for an existing tag.
 # Re-signs the prayog-mcp binary inside each macOS archive (Developer ID Application,
 # hardened runtime, timestamp), notarizes it with notarytool, and replaces the archive
 # + its .sha256 on the GitHub Release. Skips cleanly (green, with a notice) when the
-# Apple secrets are not set. Can also be run by hand for an existing tag.
-# Setup: RELEASING.md, section "macOS signing and notarization".
+# Apple secrets are not set. Setup: RELEASING.md, section "macOS signing and notarization".
 name: Sign macOS
 
 on:
-  workflow_run:
-    workflows: [Release]
-    types: [completed]
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       tag:
@@ -24,12 +25,10 @@ permissions:
 
 jobs:
   sign:
-    # Only for tag-triggered Release runs that succeeded (head_branch is the tag), or manual runs.
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && startsWith(github.event.workflow_run.head_branch, 'v')) }}
     runs-on: macos-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      TAG: ${{ inputs.tag || github.event.workflow_run.head_branch }}
+      TAG: ${{ inputs.tag }}
       APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
       APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
