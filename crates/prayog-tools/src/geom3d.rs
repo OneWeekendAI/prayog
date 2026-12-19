@@ -355,6 +355,15 @@ pub struct Scene3d {
     /// Height of the floor that receives shadows (None: no shadows).
     pub floor_z: Option<f64>,
     pub look: Look,
+    /// World points whose position is an expression of time and scene variables (`[x, y, z]` as expression text):
+    /// keyed by the exact bits of the point as drawn at the reference time. Only used when the scene is written
+    /// through a `RigPath` (`to_ir_rig`).
+    pub live: std::collections::HashMap<[u64; 3], [String; 3]>,
+}
+
+/// Map key of a world point (exact bits).
+pub fn live_key(p: Vec3) -> [u64; 3] {
+    [p.x.to_bits(), p.y.to_bits(), p.z.to_bits()]
 }
 
 /// What one drawn thing is, in screen space.
@@ -383,7 +392,11 @@ pub struct Item {
 
 impl Scene3d {
     pub fn new(light: Vec3, flat: bool) -> Scene3d {
-        Scene3d { prims: vec![], light: light.norm(), floor_z: None, look: Look { flat } }
+        Scene3d { prims: vec![], light: light.norm(), floor_z: None, look: Look { flat }, live: Default::default() }
+    }
+    /// Declare that the world point `p` (as drawn) moves as the expressions `e` say.
+    pub fn set_live(&mut self, p: Vec3, e: [String; 3]) {
+        self.live.insert(live_key(p), e);
     }
     pub fn add(&mut self, p: Prim) -> &mut Self {
         self.prims.push(p);
@@ -770,7 +783,24 @@ impl OrbitPath {
             }
         }
     }
-    /// Pixels per world unit expression for a disc at `p`.
+}
+
+/// A camera written as closed-form expressions of scene variables (an orbit, or a keyframed rig).
+pub trait LiveCam {
+    /// Screen position (x, y down) and depth expressions of the literal world point `p`.
+    fn project_expr(&self, p: Vec3) -> (String, String, String);
+    /// The same for a point whose coordinates are expressions (rigs only; an orbit falls back to the origin).
+    fn project_strs(&self, _p: &[String; 3]) -> (String, String, String) {
+        self.project_expr(Vec3::ZERO)
+    }
+    /// Pixels per world unit expression for a disc at depth `zv`.
+    fn unit_expr(&self, zv: &str) -> String;
+}
+
+impl LiveCam for OrbitPath {
+    fn project_expr(&self, p: Vec3) -> (String, String, String) {
+        OrbitPath::project_expr(self, p)
+    }
     fn unit_expr(&self, zv: &str) -> String {
         match self.cam0.projection {
             Projection::Orthographic => num(self.cam0.scale()),
@@ -779,22 +809,132 @@ impl OrbitPath {
     }
 }
 
+/// One camera parameter of a rig: fixed, a scene variable (tracker) or an expression of the scene variables.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Param {
+    Const(f64),
+    Var(String),
+    Expr(String),
+}
+
+impl Param {
+    fn text(&self) -> String {
+        match self {
+            Param::Const(v) => num(*v),
+            Param::Var(s) => s.clone(),
+            Param::Expr(s) => format!("({s})"),
+        }
+    }
+    fn lit(&self) -> Option<f64> {
+        if let Param::Const(v) = self {
+            Some(*v)
+        } else {
+            None
+        }
+    }
+    /// sin and cos of the angle (degrees) as expression text.
+    fn trig(&self) -> (String, String) {
+        match self {
+            Param::Const(v) => (num(v.to_radians().sin()), num(v.to_radians().cos())),
+            p => (format!("sin({}*0.01745329252)", p.text()), format!("cos({}*0.01745329252)", p.text())),
+        }
+    }
+}
+
+fn as_num(s: &str) -> Option<f64> {
+    s.trim().trim_start_matches('(').trim_end_matches(')').parse::<f64>().ok()
+}
+fn sub_p(x: &str, t: &Param) -> String {
+    match (as_num(x), t.lit()) {
+        (Some(a), Some(b)) => num(a - b),
+        (_, Some(0.0)) => x.to_string(),
+        _ => format!("({x}-{})", t.text()),
+    }
+}
+fn mul_s(a: &str, b: &str) -> String {
+    match (as_num(a), as_num(b)) {
+        (Some(x), Some(y)) => num(x * y),
+        (Some(0.0), _) | (_, Some(0.0)) => "0".into(),
+        (Some(1.0), _) => b.to_string(),
+        (_, Some(1.0)) => a.to_string(),
+        _ => format!("{a}*{b}"),
+    }
+}
+
+/// A camera whose azimuth, elevation, distance, target and field of view are `Param`s (so they can follow keyframes
+/// or scene variables). `cam0` carries the viewport and the projection.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RigPath {
+    pub cam0: Camera,
+    pub az: Param,
+    pub el: Param,
+    pub dist: Param,
+    pub target: [Param; 3],
+    pub fov: Param,
+}
+
+impl RigPath {
+    fn focal(&self) -> String {
+        match &self.fov {
+            Param::Const(v) => num(Camera { fov_deg: *v, ..self.cam0 }.focal()),
+            p => format!("{}/tan({}*0.00872664626)", num(self.cam0.viewport.h / 2.0), p.text()),
+        }
+    }
+}
+
+impl LiveCam for RigPath {
+    fn project_expr(&self, p: Vec3) -> (String, String, String) {
+        self.project_strs(&[num(p.x), num(p.y), num(p.z)])
+    }
+    fn project_strs(&self, p: &[String; 3]) -> (String, String, String) {
+        let (px, py, pz) = (sub_p(&p[0], &self.target[0]), sub_p(&p[1], &self.target[1]), sub_p(&p[2], &self.target[2]));
+        let ((sa, ca), (se, ce)) = (self.az.trig(), self.el.trig());
+        let w = format!("({}+{})", mul_s(&px, &ca), mul_s(&py, &sa));
+        let xv = format!("({}-{})", mul_s(&py, &ca), mul_s(&px, &sa));
+        let yv = format!("({}-{}*{se})", mul_s(&pz, &ce), w);
+        let zv = format!("({}-{}-{})", self.dist.text(), mul_s(&ce, &w), mul_s(&se, &pz));
+        let (cx, cy, f) = (num(self.cam0.viewport.cx), num(self.cam0.viewport.cy), self.focal());
+        match self.cam0.projection {
+            Projection::Orthographic => {
+                let k = format!("{f}/{}", self.dist.text());
+                (format!("{cx}+({k})*{xv}"), format!("{cy}-({k})*{yv}"), zv)
+            }
+            Projection::Perspective => (format!("{cx}+{f}*{xv}/{zv}"), format!("{cy}-{f}*{yv}/{zv}"), zv),
+        }
+    }
+    fn unit_expr(&self, zv: &str) -> String {
+        match self.cam0.projection {
+            Projection::Orthographic => format!("{}/{}", self.focal(), self.dist.text()),
+            Projection::Perspective => format!("{}/{zv}", self.focal()),
+        }
+    }
+}
+
 /// The IR objects of a draw list, in draw order, with ids `<prefix>_<k>`. Everything is on the `canvas` frame.
 pub fn to_ir(items: &[Item], prefix: &str, flat: bool) -> Vec<Value> {
-    to_ir_with(items, prefix, flat, None)
+    to_ir_with(items, prefix, flat, None, &Default::default())
 }
 
 /// `to_ir`, but with an `orbit` every vertex is written as a closed-form expression of the orbit tracker (the items
 /// were drawn with `cam`, a camera inside the sweep: it fixed the order, the culling and the label offsets).
 pub fn to_ir_orbit(items: &[Item], prefix: &str, flat: bool, path: &OrbitPath, cam: &Camera) -> Vec<Value> {
-    to_ir_with(items, prefix, flat, Some((path, cam)))
+    to_ir_with(items, prefix, flat, Some((path, cam)), &Default::default())
+}
+
+/// `to_ir_orbit` for a keyframed / variable-driven rig; `live` gives expression positions to chosen world points.
+pub fn to_ir_rig(items: &[Item], prefix: &str, flat: bool, rig: &RigPath, cam: &Camera, live: &std::collections::HashMap<[u64; 3], [String; 3]>) -> Vec<Value> {
+    to_ir_with(items, prefix, flat, Some((rig, cam)), live)
 }
 
 fn fpe(x: &str, ydown: &str) -> Value {
     json!([x, format!("-({ydown})")])
 }
 
-fn to_ir_with(items: &[Item], prefix: &str, flat: bool, orbit: Option<(&OrbitPath, &Camera)>) -> Vec<Value> {
+fn to_ir_with(items: &[Item], prefix: &str, flat: bool, orbit: Option<(&dyn LiveCam, &Camera)>, lv: &std::collections::HashMap<[u64; 3], [String; 3]>) -> Vec<Value> {
+    let proj = |path: &dyn LiveCam, p: Vec3| match lv.get(&live_key(p)) {
+        Some(e) => path.project_strs(e),
+        None => path.project_expr(p),
+    };
     let mut out = vec![];
     for (k, it) in items.iter().enumerate() {
         let id = format!("{prefix}_{k}");
@@ -807,7 +947,7 @@ fn to_ir_with(items: &[Item], prefix: &str, flat: bool, orbit: Option<(&OrbitPat
                 };
                 let points: Vec<Value> = match live {
                     Some((path, _)) if it.src.len() == pts.len() => it.src.iter().map(|p| {
-                        let (x, y, _) = path.project_expr(*p);
+                        let (x, y, _) = proj(path, *p);
                         fpe(&x, &y)
                     }).collect(),
                     _ => pts.iter().map(|p| fp(*p)).collect(),
@@ -822,7 +962,7 @@ fn to_ir_with(items: &[Item], prefix: &str, flat: bool, orbit: Option<(&OrbitPat
             Draw::Segment { a, b, color, width, opacity, arrow } => {
                 let (from, to) = match live {
                     Some((path, _)) if it.src.len() == 2 => {
-                        let ((xa, ya, _), (xb, yb, _)) = (path.project_expr(it.src[0]), path.project_expr(it.src[1]));
+                        let ((xa, ya, _), (xb, yb, _)) = (proj(path, it.src[0]), proj(path, it.src[1]));
                         (fpe(&xa, &ya), fpe(&xb, &yb))
                     }
                     _ => (fp(*a), fp(*b)),
@@ -841,7 +981,7 @@ fn to_ir_with(items: &[Item], prefix: &str, flat: bool, orbit: Option<(&OrbitPat
                     Some((path, cam)) if it.src.len() == 1 => {
                         // the label keeps the pixel offset it got at the sweep's reference camera
                         let q = cam.project(it.src[0]);
-                        let (x, y, _) = path.project_expr(it.src[0]);
+                        let (x, y, _) = proj(path, it.src[0]);
                         (json!([0, 0]), Some(json!([format!("{x}+{}", num(r2(at[0] - q.x))), format!("-({y}+{})", num(r2(at[1] + size * 0.35 - q.y)))])))
                     }
                     _ => (json!([r2(at[0]), r2(at[1] + size * 0.35)]), None),
@@ -860,7 +1000,7 @@ fn to_ir_with(items: &[Item], prefix: &str, flat: bool, orbit: Option<(&OrbitPat
                         let a = k as f64 / n as f64 * std::f64::consts::TAU;
                         match live {
                             Some((path, _)) if it.src.len() == 1 => {
-                                let (x, y, zv) = path.project_expr(it.src[0]);
+                                let (x, y, zv) = proj(path, it.src[0]);
                                 let rr = format!("{}*{}", num(it.wr), path.unit_expr(&zv));
                                 fpe(&format!("{x}+{rr}*{}", num(a.cos())), &format!("{y}+{rr}*{}", num(a.sin())))
                             }

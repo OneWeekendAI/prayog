@@ -33,7 +33,7 @@ min(a,b) max(a,b) clamp(x,lo,hi) mod(a,b) (a - b*floor(a/b), in [0,b) for b>0).
 asin acos atan (also arcsin arccos arctan) atan2(y,x) erf(x); re im conj arg (complex parts; real on real inputs); n! for a constant n (7!).
 The `cas` tool also does complex numbers (`i`, abs = modulus, e^(i*t)), expand, solve and structured equivalence; graphs and animations stay real-valued.
 
-Timeline actions: {action, target, start (s), duration (s), ease?: "smooth" (default) | "linear"}
+Timeline actions: {action, target, start (s), duration (s), ease?: "smooth" (default) | "linear" | "in" | "out"}
 - create: strokes (axes, graph, trace, tangent, polygon, segment, right_angle, field) draw progressively; others fade in. For a polygon the fill fades in alongside the outline.
 - fade_in / fade_out: opacity. The latest-started action on an object wins.
 - tween: {action:"tween", tracker, from, to, start, duration, ease?} animates a tracker; points, tangents, traces, graphs, parametrics and every expression follow it. The value is held after the tween ends.

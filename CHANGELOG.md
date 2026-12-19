@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- 3D engine B1: a keyframed, variable-driven camera and time-driven 3D geometry. `camera.keys` (world3d, solid3d, surface3d, curve3d) takes keyframes `{t, azimuth, elevation, distance, target, fov, ease}` with `smooth`, `linear`, `in` and `out` easing per segment (new `in` and `out` ease names in the scene format), angles turning the short way; `camera.drive` takes expressions of scene variables so `anim_tween_var` can move the camera. `surface3d` `expr` and world3d `points` / `lines` / `arrows` coordinates may use `t` (seconds) and scene variables (the `t` variable lasts `animate_for` seconds, default 8). New tool `curve3d`: a parametric curve x(s, t), y(s, t), z(s, t) with `draw_on` and `shadows` onto wall planes (the e^(i theta) helix casts cos and sin). 300 tools.
+
 ## 0.5.0
 
 Released 2026-12-15.

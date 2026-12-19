@@ -2,7 +2,8 @@
 //! `geom3d`: Lambert shading, smooth normals on curved parts, edges, soft floor shadow, optional axes, and the
 //! mensuration labels V and S computed in exact closed form (checked against the `cas` evaluator).
 use super::legacy::CasArgs;
-use super::world3d::{add_axes, add_floor, emit_frames, emit_orbit, orbit_plan, put_backdrop, CameraArgs, OrbitArgs};
+use super::camrig::LiveCtx;
+use super::world3d::{add_axes, add_floor, camera_plan, emit_cam, plan_views, put_backdrop, CameraArgs, OrbitArgs};
 use crate::geom3d::*;
 use crate::outcome::{Outcome, Result, ToolError};
 use crate::registry::ToolDef;
@@ -64,7 +65,7 @@ pub struct SolidIn {
 }
 
 pub fn defs() -> Vec<ToolDef> {
-    vec![tool!("solid3d", "graph", 2, "3D solids on the 2D canvas through the geom3d projector (same camera, backdrop, key light, soft floor shadows and `style` as world3d). `solids`: [{kind: cube|cuboid|prism|cylinder|cone|sphere|pyramid, side, width, depth, height, radius, sides, position (bottom centre), color, name, labels, edges}] (cube: `side`; cuboid: width, depth, height; prism/pyramid: `sides` + `radius` (circumradius) or `side`; cylinder/cone: radius, height; sphere: radius). Curved parts use smooth normals (`segments`, default 64). Labels show the name plus V and S in exact form where cheap (\"V = 16π ≈ 50.27\"); volume and surface area come from exact closed forms in Rust and are cross-checked with the `cas` evaluator (cube a^3, 6a^2; cuboid; prism A h, 2A+Ph; cylinder pi r^2 h, 2 pi r (r+h); cone pi r^2 h/3, pi r (r+slant); sphere 4/3 pi r^3, 4 pi r^2; pyramid A h/3, A+P slant/2). Solids are drawn as units, so neighbours order correctly. `axes` (default false), `floor`, `labels`, `camera`, `orbit` as in world3d. For the net (unfolding) of a cube, prism or pyramid use `net3d`. Returns data {solids:[{kind, volume, surface_area, volume_text, area_text, cas_check}], frames, objects, camera, start, end}.", Solid3dArgs, r#"{"solids":[{"kind":"cylinder","radius":2,"height":4},{"kind":"sphere","radius":1.5}]}"#, solid3d)]
+    vec![tool!("solid3d", "graph", 2, "3D solids on the 2D canvas through the geom3d projector (same camera, backdrop, key light, soft floor shadows and `style` as world3d). `solids`: [{kind: cube|cuboid|prism|cylinder|cone|sphere|pyramid, side, width, depth, height, radius, sides, position (bottom centre), color, name, labels, edges}] (cube: `side`; cuboid: width, depth, height; prism/pyramid: `sides` + `radius` (circumradius) or `side`; cylinder/cone: radius, height; sphere: radius). Curved parts use smooth normals (`segments`, default 64). Labels show the name plus V and S in exact form where cheap (\"V = 16π ≈ 50.27\"); volume and surface area come from exact closed forms in Rust and are cross-checked with the `cas` evaluator (cube a^3, 6a^2; cuboid; prism A h, 2A+Ph; cylinder pi r^2 h, 2 pi r (r+h); cone pi r^2 h/3, pi r (r+slant); sphere 4/3 pi r^3, 4 pi r^2; pyramid A h/3, A+P slant/2). Solids are drawn as units, so neighbours order correctly. `axes` (default false), `floor`, `labels`, `camera`, `orbit` as in world3d. For the net (unfolding) of a cube, prism or pyramid use `net3d`. `camera.keys` keyframes a camera flight (see world3d). Returns data {solids:[{kind, volume, surface_area, volume_text, area_text, cas_check}], frames, objects, camera, start, end}.", Solid3dArgs, r#"{"solids":[{"kind":"cylinder","radius":2,"height":4},{"kind":"sphere","radius":1.5}]}"#, solid3d)]
 }
 
 fn col(pal: &crate::types::Palette, c: &Option<String>, dflt: &str) -> Result<Rgb> {
@@ -204,7 +205,7 @@ fn solid3d(s: &mut Session, a: Solid3dArgs) -> Result<Outcome> {
     let ce = |v: f64| (v / step).ceil() * step;
     let r = [[fl(lo[0] - pad), ce(hi[0] + pad), step], [fl(lo[1] - pad), ce(hi[1] + pad), step], [lo[2].min(0.0), (hi[2] + 0.5).ceil().max(1.0), 1.0]];
     let centre = Vec3::new((lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0, (lo[2] + hi[2]) / 2.0);
-    let ca = a.camera.clone().unwrap_or(CameraArgs { azimuth: None, elevation: None, distance: None, fov: None, projection: None, target: None });
+    let ca = a.camera.clone().unwrap_or_default();
     let fov = ca.fov.unwrap_or(35.0);
     if !(5.0..=120.0).contains(&fov) {
         return Err("camera.fov must be between 5 and 120 degrees".into());
@@ -304,21 +305,19 @@ fn solid3d(s: &mut Session, a: Solid3dArgs) -> Result<Outcome> {
     }
 
     // camera path (as world3d)
-    let plan = orbit_plan(cam0, &a.orbit, &base)?;
     let start = a.begin.unwrap_or_else(|| super::physics::default_start(s.doc(), None));
     if !(start.is_finite() && start >= 0.0) {
         return Err("begin must be a time >= 0".into());
     }
-    let nframes = plan.as_ref().map_or(1, |p| p.epochs);
+    let plan = camera_plan(cam0, &a.camera, &a.orbit, &base, false, s.scene(), start)?;
+    let nframes = plan_views(&plan);
+    let cx = LiveCtx::new(s.scene(), start);
     let (groups, count, end) = s.edit(|d| {
         super::physics::fresh_check(d, &base)?;
         if !flat {
             put_backdrop(d, &format!("{base}_bg"))?;
         }
-        match &plan {
-            Some(p) => emit_orbit(d, &base, &sc, p, start, start + p.delay),
-            None => emit_frames(d, &base, &sc, &[cam0], start, start, 10.0),
-        }
+        emit_cam(d, &base, &sc, cam0, &plan, start, &cx, None)
     })?;
     let mut out = Outcome::new(format!("{} solid(s) `{base}`: {count} objects in {nframes} view(s)", a.solids.len()));
     out.created = groups.iter().cloned().chain((!flat).then(|| format!("{base}_bg"))).collect();

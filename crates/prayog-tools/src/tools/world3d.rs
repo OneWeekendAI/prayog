@@ -3,6 +3,7 @@
 //! depth sorted together (painter's algorithm) and written as ordinary polygons, segments and text on the hidden canvas
 //! frame. `orbit` sweeps the camera continuously (see `emit_orbit`).
 //! Later 3D tools build a `geom3d::Scene3d` and call `emit_frames`.
+use super::camrig::{emit_rig, live_pos, rig_plan, set_until, CamDrive, CamKeyIn, Extra, LiveCtx, Pos, RigPlan};
 use super::physics::{fade_out, fresh_check, reveal};
 use crate::geom3d::*;
 use crate::outcome::{Outcome, Result, ToolError};
@@ -45,11 +46,17 @@ pub struct World3dArgs {
     pub planes: Option<Vec<PlaneIn>>,
     /// Scene time the world appears (default: end of the timeline so far).
     pub begin: Option<f64>,
+    /// Seconds after `begin` that the time variable `t` runs for (default 8), when points or lines use `t`.
+    pub animate_for: Option<f64>,
 }
 
-#[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
+#[derive(Debug, Clone, Default, serde::Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CameraArgs {
+    /// Keyframed camera: [{t, azimuth, elevation, distance, target, fov, ease}] (see `CamKeyIn`). Fields left out keep the previous key's value; angles take the short way; the camera moves between keys with the `ease` of the key it arrives at. Replaces `orbit`.
+    pub keys: Option<Vec<CamKeyIn>>,
+    /// Drive camera parameters from scene variables: {azimuth, elevation, distance, fov: "expression", target: [ex, ey, ez]}. `anim_tween_var` on those variables then moves the camera.
+    pub drive: Option<CamDrive>,
     pub azimuth: Option<f64>,
     pub elevation: Option<f64>,
     pub distance: Option<f64>,
@@ -76,7 +83,8 @@ pub struct OrbitArgs {
 #[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PointIn {
-    pub at: [f64; 3],
+    /// [x, y, z]; each may be an expression of `t` (seconds) and scene variables, e.g. ["cos(t)", "sin(t)", "t/4"].
+    pub at: [Pos; 3],
     pub color: Option<String>,
     pub label: Option<String>,
     /// World radius (default 0.1).
@@ -87,9 +95,10 @@ pub struct PointIn {
 #[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct LineIn {
-    pub from: Option<[f64; 3]>,
-    pub to: Option<[f64; 3]>,
-    pub points: Option<Vec<[f64; 3]>>,
+    /// Coordinates are numbers or expressions of `t` and scene variables.
+    pub from: Option<[Pos; 3]>,
+    pub to: Option<[Pos; 3]>,
+    pub points: Option<Vec<[Pos; 3]>>,
     pub color: Option<String>,
     /// Pixels (default 3).
     pub width: Option<f64>,
@@ -114,17 +123,17 @@ pub struct PlaneIn {
 }
 
 pub fn defs() -> Vec<ToolDef> {
-    vec![tool!("world3d", "graph", 2, "A 3D world on the 2D canvas: CPU projection, painter's-algorithm depth sorting, Lambert shading from a key light upper-left, soft floor shadows, navy 2.5D backdrop (`style`: \"flat\" turns the backdrop, shading and shadows off; the scene background is set to deep navy in 2.5d). One call draws everything: `camera` {azimuth, elevation, distance, fov, projection: perspective|orthographic, target}; 3D axes with ticks, numbers and labels (`x_range`, `y_range`, `z_range` as [min, max, step], `axis_labels`); `points` [{at:[x,y,z], color, label, radius}]; `lines` [{from, to | points, color, width, label}]; `arrows` (same fields, head at the end); `planes` [{point, normal, size, color, opacity, grid, label}] (translucent quad with a grid); `floor` grid at z_min that catches shadows. z is up. `orbit` {azimuth_to, elevation_to, duration, fps, delay} sweeps the camera: the camera moves continuously: every vertex is an expression of a tracker tweened with smooth easing, so a frame at any time t shows the camera at the eased azimuth/elevation for t (the draw order is re-chosen in slices of about 15 degrees, one object set per slice: keep scenes light when orbiting). Faces are sorted by their centre, so very large faces next to small ones can mis-order. Returns data {frames, objects, camera:{azimuth, elevation, distance, scale}, start, end}. Ids <id>_<k> in draw order (far first); group <id> (or <id>_f<j> per snapshot).", World3dArgs, r#"{"points":[{"at":[1,2,1],"label":"P"}],"planes":[{"normal":[0,0,1],"point":[0,0,0.5]}],"camera":{"azimuth":35,"elevation":25}}"#, world3d)]
+    vec![tool!("world3d", "graph", 2, "A 3D world on the 2D canvas: CPU projection, painter's-algorithm depth sorting, Lambert shading from a key light upper-left, soft floor shadows, navy 2.5D backdrop (`style`: \"flat\" turns the backdrop, shading and shadows off; the scene background is set to deep navy in 2.5d). One call draws everything: `camera` {azimuth, elevation, distance, fov, projection: perspective|orthographic, target}; 3D axes with ticks, numbers and labels (`x_range`, `y_range`, `z_range` as [min, max, step], `axis_labels`); `points` [{at:[x,y,z], color, label, radius}]; `lines` [{from, to | points, color, width, label}]; `arrows` (same fields, head at the end); `planes` [{point, normal, size, color, opacity, grid, label}] (translucent quad with a grid); `floor` grid at z_min that catches shadows. z is up. `orbit` {azimuth_to, elevation_to, duration, fps, delay} sweeps the camera: the camera moves continuously: every vertex is an expression of a tracker tweened with smooth easing, so a frame at any time t shows the camera at the eased azimuth/elevation for t (the draw order is re-chosen in slices of about 15 degrees, one object set per slice: keep scenes light when orbiting). Faces are sorted by their centre, so very large faces next to small ones can mis-order. `camera.keys` [{t, azimuth, elevation, distance, target, fov, ease: smooth|linear|in|out}] keyframes the camera (omitted fields keep the previous key, angles turn the short way, the camera holds the first / last key outside them; instead of `orbit`); `camera.drive` {azimuth, elevation, distance, fov, target} are expressions of scene variables so `anim_tween_var` moves the camera. `points[].at`, `lines` / `arrows` `from`, `to`, `points` coordinates may be numbers or expressions of `t` (seconds, runs for `animate_for` seconds, default 8) and scene variables, e.g. [\"cos(t)\", \"sin(t)\", \"t/4\"]. For a parametric space curve with wall shadows use `curve3d`. Returns data {frames, objects, camera:{azimuth, elevation, distance, scale}, start, end}. Ids <id>_<k> in draw order (far first); group <id> (or <id>_f<j> per snapshot).", World3dArgs, r#"{"points":[{"at":[1,2,1],"label":"P"}],"planes":[{"normal":[0,0,1],"point":[0,0,0.5]}],"camera":{"azimuth":35,"elevation":25}}"#, world3d)]
 }
 
 // ---------------------------------------------------------------- building the scene
 
-fn col(pal: &crate::types::Palette, c: &Option<String>, dflt: &str) -> Result<Rgb> {
+pub fn col(pal: &crate::types::Palette, c: &Option<String>, dflt: &str) -> Result<Rgb> {
     let hexs = Color(c.clone().unwrap_or_else(|| dflt.to_string())).resolve(pal)?;
     parse_rgb(&hexs).ok_or_else(|| ToolError(format!("bad colour `{hexs}`")))
 }
 
-fn range(a: &Option<Vec<f64>>, name: &str) -> Result<[f64; 3]> {
+pub fn range(a: &Option<Vec<f64>>, name: &str) -> Result<[f64; 3]> {
     match a {
         None => Ok([-3.0, 3.0, 1.0]),
         Some(v) if (v.len() == 2 || v.len() == 3) && v.iter().all(|x| x.is_finite()) && v[1] > v[0] => Ok([v[0], v[1], v.get(2).copied().unwrap_or(1.0)]),
@@ -352,6 +361,49 @@ pub fn emit_orbit(d: &mut Doc, base: &str, sc: &Scene3d, plan: &OrbitPlan, start
     Ok((groups, count, t0 + plan.duration))
 }
 
+/// How the camera of a 3D tool moves: the older closed-form orbit, or a keyframed / variable-driven rig.
+#[derive(Debug, Clone)]
+pub enum CamPlan {
+    Orbit(OrbitPlan),
+    Rig(RigPlan),
+}
+
+/// Pick the camera plan from `camera.keys` / `camera.drive` / `orbit`. `live`: the scene has expression positions
+/// (so even a still camera is written as a rig). None: a still picture.
+pub fn camera_plan(cam0: Camera, ca: &Option<CameraArgs>, orbit: &Option<OrbitArgs>, base: &str, live: bool, scene: &Value, start: f64) -> Result<Option<CamPlan>> {
+    let (keys, drive) = ca.as_ref().map_or((None, None), |c| (c.keys.clone(), c.drive.clone()));
+    let op = orbit_plan(cam0, orbit, base)?;
+    if keys.is_some() || drive.is_some() || (live && op.is_some()) || live {
+        let ob = match (&op, &keys) {
+            (Some(p), None) => orbit.as_ref().map(|o| (o.azimuth_to, o.elevation_to, p.duration, start + p.delay)),
+            _ => None,
+        };
+        if orbit.is_some() && keys.is_some() {
+            return Err("give either camera.keys or orbit, not both".into());
+        }
+        return Ok(rig_plan(cam0, &keys, &drive, ob, base, live, scene)?.map(CamPlan::Rig));
+    }
+    Ok(op.map(CamPlan::Orbit))
+}
+
+/// Number of draw-order slices (views) of a plan, for the tool's report.
+pub fn plan_views(p: &Option<CamPlan>) -> usize {
+    match p {
+        Some(CamPlan::Orbit(o)) => o.epochs,
+        _ => 1,
+    }
+}
+
+/// Write `sc` for `plan` (still, orbit or rig). `extra` adds objects on top of each slice (rig only).
+#[allow(clippy::too_many_arguments)]
+pub fn emit_cam(d: &mut Doc, base: &str, sc: &Scene3d, cam0: Camera, plan: &Option<CamPlan>, start: f64, cx: &LiveCtx, extra: Option<Extra>) -> Result<(Vec<String>, usize, f64)> {
+    match plan {
+        Some(CamPlan::Orbit(p)) => emit_orbit(d, base, sc, p, start, start + p.delay),
+        Some(CamPlan::Rig(r)) => emit_rig(d, base, sc, r, start, cx, extra),
+        None => emit_frames(d, base, sc, &[cam0], start, start, 10.0),
+    }
+}
+
 /// The 2.5D backdrop: deep navy scene background plus a lit vignette rectangle under everything.
 pub fn put_backdrop(d: &mut Doc, id: &str) -> Result<()> {
     fresh_check(d, id)?;
@@ -391,7 +443,7 @@ fn world3d(s: &mut Session, a: World3dArgs) -> Result<Outcome> {
     if !(rect.iter().all(|v| v.is_finite()) && rect[2] > 100.0 && rect[3] > 100.0) {
         return Err(ToolError("rect must be [x, y, w, h] with w and h above 100".into()));
     }
-    let ca = a.camera.clone().unwrap_or(CameraArgs { azimuth: None, elevation: None, distance: None, fov: None, projection: None, target: None });
+    let ca = a.camera.clone().unwrap_or_default();
     let centre = Vec3::new((r[0][0] + r[0][1]) / 2.0, (r[1][0] + r[1][1]) / 2.0, (r[2][0] + r[2][1]) / 2.0);
     let radius = Vec3::new(r[0][1] - r[0][0], r[1][1] - r[1][0], r[2][1] - r[2][0]).len() / 2.0;
     let fov = ca.fov.unwrap_or(35.0);
@@ -424,6 +476,13 @@ fn world3d(s: &mut Session, a: World3dArgs) -> Result<Outcome> {
         let corners: Vec<Vec3> = (0..8).map(|k| Vec3::new(r[0][(k & 1) as usize], r[1][((k >> 1) & 1) as usize], r[2][((k >> 2) & 1) as usize])).collect();
         cam0.fit(&corners, 0.95);
     }
+    let start = a.begin.unwrap_or_else(|| super::physics::default_start(s.doc(), None));
+    if !(start.is_finite() && start >= 0.0) {
+        return Err("begin must be a time >= 0".into());
+    }
+    let mut cx = LiveCtx::new(s.scene(), start);
+    set_until(&mut cx, start, a.animate_for)?;
+    let mut live_any = false;
     let mut sc = Scene3d::new(cam0.key_light(), flat);
     if a.floor.unwrap_or(!flat) {
         add_floor(&mut sc, r, r[2][0]);
@@ -464,9 +523,17 @@ fn world3d(s: &mut Session, a: World3dArgs) -> Result<Outcome> {
     }
     for (what, list, arrow) in [("lines", &a.lines, false), ("arrows", &a.arrows, true)] {
         for (k, l) in list.iter().flatten().enumerate() {
-            let pts: Vec<Vec3> = match (&l.points, l.from, l.to) {
-                (Some(p), None, None) if p.len() >= 2 => p.iter().map(|q| finite3(*q, what)).collect::<Result<_>>()?,
-                (None, Some(f), Some(t)) => vec![finite3(f, what)?, finite3(t, what)?],
+            let mut lp = |q: &[Pos; 3], sc: &mut Scene3d| -> Result<Vec3> {
+                let p = live_pos(q, &format!("{what}[{k}]"), &cx)?;
+                if let Some(e) = p.expr {
+                    live_any = true;
+                    sc.set_live(p.at, e);
+                }
+                Ok(p.at)
+            };
+            let pts: Vec<Vec3> = match (&l.points, &l.from, &l.to) {
+                (Some(p), None, None) if p.len() >= 2 => p.iter().map(|q| lp(q, &mut sc)).collect::<Result<_>>()?,
+                (None, Some(f), Some(t)) => vec![lp(f, &mut sc)?, lp(t, &mut sc)?],
                 _ => return Err(ToolError(format!("{what}[{k}] needs `from` and `to`, or `points` (2 or more)"))),
             };
             let end = *pts.last().unwrap_or(&Vec3::ZERO);
@@ -484,7 +551,12 @@ fn world3d(s: &mut Session, a: World3dArgs) -> Result<Outcome> {
         }
     }
     for (k, p) in a.points.iter().flatten().enumerate() {
-        let pos = finite3(p.at, &format!("points[{k}].at"))?;
+        let lpz = live_pos(&p.at, &format!("points[{k}].at"), &cx)?;
+        let pos = lpz.at;
+        if let Some(e) = lpz.expr {
+            live_any = true;
+            sc.set_live(pos, e);
+        }
         let c = col(&pal, &p.color, "#ffd166")?;
         sc.add_dot(Dot { pos, radius: p.radius.unwrap_or(0.1).max(0.005), color: c, shadow: true, bias: -0.01 });
         if let Some(t) = &p.label {
@@ -498,28 +570,21 @@ fn world3d(s: &mut Session, a: World3dArgs) -> Result<Outcome> {
     }
 
     // camera path
-    let plan = orbit_plan(cam0, &a.orbit, &base)?;
-    let start = a.begin.unwrap_or_else(|| super::physics::default_start(s.doc(), None));
-    if !(start.is_finite() && start >= 0.0) {
-        return Err("begin must be a time >= 0".into());
-    }
-    let nframes = plan.as_ref().map_or(1, |p| p.epochs);
+    let plan = camera_plan(cam0, &a.camera, &a.orbit, &base, live_any, s.scene(), start)?;
+    let nframes = plan_views(&plan);
     let (groups, count, end) = s.edit(|d| {
         fresh_check(d, &base)?;
         if !flat {
             put_backdrop(d, &format!("{base}_bg"))?;
         }
-        match &plan {
-            Some(p) => emit_orbit(d, &base, &sc, p, start, start + p.delay),
-            None => emit_frames(d, &base, &sc, &[cam0], start, start, 10.0),
-        }
+        emit_cam(d, &base, &sc, cam0, &plan, start, &cx, None)
     })?;
     let mut out = Outcome::new(format!("3D world `{base}`: {count} objects in {nframes} view(s)"));
     out.created = groups.iter().cloned().chain((!flat).then(|| format!("{base}_bg"))).collect();
     out.data = json!({
         "frames": nframes, "objects": count, "groups": groups,
         "camera": {"azimuth": cam0.azimuth_deg, "elevation": cam0.elevation_deg, "distance": cam0.distance, "scale": (cam0.scale() * 100.0).round() / 100.0},
-        "continuous": plan.is_some(), "start": start, "end": (end * 1000.0).round() / 1000.0,
+        "continuous": plan.is_some(), "live": live_any, "start": start, "end": (end * 1000.0).round() / 1000.0,
     });
     Ok(out)
 }
@@ -548,7 +613,15 @@ pub fn rect_of(s: &Session, rect: Option<[f64; 4]>) -> Result<[f64; 4]> {
 
 /// A camera from `CameraArgs` looking at `centre`; unless a distance is given it is chosen so a sphere of radius `rad` fits.
 pub fn camera_from(ca: &Option<CameraArgs>, rect: [f64; 4], centre: Vec3, rad: f64, az: f64, el: f64) -> Result<Camera> {
-    let ca = ca.clone().unwrap_or(CameraArgs { azimuth: None, elevation: None, distance: None, fov: None, projection: None, target: None });
+    if ca.as_ref().is_some_and(|c| c.keys.is_some() || c.drive.is_some()) {
+        return Err("camera.keys / camera.drive are supported by world3d, solid3d, surface3d and curve3d; this tool takes a static camera (and `orbit`)".into());
+    }
+    camera_from_any(ca, rect, centre, rad, az, el)
+}
+
+/// `camera_from` for tools that also accept `camera.keys` and `camera.drive` (they start from the static camera).
+pub fn camera_from_any(ca: &Option<CameraArgs>, rect: [f64; 4], centre: Vec3, rad: f64, az: f64, el: f64) -> Result<Camera> {
+    let ca = ca.clone().unwrap_or_default();
     let fov = ca.fov.unwrap_or(35.0);
     if !(5.0..=120.0).contains(&fov) {
         return Err("camera.fov must be between 5 and 120 degrees".into());

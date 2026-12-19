@@ -440,7 +440,7 @@ fn raised_cards_in_2_5d_and_none_when_flat() {
 
 #[test]
 fn counts() {
-    assert_eq!(prayog_tools::registry().len(), 299);
+    assert_eq!(prayog_tools::registry().len(), 300);
     assert_eq!(prayog_tools::toolsets().iter().find(|t| t.0 == "chemistry").map(|t| t.1), Some(19));
     for t in ["chem_bonding", "chem_imf", "chem_phase", "chem_spectra"] {
         assert!(prayog_tools::registry().iter().any(|d| d.name == t && d.toolset == "chemistry"), "{t}");

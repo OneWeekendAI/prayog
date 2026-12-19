@@ -448,6 +448,10 @@ pub enum Ease {
     Linear,
     #[default]
     Smooth,
+    /// Starts slow, cubic (`p^3`).
+    In,
+    /// Starts fast, ends slow, cubic (`1 - (1-p)^3`).
+    Out,
 }
 
 impl Ease {
@@ -455,6 +459,8 @@ impl Ease {
         let p = p.clamp(0.0, 1.0);
         match self {
             Ease::Linear => p,
+            Ease::In => p * p * p,
+            Ease::Out => 1.0 - (1.0 - p).powi(3),
             Ease::Smooth => {
                 if p < 0.5 {
                     4.0 * p * p * p

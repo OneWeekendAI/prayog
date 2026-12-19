@@ -1,7 +1,8 @@
 //! `surface3d` (toolset graph): z = f(x, y) from an expression as a lit, height-coloured mesh in the 3D world of
 //! `geom3d` (same camera, navy backdrop, key light and `style` as world3d and solid3d). Optional wireframe, contour lines,
 //! axes with labels, and at a point the two partial-derivative slice curves, their tangent lines and the tangent plane.
-use super::world3d::{add_axes_at, add_floor, fit_labelled, emit_frames, emit_orbit, nice_step_f, orbit_plan, put_backdrop, camera_from, rect_of, style_flat, CameraArgs, OrbitArgs};
+use super::camrig::{set_until, to_src, LiveCtx};
+use super::world3d::{add_axes_at, add_floor, camera_plan, emit_cam, fit_labelled, nice_step_f, plan_views, put_backdrop, camera_from_any, rect_of, style_flat, CameraArgs, OrbitArgs};
 use super::physics::reveal;
 use crate::geom3d::*;
 use crate::outcome::{Outcome, Result, ToolError};
@@ -20,8 +21,12 @@ pub struct Surface3dArgs {
     pub style: Option<String>,
     /// Canvas region [x, y, w, h] (default: the frame below a 60 px title strip).
     pub rect: Option<[f64; 4]>,
-    /// z as an expression of x and y, e.g. "sin(x)*cos(y)" or "x^2 - y^2" (functions as in `cas`; `pi`, `e` known).
+    /// z as an expression of x and y, e.g. "sin(x)*cos(y)" or "x^2 - y^2" (functions as in `cas`; `pi`, `e` known). It may also use `t` (seconds) and scene variables: the surface is then evaluated for every frame, e.g. a ripple tank "sin(3*sqrt((x-1)^2+y^2) - 4*t)". An animated surface keeps its colours and shading from the sampled time span (see `color_span`); `contours`, `point` and `colorbar` are not available with it.
     pub expr: String,
+    /// Animated surfaces: seconds from the start sampled to colour the surface by its height envelope (max - min over time; default `animate_for`).
+    pub color_span: Option<f64>,
+    /// Seconds after `begin` that the time variable `t` runs for (default 8; it holds its last value afterwards).
+    pub animate_for: Option<f64>,
     /// [xmin, xmax] (default [-3, 3]).
     pub x_range: Option<[f64; 2]>,
     /// [ymin, ymax] (default [-3, 3]).
@@ -53,7 +58,7 @@ pub struct Surface3dArgs {
 }
 
 pub fn defs() -> Vec<ToolDef> {
-    vec![tool!("surface3d", "graph", 2, "Surface z = f(x, y) from an expression (`expr`, variables x and y) over `x_range` x `y_range` as a depth-sorted mesh of `resolution`^2 quads in the 3D world (same camera, backdrop, key light, `style`, `orbit` as world3d / solid3d): colour map by height (`colormap` viridis|plasma|coolwarm), smooth Lambert shading from vertex normals, optional `wireframe`, `contours` (n level curves), `axes` with ticks and labels and a floor grid. Faces with a non-finite sample (1/0, sqrt of a negative, ...) are dropped, not drawn. `point` [x0, y0] adds a dot at (x0, y0, f); with `partials` it also shows the slice curves y = y0 (red) and x = x0 (green) and the tangent lines of the partial derivatives f_x, f_y (exact, symbolic); `tangent_plane` adds the tangent plane. Returns data {z_min, z_max, samples, faces, dropped_faces, point:{x,y,z,fx,fy}, contour_levels, frames, objects, camera, start, end}.", Surface3dArgs, r#"{"expr":"sin(x)*cos(y)","x_range":[-3,3],"y_range":[-3,3],"contours":6}"#, surface3d)]
+    vec![tool!("surface3d", "graph", 2, "Surface z = f(x, y) from an expression (`expr`, variables x and y) over `x_range` x `y_range` as a depth-sorted mesh of `resolution`^2 quads in the 3D world (same camera, backdrop, key light, `style`, `orbit` as world3d / solid3d): colour map by height (`colormap` viridis|plasma|coolwarm), smooth Lambert shading from vertex normals, optional `wireframe`, `contours` (n level curves), `axes` with ticks and labels and a floor grid. Faces with a non-finite sample (1/0, sqrt of a negative, ...) are dropped, not drawn. `point` [x0, y0] adds a dot at (x0, y0, f); with `partials` it also shows the slice curves y = y0 (red) and x = x0 (green) and the tangent lines of the partial derivatives f_x, f_y (exact, symbolic); `tangent_plane` adds the tangent plane. `expr` may use `t` (seconds) and scene variables: the surface is then re-evaluated every frame (a ripple tank), coloured by its height envelope over `color_span` seconds; `camera.keys` / `camera.drive` keyframe the camera as in world3d. Returns data {z_min, z_max, samples, faces, dropped_faces, point:{x,y,z,fx,fy}, contour_levels, frames, objects, camera, start, end}.", Surface3dArgs, r#"{"expr":"sin(x)*cos(y)","x_range":[-3,3],"y_range":[-3,3],"contours":6}"#, surface3d)]
 }
 
 const WHITE: Rgb = [0xf2, 0xf5, 0xff];
@@ -74,7 +79,7 @@ fn surface3d(s: &mut Session, a: Surface3dArgs) -> Result<Outcome> {
     let base = a.id.clone().unwrap_or_else(|| "surf".into());
     let flat = style_flat(&a.style)?;
     let full_rect = rect_of(s, a.rect)?;
-    let colorbar = a.colorbar.unwrap_or(true);
+    let colorbar = a.colorbar.unwrap_or(true) && !a.expr.is_empty() && !surface_is_live(&a.expr);
     // the colour bar takes a strip off the right; the 3D view is fitted into the rest
     let rect = if colorbar && full_rect[2] > 420.0 { [full_rect[0], full_rect[1], full_rect[2] - 120.0, full_rect[3]] } else { full_rect };
     let xr = range2(a.x_range, "x_range")?;
@@ -91,11 +96,76 @@ fn surface3d(s: &mut Session, a: Surface3dArgs) -> Result<Outcome> {
     if colormap(&cmap, 0.0).is_none() {
         return Err(ToolError(format!("unknown colormap `{cmap}` ({})", COLORMAPS.join(", "))));
     }
-    let e = parse_xy(&a.expr).map_err(ToolError)?;
-    let g = sample(&e, xr, yr, n);
-    let (zmin, zmax) = g.z_range().ok_or_else(|| ToolError(format!("`{}` has no finite value on the range", a.expr)))?;
+    let start = a.begin.unwrap_or_else(|| super::physics::default_start(s.doc(), None));
+    if !(start.is_finite() && start >= 0.0) {
+        return Err("begin must be a time >= 0".into());
+    }
+    let mut cx = LiveCtx::new(s.scene(), start);
+    set_until(&mut cx, start, a.animate_for)?;
+    let e = cx.parse(&a.expr, &["x", "y"], "expr")?;
+    let live = {
+        let mut fv = vec![];
+        e.free_vars(&mut fv);
+        fv.iter().any(|v| v != "x" && v != "y")
+    };
+    if live && (a.contours.unwrap_or(0) > 0 || a.point.is_some()) {
+        return Err("contours and point are not available for an animated surface (z uses t or a variable)".into());
+    }
     let map = |t: f64| colormap(&cmap, t).unwrap_or(WHITE);
-    let (faces, dropped) = surface_faces(&g, &map, (zmin, zmax));
+    let (g, zmin, zmax, env) = if live {
+        let span = a.color_span.unwrap_or(cx.until - start);
+        if !(span.is_finite() && span > 0.0 && span <= 600.0) {
+            return Err("color_span must be between 0 and 600 seconds".into());
+        }
+        let samples = 17;
+        let mut g0 = Grid { n, x: xr, y: yr, z: vec![] };
+        let cells = (n + 1) * (n + 1);
+        let (mut lo, mut hi) = (vec![f64::INFINITY; cells], vec![f64::NEG_INFINITY; cells]);
+        for k in 0..samples {
+            let tk = start + span * k as f64 / (samples - 1) as f64;
+            let ck = if k == 0 { None } else { Some(cx.at_time(s.scene(), tk)) };
+            let ck = ck.as_ref().unwrap_or(&cx);
+            for j in 0..=n {
+                for i in 0..=n {
+                    let z = ck.eval(&e, &[("x", g0.xi(i)), ("y", g0.yj(j))]);
+                    let z = if z.is_finite() { z } else { f64::NAN };
+                    if k == 0 {
+                        g0.z.push(z);
+                    }
+                    if z.is_finite() {
+                        let c = j * (n + 1) + i;
+                        lo[c] = lo[c].min(z);
+                        hi[c] = hi[c].max(z);
+                    }
+                }
+            }
+        }
+        let zmin = lo.iter().cloned().fold(f64::INFINITY, f64::min);
+        let zmax = hi.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+        if !(zmin.is_finite() && zmax.is_finite()) {
+            return Err(ToolError(format!("`{}` has no finite value on the range", a.expr)));
+        }
+        let env: Vec<f64> = lo.iter().zip(&hi).map(|(l, h)| if l.is_finite() { h - l } else { 0.0 }).collect();
+        (g0, zmin, zmax, Some(env))
+    } else {
+        let g = sample(&e, xr, yr, n);
+        let (zmin, zmax) = g.z_range().ok_or_else(|| ToolError(format!("`{}` has no finite value on the range", a.expr)))?;
+        (g, zmin, zmax, None)
+    };
+    let (mut faces, dropped) = surface_faces(&g, &map, (zmin, zmax));
+    if let Some(env) = &env {
+        // colour by how high the point swings over the span (nodal lines stay dark), not by the height now
+        let emax = env.iter().cloned().fold(1e-12, f64::max);
+        for f in &mut faces {
+            let idx = |p: Vec3| -> usize {
+                let i = (((p.x - xr[0]) / (xr[1] - xr[0])) * n as f64).round() as usize;
+                let j = (((p.y - yr[0]) / (yr[1] - yr[0])) * n as f64).round() as usize;
+                j.min(n) * (n + 1) + i.min(n)
+            };
+            let m = f.pts.iter().map(|p| env[idx(*p)]).sum::<f64>() / f.pts.len() as f64;
+            f.color = Some(map((m / emax).clamp(0.0, 1.0)));
+        }
+    }
     if faces.is_empty() {
         return Err("no face has four finite corners".into());
     }
@@ -108,7 +178,7 @@ fn surface3d(s: &mut Session, a: Surface3dArgs) -> Result<Outcome> {
     let (zlo, zhi) = (r[2][0], r[2][1]);
     let centre = Vec3::new((xr[0] + xr[1]) / 2.0, (yr[0] + yr[1]) / 2.0, (zlo + zhi) / 2.0);
     let rad = Vec3::new(sx, sy, zhi - zlo).len() / 2.0;
-    let mut cam0 = camera_from(&a.camera, rect, centre, rad, 35.0, 28.0)?;
+    let mut cam0 = camera_from_any(&a.camera, rect, centre, rad, 35.0, 28.0)?;
     let labels = a.labels.unwrap_or(true);
     // the floor corner nearest the eye: the labels hang under it
     let toward = Vec3::new(cam0.azimuth_deg.to_radians().cos(), cam0.azimuth_deg.to_radians().sin(), 0.0);
@@ -149,6 +219,24 @@ fn surface3d(s: &mut Session, a: Surface3dArgs) -> Result<Outcome> {
     m.shadow = false;
     if a.wireframe.unwrap_or(false) {
         m.edge = Some(([0x0b, 0x12, 0x28], 0.8));
+    }
+    if live {
+        // normals are those of the reference time: on a moving surface they would shade wrongly, so colour by the envelope only
+        m.shaded = false;
+        for j in 0..=n {
+            for i in 0..=n {
+                let z = g.at(i, j);
+                if z.is_finite() {
+                    let (x, y) = (g.xi(i), g.yj(j));
+                    let ze = to_src(&e.subst(&[("x", x), ("y", y)]).simplify());
+                    if ze.len() > 360 {
+                        return Err("z is too long to animate (limit about 360 characters once x and y are numbers): simplify it".into());
+                    }
+                    let nn = |v: f64| if v < 0.0 { format!("({v})") } else { format!("{v}") };
+                    sc.set_live(g.pt(i, j), [nn(x), nn(y), ze]);
+                }
+            }
+        }
     }
     sc.add_mesh(m);
 
@@ -257,24 +345,18 @@ fn surface3d(s: &mut Session, a: Surface3dArgs) -> Result<Outcome> {
         }
     }
 
-    let plan = orbit_plan(cam0, &a.orbit, &base)?;
-    if faces_total(n, plan.as_ref().map_or(1, |p| p.epochs)) > 60000 {
+    let plan = camera_plan(cam0, &a.camera, &a.orbit, &base, live, s.scene(), start)?;
+    let views = plan_views(&plan);
+    if faces_total(n, views) > 60000 {
         return Err("too many objects (resolution^2 x orbit snapshots above 60000): lower `resolution` or the orbit length".into());
     }
-    let start = a.begin.unwrap_or_else(|| super::physics::default_start(s.doc(), None));
-    if !(start.is_finite() && start >= 0.0) {
-        return Err("begin must be a time >= 0".into());
-    }
-    let nframes = plan.as_ref().map_or(1, |p| p.epochs);
+    let nframes = views;
     let (groups, count, end) = s.edit(|d| {
         super::physics::fresh_check(d, &base)?;
         if !flat {
             put_backdrop(d, &format!("{base}_bg"))?;
         }
-        let res = match &plan {
-            Some(p) => emit_orbit(d, &base, &sc, p, start, start + p.delay),
-            None => emit_frames(d, &base, &sc, &[cam0], start, start, 10.0),
-        }?;
+        let res = emit_cam(d, &base, &sc, cam0, &plan, start, &cx, None)?;
         if colorbar {
             put_colorbar(d, &base, full_rect, &cmap, (zmin, zmax), start);
         }
@@ -286,7 +368,7 @@ fn surface3d(s: &mut Session, a: Surface3dArgs) -> Result<Outcome> {
         "expr": a.expr, "z_min": zmin, "z_max": zmax, "samples": g.z.len(), "faces": (n * n) - dropped, "dropped_faces": dropped,
         "resolution": n, "colormap": cmap, "x_range": xr, "y_range": yr, "point": point, "contour_levels": levels,
         "colorbar": if colorbar { json!({"min": zmin, "max": zmax, "mid": (zmin + zmax) / 2.0, "labels": [tr(zmin), tr((zmin + zmax) / 2.0), tr(zmax)], "id": format!("{base}_cbar")}) } else { Value::Null },
-        "frames": nframes, "continuous": plan.is_some(), "objects": count, "groups": groups,
+        "frames": nframes, "continuous": plan.is_some(), "animated": live, "objects": count, "groups": groups,
         "camera": {"azimuth": cam0.azimuth_deg, "elevation": cam0.elevation_deg, "distance": cam0.distance},
         "start": start, "end": (end * 1000.0).round() / 1000.0,
     });
@@ -329,6 +411,14 @@ fn put_colorbar(d: &mut crate::session::Doc, base: &str, rect: [f64; 4], cmap: &
     d.objects_mut().extend(objs);
     d.objects_mut().push(json!({"id": gid, "label": "Colour bar", "type": "group", "children": ids}));
     reveal(d, &gid, start, 0.8, true);
+}
+
+fn surface_is_live(src: &str) -> bool {
+    prayog_core::expr::Expr::parse(src).map(|e| {
+        let mut fv = vec![];
+        e.free_vars(&mut fv);
+        fv.iter().any(|v| v != "x" && v != "y")
+    }).unwrap_or(false)
 }
 
 fn faces_total(n: usize, views: usize) -> usize {

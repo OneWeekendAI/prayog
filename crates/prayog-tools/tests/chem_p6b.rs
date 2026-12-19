@@ -502,7 +502,7 @@ fn chem_count() {
     let names: Vec<&str> = prayog_tools::registry().iter().filter(|t| t.toolset == "chemistry").map(|t| t.name).collect();
     assert_eq!(&names[9..], ["chem_molecule", "chem_orbital", "chem_lattice", "chem_isomer", "chem_functional", "chem_mechanism", "chem_bonding", "chem_imf", "chem_phase", "chem_spectra"]);
     assert_eq!(prayog_tools::toolsets().iter().find(|t| t.0 == "chemistry").map(|t| t.1), Some(19));
-    assert_eq!(prayog_tools::registry().len(), 299);
+    assert_eq!(prayog_tools::registry().len(), 300);
 }
 
 #[test]

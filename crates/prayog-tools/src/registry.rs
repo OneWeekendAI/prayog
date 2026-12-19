@@ -111,6 +111,7 @@ pub fn registry() -> &'static [ToolDef] {
         v.extend(crate::tools::world3d::defs());
         v.extend(crate::tools::solid3d::defs());
         v.extend(crate::tools::surface3d::defs());
+        v.extend(crate::tools::curve3d::defs());
         v.extend(crate::tools::revolve3d::defs());
         v.extend(crate::tools::net3d::defs());
         v.extend(crate::tools::double_integral3d::defs());
